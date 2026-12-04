@@ -14,6 +14,7 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
             table.HasCheckConstraint(
                 "ck_audit_logs_user_matches_actor_type",
                 "(actor_type = 'USER') = (user_id IS NOT NULL)"));
+        builder.IsAppendOnly();
 
         builder.Property(log => log.Action).HasMaxLength(50);
         builder.Property(log => log.EntityType).HasMaxLength(50);

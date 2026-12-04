@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Npgsql;
 
 namespace AppManagers.Infrastructure.Persistence;
@@ -11,9 +13,6 @@ namespace AppManagers.Infrastructure.Persistence;
 /// </summary>
 public static partial class DatabaseMigrator
 {
-    // Mục 9.3: nhat_ky và bien_dong_kho chỉ thêm, không sửa, không xoá
-    private const string AppendOnlyTables = "audit_logs, stock_movements";
-
     public static async Task MigrateAsync(AppDbContext ownerContext, string appConnectionString, CancellationToken cancellationToken)
     {
         var appRole = new NpgsqlConnectionStringBuilder(appConnectionString).Username;
@@ -23,17 +22,26 @@ public static partial class DatabaseMigrator
         }
 
         await ownerContext.Database.MigrateAsync(cancellationToken);
-        await ownerContext.Database.ExecuteSqlRawAsync(GrantDataAccessSql(appRole), cancellationToken);
+
+        var appendOnlyTables = AppendOnlyTables.In(ownerContext.GetService<IDesignTimeModel>().Model);
+        await ownerContext.Database.ExecuteSqlRawAsync(GrantDataAccessSql(appRole, appendOnlyTables), cancellationToken);
     }
 
-    // Tên tài khoản đã kiểm tra chỉ có chữ thường, số, gạch dưới nên ghép vào câu lệnh được
-    private static string GrantDataAccessSql(string appRole) => $"""
-        GRANT USAGE ON SCHEMA public TO "{appRole}";
-        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "{appRole}";
-        GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{appRole}";
-        REVOKE UPDATE, DELETE ON {AppendOnlyTables} FROM "{appRole}";
-        REVOKE ALL ON "__EFMigrationsHistory" FROM "{appRole}";
-        """;
+    // Tên tài khoản đã kiểm tra chỉ có chữ thường, số, gạch dưới; tên bảng lấy từ model EF. Nên ghép vào câu lệnh được
+    private static string GrantDataAccessSql(string appRole, IReadOnlyList<string> appendOnlyTables)
+    {
+        var revokeAppendOnly = appendOnlyTables.Count == 0
+            ? string.Empty
+            : $"REVOKE UPDATE, DELETE ON {string.Join(", ", appendOnlyTables)} FROM \"{appRole}\";";
+
+        return $"""
+            GRANT USAGE ON SCHEMA public TO "{appRole}";
+            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "{appRole}";
+            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{appRole}";
+            {revokeAppendOnly}
+            REVOKE ALL ON "__EFMigrationsHistory" FROM "{appRole}";
+            """;
+    }
 
     [GeneratedRegex("^[a-z_][a-z0-9_]{0,62}$")]
     private static partial Regex SafeRoleName();

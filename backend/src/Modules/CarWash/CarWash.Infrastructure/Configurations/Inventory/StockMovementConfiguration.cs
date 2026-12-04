@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Inventory;
 using CarWash.Domain.Sales;
@@ -16,6 +17,7 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
                 "ck_stock_movements_source_matches_kind",
                 "(kind IN ('SALE', 'SALE_CANCELLED') AND order_id IS NOT NULL AND stock_document_id IS NULL)"
                 + " OR (kind NOT IN ('SALE', 'SALE_CANCELLED') AND stock_document_id IS NOT NULL AND order_id IS NULL)"));
+        builder.IsAppendOnly();
 
         builder.Property(movement => movement.Quantity).HasPrecision(13, 3);
         builder.Property(movement => movement.UnitCostPrice).HasPrecision(15, 4);
