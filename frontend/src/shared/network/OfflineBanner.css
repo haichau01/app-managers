@@ -1,0 +1,10 @@
+/* Dải vàng trên cùng (mục 7.0), màu cảnh báo 8.1 */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.75rem 1rem;
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
