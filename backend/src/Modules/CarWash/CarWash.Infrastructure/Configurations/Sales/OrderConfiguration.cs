@@ -1,0 +1,69 @@
+using AppManagers.Shared.Auth.Domain;
+using CarWash.Domain.Receivables;
+using CarWash.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace CarWash.Infrastructure.Configurations.Sales;
+
+internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
+{
+    public void Configure(EntityTypeBuilder<Order> builder)
+    {
+        builder.ToTable("orders", table =>
+        {
+            table.HasCheckConstraint(
+                "ck_orders_amounts",
+                "total_list_amount >= 0 AND total_line_amount >= 0 AND order_discount_amount >= 0"
+                + " AND amount_due >= 0 AND cash_received >= 0 AND change_amount >= 0 AND debt_amount >= 0");
+            table.HasCheckConstraint(
+                "ck_orders_order_discount_matches_type",
+                "(order_discount_type IS NOT DISTINCT FROM 'PERCENT') = (order_discount_percent IS NOT NULL)"
+                + " AND (order_discount_percent IS NULL OR order_discount_percent BETWEEN 0 AND 100)");
+            // Lưu tạm chưa có mã hoá đơn; hoàn tất có mã hoá đơn, mã lần thanh toán, người thu, giờ hoàn tất (mục 4.3)
+            table.HasCheckConstraint(
+                "ck_orders_draft_has_no_invoice",
+                "status <> 'DRAFT' OR (invoice_code IS NULL AND payment_attempt_id IS NULL AND completed_at IS NULL)");
+            table.HasCheckConstraint(
+                "ck_orders_completed_has_invoice",
+                "status <> 'COMPLETED'"
+                + " OR (invoice_code IS NOT NULL AND payment_attempt_id IS NOT NULL AND collected_by_id IS NOT NULL AND completed_at IS NOT NULL)");
+            // Huỷ đơn lưu tạm không cần lý do; huỷ hoá đơn thì cần (mục 9.3, ly_do_huy)
+            table.HasCheckConstraint(
+                "ck_orders_cancellation",
+                "(status = 'CANCELLED') = (cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL)"
+                + " AND (status <> 'CANCELLED' OR invoice_code IS NULL OR cancel_reason IS NOT NULL)");
+            table.HasCheckConstraint("ck_orders_debt_has_customer", "debt_amount = 0 OR customer_id IS NOT NULL");
+            // Đơn ngoại tuyến có máy bán, lần kết nối cuối, mã tạm, giờ đồng bộ (mục 4.10)
+            table.HasCheckConstraint(
+                "ck_orders_offline_details",
+                "is_offline = (device_id IS NOT NULL AND last_connected_at IS NOT NULL AND temporary_code IS NOT NULL AND synced_at IS NOT NULL)");
+            table.HasCheckConstraint("ck_orders_version", "version >= 0");
+        });
+
+        builder.Property(order => order.OrderCode).HasMaxLength(20);
+        builder.Property(order => order.InvoiceCode).HasMaxLength(20);
+        builder.Property(order => order.LicensePlate).HasMaxLength(15);
+        builder.Property(order => order.CustomerName).HasMaxLength(100);
+        builder.Property(order => order.CustomerPhone).HasMaxLength(11);
+        builder.Property(order => order.CustomerUnaccentedName).HasMaxLength(100);
+        builder.Property(order => order.OrderDiscountPercent).HasPrecision(5, 2);
+        builder.Property(order => order.CancelReason).HasMaxLength(200);
+        builder.Property(order => order.ClientOrderId).HasMaxLength(36);
+        builder.Property(order => order.PaymentAttemptId).HasMaxLength(36);
+        builder.Property(order => order.TemporaryCode).HasMaxLength(20);
+
+        builder.HasOne<User>().WithMany().HasForeignKey(order => order.CreatedById);
+        builder.HasOne<User>().WithMany().HasForeignKey(order => order.CollectedById);
+        builder.HasOne<User>().WithMany().HasForeignKey(order => order.CancelledById);
+        builder.HasOne<Customer>().WithMany().HasForeignKey(order => order.CustomerId);
+        builder.HasOne<Device>().WithMany().HasForeignKey(order => order.DeviceId);
+        builder.HasOne<Order>().WithMany().HasForeignKey(order => order.RecreatedFromOrderId);
+
+        builder.HasIndex(order => order.OrderCode).IsUnique();
+        builder.HasIndex(order => order.InvoiceCode).IsUnique();
+        builder.HasIndex(order => order.ClientOrderId).IsUnique();
+        builder.HasIndex(order => order.PaymentAttemptId).IsUnique();
+        builder.HasIndex(order => order.RecreatedFromOrderId).IsUnique();
+    }
+}

@@ -1,0 +1,35 @@
+using CarWash.Domain.Catalog;
+using CarWash.Infrastructure.Configurations.Common;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace CarWash.Infrastructure.Configurations.Catalog;
+
+internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
+{
+    public void Configure(EntityTypeBuilder<Product> builder)
+    {
+        builder.ToTable("products", table =>
+        {
+            table.HasCheckConstraint("ck_products_sale_price", "sale_price >= 0");
+            table.HasCheckConstraint("ck_products_discount_matches_type", DocumentChecks.DiscountMatchesType);
+            table.HasCheckConstraint("ck_products_discount_range", DocumentChecks.DiscountValuesInRange);
+            // Tồn được âm (mục 9.3); đang theo dõi kho thì phải biết bật từ lúc nào (mục 6.6)
+            table.HasCheckConstraint(
+                "ck_products_stock_tracked_since",
+                "NOT is_stock_tracked OR stock_tracked_since IS NOT NULL");
+        });
+
+        builder.Property(product => product.Code).HasMaxLength(20);
+        builder.Property(product => product.Name).HasMaxLength(100);
+        builder.Property(product => product.UnaccentedName).HasMaxLength(100);
+        builder.Property(product => product.DiscountPercent).HasPrecision(5, 2);
+        builder.Property(product => product.Unit).HasMaxLength(20);
+        builder.Property(product => product.ImagePath).HasMaxLength(500);
+        builder.Property(product => product.StockQuantity).HasPrecision(13, 3);
+        builder.Property(product => product.CostPrice).HasPrecision(15, 4);
+
+        builder.HasOne<Category>().WithMany().HasForeignKey(product => product.CategoryId);
+        builder.HasIndex(product => product.Code).IsUnique();
+    }
+}

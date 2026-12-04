@@ -12,14 +12,18 @@ namespace AppManagers.UnitTests.Persistence;
 /// </summary>
 public sealed class DatabaseModelTests
 {
+    // Mục 13.1: giai đoạn 1 tạo đủ bảng của mục 9.3
+    private const int TableCountInSection93 = 21;
+
     private static readonly IModel Model = BuildModel();
 
     [Fact]
-    public void EveryTableIsNamedInTheGlossary()
+    public void ModelHasExactlyTheTablesOfTheGlossary()
     {
-        var unknownTables = TableNames().Except(GlossaryNames.Tables).Order().ToList();
+        var tables = TableNames().Order().ToList();
 
-        Assert.Empty(unknownTables);
+        Assert.Equal(GlossaryNames.Tables.Order(), tables);
+        Assert.Equal(TableCountInSection93, tables.Count);
     }
 
     [Fact]

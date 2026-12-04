@@ -1,0 +1,35 @@
+using AppManagers.Shared.Auth.Domain;
+using CarWash.Domain.Cashbook;
+using CarWash.Domain.Inventory;
+using CarWash.Infrastructure.Configurations.Common;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace CarWash.Infrastructure.Configurations.Inventory;
+
+internal sealed class StockDocumentConfiguration : IEntityTypeConfiguration<StockDocument>
+{
+    public void Configure(EntityTypeBuilder<StockDocument> builder)
+    {
+        builder.ToTable("stock_documents", table =>
+        {
+            table.HasCheckConstraint("ck_stock_documents_total_amount", "total_amount >= 0");
+            // Chỉ phiếu nhập trả tiền hàng từ quỹ (mục 9.3, quy_id)
+            table.HasCheckConstraint("ck_stock_documents_fund_only_for_purchase", "fund_id IS NULL OR kind = 'PURCHASE'");
+            table.HasCheckConstraint("ck_stock_documents_cancellation", DocumentChecks.CancellationMatchesStatus);
+        });
+
+        builder.Property(document => document.Code).HasMaxLength(20);
+        builder.Property(document => document.SupplierName).HasMaxLength(100);
+        builder.Property(document => document.Note).HasMaxLength(200);
+        builder.Property(document => document.CancelReason).HasMaxLength(200);
+        builder.Property(document => document.IdempotencyKey).HasMaxLength(36);
+
+        builder.HasOne<Fund>().WithMany().HasForeignKey(document => document.FundId);
+        builder.HasOne<User>().WithMany().HasForeignKey(document => document.CreatedById);
+        builder.HasOne<User>().WithMany().HasForeignKey(document => document.CancelledById);
+
+        builder.HasIndex(document => document.Code).IsUnique();
+        builder.HasIndex(document => document.IdempotencyKey).IsUnique();
+    }
+}
