@@ -1,14 +1,23 @@
 using AppManagers.Host.Errors;
 using AppManagers.Host.Frontend;
+using AppManagers.Host.ReverseProxy;
+using AppManagers.Host.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Không báo tên máy chủ web, để người ngoài khó đoán phần mềm đang chạy
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
+builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddApiProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddFrontendHosting();
 
 var app = builder.Build();
 
+// Đầu tiên, để mọi phần sau thấy đúng địa chỉ người gửi và https
+app.UseForwardedHeaders();
+app.UseSecurityHeaders();
 app.UseApiProblemDetails();
 app.UseFrontendFiles();
 
