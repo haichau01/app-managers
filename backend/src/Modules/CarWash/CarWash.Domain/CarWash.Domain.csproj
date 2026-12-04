@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entity, công thức, quy tắc. Không có gói ngoài; chỉ dùng AppManagers.Shared.Common. -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

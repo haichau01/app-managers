@@ -1,0 +1,23 @@
+<Project>
+  <!-- Cấu hình chung cho mọi project backend, để từng .csproj chỉ còn phần riêng. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Cảnh báo là lỗi: quy tắc máy kiểm tra được thì không để lọt (CLAUDE.md, Clean code). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!--
+      Mỗi project chỉ thấy project nó khai trực tiếp, không thấy qua bắc cầu.
+      Ví dụ CarWash.Api tham chiếu Application nhưng không dùng được kiểu của Domain.
+      Mục 1 thiết kế source base. Test ProjectReferenceTests kiểm tra dòng này.
+    -->
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+
+    <!-- Cần ICU để bỏ dấu tiếng Việt và múi giờ Asia/Ho_Chi_Minh chạy đúng (mục 10 thiết kế source base). -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

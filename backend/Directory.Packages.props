@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Phiên bản mọi gói NuGet khai ở một chỗ. .csproj chỉ ghi tên gói.
+    Thêm gói: nêu lý do, kiểm tra giấy phép thương mại và còn được bảo trì (CLAUDE.md).
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup Label="Test">
+    <!--
+      Apache-2.0. Bản 4 chạy bằng Microsoft.Testing.Platform (chọn trong global.json),
+      nên không cần Microsoft.NET.Test.Sdk và xunit.runner.visualstudio của VSTest.
+    -->
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+</Project>

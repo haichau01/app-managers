@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Endpoint /api/car-wash/... Không tham chiếu Domain: trạng thái dùng chuỗi hằng theo từ vựng. -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../CarWash.Application/CarWash.Application.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="backend/src/AppManagers.Host/AppManagers.Host.csproj" />
+    <Project Path="backend/src/AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
+    <Project Path="backend/src/AppManagers.Shared/AppManagers.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/CarWash/">
+    <Project Path="backend/src/Modules/CarWash/CarWash.Api/CarWash.Api.csproj" />
+    <Project Path="backend/src/Modules/CarWash/CarWash.Application/CarWash.Application.csproj" />
+    <Project Path="backend/src/Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
+    <Project Path="backend/src/Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="backend/tests/AppManagers.UnitTests/AppManagers.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/solution-items/">
+    <File Path="global.json" />
+    <File Path=".editorconfig" />
+    <File Path="backend/Directory.Build.props" />
+    <File Path="backend/Directory.Packages.props" />
+  </Folder>
+</Solution>

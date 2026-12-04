@@ -1,0 +1,78 @@
+using System.Xml.Linq;
+
+namespace AppManagers.UnitTests.Architecture;
+
+/// <summary>
+/// Chiều phụ thuộc giữa các project, theo sơ đồ mục 1 thiết kế source base.
+/// Build đã báo lỗi khi dùng kiểu của project không được tham chiếu; test này chặn
+/// việc thêm tham chiếu sai vào .csproj, và việc bật lại tham chiếu bắc cầu.
+/// </summary>
+public sealed class ProjectReferenceTests
+{
+    private static readonly Dictionary<string, string[]> AllowedReferences = new()
+    {
+        ["AppManagers.Shared"] = [],
+        ["AppManagers.Infrastructure"] = ["AppManagers.Shared"],
+        ["AppManagers.Host"] =
+        [
+            "AppManagers.Shared",
+            "AppManagers.Infrastructure",
+            "CarWash.Api",
+            "CarWash.Infrastructure",
+        ],
+        ["CarWash.Domain"] = ["AppManagers.Shared"],
+        ["CarWash.Application"] = ["AppManagers.Shared", "CarWash.Domain"],
+        ["CarWash.Infrastructure"] =
+        [
+            "AppManagers.Shared",
+            "AppManagers.Infrastructure",
+            "CarWash.Domain",
+            "CarWash.Application",
+        ],
+        ["CarWash.Api"] = ["AppManagers.Shared", "CarWash.Application"],
+    };
+
+    public static TheoryData<string> ProjectNames => [.. AllowedReferences.Keys];
+
+    [Fact]
+    public void EverySourceProjectHasAnAllowedReferenceList()
+    {
+        var projectNamesOnDisk = FindSourceProjectFiles().Keys.Order();
+
+        Assert.Equal(AllowedReferences.Keys.Order(), projectNamesOnDisk);
+    }
+
+    [Theory]
+    [MemberData(nameof(ProjectNames))]
+    public void ProjectReferencesExactlyTheAllowedProjects(string projectName)
+    {
+        var projectFile = FindSourceProjectFiles()[projectName];
+
+        var actualReferences = ReadProjectReferences(projectFile).Order();
+
+        Assert.Equal(AllowedReferences[projectName].Order(), actualReferences);
+    }
+
+    [Fact]
+    public void TransitiveProjectReferencesAreDisabled()
+    {
+        var buildProps = XDocument.Load(Path.Combine(RepositoryPaths.Backend, "Directory.Build.props"));
+
+        var setting = buildProps.Descendants("DisableTransitiveProjectReferences").Single().Value;
+
+        Assert.Equal("true", setting);
+    }
+
+    private static Dictionary<string, string> FindSourceProjectFiles() =>
+        Directory
+            .EnumerateFiles(RepositoryPaths.BackendSource, "*.csproj", SearchOption.AllDirectories)
+            .ToDictionary(path => Path.GetFileNameWithoutExtension(path), path => path);
+
+    private static IEnumerable<string> ReadProjectReferences(string projectFile) =>
+        XDocument
+            .Load(projectFile)
+            .Descendants("ProjectReference")
+            .Select(reference => reference.Attribute("Include")!.Value)
+            // Đường dẫn có thể dùng "\" khi thêm bằng lệnh dotnet trên Windows
+            .Select(includePath => Path.GetFileNameWithoutExtension(includePath.Replace('\\', '/')));
+}

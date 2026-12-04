@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    App chạy chính. Hai project Infrastructure chỉ được dùng ở Program.cs và lệnh migrate
+    (mục 1 thiết kế source base); test kiến trúc kiểm tra điều này.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="../AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
+    <ProjectReference Include="../Modules/CarWash/CarWash.Api/CarWash.Api.csproj" />
+    <ProjectReference Include="../Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

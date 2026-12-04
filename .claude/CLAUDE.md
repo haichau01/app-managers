@@ -32,9 +32,35 @@ Trả lời, viết tài liệu và chữ trên giao diện bằng tiếng Việ
 - Không thêm microservices, message broker, Redis, JWT hay CORS.
 - Thêm thư viện: nêu lý do, kiểm tra giấy phép thương mại và còn được bảo trì.
 
-Chưa có code. Dự án tên `app-managers`, solution `AppManagers` `[YC]`. App chạy chính là `AppManagers.Host`; phần chung (đăng nhập, cài đặt) ở `AppManagers.Shared` và `AppManagers.Infrastructure`. Rửa xe là module `CarWash` có bộ project riêng `[YC]`, API ở `/api/car-wash/...`. Phần chung không tham chiếu module.
+Dự án tên `app-managers`, solution `AppManagers` `[YC]`. App chạy chính là `AppManagers.Host`; phần chung (đăng nhập, cài đặt) ở `AppManagers.Shared` và `AppManagers.Infrastructure`. Rửa xe là module `CarWash` có bộ project riêng `[YC]`, API ở `/api/car-wash/...`. Phần chung không tham chiếu module.
 
-Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Domain`; `Infrastructure` → `Application`, `Domain`; `Host` chỉ dùng các project `Infrastructure` ở `Program.cs` và lệnh `migrate`. Thiết kế đã chốt ở `work/2026-12-04-thiet-ke-source-base.md` (mục 4: mẫu thiết kế được dùng và không dùng). Tạo project xong thì ghi vào đây cấu trúc thư mục và các lệnh build, chạy, test, lint, migration **đã chạy thử được**.
+Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Domain`; `Infrastructure` → `Application`, `Domain`; `Host` chỉ dùng các project `Infrastructure` ở `Program.cs` và lệnh `migrate`. Thiết kế đã chốt ở `work/2026-12-04-thiet-ke-source-base.md` (mục 4: mẫu thiết kế được dùng và không dùng). Tạo thêm phần nào thì ghi vào đây cấu trúc thư mục và các lệnh **đã chạy thử được**.
+
+### Cấu trúc hiện có
+
+```text
+AppManagers.slnx  global.json            # global.json ghim SDK 10.0.404 và chọn Microsoft.Testing.Platform
+backend/
+├─ Directory.Build.props                 # net10.0, cảnh báo là lỗi, tắt tham chiếu bắc cầu
+├─ Directory.Packages.props              # phiên bản mọi gói NuGet
+├─ src/
+│  ├─ AppManagers.Host/  AppManagers.Shared/  AppManagers.Infrastructure/
+│  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
+└─ tests/AppManagers.UnitTests/          # Architecture/: test chiều tham chiếu giữa project
+```
+
+Thêm hoặc đổi tham chiếu giữa project: sửa cả `AllowedReferences` trong `ProjectReferenceTests`.
+
+### Lệnh (chạy ở thư mục gốc repo)
+
+| Việc | Lệnh |
+|---|---|
+| Build | `dotnet build AppManagers.slnx` |
+| Test toàn bộ | `dotnet test --solution AppManagers.slnx` |
+| Test một lớp | `dotnet test --solution AppManagers.slnx --filter-class "*ProjectReferenceTests"` |
+| Chạy backend | `dotnet run --project backend/src/AppManagers.Host` (http://localhost:5054) |
+
+Test dùng xUnit v3 bản 4 trên Microsoft.Testing.Platform: không dùng `--filter "..."` kiểu VSTest; dùng `--filter-class`, `--filter-method`, `--filter-trait`.
 
 ## Đặt tên `[YC]`
 

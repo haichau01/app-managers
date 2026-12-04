@@ -29,7 +29,8 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Chốt K1b, K3–K7, K9, K12: [thiết kế source base](2026-12-04-thiet-ke-source-base.md). T1 làm song song; T2–T13 hỏi khi làm tới
 - [x] Lên kế hoạch bắt đầu: bước 0 (commit đầu) và chia bước 1 thành 1a–1f
 - [x] Bước 1, việc 1a: tệp cấu hình repo
-- [ ] Bước 1, việc 1b: solution `AppManagers`, 7 project, `UnitTests`, tham chiếu đúng sơ đồ
+- [x] Bước 1, việc 1b: solution `AppManagers`, 7 project, `UnitTests`, tham chiếu đúng sơ đồ
+- [ ] Bước 1, việc 1c: analyzer cấm `double`, `float`, `Math.Round`, `decimal.Round`
 - [x] Đổi nhánh `master` thành `main`
 - [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [ ] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
@@ -38,6 +39,17 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026
+
+**Bước 1, việc 1b: solution và project**
+
+- [x] `AppManagers.slnx` ở gốc repo; 7 project ở `backend/src` theo mục 1 thiết kế source base; `backend/tests/AppManagers.UnitTests`
+- [x] `Directory.Build.props`: net10.0, cảnh báo là lỗi, phân tích mức `latest-recommended`, kiểm tra định dạng khi build, tắt tham chiếu bắc cầu, không bật `InvariantGlobalization`
+- [x] `Directory.Packages.props`: phiên bản gói ở một chỗ. Chỉ có `xunit.v3` 4.0.3 (Apache-2.0)
+- [x] Test `ProjectReferenceTests`: mỗi project tham chiếu **đúng** danh sách cho phép; mọi project đều có trong danh sách; tham chiếu bắc cầu vẫn tắt
+- [x] Đã thử làm sai: `Api` dùng kiểu của `Domain` qua bắc cầu thì build lỗi CS0234 (bật lại bắc cầu thì build qua, nên đúng là dòng cấu hình chặn); thêm `Api → Domain` vào `.csproj` thì test đỏ đúng project; bật lại bắc cầu thì test đỏ
+- [x] Ghi cấu trúc và lệnh build, test, chạy backend vào `.claude/CLAUDE.md`; đã chạy thử từng lệnh
+- Khác thiết kế: xUnit v3 bản 4 không chạy qua VSTest trên SDK 10. Đã chọn Microsoft.Testing.Platform trong `global.json`, bỏ `Microsoft.NET.Test.Sdk` và `xunit.runner.visualstudio`. Lệnh test là `dotnet test --solution AppManagers.slnx`. Mục 9 thiết kế source base ghi "chưa xác minh `dotnet test` với xUnit v3": nay đã xác minh
+- Chưa làm: `Host` chỉ chạm `Infrastructure` ở `Program.cs`, `Domain` chỉ dùng `Shared.Common` (việc 1d, cần ArchUnitNET)
 
 **Bước 1, việc 1a: tệp cấu hình repo**
 

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Phần chung. Không tham chiếu module nào, không có EF Core hay ASP.NET. -->
+
+</Project>

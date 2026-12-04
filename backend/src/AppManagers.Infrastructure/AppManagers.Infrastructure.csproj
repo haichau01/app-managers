@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Hiện thực phần chung: AppDbContext, migration, khoá dòng, mã hoá mật khẩu. Không tham chiếu module nào. -->
+
+  <ItemGroup>
+    <ProjectReference Include="../AppManagers.Shared/AppManagers.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

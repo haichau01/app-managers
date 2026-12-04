@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cấu hình EF, repository, truy vấn, khoá dòng của CarWash. Không có quy tắc nghiệp vụ. -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../../../AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
+    <ProjectReference Include="../CarWash.Domain/CarWash.Domain.csproj" />
+    <ProjectReference Include="../CarWash.Application/CarWash.Application.csproj" />
+  </ItemGroup>
+
+</Project>
