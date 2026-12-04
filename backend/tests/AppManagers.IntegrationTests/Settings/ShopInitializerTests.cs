@@ -24,7 +24,32 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
 
     private static readonly InitializeShopRequest Request = new("Rửa xe Hải Châu", "chutiem", "Chủ tiệm", OwnerPassword);
 
+    // 00:30 sáng 05/12 giờ Việt Nam là 17:30 ngày 04/12 theo UTC: quỹ phải bắt đầu ngày 05/12 (mục 16)
+    private static readonly DateTimeOffset Now = new(2026, 12, 4, 17, 30, 0, TimeSpan.Zero);
+
+    // Bảng sản phẩm mẫu mục 9.5, chép từ tài liệu. Chưa có giá thì giá 0 và Ngừng bán
+    private static readonly ExpectedProduct[] ExpectedProducts =
+    [
+        new("SP000001", "Rửa xe", "Trọn gói 4", 80_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000002", "Rửa xe", "Trọn gói 4 Taxi", 60_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000003", "Rửa xe", "Trọn gói 5 chỗ", 90_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000004", "Rửa xe", "Trọn gói 7", 100_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000005", "Rửa xe", "Trọn gói 7 Taxi", 70_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000006", "Rửa xe", "Trọn gói 16", 120_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000007", "Rửa xe", "Trọn gói 18 chỗ", 130_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000008", "Rửa xe", "Trọn gói 29-35", 160_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000009", "Rửa xe", "Trọn gói 39", 170_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000010", "Rửa xe", "Trọn gói 45-47", 200_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000011", "Rửa xe", "Rửa ngoài 45-47", 120_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000012", "Rửa xe", "Xe máy", 30_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000013", "Rửa xe", "Xịt gầm", 80_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),
+        new("SP000014", "Nhớt", "Nhớt (lít)", 0, "lít", IsFractional: true, RequiresPrice: false, ProductStatus.Discontinued),
+        new("SP000015", "Nước mát", "Nước kính", 0, "lít", IsFractional: true, RequiresPrice: false, ProductStatus.Discontinued),
+        new("SP000016", "Dịch vụ khác", "Công việc phát sinh", 10_000, "lần", IsFractional: false, RequiresPrice: true, ProductStatus.OnSale),
+    ];
+
     private readonly AppServices _services = new(database, services => services
+        .AddSingleton<TimeProvider>(new FixedTimeProvider(Now))
         .AddAppManagersSecurity()
         .AddCarWashModule()
         .AddScoped<ShopInitializer>()
@@ -90,22 +115,24 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
             .ToListAsync(TestContext.Current.CancellationToken);
         Assert.Equal(["Rửa xe", "Vá vỏ", "Nước hoa", "Phụ tùng", "Nhớt", "Mỡ", "Nước mát", "Dịch vụ khác"], categoryNames);
 
-        var products = await dbContext.Set<Product>().OrderBy(product => product.Code).ToListAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(16, products.Count);
-        Assert.Equal("SP000001", products[0].Code);
-        Assert.Equal("Trọn gói 4", products[0].Name);
-        Assert.Equal(80_000, products[0].SalePrice);
-        Assert.All(products, product => Assert.False(product.IsStockTracked));
+        var products = await dbContext.Set<Product>()
+            .Join(dbContext.Set<Category>(), product => product.CategoryId, category => category.Id, (product, category) => new { product, CategoryName = category.Name })
+            .OrderBy(row => row.product.Code)
+            .ToListAsync(TestContext.Current.CancellationToken);
+        var actual = products.Select(row => new ExpectedProduct(
+            row.product.Code,
+            row.CategoryName,
+            row.product.Name,
+            row.product.SalePrice,
+            row.product.Unit,
+            row.product.AllowsFractionalQuantity,
+            row.product.RequiresPriceAtSale,
+            row.product.Status));
+        Assert.Equal(ExpectedProducts, actual);
 
-        // Chưa có giá thì Ngừng bán; số lượng lẻ theo lít (mục 9.5)
-        var oil = products.Single(product => product.Name == "Nhớt (lít)");
-        Assert.Equal(ProductStatus.Discontinued, oil.Status);
-        Assert.True(oil.AllowsFractionalQuantity);
-        Assert.Equal("nhot (lit)", oil.UnaccentedName);
-
-        var extraWork = products.Single(product => product.Name == "Công việc phát sinh");
-        Assert.True(extraWork.RequiresPriceAtSale);
-        Assert.Equal(ProductStatus.OnSale, extraWork.Status);
+        // Theo dõi tồn kho tắt đến giai đoạn 3 (T15); tên không dấu để tìm kiếm
+        Assert.All(products, row => Assert.False(row.product.IsStockTracked));
+        Assert.Equal("nhot (lit)", products.Single(row => row.product.Code == "SP000014").product.UnaccentedName);
     }
 
     private static async Task AssertCashbookAsync(AppDbContext dbContext)
@@ -113,6 +140,7 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
         var cashFund = await dbContext.Set<Fund>().SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(FundKind.Cash, cashFund.Kind);
         Assert.Equal(0, cashFund.OpeningBalance);
+        Assert.Equal(new DateOnly(2026, 12, 5), cashFund.StartDate);
 
         var methods = await dbContext.Set<PaymentMethod>().OrderBy(method => method.SortOrder).ToListAsync(TestContext.Current.CancellationToken);
         Assert.Equal(["Tiền mặt", "Chuyển khoản"], methods.Select(method => method.Name));
@@ -126,7 +154,23 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
             .SingleAsync(log => log.Action == "CREATE_USER" && log.EntityId == ownerId, TestContext.Current.CancellationToken);
         Assert.Equal(ActorType.Admin, ownerLog.ActorType);
         Assert.Null(ownerLog.UserId);
+        Assert.Equal(Now, ownerLog.CreatedAt);
         Assert.Contains("\"role\": \"OWNER\"", ownerLog.NewValues, StringComparison.Ordinal);
         Assert.DoesNotContain("password", ownerLog.NewValues, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private sealed record ExpectedProduct(
+        string Code,
+        string CategoryName,
+        string Name,
+        long SalePrice,
+        string? Unit,
+        bool IsFractional,
+        bool RequiresPrice,
+        ProductStatus Status);
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
     }
 }

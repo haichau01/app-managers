@@ -20,6 +20,7 @@ public sealed class ShopInitializer(
     IEnumerable<IInitialDataSeeder> seeders,
     TimeProvider timeProvider)
 {
+    // Không phải mã chống trùng của người dùng: dùng chung cơ chế khoá đó làm khoá riêng cho lệnh init.
     // Hai lần chạy init cùng lúc thì lần sau chờ lần trước xong rồi mới kiểm tra "đã có dữ liệu chưa"
     private const string InitLockScope = "app.init";
     private const string InitLockKey = "init";
