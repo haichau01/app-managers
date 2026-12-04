@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using DotNet.Testcontainers.Configurations;
 using Testcontainers.PostgreSql;
 
 namespace AppManagers.IntegrationTests.Database;
@@ -11,7 +13,34 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     // Cùng bản chính với compose.yml (mục 16.1: PostgreSQL 17)
     public const string Image = "postgres:17";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(Image).Build();
+    // Máy lập trình có thể cũng là máy bán hàng (mục 16.3): container test chỉ mở cho chính máy này
+    private const string LocalhostOnly = "127.0.0.1";
+
+    private readonly PostgreSqlContainer _container;
+
+    static PostgreSqlFixture()
+    {
+        // Tắt Ryuk (container dọn dẹp của Testcontainers): nó mở cổng ra mọi địa chỉ mạng và có quyền
+        // điều khiển Docker, nên máy khác trong Wi-Fi có thể bảo nó xoá container của bộ thật.
+        // Fixture tự xoá container khi xong; nếu test bị dừng giữa chừng thì xoá tay container postgres còn sót.
+        TestcontainersSettings.ResourceReaperEnabled = false;
+    }
+
+    public PostgreSqlFixture() =>
+        _container = new PostgreSqlBuilder(Image)
+            .WithPassword(Convert.ToHexString(RandomNumberGenerator.GetBytes(16)))
+            .WithCreateParameterModifier(parameters =>
+            {
+                // PostgreSqlBuilder luôn mở cổng 5432 ra một cổng ngẫu nhiên của máy
+                var portBindings = parameters.HostConfig?.PortBindings
+                    ?? throw new InvalidOperationException("Container PostgreSQL test không có cổng nào được mở.");
+
+                foreach (var binding in portBindings.Values.SelectMany(bindings => bindings))
+                {
+                    binding.HostIP = LocalhostOnly;
+                }
+            })
+            .Build();
 
     public string ConnectionString => _container.GetConnectionString();
 

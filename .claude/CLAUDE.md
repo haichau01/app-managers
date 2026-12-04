@@ -79,7 +79,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Chạy bộ thử | Lần đầu chép `.env.example` thành `.env` và đặt giá trị. `docker compose up -d --build`, mở https://localhost:8443. Dừng: `docker compose stop` |
 | Lấy chứng chỉ gốc của bộ thử | `docker compose exec caddy cat /data/caddy/pki/authorities/local/root.crt > caddy-root.crt` (cài lên máy hoặc điện thoại để tin HTTPS; không commit) |
 
-`IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy.
+`IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy. Container test chỉ mở cổng trên 127.0.0.1 và không dùng Ryuk; test bị dừng giữa chừng thì xoá tay container `postgres:17` có nhãn `org.testcontainers`.
 
 Test dùng xUnit v3 bản 4 trên Microsoft.Testing.Platform: không dùng `--filter "..."` kiểu VSTest; dùng `--filter-class`, `--filter-method`, `--filter-trait`.
 
