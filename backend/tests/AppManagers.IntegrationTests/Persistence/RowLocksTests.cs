@@ -10,8 +10,13 @@ public sealed class RowLocksTests(MigratedDatabaseFixture database) : IClassFixt
 {
     private const string Scope = "test.category";
 
-    // Đủ lâu để việc kia chắc chắn đã tới chỗ khoá; ngắn để test không chậm
-    private static readonly TimeSpan WaitLongEnough = TimeSpan.FromMilliseconds(500);
+    // Cho lần gửi kia kịp tới bước tìm; ngắn để test không chậm
+    private static readonly TimeSpan LetOtherSubmissionCatchUp = TimeSpan.FromMilliseconds(500);
+
+    // Chỉ để test không treo mãi khi có lỗi; máy chậm vẫn qua
+    private static readonly TimeSpan GiveUpAfter = TimeSpan.FromSeconds(30);
+
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
 
     private readonly AppServices _services = new(database);
 
@@ -31,7 +36,7 @@ public sealed class RowLocksTests(MigratedDatabaseFixture database) : IClassFixt
 
         var second = RunInTransactionAsync((rowLocks, _, cancellationToken) =>
             rowLocks.LockIdempotencyKeyAsync(Scope, "same-key", cancellationToken));
-        await Task.Delay(WaitLongEnough, TestContext.Current.CancellationToken);
+        await WaitUntilALockIsAwaitedAsync();
         var secondWaited = !second.IsCompleted;
 
         releaseFirst.SetResult();
@@ -54,9 +59,10 @@ public sealed class RowLocksTests(MigratedDatabaseFixture database) : IClassFixt
         });
         await firstHoldsLock.Task.WaitAsync(TestContext.Current.CancellationToken);
 
+        // Lần đầu chỉ được thả sau khi lần hai xong, nên lần hai xong được tức là nó không chờ
         await RunInTransactionAsync((rowLocks, _, cancellationToken) =>
             rowLocks.LockIdempotencyKeyAsync(Scope, "key-b", cancellationToken))
-            .WaitAsync(WaitLongEnough, TestContext.Current.CancellationToken);
+            .WaitAsync(GiveUpAfter, TestContext.Current.CancellationToken);
 
         releaseFirst.SetResult();
         await first;
@@ -82,7 +88,7 @@ public sealed class RowLocksTests(MigratedDatabaseFixture database) : IClassFixt
             }
 
             // Cho lần gửi kia kịp tới bước tìm; không có khoá thì cả hai đều không thấy gì và cùng ghi
-            await Task.Delay(WaitLongEnough, cancellationToken);
+            await Task.Delay(LetOtherSubmissionCatchUp, cancellationToken);
             await dbContext.Database.ExecuteSqlAsync(
                 $"INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at) VALUES ({name}, 1, false, 'CAR_WASH', now(), now())",
                 cancellationToken);
@@ -103,6 +109,26 @@ public sealed class RowLocksTests(MigratedDatabaseFixture database) : IClassFixt
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 services.GetRequiredService<IRowLocks>().LockIdempotencyKeyAsync(Scope, "key", TestContext.Current.CancellationToken)));
     }
+
+    // Chờ tới khi PostgreSQL thấy một khoá advisory đang đợi trong cơ sở dữ liệu của test; không đoán bằng thời gian
+    private async Task WaitUntilALockIsAwaitedAsync()
+    {
+        using var giveUp = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        giveUp.CancelAfter(GiveUpAfter);
+        while (await CountAwaitedAdvisoryLocksAsync(giveUp.Token) == 0)
+        {
+            await Task.Delay(PollInterval, giveUp.Token);
+        }
+    }
+
+    private Task<int> CountAwaitedAdvisoryLocksAsync(CancellationToken cancellationToken) =>
+        _services.RunAsync(services => services.GetRequiredService<AppDbContext>().Database
+            .SqlQuery<int>($"""
+                SELECT count(*)::int AS "Value" FROM pg_locks
+                WHERE locktype = 'advisory' AND NOT granted
+                  AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+                """)
+            .SingleAsync(cancellationToken));
 
     public async ValueTask DisposeAsync() => await _services.DisposeAsync();
 
