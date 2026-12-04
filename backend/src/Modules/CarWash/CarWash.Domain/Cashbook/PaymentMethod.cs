@@ -1,11 +1,27 @@
+using AppManagers.Shared.Common;
+
 namespace CarWash.Domain.Cashbook;
 
 /// <summary>Hình thức thanh toán (mục 9.3, hinh_thuc_thanh_toan).</summary>
 public sealed class PaymentMethod
 {
+    public const int MaxNameLength = 50;
+
     private PaymentMethod()
     {
     }
+
+    /// <param name="defaultFundId">Tiền mặt luôn là quỹ tiền mặt; chuyển khoản để trống thì dùng tài khoản mặc định (mục 9.3).</param>
+    public static PaymentMethod Create(string name, PaymentMethodKind kind, long? defaultFundId, int sortOrder, DateTimeOffset now) => new()
+    {
+        Name = NameRules.RequireName(name, MaxNameLength, "Tên hình thức thanh toán"),
+        Kind = kind,
+        DefaultFundId = defaultFundId,
+        SortOrder = sortOrder,
+        IsActive = true,
+        CreatedAt = now,
+        UpdatedAt = now,
+    };
 
     public long Id { get; private set; }
 

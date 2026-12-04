@@ -3,6 +3,11 @@
   <!-- Endpoint /api/car-wash/... Không tham chiếu Domain: trạng thái dùng chuỗi hằng theo từ vựng. -->
 
   <ItemGroup>
+    <!-- Endpoint và đăng ký DI của ASP.NET Core; có sẵn trong bản chạy, không thêm gói -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
     <ProjectReference Include="../CarWash.Application/CarWash.Application.csproj" />
   </ItemGroup>

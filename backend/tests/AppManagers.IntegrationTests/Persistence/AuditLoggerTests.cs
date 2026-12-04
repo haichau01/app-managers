@@ -1,3 +1,4 @@
+using AppManagers.Host.Commands;
 using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Records;
@@ -12,7 +13,7 @@ public sealed class AuditLoggerTests(MigratedDatabaseFixture database) : IClassF
     private static readonly DateTimeOffset Now = new(2026, 12, 5, 1, 0, 0, TimeSpan.Zero);
 
     private readonly AppServices _services = new(database, services => services
-        .AddSingleton<ICurrentUser>(new AdminUser())
+        .AddSingleton<ICurrentUser>(new AdminCurrentUser())
         .AddSingleton<TimeProvider>(new FixedTimeProvider(Now)));
 
     [Fact]
@@ -65,13 +66,6 @@ public sealed class AuditLoggerTests(MigratedDatabaseFixture database) : IClassF
             .Set<AuditLog>()
             .AsNoTracking()
             .SingleOrDefaultAsync(log => log.EntityId == entityId, TestContext.Current.CancellationToken));
-
-    private sealed class AdminUser : ICurrentUser
-    {
-        public ActorType ActorType => ActorType.Admin;
-
-        public long? UserId => null;
-    }
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {

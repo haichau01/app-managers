@@ -78,6 +78,26 @@ Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi 
 
 Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "Cột của từng bảng".
 
+## Mã lỗi nghiệp vụ
+
+`BusinessRuleException.Code`, ra trường `code` của ProblemDetails. Loại lỗi (`Kind`): `Invalid`, `Forbidden`, `NotFound`, `Conflict`.
+
+| Khi nào | `code` | Loại |
+|---|---|---|
+| Lệnh `init` khi đã có người dùng hoặc thông tin tiệm | `ALREADY_INITIALIZED` | `Conflict` |
+| Tên đăng nhập không phải 4–30 ký tự không dấu | `INVALID_USERNAME` | `Invalid` |
+| Mật khẩu dưới 8 ký tự | `PASSWORD_TOO_SHORT` | `Invalid` |
+| Tên (tiệm, người dùng) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
+
+## Việc ghi nhật ký
+
+Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
+
+| Việc | `action` |
+|---|---|
+| Tạo người dùng (kể cả chủ tiệm đầu tiên ở lệnh `init`) | `CREATE_USER` |
+| Tạo thông tin tiệm ở lệnh `init` | `CREATE_SHOP_SETTINGS` |
+
 ## Giá trị enum
 
 Dùng chung cho cơ sở dữ liệu và JSON.

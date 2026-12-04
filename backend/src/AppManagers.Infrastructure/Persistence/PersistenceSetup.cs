@@ -1,6 +1,10 @@
 using AppManagers.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;
+using AppManagers.Infrastructure.Persistence.Auth;
 using AppManagers.Infrastructure.Persistence.Records;
+using AppManagers.Infrastructure.Persistence.Settings;
+using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Settings.Application;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -17,6 +21,8 @@ public static class PersistenceSetup
         services.AddScoped<IRowLocks, RowLocks>();
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IShopSettingsRepository, ShopSettingsRepository>();
         // Giờ máy chủ (mục 16.2); test thay bằng giờ cố định
         services.TryAddSingleton(TimeProvider.System);
         return services;
