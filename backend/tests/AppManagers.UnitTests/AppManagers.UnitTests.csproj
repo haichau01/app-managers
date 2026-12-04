@@ -20,6 +20,7 @@
     <ProjectReference Include="../../src/AppManagers.Shared/AppManagers.Shared.csproj" />
     <ProjectReference Include="../../src/AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
+    <ProjectReference Include="../../src/Modules/CarWash/CarWash.Application/CarWash.Application.csproj" />
     <ProjectReference Include="../../src/Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
   </ItemGroup>
 

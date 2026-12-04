@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Bước 1 của giai đoạn 1: xong 1a–1d (solution, 8 project, analyzer, test kiến trúc); tiếp theo 1e `/api/health` và ProblemDetails |
+| Code | Bước 1 của giai đoạn 1: xong 1a–1e (solution, 8 project, analyzer, test kiến trúc, `/api/health`, ProblemDetails); tiếp theo 1f React với Vite |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -32,6 +32,8 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 1, việc 1b: solution `AppManagers`, 7 project, `UnitTests`, tham chiếu đúng sơ đồ
 - [x] Bước 1, việc 1c: analyzer cấm `double`, `float`, `Math.Round`, `decimal.Round`
 - [x] Bước 1, việc 1d: test kiến trúc `Host` chỉ dùng `Infrastructure` ở `Program.cs`, `CarWash.Domain` chỉ dùng `Shared.Common`
+- [x] Bước 1, việc 1e: `/api/health`, ProblemDetails có `code`; thử trạng thái dạng chuỗi và `AddValidation()`
+- [ ] Bước 1, việc 1f: React trống với Vite, proxy `/api`, ESLint, Prettier, Vitest
 - [x] Đổi nhánh `master` thành `main`
 - [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [ ] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
@@ -40,6 +42,18 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026
+
+**Bước 1, việc 1e: `/api/health`, ProblemDetails và hai phép thử**
+
+- [x] `GET /api/health` trả `Healthy` (chỉ nhận GET)
+- [x] `Host/Errors/ApiProblemDetails`: mọi lỗi trả ProblemDetails có `code`. Mã chung thêm vào từ vựng trước: `VALIDATION_FAILED`, `BAD_REQUEST`, `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `INTERNAL_ERROR`, `HTTP_ERROR`. Lỗi nghiệp vụ đã có `code` riêng thì giữ nguyên
+- [x] Đã chạy thử bằng `curl`: đường dẫn `/api` không có → 404 `NOT_FOUND`; sai phương thức → 405; JSON hỏng → 400 `BAD_REQUEST`; lỗi máy chủ → 500 `INTERNAL_ERROR`, không lộ nội dung lỗi
+- [x] Sửa: lúc lập trình, JSON hỏng ra 500 vì Minimal API ném lỗi; nay giữ 400 như lúc chạy thật
+- [x] **Thử `AddValidation()`** (mục 4.6 thiết kế): gọi ở `Host` thì **không** kiểm tra kiểu request ở `CarWash.Api`, dữ liệu sai vẫn 200. Gọi thêm trong `CarWash.Api` thì đúng: 400, có `errors` theo trường và `code: VALIDATION_FAILED`. Không cần `[ValidatableType]`. Lý do: bộ sinh code chỉ thấy endpoint trong project gọi `AddValidation()`
+- [x] **Thử trạng thái dạng chuỗi** (mục 1 thiết kế): `Api` dùng được `"DRAFT"` qua hằng ở `Application` mà không tham chiếu `Domain`. Nhưng build **vẫn qua** khi `Application` trả kiểu có enum của `Domain`, JSON ra `0`. Đã thêm test kiến trúc: thuộc tính công khai của `CarWash.Application` không được dùng kiểu của `Domain`, kể cả trong `List<...>`, `?`, mảng. Đã thử, test đỏ đúng 2 thuộc tính sai
+- Khi làm endpoint đầu tiên của CarWash: `CarWash.Api` thêm `FrameworkReference` `Microsoft.AspNetCore.App`; `AddCarWashModule()` phải gọi `AddValidation()`; `Host` gọi `AddValidation()` cho endpoint của mình
+- Cần xem lại ở bước 5–6: tên trường trong `errors` ra `Name` (chữ hoa đầu), không khớp JSON `name`; câu lỗi tiếng Anh, React phải dùng `code` để hiện tiếng Việt
+- Chưa làm: test HTTP tự động cho 404, 405, 400, 500 (cần `IntegrationTests`, bước 2); đổi `BusinessRuleException` thành ProblemDetails (khi có lớp này, bước 4); code tạm của hai phép thử đã xoá
 
 **Bước 1, việc 1d: test kiến trúc**
 

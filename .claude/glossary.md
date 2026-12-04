@@ -61,6 +61,19 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 
 Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có kiểu bọc `Money`.
 
+## Mã lỗi API chung
+
+Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi nghiệp vụ có mã riêng; các mã dưới dùng khi lỗi không có mã riêng.
+
+| Khi nào | `code` |
+|---|---|
+| Dữ liệu gửi lên sai hình thức (có danh sách lỗi theo trường) | `VALIDATION_FAILED` |
+| Yêu cầu sai khác (400) | `BAD_REQUEST` |
+| Không có đường dẫn hoặc dữ liệu (404) | `NOT_FOUND` |
+| Đúng đường dẫn, sai phương thức (405) | `METHOD_NOT_ALLOWED` |
+| Lỗi máy chủ (500) | `INTERNAL_ERROR` |
+| Mã HTTP lỗi khác chưa có mã riêng | `HTTP_ERROR` |
+
 Không dùng `Transaction` cho giao dịch quỹ. Tên các cột còn lại bổ sung trước migration đầu tiên.
 
 ## Giá trị enum

@@ -46,7 +46,8 @@ backend/
 ├─ BannedSymbols.txt                     # RS0030: cấm Math.Round, decimal.Round và hàm của double, float
 ├─ src/
 │  ├─ AppManagers.Analyzers/             # AM0001: cấm mọi chỗ dùng double, float; gắn vào mọi project
-│  ├─ AppManagers.Host/  AppManagers.Shared/  AppManagers.Infrastructure/
+│  ├─ AppManagers.Host/                  # Program.cs; Errors/: ProblemDetails có `code`; GET /api/health
+│  ├─ AppManagers.Shared/  AppManagers.Infrastructure/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
 └─ tests/AppManagers.UnitTests/          # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001
 ```
