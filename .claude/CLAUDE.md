@@ -50,6 +50,7 @@ backend/
 │  ├─ AppManagers.Shared/  AppManagers.Infrastructure/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
 └─ tests/AppManagers.UnitTests/          # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001
+frontend/                                # React, TypeScript 6 (strict), Vite 8, ESLint, Prettier, Vitest với jsdom
 ```
 
 Lỗi RS0030 hoặc AM0001: đổi sang `long`, `decimal` hoặc `MoneyRounding`. Chỉ tắt lỗi ở đúng dòng, kèm lý do.
@@ -64,6 +65,9 @@ Thêm hoặc đổi tham chiếu giữa project: sửa cả `AllowedReferences` 
 | Test toàn bộ | `dotnet test --solution AppManagers.slnx` |
 | Test một lớp | `dotnet test --solution AppManagers.slnx --filter-class "*ProjectReferenceTests"` |
 | Chạy backend | `dotnet run --project backend/src/AppManagers.Host` (http://localhost:5054) |
+| Cài gói React (lần đầu) | `npm ci --prefix frontend` |
+| Chạy React | `npm run dev --prefix frontend` (http://localhost:5173, `/api` chuyển sang backend) |
+| Kiểm tra React | `npm run lint --prefix frontend`, `npm run format:check --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |
 
 Test dùng xUnit v3 bản 4 trên Microsoft.Testing.Platform: không dùng `--filter "..."` kiểu VSTest; dùng `--filter-class`, `--filter-method`, `--filter-trait`.
 
