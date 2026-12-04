@@ -16,6 +16,9 @@ internal sealed class PendingOrderConfiguration : IEntityTypeConfiguration<Pendi
             table.HasCheckConstraint(
                 "ck_pending_orders_resolution",
                 "(status = 'WAITING') = (resolved_by_id IS NULL AND resolved_at IS NULL)");
+            // Bỏ đơn vướng bắt buộc có lý do (mục 4.10, quy tắc 6)
+            table.HasCheckConstraint("ck_pending_orders_discarded_has_note", "status <> 'DISCARDED' OR note IS NOT NULL");
+            table.HasCheckConstraint("ck_pending_orders_amounts", "amount_kept >= 0 AND server_amount_due >= 0");
         });
 
         builder.Property(pending => pending.PaymentAttemptId).HasMaxLength(36);

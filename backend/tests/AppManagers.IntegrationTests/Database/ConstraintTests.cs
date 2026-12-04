@@ -201,6 +201,123 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
         await AssertRejectedAsync(saleFromDocument, CheckViolation, "ck_stock_movements_source_matches_kind");
     }
 
+    [Theory]
+    [InlineData("OUT", "OTHER_OUT")]
+    [InlineData("IN", "OTHER_IN")]
+    [InlineData("OUT", "FUND_TRANSFER")]
+    public async Task ManualFundEntryWithoutIdempotencyKeyIsRejected(string direction, string kind)
+    {
+        var withoutKey = $"""
+            INSERT INTO fund_entries (code, fund_id, direction, kind, amount, occurred_at, description, status,
+                created_by_id, created_at, updated_at)
+            VALUES ('PC000001', {CashFundId}, '{direction}', '{kind}', 10000, now(), 'Thử', 'ACTIVE', {OwnerId}, now(), now())
+            """;
+
+        await AssertRejectedAsync(withoutKey, CheckViolation, "ck_fund_entries_manual_has_idempotency_key");
+    }
+
+    [Fact]
+    public async Task FundTransferEndsShareCodeAndIdempotencyKey()
+    {
+        await AssertAcceptedAsync($"""
+            {InsertFundEntry("OUT", "FUND_TRANSFER", "NULL", "NULL", "NULL")};
+            {InsertFundEntry("IN", "FUND_TRANSFER", "NULL", "NULL", "NULL")};
+            """);
+    }
+
+    // Chỉ hai đầu của một lần chuyển quỹ được chung mã (mục 9.3)
+    [Fact]
+    public async Task EntriesThatAreNotTransfersCannotShareCode()
+    {
+        var sameCodeOtherDirection = $"""
+            {InsertFundEntry("IN", "OTHER_IN", "NULL", "NULL", "NULL")};
+            INSERT INTO fund_entries (code, fund_id, direction, kind, amount, occurred_at, description, status,
+                idempotency_key, created_by_id, created_at, updated_at)
+            VALUES ('PT000001', {CashFundId}, 'OUT', 'OTHER_OUT', 10000, now(), 'Thử', 'ACTIVE', 'key-2', {OwnerId}, now(), now())
+            """;
+
+        await AssertRejectedAsync(sameCodeOtherDirection, UniqueViolation, "ux_fund_entries_code");
+    }
+
+    [Theory]
+    // Thối nhiều hơn khách đưa
+    [InlineData("30000", "30000", "40000", "0", "NULL", "0", "ck_orders_change_within_cash")]
+    // Ghi nợ nhiều hơn phải trả
+    [InlineData("30000", "0", "0", "40000", "NULL", "0", "ck_orders_debt_within_amount_due")]
+    // Phải trả khác tổng thành tiền − giảm cả đơn
+    [InlineData("25000", "25000", "0", "0", "NULL", "0", "ck_orders_amount_due_matches_lines")]
+    // Có số tiền giảm cả đơn mà không có kiểu giảm
+    [InlineData("25000", "25000", "0", "0", "NULL", "5000", "ck_orders_no_discount_type_no_discount")]
+    public async Task CompletedOrderWithInconsistentAmountsIsRejected(
+        string amountDue, string cashReceived, string changeAmount, string debtAmount,
+        string orderDiscountType, string orderDiscountAmount, string expectedConstraint)
+    {
+        // Khách id 1 là id giả: CHECK chạy trước khoá ngoại
+        var order = $"""
+            INSERT INTO orders (order_code, invoice_code, status, total_list_amount, total_line_amount, order_discount_type,
+                order_discount_amount, amount_due, cash_received, change_amount, created_by_id, collected_by_id, completed_at,
+                debt_amount, customer_id, client_order_id, payment_attempt_id, is_offline, version, business_line, created_at, updated_at)
+            VALUES ('DH000001', 'HD000001', 'COMPLETED', 30000, 30000, {orderDiscountType},
+                {orderDiscountAmount}, {amountDue}, {cashReceived}, {changeAmount}, {OwnerId}, {OwnerId}, now(),
+                {debtAmount}, 1, 'client-order-1', 'attempt-1', false, 1, 'CAR_WASH', now(), now())
+            """;
+
+        await AssertRejectedAsync(order, CheckViolation, expectedConstraint);
+    }
+
+    [Fact]
+    public async Task DraftOrderWithMoneyIsRejected()
+    {
+        var draftWithCash = $"""
+            INSERT INTO orders (order_code, status, total_list_amount, total_line_amount, order_discount_amount, amount_due,
+                cash_received, change_amount, created_by_id, debt_amount, client_order_id, is_offline, version, business_line,
+                created_at, updated_at)
+            VALUES ('DH000001', 'DRAFT', 30000, 30000, 0, 30000,
+                30000, 0, {OwnerId}, 0, 'client-order-1', false, 1, 'CAR_WASH', now(), now())
+            """;
+
+        await AssertRejectedAsync(draftWithCash, CheckViolation, "ck_orders_draft_has_no_money");
+    }
+
+    [Theory]
+    [InlineData("SALE", "1")]
+    [InlineData("SALE_CANCELLED", "-1")]
+    public async Task SaleMovementWithWrongSignIsRejected(string kind, string quantity)
+    {
+        // Đơn id 1 là id giả: CHECK chạy trước khoá ngoại
+        var wrongSign = $"""
+            INSERT INTO stock_movements (product_id, kind, quantity, unit_cost_price, stock_quantity_after, cost_price_after,
+                order_id, created_at)
+            VALUES ({ProductId}, '{kind}', {quantity}, 0, 0, 0, 1, now())
+            """;
+
+        await AssertRejectedAsync(wrongSign, CheckViolation, "ck_stock_movements_quantity_sign_matches_kind");
+    }
+
+    [Fact]
+    public async Task StocktakeWithAmountIsRejected()
+    {
+        var stocktakeWithAmount = $"""
+            INSERT INTO stock_documents (code, kind, total_amount, status, created_by_id, idempotency_key, created_at, updated_at)
+            VALUES ('KK000001', 'STOCKTAKE', 1000, 'ACTIVE', {OwnerId}, 'key-1', now(), now())
+            """;
+
+        await AssertRejectedAsync(stocktakeWithAmount, CheckViolation, "ck_stock_documents_stocktake_has_no_amount");
+    }
+
+    [Fact]
+    public async Task DebtReceiptMustRecordOnlyTheAmountKept()
+    {
+        // Khách đưa 20.000đ, thối 5.000đ thì số thực giữ là 15.000đ, không phải 10.000đ (mục 6.5, quy tắc 3)
+        const string wrongAmountKept = """
+            INSERT INTO debt_receipts (code, customer_id, payment_method_id, fund_id, amount, cash_received, change_amount,
+                occurred_at, created_by_id, status, idempotency_key, allocation_mode, created_at, updated_at)
+            VALUES ('TN000001', 1, 1, 1, 10000, 20000, 5000, now(), 1, 'ACTIVE', 'key-1', 'OLDEST_FIRST', now(), now())
+            """;
+
+        await AssertRejectedAsync(wrongAmountKept, CheckViolation, "ck_debt_receipts_change");
+    }
+
     [Fact]
     public async Task DeletingAProductUsedByAMovementIsRejected()
     {
@@ -227,9 +344,9 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
 
     private static string InsertFundEntry(string direction, string kind, string orderId, string paymentId, string debtAllocationId) => $"""
         INSERT INTO fund_entries (code, fund_id, direction, kind, amount, occurred_at, description, order_id, payment_id,
-            debt_allocation_id, status, created_by_id, created_at, updated_at)
+            debt_allocation_id, status, idempotency_key, created_by_id, created_at, updated_at)
         VALUES ('PT000001', {CashFundId}, '{direction}', '{kind}', 10000, now(), 'Thử', {orderId}, {paymentId},
-            {debtAllocationId}, 'ACTIVE', {OwnerId}, now(), now())
+            {debtAllocationId}, 'ACTIVE', 'key-1', {OwnerId}, now(), now())
         """;
 
     private async Task AssertAcceptedAsync(string sql)

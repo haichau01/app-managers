@@ -15,6 +15,10 @@ internal sealed class DebtReceiptConfiguration : IEntityTypeConfiguration<DebtRe
         builder.ToTable("debt_receipts", table =>
         {
             table.HasCheckConstraint("ck_debt_receipts_amounts", "amount > 0 AND cash_received >= 0 AND change_amount >= 0");
+            // Khách đưa dư thì thối lại, chỉ ghi số thực giữ (mục 6.5, quy tắc 3)
+            table.HasCheckConstraint(
+                "ck_debt_receipts_change",
+                "change_amount <= cash_received AND (change_amount = 0 OR amount = cash_received - change_amount)");
             table.HasCheckConstraint("ck_debt_receipts_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 

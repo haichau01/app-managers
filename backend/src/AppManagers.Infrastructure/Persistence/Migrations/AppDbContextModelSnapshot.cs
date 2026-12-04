@@ -183,17 +183,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_user_sessions");
 
-                    b.HasIndex("DeviceId")
-                        .IsUnique()
-                        .HasDatabaseName("ux_user_sessions_device_id_open")
-                        .HasFilter("ended_at IS NULL");
-
                     b.HasIndex("TokenHash")
                         .IsUnique()
                         .HasDatabaseName("ux_user_sessions_token_hash");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_user_sessions_user_id");
+
+                    b.HasIndex(new[] { "DeviceId" }, "ux_user_sessions_device_id_open")
+                        .IsUnique()
+                        .HasFilter("ended_at IS NULL");
 
                     b.ToTable("user_sessions", (string)null);
                 });
@@ -260,6 +259,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_audit_logs_user_matches_actor_type", "(actor_type = 'USER') = (user_id IS NOT NULL)");
                         });
+
+                    b.HasAnnotation("AppManagers:AppendOnly", true);
                 });
 
             modelBuilder.Entity("AppManagers.Shared.Records.Counter", b =>
@@ -541,9 +542,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_fund_entries_debt_receipt_id");
 
-                    b.HasIndex("FundId")
-                        .HasDatabaseName("ix_fund_entries_fund_id");
-
                     b.HasIndex("OrderId")
                         .HasDatabaseName("ix_fund_entries_order_id");
 
@@ -551,17 +549,28 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_fund_entries_stock_document_id");
 
-                    b.HasIndex("Code", "Direction")
-                        .IsUnique()
-                        .HasDatabaseName("ux_fund_entries_code_direction");
-
-                    b.HasIndex("IdempotencyKey", "Direction")
-                        .IsUnique()
-                        .HasDatabaseName("ux_fund_entries_idempotency_key_direction");
+                    b.HasIndex("FundId", "OccurredAt")
+                        .HasDatabaseName("ix_fund_entries_fund_id_occurred_at");
 
                     b.HasIndex("PaymentId", "Kind")
                         .IsUnique()
                         .HasDatabaseName("ux_fund_entries_payment_id_kind");
+
+                    b.HasIndex(new[] { "Code" }, "ux_fund_entries_code")
+                        .IsUnique()
+                        .HasFilter("kind <> 'FUND_TRANSFER'");
+
+                    b.HasIndex(new[] { "Code", "Direction" }, "ux_fund_entries_code_direction_transfer")
+                        .IsUnique()
+                        .HasFilter("kind = 'FUND_TRANSFER'");
+
+                    b.HasIndex(new[] { "IdempotencyKey" }, "ux_fund_entries_idempotency_key")
+                        .IsUnique()
+                        .HasFilter("kind <> 'FUND_TRANSFER'");
+
+                    b.HasIndex(new[] { "IdempotencyKey", "Direction" }, "ux_fund_entries_idempotency_key_direction_transfer")
+                        .IsUnique()
+                        .HasFilter("kind = 'FUND_TRANSFER'");
 
                     b.ToTable("fund_entries", null, t =>
                         {
@@ -573,7 +582,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_fund_entries_kind", "kind IN ('SALE', 'DEBT_COLLECTION', 'REFUND', 'STOCK_PURCHASE', 'OTHER_IN', 'OTHER_OUT', 'FUND_TRANSFER')");
 
-                            t.HasCheckConstraint("ck_fund_entries_links_match_kind", "(kind = 'SALE' AND direction = 'IN' AND order_id IS NOT NULL AND payment_id IS NOT NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind = 'REFUND' AND direction = 'OUT' AND order_id IS NOT NULL AND (payment_id IS NULL) <> (debt_allocation_id IS NULL) AND debt_receipt_id IS NULL AND stock_document_id IS NULL) OR (kind = 'DEBT_COLLECTION' AND direction = 'IN' AND debt_receipt_id IS NOT NULL AND order_id IS NULL AND payment_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind = 'STOCK_PURCHASE' AND direction = 'OUT' AND stock_document_id IS NOT NULL AND order_id IS NULL AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL) OR (kind = 'OTHER_IN' AND direction = 'IN' AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind IN ('OTHER_OUT', 'FUND_TRANSFER') AND (kind = 'FUND_TRANSFER' OR direction = 'OUT') AND order_id IS NULL AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL)");
+                            t.HasCheckConstraint("ck_fund_entries_links_match_kind", "(kind = 'SALE' AND direction = 'IN' AND order_id IS NOT NULL AND payment_id IS NOT NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind = 'REFUND' AND direction = 'OUT' AND order_id IS NOT NULL AND (payment_id IS NULL) <> (debt_allocation_id IS NULL) AND debt_receipt_id IS NULL AND stock_document_id IS NULL) OR (kind = 'DEBT_COLLECTION' AND direction = 'IN' AND debt_receipt_id IS NOT NULL AND order_id IS NULL AND payment_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind = 'STOCK_PURCHASE' AND direction = 'OUT' AND stock_document_id IS NOT NULL AND order_id IS NULL AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL) OR (kind = 'OTHER_IN' AND direction = 'IN' AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind = 'OTHER_OUT' AND direction = 'OUT' AND order_id IS NULL AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL) OR (kind = 'FUND_TRANSFER' AND order_id IS NULL AND payment_id IS NULL AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_fund_entries_manual_has_idempotency_key", "NOT (kind IN ('OTHER_OUT', 'FUND_TRANSFER') OR (kind = 'OTHER_IN' AND order_id IS NULL)) OR idempotency_key IS NOT NULL");
 
                             t.HasCheckConstraint("ck_fund_entries_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
@@ -808,6 +819,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("products", null, t =>
                         {
+                            t.HasCheckConstraint("ck_products_cost_price", "cost_price >= 0");
+
                             t.HasCheckConstraint("ck_products_discount_matches_type", "(discount_type IS NOT DISTINCT FROM 'AMOUNT') = (discount_amount IS NOT NULL) AND (discount_type IS NOT DISTINCT FROM 'PERCENT') = (discount_percent IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_products_discount_range", "(discount_amount IS NULL OR discount_amount >= 0) AND (discount_percent IS NULL OR discount_percent BETWEEN 0 AND 100)");
@@ -927,6 +940,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_stock_documents_kind", "kind IN ('PURCHASE', 'STOCKTAKE', 'OPENING')");
 
                             t.HasCheckConstraint("ck_stock_documents_status", "status IN ('ACTIVE', 'CANCELLED')");
+
+                            t.HasCheckConstraint("ck_stock_documents_stocktake_has_no_amount", "kind <> 'STOCKTAKE' OR total_amount = 0");
 
                             t.HasCheckConstraint("ck_stock_documents_total_amount", "total_amount >= 0");
                         });
@@ -1051,10 +1066,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("stock_movements", null, t =>
                         {
+                            t.HasCheckConstraint("ck_stock_movements_cost_prices", "unit_cost_price >= 0 AND cost_price_after >= 0");
+
                             t.HasCheckConstraint("ck_stock_movements_kind", "kind IN ('SALE', 'SALE_CANCELLED', 'PURCHASE', 'PURCHASE_CANCELLED', 'STOCKTAKE', 'OPENING')");
+
+                            t.HasCheckConstraint("ck_stock_movements_quantity_sign_matches_kind", "(kind IN ('SALE', 'PURCHASE_CANCELLED') AND quantity < 0) OR (kind = 'SALE_CANCELLED' AND quantity > 0) OR (kind = 'PURCHASE' AND quantity >= 0) OR kind IN ('STOCKTAKE', 'OPENING')");
 
                             t.HasCheckConstraint("ck_stock_movements_source_matches_kind", "(kind IN ('SALE', 'SALE_CANCELLED') AND order_id IS NOT NULL AND stock_document_id IS NULL) OR (kind NOT IN ('SALE', 'SALE_CANCELLED') AND stock_document_id IS NOT NULL AND order_id IS NULL)");
                         });
+
+                    b.HasAnnotation("AppManagers:AppendOnly", true);
                 });
 
             modelBuilder.Entity("CarWash.Domain.Receivables.Customer", b =>
@@ -1282,6 +1303,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_debt_receipts_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status <> 'CANCELLED' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
 
+                            t.HasCheckConstraint("ck_debt_receipts_change", "change_amount <= cash_received AND (change_amount = 0 OR amount = cash_received - change_amount)");
+
                             t.HasCheckConstraint("ck_debt_receipts_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
                 });
@@ -1456,6 +1479,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_orders");
 
+                    b.HasIndex("CancelledAt")
+                        .HasDatabaseName("ix_orders_cancelled_at")
+                        .HasFilter("cancelled_at IS NOT NULL");
+
                     b.HasIndex("CancelledById")
                         .HasDatabaseName("ix_orders_cancelled_by_id");
 
@@ -1465,6 +1492,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CollectedById")
                         .HasDatabaseName("ix_orders_collected_by_id");
+
+                    b.HasIndex("CompletedAt")
+                        .HasDatabaseName("ix_orders_completed_at");
 
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_orders_created_by_id");
@@ -1493,17 +1523,27 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("orders", null, t =>
                         {
+                            t.HasCheckConstraint("ck_orders_amount_due_matches_lines", "invoice_code IS NULL OR amount_due = total_line_amount - order_discount_amount");
+
                             t.HasCheckConstraint("ck_orders_amounts", "total_list_amount >= 0 AND total_line_amount >= 0 AND order_discount_amount >= 0 AND amount_due >= 0 AND cash_received >= 0 AND change_amount >= 0 AND debt_amount >= 0");
 
                             t.HasCheckConstraint("ck_orders_business_line", "business_line IN ('CAR_WASH')");
 
-                            t.HasCheckConstraint("ck_orders_cancellation", "(status = 'CANCELLED') = (cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) AND (status <> 'CANCELLED' OR invoice_code IS NULL OR cancel_reason IS NOT NULL)");
+                            t.HasCheckConstraint("ck_orders_cancellation", "(status = 'CANCELLED') = (cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) AND (status <> 'CANCELLED' OR invoice_code IS NULL OR cancel_reason IS NOT NULL) AND (status = 'CANCELLED' OR cancel_reason IS NULL)");
+
+                            t.HasCheckConstraint("ck_orders_change_within_cash", "change_amount <= cash_received");
 
                             t.HasCheckConstraint("ck_orders_completed_has_invoice", "status <> 'COMPLETED' OR (invoice_code IS NOT NULL AND payment_attempt_id IS NOT NULL AND collected_by_id IS NOT NULL AND completed_at IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_orders_debt_has_customer", "debt_amount = 0 OR customer_id IS NOT NULL");
 
+                            t.HasCheckConstraint("ck_orders_debt_within_amount_due", "debt_amount <= amount_due");
+
                             t.HasCheckConstraint("ck_orders_draft_has_no_invoice", "status <> 'DRAFT' OR (invoice_code IS NULL AND payment_attempt_id IS NULL AND completed_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_orders_draft_has_no_money", "status <> 'DRAFT' OR (cash_received = 0 AND change_amount = 0 AND debt_amount = 0)");
+
+                            t.HasCheckConstraint("ck_orders_no_discount_type_no_discount", "order_discount_type IS NOT NULL OR order_discount_amount = 0");
 
                             t.HasCheckConstraint("ck_orders_offline_details", "is_offline = (device_id IS NOT NULL AND last_connected_at IS NOT NULL AND temporary_code IS NOT NULL AND synced_at IS NOT NULL)");
 
@@ -1666,7 +1706,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_order_lines_discounted_price", "unit_price >= 0 AND discounted_price BETWEEN 0 AND unit_price");
 
+                            t.HasCheckConstraint("ck_order_lines_no_discount_keeps_price", "discount_type IS NOT NULL OR discounted_price = unit_price");
+
                             t.HasCheckConstraint("ck_order_lines_quantity", "quantity > 0");
+
+                            t.HasCheckConstraint("ck_order_lines_unit_cost_price", "unit_cost_price >= 0");
                         });
                 });
 
@@ -1839,6 +1883,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("pending_orders", null, t =>
                         {
+                            t.HasCheckConstraint("ck_pending_orders_amounts", "amount_kept >= 0 AND server_amount_due >= 0");
+
+                            t.HasCheckConstraint("ck_pending_orders_discarded_has_note", "status <> 'DISCARDED' OR note IS NOT NULL");
+
                             t.HasCheckConstraint("ck_pending_orders_recorded_has_order", "(status = 'RECORDED') = (order_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_pending_orders_resolution", "(status = 'WAITING') = (resolved_by_id IS NULL AND resolved_at IS NULL)");

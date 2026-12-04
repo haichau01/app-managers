@@ -13,10 +13,21 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
     {
         // Bán, huỷ bán đến từ đơn; còn lại đến từ phiếu kho. Có đúng một nguồn (mục 9.3)
         builder.ToTable("stock_movements", table =>
+        {
             table.HasCheckConstraint(
                 "ck_stock_movements_source_matches_kind",
                 "(kind IN ('SALE', 'SALE_CANCELLED') AND order_id IS NOT NULL AND stock_document_id IS NULL)"
-                + " OR (kind NOT IN ('SALE', 'SALE_CANCELLED') AND stock_document_id IS NOT NULL AND order_id IS NULL)"));
+                + " OR (kind NOT IN ('SALE', 'SALE_CANCELLED') AND stock_document_id IS NOT NULL AND order_id IS NULL)");
+            // Dương là vào, âm là ra (mục 9.3). Kiểm kho, tồn ban đầu ghi chênh lệch nên âm hay dương đều được
+            table.HasCheckConstraint(
+                "ck_stock_movements_quantity_sign_matches_kind",
+                "(kind IN ('SALE', 'PURCHASE_CANCELLED') AND quantity < 0)"
+                + " OR (kind = 'SALE_CANCELLED' AND quantity > 0)"
+                + " OR (kind = 'PURCHASE' AND quantity >= 0)"
+                + " OR kind IN ('STOCKTAKE', 'OPENING')");
+            // Giá vốn tính ra âm thì giữ giá vốn cũ, nên không bao giờ âm (mục 6.6, quy tắc 7)
+            table.HasCheckConstraint("ck_stock_movements_cost_prices", "unit_cost_price >= 0 AND cost_price_after >= 0");
+        });
         builder.IsAppendOnly();
 
         builder.Property(movement => movement.Quantity).HasPrecision(13, 3);

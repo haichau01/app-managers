@@ -21,6 +21,9 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
             table.HasCheckConstraint(
                 "ck_order_lines_amounts",
                 "list_amount >= 0 AND line_amount >= 0 AND allocated_order_discount >= 0 AND net_revenue >= 0 AND cost_amount >= 0");
+            // Không giảm thì giá mới bằng đơn giá; giá vốn không âm (mục 6.6, quy tắc 7)
+            table.HasCheckConstraint("ck_order_lines_no_discount_keeps_price", "discount_type IS NOT NULL OR discounted_price = unit_price");
+            table.HasCheckConstraint("ck_order_lines_unit_cost_price", "unit_cost_price >= 0");
         });
 
         builder.Property(line => line.CategoryName).HasMaxLength(50);

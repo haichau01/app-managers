@@ -12,6 +12,8 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.ToTable("products", table =>
         {
             table.HasCheckConstraint("ck_products_sale_price", "sale_price >= 0");
+            // Giá vốn tính ra âm thì giữ giá vốn cũ, nên không bao giờ âm (mục 6.6, quy tắc 7)
+            table.HasCheckConstraint("ck_products_cost_price", "cost_price >= 0");
             table.HasCheckConstraint("ck_products_discount_matches_type", DiscountChecks.DiscountMatchesType);
             table.HasCheckConstraint("ck_products_discount_range", DiscountChecks.DiscountValuesInRange);
             // Tồn được âm (mục 9.3); đang theo dõi kho thì phải biết bật từ lúc nào (mục 6.6)

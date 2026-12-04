@@ -16,6 +16,8 @@ internal sealed class StockDocumentConfiguration : IEntityTypeConfiguration<Stoc
             table.HasCheckConstraint("ck_stock_documents_total_amount", "total_amount >= 0");
             // Chỉ phiếu nhập trả tiền hàng từ quỹ (mục 9.3, quy_id)
             table.HasCheckConstraint("ck_stock_documents_fund_only_for_purchase", "fund_id IS NULL OR kind = 'PURCHASE'");
+            // Kiểm kho không có đơn giá, thành tiền (mục 9.3, dong_phieu_kho)
+            table.HasCheckConstraint("ck_stock_documents_stocktake_has_no_amount", "kind <> 'STOCKTAKE' OR total_amount = 0");
             table.HasCheckConstraint("ck_stock_documents_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 

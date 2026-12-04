@@ -32,12 +32,28 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             table.HasCheckConstraint(
                 "ck_orders_cancellation",
                 "(status = 'CANCELLED') = (cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL)"
-                + " AND (status <> 'CANCELLED' OR invoice_code IS NULL OR cancel_reason IS NOT NULL)");
+                + " AND (status <> 'CANCELLED' OR invoice_code IS NULL OR cancel_reason IS NOT NULL)"
+                + " AND (status = 'CANCELLED' OR cancel_reason IS NULL)");
             table.HasCheckConstraint("ck_orders_debt_has_customer", "debt_amount = 0 OR customer_id IS NOT NULL");
             // Đơn ngoại tuyến có máy bán, lần kết nối cuối, mã tạm, giờ đồng bộ (mục 4.10)
             table.HasCheckConstraint(
                 "ck_orders_offline_details",
                 "is_offline = (device_id IS NOT NULL AND last_connected_at IS NOT NULL AND temporary_code IS NOT NULL AND synced_at IS NOT NULL)");
+            // Khách đưa trừ thối là tiền mặt vào quỹ, không âm (mục 6.1, quy tắc 14); ghi nợ = phải trả − tổng khoản thanh toán (mục 9.3)
+            table.HasCheckConstraint("ck_orders_change_within_cash", "change_amount <= cash_received");
+            table.HasCheckConstraint("ck_orders_debt_within_amount_due", "debt_amount <= amount_due");
+            // Kiểu giảm cả đơn để trống nghĩa là không giảm
+            table.HasCheckConstraint(
+                "ck_orders_no_discount_type_no_discount",
+                "order_discount_type IS NOT NULL OR order_discount_amount = 0");
+            // Phải trả = tổng thành tiền − giảm cả đơn (mục 6.1, quy tắc 4); thu thiếu ở 4.10.8 đã cộng vào giảm cả đơn
+            table.HasCheckConstraint(
+                "ck_orders_amount_due_matches_lines",
+                "invoice_code IS NULL OR amount_due = total_line_amount - order_discount_amount");
+            // Đơn lưu tạm chưa thu tiền, chưa ghi nợ
+            table.HasCheckConstraint(
+                "ck_orders_draft_has_no_money",
+                "status <> 'DRAFT' OR (cash_received = 0 AND change_amount = 0 AND debt_amount = 0)");
             table.HasCheckConstraint("ck_orders_version", "version >= 0");
         });
 
@@ -65,5 +81,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(order => order.ClientOrderId).IsUnique();
         builder.HasIndex(order => order.PaymentAttemptId).IsUnique();
         builder.HasIndex(order => order.RecreatedFromOrderId).IsUnique();
+        // Danh sách hoá đơn, báo cáo lọc theo giờ hoàn tất; tab Đã huỷ lọc theo giờ huỷ (M08, mục 11.1)
+        builder.HasIndex(order => order.CompletedAt);
+        builder.HasIndex(order => order.CancelledAt).HasFilter("cancelled_at IS NOT NULL");
     }
 }
