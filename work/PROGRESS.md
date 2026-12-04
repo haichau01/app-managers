@@ -43,6 +43,11 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Review bước 1: luật đặt tên chạy khi build (`code-reviewer`, điểm 2)**
+
+- [x] Đã thử: trường private sai tên vẫn build qua. Luật ngoặc nhọn và namespace một dòng thì có chạy. Nguyên nhân: luật đặt tên cần khai mức của IDE1006
+- [x] `.editorconfig`: thêm `dotnet_diagnostic.IDE1006.severity`; `const` và `static readonly` đặt PascalCase; các trường private khác `_camelCase`. Đã thử: chỉ 2 trường sai tên bị báo, code hiện có không phải sửa
+
 **Review bước 1: chặn làm tròn ngầm (`code-reviewer`, điểm 1, 4, 5, 6, 8)**
 
 - [x] Đã thử, đúng như agent báo: `Convert.ToInt64(decimal)`, `decimal.ToInt64`, `decimal.Truncate`, `Math.Floor/Ceiling(decimal)` và phép ép `(long)amount` đều build qua. Mỗi cách đều làm tròn khác AwayFromZero, đi vòng qua `MoneyRounding`

@@ -31,7 +31,25 @@ dotnet_sort_system_directives_first = true
 # vẫn kiểm tra tên lớp, hàm, thuộc tính, sự kiện, tham số.
 dotnet_code_quality.CA1716.analyzed_symbol_kinds = NamedType, Method, Property, Event, Parameter
 
-# Trường private đặt tên dạng _camelCase
+# Luật đặt tên chỉ chạy khi build nếu khai mức của IDE1006 (".severity" của từng luật không đủ)
+dotnet_diagnostic.IDE1006.severity = warning
+
+# Hằng và trường static readonly đặt tên PascalCase, như ErrorCodes.NotFound
+dotnet_naming_rule.constant_fields_pascal.severity = warning
+dotnet_naming_rule.constant_fields_pascal.symbols = constant_fields
+dotnet_naming_rule.constant_fields_pascal.style = pascal_case
+dotnet_naming_symbols.constant_fields.applicable_kinds = field
+dotnet_naming_symbols.constant_fields.required_modifiers = const
+
+dotnet_naming_rule.static_readonly_fields_pascal.severity = warning
+dotnet_naming_rule.static_readonly_fields_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_fields_pascal.style = pascal_case
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+# Các trường private khác đặt tên dạng _camelCase
 dotnet_naming_rule.private_fields_underscore.severity = warning
 dotnet_naming_rule.private_fields_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_underscore.style = underscore_camel_case
