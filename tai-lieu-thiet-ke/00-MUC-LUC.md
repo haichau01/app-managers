@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.9 · 04/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.10 · 04/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.9 · 04/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.10** (04/12/2026): sửa 2 bảng ở mục 9.3. Người dùng đồng ý ngày 04/12/2026 (câu T3, T14 ở [thiết kế source base](../work/2026-12-04-thiet-ke-source-base.md#13-quyết-định-và-câu-hỏi-còn-mở)). Mỗi chỗ sửa có ghi chú *(Thêm ở 1.10)* hoặc *(Sửa ở 1.10)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T3 | `nhat_ky` thêm `nguon` (NGUOI_DUNG / ADMIN / HE_THONG); `nguoi_dung_id` chỉ bắt buộc khi NGUOI_DUNG | Lệnh admin trên máy chủ (tạo chủ tiệm đầu tiên, đặt lại mật khẩu) không có người dùng đăng nhập. Ghi rõ nguồn để nhật ký không có dòng "không biết ai làm" | Mục 9.3 |
+| T14 | `phieu_thu_no` thêm `cach_tru` (CU_NHAT_TRUOC / MOT_HOA_DON) | Gửi lại phiếu thu nợ cùng mã (N31) cần biết người dùng đã chọn cách trừ nào. Nếu không lưu, máy chủ không phân biệt được "gửi lại" với "đổi sang trừ một hoá đơn" | Mục 9.3 |
 
 **Thay đổi ở phiên bản 1.9** (04/12/2026): thêm 4 quy tắc N31–N34. Người dùng đồng ý ngày 04/12/2026, sau [rà soát thiết kế source base](../work/2026-12-04-ra-soat-thiet-ke-app-managers.md). Lý do chung: tài liệu 1.8 chưa nói các tình huống này, nên lập trình có thể làm sai tiền, sai kho hoặc mất sửa đổi. Mỗi chỗ thêm có ghi chú *(Thêm ở 1.9…)*.
 

@@ -355,6 +355,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | trang_thai | HIEU_LUC / DA_HUY | Có |  |
 | ly_do_huy, nguoi_huy_id, huy_luc | – | Khi huỷ |  |
 | ma_chong_trung | chuỗi 36 | Có | Không trùng |
+| cach_tru | CU_NHAT_TRUOC / MOT_HOA_DON | Có | Cách trừ người dùng chọn ở M22. MOT_HOA_DON thì có đúng một phân bổ. Dùng để so khi gửi lại cùng mã chống trùng (N31). *(Thêm ở 1.10)* |
 
 **phan_bo_thu_no: Phân bổ thu nợ** `[ĐX]`
 
@@ -419,7 +420,8 @@ Biến động kho chỉ thêm, không sửa, không xoá.
 
 | Trường | Kiểu | BB | Ghi chú |
 |---|---|:---:|---|
-| nguoi_dung_id | FK nguoi_dung | Có | |
+| nguon | NGUOI_DUNG / ADMIN / HE_THONG | Có | Ai làm thay đổi: người dùng trên app; admin chạy lệnh trên máy chủ (ví dụ đặt lại mật khẩu); hệ thống tự làm. *(Thêm ở 1.10)* |
+| nguoi_dung_id | FK nguoi_dung | Khi NGUOI_DUNG | Trống khi ADMIN hoặc HE_THONG. *(Sửa ở 1.10, trước là bắt buộc)* |
 | hanh_dong | chuỗi 50 | Có | Ví dụ HUY_HOA_DON, DOI_GIA |
 | doi_tuong, doi_tuong_id | chuỗi, bigint | Có | Loại và mã bản ghi bị tác động |
 | truoc, sau | json (dữ liệu dạng văn bản có cấu trúc) | Không | Không ghi mật khẩu |

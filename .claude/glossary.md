@@ -48,6 +48,8 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Tồn kho | `StockQuantity` | |
 | Mảng kinh doanh | `BusinessLine` | |
 | Hoá đơn | `Invoice` | Đơn đã hoàn tất, không có entity riêng |
+| Nguồn của nhật ký (`nhat_ky.nguon`) | `ActorType` | Cột `actor_type`; `UserId` trống khi không phải `USER` |
+| Cách trừ khi thu nợ (`phieu_thu_no.cach_tru`) | `AllocationMode` | Cột `allocation_mode` |
 
 ## Lớp dùng chung (mục 4 thiết kế source base)
 
@@ -97,5 +99,7 @@ Dùng chung cho cơ sở dữ liệu và JSON.
 | BAN, HUY_BAN, HUY_NHAP | `SALE`, `SALE_CANCELLED`, `PURCHASE_CANCELLED` |
 | CHO, DA_GHI, DA_BO | `WAITING`, `RECORDED`, `DISCARDED` |
 | RUA_XE | `CAR_WASH` |
+| NGUOI_DUNG, ADMIN, HE_THONG (nguồn nhật ký) | `USER`, `ADMIN`, `SYSTEM` |
+| CU_NHAT_TRUOC, MOT_HOA_DON (cách trừ khi thu nợ) | `OLDEST_FIRST`, `SINGLE_INVOICE` |
 
 Giữ nguyên mã người dùng thấy: DH, HD, SP, PT, PC, CQ, TN, NK, KK, TD, TB.

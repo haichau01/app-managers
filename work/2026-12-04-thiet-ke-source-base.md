@@ -4,7 +4,7 @@
 
 Nguồn: đề xuất của `system-architect`, hai lần rà soát ([03/12](2026-12-03-ra-soat-source-base.md), [04/12](2026-12-04-ra-soat-thiet-ke-app-managers.md)) và lần rà soát cuối ngày 04/12/2026. Các quyết định người dùng đã chốt ở mục 13.
 
-**Còn hỏi trước bước 3:** T3 (nhật ký của lệnh admin) và T14 (cột lưu "chọn hoá đơn" khi thu nợ). Cả hai đổi mục 9.3 nên cần người dùng đồng ý.
+**T3, T14 đã trả lời** (04/12/2026), ghi vào mục 9.3, tài liệu phiên bản 1.10.
 
 ## 1. Cấu trúc
 
@@ -99,7 +99,7 @@ Bảng dưới áp dụng cho bộ project của module. Phần chung theo cùng
 - **Entity dùng chung cho nghiệp vụ và EF**, `private set`, đổi trạng thái qua phương thức. Entity khác phân hệ nối bằng id, không có navigation.
 - **Id** là `bigint identity`, khớp `nhat_ky.doi_tuong_id bigint` (9.3).
 - **Không trả entity ra API.** Kiểu ra của `Application` dùng luôn cho JSON; chỉ chép sang DTO khác khi phải giữ tương thích bản app cũ. Thu ngân có kiểu riêng, không có giá vốn.
-- **Interface** chỉ tạo khi phần hiện thực cần thứ `Application` không được tham chiếu. `ICurrentUser` hiện thực ở `Host`; khi chạy lệnh dòng lệnh thì theo T3.
+- **Interface** chỉ tạo khi phần hiện thực cần thứ `Application` không được tham chiếu. `ICurrentUser` hiện thực ở `Host`; khi chạy lệnh dòng lệnh thì nhật ký ghi nguồn `ADMIN`, không có người dùng (T3).
 - **Lỗi nghiệp vụ:** `BusinessRuleException` có `Code`, `Kind` (`Invalid`, `Forbidden`, `NotFound`, `Conflict`) và **dữ liệu kèm** (từ điển, không chứa thông tin khách), ví dụ mã phiếu đã ghi (N31), giờ thu và id hoá đơn (4.3 bước 3). Không chứa mã HTTP. Ném lỗi nghĩa là **không lưu gì**.
 - **Từ chối nhưng vẫn phải lưu** thì trả kết quả và commit: đăng nhập sai (tăng số lần sai, ghi nhật ký), đơn ngoại tuyến vào Chờ xử lý.
 - **Xoá sản phẩm:** máy khác vừa thêm vào đơn thì khoá ngoại chặn; đổi đúng lỗi này thành `Conflict`, không để 500.
@@ -269,7 +269,7 @@ Chỉ use case ngoài cùng gọi `RunInTransactionAsync`. "Huỷ và tạo lạ
 | Lưu tạm | `ClientOrderId` giữ suốt đời đơn nên **không** mặc nhiên là gửi lại. Đơn không còn lưu tạm: từ chối, báo trạng thái mới. Nội dung giống hệt: coi là thành công. Khác nội dung: đúng phiên bản thì lưu và tăng phiên bản, sai thì từ chối (N32) |
 | Thu nợ, phiếu kho, phiếu quỹ | Qua `IdempotencyCheck`. Giống hệt: trả kết quả cũ (NT19). Khác: từ chối (`Conflict`), kèm mã phiếu đã ghi (N31) |
 
-- "Giống hệt" là so dữ liệu người dùng gửi, sau khi chuẩn hoá (cắt khoảng trắng, số lẻ). Không so phần máy chủ tự tính như mã phiếu, giờ, tồn sổ. Thu nợ không so cách chia khi app tự chia; phân biệt "tự chia" với "chọn hoá đơn" theo T14.
+- "Giống hệt" là so dữ liệu người dùng gửi, sau khi chuẩn hoá (cắt khoảng trắng, số lẻ). Không so phần máy chủ tự tính như mã phiếu, giờ, tồn sổ. Thu nợ so cả `allocation_mode` (T14): `OLDEST_FIRST` thì không so phần chia vào từng hoá đơn, vì máy chủ tự tính; `SINGLE_INVOICE` thì so cả hoá đơn được chọn.
 - Sau khi bị từ chối vì khác nội dung, app chỉ sinh mã mới khi người dùng chủ động tạo phiếu khác.
 - Ràng buộc không trùng ở PostgreSQL là lớp cuối. Hai dòng của một lần chuyển quỹ cùng mã, nên ràng buộc là (mã, chiều).
 
@@ -430,8 +430,8 @@ Test C# tự tạo container riêng, không đọc chuỗi kết nối của má
 |---|---|---|
 | 1 | `.gitignore`, `.dockerignore`, 7 project ở mục 1, `UnitTests`, analyzer và `BannedSymbols.txt`, React trống với proxy Vite, ESLint, Prettier, `/api/health` | Build, test, lint qua; cố ý tham chiếu sai, kể cả bắc cầu, thì báo lỗi; dùng `double` hay `Math.Round` thì báo lỗi; `Api` dùng được trạng thái dạng chuỗi mà không tham chiếu `Domain`; `AddValidation()` kiểm tra được kiểu ở project khác và trả lỗi có `code` |
 | 2 | Bật Docker. Dockerfile (ICU, tzdata), Compose bộ thử, Caddy, `IntegrationTests` với Testcontainers | Mở được qua HTTPS; API sai đường dẫn trả 404 JSON; app sau Caddy nhận đúng địa chỉ gốc; múi giờ Việt Nam và bỏ dấu đúng trong container |
-| 3 | Cần T3, T14 trước. Bổ sung đủ tên cột vào từ vựng; 21 bảng, `counters`, ràng buộc `CHECK` theo loại giao dịch quỹ, migration đầu, `migrate`, test ranh giới module và phân hệ | Test tên bảng, cột theo từ vựng; script migration chạy từ `Host`, model khớp snapshot; ràng buộc theo 9.3; `database-reviewer` |
-| 4 | `UnitOfWork`, `RowLocks`, `CodeGenerator`, `AuditLogger`, `VietnamClock`, `DiacriticsRemover`, `init`; `ICurrentUser` cho lệnh dòng lệnh theo T3 | Cấp mã song song không trùng; deadlock thì chạy lại; khoá mã chống trùng chặn được hai lần ghi song song; biên 00:00; `database-reviewer` xem hàm băm khoá |
+| 3 | Bổ sung đủ tên cột vào từ vựng; 21 bảng, `counters`, ràng buộc `CHECK` theo loại giao dịch quỹ, migration đầu, `migrate`, test ranh giới module và phân hệ | Test tên bảng, cột theo từ vựng; script migration chạy từ `Host`, model khớp snapshot; ràng buộc theo 9.3; `database-reviewer` |
+| 4 | `UnitOfWork`, `RowLocks`, `CodeGenerator`, `AuditLogger`, `VietnamClock`, `DiacriticsRemover`, `init`; `ICurrentUser` cho lệnh dòng lệnh: nguồn `ADMIN` (T3) | Cấp mã song song không trùng; deadlock thì chạy lại; khoá mã chống trùng chặn được hai lần ghi song song; biên 00:00; `database-reviewer` xem hàm băm khoá |
 | 5 | Vỏ React: khung menu theo vai trò, `httpClient` và `ApiError`, `ScreenState` | 360 px, chữ 130%; đủ trạng thái lỗi và mất mạng |
 | 6 | Đăng nhập, phiên, quyền, M01, `reset-password` | TC F01; sai 5 lần, cả khi gửi song song; `Origin` lạ bị chặn; `security-auditor` |
 | 7 | Cài đặt, người dùng, màn xem nhật ký (M20) | TC F37, F36; hai chủ tiệm khoá nhau song song vẫn còn một người; thu ngân không xem được nhật ký |
@@ -493,8 +493,8 @@ Test C# tự tạo container riêng, không đọc chuỗi kết nối của má
 |---|---|---|---|
 | T1 | Giai đoạn 0 chưa xong (chủ tiệm chưa duyệt giao diện, N30) | Làm nền tảng song song; giai đoạn 1 không phụ thuộc M03–M06 | Bước 1 |
 | T2 | Chưa nói ai tạo chủ tiệm đầu tiên | Lệnh `init` trên máy chủ | Bước 4 |
-| T3 | `nhat_ky.nguoi_dung_id` bắt buộc, nhưng lệnh của admin không có người dùng | Cho phép trống khi do admin hoặc hệ thống; **đổi 9.3, cần đồng ý** | Bước 3 |
-| T14 | Thu nợ "tự chia" hay "chọn hoá đơn": `phieu_thu_no` (9.3) chưa có cột lưu cách chia, nên không so được khi gửi lại | Thêm cột cách chia; **đổi 9.3, cần đồng ý** | Bước 3 |
+| T3 | `nhat_ky.nguoi_dung_id` bắt buộc, nhưng lệnh của admin không có người dùng | **Đã chốt 04/12:** thêm `nhat_ky.nguon` (người dùng, admin, hệ thống); `nguoi_dung_id` trống khi admin hoặc hệ thống. Tài liệu 1.10 | Bước 3 |
+| T14 | Thu nợ "tự chia" hay "chọn hoá đơn": `phieu_thu_no` (9.3) chưa có cột lưu cách chia, nên không so được khi gửi lại | **Đã chốt 04/12:** thêm `phieu_thu_no.cach_tru` (cũ nhất trước, một hoá đơn). Tài liệu 1.10 | Bước 3 |
 | T4 | M01 báo riêng "đã bị khoá", có thể lộ tên đăng nhập có thật (trái F01) | Chỉ báo khi mật khẩu đúng | Bước 6 |
 | T5 | M11 bật theo dõi kho thì mở M24, nhưng M24 ở giai đoạn 3 | Ẩn công tắc đến giai đoạn 3 | Bước 9 |
 | T6 | Người khác đăng nhập cùng máy thì phiên cũ ra sao | Kết thúc phiên cũ, không xoá đơn trên máy | Bước 6 |

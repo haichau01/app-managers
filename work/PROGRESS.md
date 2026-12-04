@@ -6,10 +6,10 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.10, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1, 2 xong. Bước 2: `Host` phục vụ React, `IntegrationTests` (Testcontainers), file khoá NuGet, Dockerfile, Compose bộ thử với Caddy HTTPS 8443, header bảo mật, đã review. Tiếp theo bước 3 (cần trả lời T3, T14 trước) |
+| Code | Giai đoạn 1: bước 1, 2 xong. Bước 2: `Host` phục vụ React, `IntegrationTests` (Testcontainers), file khoá NuGet, Dockerfile, Compose bộ thử với Caddy HTTPS 8443, header bảo mật, đã review. Tiếp theo bước 3 (T3, T14 đã trả lời) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -25,7 +25,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Trả lời Q1, Q2 và sửa 16 điểm ở [rà soát AppManagers](2026-12-04-ra-soat-thiet-ke-app-managers.md)
 - [x] Ghi quy tắc cần thiết vào tài liệu thiết kế: N31–N34, phiên bản 1.9
 - [ ] Chủ tiệm xem N31–N34 (trang chủ tiệm duyệt, phần E)
-- [ ] Trước bước 3: trả lời T3 và T14 (cột lưu cách chia của phiếu thu nợ) ở [thiết kế source base](2026-12-04-thiet-ke-source-base.md#13-quyết-định-và-câu-hỏi-còn-mở)
+- [x] Trước bước 3: trả lời T3 và T14 (cột lưu cách chia của phiếu thu nợ) ở [thiết kế source base](2026-12-04-thiet-ke-source-base.md#13-quyết-định-và-câu-hỏi-còn-mở)
 - [x] Chốt K1b, K3–K7, K9, K12: [thiết kế source base](2026-12-04-thiet-ke-source-base.md). T1 làm song song; T2–T13 hỏi khi làm tới
 - [x] Lên kế hoạch bắt đầu: bước 0 (commit đầu) và chia bước 1 thành 1a–1f
 - [x] Bước 1, việc 1a: tệp cấu hình repo
@@ -47,6 +47,13 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026 (tiếp)
+
+**Trả lời T3, T14: tài liệu thiết kế 1.10** (người dùng đồng ý sửa 9.3)
+
+- [x] T3: `nhat_ky` thêm `nguon` (NGUOI_DUNG / ADMIN / HE_THONG); `nguoi_dung_id` chỉ bắt buộc khi NGUOI_DUNG. Lệnh admin trên máy chủ ghi rõ là admin, không để dòng không rõ ai làm
+- [x] T14: `phieu_thu_no` thêm `cach_tru` (CU_NHAT_TRUOC / MOT_HOA_DON), để gửi lại cùng mã chống trùng so được cách trừ (N31)
+- [x] Tăng phiên bản ở `00-MUC-LUC.md`, ghi lý do; từ vựng thêm `actor_type`, `allocation_mode` và giá trị enum; cập nhật [thiết kế source base](2026-12-04-thiet-ke-source-base.md)
+- Chưa sửa trang chủ tiệm duyệt: hai thay đổi là kỹ thuật, chủ tiệm không cần duyệt
 
 **Bước 2, việc 2e: review (`code-reviewer`, `security-auditor`)**
 
