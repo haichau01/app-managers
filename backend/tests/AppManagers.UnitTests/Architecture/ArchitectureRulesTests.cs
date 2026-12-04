@@ -40,9 +40,7 @@ public sealed class ArchitectureRulesTests
         var rule = Types()
             .That().ResideInAssembly(HostAssembly)
             .And().DoNotHaveFullNameMatching(ProgramClassPattern)
-            .Should().NotDependOnAny(infrastructureTypes)
-            // Host hiện chỉ có Program; khi đó luật đúng hiển nhiên chứ không lỗi
-            .WithoutRequiringPositiveResults();
+            .Should().NotDependOnAny(infrastructureTypes);
 
         AssertNoViolations(rule);
     }

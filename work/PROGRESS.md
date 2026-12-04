@@ -43,6 +43,11 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Review bước 1: test kiến trúc chặt hơn (`code-reviewer`, điểm 3, 7)**
+
+- [x] Luật `Host` bỏ `WithoutRequiringPositiveResults`: `Host` đã có lớp ngoài `Program`, nên bộ lọc chọn sai sẽ làm test đỏ thay vì xanh mà không kiểm tra gì
+- [x] Thêm test: không `.csproj` nào trong `backend/src` tự khai `DisableTransitiveProjectReferences`. Đã thử: thêm dòng đó vào `CarWash.Api.csproj` thì test đỏ đúng project
+
 **Review bước 1: luật đặt tên chạy khi build (`code-reviewer`, điểm 2)**
 
 - [x] Đã thử: trường private sai tên vẫn build qua. Luật ngoặc nhọn và namespace một dòng thì có chạy. Nguyên nhân: luật đặt tên cần khai mức của IDE1006

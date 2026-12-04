@@ -65,6 +65,16 @@ public sealed class ProjectReferenceTests
         Assert.Equal("true", setting);
     }
 
+    [Theory]
+    [MemberData(nameof(ProjectNames))]
+    public void ProjectDoesNotOverrideTransitiveReferenceSetting(string projectName)
+    {
+        var projectFile = XDocument.Load(FindSourceProjectFiles()[projectName]);
+
+        // Một .csproj tự bật lại tham chiếu bắc cầu thì project đó dùng được kiểu của project gián tiếp
+        Assert.Empty(projectFile.Descendants("DisableTransitiveProjectReferences"));
+    }
+
     private static Dictionary<string, string> FindSourceProjectFiles() =>
         Directory
             .EnumerateFiles(RepositoryPaths.BackendSource, "*.csproj", SearchOption.AllDirectories)
