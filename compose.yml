@@ -1,7 +1,8 @@
 # Bộ THỬ trên máy lập trình (mục 10 thiết kế source base). Không dùng cho bán thật:
 # bộ thật đặt ở thư mục riêng ngoài repo, tên app-managers-prod, volume external.
 #   docker compose up -d --build      mở https://localhost:8443
-#   docker compose run --rm migrate   chạy migration (lần đầu và sau mỗi lần có migration mới)
+#   docker compose run --rm --build migrate   chạy migration (lần đầu và sau mỗi lần có migration mới;
+#                                             --build để image có migration mới nhất)
 # Giá trị bí mật lấy từ file .env (chép từ .env.example), không ghi vào đây.
 name: app-managers-dev
 

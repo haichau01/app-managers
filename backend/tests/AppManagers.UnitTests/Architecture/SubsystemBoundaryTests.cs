@@ -78,7 +78,7 @@ public sealed class SubsystemBoundaryTests
             // Application chưa có use case nào; Reports chưa có gì
             .WithoutRequiringPositiveResults();
 
-        AssertNoViolations(rule);
+        ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class SubsystemBoundaryTests
             .Should().NotDependOnAny(abstractions)
             .WithoutRequiringPositiveResults();
 
-        AssertNoViolations(rule);
+        ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     /// <summary>Phần chung theo cùng quy tắc: Domain của Auth, Settings không dùng Application hay Abstractions (mục 1).</summary>
@@ -105,7 +105,7 @@ public sealed class SubsystemBoundaryTests
             .That().ResideInNamespaceMatching(@"^AppManagers\.Shared\.[A-Za-z]+\.Domain(\..*)?$")
             .Should().NotDependOnAny(applicationTypes);
 
-        AssertNoViolations(rule);
+        ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     // CarWash.Domain.Sales, CarWash.Application.Sales.Checkout... thì phân hệ là Sales
@@ -117,15 +117,4 @@ public sealed class SubsystemBoundaryTests
 
     private static string CarWashNamespacePattern(IEnumerable<string> subsystems) =>
         $@"^CarWash\.(Domain|Application)\.({string.Join('|', subsystems)})(\..*)?$";
-
-    private static void AssertNoViolations(ArchRule<ArchUnitNET.Domain.IType> rule)
-    {
-        var violations = rule
-            .Evaluate(Architecture)
-            .Where(result => !result.Passed)
-            .Select(result => result.Description)
-            .ToList();
-
-        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
-    }
 }

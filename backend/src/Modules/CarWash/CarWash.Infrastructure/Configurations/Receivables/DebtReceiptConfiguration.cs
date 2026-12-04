@@ -15,7 +15,7 @@ internal sealed class DebtReceiptConfiguration : IEntityTypeConfiguration<DebtRe
         builder.ToTable("debt_receipts", table =>
         {
             table.HasCheckConstraint("ck_debt_receipts_amounts", "amount > 0 AND cash_received >= 0 AND change_amount >= 0");
-            table.HasCheckConstraint("ck_debt_receipts_cancellation", DocumentChecks.CancellationMatchesStatus);
+            table.HasCheckConstraint("ck_debt_receipts_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 
         builder.Property(receipt => receipt.Code).HasMaxLength(20);

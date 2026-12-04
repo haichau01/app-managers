@@ -12,8 +12,8 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.ToTable("products", table =>
         {
             table.HasCheckConstraint("ck_products_sale_price", "sale_price >= 0");
-            table.HasCheckConstraint("ck_products_discount_matches_type", DocumentChecks.DiscountMatchesType);
-            table.HasCheckConstraint("ck_products_discount_range", DocumentChecks.DiscountValuesInRange);
+            table.HasCheckConstraint("ck_products_discount_matches_type", DiscountChecks.DiscountMatchesType);
+            table.HasCheckConstraint("ck_products_discount_range", DiscountChecks.DiscountValuesInRange);
             // Tồn được âm (mục 9.3); đang theo dõi kho thì phải biết bật từ lúc nào (mục 6.6)
             table.HasCheckConstraint(
                 "ck_products_stock_tracked_since",

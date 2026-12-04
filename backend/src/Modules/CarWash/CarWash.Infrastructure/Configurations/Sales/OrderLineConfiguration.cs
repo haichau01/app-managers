@@ -16,8 +16,8 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
             // Giá mới là giá chuẩn để tính: 0 ≤ giá mới ≤ đơn giá (mục 9.3)
             table.HasCheckConstraint("ck_order_lines_discounted_price", "unit_price >= 0 AND discounted_price BETWEEN 0 AND unit_price");
             // Nhập theo giá mới thì không có số tiền hay phần trăm giảm
-            table.HasCheckConstraint("ck_order_lines_discount_matches_type", DocumentChecks.DiscountMatchesType);
-            table.HasCheckConstraint("ck_order_lines_discount_range", DocumentChecks.DiscountValuesInRange);
+            table.HasCheckConstraint("ck_order_lines_discount_matches_type", DiscountChecks.DiscountMatchesType);
+            table.HasCheckConstraint("ck_order_lines_discount_range", DiscountChecks.DiscountValuesInRange);
             table.HasCheckConstraint(
                 "ck_order_lines_amounts",
                 "list_amount >= 0 AND line_amount >= 0 AND allocated_order_discount >= 0 AND net_revenue >= 0 AND cost_amount >= 0");

@@ -1,6 +1,4 @@
-using AppManagers.Host.Database;
 using AppManagers.Infrastructure.Persistence;
-using CarWash.Infrastructure;
 
 namespace AppManagers.Host.Commands;
 
@@ -14,20 +12,23 @@ internal static class MigrateCommand
 
     public const string MigrationConnectionStringName = "Migration";
 
-    public static async Task RunAsync(IConfiguration configuration, string appConnectionString)
+    private const string MissingMigrationConnectionStringMessage =
+        "Lệnh migrate cần chuỗi kết nối ConnectionStrings:Migration bằng tài khoản chủ cơ sở dữ liệu.";
+
+    /// <param name="addDatabase">Cách nối cơ sở dữ liệu và các module của Program.cs, để hai nơi không lệch nhau.</param>
+    public static async Task RunAsync(
+        IConfiguration configuration,
+        string appConnectionString,
+        Func<IServiceCollection, string, IServiceCollection> addDatabase)
     {
         // Tài khoản chủ cơ sở dữ liệu, chỉ lệnh này dùng; app chạy bằng tài khoản ít quyền
         var ownerConnectionString = configuration.GetConnectionString(MigrationConnectionStringName);
         if (string.IsNullOrWhiteSpace(ownerConnectionString))
         {
-            throw new InvalidOperationException(AppConnectionString.MissingMigrationMessage);
+            throw new InvalidOperationException(MissingMigrationConnectionStringMessage);
         }
 
-        // Cùng cách nối như Program.cs, nhưng bằng tài khoản chủ
-        var services = new ServiceCollection()
-            .AddAppManagersPersistence(ownerConnectionString)
-            .AddCarWashInfrastructure();
-        await using var serviceProvider = services.BuildServiceProvider();
+        await using var serviceProvider = addDatabase(new ServiceCollection(), ownerConnectionString).BuildServiceProvider();
         await using var scope = serviceProvider.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 

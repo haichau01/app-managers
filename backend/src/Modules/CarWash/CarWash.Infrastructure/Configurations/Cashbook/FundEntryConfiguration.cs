@@ -35,7 +35,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         {
             table.HasCheckConstraint("ck_fund_entries_amount", "amount > 0");
             table.HasCheckConstraint("ck_fund_entries_links_match_kind", LinksMatchKind);
-            table.HasCheckConstraint("ck_fund_entries_cancellation", DocumentChecks.CancellationMatchesStatus);
+            table.HasCheckConstraint("ck_fund_entries_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 
         builder.Property(entry => entry.Code).HasMaxLength(20);
@@ -55,8 +55,8 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         // Mã phiếu và mã chống trùng không trùng, trừ hai đầu của một lần chuyển quỹ (mục 9.3; mục 5 thiết kế source base)
         builder.HasIndex(entry => new { entry.Code, entry.Direction }).IsUnique();
         builder.HasIndex(entry => new { entry.IdempotencyKey, entry.Direction }).IsUnique();
-        // Mỗi khoản thanh toán tối đa một BAN_HANG và một HOAN_TIEN; mỗi phiếu thu nợ một THU_NO;
-        // mỗi phân bổ tối đa một HOAN_TIEN; mỗi phiếu nhập tối đa một NHAP_HANG (mục 9.3)
+        // Mỗi khoản thanh toán tối đa một SALE và một REFUND; mỗi phiếu thu nợ một DEBT_COLLECTION;
+        // mỗi phân bổ tối đa một REFUND; mỗi phiếu nhập tối đa một STOCK_PURCHASE (mục 9.3)
         builder.HasIndex(entry => new { entry.PaymentId, entry.Kind }).IsUnique();
         builder.HasIndex(entry => entry.DebtReceiptId).IsUnique();
         builder.HasIndex(entry => entry.DebtAllocationId).IsUnique();

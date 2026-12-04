@@ -24,14 +24,13 @@ if (string.IsNullOrWhiteSpace(appConnectionString))
     throw new InvalidOperationException(AppConnectionString.MissingMessage);
 }
 
-builder.Services.AddAppManagersPersistence(appConnectionString);
-builder.Services.AddCarWashInfrastructure();
-
 if (args is [MigrateCommand.Name])
 {
-    await MigrateCommand.RunAsync(builder.Configuration, appConnectionString);
+    await MigrateCommand.RunAsync(builder.Configuration, appConnectionString, AddDatabase);
     return;
 }
+
+AddDatabase(builder.Services, appConnectionString);
 
 var app = builder.Build();
 
@@ -46,3 +45,9 @@ app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMeth
 app.MapFrontendFallback();
 
 app.Run();
+
+// Một chỗ duy nhất liệt kê module có bảng; app và lệnh migrate cùng dùng
+static IServiceCollection AddDatabase(IServiceCollection services, string connectionString) =>
+    services
+        .AddAppManagersPersistence(connectionString)
+        .AddCarWashInfrastructure();

@@ -44,7 +44,7 @@ public sealed class ArchitectureRulesTests
             .And().DoNotHaveFullNameMatching(MigrateCommandClassPattern)
             .Should().NotDependOnAny(infrastructureTypes);
 
-        AssertNoViolations(rule);
+        ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     /// <summary>
@@ -60,7 +60,7 @@ public sealed class ArchitectureRulesTests
             .That().ResideInAssembly(HostAssembly)
             .Should().NotDependOnAny(moduleInnerTypes);
 
-        AssertNoViolations(rule);
+        ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     [Fact]
@@ -72,11 +72,9 @@ public sealed class ArchitectureRulesTests
 
         var rule = Types()
             .That().ResideInAssembly(CarWashDomainAssembly)
-            .Should().NotDependOnAny(sharedTypesOutsideCommon)
-            // Domain chưa có kiểu nào; khi đó luật đúng hiển nhiên chứ không lỗi
-            .WithoutRequiringPositiveResults();
+            .Should().NotDependOnAny(sharedTypesOutsideCommon);
 
-        AssertNoViolations(rule);
+        ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     /// <summary>
@@ -95,7 +93,7 @@ public sealed class ArchitectureRulesTests
                 .Select(property => $"{type.FullName}.{property.Name} có kiểu {property.PropertyType}"))
             .ToList();
 
-        AssertNone(violations);
+        ArchRuleAssert.None(violations);
     }
 
     private static bool UsesDomainType(Type type)
@@ -110,21 +108,6 @@ public sealed class ArchitectureRulesTests
         return innerTypes.Any(UsesDomainType);
     }
 
-    private static void AssertNoViolations(ArchRule<ArchUnitNET.Domain.IType> rule)
-    {
-        var violations = rule
-            .Evaluate(Architecture)
-            .Where(result => !result.Passed)
-            .Select(result => result.Description)
-            .ToList();
-
-        AssertNone(violations);
-    }
-
-    // In đủ từng vi phạm, mỗi dòng một lớp; Assert.Empty cắt ngắn nội dung
-    private static void AssertNone(List<string> violations) =>
-        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
-
-    // Nạp theo tên vì project chưa có kiểu nào để viết typeof(...)
+    // Nạp theo tên vì CarWash.Application chưa có kiểu nào để viết typeof(...); các project khác nạp cùng cách cho đồng bộ
     private static Assembly LoadAssembly(string assemblyName) => Assembly.Load(new AssemblyName(assemblyName));
 }

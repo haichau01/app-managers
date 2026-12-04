@@ -8,7 +8,8 @@ namespace AppManagers.Infrastructure.Persistence;
 /// Quy ước chung cho mọi bảng, để từng cấu hình EF không phải lặp lại (mục 7 thiết kế source base):
 /// cột, khoá, chỉ mục đặt tên snake_case; enum lưu thành chuỗi CHỮ_HOA kèm CHECK chỉ nhận giá trị có trong enum.
 /// Tên bảng do từng cấu hình đặt theo từ vựng, vì bảng số nhiều không suy ra được từ tên entity.
-/// Tên ràng buộc, chỉ mục mà cấu hình đã đặt thì giữ nguyên.
+/// Tên chỉ mục, ràng buộc CHECK mà cấu hình đã đặt thì giữ nguyên. Tên cột, bộ chuyển enum và tên khoá ngoại
+/// thì luôn đặt lại ở đây: cấu hình không dùng HasColumnName, HasConversion, HasConstraintName.
 /// </summary>
 public static class DatabaseNaming
 {

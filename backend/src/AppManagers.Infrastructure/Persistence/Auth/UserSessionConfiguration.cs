@@ -17,9 +17,8 @@ internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSe
         builder.HasOne<Device>().WithMany().HasForeignKey(session => session.DeviceId);
 
         // Mỗi thiết bị một phiên đang mở (mục 9.3); phiên đã kết thúc giữ lại
-        builder.HasIndex(session => session.DeviceId)
+        builder.HasIndex(session => session.DeviceId, "ux_user_sessions_device_id_open")
             .IsUnique()
-            .HasFilter("ended_at IS NULL")
-            .HasDatabaseName("ux_user_sessions_device_id_open");
+            .HasFilter("ended_at IS NULL");
     }
 }
