@@ -15,6 +15,22 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
         VALUES ('SYSTEM', 'TEST', 'products', 1, now())
         """;
 
+    private const string InsertStockMovementWithSources = """
+        INSERT INTO users (username, display_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+        VALUES ('owner', 'Chủ tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());
+        INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at)
+        VALUES ('Phụ kiện', 1, false, 'CAR_WASH', now(), now());
+        INSERT INTO products (code, category_id, name, unaccented_name, sale_price, allows_fractional_quantity,
+            requires_price_at_sale, is_stock_tracked, stock_quantity, cost_price, status, created_at, updated_at)
+        VALUES ('SP000001', (SELECT id FROM categories), 'Nước rửa', 'nuoc rua', 30000, false,
+            false, false, 0, 0, 'ON_SALE', now(), now());
+        INSERT INTO stock_documents (code, kind, total_amount, status, created_by_id, idempotency_key, created_at, updated_at)
+        VALUES ('TD000001', 'OPENING', 0, 'ACTIVE', (SELECT id FROM users), 'key-1', now(), now());
+        INSERT INTO stock_movements (product_id, kind, quantity, unit_cost_price, stock_quantity_after, cost_price_after,
+            stock_document_id, created_at)
+        VALUES ((SELECT id FROM products), 'OPENING', 5, 0, 5, 0, (SELECT id FROM stock_documents), now())
+        """;
+
     [Fact]
     public async Task AppCanReadAndWriteData()
     {
@@ -43,14 +59,41 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
     [InlineData("DROP TABLE orders")]
     [InlineData("ALTER TABLE orders ADD COLUMN note text")]
     [InlineData("TRUNCATE orders")]
-    [InlineData("SELECT * FROM \"__EFMigrationsHistory\"")]
     public async Task AppCannotChangeStructure(string sql)
     {
         await AssertDeniedAsync(sql);
     }
 
     [Fact]
-    public async Task MigratingAgainChangesNothing()
+    public async Task AppCannotReadMigrationHistory()
+    {
+        await AssertDeniedAsync("SELECT * FROM \"__EFMigrationsHistory\"");
+    }
+
+    // Ghi biến động kho là việc hằng ngày; thu quyền sửa, xoá không được làm mất quyền thêm
+    [Fact]
+    public async Task AppCanAddToAppendOnlyTables()
+    {
+        await RunAsAppAsync($"""
+            {InsertAuditLog};
+            {InsertStockMovementWithSources};
+            """);
+    }
+
+    // Khoá dòng khi ghi đơn, thanh toán, kho (mục 2 file đề xuất cấu trúc) cần quyền UPDATE trên bảng bị khoá
+    [Theory]
+    [InlineData("SELECT id FROM orders FOR UPDATE")]
+    [InlineData("SELECT id FROM customers FOR UPDATE")]
+    [InlineData("SELECT id FROM products FOR NO KEY UPDATE")]
+    [InlineData("SELECT id FROM counters WHERE prefix = 'HD' FOR UPDATE")]
+    [InlineData("SELECT pg_advisory_xact_lock(1, 2)")]
+    public async Task AppCanLockRows(string sql)
+    {
+        await RunAsAppAsync(sql);
+    }
+
+    [Fact]
+    public async Task MigratingAgainKeepsAppendOnlyRestriction()
     {
         await database.MigrateAsync();
 
