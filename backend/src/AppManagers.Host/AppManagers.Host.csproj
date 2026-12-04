@@ -5,6 +5,15 @@
     (mục 1 thiết kế source base); test kiến trúc kiểm tra điều này.
   -->
 
+  <PropertyGroup>
+    <!--
+      Tắt "static web assets" (dành cho Blazor, thư viện Razor). Nếu bật, lúc build SDK ghi lại
+      thư mục wwwroot đang có; xoá thư mục đó thì app và test không khởi động được.
+      React đã build được Dockerfile chép vào wwwroot sau khi publish.
+    -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../AppManagers.Shared/AppManagers.Shared.csproj" />
     <ProjectReference Include="../AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
