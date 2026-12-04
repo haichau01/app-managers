@@ -6,10 +6,10 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.10, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.11, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1, 2, 3 xong. Bước 3: 21 bảng, 2 migration, lệnh `migrate`, tài khoản PostgreSQL ít quyền, đã review. Tiếp theo bước 4 (UnitOfWork, khoá dòng, cấp mã, nhật ký, giờ Việt Nam, lệnh `init`); 7 câu hỏi ràng buộc ở mục 05/12 chờ trả lời |
+| Code | Giai đoạn 1: bước 1–4 xong (4g: review và sửa). Bước 4: transaction, khoá mã chống trùng, cấp mã, nhật ký, giờ Việt Nam, lệnh `init`. Tiếp theo bước 5 (vỏ React); 7 câu hỏi ràng buộc và 3 câu hỏi bước 4 ở mục 05/12 chờ trả lời |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -48,6 +48,31 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 4, việc 4g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer`)**
+
+- Không có lỗi mức Nghiêm trọng, Cao. Đã kiểm tra lại từng điểm với code và tài liệu
+- [x] **Ghi dữ liệu:** lần chạy hỏng không để lại entity chờ lưu, nên chạy lại sau deadlock không ghi hai lần (test đỏ khi bỏ phần sửa); thay đổi làm trước transaction bị từ chối; `SaveChangesAsync` ngoài transaction bị từ chối; dừng sau đúng 3 lần deadlock, lỗi khác không chạy lại
+- [x] **Bảo mật:** in request `init` không lộ mật khẩu; mã băm không vào JSON nhật ký; PBKDF2 210.000 vòng (mức OWASP); ô mật khẩu bỏ qua phím điều khiển, cảnh báo khi chữ có thể hiện ra
+- [x] **Test:** so đủ 16 sản phẩm với bảng 9.5; quỹ bắt đầu đúng ngày Việt Nam khi init lúc 00:30; hai lệnh init cùng lúc chỉ một lần thành công; test khoá không đoán bằng thời gian; test cấp mã song song đếm số lần chạy để thấy deadlock bị che
+- [x] Dọn: cấu hình bảng lấy độ dài tên từ Domain; `updated_at` của bộ đếm theo đồng hồ của app; bỏ `VietnamClock.Today` chưa dùng
+- 222 test qua. `npm audit`: 0 lỗ hổng. Chưa quét gói .NET (`dotnet list package --vulnerable`)
+- Không sửa, có lý do: kiểm tra tên trống, quá dài để ở Domain vì lệnh `init` không đi qua Api (API sau này không lặp lại); `shop_settings` chỉ một dòng để bước 7; `ShopInitializer` đăng ký cả khi chạy web là vô hại
+- Để bước 6: giới hạn độ dài tối đa mật khẩu; ghi nhật ký sai mật khẩu khi chưa đăng nhập (không nới `HttpCurrentUser`); xử lý `SuccessRehashNeeded`; đổi `BusinessRuleException` và lỗi trùng ràng buộc thành ProblemDetails; chuẩn hoá NFC cho tên (bước 8)
+- **Chờ người dùng trả lời:** Chuyển khoản khi chưa có tài khoản; sửa ngày bắt đầu và số dư đầu của quỹ Tiền mặt; tên đăng nhập có phân biệt hoa thường
+
+**Bước 4: nền ghi dữ liệu và lệnh `init`**
+
+- [x] 4a: `VietnamClock` (chia ngày lúc 00:00 giờ Việt Nam, giờ lưu UTC), `DiacriticsRemover` (viết thường, bỏ dấu, "đ" thành "d")
+- [x] 4b: `IUnitOfWork`: một transaction; lỗi thì không lưu gì; chỉ chạy lại khi deadlock, tối đa 3 lần; gọi lồng nhau bị từ chối. Test tạo deadlock thật, đỏ khi bỏ phần chạy lại
+- [x] 4c: `IRowLocks`: khoá mã chống trùng bằng `pg_advisory_xact_lock` (băm SHA-256). Test hai lần gửi cùng mã chỉ ghi một lần, đỏ khi bỏ khoá. Khoá người dùng để bước 6–7
+- [x] 4d: `ICodeGenerator`: mã HD000001 từ `counters`, một lần gọi cho cả transaction, khoá theo thứ tự cố định; huỷ thì dãy mã không khuyết. Test 20 transaction song song không trùng mã
+- [x] 4e: `IAuditLogger`, `ICurrentUser`: nhật ký trong cùng transaction; app ghi người đăng nhập, lệnh trên máy chủ ghi `ADMIN`
+- [x] 4f: lệnh `init` (T2): hỏi tên tiệm, chủ tiệm, mật khẩu gõ không hiện (người dùng chọn), băm bằng `PasswordHasher` của ASP.NET (người dùng chọn); nạp dữ liệu 9.5. Chỉ chạy trên DB trống. Đã thử trên bộ thử: lần đầu nạp đủ, lần hai bị từ chối
+- [x] T15 (tài liệu 1.11, người dùng đồng ý): Nhớt, Nước kính nạp với theo dõi kho tắt, bật ở giai đoạn 3
+- [x] Từ vựng thêm mã lỗi nghiệp vụ và tên việc ghi nhật ký; tắt log câu SQL của EF Core
+- 215 test qua
+- Đã thử trong container Linux: init lúc 01:32 ngày 5/12 giờ Việt Nam (18:32 ngày 4/12 UTC) ghi ngày bắt đầu quỹ 5/12; "Nhớt (lít)" thành "nhot (lit)". Chưa thử lệnh `init` qua `dotnet run`
 
 **Bước 3: cơ sở dữ liệu, 21 bảng, `migrate`, tài khoản ít quyền**
 
