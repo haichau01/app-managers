@@ -76,6 +76,13 @@ Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi 
 | Lỗi máy chủ (500) | `INTERNAL_ERROR` |
 | Mã HTTP lỗi khác chưa có mã riêng | `HTTP_ERROR` |
 
+Mã chỉ có ở React (`ApiError.code`), khi lỗi không đến từ app:
+
+| Khi nào | `code` |
+|---|---|
+| Không gửi được yêu cầu: mất mạng, máy chủ tắt | `NETWORK_UNAVAILABLE` |
+| Có trả lời nhưng không phải JSON đúng dạng (ví dụ trang lỗi của Caddy) | `INVALID_RESPONSE` |
+
 Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "Cột của từng bảng".
 
 ## Mã lỗi nghiệp vụ

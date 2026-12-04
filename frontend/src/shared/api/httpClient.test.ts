@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from './ApiError'
+import { errorMessageOf, serverErrorMessage } from './errorMessages'
+import { httpClient } from './httpClient'
+
+function respondWith(response: Response) {
+  const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response)
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+function jsonResponse(status: number, body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+async function catchApiError(promise: Promise<unknown>): Promise<ApiError> {
+  const error: unknown = await promise.catch((caught: unknown) => caught)
+  if (!(error instanceof ApiError)) {
+    throw new Error('Mong đợi ApiError')
+  }
+  return error
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('httpClient', () => {
+  it('gọi đường dẫn tương đối và trả JSON', async () => {
+    const fetchMock = respondWith(jsonResponse(200, { status: 'ok' }))
+
+    const result = await httpClient.get<{ status: string }>('/api/health')
+
+    expect(result).toEqual({ status: 'ok' })
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/health',
+      expect.objectContaining({ method: 'GET' }),
+    )
+  })
+
+  it('gửi thân JSON khi POST', async () => {
+    const fetchMock = respondWith(new Response(null, { status: 204 }))
+
+    await httpClient.post('/api/auth/login', { username: 'chutiem' })
+
+    const init = fetchMock.mock.calls[0]?.[1]
+    expect(init?.body).toBe('{"username":"chutiem"}')
+    expect(init?.headers).toMatchObject({ 'Content-Type': 'application/json' })
+  })
+
+  it('từ chối đường dẫn không bắt đầu bằng /api/', async () => {
+    respondWith(jsonResponse(200, {}))
+
+    await expect(httpClient.get('https://192.168.1.10/api/health')).rejects.toThrow('/api/')
+  })
+
+  it('đọc mã lỗi và lỗi theo trường từ ProblemDetails', async () => {
+    respondWith(
+      jsonResponse(400, {
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        errors: { name: ['Tên không được trống'] },
+      }),
+    )
+
+    const error = await catchApiError(httpClient.post('/api/car-wash/categories', {}))
+
+    expect(error.status).toBe(400)
+    expect(error.code).toBe('VALIDATION_FAILED')
+    expect(error.fieldErrors).toEqual({ name: ['Tên không được trống'] })
+  })
+
+  it('báo mất mạng khi không gửi được yêu cầu', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed to fetch')),
+    )
+
+    const error = await catchApiError(httpClient.get('/api/health'))
+
+    expect(error.status).toBeNull()
+    expect(error.isNetworkUnavailable).toBe(true)
+  })
+
+  it('báo trả lời sai dạng khi trang lỗi không phải JSON', async () => {
+    respondWith(new Response('<html>502 Bad Gateway</html>', { status: 502 }))
+
+    const error = await catchApiError(httpClient.get('/api/health'))
+
+    expect(error.status).toBe(502)
+    expect(error.code).toBe('INVALID_RESPONSE')
+  })
+
+  it('để lỗi huỷ đi tiếp khi người dùng rời màn', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>().mockRejectedValue(new DOMException('Aborted', 'AbortError')),
+    )
+
+    await expect(httpClient.get('/api/health')).rejects.toBeInstanceOf(DOMException)
+  })
+})
+
+describe('errorMessageOf', () => {
+  it('trả câu tiếng Việt theo mã lỗi', () => {
+    expect(errorMessageOf(new ApiError(null, 'NETWORK_UNAVAILABLE'))).toBe(
+      'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+    )
+  })
+
+  it('trả câu chung khi mã chưa có câu riêng hoặc lỗi không phải ApiError', () => {
+    expect(errorMessageOf(new ApiError(500, 'INTERNAL_ERROR'))).toBe(serverErrorMessage)
+    expect(errorMessageOf(new Error('lỗi lập trình'))).toBe(serverErrorMessage)
+  })
+})
