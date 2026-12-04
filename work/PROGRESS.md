@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Bước 1 của giai đoạn 1 xong (1a–1f): solution 8 project, analyzer, test kiến trúc, `/api/health`, ProblemDetails, React trống với Vite; tiếp theo bước 2 (cần bật Docker) |
+| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -35,11 +35,24 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 1, việc 1e: `/api/health`, ProblemDetails có `code`; thử trạng thái dạng chuỗi và `AddValidation()`
 - [x] Bước 1, việc 1f: React trống với Vite, proxy `/api`, ESLint, Prettier, Vitest
 - [x] Đổi nhánh `master` thành `main`
-- [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
+- [x] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [x] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
 - [ ] Trước khi dùng thật: trả lời X4–X11
 
 ## Đã thực hiện
+
+### 04/12/2026 (tiếp)
+
+**Bước 2, việc 2a: `Host` phục vụ React, project `IntegrationTests`**
+
+- [x] Bật Docker Desktop. Máy có container, volume của dự án khác (pgadmin, cenvo...): không đụng tới. Cổng 8443, 54321 còn trống
+- [x] `Host/Frontend/`: phục vụ file React trong `wwwroot`; mọi đường dẫn trang trả `index.html`. `index.html` gửi `Cache-Control: no-cache` để điện thoại nhận bản mới; file trong `/assets` (có mã băm) lưu đệm 1 năm
+- [x] Đường dẫn `/api/...` không có thì vẫn 404 JSON `NOT_FOUND`, không ra trang React; `/API/...` viết hoa cũng vậy; `/api-docs` vẫn là trang React. File không có (`/assets/missing.js`) ra 404
+- [x] Thử cách đầu (endpoint dự phòng riêng cho `/api`) thì test bắt được lỗi: `POST /api/health` ra 404 thay vì 405. Đổi sang ràng buộc đường dẫn `notApi` cho trang React
+- [x] Project `AppManagers.IntegrationTests`, gói `Microsoft.AspNetCore.Mvc.Testing` 10.0.15 (MIT). `AppFactory` chạy app với `wwwroot` giả. 12 test: `/api/health`, 404, 405, trang React, lưu đệm
+- [x] Đã chạy thử với React build thật chép vào `wwwroot`: `/`, `/orders` ra trang, file JS có lưu đệm, `/api/nope` 404 JSON, `POST /api/health` 405 JSON
+- Chưa có test 400 (JSON hỏng) và 500: cần endpoint nhận JSON; thêm khi có endpoint thật (bước 6)
+
 
 ### 04/12/2026
 

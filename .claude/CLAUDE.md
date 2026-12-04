@@ -46,10 +46,12 @@ backend/
 ├─ BannedSymbols.txt                     # RS0030: cấm Math.Round, decimal.Round, Floor, Ceiling, Truncate, Convert.ToInt64(decimal)...
 ├─ src/
 │  ├─ AppManagers.Analyzers/             # AM0001: cấm double, float; AM0002: cấm ép decimal sang số nguyên; gắn vào mọi project
-│  ├─ AppManagers.Host/                  # Program.cs; Errors/: ProblemDetails có `code`; GET /api/health
+│  ├─ AppManagers.Host/                  # Program.cs; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React trong wwwroot; GET /api/health
 │  ├─ AppManagers.Shared/  AppManagers.Infrastructure/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
-└─ tests/AppManagers.UnitTests/          # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001, AM0002
+└─ tests/
+   ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001, AM0002
+   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP với app chạy trong bộ nhớ (AppFactory)
 frontend/                                # React, TypeScript 6 (strict), Vite 8, ESLint, Prettier, Vitest với jsdom
 ```
 

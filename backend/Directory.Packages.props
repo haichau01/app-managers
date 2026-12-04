@@ -36,5 +36,7 @@
       không dùng gói nối xUnit để không bị ràng phiên bản xUnit.
     -->
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
+    <!-- MIT, của Microsoft. Chạy cả app trong bộ nhớ để test qua HTTP. Cùng bản với ASP.NET Core. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
   </ItemGroup>
 </Project>

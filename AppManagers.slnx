@@ -13,6 +13,7 @@
     <Project Path="backend/src/Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="backend/tests/AppManagers.IntegrationTests/AppManagers.IntegrationTests.csproj" />
     <Project Path="backend/tests/AppManagers.UnitTests/AppManagers.UnitTests.csproj" />
   </Folder>
   <Folder Name="/solution-items/">
