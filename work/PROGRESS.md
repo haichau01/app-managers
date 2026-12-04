@@ -43,6 +43,15 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Review bước 1: chặn làm tròn ngầm (`code-reviewer`, điểm 1, 4, 5, 6, 8)**
+
+- [x] Đã thử, đúng như agent báo: `Convert.ToInt64(decimal)`, `decimal.ToInt64`, `decimal.Truncate`, `Math.Floor/Ceiling(decimal)` và phép ép `(long)amount` đều build qua. Mỗi cách đều làm tròn khác AwayFromZero, đi vòng qua `MoneyRounding`
+- [x] `BannedSymbols.txt` cấm thêm các hàm trên (bản `decimal`) cho `long` và `int`
+- [x] Phép ép `(long)decimal` không bắt được bằng BannedApiAnalyzers (đã thử `op_Explicit`, không có tác dụng). Thêm analyzer **AM0002** `NoDecimalToIntegerCastAnalyzer`: báo khi ép `decimal` hoặc `decimal?` sang số nguyên. 8 test; đã thử trong build thật
+- [x] AM0001: bắt thêm `Half`, `NFloat`; sửa chú thích cho đúng việc bỏ báo trùng; thêm test báo đúng một lần cho `(long)(price * 1.5)`, test bắt `[Range(0.5, 99.5)]`, test không báo nhầm `TimeSpan.FromDays(30)`, `decimal * int`
+- [x] Tách phần biên dịch đoạn mẫu của test analyzer ra `AnalyzerTestRunner`, dùng chung cho hai lớp test
+- `MoneyRounding` (khi có) sẽ tắt cả RS0030 và AM0002 ở đúng file đó
+
 **Review bước 1: bảo mật (`security-auditor`)**
 
 - [x] Không có lỗi nghiêm trọng; lỗi trả ra không lộ chi tiết. `npm audit`, `dotnet list package --vulnerable` không có lỗ hổng; chữ ký 237 gói npm hợp lệ; lịch sử commit không có bí mật

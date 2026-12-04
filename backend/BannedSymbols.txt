@@ -1,4 +1,4 @@
-# Ký hiệu cấm dùng trong mọi project backend (lỗi RS0030).
+# Ký hiệu cấm dùng trong mọi project backend (lỗi RS0030): double, float và mọi cách làm tròn decimal.
 # Vì sao: mục 16.2 tài liệu thiết kế và mục 4.1 thiết kế source base.
 # Muốn làm tròn thì gọi MoneyRounding. Chỉ file đó được tắt RS0030, kèm lý do.
 
@@ -18,3 +18,16 @@ M:System.Decimal.Round(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
 M:System.Decimal.Round(System.Decimal,System.Int32);Làm tròn qua MoneyRounding (mục 16.2)
 M:System.Decimal.Round(System.Decimal,System.MidpointRounding);Làm tròn qua MoneyRounding (mục 16.2)
 M:System.Decimal.Round(System.Decimal,System.Int32,System.MidpointRounding);Làm tròn qua MoneyRounding (mục 16.2)
+
+# Đổi decimal sang số nguyên cũng là làm tròn (cắt phần lẻ hoặc làm tròn về số chẵn), nên phải qua MoneyRounding
+# Phép ép (long)amount không bắt được ở đây; analyzer AM0002 bắt
+M:System.Convert.ToInt64(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Convert.ToInt32(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Decimal.ToInt64(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Decimal.ToInt32(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Decimal.Truncate(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Decimal.Floor(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Decimal.Ceiling(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Math.Truncate(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Math.Floor(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
+M:System.Math.Ceiling(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)

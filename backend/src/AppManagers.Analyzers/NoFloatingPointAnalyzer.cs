@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace AppManagers.Analyzers;
 
 /// <summary>
-/// Báo lỗi mọi chỗ dùng double hoặc float: tiền dùng long, số lượng và phần trăm dùng decimal
-/// (mục 16.2 tài liệu thiết kế). BannedApiAnalyzers chỉ bắt được lời gọi hàm của kiểu,
+/// Báo lỗi mọi chỗ dùng số dấu phẩy động (double, float, Half, NFloat): tiền dùng long, số lượng
+/// và phần trăm dùng decimal (mục 16.2 tài liệu thiết kế). BannedApiAnalyzers chỉ bắt được lời gọi hàm của kiểu,
 /// không bắt được khai báo hay số như 1.5, nên cần analyzer này (mục 4.1 thiết kế source base).
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -66,7 +66,8 @@ public sealed class NoFloatingPointAnalyzer : DiagnosticAnalyzer
 
     /// <summary>
     /// Giá trị có kiểu double, float dù không viết tên kiểu, ví dụ (long)(price * 1.5)
-    /// hay TimeSpan.TotalMinutes. Chỉ báo ở phép tính ngoài cùng để một biểu thức không báo nhiều lần.
+    /// hay TimeSpan.TotalMinutes. Bỏ qua phép tính nằm trong một phép tính double khác để bớt báo trùng;
+    /// một dòng vẫn có thể có vài lỗi, ví dụ tên kiểu double và số 1.5 ở cùng dòng.
     /// </summary>
     private static void ReportFloatingPointValue(OperationAnalysisContext context)
     {
@@ -92,6 +93,8 @@ public sealed class NoFloatingPointAnalyzer : DiagnosticAnalyzer
             ? nullable.TypeArguments[0]
             : type;
 
-        return underlyingType.SpecialType is SpecialType.System_Double or SpecialType.System_Single;
+        // Half và NFloat không có SpecialType nên so theo tên
+        return underlyingType.SpecialType is SpecialType.System_Double or SpecialType.System_Single
+            || underlyingType.ToDisplayString() is "System.Half" or "System.Runtime.InteropServices.NFloat";
     }
 }
