@@ -70,11 +70,12 @@ public sealed class ProjectReferenceTests
     [Fact]
     public void HostReferencesEveryRuntimeProject()
     {
-        var runtimeProjects = FindSourceProjectFiles().Keys
+        var sourceProjectFiles = FindSourceProjectFiles();
+        var runtimeProjects = sourceProjectFiles.Keys
             .Where(projectName => projectName is not (AnalyzersProject or HostProject))
             .Order();
 
-        var hostReferences = ReadProjectReferences(FindSourceProjectFiles()[HostProject]).Order();
+        var hostReferences = ReadProjectReferences(sourceProjectFiles[HostProject]).Order();
 
         Assert.Equal(runtimeProjects, hostReferences);
     }

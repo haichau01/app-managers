@@ -15,9 +15,15 @@ public sealed class AppFactory : WebApplicationFactory<Program>
 
     public AppFactory()
     {
-        File.WriteAllText(Path.Combine(_webRoot, "index.html"), IndexHtmlContent);
-        Directory.CreateDirectory(Path.Combine(_webRoot, "assets"));
-        File.WriteAllText(Path.Combine(_webRoot, "assets", "index-a1b2c3.js"), "console.log('test')");
+        WriteWebRootFile("/index.html", IndexHtmlContent);
+        WriteWebRootFile(HashedAssetPath, "console.log('test')");
+    }
+
+    private void WriteWebRootFile(string urlPath, string content)
+    {
+        var filePath = Path.Combine(_webRoot, urlPath.TrimStart('/'));
+        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+        File.WriteAllText(filePath, content);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
