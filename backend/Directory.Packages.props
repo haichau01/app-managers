@@ -58,4 +58,12 @@
     <!-- MIT, của Microsoft. Chỉ để lệnh dotnet ef tạo migration, không có trong bản chạy. -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
   </ItemGroup>
+
+  <ItemGroup Label="Bảo mật">
+    <!--
+      MIT, của Microsoft (repo dotnet/aspnetcore), ra bản theo ASP.NET Core. Chỉ dùng PasswordHasher (PBKDF2,
+      có muối, tự nâng cấp mã băm cũ), không dùng cả hệ thống Identity. Người dùng chọn 05/12/2026.
+    -->
+    <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.15" />
+  </ItemGroup>
 </Project>
