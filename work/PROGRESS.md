@@ -43,6 +43,16 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Review bước 1: bảo mật (`security-auditor`)**
+
+- [x] Không có lỗi nghiêm trọng; lỗi trả ra không lộ chi tiết. `npm audit`, `dotnet list package --vulnerable` không có lỗ hổng; chữ ký 237 gói npm hợp lệ; lịch sử commit không có bí mật
+- [x] Sửa `.dockerignore`: Docker chỉ áp mẫu ở thư mục gốc, nên thêm `**/` cho mọi mẫu bí mật, sao lưu; thêm `appsettings.Local.json`, phiên Playwright, `.sql`, `.log`. Giữ `*.md` chỉ ở gốc vì `AnalyzerReleases*.md` cần lúc build. Chưa thử được vì chưa có Docker (bước 2)
+- [x] Sửa `.gitignore`: `secrets/`, `backups/` chặn ở mọi cấp; thêm `*.sql`, `*.tar`, `*.zst`, `*.7z`, `.pgpass`, khoá SSH. Đã thử bằng `git check-ignore`
+- [x] Thêm `nuget.config`: chỉ tải gói từ nuget.org, bỏ nguồn ở cấp máy. Restore và build qua
+- Không sửa, để cho bước sau: `AllowedHosts` theo tên miền thật và kiểm tra `Origin` theo danh sách cấu hình, không so với `Request.Host` (bước 2, 6); địa chỉ Vite chỉ được chấp nhận trong `appsettings.Development.json`, thử điện thoại qua Caddy chứ không dùng `vite --host` (bước 6); file khoá NuGet và `--locked-mode` khi build image (bước 2); không bật `EnableSensitiveDataLogging` hay chi tiết lỗi của Npgsql ở bản thật (bước 3); header bảo mật ở Caddy hay app (bước 2)
+- Người dùng tự quyết: tắt gửi số liệu dùng của bộ chạy test bằng biến `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`
+- Bỏ qua: nghi ngờ gói `napi-windows-process-start-time`. Đây là gói tuỳ chọn của chính Vite, người đăng thuộc nhóm Vite, giấy phép MIT, chữ ký hợp lệ
+
 **Bước 1, việc 1f: React trống với Vite**
 
 - [x] `frontend/` tạo từ mẫu `react-ts` của create-vite 9.4: React 19.3, Vite 8.4. Bỏ hình, logo, trang đếm của mẫu; trang chỉ có tên app, `lang="vi"`

@@ -1,17 +1,25 @@
-# Bí mật: không bao giờ đưa vào image
-.env
-.env.*
-*.env
-secrets/
-backups/
-*.pem
-*.key
-*.pfx
-*.p12
-*.dump
-*.bak
-*.backup
-*.sql.gz
+# Bí mật: không bao giờ đưa vào image.
+# Docker chỉ áp mẫu ở thư mục gốc, khác Git, nên mọi mẫu cần "**/" để chặn ở thư mục con.
+**/.env
+**/.env.*
+**/*.env
+**/secrets/
+**/backups/
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.dump
+**/*.bak
+**/*.backup
+**/*.sql
+**/*.sql.gz
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+# Phiên đăng nhập đã lưu của Playwright có cookie
+**/playwright/.auth/
+**/*.user
+**/*.log
 
 # Git và công cụ
 .git/
@@ -36,4 +44,5 @@ tai-lieu-thiet-ke/
 work/
 image-thamchieu/
 video-mota/
+# Chỉ ở thư mục gốc: AnalyzerReleases*.md của backend cần cho lúc build
 *.md

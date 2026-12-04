@@ -20,14 +20,23 @@ CLAUDE.local.md
 *.key
 *.pfx
 *.p12
-/secrets/
+secrets/
+.pgpass
+# Khoá SSH để vào VPS (không có đuôi file)
+id_rsa*
+id_ed25519*
 
 # Bản sao lưu cơ sở dữ liệu (có dữ liệu khách hàng)
 *.dump
 *.bak
 *.backup
+*.sql
 *.sql.gz
-/backups/
+*.tar
+*.zst
+*.7z
+# Cần commit file .sql nào thì mở riêng bằng dòng "!đường-dẫn"
+backups/
 
 # .NET
 [Bb]in/
