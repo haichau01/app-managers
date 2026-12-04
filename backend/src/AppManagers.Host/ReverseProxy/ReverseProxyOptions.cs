@@ -10,8 +10,18 @@ internal sealed class ReverseProxyOptions
 {
     public const string SectionName = "ReverseProxy";
 
-    /// <summary>Địa chỉ IP của Caddy. Để trống khi chạy thẳng, không qua Caddy (dotnet run lúc lập trình).</summary>
+    /// <summary>
+    /// Địa chỉ IP của Caddy. Để trống khi chạy thẳng, không qua Caddy (dotnet run lúc lập trình):
+    /// khi đó app bỏ qua mọi header X-Forwarded-*.
+    /// </summary>
     public List<string> TrustedProxies { get; init; } = [];
 
-    public bool HasOnlyValidAddresses() => TrustedProxies.TrueForAll(address => IPAddress.TryParse(address, out _));
+    /// <summary>
+    /// Chỉ nhận địa chỉ viết đầy đủ. IPAddress.TryParse nhận cả "172.30.10" (thành 172.30.0.10),
+    /// nên gõ thiếu một số sẽ làm app lặng lẽ tin nhầm địa chỉ.
+    /// </summary>
+    public bool HasOnlyValidAddresses() => TrustedProxies.TrueForAll(IsFullIpAddress);
+
+    private static bool IsFullIpAddress(string address) =>
+        IPAddress.TryParse(address, out var parsed) && parsed.ToString() == address;
 }
