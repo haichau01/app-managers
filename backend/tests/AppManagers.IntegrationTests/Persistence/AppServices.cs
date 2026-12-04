@@ -9,13 +9,20 @@ namespace AppManagers.IntegrationTests.Persistence;
 /// Dịch vụ cơ sở dữ liệu nối như Program.cs, chạy bằng tài khoản ít quyền của app.
 /// Mỗi lần gọi <see cref="RunAsync{TResult}"/> là một scope, tức một DbContext riêng như một yêu cầu HTTP.
 /// </summary>
-internal sealed class AppServices(MigratedDatabaseFixture database) : IAsyncDisposable
+internal sealed class AppServices : IAsyncDisposable
 {
-    private readonly ServiceProvider _provider = new ServiceCollection()
-        .AddLogging()
-        .AddAppManagersPersistence(database.AppConnectionString)
-        .AddCarWashInfrastructure()
-        .BuildServiceProvider();
+    private readonly ServiceProvider _provider;
+
+    /// <param name="replaceServices">Thay dịch vụ cho test, ví dụ người đang thao tác hay giờ cố định.</param>
+    public AppServices(MigratedDatabaseFixture database, Action<IServiceCollection>? replaceServices = null)
+    {
+        var services = new ServiceCollection()
+            .AddLogging()
+            .AddAppManagersPersistence(database.AppConnectionString)
+            .AddCarWashInfrastructure();
+        replaceServices?.Invoke(services);
+        _provider = services.BuildServiceProvider();
+    }
 
     public async Task<TResult> RunAsync<TResult>(Func<IServiceProvider, Task<TResult>> work)
     {
