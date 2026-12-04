@@ -1,10 +1,130 @@
-/* Kiểu chung tối thiểu. Giao diện thật làm ở bước 5 (vỏ React, mục 7 và 8 tài liệu thiết kế). */
+/*
+ * Kiểu chung theo mục 8 tài liệu thiết kế: màu 8.1, chữ 8.2, nút 8.3, bố cục 8.6.
+ * Cỡ chữ dùng rem (1rem = 16px mặc định) để người dùng phóng chữ 130% thì mọi chữ cùng lớn theo.
+ */
 :root {
+  /* 8.1 Màu */
+  --color-primary: #1565c0;
+  --color-primary-soft: #e3f2fd;
+  --color-page: #f5f7fa;
+  --color-card: #ffffff;
+  --color-text: #1a1f26;
+  --color-text-muted: #56606b;
+  --color-border: #d9dee4;
+  --color-success: #2e7d32;
+  --color-danger: #c62828;
+  --color-warning-text: #7a4b00;
+  --color-warning-background: #fff3d6;
+
+  /* 8.2 Chữ trên điện thoại */
+  --font-size-title: 1.375rem; /* 22px */
+  --font-size-body: 1rem; /* 16px */
+  --font-size-note: 0.875rem; /* 14px */
+
+  /* 8.3 Vùng bấm tối thiểu 48 × 48 px, cách nhau 8 px; nút chính cao 52 px */
+  --touch-target: 3rem;
+  --touch-gap: 0.5rem;
+  --primary-button-height: 3.25rem;
+
+  /* Chiều cao menu dưới, để nội dung không bị che */
+  --bottom-nav-height: 4rem;
+
   font-family: system-ui, sans-serif;
+  font-size: 100%;
   line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-page);
+  /* Số thẳng cột trong bảng (8.2) */
+  font-variant-numeric: tabular-nums;
+}
+
+/* 8.2 Chữ trên máy tính; 8.6 menu ngang từ 1.200 px */
+@media (min-width: 1200px) {
+  :root {
+    --font-size-title: 1.5rem; /* 24px */
+    --font-size-body: 0.9375rem; /* 15px */
+    --font-size-note: 0.8125rem; /* 13px */
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 16px;
+  font-size: var(--font-size-body);
+  /* Màn hẹp nhất 360 px: chữ dài thì xuống dòng, không tràn ngang */
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+/* Viền rõ khi dùng bàn phím */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+}
+
+/* 8.3 Nút thường và nút chính */
+.button,
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button {
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-primary);
+}
+
+.button-primary {
+  min-height: var(--primary-button-height);
+  border: none;
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.button:disabled,
+.button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.note {
+  font-size: var(--font-size-note);
+  color: var(--color-text-muted);
+}
+
+/* Chữ chỉ cho trình đọc màn hình */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
