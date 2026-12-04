@@ -46,7 +46,16 @@
   </ItemGroup>
 
   <ItemGroup Label="Cơ sở dữ liệu">
-    <!-- Giấy phép PostgreSQL (giống MIT). Bước 3 dùng qua EF Core; hiện chỉ test dùng thẳng. -->
+    <!-- Giấy phép PostgreSQL (giống MIT). Test dùng thẳng để kiểm tra ràng buộc bằng SQL. -->
     <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <!-- Giấy phép PostgreSQL, của nhóm Npgsql, ra bản theo EF Core. Nối EF Core với PostgreSQL. -->
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <!--
+      MIT, của Microsoft. Khai thẳng để mọi project cùng một bản EF Core: gói Npgsql chỉ đòi bản tối thiểu.
+      Gói Microsoft, EF Core, Npgsql ghim 10.0.x (mục 9 thiết kế source base).
+    -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <!-- MIT, của Microsoft. Chỉ để lệnh dotnet ef tạo migration, không có trong bản chạy. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
   </ItemGroup>
 </Project>

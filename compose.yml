@@ -39,6 +39,7 @@ services:
       AllowedHosts: localhost;${LAN_IP:?Đặt LAN_IP trong .env, ví dụ 192.168.1.10}
       # Chỉ tin header X-Forwarded-* từ Caddy
       ReverseProxy__TrustedProxies__0: *caddy-address
+      ConnectionStrings__App: Host=db;Database=app_managers_dev;Username=app_managers;Password=${POSTGRES_PASSWORD}
     # Không mở cổng: chỉ vào được qua Caddy
     networks:
       - app-network

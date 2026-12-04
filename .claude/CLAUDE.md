@@ -71,7 +71,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Build | `dotnet build AppManagers.slnx` |
 | Test toàn bộ | `dotnet test --solution AppManagers.slnx` |
 | Test một lớp | `dotnet test --solution AppManagers.slnx --filter-class "*ProjectReferenceTests"` |
-| Chạy backend | `dotnet run --project backend/src/AppManagers.Host` (http://localhost:5054) |
+| Chạy backend | Lần đầu đặt chuỗi kết nối tới DB thử: `dotnet user-secrets set "ConnectionStrings:App" "Host=127.0.0.1;Port=54321;Database=app_managers_dev;Username=...;Password=..." --project backend/src/AppManagers.Host`. Rồi `dotnet run --project backend/src/AppManagers.Host` (http://localhost:5054) |
 | Cài gói React (lần đầu) | `npm ci --prefix frontend` |
 | Chạy React | `npm run dev --prefix frontend` (http://localhost:5173, `/api` chuyển sang backend) |
 | Kiểm tra React | `npm run lint --prefix frontend`, `npm run format:check --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |

@@ -1,7 +1,10 @@
+using AppManagers.Host.Database;
 using AppManagers.Host.Errors;
 using AppManagers.Host.Frontend;
 using AppManagers.Host.ReverseProxy;
 using AppManagers.Host.Security;
+using AppManagers.Infrastructure.Persistence;
+using CarWash.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,16 @@ builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddApiProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddFrontendHosting();
+
+// Tài khoản PostgreSQL của app; thiếu thì không khởi động, thay vì lỗi lúc đang bán
+var appConnectionString = builder.Configuration.GetConnectionString(AppConnectionString.Name);
+if (string.IsNullOrWhiteSpace(appConnectionString))
+{
+    throw new InvalidOperationException(AppConnectionString.MissingMessage);
+}
+
+builder.Services.AddAppManagersPersistence(appConnectionString);
+builder.Services.AddCarWashInfrastructure();
 
 var app = builder.Build();
 

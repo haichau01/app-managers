@@ -12,6 +12,9 @@
       React đã build được Dockerfile chép vào wwwroot sau khi publish.
     -->
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+
+    <!-- Chuỗi kết nối lúc chạy bằng dotnet run: dotnet user-secrets, không ghi vào appsettings (CLAUDE.md) -->
+    <UserSecretsId>app-managers-host</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +32,11 @@
     -->
     <ProjectReference Include="../Modules/CarWash/CarWash.Application/CarWash.Application.csproj" />
     <ProjectReference Include="../Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Chỉ cho lệnh dotnet ef tạo migration, với Host là project khởi động (mục 10 thiết kế source base) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>
