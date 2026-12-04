@@ -13,6 +13,7 @@ public static class PersistenceSetup
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(WithoutKerberos(connectionString)));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IRowLocks, RowLocks>();
+        services.AddScoped<ICodeGenerator, CodeGenerator>();
         return services;
     }
 
