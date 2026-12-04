@@ -40,6 +40,12 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Sửa lỗi: CA1716 chặn mọi lớp trong `AppManagers.Shared`**
+
+- [x] Khi thử test kiến trúc (1d) mới thấy: CA1716 báo namespace `AppManagers.Shared.*` vì `Shared` là từ khoá của Visual Basic. Cảnh báo là lỗi, nên thêm lớp nào vào `Shared` cũng hỏng build
+- [x] `.editorconfig`: CA1716 bỏ qua tên namespace, vẫn kiểm tra tên lớp, hàm, thuộc tính, sự kiện, tham số. Lý do: chỉ dùng C#, tên project là `[YC]`
+- [x] Đã thử: lớp trong `AppManagers.Shared.Common` build qua
+
 **Bước 1, việc 1c: analyzer cấm `double`, `float` và hàm làm tròn**
 
 - [x] Gói `Microsoft.CodeAnalysis.BannedApiAnalyzers` 5.6.0 (MIT) gắn vào mọi project. `backend/BannedSymbols.txt` cấm `Math.Round`, `decimal.Round` (mọi bản cho `decimal` và `double`) và kiểu `double`, `float`. Lỗi RS0030

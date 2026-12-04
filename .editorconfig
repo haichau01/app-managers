@@ -26,6 +26,11 @@ csharp_prefer_braces = true:warning
 csharp_using_directive_placement = outside_namespace:warning
 dotnet_sort_system_directives_first = true
 
+# CA1716 báo namespace AppManagers.Shared vì "Shared" là từ khoá của Visual Basic.
+# Dự án chỉ dùng C# và tên project do người dùng chọn, nên bỏ qua tên namespace;
+# vẫn kiểm tra tên lớp, hàm, thuộc tính, sự kiện, tham số.
+dotnet_code_quality.CA1716.analyzed_symbol_kinds = NamedType, Method, Property, Event, Parameter
+
 # Trường private đặt tên dạng _camelCase
 dotnet_naming_rule.private_fields_underscore.severity = warning
 dotnet_naming_rule.private_fields_underscore.symbols = private_fields
