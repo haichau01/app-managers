@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Bước 1 của giai đoạn 1: xong 1a–1c (solution, 8 project, analyzer); tiếp theo 1d test kiến trúc |
+| Code | Bước 1 của giai đoạn 1: xong 1a–1d (solution, 8 project, analyzer, test kiến trúc); tiếp theo 1e `/api/health` và ProblemDetails |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -31,6 +31,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 1, việc 1a: tệp cấu hình repo
 - [x] Bước 1, việc 1b: solution `AppManagers`, 7 project, `UnitTests`, tham chiếu đúng sơ đồ
 - [x] Bước 1, việc 1c: analyzer cấm `double`, `float`, `Math.Round`, `decimal.Round`
+- [x] Bước 1, việc 1d: test kiến trúc `Host` chỉ dùng `Infrastructure` ở `Program.cs`, `CarWash.Domain` chỉ dùng `Shared.Common`
 - [x] Đổi nhánh `master` thành `main`
 - [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [ ] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
@@ -39,6 +40,16 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026
+
+**Bước 1, việc 1d: test kiến trúc**
+
+- [x] Gói `TngTech.ArchUnitNET` 0.13.5 (Apache-2.0, các gói kèm theo đều MIT, bản mới nhất ra 26/10/2026), chỉ ở `UnitTests`. Dùng gói lõi, không dùng gói nối xUnit để không bị ràng phiên bản xUnit
+- [x] `ArchitectureRulesTests`: lớp nào trong `Host` ngoài `Program` dùng kiểu của hai project `Infrastructure` thì test đỏ; `CarWash.Domain` dùng kiểu của `Shared` ngoài namespace `AppManagers.Shared.Common` thì test đỏ. Đọc cả thân hàm, không chỉ khai báo
+- [x] `UnitTests` tham chiếu thêm `Host`, `Shared`, hai project `Infrastructure`, `CarWash.Domain` để đọc mã đã build
+- [x] Đã thử làm sai bằng lớp tạm rồi xoá: `Host` dùng `CarWash.Infrastructure` ngoài `Program.cs` thì đỏ đúng lớp, trong `Program.cs` thì không; `Domain` dùng `Shared.Abstractions` và `Shared.CommonExtra` thì đỏ, dùng `Shared.Common` thì không
+- [x] Thông báo lỗi in đủ từng vi phạm, mỗi dòng một lớp
+- Hiện các project chưa có lớp nào, nên hai luật đúng hiển nhiên (đã cho phép, không báo lỗi)
+- Chưa làm: cho lệnh `migrate` dùng `Infrastructure` (thêm khi tạo lệnh, bước 3); luật `Auth/Domain`, `Settings/Domain` không dùng `Application`, `Abstractions` (thêm khi có các thư mục đó)
 
 **Sửa lỗi: CA1716 chặn mọi lớp trong `AppManagers.Shared`**
 

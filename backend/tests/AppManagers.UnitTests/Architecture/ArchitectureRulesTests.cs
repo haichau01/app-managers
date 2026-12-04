@@ -1,0 +1,79 @@
+using System.Reflection;
+using ArchUnitNET.Fluent;
+using ArchUnitNET.Loader;
+using static ArchUnitNET.Fluent.ArchRuleDefinition;
+
+namespace AppManagers.UnitTests.Architecture;
+
+/// <summary>
+/// Giới hạn phụ thuộc mà build không chặn được vì project vẫn phải tham chiếu nhau
+/// (mục 1 thiết kế source base). Đọc mã đã build, kể cả thân hàm.
+/// </summary>
+public sealed class ArchitectureRulesTests
+{
+    // Program.cs dùng câu lệnh cấp cao nhất nên trình biên dịch tạo lớp Program, kèm lớp lồng bên trong
+    private const string ProgramClassPattern = @"^Program([+/].*)?$";
+    private const string SharedCommonNamespacePattern = @"^AppManagers\.Shared\.Common(\..*)?$";
+
+    private static readonly Assembly HostAssembly = LoadAssembly("AppManagers.Host");
+    private static readonly Assembly SharedAssembly = LoadAssembly("AppManagers.Shared");
+    private static readonly Assembly SharedInfrastructureAssembly = LoadAssembly("AppManagers.Infrastructure");
+    private static readonly Assembly CarWashDomainAssembly = LoadAssembly("CarWash.Domain");
+    private static readonly Assembly CarWashInfrastructureAssembly = LoadAssembly("CarWash.Infrastructure");
+
+    private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
+        .LoadAssemblies(
+            HostAssembly,
+            SharedAssembly,
+            SharedInfrastructureAssembly,
+            CarWashDomainAssembly,
+            CarWashInfrastructureAssembly)
+        .Build();
+
+    [Fact]
+    public void HostUsesInfrastructureOnlyInProgram()
+    {
+        // Lệnh migrate cũng được dùng Infrastructure; thêm vào đây khi tạo lệnh đó (bước 3)
+        var infrastructureTypes = Types().That().ResideInAssembly(SharedInfrastructureAssembly, CarWashInfrastructureAssembly);
+
+        var rule = Types()
+            .That().ResideInAssembly(HostAssembly)
+            .And().DoNotHaveFullNameMatching(ProgramClassPattern)
+            .Should().NotDependOnAny(infrastructureTypes)
+            // Host hiện chỉ có Program; khi đó luật đúng hiển nhiên chứ không lỗi
+            .WithoutRequiringPositiveResults();
+
+        AssertNoViolations(rule);
+    }
+
+    [Fact]
+    public void CarWashDomainUsesOnlySharedCommon()
+    {
+        var sharedTypesOutsideCommon = Types()
+            .That().ResideInAssembly(SharedAssembly)
+            .And().DoNotResideInNamespaceMatching(SharedCommonNamespacePattern);
+
+        var rule = Types()
+            .That().ResideInAssembly(CarWashDomainAssembly)
+            .Should().NotDependOnAny(sharedTypesOutsideCommon)
+            // Domain chưa có kiểu nào; khi đó luật đúng hiển nhiên chứ không lỗi
+            .WithoutRequiringPositiveResults();
+
+        AssertNoViolations(rule);
+    }
+
+    private static void AssertNoViolations(ArchRule<ArchUnitNET.Domain.IType> rule)
+    {
+        var violations = rule
+            .Evaluate(Architecture)
+            .Where(result => !result.Passed)
+            .Select(result => result.Description)
+            .ToList();
+
+        // In đủ từng vi phạm, mỗi dòng một lớp; Assert.Empty cắt ngắn nội dung
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+    }
+
+    // Nạp theo tên vì project chưa có kiểu nào để viết typeof(...)
+    private static Assembly LoadAssembly(string assemblyName) => Assembly.Load(new AssemblyName(assemblyName));
+}

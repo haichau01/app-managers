@@ -30,5 +30,11 @@
       nên không cần Microsoft.NET.Test.Sdk và xunit.runner.visualstudio của VSTest.
     -->
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <!--
+      Apache-2.0, bản 0.13.5 ra 26/10/2026. Đọc mã đã build để kiểm tra chiều phụ thuộc
+      mà build không chặn được (mục 1 thiết kế source base). Chỉ dùng gói lõi,
+      không dùng gói nối xUnit để không bị ràng phiên bản xUnit.
+    -->
+    <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
   </ItemGroup>
 </Project>

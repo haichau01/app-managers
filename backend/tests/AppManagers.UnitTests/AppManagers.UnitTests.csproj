@@ -11,6 +11,16 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="TngTech.ArchUnitNET" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Các project mà test kiến trúc đọc (Architecture/ArchitectureRulesTests) -->
+    <ProjectReference Include="../../src/AppManagers.Host/AppManagers.Host.csproj" />
+    <ProjectReference Include="../../src/AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../../src/AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
+    <ProjectReference Include="../../src/Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

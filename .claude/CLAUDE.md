@@ -48,7 +48,7 @@ backend/
 │  ├─ AppManagers.Analyzers/             # AM0001: cấm mọi chỗ dùng double, float; gắn vào mọi project
 │  ├─ AppManagers.Host/  AppManagers.Shared/  AppManagers.Infrastructure/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
-└─ tests/AppManagers.UnitTests/          # Architecture/: chiều tham chiếu; Analyzers/: test AM0001
+└─ tests/AppManagers.UnitTests/          # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001
 ```
 
 Lỗi RS0030 hoặc AM0001: đổi sang `long`, `decimal` hoặc `MoneyRounding`. Chỉ tắt lỗi ở đúng dòng, kèm lý do.
