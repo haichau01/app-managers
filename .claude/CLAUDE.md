@@ -149,6 +149,13 @@ Kiểm tra lại nhận xét của agent với code và tài liệu trước khi
 
 - **Commit ngay khi xong mỗi việc**, không chờ người dùng yêu cầu: một chức năng, một lần sửa lỗi, một lần sửa tài liệu hay cấu hình. Mục đích là lịch sử Git ghi riêng từng việc.
 - Chỉ commit khi việc đã đạt "Xong khi" (build, test liên quan qua). Chưa đạt thì không commit, báo người dùng phần còn lỗi.
+- **Review trước mỗi commit** có code hoặc cấu hình (kể cả sửa nhỏ):
+  1. Clean code: chạy skill `code-review-and-quality` trên phần thay đổi, đối chiếu với phần "Clean code".
+  2. Bảo mật: chạy skill `security-and-hardening` trên phần thay đổi, đối chiếu với "Quyền và dữ liệu riêng" và "Biến môi trường và bí mật".
+  3. Kiểm tra từng nhận xét với code và tài liệu thiết kế (tài liệu ưu tiên hơn skill). Sửa lỗi thật, build và test lại, rồi mới commit.
+  4. Báo người dùng ngắn gọn: đã review gì, sửa gì, nhận xét nào bỏ qua và vì sao.
+  - Commit chỉ có tài liệu: không cần chạy skill, chỉ xem `git diff --cached` để chắc không lộ bí mật.
+  - Xong cả một tính năng: ngoài hai skill, gọi thêm subagent theo phần Subagent (`code-reviewer`, `security-auditor`, và `business-rules-reviewer` nếu đụng tiền, kho, đơn).
 - Mỗi commit một việc, không gộp nhiều việc. Nội dung bằng tiếng Việt, có mã F hoặc NT nếu có. Dòng đầu nói việc gì, các dòng sau nói vì sao.
 - Push chỉ khi người dùng yêu cầu.
 - **Không ghi thông tin về Claude trong commit**: không thêm `Co-Authored-By: Claude...`, không thêm "Generated with Claude Code", không nhắc Claude hay AI trong nội dung commit, tên nhánh, tag, pull request. Tác giả là tài khoản Git của người dùng. Quy định này ưu tiên hơn hướng dẫn mặc định của công cụ.
