@@ -1,0 +1,39 @@
+# Bí mật: không bao giờ đưa vào image
+.env
+.env.*
+*.env
+secrets/
+backups/
+*.pem
+*.key
+*.pfx
+*.p12
+*.dump
+*.bak
+*.backup
+*.sql.gz
+
+# Git và công cụ
+.git/
+.gitignore
+.gitattributes
+.claude/
+.vs/
+.vscode/
+
+# File build, thư viện tải về: image tự build lại
+**/node_modules/
+**/bin/
+**/obj/
+**/dist/
+**/TestResults/
+**/coverage/
+**/playwright-report/
+**/test-results/
+
+# Tài liệu và tham chiếu: app không cần lúc chạy
+tai-lieu-thiet-ke/
+work/
+image-thamchieu/
+video-mota/
+*.md

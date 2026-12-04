@@ -1,0 +1,21 @@
+# Mọi file chữ lưu xuống dòng LF, kể cả trên Windows.
+# Lý do: app chạy trong container Linux; script .sh có CRLF sẽ lỗi khi chạy.
+* text=auto eol=lf
+
+# Script chỉ chạy trên Windows cần CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# File nhị phân: không đổi xuống dòng, không so khác theo dòng
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.mp4 binary
+*.pdf binary
+*.zip binary
+*.gz binary

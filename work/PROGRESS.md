@@ -10,7 +10,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
 | Code | Chưa có |
-| Git, `CLAUDE.md` | Đã có commit đầu (tài liệu, cấu hình Claude); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
+| Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
 ## Việc tiếp theo
@@ -28,8 +28,9 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Trước bước 3: trả lời T3 và T14 (cột lưu cách chia của phiếu thu nợ) ở [thiết kế source base](2026-12-04-thiet-ke-source-base.md#13-quyết-định-và-câu-hỏi-còn-mở)
 - [x] Chốt K1b, K3–K7, K9, K12: [thiết kế source base](2026-12-04-thiet-ke-source-base.md). T1 làm song song; T2–T13 hỏi khi làm tới
 - [x] Lên kế hoạch bắt đầu: bước 0 (commit đầu) và chia bước 1 thành 1a–1f
-- [ ] Bắt đầu bước 1 giai đoạn 1 theo mục 11 của thiết kế source base, từ việc 1a
-- [ ] Chốt có đổi nhánh `master` thành `main` không
+- [x] Bước 1, việc 1a: tệp cấu hình repo
+- [ ] Bước 1, việc 1b: solution `AppManagers`, 7 project, `UnitTests`, tham chiếu đúng sơ đồ
+- [x] Đổi nhánh `master` thành `main`
 - [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [ ] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
 - [ ] Trước khi dùng thật: trả lời X4–X11
@@ -37,6 +38,16 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026
+
+**Bước 1, việc 1a: tệp cấu hình repo**
+
+- [x] Đổi nhánh `master` thành `main` (người dùng chọn)
+- [x] `.gitattributes`: mọi file chữ dùng LF, vì app chạy trong container Linux; `.bat`, `.cmd` dùng CRLF
+- [x] `.editorconfig`: UTF-8, LF; C# thụt 4, namespace một dòng, luôn có ngoặc nhọn, trường private `_camelCase`
+- [x] `global.json` ghim SDK 10.0.404, cho dùng bản 10.0 mới hơn
+- [x] `.gitignore` thêm theo mục 1 thiết kế source base: `wwwroot/` của `Host`, `playwright/.auth/`, `*.sql.gz`, `compose.override.yaml`, `docker-compose.override.yaml`
+- [x] `.dockerignore` chặn `.env*`, khoá, bản sao lưu, `.git`, `node_modules`, `bin`, `obj`, tài liệu, ảnh và video
+- Đã kiểm tra: `dotnet --version` trong repo ra 10.0.404; `git check-ignore` chặn đúng; mọi file trong Git là LF
 
 **Commit đầu tiên**
 

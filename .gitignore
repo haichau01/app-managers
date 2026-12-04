@@ -9,7 +9,9 @@
 appsettings.Local.json
 appsettings.*.Local.json
 docker-compose.override.yml
+docker-compose.override.yaml
 compose.override.yml
+compose.override.yaml
 .claude/settings.local.json
 CLAUDE.local.md
 
@@ -24,6 +26,7 @@ CLAUDE.local.md
 *.dump
 *.bak
 *.backup
+*.sql.gz
 /backups/
 
 # .NET
@@ -39,10 +42,14 @@ dist/
 coverage/
 *.local
 *.tsbuildinfo
+# React đã build được chép vào đây để backend phục vụ; tạo lại mỗi lần build
+backend/src/AppManagers.Host/wwwroot/
 
 # Playwright
 playwright-report/
 test-results/
+# Phiên đăng nhập đã lưu của Playwright có cookie
+**/playwright/.auth/
 
 # Log, hệ điều hành
 *.log
