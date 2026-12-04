@@ -11,6 +11,8 @@ public sealed class ProjectReferenceTests
 {
     private static readonly Dictionary<string, string[]> AllowedReferences = new()
     {
+        // Analyzer gắn vào mọi project qua Directory.Build.props, không qua .csproj
+        ["AppManagers.Analyzers"] = [],
         ["AppManagers.Shared"] = [],
         ["AppManagers.Infrastructure"] = ["AppManagers.Shared"],
         ["AppManagers.Host"] =

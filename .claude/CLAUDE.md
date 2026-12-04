@@ -43,11 +43,15 @@ AppManagers.slnx  global.json            # global.json ghim SDK 10.0.404 và ch�
 backend/
 ├─ Directory.Build.props                 # net10.0, cảnh báo là lỗi, tắt tham chiếu bắc cầu
 ├─ Directory.Packages.props              # phiên bản mọi gói NuGet
+├─ BannedSymbols.txt                     # RS0030: cấm Math.Round, decimal.Round và hàm của double, float
 ├─ src/
+│  ├─ AppManagers.Analyzers/             # AM0001: cấm mọi chỗ dùng double, float; gắn vào mọi project
 │  ├─ AppManagers.Host/  AppManagers.Shared/  AppManagers.Infrastructure/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
-└─ tests/AppManagers.UnitTests/          # Architecture/: test chiều tham chiếu giữa project
+└─ tests/AppManagers.UnitTests/          # Architecture/: chiều tham chiếu; Analyzers/: test AM0001
 ```
+
+Lỗi RS0030 hoặc AM0001: đổi sang `long`, `decimal` hoặc `MoneyRounding`. Chỉ tắt lỗi ở đúng dòng, kèm lý do.
 
 Thêm hoặc đổi tham chiếu giữa project: sửa cả `AllowedReferences` trong `ProjectReferenceTests`.
 

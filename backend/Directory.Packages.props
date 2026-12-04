@@ -7,6 +7,23 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <ItemGroup Label="Analyzer">
+    <!--
+      MIT, của Microsoft. Cấm double, float và hàm làm tròn trực tiếp theo BannedSymbols.txt
+      (mục 4.1 thiết kế source base). Gắn vào mọi project, chỉ chạy lúc build.
+    -->
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Analyzer riêng">
+    <!--
+      MIT, của Microsoft. Để viết AppManagers.Analyzers và test analyzer đó.
+      Giữ bản không mới hơn trình biên dịch của mọi SDK 10 (SDK 10.0.404 có Roslyn 5.9),
+      nếu không trình biên dịch từ chối nạp analyzer.
+    -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+  </ItemGroup>
+
   <ItemGroup Label="Test">
     <!--
       Apache-2.0. Bản 4 chạy bằng Microsoft.Testing.Platform (chọn trong global.json),

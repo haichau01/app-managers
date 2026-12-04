@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Chưa có |
+| Code | Bước 1 của giai đoạn 1: xong 1a–1c (solution, 8 project, analyzer); tiếp theo 1d test kiến trúc |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -30,7 +30,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Lên kế hoạch bắt đầu: bước 0 (commit đầu) và chia bước 1 thành 1a–1f
 - [x] Bước 1, việc 1a: tệp cấu hình repo
 - [x] Bước 1, việc 1b: solution `AppManagers`, 7 project, `UnitTests`, tham chiếu đúng sơ đồ
-- [ ] Bước 1, việc 1c: analyzer cấm `double`, `float`, `Math.Round`, `decimal.Round`
+- [x] Bước 1, việc 1c: analyzer cấm `double`, `float`, `Math.Round`, `decimal.Round`
 - [x] Đổi nhánh `master` thành `main`
 - [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [ ] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
@@ -39,6 +39,17 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026
+
+**Bước 1, việc 1c: analyzer cấm `double`, `float` và hàm làm tròn**
+
+- [x] Gói `Microsoft.CodeAnalysis.BannedApiAnalyzers` 5.6.0 (MIT) gắn vào mọi project. `backend/BannedSymbols.txt` cấm `Math.Round`, `decimal.Round` (mọi bản cho `decimal` và `double`) và kiểu `double`, `float`. Lỗi RS0030
+- [x] Đã thử: BannedApiAnalyzers **không** báo lỗi khi khai báo trường, thuộc tính, tham số, biến kiểu `double`, khi viết `1.5` hay ép kiểu `(double)`; chỉ báo khi gọi hàm của kiểu đó. Đây là điểm mục 4.1 thiết kế source base dặn thử
+- [x] Người dùng chọn viết analyzer riêng: project `AppManagers.Analyzers` (netstandard2.0, gói `Microsoft.CodeAnalysis.CSharp` 4.14.0, MIT), lỗi AM0001. Báo mọi chỗ viết tên kiểu `double`, `float` (kể cả `var`, `double?`, `List<float>`) và mọi biểu thức có giá trị `double`, `float` (như `price * 1.5`, `TimeSpan.TotalMinutes`). Bỏ qua code sinh tự động
+- [x] Gắn vào mọi project qua `Directory.Build.props`. Chọn Roslyn 4.14.0 vì analyzer không được mới hơn trình biên dịch (SDK 10.0.404 có Roslyn 5.9)
+- [x] 15 test cho AM0001: 11 cách dùng bị báo, 3 cách dùng `long`, `decimal` không bị báo, code sinh tự động không bị báo. Thêm `AppManagers.Analyzers` vào `ProjectReferenceTests`
+- [x] Đã thử viết sai trong `CarWash.Domain`: build báo đủ RS0030 và AM0001 ở từng dòng sai
+- Khác thiết kế: mục 4.1 chỉ có `BannedSymbols.txt`; nay thêm project analyzer và gói `Microsoft.CodeAnalysis.CSharp` (mục 9 thiết kế chưa có gói này)
+- Chưa làm: `MoneyRounding` (làm khi có công thức tiền); nó sẽ là file duy nhất tắt RS0030
 
 **Bước 1, việc 1b: solution và project**
 

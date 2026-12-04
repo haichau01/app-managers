@@ -20,4 +20,21 @@
     <!-- Cần ICU để bỏ dấu tiếng Việt và múi giờ Asia/Ho_Chi_Minh chạy đúng (mục 10 thiết kế source base). -->
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Danh sách ký hiệu cấm cho BannedApiAnalyzers, dùng chung mọi project. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+
+  <!--
+    Analyzer riêng (cấm double, float) chạy khi build mọi project.
+    Trừ chính nó, và UnitTests vì project đó tự tham chiếu analyzer để test.
+  -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'AppManagers.Analyzers' And '$(MSBuildProjectName)' != 'AppManagers.UnitTests'">
+    <ProjectReference
+      Include="$(MSBuildThisFileDirectory)src/AppManagers.Analyzers/AppManagers.Analyzers.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+      PrivateAssets="all" />
+  </ItemGroup>
 </Project>

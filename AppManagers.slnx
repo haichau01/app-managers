@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="backend/src/AppManagers.Analyzers/AppManagers.Analyzers.csproj" />
     <Project Path="backend/src/AppManagers.Host/AppManagers.Host.csproj" />
     <Project Path="backend/src/AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
     <Project Path="backend/src/AppManagers.Shared/AppManagers.Shared.csproj" />
@@ -19,5 +20,6 @@
     <File Path=".editorconfig" />
     <File Path="backend/Directory.Build.props" />
     <File Path="backend/Directory.Packages.props" />
+    <File Path="backend/BannedSymbols.txt" />
   </Folder>
 </Solution>

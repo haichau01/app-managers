@@ -10,6 +10,15 @@
 
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Vừa test lớp analyzer, vừa cho analyzer kiểm tra chính code test -->
+    <ProjectReference
+      Include="../../src/AppManagers.Analyzers/AppManagers.Analyzers.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="true" />
   </ItemGroup>
 
   <ItemGroup>
