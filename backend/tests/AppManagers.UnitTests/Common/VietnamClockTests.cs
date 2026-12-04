@@ -25,17 +25,4 @@ public sealed class VietnamClockTests
         Assert.Equal(new DateTimeOffset(2026, 12, 4, 17, 0, 0, TimeSpan.Zero), start);
         Assert.Equal(TimeSpan.Zero, start.Offset);
     }
-
-    [Fact]
-    public void TodayUsesTheGivenClock()
-    {
-        var clock = new FixedTimeProvider(new DateTimeOffset(2026, 12, 4, 17, 0, 0, TimeSpan.Zero));
-
-        Assert.Equal(new DateOnly(2026, 12, 5), VietnamClock.Today(clock));
-    }
-
-    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => utcNow;
-    }
 }

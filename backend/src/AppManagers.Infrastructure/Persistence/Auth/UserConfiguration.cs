@@ -12,7 +12,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
             table.HasCheckConstraint("ck_users_failed_login_count", "failed_login_count >= 0"));
 
         builder.Property(user => user.Username).HasMaxLength(30);
-        builder.Property(user => user.DisplayName).HasMaxLength(100);
+        builder.Property(user => user.DisplayName).HasMaxLength(User.MaxDisplayNameLength);
         builder.HasIndex(user => user.Username).IsUnique();
     }
 }

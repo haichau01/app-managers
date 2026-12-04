@@ -12,7 +12,7 @@ internal sealed class FundConfiguration : IEntityTypeConfiguration<Fund>
         builder.ToTable("funds", table =>
             table.HasCheckConstraint("ck_funds_default_is_bank_account", "NOT is_default OR kind = 'BANK_ACCOUNT'"));
 
-        builder.Property(fund => fund.Name).HasMaxLength(50);
+        builder.Property(fund => fund.Name).HasMaxLength(Fund.MaxNameLength);
         builder.Property(fund => fund.BankName).HasMaxLength(100);
         builder.Property(fund => fund.AccountNumber).HasMaxLength(30);
 

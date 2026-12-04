@@ -12,7 +12,7 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
         builder.ToTable("categories", table =>
             table.HasCheckConstraint("ck_categories_not_own_parent", "parent_id IS NULL OR parent_id <> id"));
 
-        builder.Property(category => category.Name).HasMaxLength(50);
+        builder.Property(category => category.Name).HasMaxLength(Category.MaxNameLength);
 
         builder.HasOne<Category>().WithMany().HasForeignKey(category => category.ParentId);
 

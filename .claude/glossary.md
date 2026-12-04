@@ -87,7 +87,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Lệnh `init` khi đã có người dùng hoặc thông tin tiệm | `ALREADY_INITIALIZED` | `Conflict` |
 | Tên đăng nhập không phải 4–30 ký tự không dấu | `INVALID_USERNAME` | `Invalid` |
 | Mật khẩu dưới 8 ký tự | `PASSWORD_TOO_SHORT` | `Invalid` |
-| Tên (tiệm, người dùng) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
+| Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 
 ## Việc ghi nhật ký
 

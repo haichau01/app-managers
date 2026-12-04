@@ -10,7 +10,7 @@ internal sealed class ShopSettingsConfiguration : IEntityTypeConfiguration<ShopS
     {
         builder.ToTable("shop_settings");
 
-        builder.Property(settings => settings.Name).HasMaxLength(100);
+        builder.Property(settings => settings.Name).HasMaxLength(ShopSettings.MaxNameLength);
         builder.Property(settings => settings.Address).HasMaxLength(200);
         builder.Property(settings => settings.Phone).HasMaxLength(20);
     }
