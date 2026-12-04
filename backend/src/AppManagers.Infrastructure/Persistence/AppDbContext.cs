@@ -18,6 +18,18 @@ public sealed class AppDbContext(
             modelBuilder.ApplyConfigurationsFromAssembly(moduleConfiguration.Assembly);
         }
 
+        RestrictDeletes(modelBuilder);
         DatabaseNaming.Apply(modelBuilder.Model);
+    }
+
+    // Không xoá hoá đơn, phiếu đã ghi (CLAUDE.md, "Ghi dữ liệu"). Xoá bản ghi còn được trỏ tới thì
+    // cơ sở dữ liệu chặn, không xoá dây chuyền (ví dụ xoá sản phẩm đã vào đơn, mục 4 thiết kế source base)
+    private static void RestrictDeletes(ModelBuilder modelBuilder)
+    {
+        var foreignKeys = modelBuilder.Model.GetEntityTypes().SelectMany(entityType => entityType.GetForeignKeys());
+        foreach (var foreignKey in foreignKeys)
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+        }
     }
 }
