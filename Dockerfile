@@ -15,7 +15,8 @@ RUN npm run build
 # 2. Build backend
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
 WORKDIR /src
-COPY global.json nuget.config ./
+# .editorconfig chứa cấu hình analyzer (mức lỗi, code sinh của migration): thiếu thì build trong image khác build trên máy
+COPY global.json nuget.config .editorconfig ./
 COPY backend/Directory.Build.props backend/Directory.Packages.props backend/BannedSymbols.txt backend/
 COPY backend/src/ backend/src/
 # Chế độ khoá: gói khác packages.lock.json thì dừng, không lặng lẽ lấy bản khác
