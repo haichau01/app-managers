@@ -1,0 +1,21 @@
+/* Danh sách mục kiểu thẻ: cả dòng bấm được, cao ít nhất 48 px (8.3, 8.4) */
+.menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+}
+
+.menu-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.menu-list a {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+}

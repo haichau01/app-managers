@@ -1,0 +1,52 @@
+import { NavLink, Outlet } from 'react-router'
+import type { UserRole } from '../features/auth/userRole'
+import { OfflineBanner } from '../shared/network/OfflineBanner'
+import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
+import './AppLayout.css'
+
+/** Khung chung: dải mất mạng, menu ngang từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
+export function AppLayout({ role }: { role: UserRole }) {
+  return (
+    <div className="app-layout">
+      <OfflineBanner />
+      <nav className="top-menu" aria-label="Menu ngang">
+        <MenuLinks menu={topMenus[role]} />
+      </nav>
+      <main className="app-content">
+        <Outlet />
+      </main>
+      <nav className="bottom-menu" aria-label="Menu dưới">
+        <MenuLinks menu={bottomMenus[role]} />
+      </nav>
+    </div>
+  )
+}
+
+function MenuLinks({ menu }: { menu: RoleMenu }) {
+  return (
+    <ul>
+      {menu.before.map((item) => (
+        <MenuLink key={item.path} item={item} />
+      ))}
+      <li>
+        <NavLink className="menu-create-order" to={menu.createOrder.path}>
+          {menu.createOrder.label}
+        </NavLink>
+      </li>
+      {menu.after.map((item) => (
+        <MenuLink key={item.path} item={item} />
+      ))}
+    </ul>
+  )
+}
+
+function MenuLink({ item }: { item: MenuItem }) {
+  // Chỉ sáng khi đúng đường dẫn: đang Tạo đơn hàng (/orders/new) thì Đơn hàng không sáng cùng
+  return (
+    <li>
+      <NavLink className="menu-link" to={item.path} end>
+        {item.label}
+      </NavLink>
+    </li>
+  )
+}

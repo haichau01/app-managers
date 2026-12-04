@@ -45,19 +45,24 @@ export function ScreenStateView<TData>({
     case 'offline':
       return <OfflineView onRetry={onRetry} />
     case 'forbidden':
-      return (
-        <section className="screen-state">
-          <p>Bạn không có quyền xem mục này</p>
-          <Link className="button" to={homePath}>
-            Về Tổng quan
-          </Link>
-        </section>
-      )
+      return <ForbiddenView />
     case 'ready':
       return children(state.data)
     default:
       return assertNever(state)
   }
+}
+
+/** Không có quyền (mục 7.0). Dùng cả cho đường dẫn vai trò không được vào. */
+export function ForbiddenView() {
+  return (
+    <section className="screen-state">
+      <p>Bạn không có quyền xem mục này</p>
+      <Link className="button" to={homePath}>
+        Về Tổng quan
+      </Link>
+    </section>
+  )
 }
 
 // Mất mạng khi đang tải là trạng thái mất mạng, không phải lỗi máy chủ

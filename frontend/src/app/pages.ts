@@ -1,0 +1,46 @@
+import type { UserRole } from '../features/auth/userRole'
+import { homePath } from '../shared/homePath'
+
+/** Giai đoạn có màn này (mục 13.1). Trang chưa làm hiện câu báo, để menu đúng mục 3.2 ngay từ đầu. */
+export type Phase = 1 | 2 | 3 | 4
+
+export interface AppPage {
+  readonly path: string
+  readonly title: string
+  /** Vai trò thấy mục này trong menu và được mở. Máy chủ vẫn kiểm tra quyền của từng API (mục 2.2). */
+  readonly allowedRoles: readonly UserRole[]
+  readonly readyInPhase: Phase
+}
+
+const everyone: readonly UserRole[] = ['OWNER', 'CASHIER']
+const ownerOnly: readonly UserRole[] = ['OWNER']
+
+export const appPages = {
+  overview: { path: homePath, title: 'Tổng quan', allowedRoles: everyone, readyInPhase: 4 },
+  orders: { path: '/orders', title: 'Đơn hàng', allowedRoles: everyone, readyInPhase: 2 },
+  newOrder: { path: '/orders/new', title: 'Tạo đơn hàng', allowedRoles: everyone, readyInPhase: 2 },
+  customers: { path: '/customers', title: 'Khách hàng', allowedRoles: everyone, readyInPhase: 3 },
+  cashbook: { path: '/cashbook', title: 'Sổ quỹ', allowedRoles: ownerOnly, readyInPhase: 3 },
+  categories: { path: '/categories', title: 'Thư mục', allowedRoles: ownerOnly, readyInPhase: 1 },
+  products: { path: '/products', title: 'Sản phẩm', allowedRoles: ownerOnly, readyInPhase: 1 },
+  inventory: { path: '/inventory', title: 'Tồn kho', allowedRoles: ownerOnly, readyInPhase: 3 },
+  reports: { path: '/reports', title: 'Báo cáo', allowedRoles: ownerOnly, readyInPhase: 4 },
+  settings: { path: '/settings', title: 'Cài đặt', allowedRoles: ownerOnly, readyInPhase: 1 },
+  changePassword: {
+    path: '/account/password',
+    title: 'Đổi mật khẩu',
+    allowedRoles: everyone,
+    readyInPhase: 1,
+  },
+  logout: { path: '/logout', title: 'Đăng xuất', allowedRoles: everyone, readyInPhase: 1 },
+} as const satisfies Record<string, AppPage>
+
+/** Trang chỉ là danh sách liên kết, có sẵn từ bước 5. */
+export const menuPages = {
+  more: { path: '/more', title: 'Thêm', allowedRoles: ownerOnly },
+  account: { path: '/account', title: 'Tài khoản tôi', allowedRoles: everyone },
+} as const satisfies Record<string, Omit<AppPage, 'readyInPhase'>>
+
+export function canOpen(page: { readonly allowedRoles: readonly UserRole[] }, role: UserRole) {
+  return page.allowedRoles.includes(role)
+}

@@ -1,0 +1,118 @@
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  /* Chừa chỗ cho menu dưới để nút cuối trang không bị che */
+  padding-bottom: calc(var(--bottom-nav-height) + 1rem);
+}
+
+.top-menu ul,
+.bottom-menu ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-link,
+.menu-create-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.menu-link {
+  color: var(--color-text-muted);
+}
+
+/* Mục đang mở: màu chính trên nền nhạt (8.1), kèm gạch chân để không chỉ dựa vào màu */
+.menu-link.active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Tạo đơn là nút chính của menu (8.3) */
+.menu-create-order {
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Dưới 1.200 px: menu dưới, mỗi mục chia đều bề rộng (8.6) */
+.top-menu {
+  display: none;
+}
+
+.bottom-menu {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.bottom-menu ul {
+  min-height: var(--bottom-nav-height);
+  align-items: stretch;
+}
+
+.bottom-menu li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bottom-menu .menu-link,
+.bottom-menu .menu-create-order {
+  flex: 1;
+  font-size: var(--font-size-note);
+  line-height: 1.2;
+}
+
+.bottom-menu .menu-create-order {
+  margin: 0.375rem 0.25rem;
+}
+
+/* Từ 1.200 px: menu ngang trên cùng, không có menu dưới */
+@media (min-width: 1200px) {
+  .top-menu {
+    display: block;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-card);
+  }
+
+  .top-menu ul {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    gap: var(--touch-gap);
+    align-items: center;
+  }
+
+  .top-menu .menu-create-order {
+    margin: 0.5rem 0;
+    padding: 0 1.25rem;
+  }
+
+  .bottom-menu {
+    display: none;
+  }
+
+  .app-content {
+    padding-bottom: 1rem;
+  }
+}
