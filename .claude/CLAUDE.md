@@ -51,7 +51,7 @@ backend/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
 └─ tests/
    ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001, AM0002
-   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP với app chạy trong bộ nhớ (AppFactory)
+   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP (AppFactory); Database/: PostgreSQL 17 thật qua Testcontainers, cần Docker đang chạy
 frontend/                                # React, TypeScript 6 (strict), Vite 8, ESLint, Prettier, Vitest với jsdom
 ```
 
@@ -70,6 +70,8 @@ Thêm hoặc đổi tham chiếu giữa project: sửa cả `AllowedReferences` 
 | Cài gói React (lần đầu) | `npm ci --prefix frontend` |
 | Chạy React | `npm run dev --prefix frontend` (http://localhost:5173, `/api` chuyển sang backend) |
 | Kiểm tra React | `npm run lint --prefix frontend`, `npm run format:check --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |
+
+`IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy.
 
 Test dùng xUnit v3 bản 4 trên Microsoft.Testing.Platform: không dùng `--filter "..."` kiểu VSTest; dùng `--filter-class`, `--filter-method`, `--filter-trait`.
 

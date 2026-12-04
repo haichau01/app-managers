@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`) |
+| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`), 2b (Testcontainers) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -42,6 +42,13 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026 (tiếp)
+
+**Bước 2, việc 2b: PostgreSQL thật trong test (Testcontainers)**
+
+- [x] Gói `Testcontainers.PostgreSql` 4.17.0 (MIT, ra 16/11/2026) và `Npgsql` 10.0.4 (giấy phép PostgreSQL). Gói kèm theo (Docker.DotNet.Enhanced, SSH.NET, SharpZipLib, BouncyCastle) đều MIT; không có lỗ hổng
+- [x] `PostgreSqlFixture`: một container `postgres:17` cho cả lần chạy test, tự xoá khi xong. Không đọc chuỗi kết nối của máy
+- [x] Test đầu: container chạy PostgreSQL 17. Đã xác minh Testcontainers chạy được trên máy này (mục 9 thiết kế source base ghi "chưa xác minh"); cả bộ test mất khoảng 20 giây
+- [x] Sửa lỗi gặp khi thử: xoá `Host/wwwroot` thì app và test không khởi động (`DirectoryNotFoundException`), vì SDK ghi lại thư mục này lúc build cho tính năng "static web assets" của Blazor. Tắt tính năng đó ở `Host`. Đã thử: build khi có `wwwroot`, xoá đi, test và `dotnet run` vẫn chạy; test vẫn dùng `wwwroot` giả, không dùng thư mục thật
 
 **Bước 2, việc 2a: `Host` phục vụ React, project `IntegrationTests`**
 
