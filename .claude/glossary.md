@@ -76,7 +76,7 @@ Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi 
 | Lỗi máy chủ (500) | `INTERNAL_ERROR` |
 | Mã HTTP lỗi khác chưa có mã riêng | `HTTP_ERROR` |
 
-Không dùng `Transaction` cho giao dịch quỹ. Tên các cột còn lại bổ sung trước migration đầu tiên.
+Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "Cột của từng bảng".
 
 ## Giá trị enum
 
@@ -103,3 +103,60 @@ Dùng chung cho cơ sở dữ liệu và JSON.
 | CU_NHAT_TRUOC, MOT_HOA_DON (cách trừ khi thu nợ) | `OLDEST_FIRST`, `SINGLE_INVOICE` |
 
 Giữ nguyên mã người dùng thấy: DH, HD, SP, PT, PC, CQ, TN, NK, KK, TD, TB.
+
+## Cột của từng bảng
+
+Cột trong cơ sở dữ liệu viết snake_case; thuộc tính C# là bản PascalCase của cùng tên (`payment_attempt_id` → `PaymentAttemptId`). Ý nghĩa, kiểu, ràng buộc theo mục 9.3.
+
+**Cột chung:** `id` (`bigint identity`), `created_at` (`tao_luc`). Bảng sửa được có thêm `updated_at` (`sua_luc`). Bảng chỉ thêm không có `updated_at`: `audit_logs`, `stock_movements`, `payments`, `debt_allocations`, `stock_document_lines`.
+
+**Cùng nghĩa thì cùng tên ở mọi bảng:**
+
+| Tài liệu | Cột |
+|---|---|
+| ten | `name` |
+| ma (mã người dùng thấy: SP, TN, NK, TB...) | `code` |
+| loai | `kind` |
+| trang_thai | `status` |
+| thu_tu | `sort_order` |
+| dang_dung | `is_active` |
+| dien_thoai, so_dien_thoai | `phone` |
+| bien_so | `license_plate` |
+| ten_khong_dau | `unaccented_name` |
+| so_tien | `amount` |
+| khach_dua (tiền mặt), tien_thoi | `cash_received`, `change_amount` |
+| thoi_gian (lúc tiền vào, ra) | `occurred_at` |
+| ghi_chu | `note` |
+| nguoi_tao_id | `created_by_id` |
+| ly_do_huy, nguoi_huy_id, huy_luc | `cancel_reason`, `cancelled_by_id`, `cancelled_at` |
+| ma_chong_trung (phiếu) | `idempotency_key` |
+| mang_kinh_doanh | `business_line` |
+| kieu_giam, giam_vnd, giam_phan_tram | `discount_type`, `discount_amount`, `discount_percent` |
+| don_gia, thanh_tien | `unit_price`, `line_amount` |
+| gia_von_don_vi | `unit_cost_price` |
+| FK tới bảng khác | tên entity snake_case + `_id`: `order_id`, `fund_id`, `payment_method_id` (`hinh_thuc_id`) |
+
+**Cột riêng của từng bảng** (không lặp các cột ở bảng trên):
+
+| Bảng | Tài liệu → cột |
+|---|---|
+| `shop_settings` | ten_tiem → `name`; dia_chi → `address` |
+| `counters` | loai → `prefix`; gia_tri → `last_value` |
+| `devices` | ma_cai_dat → `installation_id` |
+| `users` | ten_dang_nhap → `username`; ten_hien_thi → `display_name`; mat_khau_ma_hoa → `password_hash`; vai_tro → `role`; so_lan_sai → `failed_login_count`; khoa_tam_den → `locked_until` |
+| `user_sessions` | ma_phien_ma_hoa → `token_hash`; dung_lan_cuoi → `last_used_at`; ket_thuc_luc → `ended_at` |
+| `categories` | cha_id → `parent_id`; dang_an → `is_hidden` |
+| `products` | gia_ban → `sale_price`; don_vi → `unit`; anh → `image_path`; cho_so_luong_le → `allows_fractional_quantity`; nhap_gia_khi_ban → `requires_price_at_sale`; theo_doi_ton → `is_stock_tracked`; theo_doi_tu → `stock_tracked_since`; ton_kho → `stock_quantity`; gia_von → `cost_price` |
+| `orders` | ma_don → `order_code`; ma_hoa_don → `invoice_code`; ten_khach → `customer_name`; dien_thoai → `customer_phone`; ten_khach_khong_dau → `customer_unaccented_name`; tong_niem_yet → `total_list_amount`; tong_thanh_tien → `total_line_amount`; kieu_giam_don → `order_discount_type`; giam_don_phan_tram → `order_discount_percent`; giam_don → `order_discount_amount`; phai_tra → `amount_due`; khach_dua_tien_mat → `cash_received`; nguoi_thu_id → `collected_by_id`; hoan_tat_luc → `completed_at`; ghi_no → `debt_amount`; ma_chong_trung → `client_order_id`; ma_lan_thanh_toan → `payment_attempt_id`; ngoai_tuyen → `is_offline`; ket_noi_cuoi_luc → `last_connected_at`; ma_tam → `temporary_code`; dong_bo_luc → `synced_at`; tao_lai_tu_id → `recreated_from_order_id`; phien_ban → `version` |
+| `order_lines` | thu_muc_id, ten_thu_muc → `category_id`, `category_name`; thu_muc_cha_id, ten_thu_muc_cha → `parent_category_id`, `parent_category_name`; ma_san_pham, ten_san_pham → `product_code`, `product_name`; don_vi → `unit`; so_luong → `quantity`; gia_moi → `discounted_price`; niem_yet → `list_amount`; giam_don_duoc_chia → `allocated_order_discount`; doanh_thu_thuan → `net_revenue`; gia_von → `cost_amount` |
+| `payment_methods` | quy_mac_dinh_id → `default_fund_id` |
+| `payments` | ten_hinh_thuc → `payment_method_name` |
+| `funds` | ten_ngan_hang → `bank_name`; so_tai_khoan → `account_number`; so_du_ban_dau → `opening_balance`; ngay_bat_dau → `start_date`; la_mac_dinh → `is_default` |
+| `fund_entries` | ma_phieu → `code`; chieu → `direction`; noi_dung → `description`; khoan_thanh_toan_id → `payment_id`; phieu_thu_no_id → `debt_receipt_id`; phan_bo_thu_no_id → `debt_allocation_id`; phieu_kho_id → `stock_document_id` |
+| `customers` | cho_phep_no → `can_owe_debt` |
+| `debt_receipts` | cach_tru → `allocation_mode` |
+| `stock_documents` | nha_cung_cap → `supplier_name`; tong_tien → `total_amount` |
+| `stock_document_lines` | so_luong → `quantity`; ton_so → `book_quantity` |
+| `stock_movements` | so_luong → `quantity`; ton_sau → `stock_quantity_after`; gia_von_sau → `cost_price_after` |
+| `pending_orders` | ma_lan_thanh_toan → `payment_attempt_id`; ma_chong_trung → `client_order_id`; ma_tam → `temporary_code`; nguoi_ban_id → `seller_id`; nguoi_gui_id → `sender_id`; tien_thuc_giu → `amount_kept`; tien_may_chu_tinh → `server_amount_due`; noi_dung → `payload`; ly_do_vuong → `block_reason`; nguoi_xu_ly_id → `resolved_by_id`; xu_ly_luc → `resolved_at` |
+| `audit_logs` | nguon → `actor_type`; hanh_dong → `action`; doi_tuong, doi_tuong_id → `entity_type`, `entity_id`; truoc, sau → `old_values`, `new_values` |
