@@ -1,7 +1,6 @@
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Abstractions;
-using CarWash.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -14,11 +13,7 @@ namespace AppManagers.IntegrationTests.Persistence;
 /// </summary>
 public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
-    private readonly ServiceProvider _services = new ServiceCollection()
-        .AddLogging()
-        .AddAppManagersPersistence(database.AppConnectionString)
-        .AddCarWashInfrastructure()
-        .BuildServiceProvider();
+    private readonly AppServices _services = new(database);
 
     [Fact]
     public async Task CommitsWhenWorkSucceeds()
@@ -102,13 +97,10 @@ public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFi
 
     public async ValueTask DisposeAsync() => await _services.DisposeAsync();
 
-    private async Task<TResult> RunAsync<TResult>(Func<IUnitOfWork, AppDbContext, Task<TResult>> test)
-    {
-        await using var scope = _services.CreateAsyncScope();
-        return await test(
-            scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
-            scope.ServiceProvider.GetRequiredService<AppDbContext>());
-    }
+    private Task<TResult> RunAsync<TResult>(Func<IUnitOfWork, AppDbContext, Task<TResult>> test) =>
+        _services.RunAsync(services => test(
+            services.GetRequiredService<IUnitOfWork>(),
+            services.GetRequiredService<AppDbContext>()));
 
     private static Task<int> IncrementCounterAsync(AppDbContext dbContext, string prefix, CancellationToken cancellationToken) =>
         dbContext.Database.ExecuteSqlAsync(
