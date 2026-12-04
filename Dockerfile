@@ -7,7 +7,8 @@
 FROM node:22-alpine AS frontend
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+# Không chạy script cài đặt của gói: gói bị chèn mã độc không chạy được lúc build
+RUN npm ci --ignore-scripts
 COPY frontend/ ./
 RUN npm run build
 

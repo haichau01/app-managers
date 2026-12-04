@@ -16,6 +16,12 @@
 **/*.backup
 **/*.sql
 **/*.sql.gz
+**/*.tar
+**/*.zst
+**/*.7z
+**/.pgpass
+**/id_rsa*
+**/id_ed25519*
 **/appsettings.Local.json
 **/appsettings.*.Local.json
 # Phiên đăng nhập đã lưu của Playwright có cookie
@@ -36,6 +42,8 @@
 **/bin/
 **/obj/
 **/dist/
+# React đã build ở máy lập trình: image tự build lại từ frontend/, không lấy bản có thể lẫn file lạ
+**/wwwroot/
 **/TestResults/
 **/coverage/
 **/playwright-report/

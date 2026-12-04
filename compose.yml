@@ -4,6 +4,9 @@
 # Giá trị bí mật lấy từ file .env (chép từ .env.example), không ghi vào đây.
 name: app-managers-dev
 
+# Địa chỉ cố định của Caddy, dùng ở hai chỗ: app chỉ tin địa chỉ này, và Caddy nhận đúng địa chỉ này
+x-caddy-address: &caddy-address 172.30.10.2
+
 services:
   db:
     image: postgres:17
@@ -35,7 +38,7 @@ services:
       # Chỉ nhận yêu cầu gửi tới đúng các địa chỉ này
       AllowedHosts: localhost;${LAN_IP:?Đặt LAN_IP trong .env, ví dụ 192.168.1.10}
       # Chỉ tin header X-Forwarded-* từ Caddy
-      ReverseProxy__TrustedProxies__0: 172.30.10.2
+      ReverseProxy__TrustedProxies__0: *caddy-address
     # Không mở cổng: chỉ vào được qua Caddy
     networks:
       - app-network
@@ -51,12 +54,14 @@ services:
       - "8443:443"
     volumes:
       - ./deploy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
-      # Chứng chỉ gốc do Caddy tự tạo; giữ lại để điện thoại không phải cài lại
+      # Chứng chỉ gốc do Caddy tự tạo, khoá nằm trong volume này không mã hoá.
+      # Chỉ cài chứng chỉ gốc này lên máy và điện thoại dùng để THỬ, không cài lên điện thoại bán hàng:
+      # lộ khoá là giả mạo được mọi trang web với các máy đó. Bộ thật làm theo mục 16.3
       - caddy-data:/data
     networks:
       app-network:
         # Địa chỉ cố định để app chỉ tin đúng Caddy
-        ipv4_address: 172.30.10.2
+        ipv4_address: *caddy-address
 
 networks:
   app-network:
