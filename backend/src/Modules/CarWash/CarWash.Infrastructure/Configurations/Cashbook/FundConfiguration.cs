@@ -16,14 +16,13 @@ internal sealed class FundConfiguration : IEntityTypeConfiguration<Fund>
         builder.Property(fund => fund.BankName).HasMaxLength(100);
         builder.Property(fund => fund.AccountNumber).HasMaxLength(30);
 
-        // Đúng một quỹ tiền mặt cho mỗi mảng kinh doanh (mục 9.3). Ràng buộc chặn quỹ thứ hai; "ít nhất một" do dữ liệu ban đầu (9.5)
-        builder.HasIndex(fund => fund.BusinessLine)
+        // Đúng một quỹ tiền mặt cho mỗi mảng kinh doanh (mục 9.3). Ràng buộc chặn quỹ thứ hai; "ít nhất một" do dữ liệu ban đầu (9.5).
+        // Hai chỉ mục cùng cột phải đặt tên riêng, nếu không EF gộp làm một và chỉ giữ cấu hình sau
+        builder.HasIndex(fund => fund.BusinessLine, "ux_funds_business_line_cash")
             .IsUnique()
-            .HasFilter("kind = 'CASH'")
-            .HasDatabaseName("ux_funds_business_line_cash");
-        builder.HasIndex(fund => fund.BusinessLine)
+            .HasFilter("kind = 'CASH'");
+        builder.HasIndex(fund => fund.BusinessLine, "ux_funds_business_line_default")
             .IsUnique()
-            .HasFilter("is_default")
-            .HasDatabaseName("ux_funds_business_line_default");
+            .HasFilter("is_default");
     }
 }

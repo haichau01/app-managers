@@ -12,6 +12,9 @@ namespace AppManagers.Infrastructure.Persistence;
 /// </summary>
 public static class DatabaseNaming
 {
+    // Như mang_kinh_doanh ở mục 9.3 (chuỗi 30); thêm giá trị enum sau này không phải nới cột
+    private const int EnumColumnLength = 30;
+
     public static void Apply(IMutableModel model)
     {
         foreach (var entityType in model.GetEntityTypes())
@@ -42,7 +45,7 @@ public static class DatabaseNaming
         var databaseValues = EnumDatabaseValues.AllOf(enumType);
 
         property.SetValueConverter((ValueConverter)Activator.CreateInstance(converterType)!);
-        property.SetMaxLength(databaseValues.Max(value => value.Length));
+        property.SetMaxLength(EnumColumnLength);
 
         var tableName = entityType.GetTableName();
         var columnName = property.GetColumnName();
@@ -76,8 +79,9 @@ public static class DatabaseNaming
         }
     }
 
+    // HasIndex(..., "tên") hoặc HasDatabaseName("tên")
     private static bool HasExplicitName(IMutableIndex index) =>
-        index.FindAnnotation(RelationalAnnotationNames.Name) is not null;
+        index.Name is not null || index.FindAnnotation(RelationalAnnotationNames.Name) is not null;
 
     private static string JoinColumns(IEnumerable<IMutableProperty> properties) =>
         string.Join("_", properties.Select(property => property.GetColumnName()));
