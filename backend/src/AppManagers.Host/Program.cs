@@ -6,7 +6,10 @@ using AppManagers.Host.Frontend;
 using AppManagers.Host.ReverseProxy;
 using AppManagers.Host.Security;
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Settings.Application;
+using CarWash.Api;
 using CarWash.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +22,17 @@ builder.Services.AddApiProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddFrontendHosting();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+// Lệnh trên máy chủ ghi nhật ký với nguồn ADMIN; trên app là người đăng nhập (T3)
+var isInitCommand = args is [InitCommand.Name];
+if (isInitCommand)
+{
+    builder.Services.AddSingleton<ICurrentUser, AdminCurrentUser>();
+}
+else
+{
+    builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+}
 
 // Tài khoản PostgreSQL của app; thiếu thì không khởi động, thay vì lỗi lúc đang bán
 var appConnectionString = builder.Configuration.GetConnectionString(AppConnectionString.Name);
@@ -35,8 +48,17 @@ if (args is [MigrateCommand.Name])
 }
 
 AddDatabase(builder.Services, appConnectionString);
+builder.Services.AddAppManagersSecurity();
+builder.Services.AddScoped<ShopInitializer>();
+builder.Services.AddCarWashModule();
 
 var app = builder.Build();
+
+if (isInitCommand)
+{
+    await InitCommand.RunAsync(app.Services);
+    return;
+}
 
 // Đầu tiên, để mọi phần sau thấy đúng địa chỉ người gửi và https
 app.UseForwardedHeaders();
