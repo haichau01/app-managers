@@ -43,6 +43,12 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Review bước 1: frontend (`code-reviewer`, điểm 9, 10) và tổng kết**
+
+- [x] `tsconfig.node.json` bật `noUncheckedIndexedAccess` như `tsconfig.app.json`
+- [x] Proxy Vite đổi khoá thành `/api/`, để `/apix` không bị chuyển sang backend. Đã chạy thử cả hai
+- Tổng kết review bước 1: `code-reviewer` 10 điểm, sửa cả 10 (điểm 1 làm thêm AM0002 vì BannedApiAnalyzers không bắt được phép ép kiểu). `security-auditor` 6 điểm: sửa 3 (`.dockerignore`, `.gitignore`, nguồn NuGet), 2 điểm để cho bước 2 và 6, 1 điểm người dùng tự quyết (tắt gửi số liệu dùng); bỏ qua nghi ngờ về một gói npm vì đã xác minh
+
 **Review bước 1: test kiến trúc chặt hơn (`code-reviewer`, điểm 3, 7)**
 
 - [x] Luật `Host` bỏ `WithoutRequiringPositiveResults`: `Host` đã có lớp ngoài `Program`, nên bộ lọc chọn sai sẽ làm test đỏ thay vì xanh mà không kiểm tra gì
