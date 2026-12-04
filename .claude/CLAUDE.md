@@ -1,0 +1,137 @@
+# App quản lý rửa xe
+
+PWA bán hàng và quản lý cho một tiệm rửa xe: đơn hàng, thanh toán, công nợ, kho, sổ quỹ, báo cáo. Hai vai trò: chủ tiệm và thu ngân. Dùng chính trên điện thoại, bán được khi mất mạng. Máy chủ ban đầu là máy cá nhân Windows tại tiệm, sau có thể lên VPS.
+
+Trả lời, viết tài liệu và chữ trên giao diện bằng tiếng Việt, câu ngắn, dễ hiểu với người không chuyên.
+
+## Bắt đầu một việc
+
+1. Đọc `work/PROGRESS.md` để biết giai đoạn và việc tiếp theo.
+2. Tra "Tìm nhanh" trong `tai-lieu-thiet-ke/00-MUC-LUC.md`, chỉ đọc mục liên quan. Không đọc hết tài liệu.
+3. Xác định mã yêu cầu (F), màn hình (M) và nghiệm thu (NT, TC) của việc đó.
+
+| Cần biết | Mục | File trong `tai-lieu-thiet-ke/` |
+|---|---|---|
+| Phạm vi, phân quyền, luồng | 1–4 | `01-tong-quan-va-nghiep-vu.md` |
+| Yêu cầu, nghiệm thu, công thức | 5–6 | `02-yeu-cau-va-tinh-toan.md` |
+| Màn hình, giao diện | 7–8 | `03-man-hinh-va-giao-dien.md` |
+| Bảng dữ liệu, mẫu báo cáo | 9–10 | `04-du-lieu-va-bao-cao.md` |
+| Chất lượng, trường hợp đặc biệt, giai đoạn, câu hỏi mở | 11–15 | `05-van-hanh-va-ke-hoach.md` |
+| Công nghệ, điểm dễ sai, triển khai | 16 | `06-cong-nghe-va-trien-khai.md` |
+
+- Tài liệu thiết kế là chuẩn, ưu tiên hơn skill và thói quen chung. `PROMPT-thiet-ke-app-rua-xe.md` là đề bài cũ, chỉ để tham khảo.
+- Nhãn `[YC]` là yêu cầu của chủ tiệm: không tự đổi. `[ĐX]` là đề xuất: muốn đổi thì nêu lý do và hỏi.
+- Tài liệu thiếu hoặc mâu thuẫn về tiền, nợ, quỹ, kho, quyền: hỏi người dùng, không tự đặt quy tắc.
+- Chỉ làm phần thuộc giai đoạn hiện tại (mục 13.1) và trong phạm vi mục 1.8. Không làm trước tính năng của bản sau.
+
+## Công nghệ
+
+- Backend: C#, ASP.NET Core Web API, .NET 10, EF Core. Cơ sở dữ liệu: PostgreSQL 17.
+- Frontend: React, TypeScript, Vite, PWA. Backend phục vụ luôn file React đã build, không cần CORS.
+- Đóng gói: Docker Compose, container Linux. Một ứng dụng, một cơ sở dữ liệu.
+- Không thêm microservices, message broker, Redis, JWT hay CORS.
+- Thêm thư viện: nêu lý do, kiểm tra giấy phép thương mại và còn được bảo trì.
+
+Chưa có code. Dự án tên `app-managers`, solution `AppManagers` `[YC]`. App chạy chính là `AppManagers.Host`; phần chung (đăng nhập, cài đặt) ở `AppManagers.Shared` và `AppManagers.Infrastructure`. Rửa xe là module `CarWash` có bộ project riêng `[YC]`, API ở `/api/car-wash/...`. Phần chung không tham chiếu module.
+
+Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Domain`; `Infrastructure` → `Application`, `Domain`; `Host` chỉ dùng các project `Infrastructure` ở `Program.cs` và lệnh `migrate`. Thiết kế đã chốt ở `work/2026-12-04-thiet-ke-source-base.md` (mục 4: mẫu thiết kế được dùng và không dùng). Tạo project xong thì ghi vào đây cấu trúc thư mục và các lệnh build, chạy, test, lint, migration **đã chạy thử được**.
+
+## Đặt tên `[YC]`
+
+- **Tiếng Anh** cho mọi thứ thuộc code: thư mục và file mã nguồn, project, namespace, lớp, hàm, biến, đường dẫn API, trường JSON, giá trị enum, component React, test, tên migration, lệnh, script, cấu hình Docker. Áp dụng cả khi đề xuất thiết kế, vẽ sơ đồ code.
+- **Tiếng Việt** cho giải thích, đề xuất, tài liệu, chú thích trong code, nội dung commit và chữ trên giao diện.
+- Giữ nguyên thư mục tài liệu đã có và mã người dùng thấy (HD, DH, SP...).
+- Một khái niệm chỉ dùng một từ tiếng Anh, theo `.claude/glossary.md`. Từ mới thì thêm vào đó trước.
+- Bảng, cột và giá trị enum trong cơ sở dữ liệu: tên theo `.claude/glossary.md`; ý nghĩa, kiểu và ràng buộc theo mục 9.3.
+
+## Clean code `[YC]`
+
+Ưu tiên code **dễ đọc nhất có thể**. Giữa cách ngắn và cách rõ, chọn cách rõ.
+
+- Tên nói đúng ý định, không viết tắt khó hiểu. Biến có/không đặt dạng `isPaid`, `canOweDebt`.
+- Mỗi hàm, lớp, component làm một việc. Hàm dài hoặc khó đặt tên thì tách theo ý nghĩa, không tách chỉ để ngắn.
+- Dùng return sớm, tránh `if` lồng nhau và biểu thức ba ngôi lồng nhau.
+- Không để số, chuỗi đặc biệt rải rác: dùng hằng số hoặc enum có tên.
+- Không dùng tham số `bool` để đổi cách chạy của hàm; tách thành hai hàm có tên rõ.
+- Chú thích nói **vì sao** và dẫn mục tài liệu (ví dụ `// mục 4.3, bước 5`), không kể lại code.
+- Không lặp lại quy tắc nghiệp vụ. Với code chỉ giống nhau tình cờ, chưa vội gộp.
+- Chọn cách đơn giản nhất đáp ứng tài liệu: không thêm lớp, interface, tham số cho nhu cầu chưa có. Không để code chết hay code bị chú thích lại.
+- Không nuốt lỗi: không có `catch` rỗng. TypeScript bật `strict`, không dùng `any`.
+- Test đặt tên theo hành vi, đọc được theo thứ tự chuẩn bị, thực hiện, kiểm tra.
+- Quy tắc nào máy kiểm tra được thì đưa vào analyzer, ESLint hoặc test; không tắt cảnh báo nếu không ghi lý do.
+
+## Quy tắc không được sai
+
+Chi tiết ở mục 4.3, 4.10, 6 và 16.2. Đọc các mục này trước khi sửa code liên quan.
+
+**Tiền và số**
+- Tiền: `long`/`bigint`, đơn vị đồng. Số lượng, phần trăm: `decimal`/`numeric`. Không dùng `double`, `float`.
+- Làm tròn qua một hàm chung với `MidpointRounding.AwayFromZero`.
+- Máy chủ luôn tính lại tiền. React chỉ tính để xem trước, bằng số nguyên phần nghìn và `BigInt`.
+- Doanh thu khác tổng thu quỹ; thu nợ không phải doanh thu.
+
+**Ghi dữ liệu**
+- Hoá đơn, phiếu thu, số nợ và trừ kho ghi trong **một transaction**.
+- Khoá theo thứ tự: đơn, khách, rồi sản phẩm theo id; thứ tự đầy đủ ở mục 2 file đề xuất cấu trúc. Thanh toán kiểm tra đúng thứ tự 7 bước ở mục 4.3.
+- Đơn và lần thanh toán có mã chống trùng riêng; thu nợ, phiếu kho, phiếu quỹ cũng có mã. Gửi lại không được ghi hai lần.
+- Mã HD, DH, phiếu lấy từ bảng `counters` (`bo_dem` ở 9.3) trong cùng transaction, không dùng `SEQUENCE`.
+- Không xoá hoá đơn hay phiếu đã ghi; huỷ và giữ lại để tra cứu.
+- Đổi cấu trúc bằng migration, không sửa migration đã chạy trên dữ liệu thật.
+
+**Thời gian**
+- Lưu `timestamptz` theo UTC, chia ngày theo `Asia/Ho_Chi_Minh`. Dùng giờ máy chủ, trừ giờ bán của đơn ngoại tuyến (mục 4.10).
+
+**Quyền và dữ liệu riêng**
+- Mọi API kiểm tra quyền ở máy chủ theo bảng 2.2; ẩn nút là chưa đủ.
+- Thu ngân nhận kiểu trả về riêng, không có giá vốn, lợi nhuận, số dư quỹ.
+- Điện thoại không lưu giá vốn, báo cáo, quỹ. Không ghi mật khẩu, cookie, thông tin khách vào log.
+
+**Ngoại tuyến**
+- Không làm mất đơn chờ đồng bộ khi cập nhật app; máy chủ phải nhận được đơn từ bản app liền trước.
+- React gọi API bằng đường dẫn tương đối `/api/...`, không ghi cứng IP hay tên miền.
+
+**Giao diện**
+- Theo mục 7, 8: vùng bấm từ 48 × 48 px, không vỡ ở 360 px và chữ 130%, mỗi màn một nút chính.
+- Đủ trạng thái: tải, trống, lỗi, mất mạng, không có quyền, đang gửi.
+
+## Dữ liệu thật
+
+Máy lập trình có thể cũng là máy chủ đang bán hàng (mục 16.3).
+
+- Chỉ chạy test, migration và dữ liệu mẫu với cơ sở dữ liệu thử. Không chắc là bản thử thì dừng và hỏi.
+- Không chạy `docker compose down -v`, `docker volume rm/prune`, `dotnet ef database drop` hay lệnh xoá dữ liệu khác khi chưa được người dùng đồng ý cho đúng lần đó.
+
+## Cách làm và điều kiện xong
+
+- Chia việc nhỏ, mỗi bước app vẫn chạy được. Việc lớn hoặc đổi kiến trúc: trình bày kế hoạch trước.
+- Không sửa phần không liên quan.
+- Công thức tiền và kho: viết test từ ví dụ 6.2–6.6. Ví dụ 6.2 dùng chung cho C# và React. Sửa lỗi: viết test tái hiện lỗi trước.
+- Test transaction và khoá dòng với PostgreSQL thật, không dùng cơ sở dữ liệu giả trong bộ nhớ.
+- Không sửa kết quả mong đợi để test qua; kết quả đúng lấy từ tài liệu.
+
+Xong khi: build và test liên quan đều qua, nghiệm thu liên quan đạt, code khớp tài liệu (chỗ khác nhau đã báo và ghi vào `work/`), `work/PROGRESS.md` đã cập nhật theo phần "Cách ghi", và đã commit theo phần Git. Báo rõ phần nào chưa chạy hoặc chưa kiểm tra.
+
+Không sửa `tai-lieu-thiet-ke/` khi người dùng chưa đồng ý. Cần đổi quy tắc nghiệp vụ thì hỏi trước; được đồng ý thì sửa tài liệu, tăng phiên bản ở `00-MUC-LUC.md`, rồi mới sửa code.
+
+## Subagent
+
+Gọi khi xong một tính năng hoặc trước một giai đoạn, chọn agent theo mô tả của nó. Không gọi cho sửa nhỏ.
+
+Kiểm tra lại nhận xét của agent với code và tài liệu trước khi sửa. Hỏi kiến trúc qua `system-architect`, không dùng thẳng skill `architecture-advisor` (mặc định của skill này trái tài liệu).
+
+## Git
+
+- **Commit ngay khi xong mỗi việc**, không chờ người dùng yêu cầu: một chức năng, một lần sửa lỗi, một lần sửa tài liệu hay cấu hình. Mục đích là lịch sử Git ghi riêng từng việc.
+- Chỉ commit khi việc đã đạt "Xong khi" (build, test liên quan qua). Chưa đạt thì không commit, báo người dùng phần còn lỗi.
+- Mỗi commit một việc, không gộp nhiều việc. Nội dung bằng tiếng Việt, có mã F hoặc NT nếu có. Dòng đầu nói việc gì, các dòng sau nói vì sao.
+- Push chỉ khi người dùng yêu cầu.
+- **Không ghi thông tin về Claude trong commit**: không thêm `Co-Authored-By: Claude...`, không thêm "Generated with Claude Code", không nhắc Claude hay AI trong nội dung commit, tên nhánh, tag, pull request. Tác giả là tài khoản Git của người dùng. Quy định này ưu tiên hơn hướng dẫn mặc định của công cụ.
+
+## Biến môi trường và bí mật
+
+- Không commit biến môi trường hay bí mật: mật khẩu cơ sở dữ liệu, chuỗi kết nối có mật khẩu, khoá API, token, khoá chứng chỉ, khoá giải mã bản sao lưu, bản sao lưu có dữ liệu thật.
+- Giá trị thật chỉ để trong `.env` (Docker Compose, Vite) hoặc `dotnet user-secrets` (chạy backend lúc lập trình). Không ghi vào mã nguồn, `appsettings*.json`, `docker-compose*.yml`, `Dockerfile`, test hay tài liệu.
+- Commit `.env.example` chỉ có tên biến và giá trị giả. Thêm, đổi tên hoặc xoá biến thì sửa file này cùng lúc.
+- Biến `VITE_*` nằm trong file JavaScript gửi xuống trình duyệt, ai cũng đọc được. Không đặt bí mật vào đó.
+- Trước khi commit: xem `git status` và `git diff --cached`. Không dùng `git add -f` với file bị `.gitignore` chặn. Thêm loại file bí mật mới thì bổ sung `.gitignore` trước.
+- Lỡ commit bí mật: dừng, báo người dùng và đổi bí mật đó ngay. Chỉ xoá file ở commit sau là chưa đủ vì lịch sử Git vẫn giữ.

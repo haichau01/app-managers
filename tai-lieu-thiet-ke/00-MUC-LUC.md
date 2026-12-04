@@ -1,0 +1,58 @@
+# Tài liệu thiết kế app quản lý rửa xe và đơn hàng
+
+Phiên bản 1.9 · 04/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+
+| Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
+|---|---|:---:|:---:|:---:|
+| [1. Tổng quan và nghiệp vụ](01-tong-quan-va-nghiep-vu.md) | Mục 1–4: phạm vi, quyết định, phân quyền, điều hướng, luồng | Đọc | Đọc | Đọc |
+| [2. Yêu cầu và tính toán](02-yeu-cau-va-tinh-toan.md) | Mục 5–6: yêu cầu F01–F49, nghiệm thu, công thức, ví dụ | Đọc mục 6 | Đọc | Đọc |
+| [3. Màn hình và giao diện](03-man-hinh-va-giao-dien.md) | Mục 7–8: M01–M25, wireframe, màu, chữ, định dạng | Xem wireframe | Đọc | Đọc |
+| [4. Dữ liệu và báo cáo](04-du-lieu-va-bao-cao.md) | Mục 9–10: bảng dữ liệu, ERD, dữ liệu mẫu, mẫu file xuất | Xem 9.5 và 10 | – | Đọc |
+| [5. Vận hành và kế hoạch](05-van-hanh-va-ke-hoach.md) | Mục 11–15: chất lượng, lỗi, giai đoạn, đối chiếu, điểm cần xác nhận | Đọc 13 và 15 | Đọc 12 | Đọc |
+| [6. Công nghệ và triển khai](06-cong-nghe-va-trien-khai.md) | Mục 16: C#, React, máy cá nhân, VPS, sao lưu | – | – | Đọc, cùng admin |
+
+**Chủ tiệm** chỉ cần đọc và đánh dấu ở [Trang chủ tiệm duyệt](00-CHU-TIEM-DUYET.md).
+
+**Tìm nhanh**
+
+| Cần tìm | Mở |
+|---|---|
+| Quyết định và phân quyền | [Quyết định](01-tong-quan-va-nghiep-vu.md#16-các-quyết-định) · [Phân quyền](01-tong-quan-va-nghiep-vu.md#22-bảng-phân-quyền) |
+| Luồng nghiệp vụ | [Trạng thái đơn hàng](01-tong-quan-va-nghiep-vu.md#41-trạng-thái-đơn-hàng) · [Luồng bán hàng](01-tong-quan-va-nghiep-vu.md#42-luồng-bán-hàng) · [Luồng thanh toán kết hợp](01-tong-quan-va-nghiep-vu.md#43-luồng-thanh-toán-kết-hợp) · [Luồng huỷ đơn](01-tong-quan-va-nghiep-vu.md#44-luồng-huỷ-đơn) · [Luồng báo cáo 3 cấp](01-tong-quan-va-nghiep-vu.md#45-luồng-báo-cáo-3-cấp) · [Luồng phụ thu công việc thêm](01-tong-quan-va-nghiep-vu.md#46-luồng-phụ-thu-công-việc-thêm) · [Luồng bắt đầu sử dụng](01-tong-quan-va-nghiep-vu.md#47-luồng-bắt-đầu-sử-dụng) · [Khách nợ](01-tong-quan-va-nghiep-vu.md#48-luồng-khách-nợ-yc-chi-tiết-đx) · [Kho, giá vốn](01-tong-quan-va-nghiep-vu.md#49-luồng-kho-và-giá-vốn-yc-chi-tiết-đx) · [Bán khi mất mạng](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| Yêu cầu | [F01–F02](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) · [F03–F09](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) · [F10–F15](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) · [F16–F20](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) · [F21–F24](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) · [F25–F29](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) · [F30–F34](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) · [F35–F38](02-yeu-cau-va-tinh-toan.md#58-chung) · [F39–F47](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) · [F48–F49](02-yeu-cau-va-tinh-toan.md#511-bán-khi-mất-mạng) |
+| Nghiệm thu, công thức | [NT01–NT26](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) · [Quy tắc tính](02-yeu-cau-va-tinh-toan.md#61-quy-tắc) · [Công nợ](02-yeu-cau-va-tinh-toan.md#65-công-nợ) · [Kho, giá vốn](02-yeu-cau-va-tinh-toan.md#66-kho-và-giá-vốn) |
+| Bán hàng | [M02 Tổng quan](03-man-hinh-va-giao-dien.md#m02-tổng-quan) · [M03 Tạo đơn, chọn sản phẩm/dịch vụ](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ) · [M04 Giỏ hàng/chi tiết đơn đang tạo](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo) · [M05 Sửa dòng hàng](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) · [M06 Thanh toán](03-man-hinh-va-giao-dien.md#m06-thanh-toán) · [M07 Thanh toán thành công](03-man-hinh-va-giao-dien.md#m07-thanh-toán-thành-công) · [M08 Danh sách đơn hàng](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng) · [M09 Chi tiết đơn và huỷ đơn](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn) · [M25 Chờ đồng bộ](03-man-hinh-va-giao-dien.md#m25-chờ-đồng-bộ-và-đơn-chờ-xử-lý) |
+| Quản lý, quỹ | [M01 Đăng nhập](03-man-hinh-va-giao-dien.md#m01-đăng-nhập) · [M10 Quản lý thư mục](03-man-hinh-va-giao-dien.md#m10-quản-lý-thư-mục) · [M11 Danh sách sản phẩm và form thêm/sửa](03-man-hinh-va-giao-dien.md#m11-danh-sách-sản-phẩm-và-form-thêmsửa) · [M12 Sổ quỹ 3 tab](03-man-hinh-va-giao-dien.md#m12-sổ-quỹ-3-tab) · [M13 Chi tiết quỹ và tài khoản](03-man-hinh-va-giao-dien.md#m13-chi-tiết-quỹ-và-tài-khoản) · [M14 Tạo phiếu thu/chi/chuyển quỹ](03-man-hinh-va-giao-dien.md#m14-tạo-phiếu-thuchichuyển-quỹ) · [M20 Cài đặt](03-man-hinh-va-giao-dien.md#m20-cài-đặt) |
+| Khách nợ, kho | [M21 Khách hàng và công nợ](03-man-hinh-va-giao-dien.md#m21-khách-hàng-và-công-nợ) · [M22 Thu nợ](03-man-hinh-va-giao-dien.md#m22-thu-nợ) · [M23 Tồn kho](03-man-hinh-va-giao-dien.md#m23-tồn-kho) · [M24 Phiếu kho](03-man-hinh-va-giao-dien.md#m24-phiếu-nhập-hàng-kiểm-kho-tồn-ban-đầu) |
+| Báo cáo | [M15 Báo cáo theo thư mục (cấp 1)](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-thư-mục-cấp-1) · [M16 Báo cáo theo hàng hoá (cấp 2)](03-man-hinh-va-giao-dien.md#m16-báo-cáo-theo-hàng-hoá-cấp-2) · [M17 Các hoá đơn chứa một hàng hoá (cấp 3)](03-man-hinh-va-giao-dien.md#m17-các-hoá-đơn-chứa-một-hàng-hoá-cấp-3) · [M18 Bộ chọn thời gian](03-man-hinh-va-giao-dien.md#m18-bộ-chọn-thời-gian) · [M19 Xuất báo cáo](03-man-hinh-va-giao-dien.md#m19-xuất-báo-cáo) |
+| Dữ liệu | [ERD](04-du-lieu-va-bao-cao.md#92-sơ-đồ-erd) · [Các bảng](04-du-lieu-va-bao-cao.md#93-chi-tiết-các-bảng) · [Dữ liệu ban đầu](04-du-lieu-va-bao-cao.md#95-dữ-liệu-ban-đầu) |
+| Kế hoạch, đối chiếu | [Giai đoạn](05-van-hanh-va-ke-hoach.md#131-bản-đầu) · [Bảng đối chiếu](05-van-hanh-va-ke-hoach.md#14-bảng-đối-chiếu) · [Trường hợp đặc biệt](05-van-hanh-va-ke-hoach.md#12-trường-hợp-đặc-biệt-và-cách-xử-lý-lỗi) |
+| Công nghệ, máy chủ | [Công nghệ](06-cong-nghe-va-trien-khai.md#161-công-nghệ) · [Điểm dễ sai](06-cong-nghe-va-trien-khai.md#162-điểm-dễ-sai-khi-lập-trình-đx) · [Máy cá nhân](06-cong-nghe-va-trien-khai.md#163-giai-đoạn-a-máy-tính-cá-nhân) · [VPS, cloud](06-cong-nghe-va-trien-khai.md#164-giai-đoạn-b-vps-hoặc-cloud) · [Ngân sách](06-cong-nghe-va-trien-khai.md#167-ngân-sách-vận-hành) |
+| Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
+
+Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.9** (04/12/2026): thêm 4 quy tắc N31–N34. Người dùng đồng ý ngày 04/12/2026, sau [rà soát thiết kế source base](../work/2026-12-04-ra-soat-thiet-ke-app-managers.md). Lý do chung: tài liệu 1.8 chưa nói các tình huống này, nên lập trình có thể làm sai tiền, sai kho hoặc mất sửa đổi. Mỗi chỗ thêm có ghi chú *(Thêm ở 1.9…)*.
+
+| # | Quy tắc | Vì sao thêm | Ở đâu |
+|---|---|---|---|
+| N31 | Gửi lại phiếu thu nợ, phiếu kho, phiếu quỹ với **cùng mã chống trùng nhưng khác nội dung**: từ chối, cho xem phiếu đã ghi | Phiếu bị treo, người dùng sửa số tiền rồi gửi lại. Nếu máy chủ trả phiếu cũ, người dùng tưởng đã ghi số mới | Mục 16.2, NT19, trường hợp 42 |
+| N32 | Gửi lại Lưu tạm: giống hệt thì thành công; khác nội dung thì xét như một lần sửa, theo phiên bản | Mã chống trùng của đơn giữ suốt đời đơn. Nếu coi mọi lần gửi trùng mã là gửi lại thì lần sửa sau bị mất | Mục 4.3 |
+| N33 | Hai máy cùng huỷ một phiếu: chỉ huỷ một lần, máy sau thấy trạng thái mới | Huỷ phiếu nhập hai lần sẽ trừ kho hai lần; huỷ phiếu thu nợ cùng lúc huỷ hoá đơn có thể hoàn tiền sai | Mục 16.2, trường hợp 43 |
+| N34 | Hai chủ tiệm khoá nhau cùng lúc: máy chủ xét lần lượt, luôn còn ít nhất một chủ tiệm | Mục 2.1 có quy tắc nhưng chưa nói khi làm cùng lúc; nếu kiểm tra song song thì cả hai cùng bị khoá | Mục 2.1, trường hợp 44 |
+
+**Thay đổi ở phiên bản 1.8:** chủ tiệm đồng ý N20–N22, N24–N29; thêm quy tắc tự lưu và quy trình ghi giấy khi cúp điện (mục 4.10); thêm đề xuất N30.
+
+**Thay đổi ở phiên bản 1.7:** sửa 14 điểm sau khi rà soát: chống trùng phiếu quỹ; đơn ghi nợ mất mạng; gửi hộ đơn chờ; mốc giờ của đơn ngoại tuyến; hoàn kho khi huỷ; tồn ban đầu; đơn vướng lệch tiền; đăng xuất; chia phần lệch giảm giá; bảng bộ đếm, thiết bị; nhật ký; sửa khách hàng. Thêm NT24–NT26 và đề xuất N24–N29. Chi tiết ở [nhật ký công việc](../work/2026-12-03-ra-soat-thiet-ke-1.7.md).
+
+**Thay đổi ở phiên bản 1.6:** chốt N23: chạy local bằng IP nội bộ, chưa mua tên miền; VPS và tên miền chỉ thiết kế sẵn.
+
+**Thay đổi ở phiên bản 1.5:** bán khi mất mạng (F48, F49, M25, NT21–NT23); bán thật trên máy cá nhân; chốt X3, X14–X17, N8, N10–N19; thêm đề xuất N20–N23.
+
+**Thay đổi ở phiên bản 1.4:** thêm thư mục con, khách nợ, tồn kho và giá vốn (F39–F47, M21–M24, NT15–NT20); đổi trạng thái "Đã thanh toán" thành "Hoàn tất"; thêm ngân sách vận hành.
+
+**Thay đổi ở phiên bản 1.3:** chốt C#, React và hướng triển khai; thêm phần 6; thêm câu hỏi X14, X15.
+
+**Thay đổi ở phiên bản 1.2:** chốt X12, X13, N9; thay sao lưu mỗi ngày bằng sao lưu liên tục, tối thiểu 2 giờ một lần.
+
+**Thay đổi ở phiên bản 1.1:** chống thu tiền hai lần, Huỷ và tạo lại, quyền xem đơn huỷ của thu ngân, cách chọn hình thức ở M06, dữ liệu phiên đăng nhập, thứ tự giai đoạn, mức ưu tiên, trang chủ tiệm duyệt, phụ lục ảnh. Các đề xuất mới là N8–N13 ở [mục 15.3](05-van-hanh-va-ke-hoach.md#153-đang-làm-theo-đề-xuất-có-thể-đổi).

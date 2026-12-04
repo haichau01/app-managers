@@ -1,0 +1,308 @@
+# Phần 5: Vận hành, kế hoạch và đối chiếu (mục 11–15)
+
+[Mục lục](00-MUC-LUC.md) · Phần trước: [Dữ liệu và báo cáo](04-du-lieu-va-bao-cao.md) · Phần sau: [Công nghệ và triển khai](06-cong-nghe-va-trien-khai.md)
+
+---
+
+## 11. Yêu cầu phi chức năng `[ĐX]`
+
+Đây là các yêu cầu về chất lượng vận hành, không phải tính năng. Các con số là mục tiêu để nghiệm thu, có thể điều chỉnh khi chốt máy chủ và ngân sách.
+
+### 11.1 Tốc độ
+
+Đo trên điện thoại Android tầm trung, mạng 4G ổn định, dữ liệu thử 50.000 hoá đơn.
+
+| Việc | Mục tiêu |
+|---|---|
+| Mở lại app đã cài | Dùng được trong 3 giây |
+| Bấm + thêm sản phẩm, đổi số lượng | Phản hồi trong 0,1 giây |
+| Hoàn tất thanh toán | Trong 2 giây |
+| Mở danh sách đơn, sổ quỹ hôm nay | Trong 2 giây |
+| Báo cáo một tháng | Trong 3 giây |
+| Xuất file một năm | Trong 30 giây |
+
+### 11.2 Thiết bị
+
+Hai phiên bản lớn mới nhất của Chrome, Edge và Safari; Android 10 và iOS 16 trở lên.
+
+### 11.3 Bảo mật
+
+- Kết nối luôn được mã hoá (HTTPS).
+- Mật khẩu lưu dạng không đọc ngược lại được; không ghi mật khẩu vào nhật ký.
+- Kiểm tra quyền ở máy chủ cho mọi yêu cầu.
+- Tự đăng xuất sau 30 ngày không dùng. Đổi mật khẩu hoặc khoá người dùng thì đăng xuất mọi thiết bị của người đó.
+- Số tài khoản chỉ hiện 3 số cuối, trừ form sửa của chủ tiệm.
+- Tên, số điện thoại và biển số khách là thông tin cá nhân: chỉ dùng để phục vụ đơn hàng và chỉ người đăng nhập mới xem được.
+
+### 11.4 Sao lưu
+
+Chủ tiệm yêu cầu sao lưu dày hơn, 2 giờ một lần, hoặc giải pháp tốt hơn (X13). Cách chọn:
+
+| Lớp | Cách làm | Mất tối đa | Nguồn |
+|---|---|---|---|
+| Chính | **Sao lưu liên tục**: ngoài bản đầy đủ mỗi đêm, máy chủ gửi các thay đổi mới sang nơi lưu riêng, chậm nhất 5 phút một lần. Khôi phục được về một thời điểm bất kỳ trong 7 ngày gần nhất | 5 phút | `[ĐX]` |
+| Mức tối thiểu | Nếu máy chủ được chọn không hỗ trợ sao lưu liên tục: sao lưu đầy đủ 2 giờ một lần, cả ngày đêm, giữ các bản này 7 ngày | 2 giờ | `[YC]` |
+
+- Cả hai cách: giữ bản đầy đủ mỗi đêm trong 30 ngày; mọi bản được mã hoá và lưu tách khỏi máy chủ chính.
+- Sao lưu lỗi hoặc trễ quá 15 phút (cách 2 giờ: trễ quá 3 giờ) thì tự báo cho người vận hành.
+- Ảnh sản phẩm sao lưu mỗi đêm.
+- Lập trình viên: dùng tính năng khôi phục theo thời điểm (point-in-time recovery) của cơ sở dữ liệu. Đây là **tiêu chí bắt buộc xem xét khi chọn máy chủ** (mục 16.4, 16.5); báo chi phí cho chủ tiệm trước khi chốt.
+- Thử khôi phục trước khi dùng thật và mỗi 6 tháng.
+- Sự cố nặng: mất tối đa dữ liệu 5 phút (mức tối thiểu: 2 giờ), khôi phục trong 8 giờ làm việc. Sau khi khôi phục, làm theo trường hợp 28 ở mục 12.
+
+### 11.5 Nhật ký
+
+| Nhóm | Việc được ghi |
+|---|---|
+| Đơn hàng | Lưu tạm, sửa đơn lưu tạm, thanh toán, huỷ |
+| Sản phẩm | Thêm, đổi giá, đổi tên, đổi thư mục, ngừng bán |
+| Quỹ | Tạo và huỷ phiếu, chuyển quỹ, sửa số dư ban đầu, thêm và ngừng dùng tài khoản, hình thức thanh toán |
+| Khách, công nợ | Thêm, sửa, ngừng dùng khách; bật, tắt "Cho phép nợ"; ghi nợ; thu nợ; huỷ phiếu thu nợ |
+| Kho | Bật, tắt theo dõi; nhập hàng, tồn ban đầu, kiểm kho; huỷ phiếu nhập |
+| Đơn ngoại tuyến | Giá khác giá hiện tại; đơn vào Chờ xử lý; gửi hộ; Ghi thành hoá đơn kèm phần lệch tiền; Bỏ kèm lý do |
+| Người dùng | Đăng nhập, sai mật khẩu nhiều lần, thêm, khoá, đặt lại mật khẩu |
+| Báo cáo | Xuất file |
+
+Nhật ký giữ ít nhất 24 tháng. Đơn hàng và giao dịch quỹ không tự xoá.
+
+---
+
+## 12. Trường hợp đặc biệt và cách xử lý lỗi
+
+| # | Trường hợp | Cách xử lý |
+|---|---|---|
+| 1 | Bấm Hoàn tất nhiều lần | Nút khoá ngay; máy chủ nhận ra cùng mã lần thanh toán, chỉ tạo 1 hoá đơn |
+| 2 | Mất mạng ngay sau khi bấm Hoàn tất | Báo "Đang kiểm tra kết quả, đừng thu tiền lần nữa". Có mạng lại thì tự hỏi máy chủ: đã lưu → M07; chưa lưu → gửi lại với cùng mã lần thanh toán. Sau 15 giây chưa có kết nối: chuyển sang chờ đồng bộ, vẫn cùng mã. Đơn có ghi nợ: xem trường hợp 37 |
+| 3 | Mất mạng khi đang nhập đơn | Nhập tiếp và thu đủ tiền được, đơn chờ đồng bộ. Chưa lưu tạm lên máy chủ và chưa ghi nợ được |
+| 4 | Xoá dữ liệu trình duyệt, mất điện thoại | Đơn chưa lưu tạm và **đơn chờ đồng bộ bị mất**. Nhập lại theo tiền đếm được, sao kê và sổ giấy. Đơn đã lên máy chủ vẫn còn |
+| 5 | Hai máy cùng sửa một đơn lưu tạm | Người lưu sau nhận thông báo và phải tải lại; không ghi đè âm thầm |
+| 6 | Một máy thanh toán, máy kia huỷ cùng đơn | Việc đến máy chủ trước được thực hiện; việc sau báo trạng thái mới |
+| 7 | Giá đổi khi đơn đang lưu tạm | Giữ giá cũ của dòng đã thêm. Bấm + thêm cùng sản phẩm thì tăng số lượng theo giá cũ; muốn giá mới thì xoá dòng và thêm lại |
+| 8 | Sản phẩm ngừng bán khi đang có trong đơn | Vẫn bán được ở đơn đó |
+| 9 | Hình thức hoặc tài khoản bị ngừng dùng khi đang thanh toán | Báo chọn lại; không hoàn tất |
+| 10 | Huỷ hoá đơn có tài khoản đã ngừng dùng | Vẫn ghi phiếu chi vào tài khoản đó |
+| 11 | Giảm giá cả đơn lớn hơn tổng sau khi bớt hàng | Báo đỏ, yêu cầu sửa giảm giá |
+| 12 | Đơn 0đ | Hoàn tất được, không có phiếu thu |
+| 13 | Thanh toán lúc gần nửa đêm | Theo giờ máy chủ lúc hoàn tất. Sau 00:00 là doanh thu ngày mới |
+| 14 | Thu ngân mở app qua nửa đêm | Danh sách tự chuyển sang ngày mới khi tải lại; đơn đang chờ vẫn còn |
+| 15 | Giờ điện thoại sai | Có mạng: không ảnh hưởng. Ngoại tuyến: app chỉnh theo độ lệch đã đo; đổi giờ trong lúc ngoại tuyến mà ra giờ vô lý thì đơn vào Chờ xử lý |
+| 16 | Chuyển khoản nhầm số tiền | Nhận thiếu: thu phần còn lại bằng khoản khác. Nhận dư: app ghi đúng số phải thu; phần dư trả lại khách ngoài app, hoặc ghi một phiếu thu khác và một phiếu chi khi trả lại |
+| 17 | App không biết tiền chuyển khoản đã về hay chưa | Thu ngân tự kiểm tra trước khi bấm Hoàn tất. App không kết nối ngân hàng |
+| 18 | Tiền đếm được lệch so với app | Chủ tiệm tạo phiếu thu hoặc chi với lý do "Điều chỉnh kiểm quỹ" |
+| 19 | Khách trả tiền cà phê chung với rửa xe | Chỉ nhập phần rửa xe. Phần cà phê thu và giữ riêng, không ghi vào quỹ này |
+| 20 | Phụ thu quên nhập nội dung | Vẫn cho lưu; hoá đơn hiện "Công việc phát sinh" |
+| 21 | Huỷ phiếu đã có trong báo cáo từng xuất | Báo cáo xuất lại sẽ khác; đối chiếu bằng thời điểm lập và nhật ký |
+| 22 | Tên thư mục đổi giữa kỳ | Một dòng theo mã, hiện tên ở lần bán cuối trong kỳ |
+| 23 | Phiên đăng nhập hết hạn khi đang nhập đơn | Yêu cầu đăng nhập lại; cùng người dùng thì giữ nguyên đơn |
+| 24 | Đổi người dùng trên cùng điện thoại | Đơn chưa lưu của người trước không hiện cho người sau; hiện lại khi người đó đăng nhập. Áp dụng khi phiên hết hạn hoặc bị khoá; chủ động đăng xuất thì phải Lưu tạm hoặc Bỏ đơn trước (mục 3.3) |
+| 25 | Hai máy cùng thanh toán một đơn lưu tạm | Máy đến trước tạo hoá đơn. Máy sau báo "Đơn đã được thu tiền trên máy khác", không thu thêm. Nếu đã lỡ cầm tiền thì trả lại khách |
+| 26 | Nhập sai hoá đơn của ngày trước | Huỷ và tạo lại; doanh thu chuyển sang ngày thanh toán lại, app báo trước khi xác nhận |
+| 27 | Xoá dữ liệu thử | Người vận hành làm một lần trước khi dùng thật, theo mục 4.7 |
+| 28 | Khôi phục dữ liệu sau sự cố | Người vận hành báo thời điểm dữ liệu dừng lại. Chủ tiệm đối chiếu đơn, tiền mặt và sao kê tài khoản từ thời điểm đó, rồi nhập lại đơn bị thiếu. Nếu nhập lại sang ngày khác, doanh thu tính vào ngày nhập lại |
+| 29 | Hai máy cùng thu nợ một khách | Máy sau bị kiểm tra lại số nợ; vượt thì từ chối và tải lại |
+| 30 | Hai máy cùng bán món cuối cùng | Cả hai đơn hoàn tất, tồn âm; màn hình cảnh báo |
+| 31 | Huỷ và tạo lại hoá đơn đã thu nợ | Hoàn mọi khoản đã thu theo sổ, kho cộng lại. Đơn mới nhập lại tổng số tiền khách thực đã trả, phần thiếu ghi nợ |
+| 32 | Khách xin nợ, chủ tiệm vắng mặt | Khách chưa được phép nợ thì để đơn lưu tạm, hoặc chủ tiệm bật "Cho phép nợ" từ điện thoại |
+| 33 | Khách không trả được nợ | Bản đầu không có xoá nợ; để nguyên và ghi chú ngoài app |
+| 34 | Hai máy ngoại tuyến cùng thu một đơn lưu tạm | Đơn đồng bộ sau vào Chờ xử lý. Chủ tiệm hỏi lại hai người bán: thu hai lần thì trả lại khách rồi Bỏ |
+| 35 | Máy chủ hỏng hẳn khi đang bán | Bán ngoại tuyến, không xoá app. Admin khôi phục theo mục 11.4 rồi các máy đồng bộ; đơn trong khoảng dữ liệu bị mất xử lý theo trường hợp 28 |
+| 36 | Máy cá nhân khởi động lại ban đêm | Admin hoặc người mở tiệm kiểm tra app trước giờ bán; xem mục 16.3 |
+| 37 | Mất mạng khi đang gửi đơn có ghi nợ | Đơn Chờ xác nhận, bị khoá; có mạng thì tự hỏi lại với cùng mã (mục 4.3). Máy chủ hỏng lâu thì ghi thêm vào sổ giấy |
+| 38 | Người bán bị khoá khi điện thoại còn đơn chờ | Không xoá app. Chủ tiệm đăng nhập trên máy đó, bấm Gửi hộ, rồi xử lý ở tab Chờ xử lý (mục 4.10) |
+| 39 | Đơn vướng có số tiền thu khác số máy chủ tính | Thu dư: phần dư ghi thu khác. Thu thiếu: ghi thêm giảm giá cả đơn (mục 4.10) |
+| 40 | Huỷ hoá đơn bán trước khi bật theo dõi kho | Hoàn tiền như thường, không cộng kho (mục 6.6) |
+| 41 | Cúp điện, bán bằng giấy | Có điện lại thì chờ đồng bộ xong rồi nhập tay từng đơn, ghi mã HD lên giấy; theo mục 4.10 |
+| 42 | Phiếu thu nợ, phiếu kho, phiếu thu/chi gửi đi bị treo; người dùng sửa số tiền rồi bấm Lưu lại | Máy chủ nhận ra cùng mã chống trùng mà khác nội dung: từ chối, báo "Phiếu này đã được ghi với số tiền khác" và nút **Xem phiếu**. Muốn ghi phiếu khác thì tạo phiếu mới. *(N31, thêm ở 1.9, 04/12/2026: tránh người dùng tưởng đã ghi số mới trong khi máy chủ giữ số cũ.)* |
+| 43 | Hai máy cùng huỷ một phiếu nhập, phiếu thu nợ hoặc phiếu thu/chi | Máy đến trước huỷ; máy sau báo "Phiếu đã được huỷ", không trừ kho, không hoàn tiền thêm. Huỷ phiếu thu nợ cùng lúc huỷ hoá đơn có phiếu đó: xét lần lượt theo quy tắc 4 mục 6.5 *(N33, thêm ở 1.9, 04/12/2026: tránh trừ kho hai lần hoặc hoàn tiền sai.)* |
+| 44 | Hai chủ tiệm khoá nhau cùng lúc | Máy chủ xét lần lượt; việc làm còn 0 chủ tiệm thì bị từ chối (mục 2.1) *(N34, thêm ở 1.9, 04/12/2026.)* |
+
+---
+
+## 13. Kế hoạch theo giai đoạn
+
+### 13.1 Bản đầu
+
+Thời gian chưa ghi vì thời hạn chưa chốt. Chủ tiệm chốt bán thật trên máy tính cá nhân (X14); chuyển lên VPS hoặc cloud là giai đoạn 6 ([mục 16](06-cong-nghe-va-trien-khai.md#16-công-nghệ-và-triển-khai)).
+
+| Giai đoạn | Nội dung | Xong khi |
+|---|---|---|
+| 0. Chốt | Trả lời N30 (mục 15.3); thiết kế giao diện M03–M06 và thử với người bán hàng | Chủ tiệm duyệt giao diện |
+| 1. Nền tảng | Đăng nhập, phân quyền, thư mục, sản phẩm, cài đặt (F01–F08, F36, F37, F39) | Tạo được 8 thư mục và sản phẩm mẫu ở M10, M11; TC F01, TC F37; TC F02 với các màn đã có |
+| 2. Bán hàng | Tạo đơn, lưu tạm, hình thức và tài khoản nhận tiền (form ở M13, chưa gồm số dư), thanh toán, danh sách, huỷ đơn (F09–F24, F26, F38, F40) | NT01, NT02, NT03, NT04, NT08, NT11, NT13, NT14; TC F03, F06, F07, F09, F17 |
+| 3. Quỹ, nợ, kho | Sổ quỹ, phiếu, chuyển quỹ, số dư ban đầu, xuất quỹ (F25, F27–F29, F34); khách nợ (F41–F43); kho (F44–F46) | NT07, NT09, NT12, NT16, NT17, NT19, NT26; phần tồn và giá vốn của NT18 |
+| 4. Báo cáo, ngoại tuyến | Báo cáo 3 cấp, lợi nhuận, xuất, in, tổng quan (F30–F33, F35, F47); bán khi mất mạng (F48, F49) | NT05, NT06, NT10, NT15, NT18, NT20, NT21, NT22, NT23, NT24, NT25 |
+| 5. Dùng thật trên máy cá nhân | Đạt danh sách ở mục 16.3. Xoá dữ liệu thử (mục 4.7); nhập giá thật và số dư thật; dùng song song với cách cũ ít nhất 7 ngày | 7 ngày liên tiếp khớp doanh thu và quỹ |
+| 6. Lên VPS hoặc cloud (khi cần) | Đã thiết kế, chưa triển khai. Mua tên miền, thuê VPS, chuyển theo mục 16.4 khi cần xem từ ngoài tiệm, khi máy cá nhân hay gián đoạn, hoặc khi có thêm chi nhánh | Số liệu hai nơi khớp; mọi điện thoại dùng địa chỉ mới |
+
+Bộ chọn thời gian (F34) làm bản đơn giản từ giai đoạn 2 để M08 dùng được. Tiêu chí F02 và F36 được kiểm tra lại ở mỗi giai đoạn, khi có thêm màn và việc cần ghi. Cơ sở dữ liệu tạo đủ bảng cho thư mục con, công nợ và kho **ngay từ giai đoạn 1**, dù màn hình làm sau. Thêm công nợ và kho làm bản đầu lớn hơn đáng kể so với phiên bản 1.3. Nếu cần rút ngắn, bỏ P3 trước rồi đến P2, theo cột Ưu tiên ở mục 5.
+
+### 13.2 Bản sau
+
+Chưa làm, chưa thiết kế chi tiết. Thứ tự do chủ tiệm chọn.
+
+| Ý tưởng | Nguồn |
+|---|---|
+| Quản lý cà phê, quỹ và báo cáo tách riêng | Chủ tiệm nêu (A1) |
+| Bán thiết bị gia dụng | Chủ tiệm nêu (A1) |
+| Chuyển dữ liệu cũ từ Excel hoặc hoá đơn | Chủ tiệm nêu (A4) |
+| In hoá đơn, mã QR chuyển khoản | Q12 `[ĐX]` |
+| Nợ nhà cung cấp, định mức vật tư cho dịch vụ, cảnh báo sắp hết hàng | `[ĐX]` |
+| Trả hàng từng phần | Q9 `[ĐX]` |
+| Hạn mức nợ, nhắc nợ, xoá nợ khó đòi | `[ĐX]` |
+| Hoá đơn điện tử | Q14 `[ĐX]` |
+| Ghi nợ và thu nợ khi mất mạng | `[ĐX]` |
+| Sơ đồ khoang rửa | Q5 `[ĐX]` |
+| Lịch sử rửa xe theo biển số | `[ĐX]` |
+| Giới hạn mức giảm giá của thu ngân | `[ĐX]` |
+| Kiểm quỹ cuối ca | `[ĐX]` |
+
+---
+
+## 14. Bảng đối chiếu
+
+NT01–NT26 nằm ở mục 5.9. "TC Fxx" nghĩa là dùng tiêu chí ghi ngay ở dòng yêu cầu đó.
+
+| Yêu cầu | Màn hình | Dữ liệu | Nghiệm thu |
+|---|---|---|---|
+| [F01](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) Đăng nhập | [M01](03-man-hinh-va-giao-dien.md#m01-đăng-nhập), [M20](03-man-hinh-va-giao-dien.md#m20-cài-đặt) | nguoi_dung, phien_dang_nhap | TC [F01](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) |
+| [F02](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) Phân quyền | Tất cả | nguoi_dung | TC [F02](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) |
+| [F03](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Tạo thư mục | [M10](03-man-hinh-va-giao-dien.md#m10-quản-lý-thư-mục), [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ) | thu_muc | [NT01](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F04](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Sửa, ẩn thư mục | [M10](03-man-hinh-va-giao-dien.md#m10-quản-lý-thư-mục) | thu_muc | TC [F04](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ), [NT10](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F05](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Thêm sản phẩm | [M11](03-man-hinh-va-giao-dien.md#m11-danh-sách-sản-phẩm-và-form-thêmsửa) | san_pham | [NT01](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F06](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Thông tin sản phẩm | [M11](03-man-hinh-va-giao-dien.md#m11-danh-sách-sản-phẩm-và-form-thêmsửa) | san_pham | TC [F06](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) |
+| [F07](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Công tắc số lượng lẻ | [M11](03-man-hinh-va-giao-dien.md#m11-danh-sách-sản-phẩm-và-form-thêmsửa), [M05](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) | san_pham | [NT02](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), TC [F07](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) |
+| [F08](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Phụ thu | [M11](03-man-hinh-va-giao-dien.md#m11-danh-sách-sản-phẩm-và-form-thêmsửa), [M05](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) | san_pham, dong_don_hang | [NT11](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F09](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) Quản lý từ màn tạo đơn | [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ), [M10](03-man-hinh-va-giao-dien.md#m10-quản-lý-thư-mục), [M11](03-man-hinh-va-giao-dien.md#m11-danh-sách-sản-phẩm-và-form-thêmsửa) | thu_muc, san_pham | TC [F09](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ) |
+| [F10](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) Menu chọn hàng | [M02](03-man-hinh-va-giao-dien.md#m02-tổng-quan), [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ) | thu_muc, san_pham | [NT01](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), TC [F10](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) |
+| [F11](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) Giảm giá dòng | [M04](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo), [M05](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) | dong_don_hang | [NT03](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT04](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F12](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) Nhập số lượng lẻ | [M05](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) | dong_don_hang | [NT02](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F13](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) Ghi chú, giảm cả đơn, khách | [M04](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo), [M05](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) | don_hang, dong_don_hang | [NT04](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), TC [F13](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) |
+| [F14](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) Lưu tạm | [M04](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo), [M08](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng) | don_hang | TC [F14](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) |
+| [F15](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) Mã tự sinh | [M04](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo), [M07](03-man-hinh-va-giao-dien.md#m07-thanh-toán-thành-công), [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn) | don_hang | TC [F15](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) |
+| [F16](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) Tiền mặt, chuyển khoản | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán) | khoan_thanh_toan, quy | [NT04](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F17](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) Tự tạo hình thức, tài khoản | [M13](03-man-hinh-va-giao-dien.md#m13-chi-tiết-quỹ-và-tài-khoản), [M20](03-man-hinh-va-giao-dien.md#m20-cài-đặt) | hinh_thuc_thanh_toan, quy | TC [F17](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) |
+| [F18](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) Trả kết hợp | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán) | khoan_thanh_toan | [NT04](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F19](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) Tiền thối | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán), [M07](03-man-hinh-va-giao-dien.md#m07-thanh-toán-thành-công) | don_hang, khoan_thanh_toan | TC [F19](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) |
+| [F20](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) Chống trùng | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán) | don_hang | TC [F20](02-yeu-cau-va-tinh-toan.md#54-thanh-toán), [NT14](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F21](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) Danh sách, tổng doanh thu | [M08](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng), [M18](03-man-hinh-va-giao-dien.md#m18-bộ-chọn-thời-gian) | don_hang | [NT05](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT08](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F22](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) Tìm, lọc | [M08](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng) | don_hang, khoan_thanh_toan | TC [F22](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) |
+| [F23](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) Chi tiết đơn | [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn) | don_hang, dong_don_hang, nhat_ky | [NT04](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F24](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) Huỷ đơn, huỷ và tạo lại | [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn), [M04](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo) | don_hang, giao_dich_quy | [NT09](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT13](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F25](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) Sổ quỹ 3 tab | [M12](03-man-hinh-va-giao-dien.md#m12-sổ-quỹ-3-tab), [M13](03-man-hinh-va-giao-dien.md#m13-chi-tiết-quỹ-và-tài-khoản) | quy, giao_dich_quy | [NT07](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F26](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) Phiếu thu tự động | [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn), [M12](03-man-hinh-va-giao-dien.md#m12-sổ-quỹ-3-tab) | giao_dich_quy | TC [F26](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) |
+| [F27](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) Phiếu thủ công | [M14](03-man-hinh-va-giao-dien.md#m14-tạo-phiếu-thuchichuyển-quỹ) | giao_dich_quy | TC [F27](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ), [NT19](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F28](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) Số dư ban đầu, chuyển quỹ | [M13](03-man-hinh-va-giao-dien.md#m13-chi-tiết-quỹ-và-tài-khoản), [M14](03-man-hinh-va-giao-dien.md#m14-tạo-phiếu-thuchichuyển-quỹ) | quy, giao_dich_quy | [NT12](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT19](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F29](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) Xuất báo cáo quỹ | [M19](03-man-hinh-va-giao-dien.md#m19-xuất-báo-cáo) | quy, giao_dich_quy | [NT07](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F30](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) Báo cáo theo thư mục | [M15](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-thư-mục-cấp-1) | dong_don_hang | [NT05](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT06](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT10](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F31](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) Báo cáo theo hàng hoá | [M16](03-man-hinh-va-giao-dien.md#m16-báo-cáo-theo-hàng-hoá-cấp-2) | dong_don_hang | [NT05](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT06](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT10](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F32](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) Hoá đơn của hàng hoá | [M17](03-man-hinh-va-giao-dien.md#m17-các-hoá-đơn-chứa-một-hàng-hoá-cấp-3), [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn) | dong_don_hang, don_hang | [NT06](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F33](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) Xuất, in doanh thu | [M19](03-man-hinh-va-giao-dien.md#m19-xuất-báo-cáo) | dong_don_hang | TC [F33](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) |
+| [F34](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) Chọn thời gian | [M18](03-man-hinh-va-giao-dien.md#m18-bộ-chọn-thời-gian) | – | [NT06](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT08](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F35](02-yeu-cau-va-tinh-toan.md#58-chung) Tổng quan | [M02](03-man-hinh-va-giao-dien.md#m02-tổng-quan) | don_hang | TC [F35](02-yeu-cau-va-tinh-toan.md#58-chung) |
+| [F36](02-yeu-cau-va-tinh-toan.md#58-chung) Nhật ký | [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn), [M20](03-man-hinh-va-giao-dien.md#m20-cài-đặt) | nhat_ky | TC [F36](02-yeu-cau-va-tinh-toan.md#58-chung) |
+| [F37](02-yeu-cau-va-tinh-toan.md#58-chung) Cài đặt, người dùng | [M20](03-man-hinh-va-giao-dien.md#m20-cài-đặt) | cai_dat_tiem, nguoi_dung, phien_dang_nhap | TC [F37](02-yeu-cau-va-tinh-toan.md#58-chung) |
+| [F38](02-yeu-cau-va-tinh-toan.md#58-chung) Mất mạng | [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ)–[M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán) | Lưu trên máy | TC [F38](02-yeu-cau-va-tinh-toan.md#58-chung) |
+| [F39](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Thư mục con | [M10](03-man-hinh-va-giao-dien.md#m10-quản-lý-thư-mục), [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ), [M15](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-thư-mục-cấp-1) | thu_muc, dong_don_hang | [NT15](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F40](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Khách hàng | [M21](03-man-hinh-va-giao-dien.md#m21-khách-hàng-và-công-nợ), [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán) | khach_hang | TC [F40](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) |
+| [F41](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Ghi nợ | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán), [M09](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn) | don_hang, khach_hang | [NT16](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT17](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F42](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Thu nợ | [M22](03-man-hinh-va-giao-dien.md#m22-thu-nợ) | phieu_thu_no, phan_bo_thu_no, giao_dich_quy | [NT16](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT19](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F43](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Báo cáo công nợ | [M21](03-man-hinh-va-giao-dien.md#m21-khách-hàng-và-công-nợ), [M19](03-man-hinh-va-giao-dien.md#m19-xuất-báo-cáo) | don_hang, phan_bo_thu_no | TC [F43](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) |
+| [F44](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Tồn kho | [M23](03-man-hinh-va-giao-dien.md#m23-tồn-kho), [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ) | san_pham, bien_dong_kho | [NT18](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT26](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F45](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Nhập hàng | [M24](03-man-hinh-va-giao-dien.md#m24-phiếu-nhập-hàng-kiểm-kho-tồn-ban-đầu) | phieu_kho, dong_phieu_kho, giao_dich_quy | [NT18](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT19](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F46](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Tồn ban đầu, kiểm kho | [M24](03-man-hinh-va-giao-dien.md#m24-phiếu-nhập-hàng-kiểm-kho-tồn-ban-đầu) | phieu_kho, bien_dong_kho | TC [F46](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) |
+| [F47](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) Giá vốn, lợi nhuận | [M15](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-thư-mục-cấp-1), [M16](03-man-hinh-va-giao-dien.md#m16-báo-cáo-theo-hàng-hoá-cấp-2), [M17](03-man-hinh-va-giao-dien.md#m17-các-hoá-đơn-chứa-một-hàng-hoá-cấp-3) | dong_don_hang | [NT18](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT20](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F48](02-yeu-cau-va-tinh-toan.md#511-bán-khi-mất-mạng) Bán khi mất mạng | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán), [M07](03-man-hinh-va-giao-dien.md#m07-thanh-toán-thành-công), [M25](03-man-hinh-va-giao-dien.md#m25-chờ-đồng-bộ-và-đơn-chờ-xử-lý) | don_hang, lưu trên máy | [NT21](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT23](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT24](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+| [F49](02-yeu-cau-va-tinh-toan.md#511-bán-khi-mất-mạng) Đơn chờ xử lý | [M25](03-man-hinh-va-giao-dien.md#m25-chờ-đồng-bộ-và-đơn-chờ-xử-lý) | don_cho_xu_ly | [NT22](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu), [NT25](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) |
+
+---
+
+## 15. Các điểm còn cần xác nhận
+
+### 15.1 Bổ sung khi có
+
+Chưa có vẫn bắt đầu lập trình được. Các đề xuất cần duyệt trước nằm ở mục 15.3.
+
+| # | Câu hỏi | Ai trả lời | Đang dùng tạm |
+|---|---|---|---|
+| X1 | Tên app, tên tiệm | Chủ tiệm | Để trống, nhập ở Cài đặt |
+| X2 | Thời hạn (công nghệ, người vận hành, ngân sách đã trả lời) | Chủ tiệm | Chưa chốt |
+
+Đã trả lời ngày 03/12/2026: X2 (trừ thời hạn), X3, X14–X17, Q4, Q7, Q8, Q9, Q10, Q13, N8, N10–N29, X12 (làm app riêng), X13 (sao lưu), N9 (Huỷ và tạo lại). Xem [mục 1.6](01-tong-quan-va-nghiep-vu.md#16-các-quyết-định).
+
+### 15.2 Cần trước khi dùng thật
+
+| # | Câu hỏi | Đang dùng tạm |
+|---|---|---|
+| X4 | Két và tài khoản rửa xe có tách khỏi cà phê không? Nếu chung, số dư app không khớp thực tế | Giả định tách riêng |
+| X5 | Nước kính để ở thư mục Nước mát hay tạo thư mục riêng? | Sản phẩm trong Nước mát |
+| X6 | Nước kính và nước mát bán theo lít, chai hay cả hai? | Nước kính theo lít |
+| X7 | "Công việc phát sinh": mỗi lần nhập giá có đúng cách làm không? | Có, gợi ý 10.000đ |
+| X8 | 13 giá rửa xe có đúng không? 2 dịch vụ bị khuất là gì? | Giá suy ra từ ảnh 11 |
+| X9 | Giá nhớt, nước kính và sản phẩm của các thư mục còn lại | Chờ chủ tiệm nhập |
+| X10 | Số dư ban đầu của tiền mặt và từng tài khoản, tính từ ngày nào | Chờ chủ tiệm nhập |
+| X11 | Nghĩa vụ hoá đơn điện tử và thuế của tiệm | Chủ tiệm hỏi kế toán hoặc cơ quan thuế |
+
+### 15.3 Đang làm theo đề xuất, có thể đổi
+
+Q1, Q2, Q5, Q6, Q11, Q12, Q14 và B1–B14 ở mục 1.6. N8–N19 chủ tiệm đã đồng ý. N23 đã chốt. N20–N22 và N24–N29 chủ tiệm đã đồng ý ngày 03/12/2026 theo nguyên tắc tự lưu, tự cập nhật, cúp điện thì ghi giấy rồi nhập tay. **Chỉ còn N30 chưa được duyệt.**
+
+Các đề xuất mới phát sinh khi viết và rà soát tài liệu. N8–N13 được thêm ở phiên bản 1.1, N14–N19 ở phiên bản 1.4, N20–N23 ở phiên bản 1.5, N24–N29 ở phiên bản 1.7, N30 ở phiên bản 1.8, N31–N34 ở phiên bản 1.9 (04/12/2026, người dùng đã đồng ý; chủ tiệm chưa xem):
+
+| # | Đề xuất | Xem ở |
+|---|---|---|
+| N1 | Công tắc "Nhập giá khi bán" cho phụ thu | [F08](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-sản-phẩmdịch-vụ), [M05](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) |
+| N2 | Hai loại mã: DH cho đơn, HD cho hoá đơn | [Mục 4.1](01-tong-quan-va-nghiep-vu.md#41-trạng-thái-đơn-hàng) |
+| N3 | Trường ẩn "mảng kinh doanh" để mở rộng | [Mục 9.4](04-du-lieu-va-bao-cao.md#94-chuẩn-bị-cho-mở-rộng-đx) |
+| N4 | M08 có 3 tab Hoá đơn / Đang chờ / Đã huỷ; tab Đã huỷ lọc theo ngày huỷ | [M08](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng) |
+| N5 | Phiếu thủ công bị huỷ được loại khỏi quỹ ở ngày của phiếu | [Quy tắc 18](02-yeu-cau-va-tinh-toan.md#61-quy-tắc) |
+| N6 | Số dư ban đầu nằm trong đầu kỳ, không tính là thu | [Quy tắc 16](02-yeu-cau-va-tinh-toan.md#61-quy-tắc) |
+| N7 | Các con số về tốc độ, khoá đăng nhập, thời gian khôi phục | [Mục 11](#11-yêu-cầu-phi-chức-năng-đx) |
+| N8 | Hai mã chống trùng; máy thứ hai bị từ chối khi đơn đã thu tiền | [Mục 4.3](01-tong-quan-va-nghiep-vu.md#43-luồng-thanh-toán-kết-hợp) |
+| N9 | Huỷ và tạo lại; doanh thu tính vào ngày thanh toán lại. **Đã được chủ tiệm đồng ý** | [Mục 4.4](01-tong-quan-va-nghiep-vu.md#44-luồng-huỷ-đơn) |
+| N10 | Thu ngân chỉ thấy đơn huỷ thuộc hôm nay | [Mục 2.2](01-tong-quan-va-nghiep-vu.md#22-bảng-phân-quyền), [M08](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng) |
+| N11 | Ở M06, khi có 1 khoản thì chọn hình thức khác là thay khoản đó | [M06](03-man-hinh-va-giao-dien.md#m06-thanh-toán) |
+| N12 | Xoá dữ liệu thử một lần trước khi dùng thật | [Mục 4.7](01-tong-quan-va-nghiep-vu.md#47-luồng-bắt-đầu-sử-dụng) |
+| N13 | Chuyển một phần F04, F23, F32, F34, F36 xuống P2 | [Mục 5](02-yeu-cau-va-tinh-toan.md#5-yêu-cầu-chức-năng) |
+| N14 | Thư mục tối đa 2 cấp; sản phẩm đặt ở cha hoặc con đều được | [F39](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) |
+| N15 | Thu ngân chỉ ghi nợ cho khách chủ tiệm đã bật "Cho phép nợ"; thu ngân được thu nợ | [Mục 4.8](01-tong-quan-va-nghiep-vu.md#48-luồng-khách-nợ-yc-chi-tiết-đx) |
+| N16 | Doanh thu tính đủ ngày bán; thu nợ chỉ tăng quỹ và trừ hoá đơn cũ nhất trước | [Mục 6.5](02-yeu-cau-va-tinh-toan.md#65-công-nợ) |
+| N17 | Giá vốn tính theo bình quân các lần nhập | [Mục 6.6](02-yeu-cau-va-tinh-toan.md#66-kho-và-giá-vốn) |
+| N18 | Hết hàng trên sổ vẫn cho bán, có cảnh báo | [Mục 6.6](02-yeu-cau-va-tinh-toan.md#66-kho-và-giá-vốn) |
+| N19 | Chỉ tính lợi nhuận gộp, chưa trừ điện, nước, lương | [Mục 6.6](02-yeu-cau-va-tinh-toan.md#66-kho-và-giá-vốn) |
+| N20 | Mất mạng vẫn bán và thu đủ tiền; không ghi nợ, thu nợ, huỷ hoá đơn | [Mục 4.10](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| N21 | Đơn bán lúc mất mạng tính doanh thu theo giờ bán | [Mục 4.10](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| N22 | Cho thu tiền đơn lưu tạm khi mất mạng; nếu hai máy cùng thu thì chủ tiệm xử lý | [Mục 4.10](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| N23 | Chạy local bằng IP nội bộ, chưa mua tên miền; VPS và tên miền thiết kế sẵn để dùng khi cần. **Chủ tiệm đã chốt** | [Mục 16.3](06-cong-nghe-va-trien-khai.md#163-giai-đoạn-a-máy-tính-cá-nhân), [Mục 16.4](06-cong-nghe-va-trien-khai.md#164-giai-đoạn-b-vps-hoặc-cloud) |
+| N24 | Đơn vướng lệch tiền: thu dư thì phần dư ghi thu khác; thu thiếu thì ghi thêm giảm giá cả đơn | [Mục 4.10](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| N25 | Thu ngân sửa được tên, số điện thoại, biển số khách, có nhật ký; không bật được "Cho phép nợ" | [Mục 2.2](01-tong-quan-va-nghiep-vu.md#22-bảng-phân-quyền), [M21](03-man-hinh-va-giao-dien.md#m21-khách-hàng-và-công-nợ) |
+| N26 | Người bán bị khoá còn đơn chờ: chủ tiệm gửi hộ trên máy đó, đơn vào Chờ xử lý | [Mục 4.10](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| N27 | Đơn có ghi nợ mất mạng khi gửi: chờ xác nhận, không báo thành công | [Mục 4.3](01-tong-quan-va-nghiep-vu.md#43-luồng-thanh-toán-kết-hợp) |
+| N28 | Đăng xuất phải Lưu tạm hoặc Bỏ đơn đang nhập; phiên hết hạn thì giữ đơn trên máy | [Mục 3.3](01-tong-quan-va-nghiep-vu.md#33-quy-tắc-quay-lại) |
+| N29 | Tồn ban đầu là số đếm thực tế, nhập được cả khi đã lỡ bán | [Mục 6.6](02-yeu-cau-va-tinh-toan.md#66-kho-và-giá-vốn) |
+| N30 | Đơn ghi giấy tính doanh thu theo lúc nhập vào app, không ghi lùi ngày | [Mục 4.10](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
+| N31 | Gửi lại phiếu cùng mã chống trùng nhưng khác nội dung: từ chối, cho xem phiếu đã ghi | [Mục 16.2](06-cong-nghe-va-trien-khai.md#162-điểm-dễ-sai-khi-lập-trình-đx), trường hợp 42 |
+| N32 | Gửi lại Lưu tạm khác nội dung: xét như một lần sửa, theo phiên bản | [Mục 4.3](01-tong-quan-va-nghiep-vu.md#43-luồng-thanh-toán-kết-hợp) |
+| N33 | Hai máy cùng huỷ một phiếu: chỉ huỷ một lần | [Mục 16.2](06-cong-nghe-va-trien-khai.md#162-điểm-dễ-sai-khi-lập-trình-đx), trường hợp 43 |
+| N34 | Hai chủ tiệm khoá nhau cùng lúc: luôn còn ít nhất một chủ tiệm | [Mục 2.1](01-tong-quan-va-nghiep-vu.md#21-người-dùng), trường hợp 44 |
+
+---
+
+## Phụ lục A. Ảnh và video tham chiếu
+
+"Ảnh 3", "ảnh 11" trong tài liệu là số ở cột đầu. Ảnh nằm trong thư mục `image-thamchieu`, video trong `video-mota`, cùng cấp với thư mục tài liệu; tên file bắt đầu bằng mã ở cột 2. Chỉ học cách hoạt động, không sao chép giao diện.
+
+| # | Mã đầu file | Nội dung nhìn thấy | Áp dụng |
+|---|---|---|---|
+| 1 | `1796216750608` | Lưới bàn; tab Tất cả / Sử dụng / Còn trống; bàn đang dùng được tô xanh, có thời gian và số tiền | Chỉ dùng nếu Q5 = Có |
+| 2 | `1796216750614` | Màn chọn món: tìm kiếm, nút +, hàng tab nhóm cuộn ngang, danh sách có ảnh, tên, giá, nút + | Mẫu chính cho màn tạo đơn |
+| 3 | `1796216762059` | Tổng quan: Hôm nay / Tuần này / Tháng này, thẻ doanh thu, tổng đơn, giá trị đơn trung bình, biểu đồ, thao tác nhanh "Tạo đơn hàng", thanh menu dưới | Mẫu cho màn Tổng quan |
+| 4 | `1796216829211` | Form tạo món: tên và nhóm bắt buộc, mã tự sinh, giá vốn, giá bán, báo lỗi đỏ, nút Lưu cố định ở dưới | Rút gọn thành form sản phẩm |
+| 5 | `1796217044034` | Sửa dòng hàng: ghi chú, nút − 1 +; bảng trượt có Giá bán, Giảm giá (VNĐ hoặc %), Giá mới | Mẫu cho sửa giá và giảm giá trong đơn |
+| 6 | `1796217225432` | Danh sách hoá đơn: lọc "Hôm nay", tổng tiền và số hoá đơn ở trên; mỗi dòng có mã, giờ, khách, số tiền, hình thức thanh toán | Mẫu cho danh sách đơn |
+| 7 | `1796217245084` | Sổ quỹ: tab Tiền mặt / Ngân hàng / Tổng quỹ; Đầu kỳ, Tổng thu, Tổng chi, Cuối kỳ; danh sách giao dịch; nút + | Mẫu cho sổ quỹ |
+| 8 | `1796217296815` | Chi tiết sổ quỹ: tổng quỹ, tiền mặt, ngân hàng, từng tài khoản, nút Thêm tài khoản | Mẫu cho chi tiết quỹ. Bỏ quảng cáo vay vốn |
+| 9 | `1796218023410` | Chọn thời gian: Toàn thời gian, Hôm nay, Hôm qua, 7 ngày qua, Tháng này, Tháng trước, Tuỳ chỉnh | Bộ lọc thời gian dùng chung |
+| 10 | `1796220950701` | Máy tính: báo cáo theo nhóm hàng; bộ lọc bên trái; nút tải xuống và in; dòng tổng ở đầu bảng | Báo cáo cấp 1 |
+| 11 | `1796220992513` | Các sản phẩm trong nhóm Rửa xe | Báo cáo cấp 2 |
+| 12 | `1796221030754` | Các hoá đơn có sản phẩm "Trọn gói 5 chỗ" | Báo cáo cấp 3 |
+| Video | `1796221091700` | Dài khoảng 16 giây: mở báo cáo nhóm → bấm nhóm "Cà Phê" → ra 6 sản phẩm → bấm mã sản phẩm → ra các hoá đơn chứa sản phẩm đó (2 trang); bộ lọc vẫn hiện bên trái | Luồng xem báo cáo 3 cấp |

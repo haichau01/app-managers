@@ -1,0 +1,651 @@
+# Phần 3: Đặc tả màn hình và hướng dẫn giao diện (mục 7–8)
+
+[Mục lục](00-MUC-LUC.md) · Phần trước: [Yêu cầu và tính toán](02-yeu-cau-va-tinh-toan.md) · Phần sau: [Dữ liệu và báo cáo](04-du-lieu-va-bao-cao.md)
+
+---
+
+## 7. Đặc tả từng màn hình
+
+### 7.0 Quy ước chung
+
+**Wireframe** là bản phác bố cục bằng chữ; nó chỉ ra vị trí và nội dung, không phải hình thức cuối cùng. Biển số, tên và số tiền trong wireframe là ví dụ.
+
+Các trạng thái dưới đây áp dụng cho mọi màn hình. Từng màn hình chỉ ghi phần riêng.
+
+| Trạng thái | Cách hiện |
+|---|---|
+| Đang tải | Khung xám giữ chỗ; quá 10 giây thì hiện nút Thử lại |
+| Trống | Một câu giải thích và nút làm việc tiếp theo, nếu có |
+| Lỗi nhập liệu | Viền đỏ và câu báo lỗi ngay dưới ô; dữ liệu đã nhập không mất |
+| Lỗi máy chủ | "Chưa thực hiện được. Vui lòng thử lại." kèm nút Thử lại |
+| Mất mạng | Dải vàng trên cùng: "Đang ngoại tuyến. Đơn sẽ lưu trên máy này." kèm số đơn chờ đồng bộ, chạm để mở M25. Nút không dùng được khi ngoại tuyến (bảng ở mục 4.10) bị mờ; số liệu đang xem được giữ và ghi "Cập nhật lúc 14:05" |
+| Không có quyền | "Bạn không có quyền xem mục này" và nút về Tổng quan |
+| Đang gửi | Nút đổi thành "Đang lưu..." và không bấm lại được |
+
+Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dưới. Trên máy tính, nó thành hộp thoại ở giữa màn hình.
+
+---
+
+### M01: Đăng nhập
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Vào app; chủ tiệm và thu ngân |
+| Bố cục | Tên tiệm → Tên đăng nhập → Mật khẩu (nút hiện/ẩn) → Đăng nhập → Quên mật khẩu |
+| Dữ liệu | Tên tiệm; chưa đặt thì hiện "Quản lý rửa xe" |
+| Nút | **Đăng nhập** → M02. **Quên mật khẩu** → hướng dẫn: thu ngân nhờ chủ tiệm đặt lại; chủ tiệm nhờ admin đặt lại (mục 16.6) |
+| Kiểm tra | Hai ô không trống. Sai 5 lần liên tiếp: khoá 15 phút |
+| Trạng thái riêng | Sai: "Tên đăng nhập hoặc mật khẩu không đúng". Khoá tạm vì sai 5 lần: "Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu". Bị chủ tiệm khoá: "Tài khoản đã bị khoá, liên hệ chủ tiệm" |
+| Máy tính | Khung ở giữa, rộng khoảng 400 px |
+
+### M02: Tổng quan
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xem nhanh tình hình và vào việc; cả hai vai trò |
+| Bố cục | Tên tiệm → Hôm nay / Tuần này / Tháng này → thẻ Doanh thu thuần → Số hoá đơn, Giá trị đơn trung bình → nút **Tạo đơn hàng** → Đơn đang chờ → biểu đồ (P3) |
+| Dữ liệu | Số liệu theo kỳ; tối đa 5 đơn đang chờ lâu nhất: biển số hoặc tên khách, thời gian chờ, số tiền |
+| Nút | **Tạo đơn hàng** → M03. Thẻ doanh thu → M15 (chủ tiệm), M08 (thu ngân). Đơn đang chờ → M04. **Xem tất cả** → M08 tab Đang chờ |
+| Kiểm tra | Không có ô nhập |
+| Trạng thái riêng | Chưa có đơn: "Hôm nay chưa có hoá đơn". Thu ngân không thấy Tuần này, Tháng này và biểu đồ |
+| Máy tính | Các thẻ nằm ngang; đơn đang chờ ở cột phải |
+
+### M03: Tạo đơn, chọn sản phẩm/dịch vụ
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Chọn hàng nhanh; cả hai vai trò |
+| Bố cục | Thanh tiêu đề → tìm kiếm → tab thư mục cha cuộn ngang → hàng nút thư mục con, chỉ hiện khi thư mục đang chọn có con, mặc định Tất cả → danh sách → thanh giỏ hàng cố định dưới |
+| Dữ liệu | Thư mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; sản phẩm đang bán: ảnh hoặc biểu tượng, tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
+| Nút | Xem bảng nút bên dưới |
+| Kiểm tra | Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu |
+| Trạng thái riêng | Thư mục trống: "Chưa có sản phẩm" và nút Thêm mới (chủ tiệm). Tìm không thấy: "Không tìm thấy 'abc'". Mất mạng: vẫn chọn được từ danh sách đã tải |
+| Máy tính | Hai cột: sản phẩm dạng lưới bên trái, giỏ hàng M04 luôn hiện bên phải |
+
+**Nút và kết quả:**
+
+| Nút | Kết quả khi bấm |
+|---|---|
+| **+** | Thêm ngay vào đơn. Sản phẩm nhập giá khi bán: mở M05 |
+| **Dòng sản phẩm đã chọn** | Mở M05 |
+| **Thanh giỏ hàng** | Mở M04 |
+| **⚙** (chủ tiệm) | Mở M10 |
+| **Thêm mới sản phẩm** (chủ tiệm) | Mở M11 |
+| **✕** | Hỏi Lưu tạm / Bỏ đơn / Ở lại. Đơn trống: thoát ngay |
+
+```text
++--------------------------------------+
+| ✕  Tạo đơn hàng                  ⚙   |
+| [ Tìm tên hoặc mã...              ]  |
+| (Tất cả) [Rửa xe] (Vá vỏ) (Nhớt) >   |
++--------------------------------------+
+| [ảnh] Trọn gói 4                     |
+|       80.000đ / lần             [+]  |
+|--------------------------------------|
+| [ảnh] Trọn gói 5 chỗ                 |
+|       90.000đ / lần             [+]  |
+|--------------------------------------|
+| [ảnh] Trọn gói 7          Giảm 10%   |
+|       90.000đ  (gốc 100.000đ) SL 1[+]|
+|--------------------------------------|
+| [ + Thêm mới sản phẩm ]              |
++--------------------------------------+
+| 1 sản phẩm   90.000đ   [ Xem đơn > ] |
++--------------------------------------+
+```
+
+### M04: Giỏ hàng/chi tiết đơn đang tạo
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Kiểm tra đơn trước khi lưu hoặc thu tiền; cả hai vai trò |
+| Bố cục | Mã đơn (nếu đã lưu) → khách và biển số → các dòng hàng → giảm giá cả đơn → tổng → nút cố định dưới |
+| Dữ liệu | Mỗi dòng: tên, ghi chú, số lượng, đơn giá, **ô giảm giá luôn hiện**, thành tiền |
+| Nút | Xem bảng nút bên dưới |
+| Kiểm tra | Biển số tối đa 15 ký tự, tự viết hoa. Tên tối đa 100. Số điện thoại 9–11 chữ số. Giảm cả đơn không vượt tổng thành tiền. Cần ít nhất 1 dòng để lưu hoặc thanh toán |
+| Trạng thái riêng | Trống: "Chưa chọn sản phẩm/dịch vụ". Đơn vừa bị người khác sửa: "Đơn đã thay đổi trên máy khác" và nút Tải lại. Sản phẩm vừa ngừng bán: dòng đã thêm vẫn bán được. Ngoại tuyến: Lưu tạm mờ, Thanh toán vẫn dùng được. Đơn lưu tạm đã tải về: cảnh báo "Chỉ một máy thu tiền đơn này" |
+| Máy tính | Là cột phải của M03 |
+
+**Nút và kết quả:**
+
+| Nút | Kết quả khi bấm |
+|---|---|
+| **Dòng hàng** hoặc **ô giảm giá** | Mở M05 |
+| **−/+** | Đổi số lượng |
+| **Thêm hàng** | Về M03 |
+| **Giảm giá cả đơn** | Bảng trượt VNĐ/% |
+| **Lưu tạm** | Lưu và về M08 tab Đang chờ |
+| **Thanh toán** | Mở M06 |
+| **⋯** | Huỷ đơn |
+
+```text
++--------------------------------------+
+| <  Đơn DH000012                  ⋯   |
+| Khách lẻ · 51A-000.00        [Sửa]   |
++--------------------------------------+
+| Trọn gói 7                           |
+| 100.000đ   Giảm: [10%]               |
+| [−]  1  [+]                  90.000đ |
+|--------------------------------------|
+| Nhớt (lít)                           |
+| 280.000đ   Giảm: [10.000đ]           |
+| [−] 5,5 [+]               1.485.000đ |
+|--------------------------------------|
+| [ + Thêm hàng ]                      |
++--------------------------------------+
+| Tổng thành tiền           1.575.000đ |
+| Giảm giá cả đơn  [Sửa]      75.000đ  |
+| KHÁCH PHẢI TRẢ            1.500.000đ |
++--------------------------------------+
+| [ Lưu tạm ]        [   Thanh toán  ] |
++--------------------------------------+
+```
+
+### M05: Sửa dòng hàng
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Sửa số lượng, giảm giá, ghi chú của một dòng trong đơn này; cả hai vai trò |
+| Bố cục | Tên → số lượng → đơn giá → giảm giá (VNĐ/%) → giá mới → ghi chú → thành tiền → nút |
+| Dữ liệu | Giá trị hiện tại của dòng; thành tiền đổi ngay khi nhập |
+| Nút | **Lưu** → quay về màn trước. **Xoá dòng** → xoá, cho Hoàn tác trong 5 giây. **✕** → bỏ thay đổi |
+| Kiểm tra | Số lượng theo mục 5.3. Giảm giá từ 0 đến đơn giá, hoặc 0–100%. Giá mới từ 0 đến đơn giá. Ghi chú tối đa 200 ký tự. Sản phẩm thường: đơn giá chỉ xem. Sản phẩm nhập giá khi bán: đơn giá bắt buộc, lớn hơn 0; ghi chú đổi tên thành **Nội dung công việc**, nên nhập, không bắt buộc |
+| Trạng thái riêng | Giá mới cao hơn giá gốc: "Giá mới không được cao hơn đơn giá. Cần thu thêm, hãy chọn Công việc phát sinh". Không cần mạng để sửa |
+| Máy tính | Hộp thoại rộng khoảng 480 px; Enter để lưu |
+
+```text
++--------------------------------------+
+| Nhớt (lít)                       ✕   |
++--------------------------------------+
+| Số lượng (lít)                       |
+|   [ − ]      [   5,5   ]      [ + ]  |
+|                                      |
+| Đơn giá                    280.000đ  |
+| Giảm giá   (VNĐ) [%]     [  10.000 ] |
+| Giá mới                  [ 270.000 ] |
+| Ghi chú    [                       ] |
++--------------------------------------+
+| Thành tiền                1.485.000đ |
+| [ Xoá dòng ]       [      Lưu      ] |
++--------------------------------------+
+
+Sản phẩm nhập giá khi bán:
++--------------------------------------+
+| Công việc phát sinh              ✕   |
+| Số lượng    [ − ]    [ 1 ]    [ + ]  |
+| Đơn giá *                [  50.000 ] |
+| Nội dung công việc                   |
+| [ Thay bóng đèn                    ] |
+| Giảm giá   (VNĐ) [%]     [       0 ] |
+| Giá mới                  [  50.000 ] |
+| Thành tiền                  50.000đ  |
+| [ Xoá dòng ]       [      Lưu      ] |
++--------------------------------------+
+```
+
+### M06: Thanh toán
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Nhập các khoản khách trả; cả hai vai trò |
+| Bố cục | Số phải trả → hình thức → các khoản đã nhập → còn thiếu hoặc tiền thối → nút Hoàn tất |
+| Dữ liệu | Hình thức đang dùng; tài khoản nhận tiền; mở màn là điền sẵn tiền mặt bằng số phải trả |
+| Nút | Xem bảng nút bên dưới |
+| Kiểm tra | Theo quy tắc 13–15. Mỗi khoản lớn hơn 0. Chuyển khoản phải có tài khoản. Chỉ một khoản tiền mặt mỗi đơn. Thiếu tiền và chưa bật Ghi nợ thì Hoàn tất mờ. Ghi nợ: bắt buộc chọn khách; thu ngân chỉ chọn được khách "Cho phép nợ". Nợ toàn bộ: xoá số tiền về 0 rồi bật Ghi nợ; khoản 0đ không được lưu |
+| Trạng thái riêng | Đơn 0đ: ẩn phần nhập, nút "Hoàn tất đơn 0đ". Chưa có tài khoản: "Chưa có tài khoản nhận tiền" (chủ tiệm có nút Thêm). Mất kết nối khi đang gửi: "Đang kiểm tra kết quả, đừng thu tiền lần nữa" rồi tự hỏi lại máy chủ bằng mã lần thanh toán; sau 15 giây vẫn mất kết nối thì lưu chờ đồng bộ với cùng mã. Riêng đơn có ghi nợ: "Chưa rõ kết quả, đơn đang chờ xác nhận. Đừng thu tiền lần nữa", chuyển vào M25 theo mục 4.3, không mở M07. Ngoại tuyến: ẩn Ghi nợ, phải thu đủ. Máy khác đã thu: "Đơn đã được thu tiền trên máy khác lúc 13:46. Đừng thu thêm tiền" và nút **Xem hoá đơn**, không mở M07 |
+| Máy tính | Hộp thoại hai cột: tóm tắt đơn và khoản thanh toán |
+
+**Nút và kết quả:**
+
+| Nút | Kết quả khi bấm |
+|---|---|
+| **Tiền mặt / Chuyển khoản / khác**, đang có 1 khoản | **Thay** hình thức của khoản đó, điền lại bằng số phải trả. Khách chuyển khoản toàn bộ chỉ cần chạm Chuyển khoản |
+| **Tiền mặt / Chuyển khoản / khác**, đang có từ 2 khoản | Đổi hình thức của khoản đang chọn (có viền xanh), giữ số tiền. Tiền mặt bị mờ nếu khoản khác đã là tiền mặt |
+| **Nút tiền nhanh** (đúng số, 100.000đ, 200.000đ, 500.000đ) | Điền ô tiền khách đưa. "Đúng số" là phần còn lại sau các khoản khác |
+| **+ Thêm khoản** | Thêm khoản mới, điền sẵn số còn thiếu: chuyển khoản nếu đã có tiền mặt, ngược lại là tiền mặt. Còn thiếu 0đ thì nút mờ, ghi "Giảm số tiền ở khoản trên để thêm khoản" |
+| **✕** ở một khoản | Xoá khoản; ẩn khi chỉ còn 1 khoản |
+| **Hoàn tất** | Gửi máy chủ; xong thì mở M07 |
+| **Ghi nợ phần còn thiếu** | Chọn khách hoặc thêm khách mới; hiện nợ cũ và nợ sau đơn này. Không còn thiếu thì ẩn |
+
+```text
++--------------------------------------+
+| <  Thanh toán                        |
+|          KHÁCH PHẢI TRẢ              |
+|           1.500.000đ                 |
++--------------------------------------+
+| [Tiền mặt]  (Chuyển khoản)  (Khác)   |
+|                                      |
+| 1. Tiền mặt                      ✕   |
+|    Khách đưa             [ 500.000 ] |
+|    [Đúng số] [100k] [200k] [500k]    |
+| 2. Chuyển khoản                  ✕   |
+|    Vào [ Tài khoản A (mặc định)  v ] |
+|    Số tiền             [ 1.000.000 ] |
+| [ + Thêm khoản ]                     |
+| [ ] Ghi nợ phần còn thiếu            |
+|     Khách  [ Chọn khách...        v ]|
++--------------------------------------+
+| Đã nhập                   1.500.000đ |
+| Còn thiếu                         0đ |
+| Tiền thối                         0đ |
+| [           HOÀN TẤT               ] |
++--------------------------------------+
+```
+
+### M07: Thanh toán thành công
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xác nhận đơn đã hoàn tất, ghi rõ "Còn nợ" nếu có; cả hai vai trò |
+| Bố cục | Dấu xác nhận → mã hoá đơn → số tiền → các khoản → **tiền thối chữ lớn** → nút |
+| Dữ liệu | Mã HD, thời gian, khách/biển số, khoản thanh toán, tiền thối |
+| Nút | **Tạo đơn mới** → M03 với đơn trống. **Xem hoá đơn** → M09. **Về Tổng quan** → M02 |
+| Kiểm tra | Không có ô nhập; nút Quay lại của máy không mở lại đơn cũ |
+| Trạng thái riêng | Chỉ hiện sau khi máy chủ xác nhận đã lưu. Riêng đơn ngoại tuyến: ghi rõ "Đã lưu trên máy, chờ đồng bộ" và mã tạm thay mã HD. Số liệu lấy từ hoá đơn máy chủ trả về |
+| Máy tính | Hộp thoại giữa màn hình |
+
+### M08: Danh sách đơn hàng
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xem đơn và tổng doanh thu theo ngày; chủ tiệm mọi ngày, thu ngân chỉ hôm nay |
+| Bố cục | Tiêu đề, tìm kiếm → thời gian, lọc → tab Hoá đơn / Đang chờ / Đã huỷ → tổng và số đơn → danh sách theo ngày |
+| Dữ liệu | Mã, giờ, khách, biển số, số tiền, hình thức. Trả kết hợp ghi "Tiền mặt + Chuyển khoản" |
+| Nút | **Thời gian** → M18. **Lọc** → hình thức thanh toán. **Dòng** → M09; đơn đang chờ → M04. **Tạo đơn** → M03 |
+| Kiểm tra | Tìm theo mã, biển số, tên, số điện thoại **trong khoảng thời gian đang chọn** |
+| Trạng thái riêng | Không có: "Không có hoá đơn trong thời gian này". Đang tìm hoặc lọc: tổng ghi "Tổng theo bộ lọc"; lọc hình thức thì hiện thêm tổng phần tiền của hình thức đó. Thu ngân: thời gian cố định "Hôm nay" |
+| Máy tính | Bảng có cột; bộ lọc bên trái; 50 dòng mỗi trang. Điện thoại cuộn để tải thêm |
+
+Cách lấy thời gian của từng tab:
+
+| Tab | Lọc theo | Tổng ở trên |
+|---|---|---|
+| Hoá đơn (mặc định) | Lúc hoàn tất. Dòng còn nợ ghi "Còn nợ 1.000.000đ" chữ đỏ; bộ lọc có thêm "Còn nợ" | Doanh thu thuần, số hoá đơn; có nợ thì thêm "Trong đó còn nợ" |
+| Đang chờ | Không lọc; chờ lâu nhất trước | Tổng tạm tính, ghi "chưa tính doanh thu" |
+| Đã huỷ | Lúc huỷ; hiện kèm ngày bán và lý do. Thu ngân: chỉ hoá đơn bán và huỷ trong hôm nay, và đơn lưu tạm huỷ hôm nay | Số đơn đã huỷ |
+
+```text
++--------------------------------------+
+| Đơn hàng                        🔍   |
+| [ Hôm nay 01/12/2026 v ]   [ Lọc ]   |
+| [Hoá đơn]    Đang chờ (2)   Đã huỷ   |
++--------------------------------------+
+| Doanh thu                 1.500.000đ |
+| 1 hoá đơn                            |
++--------------------------------------+
+| HÔM NAY, 01/12/2026                  |
+| HD000001                  1.500.000đ |
+| 13:46 · Khách lẻ · 51A-000.00        |
+| Tiền mặt + Chuyển khoản              |
+|--------------------------------------|
++--------------------------------------+
+| Tổng quan  Đơn  (+)  Sổ quỹ   Thêm   |
++--------------------------------------+
+```
+
+### M09: Chi tiết đơn và huỷ đơn
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Tra cứu và huỷ đơn; thu ngân chỉ xem hoá đơn bán hôm nay và đơn lưu tạm huỷ hôm nay |
+| Bố cục | Mã, trạng thái → khách → dòng hàng → tổng và giảm giá → khoản thanh toán → phiếu quỹ liên quan (chủ tiệm) → lịch sử → nút Huỷ |
+| Dữ liệu | Toàn bộ số liệu như ví dụ 6.2; mã DH và HD; người tạo, người thu tiền, người huỷ, lý do |
+| Nút | **Huỷ đơn** → bảng trượt: lý do, số tiền hoàn theo từng quỹ, **Xác nhận huỷ**. **Huỷ và tạo lại** (chủ tiệm, chỉ với hoá đơn) → cùng bảng trượt, xong mở đơn lưu tạm mới ở M04, theo mục 4.4. **Thu nợ** (khi còn nợ) → M22. **Phiếu quỹ** → chi tiết phiếu ở M14 |
+| Kiểm tra | Hoá đơn: chỉ chủ tiệm, lý do 3–200 ký tự. Đơn lưu tạm: lý do không bắt buộc |
+| Trạng thái riêng | Quỹ sẽ âm sau khi hoàn: cảnh báo, vẫn cho xác nhận. Người khác vừa huỷ: "Đơn đã được huỷ trước đó", không tạo phiếu chi lần hai. Đã huỷ: dải đỏ trên cùng, không còn nút |
+| Máy tính | Hai cột: hàng hoá bên trái, tiền và lịch sử bên phải |
+
+### M10: Quản lý thư mục
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Thêm, đổi tên, sắp xếp, ẩn, xoá thư mục; chủ tiệm |
+| Bố cục | Tiêu đề → danh sách thư mục → nút **Thêm thư mục** cố định dưới |
+| Dữ liệu | Tên, số sản phẩm đang bán, trạng thái ẩn |
+| Nút | **Thêm thư mục** → nhập tên, chọn thư mục cha nếu là thư mục con. **Dòng** → M11 lọc thư mục đó. **Kéo ☰** sắp xếp. **⋯** → Đổi tên / Chuyển thư mục cha / Ẩn hoặc Hiện / Xoá |
+| Kiểm tra | Tên 1–50 ký tự, không trùng thư mục cùng cha (không phân biệt hoa thường). Thư mục đang có con thì không đặt làm con của thư mục khác và không xoá được. Ẩn cha thì ẩn luôn các con |
+| Trạng thái riêng | Xoá khi còn sản phẩm: "Thư mục còn 5 sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
+| Máy tính | Bảng; thư mục bên trái, sản phẩm M11 bên phải |
+
+### M11: Danh sách sản phẩm và form thêm/sửa
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Quản lý sản phẩm/dịch vụ và giá; chủ tiệm |
+| Bố cục danh sách | Tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới sản phẩm** |
+| Bố cục form | Tên* → Thư mục* → Giá bán* → Giảm giá (VNĐ/%) → Giá sau giảm → Đơn vị → Cho phép số lượng lẻ → Nhập giá khi bán → Theo dõi tồn kho → Giá vốn → Ảnh → Trạng thái → **Lưu** cố định dưới |
+| Dữ liệu | Mã, tên, giá, giảm giá, đơn vị, trạng thái |
+| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ thư mục. **Ngừng bán/Bán lại**. **Xoá**: chỉ hiện khi chưa có trong đơn nào |
+| Kiểm tra | Theo bảng ở mục 5.2. Giá vốn từ 0; hàng theo dõi kho thì chỉ xem, tự tính. Bật theo dõi: mở M24 nhập tồn ban đầu. Chỉ tắt được khi tồn bằng 0 |
+| Trạng thái riêng | Trùng tên: cảnh báo vàng, vẫn lưu được. Thoát khi chưa lưu: hỏi lại. Đổi giá: ghi chú "Chỉ áp dụng khi thêm vào đơn từ bây giờ" |
+| Máy tính | Danh sách dạng bảng; form là khung bên phải |
+
+### M12: Sổ quỹ 3 tab
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Biết tiền vào, ra và còn lại của mảng rửa xe; chủ tiệm |
+| Bố cục | Tiêu đề, Xuất → thời gian → tab Tiền mặt / Ngân hàng / Tổng quỹ → đầu kỳ, tổng thu, tổng chi, cuối kỳ → Xem chi tiết → giao dịch theo ngày → nút + |
+| Dữ liệu | Giao dịch: nội dung, giờ, người tạo, mã phiếu, quỹ, số tiền (+ xanh lá, − đỏ) |
+| Nút | **Thời gian** → M18. **Xem chi tiết** → M13. **Giao dịch** → hoá đơn (M09) hoặc chi tiết phiếu. **+** → M14. **Xuất** → M19 |
+| Kiểm tra | Không có ô nhập; lọc theo loại giao dịch và tài khoản |
+| Trạng thái riêng | Cuối kỳ âm: chữ đỏ và "Quỹ đang âm, hãy kiểm tra phiếu". Kỳ có số dư ban đầu: ghi chú dưới đầu kỳ. Chuyển quỹ ở Tổng quỹ: hiện màu xám, ghi "không tính thu/chi". Lọc giao dịch không làm đổi 4 số tổng |
+| Máy tính | 4 số nằm ngang; giao dịch dạng bảng; bộ lọc bên trái |
+
+```text
++--------------------------------------+
+| Sổ quỹ                      [ Xuất ] |
+| [ Hôm nay 01/12/2026 v ]   [ Lọc ]   |
+| [Tiền mặt]   Ngân hàng    Tổng quỹ   |
++--------------------------------------+
+| Đầu kỳ                    2.000.000đ |
+| Tổng thu                    500.000đ |
+| Tổng chi                    700.000đ |
+| CUỐI KỲ                   1.800.000đ |
+|            Xem chi tiết >            |
++--------------------------------------+
+| HÔM NAY, 01/12/2026                  |
+| Chuyển sang Tài khoản A    −400.000đ |
+| 17:30 · Chủ tiệm · CQ000001          |
+|--------------------------------------|
+| Chi tiền điện              −300.000đ |
+| 15:10 · Chủ tiệm · PC000001          |
+|--------------------------------------|
+| Thu bán hàng HD000001      +500.000đ |
+| 13:46 · Thu ngân · PT000001     ( + )|
++--------------------------------------+
+```
+
+### M13: Chi tiết quỹ và tài khoản
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xem số dư từng quỹ; chủ tiệm |
+| Bố cục | Thời gian → Tổng quỹ → Tiền mặt → Ngân hàng → từng tài khoản → **Thêm tài khoản** |
+| Dữ liệu | Mỗi mục: đầu kỳ, thu, chi, cuối kỳ; nhãn "Mặc định", "Ngừng dùng"; chỉ hiện 3 số cuối của số tài khoản |
+| Nút | **Một quỹ** → danh sách giao dịch riêng của quỹ đó. **Thêm/Sửa tài khoản** → form. **Đặt mặc định**. **Ngừng dùng**. **Xuất** → M19 |
+| Kiểm tra | Tên gợi nhớ bắt buộc, không trùng. Tên ngân hàng, số tài khoản không bắt buộc. Số dư ban đầu là số nguyên, cho phép âm. Ngày bắt đầu không ở tương lai và không sau giao dịch đầu tiên |
+| Trạng thái riêng | Tài khoản đã có giao dịch: chỉ ngừng dùng, không xoá. Không ngừng dùng được tài khoản mặc định khi chưa chọn tài khoản khác. Sửa số dư ban đầu: cảnh báo mọi số dư sau đó sẽ đổi; ghi nhật ký |
+| Máy tính | Bảng các quỹ; bấm một dòng mở giao dịch bên phải |
+
+### M14: Tạo phiếu thu/chi/chuyển quỹ
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Ghi tiền vào, ra ngoài đơn hàng; chủ tiệm |
+| Bố cục | Loại: Thu / Chi / Chuyển quỹ → số tiền → quỹ (chuyển quỹ: từ quỹ, đến quỹ) → lý do → thời gian → **Lưu phiếu** |
+| Dữ liệu | Gợi ý lý do chi: điện, nước, lương, mua hàng, khác; người tạo tự ghi |
+| Nút | **Lưu phiếu** → M12. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do |
+| Kiểm tra | Số tiền là số nguyên lớn hơn 0. Lý do 1–200 ký tự; chuyển quỹ không bắt buộc. Hai quỹ phải khác nhau. Thời gian không ở tương lai, không trước ngày bắt đầu của quỹ. Mỗi lần mở form có một mã chống trùng, nên bấm hoặc gửi lại nhiều lần chỉ ghi một phiếu |
+| Trạng thái riêng | Chi làm quỹ âm: cảnh báo, vẫn cho lưu. Ghi lùi ngày: "Số dư từ ngày này trở đi sẽ thay đổi". Phiếu tự tạo từ đơn: không có nút Huỷ phiếu, ghi "Muốn huỷ, hãy huỷ hoá đơn". Mất kết nối khi gửi: tự hỏi lại bằng mã chống trùng như M22 |
+| Máy tính | Hộp thoại |
+
+### M15: Báo cáo theo thư mục (cấp 1)
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xem doanh thu từng thư mục; chủ tiệm |
+| Bố cục | Chuyển Theo thư mục / Theo hàng hoá → thời gian → đường dẫn → bảng có **dòng tổng ở đầu** |
+| Dữ liệu | Thư mục, SL bán, Doanh thu thuần. Chỉ hiện thư mục có bán trong kỳ. Thư mục có con: mũi tên ▸ mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha. Dòng tổng chỉ cộng thư mục cha. Công tắc **Hiện lợi nhuận** (mặc định tắt) thêm cột Giá vốn và Lợi nhuận gộp, dùng chung cho M15–M17 và file xuất |
+| Nút | **Thư mục** → M16 lọc thư mục đó; thư mục cha gồm cả các con. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
+| Kiểm tra | Chỉ có bộ lọc thời gian |
+| Trạng thái riêng | Không có: "Không có doanh thu trong thời gian này" |
+| Máy tính | Bộ lọc bên trái, bảng bên phải. Điện thoại: bộ lọc ở trên, bảng 3 cột |
+
+```text
+Máy tính:
++------------------+-----------------------------------------+
+| BÁO CÁO          | Báo cáo > Theo thư mục     [Xuất] [In]  |
+| (•) Theo thư mục | Từ 01/12/2026 đến 01/12/2026            |
+| ( ) Theo hàng hoá+---------------+---------+---------------+
+|                  | Thư mục       | SL bán  | DT thuần  v   |
+| THỜI GIAN        +---------------+---------+---------------+
+| [ Hôm nay     v] | Tổng: 2       |     6,5 |   1.500.000đ  |
+| Từ [01/12/2026]  +---------------+---------+---------------+
+| Đến[01/12/2026]  | Nhớt        > |     5,5 |   1.414.286đ  |
+| [ Xem ]          | Rửa xe      > |       1 |      85.714đ  |
++------------------+---------------+---------+---------------+
+```
+
+### M16: Báo cáo theo hàng hoá (cấp 2)
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xem doanh thu từng sản phẩm/dịch vụ; chủ tiệm |
+| Bố cục | Như M15, thêm bộ lọc thư mục và ô tìm kiếm |
+| Dữ liệu | Mã hàng, Tên hàng, SL bán, Doanh thu thuần |
+| Nút | **Hàng hoá** → M17. **Đường dẫn** → về cấp 1. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
+| Kiểm tra | Tìm theo mã hoặc tên; khi tìm, dòng tổng ghi "Tổng theo bộ lọc" |
+| Trạng thái riêng | Mở trực tiếp: thư mục là "Tất cả". Sản phẩm từng bán ở hai thư mục: mở theo "Tất cả" chỉ có một dòng gộp |
+| Máy tính | Như M15. Điện thoại: mã hàng nằm dưới tên hàng |
+
+```text
++------------------+-----------------------------------------------+
+| BÁO CÁO          | Báo cáo > Nhớt                  [Xuất] [In]   |
+| ( ) Theo thư mục | Từ 01/12/2026 đến 01/12/2026                  |
+| (•) Theo hàng hoá+----------+---------------+--------+-----------+
+| THỜI GIAN        | Mã hàng  | Tên hàng      | SL bán | DT thuần v|
+| [ Hôm nay     v] +----------+---------------+--------+-----------+
+| THƯ MỤC          | Tổng: 1  |               |    5,5 | 1.414.286đ|
+| [ Nhớt        v] +----------+---------------+--------+-----------+
+| [ Tìm...       ] | SP000014 | Nhớt (lít)  > |    5,5 | 1.414.286đ|
++------------------+----------+---------------+--------+-----------+
+```
+
+### M17: Các hoá đơn chứa một hàng hoá (cấp 3)
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Biết doanh thu của một hàng hoá đến từ hoá đơn nào; chủ tiệm |
+| Bố cục | Đường dẫn → tên hàng → thời gian → bảng có dòng tổng ở đầu |
+| Dữ liệu | Mã hoá đơn, Thời gian, SL, Giá trị niêm yết, Doanh thu thuần, Chênh lệch. **Chỉ phần của hàng hoá đang xem.** Một hoá đơn có nhiều dòng của cùng hàng hoá thì cộng thành một dòng |
+| Nút | **Hoá đơn** → M09. **Đường dẫn** → cấp trên. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
+| Kiểm tra | Chỉ có bộ lọc thời gian |
+| Trạng thái riêng | Mặc định mới nhất trước. Hoá đơn đã huỷ không hiện |
+| Máy tính | Bảng 6 cột, 50 dòng mỗi trang; tổng là của mọi trang. Điện thoại: mỗi hoá đơn là một thẻ |
+
+```text
++------------------+--------------------------------------------------------------+
+| THỜI GIAN        | Báo cáo > Nhớt > Nhớt (lít)                    [Xuất] [In]   |
+| [ Hôm nay     v] | Từ 01/12/2026 đến 01/12/2026                                 |
+| Từ [01/12/2026]  +----------+-------------+-----+----------+----------+---------+
+| Đến[01/12/2026]  | Mã HĐ    | Thời gian v | SL  | Niêm yết | DT thuần | C. lệch |
+| [ Xem ]          +----------+-------------+-----+----------+----------+---------+
+|                  | Tổng: 1  |             | 5,5 | 1.540.000| 1.414.286| 125.714 |
+|                  +----------+-------------+-----+----------+----------+---------+
+|                  | HD000001 | 01/12 13:46 | 5,5 | 1.540.000| 1.414.286| 125.714 |
++------------------+----------+-------------+-----+----------+----------+---------+
+
+Điện thoại:
++--------------------------------------+
+| Báo cáo > Nhớt > Nhớt (lít)          |
+| [ Hôm nay 01/12/2026 v ]    [ Xuất ] |
+| Tổng: 1 hoá đơn · SL 5,5             |
+| Doanh thu thuần           1.414.286đ |
+| Niêm yết                  1.540.000đ |
+| Chênh lệch                  125.714đ |
+|--------------------------------------|
+| HD000001 >   01/12/2026 13:46        |
+| SL 5,5                    1.414.286đ |
+| Niêm yết 1.540.000đ · Lệch 125.714đ  |
++--------------------------------------+
+```
+
+### M18: Bộ chọn thời gian
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Chọn kỳ xem, dùng chung; chủ tiệm (thu ngân luôn là Hôm nay) |
+| Bố cục | Hôm nay → Hôm qua → Tuần này → 7 ngày qua → Tháng này → Tháng trước → Toàn thời gian → Tuỳ chỉnh → Đóng |
+| Dữ liệu | Dấu chọn ở mục đang dùng; hiện ngày cụ thể bên cạnh |
+| Nút | **Mục nhanh** → áp dụng ngay. **Tuỳ chỉnh** → lịch; chạm một ngày để xem ngày đó, chạm hai ngày để chọn khoảng; **Áp dụng** |
+| Kiểm tra | Từ ngày không sau đến ngày; không chọn ngày tương lai |
+| Trạng thái riêng | Không cần mạng để chọn; sau khi chọn thì màn trước tải lại |
+| Máy tính | Danh sách thả xuống và lịch hai tháng |
+
+| Mục | Khoảng thời gian |
+|---|---|
+| Tuần này | Từ thứ Hai đến hôm nay |
+| 7 ngày qua | Hôm nay và 6 ngày trước đó |
+| Tháng này | Từ ngày 1 đến hôm nay |
+| Tháng trước | Trọn tháng trước |
+| Toàn thời gian | Từ ngày có dữ liệu đầu tiên đến hôm nay |
+
+### M19: Xuất báo cáo
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Tải file hoặc in; chủ tiệm |
+| Bố cục | Tên báo cáo → thời gian và bộ lọc đang dùng → Excel/PDF → với báo cáo quỹ: Tiền mặt / Tài khoản / Tổng hợp (mặc định chọn cả ba) → **Tải xuống** |
+| Dữ liệu | Lấy đúng bộ lọc của màn trước, không chọn lại ở đây |
+| Nút | **Tải xuống** → lưu file. **In** (máy tính) → xem trước bản in |
+| Kiểm tra | Chọn ít nhất một phần |
+| Trạng thái riêng | "Đang tạo file..."; không có dữ liệu vẫn xuất được file có dòng tổng bằng 0; lỗi thì có nút Thử lại |
+| Máy tính | Hộp thoại; điện thoại mở bảng chia sẻ của máy sau khi tải |
+
+### M20: Cài đặt
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Thiết lập tiệm; chủ tiệm |
+| Bố cục | 5 mục: Thông tin tiệm · Người dùng · Hình thức thanh toán · Tài khoản và quỹ · Nhật ký |
+| Dữ liệu | Tiệm: tên, địa chỉ, số điện thoại. Người dùng: tên, vai trò, trạng thái. Hình thức: tên, loại, tài khoản mặc định, thứ tự. Nhật ký: thời gian, người, việc, trước/sau |
+| Nút | **Thêm/Sửa** → form. **Khoá/Mở khoá** người dùng. **Đặt lại mật khẩu**. **Ngừng dùng** hình thức. **Tài khoản và quỹ** → M13 |
+| Kiểm tra | Tên tiệm bắt buộc. Tên đăng nhập 4–30 ký tự, không dấu, không trùng. Mật khẩu từ 8 ký tự. Hình thức: tên không trùng; loại Tiền mặt hoặc Chuyển khoản, không đổi loại sau khi đã dùng |
+| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Nhật ký chỉ xem |
+| Máy tính | Danh mục bên trái, nội dung bên phải |
+
+### M21: Khách hàng và công nợ
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Tìm khách, xem nợ; cả hai vai trò |
+| Bố cục | Tìm kiếm → lọc Tất cả / Đang nợ → tổng nợ (chủ tiệm) → danh sách → **Thêm khách**. Chi tiết: thông tin → còn nợ → hoá đơn còn nợ → lịch sử thu nợ |
+| Dữ liệu | Tên, số điện thoại, biển số, còn nợ, ngày nợ cũ nhất |
+| Nút | **Khách** → chi tiết. **Thu nợ** → M22. **Hoá đơn** → M09 (thu ngân chỉ mở được hoá đơn hôm nay). **Sửa** → tên, số điện thoại, biển số (cả hai vai trò). **Cho phép nợ**, **Ngừng dùng**, **Xuất** (chủ tiệm) |
+| Kiểm tra | Tên 1–100 ký tự. Số điện thoại 9–11 chữ số; trùng thì cảnh báo. Muốn nợ phải có số điện thoại hoặc biển số; khách đang được phép nợ hoặc còn nợ thì không xoá trống cả hai |
+| Trạng thái riêng | Không có khách nợ: "Không có khách nào đang nợ". Khách đã có hoá đơn: không xoá, chỉ ngừng dùng khi hết nợ. Sửa khách: ghi chú "Đơn cũ giữ thông tin lúc bán" |
+| Máy tính | Danh sách bên trái, chi tiết bên phải |
+
+### M22: Thu nợ
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Ghi tiền khách trả nợ; cả hai vai trò |
+| Bố cục | Tên khách, còn nợ → số tiền → hình thức, tài khoản → trừ vào: Hoá đơn cũ nhất trước / Một hoá đơn → còn nợ sau khi thu → **Thu nợ** |
+| Dữ liệu | Điền sẵn toàn bộ số nợ; mở từ M09 thì điền nợ của hoá đơn đó |
+| Nút | **Thu nợ** → lưu, hiện mã phiếu, về màn trước. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do (chủ tiệm) |
+| Kiểm tra | Theo mục 6.5. Chuyển khoản không vượt số nợ; tiền mặt dư thì hiện tiền thối |
+| Trạng thái riêng | Nợ vừa đổi trên máy khác: "Số nợ đã thay đổi" và tải lại. Mất kết nối khi gửi: tự hỏi lại bằng mã chống trùng như M06 |
+| Máy tính | Hộp thoại |
+
+### M23: Tồn kho
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Xem còn bao nhiêu hàng; chủ tiệm. Thu ngân xem số tồn ở M03 |
+| Bố cục | Tìm kiếm → thư mục → lọc Tất cả / Hết hoặc âm → tổng giá trị tồn → danh sách → **Nhập hàng**, **Kiểm kho** |
+| Dữ liệu | Mã, tên, tồn, đơn vị, giá vốn, giá trị tồn = làm tròn(tồn × giá vốn) |
+| Nút | **Hàng hoá** → lịch sử nhập xuất. **Nhập hàng**, **Kiểm kho** → M24. **Xuất** → M19 |
+| Kiểm tra | Không có ô nhập ngoài tìm kiếm và lọc |
+| Trạng thái riêng | Chưa có: "Chưa có hàng nào theo dõi tồn kho" và nút mở M11. Tồn âm: chữ đỏ, "Hãy nhập hàng hoặc kiểm kho" |
+| Máy tính | Bảng; lịch sử ở khung bên phải |
+
+### M24: Phiếu nhập hàng, kiểm kho, tồn ban đầu
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Ghi thay đổi số lượng hàng ngoài bán hàng; chủ tiệm |
+| Bố cục | Loại phiếu → thêm hàng → các dòng → ghi chú → tổng → **Lưu phiếu**. Nhập hàng có thêm nhà cung cấp (chữ tự nhập) và "Trả tiền từ quỹ" |
+| Dữ liệu | Nhập: số lượng, giá một đơn vị, thành tiền. Tồn ban đầu: thêm tồn sổ và chênh lệch nếu đã có biến động. Kiểm kho: tồn sổ, thực tế, chênh lệch |
+| Nút | **Lưu phiếu** → M23. Ở chi tiết phiếu nhập: **Huỷ phiếu** kèm lý do |
+| Kiểm tra | Số lượng theo mục 5.3; kiểm kho cho phép 0. Giá từ 0. Tồn ban đầu: nhập số đếm thực tế, một lần cho mỗi lần bật theo dõi, theo mục 6.6; đã lỡ bán vẫn nhập được. Phiếu chi chỉ tạo khi tổng lớn hơn 0 |
+| Trạng thái riêng | Tồn đổi trong lúc kiểm: hiện tồn mới và yêu cầu xác nhận lại. Quỹ âm: cảnh báo, vẫn cho lưu. Phiếu kiểm kho sai: lập phiếu kiểm kho mới, không huỷ |
+| Máy tính | Bảng nhập nhiều dòng |
+
+### M25: Chờ đồng bộ và đơn chờ xử lý
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Biết đơn nào chưa lên máy chủ; cả hai vai trò. Tab Chờ xử lý và nút Gửi hộ: chỉ chủ tiệm |
+| Bố cục | Tab Trên máy này / Chờ xử lý → số đơn và tổng tiền → danh sách → **Đồng bộ ngay**. Mở từ dải ngoại tuyến hoặc M08; chủ tiệm thấy số đơn chờ xử lý ở M02 |
+| Dữ liệu | Mã tạm, giờ bán, khách, số tiền, hình thức, người bán, thiết bị; đơn ghi nợ chưa rõ kết quả ghi "Chờ xác nhận"; đơn vướng có lý do, số thực giữ và số máy chủ tính |
+| Nút | **Đồng bộ ngay**. **Gửi hộ** (chủ tiệm, với đơn của người khác trên máy này) → đơn vào Chờ xử lý. **Đơn** → xem nội dung. Đơn vướng: **Ghi thành hoá đơn** hoặc **Bỏ** |
+| Kiểm tra | Bỏ đơn: lý do 3–200 ký tự. Ghi đơn lệch tiền: hiện trước hoá đơn, phần thu khác hoặc phần giảm thêm theo quy tắc 8 mục 4.10. Người dùng không xoá được đơn đang chờ đồng bộ |
+| Trạng thái riêng | Không có: "Mọi đơn đã đồng bộ". Phiên hết hạn: yêu cầu đăng nhập lại đúng người bán, đơn vẫn giữ. Người bán bị khoá: "Nhờ chủ tiệm đăng nhập trên máy này để gửi hộ". Quá 24 giờ: chữ đỏ |
+| Máy tính | Bảng; nội dung đơn ở khung bên phải |
+
+---
+
+## 8. Hướng dẫn giao diện `[ĐX]`
+
+Không dùng logo, tên thương hiệu hay sao chép nguyên giao diện của phần mềm khác.
+
+### 8.1 Màu
+
+| Dùng cho | Mã màu |
+|---|---|
+| Màu chính: nút chính, tab đang chọn, liên kết | `#1565C0` |
+| Nền nhạt của mục đang chọn | `#E3F2FD` |
+| Nền trang / nền thẻ | `#F5F7FA` / `#FFFFFF` |
+| Chữ chính / chữ phụ | `#1A1F26` / `#56606B` |
+| Đường kẻ | `#D9DEE4` |
+| Thành công, tiền vào | `#2E7D32` |
+| Lỗi, tiền ra, huỷ | `#C62828` |
+| Cảnh báo, chữ / nền | `#7A4B00` / `#FFF3D6` |
+
+Không chỉ dùng màu để phân biệt: tiền vào/ra luôn có dấu +/−, trạng thái luôn có chữ.
+
+### 8.2 Chữ
+
+Dùng phông có sẵn của thiết bị, đủ dấu tiếng Việt. Số trong bảng dùng kiểu chữ số rộng bằng nhau để thẳng cột.
+
+| Loại | Điện thoại | Máy tính |
+|---|---:|---:|
+| Số tiền chính (phải trả, tiền thối) | 32 px đậm | 32 px đậm |
+| Tiêu đề màn | 22 px đậm | 24 px đậm |
+| Tên sản phẩm, số tiền dòng | 17 px đậm vừa | 16 px |
+| Nội dung | 16 px | 15 px |
+| Phụ chú | 14 px | 13 px |
+
+### 8.3 Nút và ô nhập
+
+- Vùng bấm tối thiểu 48 × 48 px; cách nhau ít nhất 8 px.
+- Nút chính cao 52 px, nền xanh, cố định ở dưới trên điện thoại. Mỗi màn chỉ một nút chính.
+- Nút nguy hiểm (huỷ, xoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận.
+- Ô tiền và số lượng mở bàn phím số; ô số lượng có dấu thập phân. Chạm vào ô thì chọn hết số cũ.
+- Ô bắt buộc có dấu * đỏ.
+
+### 8.4 Bảng
+
+- Chữ căn trái, số căn phải; tiêu đề cột dính khi cuộn.
+- Dòng tổng ở **đầu bảng**, nền `#FFF8E1`, chữ đậm.
+- Chỗ bấm được có màu xanh; cả dòng đều bấm được.
+- Cột đang sắp xếp có mũi tên lên hoặc xuống.
+
+### 8.5 Định dạng
+
+| Loại | Hiển thị | Ghi chú |
+|---|---|---|
+| Tiền | 1.500.000đ | Ô nhập tự chèn dấu chấm; bảng có thể bỏ "đ" nếu tiêu đề đã rõ |
+| Tiền âm | −385.000đ | Chữ đỏ |
+| Số lượng | 5,5 | Bỏ số 0 thừa: 1,000 hiện 1 |
+| Phần trăm | 10% hoặc 33,33% | |
+| Ngày | 02/12/2026 | |
+| Ngày giờ | 02/12/2026 13:46 | Giờ 24; màn hẹp có thể bỏ năm nếu đã hiện ở bộ lọc |
+| Thời gian chờ | 25 phút, 1 giờ 10 phút, 2 ngày | |
+
+### 8.6 Bố cục theo thiết bị
+
+| Bề rộng | Bố cục |
+|---|---|
+| Dưới 768 px | Một cột, menu dưới, bảng trượt |
+| 768–1.199 px | Như điện thoại, nội dung rộng hơn; M03 có hai cột |
+| Từ 1.200 px | Menu ngang, bộ lọc bên trái, bảng bên phải |
+
+Thiết kế kiểm tra ở bề rộng nhỏ nhất 360 px và khi người dùng phóng chữ 130%.
+
+### 8.7 Câu chữ
+
+- Ngắn, nói rõ việc cần làm: "Nhập giá bán", không viết "Dữ liệu không hợp lệ".
+- Nút ghi đúng việc sẽ xảy ra: "Xác nhận huỷ", không ghi "OK".

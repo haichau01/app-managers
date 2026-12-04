@@ -1,0 +1,55 @@
+# Biến môi trường: chỉ commit file mẫu không chứa giá trị thật
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+
+# Cấu hình riêng từng máy
+appsettings.Local.json
+appsettings.*.Local.json
+docker-compose.override.yml
+compose.override.yml
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Khoá, chứng chỉ, bí mật
+*.pem
+*.key
+*.pfx
+*.p12
+/secrets/
+
+# Bản sao lưu cơ sở dữ liệu (có dữ liệu khách hàng)
+*.dump
+*.bak
+*.backup
+/backups/
+
+# .NET
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.user
+.vs/
+
+# React, Vite
+node_modules/
+dist/
+coverage/
+*.local
+*.tsbuildinfo
+
+# Playwright
+playwright-report/
+test-results/
+
+# Log, hệ điều hành
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Ảnh và video tham chiếu: chỉ giữ trên máy, không đưa vào Git
+/image-thamchieu/
+/video-mota/

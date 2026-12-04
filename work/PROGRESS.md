@@ -1,0 +1,151 @@
+# Tiến độ dự án app quản lý rửa xe
+
+Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
+
+## Hiện trạng
+
+| Mục | Trạng thái |
+|---|---|
+| Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
+| Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
+| Code | Chưa có |
+| Git, `CLAUDE.md` | Đã có commit đầu (tài liệu, cấu hình Claude); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
+| Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
+
+## Việc tiếp theo
+
+- [ ] Chủ tiệm trả lời N30: đơn ghi giấy nhập hôm sau thì doanh thu tính ngày nào
+- [ ] Chủ tiệm xem 6 màn hình ở [Trang chủ tiệm duyệt](../tai-lieu-thiet-ke/00-CHU-TIEM-DUYET.md), phần C
+- [ ] Thiết kế giao diện M03–M06 và thử với người bán hàng
+- [x] Tạo `CLAUDE.md`, chạy `git init`
+- [ ] Chạy `claude` trong terminal ở thư mục dự án và chọn tin cậy thư mục, rồi kiểm tra skill, subagent đã hiện
+- [x] Dùng `system-architect` đề xuất cấu trúc solution cho giai đoạn 1
+- [x] Sửa thiết kế theo [rà soát source base](2026-12-03-ra-soat-source-base.md), 20 điểm
+- [x] Trả lời Q1, Q2 và sửa 16 điểm ở [rà soát AppManagers](2026-12-04-ra-soat-thiet-ke-app-managers.md)
+- [x] Ghi quy tắc cần thiết vào tài liệu thiết kế: N31–N34, phiên bản 1.9
+- [ ] Chủ tiệm xem N31–N34 (trang chủ tiệm duyệt, phần E)
+- [ ] Trước bước 3: trả lời T3 và T14 (cột lưu cách chia của phiếu thu nợ) ở [thiết kế source base](2026-12-04-thiet-ke-source-base.md#13-quyết-định-và-câu-hỏi-còn-mở)
+- [x] Chốt K1b, K3–K7, K9, K12: [thiết kế source base](2026-12-04-thiet-ke-source-base.md). T1 làm song song; T2–T13 hỏi khi làm tới
+- [x] Lên kế hoạch bắt đầu: bước 0 (commit đầu) và chia bước 1 thành 1a–1f
+- [ ] Bắt đầu bước 1 giai đoạn 1 theo mục 11 của thiết kế source base, từ việc 1a
+- [ ] Chốt có đổi nhánh `master` thành `main` không
+- [ ] Bật Docker Desktop trước bước 2 của giai đoạn 1
+- [ ] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
+- [ ] Trước khi dùng thật: trả lời X4–X11
+
+## Đã thực hiện
+
+### 04/12/2026
+
+**Commit đầu tiên**
+
+- [x] Thêm `image-thamchieu/`, `video-mota/` vào `.gitignore`: người dùng chọn không đưa ảnh và video vào Git
+- [x] Commit tài liệu thiết kế, `work/`, `.claude/` (trừ `settings.local.json`)
+- Kế hoạch bước 1: 1a tệp cấu hình repo, 1b solution và 7 project, 1c analyzer cấm `double` và `Math.Round`, 1d test kiến trúc, 1e `/api/health` và ProblemDetails, 1f React với Vite. Mỗi việc một commit
+
+**Quy định commit**
+
+- [x] Sửa phần Git trong `.claude/CLAUDE.md`: commit ngay khi xong mỗi việc; không ghi thông tin về Claude trong commit; push chỉ khi được yêu cầu
+- [x] Thêm "đã commit" vào điều kiện xong
+
+**Rà soát cuối và chốt thiết kế source base**
+
+- [x] `system-architect` rà đề xuất với tài liệu 1.9: 6 điểm ở mẫu thiết kế, 6 mâu thuẫn, 9 điểm còn thiếu. Đã kiểm tra lại với tài liệu; không theo 1 điểm (phần nghìn vẫn đủ cho phần trăm 2 số lẻ)
+- [x] Người dùng chốt: analyzer thay kiểu bọc `Money`; bỏ `FundLedger`, dùng factory theo loại; chỉ giữ cột `business_line`, chưa có bộ lọc; K1b, K3–K7, K9, K12 như đề xuất
+- [x] Viết [thiết kế source base](2026-12-04-thiet-ke-source-base.md) bản chốt; đề xuất cũ giữ làm lịch sử
+- [x] Sửa `.claude/CLAUDE.md` trỏ tới bản chốt; sửa từ vựng
+- Chưa làm: T3, T14 (đổi 9.3, cần đồng ý trước bước 3)
+
+**Thêm mẫu thiết kế vào đề xuất cấu trúc**
+
+- [x] Thêm mục 1.4 vào [đề xuất cấu trúc](2026-12-03-de-xuat-cau-truc-solution.md): gọi tên 12 mẫu đã có; thêm 8 mẫu ở backend và 4 mẫu ở React
+- [x] Thêm vào mục 9 (đã loại): id có kiểu riêng, transaction tự động, mẫu State nhiều lớp
+- [x] Thêm từ mới vào `.claude/glossary.md`; thêm K12 vào "Cần chốt"
+- Chưa làm: chốt K12
+
+**Tài liệu 1.9: thêm 4 quy tắc khi gửi nhiều lần hoặc làm cùng lúc**
+
+- [x] N31: gửi lại phiếu cùng mã nhưng khác nội dung thì từ chối (16.2, NT19, trường hợp 42)
+- [x] N32: Lưu tạm khác nội dung là một lần sửa, xét theo phiên bản (4.3)
+- [x] N33: hai máy cùng huỷ một phiếu chỉ huỷ một lần (16.2, trường hợp 43)
+- [x] N34: hai chủ tiệm khoá nhau cùng lúc vẫn còn một chủ tiệm (2.1, trường hợp 44)
+- [x] Mỗi chỗ thêm ghi ngày và lý do; bảng tổng hợp ở `00-MUC-LUC.md`
+- Chưa thêm: T3 và cách lưu "tự chia" của phiếu thu nợ, vì chưa có câu trả lời
+
+**Rà soát thiết kế sau khi đổi sang AppManagers**
+
+- [x] Đối chiếu đề xuất cấu trúc với tài liệu 1.8: [16 điểm](2026-12-04-ra-soat-thiet-ke-app-managers.md), 3 điểm mức cao
+- [x] Người dùng đồng ý; đã sửa cả 16 điểm vào đề xuất và từ vựng: chống trùng theo từng việc, thứ tự khoá 8 bậc, chặn tham chiếu bắc cầu, script migration, `LogoutGuard`, màn nhật ký ở bước 7
+
+**Đổi tên dự án thành `app-managers`, CarWash thành module**
+
+- [x] Người dùng chốt: solution `AppManagers`, `CarWash` là module trọn gói có bộ project riêng
+- [x] Sửa [đề xuất cấu trúc](2026-12-03-de-xuat-cau-truc-solution.md), `.claude/CLAUDE.md`, `.claude/glossary.md`. API rửa xe thêm tiền tố `/api/car-wash`
+- [x] Thêm project `AppManagers.Infrastructure` để `CarWash.Domain` không phụ thuộc EF Core; chờ chốt ở K1b
+- Chưa làm: đổi tên thư mục `car-washing` trên máy. [Rà soát source base](2026-12-03-ra-soat-source-base.md) giữ tên cũ vì là bản ghi lịch sử
+
+**Sửa thiết kế source base theo rà soát**
+
+- [x] Sửa đề xuất cấu trúc: module, transaction, khoá, chống trùng, API, frontend, các bước giai đoạn 1
+- [x] Tạo `.claude/glossary.md`: từ vựng, module sở hữu 21 bảng, giá trị enum
+- [x] Sửa `.claude/CLAUDE.md`: hết mâu thuẫn về tên bảng, enum và việc sửa tài liệu; gộp ý trùng
+- Chưa làm: cài skill `wondelai/skills@clean-architecture` (chờ người dùng đồng ý)
+
+### 03/12/2026
+
+**Đề xuất cấu trúc solution**
+
+- [x] `system-architect` đề xuất, đã đối chiếu với tài liệu: [đề xuất cấu trúc](2026-12-03-de-xuat-cau-truc-solution.md). Chờ chốt, chưa tạo project
+- [x] Sửa đề xuất theo yêu cầu mở rộng thêm module (mục 1.1 của đề xuất)
+- [x] Thêm cách mở rộng sang cà phê, kho và bán vật tư, đồ gia dụng (mục 1.2 của đề xuất); chỉ chuẩn bị cấu trúc
+- [x] `system-architect` rà lại thiết kế source base: [kết quả](2026-12-03-ra-soat-source-base.md). Chưa sửa thiết kế
+- [x] Thêm mục "Clean code" vào `.claude/CLAUDE.md`: ưu tiên code dễ đọc nhất
+- [x] Người dùng chốt Clean Architecture; viết lại mục 1, 1.1, 2 và thêm mục 1.3 về dịch vụ ngoài. Đã ghi vào `.claude/CLAUDE.md`
+- [x] Người dùng chốt: code, thư mục đặt tên tiếng Anh; tiếng Việt để giải thích. Đã ghi vào `.claude/CLAUDE.md`, đổi tên trong đề xuất và thêm bảng từ vựng
+
+**Hoàn thiện `CLAUDE.md`**
+
+- [x] Thêm cách tra tài liệu, công nghệ, quy tắc không được sai, bảo vệ dữ liệu thật, điều kiện xong, khi nào gọi subagent, Git
+- [x] Kiểm tra bằng `/doctor`: bỏ bảng subagent vì trùng mô tả của từng agent
+
+**Không commit biến môi trường**
+
+- [x] Tạo `.gitignore`: `.env`, khoá, bản sao lưu, file build .NET và React
+- [x] Thêm quy tắc biến môi trường và bí mật vào `.claude/CLAUDE.md`
+
+**Tài liệu 1.8: chủ tiệm trả lời về bán khi mất mạng**
+
+- [x] Ghi nhận đồng ý N20–N22 và N24–N29
+- [x] Thêm quy tắc tự lưu và quy trình ghi giấy khi cúp điện (mục 4.10), trường hợp 41 (mục 12)
+- [x] Thêm câu hỏi N30
+
+**Tài liệu 1.7: rà soát và sửa 14 điểm**
+
+- [x] Chống trùng phiếu quỹ; đơn ghi nợ mất mạng; gửi hộ đơn chờ; mốc giờ đơn ngoại tuyến; hoàn kho khi huỷ
+- [x] Tồn ban đầu; đơn vướng lệch tiền; thứ tự kiểm tra thanh toán 7 bước; đăng xuất; chia phần lệch giảm giá
+- [x] Thêm bảng `bo_dem`, `thiet_bi`; nhật ký; sửa khách hàng; NT24–NT26
+- Chi tiết từng điểm: [nhật ký rà soát](2026-12-03-ra-soat-thiet-ke-1.7.md)
+
+**Skill và subagent cho Claude**
+
+- [x] Cài 24 skill vào `.claude/skills/`; nguồn ghi ở `skills-lock.json`
+- [x] Tạo 8 subagent trong `.claude/agents/`:
+
+| Subagent | Việc |
+|---|---|
+| `system-architect` | Kiến trúc hệ thống |
+| `code-reviewer` | Chất lượng code |
+| `security-auditor` | Bảo mật, phân quyền |
+| `business-rules-reviewer` | Tiền, nợ, quỹ, kho, đồng bộ |
+| `database-reviewer` | Dữ liệu, truy vấn |
+| `ui-reviewer` | Giao diện, khả năng tiếp cận |
+| `performance-reviewer` | Tốc độ |
+| `test-engineer` | Viết và chạy test; agent duy nhất được sửa file |
+
+- Không cài: `pwa-development` (lưu cả dữ liệu cấm lên điện thoại), `modular-slices` (trái mục 4.3), `supply-chain-risk-auditor` (không hỗ trợ NuGet), `security-review` của Sentry (trùng tên lệnh có sẵn), `improve-codebase-architecture` (cần có code; xem lại sau giai đoạn 2)
+- Lưu ý: `architecture-advisor` mặc định modular slices và JWT, trái tài liệu. Hỏi kiến trúc qua `system-architect`
+
+## Cách ghi
+
+Mỗi lần thay đổi: thêm dòng vào ngày tương ứng ở "Đã thực hiện", sửa "Hiện trạng" và đánh dấu "Việc tiếp theo". Thay đổi lớn thì tạo file riêng `work/NĂM-THÁNG-NGÀY-tên.md` và dẫn liên kết.
