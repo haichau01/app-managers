@@ -68,9 +68,11 @@ internal static class InitCommand
     {
         Console.Write(prompt);
 
-        // Nhập từ file hoặc ống dẫn thì không có bàn phím để ẩn chữ
+        // Nhập từ file hoặc ống dẫn thì không có bàn phím để ẩn chữ.
+        // Chạy nhầm docker compose run -T trên terminal cũng rơi vào đây, và terminal sẽ hiện mật khẩu
         if (Console.IsInputRedirected)
         {
+            Console.Error.WriteLine("(Không ẩn được chữ: mật khẩu có thể hiện trên màn hình. Chạy lệnh không có -T để ẩn.)");
             return Console.ReadLine() ?? string.Empty;
         }
 
@@ -80,6 +82,12 @@ internal static class InitCommand
             if (key.Key == ConsoleKey.Backspace)
             {
                 password.Length = Math.Max(0, password.Length - 1);
+                continue;
+            }
+
+            // Mũi tên, F1, Esc, Tab cho ký tự điều khiển; chủ tiệm không gõ lại được trên điện thoại nên bỏ qua
+            if (char.IsControl(key.KeyChar))
+            {
                 continue;
             }
 

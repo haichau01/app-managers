@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using AppManagers.Shared.Common;
 
@@ -65,7 +66,11 @@ public sealed partial class User
 
     public string DisplayName { get; private set; } = null!;
 
-    /// <summary>Không đọc ngược lại được mật khẩu; không bao giờ gửi ra API hay ghi log.</summary>
+    /// <summary>
+    /// Không đọc ngược lại được mật khẩu; không bao giờ gửi ra API hay ghi log.
+    /// Bỏ khi chuyển sang JSON: lỡ ghi cả User vào nhật ký thì mã băm không nằm lại trong bảng chỉ thêm.
+    /// </summary>
+    [JsonIgnore]
     public string PasswordHash { get; private set; } = null!;
 
     public UserRole Role { get; private set; }

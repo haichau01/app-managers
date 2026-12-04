@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Auth.Application;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +27,17 @@ public sealed class PasswordHasherTests
     public void SamePasswordGivesDifferentHashes()
     {
         Assert.NotEqual(_hasher.Hash("mat-khau-chu-tiem"), _hasher.Hash("mat-khau-chu-tiem"));
+    }
+
+    // Mã băm V3 của ASP.NET: 1 byte phiên bản, 4 byte thuật toán, 4 byte số vòng (big-endian)
+    [Fact]
+    public void HashUsesTheRecommendedIterationCount()
+    {
+        var hash = Convert.FromBase64String(_hasher.Hash("mat-khau-chu-tiem"));
+
+        var iterationCount = BinaryPrimitives.ReadInt32BigEndian(hash.AsSpan(5, 4));
+
+        Assert.Equal(210_000, iterationCount);
     }
 
     // Bước 6 kiểm tra đăng nhập bằng cùng thuật toán của ASP.NET

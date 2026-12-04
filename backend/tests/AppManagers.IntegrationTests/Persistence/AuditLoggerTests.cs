@@ -1,6 +1,7 @@
 using AppManagers.Host.Commands;
 using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Records;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,6 +48,21 @@ public sealed class AuditLoggerTests(MigratedDatabaseFixture database) : IClassF
             }));
 
         Assert.Null(await FindLogAsync(entityId));
+    }
+
+    // Bảng nhật ký không sửa xoá được: lỡ ghi cả entity người dùng thì mã băm không được nằm lại đó (mục 11.3)
+    [Fact]
+    public async Task NeverSavesPasswordHash()
+    {
+        var entityId = Random.Shared.NextInt64(1, long.MaxValue);
+        var user = User.CreateOwner("chutiem", "Chủ tiệm", "MA-BAM-BI-MAT", Now);
+
+        await RunInTransactionAsync(auditLogger => auditLogger.Log("CREATE_USER", "users", entityId, null, user));
+
+        var saved = await FindLogAsync(entityId);
+        Assert.NotNull(saved);
+        Assert.Contains("chutiem", saved.NewValues, StringComparison.Ordinal);
+        Assert.DoesNotContain("MA-BAM-BI-MAT", saved.NewValues, StringComparison.Ordinal);
     }
 
     public async ValueTask DisposeAsync() => await _services.DisposeAsync();
