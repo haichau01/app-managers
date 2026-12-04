@@ -20,6 +20,9 @@ CLAUDE.local.md
 *.key
 *.pfx
 *.p12
+# Chứng chỉ (kể cả chứng chỉ gốc của Caddy lấy ra để cài lên điện thoại)
+*.crt
+*.cer
 secrets/
 .pgpass
 # Khoá SSH để vào VPS (không có đuôi file)

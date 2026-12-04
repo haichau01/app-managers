@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`), 2b (Testcontainers), file khoá NuGet, 2c (Dockerfile) |
+| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`), 2b (Testcontainers), file khoá NuGet, 2c (Dockerfile), 2d (Compose, Caddy); còn review (2e) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -42,6 +42,22 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026 (tiếp)
+
+**Bước 2, việc 2d: Compose bộ thử, Caddy, header bảo mật**
+
+- [x] `compose.yml` bộ thử `app-managers-dev`: `postgres:17` (DB `app_managers_dev`, chỉ mở `127.0.0.1:54321`), `app` (không mở cổng), `caddy:2` (https 8443). Mật khẩu và `LAN_IP` trong `.env`; thiếu thì Compose dừng và báo. Có `.env.example`
+- [x] `deploy/Caddyfile.dev`: chứng chỉ Caddy tự cấp (`tls internal`) cho `localhost` và `LAN_IP`; `default_sni` để mở bằng IP; tắt HTTP/3 vì chỉ mở cổng TCP; bỏ header `Server`
+- [x] `Host/ReverseProxy/`: chỉ tin `X-Forwarded-For`, `X-Forwarded-Proto` từ địa chỉ Caddy (172.30.10.2, cấu hình `ReverseProxy:TrustedProxies`); bỏ mặc định tin localhost. Địa chỉ sai thì app không khởi động (`ValidateOnStart`). Mạng Compose có dải cố định; container khác chỉ nhận địa chỉ từ .128 để không lấy mất địa chỉ của Caddy (lần chạy đầu bị lỗi đúng vì vậy)
+- [x] `AllowedHosts` trong Compose: `localhost;LAN_IP`
+- [x] `Host/Security/`: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` đặt ở app (giống nhau ở tiệm và VPS, test được); Kestrel không gửi `Server`. HSTS để cho Caddy bộ thật. Điểm còn lại từ review bảo mật bước 1
+- [x] 5 test mới: header bảo mật ở trang, API, lỗi API; địa chỉ Caddy sai thì app không khởi động. 70 test qua
+- [x] **Đã thử qua Caddy**, kiểm tra chứng chỉ thật (không bỏ qua kiểm tra): `https://localhost:8443` ra trang React, `/orders` ra trang, `/api/health` 200, `/api/nope` 404 JSON, `POST /api/health` 405 JSON. `https://192.168.1.8:8443` qua được bằng curl trong container Linux (HTTP/2); chứng chỉ có `IP Address:192.168.1.8`
+- [x] **App sau Caddy nhận đúng địa chỉ gốc** (endpoint tạm, đã xoá): qua Caddy thấy `https` và `localhost:8443`; `X-Forwarded-For` giả từ trình duyệt bị Caddy bỏ; gửi thẳng vào app từ container khác với header giả thì app vẫn thấy `http` và địa chỉ thật. `Host` lạ gửi thẳng vào app ra 400
+- `.gitignore`, `.dockerignore` chặn thêm `*.crt`, `*.cer` (chứng chỉ gốc lấy ra để cài điện thoại)
+- Giới hạn: Docker Desktop trên Windows chuyển cổng qua cổng mạng ảo, nên app thấy địa chỉ người gửi là `172.30.10.128`, không phải IP điện thoại. Chỉ ảnh hưởng log; khoá đăng nhập theo tên đăng nhập nên không bị ảnh hưởng
+- Giới hạn: curl của Windows (schannel) không khớp chứng chỉ theo IP; trình duyệt và curl Linux thì được. Chưa thử trên điện thoại thật (bước 10)
+- Chứng chỉ Caddy tự cấp hạn 12 giờ, Caddy tự gia hạn; chứng chỉ gốc hạn 10 năm, nằm trong volume `caddy-data`. Bộ thật dùng cách ở mục 16.3 (chứng chỉ cho đúng IP, như mkcert), chọn ở bước 6 hoặc trước ngày bán
+- Bộ thật cần: `AllowedHosts` đúng địa chỉ (mặc định `*` ở `appsettings.json`), HSTS ở Caddy, `compose.prod.yml`
 
 **Bước 2: bản build của `Host` có đủ DLL**
 

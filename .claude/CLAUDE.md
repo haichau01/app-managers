@@ -41,13 +41,15 @@ Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Dom
 ```text
 AppManagers.slnx  global.json            # global.json ghim SDK 10.0.404 và chọn Microsoft.Testing.Platform
 Dockerfile                               # React + backend thành một image; chạy bằng người dùng `app`, cổng 8080
+compose.yml  .env.example                # bộ THỬ `app-managers-dev`: db (127.0.0.1:54321), app, Caddy (https 8443); bí mật trong `.env`
+deploy/Caddyfile.dev                     # HTTPS bằng chứng chỉ Caddy tự cấp cho localhost và LAN_IP
 backend/
 ├─ Directory.Build.props                 # net10.0, cảnh báo là lỗi, tắt tham chiếu bắc cầu
 ├─ Directory.Packages.props              # phiên bản mọi gói NuGet
 ├─ BannedSymbols.txt                     # RS0030: cấm Math.Round, decimal.Round, Floor, Ceiling, Truncate, Convert.ToInt64(decimal)...
 ├─ src/
 │  ├─ AppManagers.Analyzers/             # AM0001: cấm double, float; AM0002: cấm ép decimal sang số nguyên; gắn vào mọi project
-│  ├─ AppManagers.Host/                  # Program.cs; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React trong wwwroot; GET /api/health
+│  ├─ AppManagers.Host/                  # Program.cs; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React; ReverseProxy/: chỉ tin Caddy; Security/: header bảo mật
 │  ├─ AppManagers.Shared/  AppManagers.Infrastructure/
 │  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
 └─ tests/
@@ -74,6 +76,8 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Chạy React | `npm run dev --prefix frontend` (http://localhost:5173, `/api` chuyển sang backend) |
 | Kiểm tra React | `npm run lint --prefix frontend`, `npm run format:check --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |
 | Build image | `docker build -t app-managers:dev .` (cần Docker Desktop đang chạy) |
+| Chạy bộ thử | Lần đầu chép `.env.example` thành `.env` và đặt giá trị. `docker compose up -d --build`, mở https://localhost:8443. Dừng: `docker compose stop` |
+| Lấy chứng chỉ gốc của bộ thử | `docker compose exec caddy cat /data/caddy/pki/authorities/local/root.crt > caddy-root.crt` (cài lên máy hoặc điện thoại để tin HTTPS; không commit) |
 
 `IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy.
 

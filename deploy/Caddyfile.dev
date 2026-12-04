@@ -1,0 +1,23 @@
+# Caddy của bộ thử: HTTPS bằng chứng chỉ do Caddy tự cấp (tls internal), không cần tên miền.
+# Bộ thật dùng chứng chỉ theo mục 16.3 và thêm HSTS; không đặt HSTS ở đây vì trình duyệt
+# sẽ ép https cho localhost, làm hỏng Vite chạy http lúc lập trình.
+{
+	# Trong container không cài được chứng chỉ gốc vào máy; tự cài nếu cần (mục 16.3)
+	skip_install_trust
+	# Không mở cổng 80 để chuyển hướng
+	auto_https disable_redirects
+	# Mở bằng IP thì trình duyệt không gửi tên máy (SNI); dùng chứng chỉ của IP này
+	default_sni {$LAN_IP}
+	# Chỉ mở cổng TCP; tắt HTTP/3 (UDP) để trình duyệt không thử cổng không mở
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://localhost, https://{$LAN_IP} {
+	tls internal
+	encode zstd gzip
+	# Không báo tên máy chủ web
+	header -Server
+	reverse_proxy app:8080
+}

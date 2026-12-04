@@ -9,6 +9,8 @@
 **/*.key
 **/*.pfx
 **/*.p12
+**/*.crt
+**/*.cer
 **/*.dump
 **/*.bak
 **/*.backup
