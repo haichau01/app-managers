@@ -28,6 +28,12 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
             throw new InvalidOperationException("Không gọi RunInTransactionAsync lồng nhau; chỉ use case ngoài cùng mở transaction.");
         }
 
+        // Thay đổi làm trước khi mở transaction sẽ bị bỏ khi chạy lại vì deadlock; báo lỗi thay vì lặng lẽ ghi hay mất
+        if (dbContext.ChangeTracker.HasChanges())
+        {
+            throw new InvalidOperationException("Thêm, sửa entity phải nằm trong việc truyền vào RunInTransactionAsync.");
+        }
+
         _isRunning = true;
         try
         {
@@ -39,7 +45,16 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
         }
     }
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken) => dbContext.SaveChangesAsync(cancellationToken);
+    public Task SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        // Ngoài transaction thì EF commit ngay, phần đã lưu không huỷ được nếu bước sau hỏng
+        if (dbContext.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Lưu giữa chừng phải nằm trong RunInTransactionAsync.");
+        }
+
+        return dbContext.SaveChangesAsync(cancellationToken);
+    }
 
     private async Task<TResult> RunWithDeadlockRetryAsync<TResult>(
         Func<CancellationToken, Task<TResult>> work,
@@ -47,14 +62,20 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
     {
         for (var attempt = 1; ; attempt++)
         {
-            // Lần chạy trước đã bị huỷ: bỏ mọi entity còn giữ để lần này nạp lại từ cơ sở dữ liệu
-            dbContext.ChangeTracker.Clear();
             try
             {
                 return await RunOnceAsync(work, cancellationToken);
             }
-            catch (Exception exception) when (attempt < MaxAttempts && IsDeadlock(exception))
+            catch (Exception exception)
             {
+                // Entity thêm ở lần chạy hỏng vẫn đang được theo dõi: bỏ đi để lần sau không ghi hai lần,
+                // và để scope không còn entity chờ lưu sau khi báo lỗi
+                dbContext.ChangeTracker.Clear();
+                if (attempt >= MaxAttempts || !IsDeadlock(exception))
+                {
+                    throw;
+                }
+
                 // Transaction đã bị PostgreSQL huỷ và đã đóng ở RunOnceAsync; ghi lại để biết deadlock có hay xảy ra không
                 LogDeadlockRetry(logger, attempt + 1);
             }

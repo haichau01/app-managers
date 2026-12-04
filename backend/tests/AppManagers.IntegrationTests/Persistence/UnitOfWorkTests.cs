@@ -1,3 +1,4 @@
+using AppManagers.Host.Commands;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Abstractions;
@@ -13,7 +14,9 @@ namespace AppManagers.IntegrationTests.Persistence;
 /// </summary>
 public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
-    private readonly AppServices _services = new(database);
+    private const string DeadlockDetected = "40P01";
+
+    private readonly AppServices _services = new(database, services => services.AddSingleton<ICurrentUser>(new AdminCurrentUser()));
 
     [Fact]
     public async Task CommitsWhenWorkSucceeds()
@@ -67,12 +70,16 @@ public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFi
         var firstHoldsSp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondHoldsPt = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var attempts = 0;
+        var logEntityId = Random.Shared.NextInt64(1, long.MaxValue);
 
         Task<bool> IncrementBothAsync(string firstPrefix, string secondPrefix, TaskCompletionSource holdingFirst, TaskCompletionSource otherHolding) =>
-            RunAsync((unitOfWork, dbContext) =>
-                unitOfWork.RunInTransactionAsync(async cancellationToken =>
+            _services.RunAsync(services =>
+                services.GetRequiredService<IUnitOfWork>().RunInTransactionAsync(async cancellationToken =>
                 {
+                    var dbContext = services.GetRequiredService<AppDbContext>();
                     Interlocked.Increment(ref attempts);
+                    // Entity thêm trước chỗ deadlock: lần chạy lại không được ghi nó hai lần
+                    services.GetRequiredService<IAuditLogger>().Log("TEST", "counters", logEntityId, null, null);
                     await IncrementCounterAsync(dbContext, firstPrefix, cancellationToken);
 
                     // Chỉ lần chạy đầu chờ việc kia, để chắc chắn hai việc giữ khoá chéo nhau; lần chạy lại thì không chờ
@@ -93,6 +100,62 @@ public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFi
         Assert.Equal(3, attempts);
         Assert.Equal(spBefore + 2, await ReadCounterAsync("SP"));
         Assert.Equal(ptBefore + 2, await ReadCounterAsync("PT"));
+        Assert.Equal(2, await CountLogsAsync(logEntityId));
+    }
+
+    [Fact]
+    public async Task GivesUpAfterThreeDeadlocks()
+    {
+        var attempts = 0;
+
+        await RunAsync(async (unitOfWork, _) =>
+            await Assert.ThrowsAsync<PostgresException>(() =>
+                unitOfWork.RunInTransactionAsync<bool>(_ =>
+                {
+                    attempts++;
+                    throw new PostgresException("deadlock detected", "ERROR", "ERROR", DeadlockDetected);
+                }, TestContext.Current.CancellationToken)));
+
+        Assert.Equal(3, attempts);
+    }
+
+    // Lỗi khác deadlock có thể đã ghi một phần ra ngoài (ví dụ mất kết nối lúc commit), nên không chạy lại
+    [Fact]
+    public async Task DoesNotRetryOtherErrors()
+    {
+        var attempts = 0;
+
+        await RunAsync(async (unitOfWork, _) =>
+            await Assert.ThrowsAsync<PostgresException>(() =>
+                unitOfWork.RunInTransactionAsync<bool>(_ =>
+                {
+                    attempts++;
+                    throw new PostgresException("unique violation", "ERROR", "ERROR", "23505");
+                }, TestContext.Current.CancellationToken)));
+
+        Assert.Equal(1, attempts);
+    }
+
+    [Fact]
+    public async Task RejectsChangesMadeBeforeTheTransaction()
+    {
+        await _services.RunAsync(async services =>
+        {
+            services.GetRequiredService<IAuditLogger>().Log("TEST", "counters", 1, null, null);
+
+            return await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                services.GetRequiredService<IUnitOfWork>().RunInTransactionAsync(
+                    _ => Task.FromResult(true),
+                    TestContext.Current.CancellationToken));
+        });
+    }
+
+    [Fact]
+    public async Task SavingOutsideATransactionIsRejected()
+    {
+        await RunAsync(async (unitOfWork, _) =>
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                unitOfWork.SaveChangesAsync(TestContext.Current.CancellationToken)));
     }
 
     public async ValueTask DisposeAsync() => await _services.DisposeAsync();
@@ -106,6 +169,11 @@ public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFi
         dbContext.Database.ExecuteSqlAsync(
             $"UPDATE counters SET last_value = last_value + 1 WHERE prefix = {prefix}",
             cancellationToken);
+
+    private Task<int> CountLogsAsync(long entityId) =>
+        _services.RunAsync(services => services.GetRequiredService<AppDbContext>().Database
+            .SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM audit_logs WHERE entity_id = {entityId}")
+            .SingleAsync(TestContext.Current.CancellationToken));
 
     private async Task<long> ReadCounterAsync(string prefix)
     {

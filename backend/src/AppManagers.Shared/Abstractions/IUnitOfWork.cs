@@ -8,10 +8,11 @@ public interface IUnitOfWork
 {
     /// <summary>
     /// Mở transaction, chạy việc, lưu lần cuối rồi commit. Việc ném lỗi thì không lưu gì.
-    /// Gặp deadlock thì chạy lại cả việc từ đầu, nên việc phải khoá và nạp lại dữ liệu bên trong <paramref name="work"/>.
+    /// Gặp deadlock thì chạy lại cả việc từ đầu, nên việc phải khoá, nạp lại dữ liệu và tạo entity mới bên trong <paramref name="work"/>.
+    /// Entity tạo bên ngoài đã có id từ lần chạy trước; thêm lại thì ghi trùng id.
     /// </summary>
     Task<TResult> RunInTransactionAsync<TResult>(Func<CancellationToken, Task<TResult>> work, CancellationToken cancellationToken);
 
-    /// <summary>Lưu giữa chừng để lấy id (giao dịch quỹ, biến động kho, nhật ký). Chưa commit.</summary>
+    /// <summary>Lưu giữa chừng để lấy id (giao dịch quỹ, biến động kho, nhật ký). Chưa commit; chỉ gọi bên trong <see cref="RunInTransactionAsync{TResult}"/>.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
