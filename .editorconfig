@@ -60,3 +60,8 @@ dotnet_naming_style.underscore_camel_case.required_prefix = _
 
 [*.{csproj,props,targets,slnx,xml}]
 indent_size = 2
+
+# Migration do dotnet ef sinh ra: không sửa tay phần sinh, nên không bắt theo quy tắc viết code.
+# AM0001, AM0002 cũng bỏ qua code sinh; migration chỉ khai cấu trúc bảng, không tính tiền.
+[backend/src/AppManagers.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true
