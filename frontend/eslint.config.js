@@ -5,6 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+import { importBoundaries } from './eslint.boundaries.js'
 
 export default defineConfig([
   globalIgnores(['dist', 'coverage']),
@@ -26,6 +27,7 @@ export default defineConfig([
       },
     },
   },
+  ...importBoundaries,
   // Để Prettier lo định dạng; tắt luật ESLint trùng việc
   prettier,
 ])
