@@ -17,6 +17,13 @@
     -->
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
 
+    <!--
+      Mỗi project có packages.lock.json ghi đúng bản và mã băm của mọi gói, kể cả gói kèm theo.
+      Dockerfile restore ở chế độ khoá (locked mode): gói khác file khoá thì build hỏng, không lặng lẽ lấy bản khác.
+      Đổi gói thì build lại để cập nhật file khoá, rồi commit cùng lúc.
+    -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
     <!-- Cần ICU để bỏ dấu tiếng Việt và múi giờ Asia/Ho_Chi_Minh chạy đúng (mục 10 thiết kế source base). -->
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>

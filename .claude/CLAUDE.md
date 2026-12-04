@@ -59,6 +59,8 @@ Lỗi RS0030, AM0001 hoặc AM0002: đổi sang `long`, `decimal` hoặc `MoneyR
 
 Thêm hoặc đổi tham chiếu giữa project: sửa cả `AllowedReferences` trong `ProjectReferenceTests`.
 
+Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.json` của từng project, commit cùng lúc. Docker restore ở chế độ khoá nên thiếu file khoá là build image hỏng.
+
 ### Lệnh (chạy ở thư mục gốc repo)
 
 | Việc | Lệnh |

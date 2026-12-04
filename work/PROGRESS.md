@@ -43,6 +43,12 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026 (tiếp)
 
+**Bước 2: file khoá gói NuGet**
+
+- [x] `RestorePackagesWithLockFile` trong `Directory.Build.props`: mỗi project có `packages.lock.json` ghi bản và mã băm mọi gói. Điểm còn lại từ review bảo mật bước 1
+- [x] Đã thử: `dotnet restore --locked-mode` qua; đổi bản `Npgsql` mà không cập nhật file khoá thì báo NU1004
+- [x] Gặp lỗi restore không rõ nguyên nhân ("RestoreTask returned false"): do chú thích XML có hai dấu gạch nối liền nhau. Đã sửa chú thích
+
 **Bước 2, việc 2b: PostgreSQL thật trong test (Testcontainers)**
 
 - [x] Gói `Testcontainers.PostgreSql` 4.17.0 (MIT, ra 16/11/2026) và `Npgsql` 10.0.4 (giấy phép PostgreSQL). Gói kèm theo (Docker.DotNet.Enhanced, SSH.NET, SharpZipLib, BouncyCastle) đều MIT; không có lỗ hổng
