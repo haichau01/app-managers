@@ -1,3 +1,4 @@
+using AppManagers.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -10,6 +11,7 @@ public static class PersistenceSetup
     {
         // Không bật EnableRetryOnFailure: chỉ UnitOfWork chạy lại, và chỉ khi deadlock (mục 5 thiết kế source base)
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(WithoutKerberos(connectionString)));
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }
 

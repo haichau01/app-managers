@@ -1,0 +1,92 @@
+using AppManagers.Shared.Abstractions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+
+namespace AppManagers.Infrastructure.Persistence;
+
+/// <summary>
+/// Transaction mức Read Committed (mặc định của PostgreSQL); use case khoá trước rồi mới nạp entity (mục 5 thiết kế source base).
+/// Chỉ chạy lại khi deadlock; không bật EnableRetryOnFailure vì chạy lại lỗi khác có thể ghi hai lần.
+/// </summary>
+internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfWork> logger) : IUnitOfWork
+{
+    // Deadlock giữa hai việc ghi hiếm và tự hết khi chạy lại; quá số lần này thì báo lỗi thay vì chạy mãi
+    private const int MaxAttempts = 3;
+
+    private const string DeadlockDetected = "40P01";
+
+    private bool _isRunning;
+
+    public async Task<TResult> RunInTransactionAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> work,
+        CancellationToken cancellationToken)
+    {
+        // Gọi lồng nhau thì việc trong cùng không có transaction riêng, dễ hiểu nhầm là đã commit
+        if (_isRunning)
+        {
+            throw new InvalidOperationException("Không gọi RunInTransactionAsync lồng nhau; chỉ use case ngoài cùng mở transaction.");
+        }
+
+        _isRunning = true;
+        try
+        {
+            return await RunWithDeadlockRetryAsync(work, cancellationToken);
+        }
+        finally
+        {
+            _isRunning = false;
+        }
+    }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken) => dbContext.SaveChangesAsync(cancellationToken);
+
+    private async Task<TResult> RunWithDeadlockRetryAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> work,
+        CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            // Lần chạy trước đã bị huỷ: bỏ mọi entity còn giữ để lần này nạp lại từ cơ sở dữ liệu
+            dbContext.ChangeTracker.Clear();
+            try
+            {
+                return await RunOnceAsync(work, cancellationToken);
+            }
+            catch (Exception exception) when (attempt < MaxAttempts && IsDeadlock(exception))
+            {
+                // Transaction đã bị PostgreSQL huỷ và đã đóng ở RunOnceAsync; ghi lại để biết deadlock có hay xảy ra không
+                LogDeadlockRetry(logger, attempt + 1);
+            }
+        }
+    }
+
+    private async Task<TResult> RunOnceAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> work,
+        CancellationToken cancellationToken)
+    {
+        // Đóng transaction mà chưa commit thì PostgreSQL huỷ mọi thay đổi
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var result = await work(cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Gặp deadlock, chạy lại việc ghi lần {Attempt}")]
+    private static partial void LogDeadlockRetry(ILogger logger, int attempt);
+
+    // EF Core có thể bọc lỗi của PostgreSQL trong DbUpdateException, nên dò cả lỗi bên trong
+    private static bool IsDeadlock(Exception exception)
+    {
+        for (var current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException { SqlState: DeadlockDetected })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
