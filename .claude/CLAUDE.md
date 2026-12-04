@@ -52,13 +52,13 @@ backend/
 ├─ BannedSymbols.txt                     # RS0030: cấm Math.Round, decimal.Round, Floor, Ceiling, Truncate, Convert.ToInt64(decimal)...
 ├─ src/
 │  ├─ AppManagers.Analyzers/             # AM0001: cấm double, float; AM0002: cấm ép decimal sang số nguyên; gắn vào mọi project
-│  ├─ AppManagers.Host/                  # Program.cs; Commands/: lệnh `migrate`; Database/: tên chuỗi kết nối; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React; ReverseProxy/: chỉ tin Caddy; Security/: header bảo mật
-│  ├─ AppManagers.Shared/                # Records/ (Counter, AuditLog), Auth/Domain, Settings/Domain: entity phần chung
-│  ├─ AppManagers.Infrastructure/        # Persistence/: AppDbContext, quy ước snake_case và CHECK cho enum, cấu hình EF phần chung, Migrations/, DatabaseMigrator
-│  └─ Modules/CarWash/   CarWash.Domain/ (Common, Catalog, Sales, Cashbook, Receivables, Inventory) .Application/ .Infrastructure/ (Configurations/: cấu hình EF, ràng buộc 9.3) .Api/
+│  ├─ AppManagers.Host/                  # Program.cs; Auth/: người đăng nhập (ICurrentUser); Commands/: lệnh `migrate`, `init`; Database/: tên chuỗi kết nối; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React; ReverseProxy/: chỉ tin Caddy; Security/: header bảo mật
+│  ├─ AppManagers.Shared/                # Common/: VietnamClock, DiacriticsRemover, BusinessRuleException; Abstractions/: IUnitOfWork, IRowLocks, ICodeGenerator, IAuditLogger, ICurrentUser, IInitialDataSeeder; Records/; Auth/, Settings/ (Domain/, Application/: ShopInitializer)
+│  ├─ AppManagers.Infrastructure/        # Persistence/: AppDbContext, UnitOfWork, RowLocks, CodeGenerator, AuditLogger, repository và cấu hình EF phần chung, quy ước snake_case, Migrations/, DatabaseMigrator; Security/: băm mật khẩu
+│  └─ Modules/CarWash/   CarWash.Domain/ (Common, Catalog, Sales, Cashbook, Receivables, Inventory) .Application/ (interface repository, dữ liệu ban đầu 9.5) .Infrastructure/ (Configurations/: cấu hình EF, ràng buộc 9.3; Repositories/) .Api/ (AddCarWashModule)
 └─ tests/
-   ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc, ranh giới phân hệ (ArchUnitNET); Analyzers/: test AM0001, AM0002; Persistence/: tên bảng, cột theo từ vựng
-   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP (AppFactory); Database/: PostgreSQL 17 thật qua Testcontainers (migration, ràng buộc, quyền tài khoản app), cần Docker đang chạy
+   ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc, ranh giới phân hệ (ArchUnitNET); Analyzers/: test AM0001, AM0002; Persistence/: tên bảng, cột theo từ vựng; Common/, Auth/, Records/: quy tắc phần chung
+   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP (AppFactory); Database/: PostgreSQL 17 thật qua Testcontainers (migration, ràng buộc, quyền tài khoản app); Persistence/: transaction, khoá, cấp mã, nhật ký (AppServices nối DI như Program.cs); Settings/: init. Cần Docker đang chạy
 frontend/                                # React, TypeScript 6 (strict), Vite 8, ESLint, Prettier, Vitest với jsdom
 ```
 
@@ -86,6 +86,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Lấy chứng chỉ gốc của bộ thử | `docker compose exec caddy cat /data/caddy/pki/authorities/local/root.crt > caddy-root.crt` (cài lên máy hoặc điện thoại để tin HTTPS; không commit) |
 | Tạo migration | `./scripts/add-migration.ps1 TenMigration` (tên PascalCase tiếng Anh). Không chạy `dotnet ef migrations add` trực tiếp |
 | Chạy migration bộ thử | `docker compose run --rm --build migrate` (bằng tài khoản chủ, rồi cấp quyền cho tài khoản app). Không tự chạy khi mở app |
+| Khởi tạo tiệm (một lần, DB mới) | `docker compose run --rm --build app init`: hỏi tên tiệm, chủ tiệm đầu tiên, mật khẩu gõ không hiện; nạp dữ liệu 9.5. DB đã có người dùng thì từ chối |
 | Tạo tài khoản app trên DB thử đã có | Đặt `APP_DB_PASSWORD` trong `.env`, `docker compose up -d db`, rồi `docker compose exec db sh /docker-entrypoint-initdb.d/10-create-app-role.sh` (DB mới thì tự chạy) |
 
 `IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy. Container test chỉ mở cổng trên 127.0.0.1 và không dùng Ryuk; test bị dừng giữa chừng thì xoá tay container `postgres:17` có nhãn `org.testcontainers`.
