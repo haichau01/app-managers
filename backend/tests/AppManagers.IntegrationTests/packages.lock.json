@@ -556,6 +556,8 @@
           "AppManagers.Infrastructure": "[1.0.0, )",
           "AppManagers.Shared": "[1.0.0, )",
           "CarWash.Api": "[1.0.0, )",
+          "CarWash.Application": "[1.0.0, )",
+          "CarWash.Domain": "[1.0.0, )",
           "CarWash.Infrastructure": "[1.0.0, )"
         }
       },

@@ -21,4 +21,14 @@
     <ProjectReference Include="../Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!--
+      Chỉ để chép DLL vào bản build: tham chiếu bắc cầu đã tắt nên project nào Host không khai
+      thì không có lúc chạy, và endpoint gọi use case sẽ lỗi FileNotFoundException.
+      Host không được dùng kiểu của hai project này; test kiến trúc kiểm tra điều đó.
+    -->
+    <ProjectReference Include="../Modules/CarWash/CarWash.Application/CarWash.Application.csproj" />
+    <ProjectReference Include="../Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -57,6 +57,8 @@ flowchart TD
   Host[AppManagers.Host] --> Api[CarWash.Api]
   Host -.chỉ Program.cs và lệnh migrate.-> Infrastructure[CarWash.Infrastructure]
   Host -.chỉ Program.cs và lệnh migrate.-> SharedInfrastructure[AppManagers.Infrastructure]
+  Host -.chỉ chép DLL, không dùng kiểu.-> Application
+  Host -.chỉ chép DLL, không dùng kiểu.-> Domain
   Host --> Shared[AppManagers.Shared]
   Api --> Application[CarWash.Application]
   Api --> Shared
@@ -71,7 +73,8 @@ flowchart TD
 ```
 
 - `Shared` và `AppManagers.Infrastructure` **không tham chiếu module nào**. Cần module làm gì thì khai interface ở `Shared.Abstractions`, module hiện thực.
-- Đặt `DisableTransitiveProjectReferences` trong `Directory.Build.props`, khai đủ tham chiếu trực tiếp như sơ đồ. Giới hạn không kiểm tra được lúc build thì dùng test kiến trúc: `Host` chỉ chạm `Infrastructure` ở `Program.cs` và `migrate`; `CarWash.Domain` chỉ dùng `Shared.Common`.
+- Đặt `DisableTransitiveProjectReferences` trong `Directory.Build.props`, khai đủ tham chiếu trực tiếp như sơ đồ. Giới hạn không kiểm tra được lúc build thì dùng test kiến trúc: `Host` chỉ chạm `Infrastructure` ở `Program.cs` và `migrate`; `Host` không dùng kiểu của `Application`, `Domain`; `CarWash.Domain` chỉ dùng `Shared.Common`.
+- `Host` tham chiếu **mọi** project chạy được, kể cả `Application`, `Domain`: tham chiếu bắc cầu đã tắt nên project nào `Host` không khai thì DLL không có trong bản build, app lỗi lúc chạy. Test kiểm tra `Host` khai đủ. Project test chạy cả app thì bật lại tham chiếu bắc cầu. *(Sửa 04/12/2026, người dùng chọn, sau khi bước 2 phát hiện bản publish thiếu DLL.)*
 - `CarWash.Api` không tham chiếu `Domain`. Kiểu ra của `Application` không chứa kiểu của `Domain`; trạng thái và loại dùng **chuỗi hằng theo từ vựng** (`"DRAFT"`). Thử ở bước 1.
 - `AppManagers.Infrastructure` là project riêng vì đặt EF Core trong `Shared` thì `CarWash.Domain` cũng phụ thuộc EF Core.
 - **Một `AppDbContext`** để giữ một transaction. Module đăng ký assembly chứa cấu hình EF của mình; repository dùng `dbContext.Set<Order>()`. Migration lưu ở `AppManagers.Infrastructure`, **luôn tạo với project khởi động là `Host`** qua một script cố định (mục 10).

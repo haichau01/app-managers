@@ -6,6 +6,11 @@
     <!-- xUnit v3 chạy test như một chương trình riêng -->
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
+    <!--
+      Bật lại tham chiếu bắc cầu: test chạy cả app trong bộ nhớ nên cần DLL của mọi project Host dùng.
+      Tắt thì bản build của test chỉ có AppManagers.Host.dll. Project test không thuộc luật chiều phụ thuộc.
+    -->
+    <DisableTransitiveProjectReferences>false</DisableTransitiveProjectReferences>
   </PropertyGroup>
 
   <ItemGroup>

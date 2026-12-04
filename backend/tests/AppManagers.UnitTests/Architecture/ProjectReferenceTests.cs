@@ -9,18 +9,26 @@ namespace AppManagers.UnitTests.Architecture;
 /// </summary>
 public sealed class ProjectReferenceTests
 {
+    private const string HostProject = "AppManagers.Host";
+
+    // Chỉ chạy lúc build, không có trong bản chạy của app
+    private const string AnalyzersProject = "AppManagers.Analyzers";
     private static readonly Dictionary<string, string[]> AllowedReferences = new()
     {
         // Analyzer gắn vào mọi project qua Directory.Build.props, không qua .csproj
         ["AppManagers.Analyzers"] = [],
         ["AppManagers.Shared"] = [],
         ["AppManagers.Infrastructure"] = ["AppManagers.Shared"],
+        // Host tham chiếu mọi project chạy được, để bản build có đủ DLL (xem HostReferencesEveryRuntimeProject).
+        // ArchitectureRulesTests giới hạn kiểu mà Host được dùng.
         ["AppManagers.Host"] =
         [
             "AppManagers.Shared",
             "AppManagers.Infrastructure",
             "CarWash.Api",
             "CarWash.Infrastructure",
+            "CarWash.Application",
+            "CarWash.Domain",
         ],
         ["CarWash.Domain"] = ["AppManagers.Shared"],
         ["CarWash.Application"] = ["AppManagers.Shared", "CarWash.Domain"],
@@ -53,6 +61,22 @@ public sealed class ProjectReferenceTests
         var actualReferences = ReadProjectReferences(projectFile).Order();
 
         Assert.Equal(AllowedReferences[projectName].Order(), actualReferences);
+    }
+
+    /// <summary>
+    /// Tham chiếu bắc cầu đã tắt nên bản build của Host chỉ có DLL của project Host khai trực tiếp.
+    /// Thêm project (ví dụ module mới) mà quên khai ở Host thì app lỗi lúc chạy, không lỗi lúc build.
+    /// </summary>
+    [Fact]
+    public void HostReferencesEveryRuntimeProject()
+    {
+        var runtimeProjects = FindSourceProjectFiles().Keys
+            .Where(projectName => projectName is not (AnalyzersProject or HostProject))
+            .Order();
+
+        var hostReferences = ReadProjectReferences(FindSourceProjectFiles()[HostProject]).Order();
+
+        Assert.Equal(runtimeProjects, hostReferences);
     }
 
     [Fact]

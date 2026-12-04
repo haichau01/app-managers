@@ -28,6 +28,7 @@ public sealed class ArchitectureRulesTests
             SharedAssembly,
             SharedInfrastructureAssembly,
             CarWashDomainAssembly,
+            CarWashApplicationAssembly,
             CarWashInfrastructureAssembly)
         .Build();
 
@@ -41,6 +42,22 @@ public sealed class ArchitectureRulesTests
             .That().ResideInAssembly(HostAssembly)
             .And().DoNotHaveFullNameMatching(ProgramClassPattern)
             .Should().NotDependOnAny(infrastructureTypes);
+
+        AssertNoViolations(rule);
+    }
+
+    /// <summary>
+    /// Host tham chiếu CarWash.Application và CarWash.Domain chỉ để bản build có đủ DLL.
+    /// Host đi vào module qua CarWash.Api, không gọi thẳng use case hay entity.
+    /// </summary>
+    [Fact]
+    public void HostDoesNotUseCarWashApplicationOrDomain()
+    {
+        var moduleInnerTypes = Types().That().ResideInAssembly(CarWashApplicationAssembly, CarWashDomainAssembly);
+
+        var rule = Types()
+            .That().ResideInAssembly(HostAssembly)
+            .Should().NotDependOnAny(moduleInnerTypes);
 
         AssertNoViolations(rule);
     }

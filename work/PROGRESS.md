@@ -43,13 +43,20 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026 (tiếp)
 
+**Bước 2: bản build của `Host` có đủ DLL**
+
+- [x] Người dùng chọn: `Host` tham chiếu thêm `CarWash.Application`, `CarWash.Domain` chỉ để chép DLL. Sửa `AllowedReferences`, sơ đồ và mục 1 [thiết kế source base](2026-12-04-thiet-ke-source-base.md)
+- [x] Test mới `HostReferencesEveryRuntimeProject`: `Host` phải khai mọi project trong `src` (trừ analyzer), để module mới không bị quên. Test mới `HostDoesNotUseCarWashApplicationOrDomain` (ArchUnit). Đã thử: bỏ tham chiếu `Domain` thì test đỏ; lớp tạm trong `Host` gọi use case tạm thì test đỏ đúng lớp
+- [x] `IntegrationTests` bật lại tham chiếu bắc cầu: bản build của test trước đó chỉ có `AppManagers.Host.dll`, sẽ lỗi khi `Program.cs` gọi vào module
+- [x] Build lại image: `/app` có đủ 7 DLL. 65 test qua
+
 **Bước 2, việc 2c: Dockerfile**
 
 - [x] `Dockerfile` 3 tầng: build React bằng `node:22-alpine`, build backend bằng `dotnet/sdk:10.0` (restore ở chế độ khoá), chạy bằng `dotnet/aspnet:10.0` (Ubuntu 24.04). React chép vào `wwwroot`. Chạy bằng người dùng `app` (không phải root), cổng 8080
 - [x] Build image mất khoảng 25 giây (có bộ nhớ đệm gói). Đã chạy thử: `/`, `/orders` ra trang React; `/api/health` 200; `/api/nope` 404 JSON; `POST /api/health` 405 JSON; môi trường `Production`
 - [x] **Thử trong container** bằng chương trình tạm (không đưa vào repo): múi giờ `Asia/Ho_Chi_Minh` đúng, 16:59 UTC là 23:59, 17:00 UTC là 00:00 ngày hôm sau; ICU bật (không ở chế độ invariant); bỏ dấu ra `rua xe duong ho chi minh aaaaa` (chữ "đ" phải đổi riêng, như 16.2 đã dặn); so sánh bỏ qua dấu coi "đường" bằng "duong"
 - Thẻ image chỉ ghim bản chính (`10.0`, `22`) để build lại là có bản vá bảo mật
-- **Phát hiện:** bản publish thiếu `CarWash.Application.dll`, `CarWash.Domain.dll`, vì `Host` không tham chiếu trực tiếp và tham chiếu bắc cầu đã tắt. Hiện chưa có code gọi tới nên app vẫn chạy; endpoint đầu tiên dùng use case sẽ lỗi `FileNotFoundException`. Chờ người dùng chọn cách sửa
+- **Phát hiện:** bản publish thiếu `CarWash.Application.dll`, `CarWash.Domain.dll`, vì `Host` không tham chiếu trực tiếp và tham chiếu bắc cầu đã tắt. Hiện chưa có code gọi tới nên app vẫn chạy; endpoint đầu tiên dùng use case sẽ lỗi `FileNotFoundException`. Đã sửa ở mục dưới
 
 **Bước 2: file khoá gói NuGet**
 

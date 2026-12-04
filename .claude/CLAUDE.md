@@ -34,7 +34,7 @@ Trả lời, viết tài liệu và chữ trên giao diện bằng tiếng Việ
 
 Dự án tên `app-managers`, solution `AppManagers` `[YC]`. App chạy chính là `AppManagers.Host`; phần chung (đăng nhập, cài đặt) ở `AppManagers.Shared` và `AppManagers.Infrastructure`. Rửa xe là module `CarWash` có bộ project riêng `[YC]`, API ở `/api/car-wash/...`. Phần chung không tham chiếu module.
 
-Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Domain`; `Infrastructure` → `Application`, `Domain`; `Host` chỉ dùng các project `Infrastructure` ở `Program.cs` và lệnh `migrate`. Thiết kế đã chốt ở `work/2026-12-04-thiet-ke-source-base.md` (mục 4: mẫu thiết kế được dùng và không dùng). Tạo thêm phần nào thì ghi vào đây cấu trúc thư mục và các lệnh **đã chạy thử được**.
+Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Domain`; `Infrastructure` → `Application`, `Domain`; `Host` chỉ dùng các project `Infrastructure` ở `Program.cs` và lệnh `migrate`; `Host` tham chiếu mọi project chạy được để bản build đủ DLL, nhưng không dùng kiểu của `Application`, `Domain`. Thiết kế đã chốt ở `work/2026-12-04-thiet-ke-source-base.md` (mục 4: mẫu thiết kế được dùng và không dùng). Tạo thêm phần nào thì ghi vào đây cấu trúc thư mục và các lệnh **đã chạy thử được**.
 
 ### Cấu trúc hiện có
 
