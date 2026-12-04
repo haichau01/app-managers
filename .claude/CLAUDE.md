@@ -41,20 +41,24 @@ Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Dom
 ```text
 AppManagers.slnx  global.json            # global.json ghim SDK 10.0.404 và chọn Microsoft.Testing.Platform
 Dockerfile                               # React + backend thành một image; chạy bằng người dùng `app`, cổng 8080
-compose.yml  .env.example                # bộ THỬ `app-managers-dev`: db (127.0.0.1:54321), app, Caddy (https 8443); bí mật trong `.env`
+compose.yml  .env.example                # bộ THỬ `app-managers-dev`: db (127.0.0.1:54321), app, Caddy (https 8443), migrate (profile tools); bí mật trong `.env`
+dotnet-tools.json                        # dotnet-ef 10.0.15; `dotnet tool restore`
+scripts/add-migration.ps1                # cách duy nhất tạo migration: luôn dựng model từ Host, không kết nối DB
 deploy/Caddyfile.dev                     # HTTPS bằng chứng chỉ Caddy tự cấp cho localhost và LAN_IP
+deploy/postgres/initdb/                  # tạo tài khoản ít quyền `app_managers_app` khi DB mới
 backend/
 ├─ Directory.Build.props                 # net10.0, cảnh báo là lỗi, tắt tham chiếu bắc cầu
 ├─ Directory.Packages.props              # phiên bản mọi gói NuGet
 ├─ BannedSymbols.txt                     # RS0030: cấm Math.Round, decimal.Round, Floor, Ceiling, Truncate, Convert.ToInt64(decimal)...
 ├─ src/
 │  ├─ AppManagers.Analyzers/             # AM0001: cấm double, float; AM0002: cấm ép decimal sang số nguyên; gắn vào mọi project
-│  ├─ AppManagers.Host/                  # Program.cs; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React; ReverseProxy/: chỉ tin Caddy; Security/: header bảo mật
-│  ├─ AppManagers.Shared/  AppManagers.Infrastructure/
-│  └─ Modules/CarWash/   CarWash.Domain/ .Application/ .Infrastructure/ .Api/
+│  ├─ AppManagers.Host/                  # Program.cs; Commands/: lệnh `migrate`; Database/: tên chuỗi kết nối; Errors/: ProblemDetails có `code`; Frontend/: phục vụ React; ReverseProxy/: chỉ tin Caddy; Security/: header bảo mật
+│  ├─ AppManagers.Shared/                # Records/ (Counter, AuditLog), Auth/Domain, Settings/Domain: entity phần chung
+│  ├─ AppManagers.Infrastructure/        # Persistence/: AppDbContext, quy ước snake_case và CHECK cho enum, cấu hình EF phần chung, Migrations/, DatabaseMigrator
+│  └─ Modules/CarWash/   CarWash.Domain/ (Common, Catalog, Sales, Cashbook, Receivables, Inventory) .Application/ .Infrastructure/ (Configurations/: cấu hình EF, ràng buộc 9.3) .Api/
 └─ tests/
-   ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc (ArchUnitNET); Analyzers/: test AM0001, AM0002
-   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP (AppFactory); Database/: PostgreSQL 17 thật qua Testcontainers, cần Docker đang chạy
+   ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc, ranh giới phân hệ (ArchUnitNET); Analyzers/: test AM0001, AM0002; Persistence/: tên bảng, cột theo từ vựng
+   └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP (AppFactory); Database/: PostgreSQL 17 thật qua Testcontainers (migration, ràng buộc, quyền tài khoản app), cần Docker đang chạy
 frontend/                                # React, TypeScript 6 (strict), Vite 8, ESLint, Prettier, Vitest với jsdom
 ```
 
@@ -64,6 +68,8 @@ Thêm hoặc đổi tham chiếu giữa project: sửa cả `AllowedReferences` 
 
 Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.json` của từng project, commit cùng lúc. Docker restore ở chế độ khoá nên thiếu file khoá là build image hỏng.
 
+Đổi entity hoặc cấu hình EF: tạo migration bằng script, rồi chạy test (`MigrationTests` đỏ nếu quên). Ràng buộc CHECK viết theo tên cột snake_case; so cột có thể trống phải dùng `IS NULL` hoặc `IS NOT DISTINCT FROM`, vì CHECK cho qua khi ra NULL. Hai `HasIndex` cùng cột phải đặt tên riêng, nếu không EF gộp làm một.
+
 ### Lệnh (chạy ở thư mục gốc repo)
 
 | Việc | Lệnh |
@@ -71,13 +77,16 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Build | `dotnet build AppManagers.slnx` |
 | Test toàn bộ | `dotnet test --solution AppManagers.slnx` |
 | Test một lớp | `dotnet test --solution AppManagers.slnx --filter-class "*ProjectReferenceTests"` |
-| Chạy backend | Lần đầu đặt chuỗi kết nối tới DB thử: `dotnet user-secrets set "ConnectionStrings:App" "Host=127.0.0.1;Port=54321;Database=app_managers_dev;Username=...;Password=..." --project backend/src/AppManagers.Host`. Rồi `dotnet run --project backend/src/AppManagers.Host` (http://localhost:5054) |
+| Chạy backend | Lần đầu đặt chuỗi kết nối tới DB thử: `dotnet user-secrets set "ConnectionStrings:App" "Host=127.0.0.1;Port=54321;Database=app_managers_dev;Username=app_managers_app;Password=..." --project backend/src/AppManagers.Host`. Rồi `dotnet run --project backend/src/AppManagers.Host` (http://localhost:5054) |
 | Cài gói React (lần đầu) | `npm ci --prefix frontend` |
 | Chạy React | `npm run dev --prefix frontend` (http://localhost:5173, `/api` chuyển sang backend) |
 | Kiểm tra React | `npm run lint --prefix frontend`, `npm run format:check --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |
 | Build image | `docker build -t app-managers:dev .` (cần Docker Desktop đang chạy) |
 | Chạy bộ thử | Lần đầu chép `.env.example` thành `.env` và đặt giá trị. `docker compose up -d --build`, mở https://localhost:8443. Dừng: `docker compose stop` |
 | Lấy chứng chỉ gốc của bộ thử | `docker compose exec caddy cat /data/caddy/pki/authorities/local/root.crt > caddy-root.crt` (cài lên máy hoặc điện thoại để tin HTTPS; không commit) |
+| Tạo migration | `./scripts/add-migration.ps1 TenMigration` (tên PascalCase tiếng Anh). Không chạy `dotnet ef migrations add` trực tiếp |
+| Chạy migration bộ thử | `docker compose run --rm --build migrate` (bằng tài khoản chủ, rồi cấp quyền cho tài khoản app). Không tự chạy khi mở app |
+| Tạo tài khoản app trên DB thử đã có | Đặt `APP_DB_PASSWORD` trong `.env`, `docker compose up -d db`, rồi `docker compose exec db sh /docker-entrypoint-initdb.d/10-create-app-role.sh` (DB mới thì tự chạy) |
 
 `IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy. Container test chỉ mở cổng trên 127.0.0.1 và không dùng Ryuk; test bị dừng giữa chừng thì xoá tay container `postgres:17` có nhãn `org.testcontainers`.
 

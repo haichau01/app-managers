@@ -1,3 +1,4 @@
+using AppManagers.Host.Commands;
 using AppManagers.Host.Database;
 using AppManagers.Host.Errors;
 using AppManagers.Host.Frontend;
@@ -25,6 +26,12 @@ if (string.IsNullOrWhiteSpace(appConnectionString))
 
 builder.Services.AddAppManagersPersistence(appConnectionString);
 builder.Services.AddCarWashInfrastructure();
+
+if (args is [MigrateCommand.Name])
+{
+    await MigrateCommand.RunAsync(builder.Configuration, appConnectionString);
+    return;
+}
 
 var app = builder.Build();
 

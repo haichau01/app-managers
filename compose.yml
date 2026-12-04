@@ -1,11 +1,15 @@
 # Bộ THỬ trên máy lập trình (mục 10 thiết kế source base). Không dùng cho bán thật:
 # bộ thật đặt ở thư mục riêng ngoài repo, tên app-managers-prod, volume external.
 #   docker compose up -d --build      mở https://localhost:8443
+#   docker compose run --rm migrate   chạy migration (lần đầu và sau mỗi lần có migration mới)
 # Giá trị bí mật lấy từ file .env (chép từ .env.example), không ghi vào đây.
 name: app-managers-dev
 
 # Địa chỉ cố định của Caddy, dùng ở hai chỗ: app chỉ tin địa chỉ này, và Caddy nhận đúng địa chỉ này
 x-caddy-address: &caddy-address 172.30.10.2
+
+# Tài khoản ít quyền của app: chỉ đọc ghi dữ liệu, không đổi được cấu trúc (bước 3)
+x-app-connection: &app-connection Host=db;Database=app_managers_dev;Username=app_managers_app;Password=${APP_DB_PASSWORD:?Chép .env.example thành .env rồi đặt APP_DB_PASSWORD}
 
 services:
   db:
@@ -15,11 +19,15 @@ services:
       POSTGRES_DB: app_managers_dev
       POSTGRES_USER: app_managers
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chép .env.example thành .env rồi đặt POSTGRES_PASSWORD}
+      # Cho deploy/postgres/initdb: tạo tài khoản của app khi volume còn trống
+      APP_DB_USER: app_managers_app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Chép .env.example thành .env rồi đặt APP_DB_PASSWORD}
     # Chỉ mở cho chính máy này, để chạy backend bằng dotnet run và xem dữ liệu thử
     ports:
       - "127.0.0.1:54321:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready --username=app_managers --dbname=app_managers_dev"]
       interval: 5s
@@ -39,8 +47,22 @@ services:
       AllowedHosts: localhost;${LAN_IP:?Đặt LAN_IP trong .env, ví dụ 192.168.1.10}
       # Chỉ tin header X-Forwarded-* từ Caddy
       ReverseProxy__TrustedProxies__0: *caddy-address
-      ConnectionStrings__App: Host=db;Database=app_managers_dev;Username=app_managers;Password=${POSTGRES_PASSWORD}
+      ConnectionStrings__App: *app-connection
     # Không mở cổng: chỉ vào được qua Caddy
+    networks:
+      - app-network
+
+  # Chạy migration bằng tài khoản chủ rồi thoát. Không chạy khi "up", chỉ khi gọi "run --rm migrate"
+  migrate:
+    build: .
+    profiles: [tools]
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["migrate"]
+    environment:
+      ConnectionStrings__App: *app-connection
+      ConnectionStrings__Migration: Host=db;Database=app_managers_dev;Username=app_managers;Password=${POSTGRES_PASSWORD}
     networks:
       - app-network
 

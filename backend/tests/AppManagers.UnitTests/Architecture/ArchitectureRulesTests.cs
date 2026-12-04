@@ -13,6 +13,7 @@ public sealed class ArchitectureRulesTests
 {
     // Program.cs dùng câu lệnh cấp cao nhất nên trình biên dịch tạo lớp Program, kèm lớp lồng bên trong
     private const string ProgramClassPattern = @"^Program([+/].*)?$";
+    private const string MigrateCommandClassPattern = @"^AppManagers\.Host\.Commands\.MigrateCommand([+/].*)?$";
     private const string SharedCommonNamespacePattern = @"^AppManagers\.Shared\.Common(\..*)?$";
 
     private static readonly Assembly HostAssembly = LoadAssembly("AppManagers.Host");
@@ -33,14 +34,14 @@ public sealed class ArchitectureRulesTests
         .Build();
 
     [Fact]
-    public void HostUsesInfrastructureOnlyInProgram()
+    public void HostUsesInfrastructureOnlyInProgramAndMigrateCommand()
     {
-        // Lệnh migrate cũng được dùng Infrastructure; thêm vào đây khi tạo lệnh đó (bước 3)
         var infrastructureTypes = Types().That().ResideInAssembly(SharedInfrastructureAssembly, CarWashInfrastructureAssembly);
 
         var rule = Types()
             .That().ResideInAssembly(HostAssembly)
             .And().DoNotHaveFullNameMatching(ProgramClassPattern)
+            .And().DoNotHaveFullNameMatching(MigrateCommandClassPattern)
             .Should().NotDependOnAny(infrastructureTypes);
 
         AssertNoViolations(rule);
