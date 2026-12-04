@@ -495,6 +495,7 @@ Test C# tự tạo container riêng, không đọc chuỗi kết nối của má
 | T2 | Chưa nói ai tạo chủ tiệm đầu tiên | Lệnh `init` trên máy chủ | Bước 4 |
 | T3 | `nhat_ky.nguoi_dung_id` bắt buộc, nhưng lệnh của admin không có người dùng | **Đã chốt 04/12:** thêm `nhat_ky.nguon` (người dùng, admin, hệ thống); `nguoi_dung_id` trống khi admin hoặc hệ thống. Tài liệu 1.10 | Bước 3 |
 | T14 | Thu nợ "tự chia" hay "chọn hoá đơn": `phieu_thu_no` (9.3) chưa có cột lưu cách chia, nên không so được khi gửi lại | **Đã chốt 04/12:** thêm `phieu_thu_no.cach_tru` (cũ nhất trước, một hoá đơn). Tài liệu 1.10 | Bước 3 |
+| T15 | 9.5 nạp Nhớt, Nước kính với theo dõi kho bật, nhưng kho và M24 ở giai đoạn 3 (T5) | **Đã chốt 05/12:** nạp với theo dõi kho tắt, bật ở giai đoạn 3. Tài liệu 1.11 | Bước 4 |
 | T4 | M01 báo riêng "đã bị khoá", có thể lộ tên đăng nhập có thật (trái F01) | Chỉ báo khi mật khẩu đúng | Bước 6 |
 | T5 | M11 bật theo dõi kho thì mở M24, nhưng M24 ở giai đoạn 3 | Ẩn công tắc đến giai đoạn 3 | Bước 9 |
 | T6 | Người khác đăng nhập cùng máy thì phiên cũ ra sao | Kết thúc phiên cũ, không xoá đơn trên máy | Bước 6 |

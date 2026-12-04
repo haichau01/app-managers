@@ -463,7 +463,7 @@ Chỉ thêm, không sửa, không xoá.
 
 - **"Dịch vụ khác" 10.000đ** trong ảnh 11 nằm ở nhóm Rửa xe. Theo câu trả lời A3, `[ĐX]` đưa nó sang thư mục Dịch vụ khác và đặt tên "Công việc phát sinh" để không trùng tên thư mục.
 - Sản phẩm chưa có giá thì để **Ngừng bán** cho đến khi chủ tiệm nhập giá.
-- Nhớt (lít) và Nước kính bật theo dõi tồn kho; tồn và giá vốn do chủ tiệm nhập.
+- Nhớt (lít) và Nước kính là hàng có tồn kho, nhưng nạp sẵn với theo dõi tồn kho **tắt**. Khi có phần kho (giai đoạn 3), chủ tiệm bật theo dõi và nhập tồn, giá vốn ban đầu. *(Sửa ở 1.11, trước là bật sẵn)*
 - Còn 2 dịch vụ rửa xe bị khuất trong ảnh 11 (tổng 3 lần bán, 70.000đ) chưa biết tên.
 
 ---

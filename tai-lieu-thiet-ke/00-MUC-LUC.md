@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.10 · 04/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.11 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,12 @@ Phiên bản 1.10 · 04/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.11** (05/12/2026): sửa dữ liệu ban đầu ở mục 9.5. Người dùng đồng ý ngày 05/12/2026, khi làm lệnh `init` (bước 4 giai đoạn 1). Chỗ sửa có ghi chú *(Sửa ở 1.11)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T15 | Nhớt (lít) và Nước kính nạp sẵn với theo dõi tồn kho **tắt**; chủ tiệm bật và nhập tồn ban đầu khi có phần kho (giai đoạn 3) | Kho và màn nhập tồn M24 thuộc giai đoạn 3, công tắc theo dõi kho ẩn đến lúc đó (T5). Bật sẵn thì mỗi lần bán trừ kho thành âm và giá vốn bằng 0, báo cáo lợi nhuận sai | Mục 9.5 |
 
 **Thay đổi ở phiên bản 1.10** (04/12/2026): sửa 2 bảng ở mục 9.3. Người dùng đồng ý ngày 04/12/2026 (câu T3, T14 ở [thiết kế source base](../work/2026-12-04-thiet-ke-source-base.md#13-quyết-định-và-câu-hỏi-còn-mở)). Mỗi chỗ sửa có ghi chú *(Thêm ở 1.10)* hoặc *(Sửa ở 1.10)*.
 
