@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`), 2b (Testcontainers), file khoá NuGet, 2c (Dockerfile), 2d (Compose, Caddy); còn review (2e) |
+| Code | Giai đoạn 1: bước 1, 2 xong. Bước 2: `Host` phục vụ React, `IntegrationTests` (Testcontainers), file khoá NuGet, Dockerfile, Compose bộ thử với Caddy HTTPS 8443, header bảo mật, đã review. Tiếp theo bước 3 (cần trả lời T3, T14 trước) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -38,10 +38,30 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [x] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
 - [ ] Trước khi dùng thật: trả lời X4–X11
+- [ ] Bước 3: role PostgreSQL riêng cho app, không dùng siêu quản trị
+- [ ] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; thử với bản build Vite
+- [ ] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data` khi đăng xuất, nơi lưu khoá Data Protection ngoài container
+- [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
+- [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
 
 ### 04/12/2026 (tiếp)
+
+**Bước 2, việc 2e: review (`code-reviewer`, `security-auditor`)**
+
+- `code-reviewer` 9 điểm, `security-auditor` 10 điểm và 2 nghi ngờ. Đã kiểm tra lại từng điểm; các lỗi thật đều viết test tái hiện trước khi sửa
+- [x] **Lỗi thật, mức cao:** để trống `ReverseProxy:TrustedProxies` (mặc định) thì app tin `X-Forwarded-*` của mọi máy, vì ASP.NET Core bỏ kiểm tra khi hai danh sách cùng rỗng. Lần thử bằng tay không thấy vì lúc đó đã đặt địa chỉ Caddy. Sửa: danh sách trống thì không đọc header nào. 3 test mới đặt địa chỉ người gửi cho máy chủ test; test trường hợp trống đỏ trước khi sửa
+- [x] Địa chỉ Caddy phải viết đầy đủ: `IPAddress.TryParse` nhận "172.30.10" thành 172.30.0.10. Bỏ test luôn qua (`Assert.NotNull(client)`)
+- [x] **Lỗi 500 mất header bảo mật** (cả hai agent): bộ bắt lỗi xoá header đã đặt. Sửa: đặt header lúc bắt đầu gửi phản hồi. Thêm test 500 đầu tiên (còn thiếu từ bước 1): ProblemDetails `INTERNAL_ERROR`, không lộ nội dung lỗi, có header bảo mật. Test đỏ trước khi sửa
+- [x] API trả `Cache-Control: no-store`: điện thoại không giữ giá vốn, báo cáo, quỹ trong bộ nhớ đệm (16.2)
+- [x] **Container test mở ra mạng ngoài** (nghi ngờ A, đã xác minh): PostgreSQL test (mật khẩu `postgres`) và Ryuk mở trên `0.0.0.0`. Ryuk có quyền điều khiển Docker và xoá theo nhãn cho bất kỳ ai kết nối, nên máy trong Wi-Fi tiệm có thể xoá bộ thật trong lúc chạy test. Sửa: tắt Ryuk, chỉ mở `127.0.0.1`, mật khẩu ngẫu nhiên. Đã thử: cổng là `127.0.0.1:…`, không còn Ryuk, container được xoá khi xong
+- [x] Cấu hình: địa chỉ Caddy một chỗ (YAML anchor); `.env.example` để trống mật khẩu, chép nguyên thì Compose dừng (đã thử); `npm ci --ignore-scripts` (đã build lại image); `.dockerignore` thêm file nén, `.pgpass`, khoá SSH, `wwwroot`; ghi chú chứng chỉ gốc bộ thử không cài lên điện thoại bán hàng
+- [x] Code test: tên file giả lấy từ hằng; đọc danh sách project một lần; chuyển test proxy sang thư mục `ReverseProxy/`
+- [x] Đã chạy thêm: không có gói NuGet, npm có lỗ hổng; chữ ký npm hợp lệ; lịch sử Git không có file bí mật (chỉ `.env.example`)
+- 76 test qua; bộ thử chạy lại qua Caddy đạt
+- Để cho bước sau (ghi ở "Việc tiếp theo"): CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy` (bước 5, thử với bản build Vite); `Clear-Site-Data` khi đăng xuất, cookie `Secure` luôn bật, nơi lưu khoá Data Protection (bước 6); role PostgreSQL riêng cho app, không dùng siêu quản trị (bước 3); bộ thật: `AllowedHosts` không được là `*`, tách mạng caddy/app và app/db, `no-new-privileges`, `cap_drop`, HSTS, chứng chỉ gốc có `nameConstraints` theo 16.3; tường lửa Windows không mở 8443 cho Wi-Fi khách
+- Không sửa: hai luật ArchUnit hiện đúng hiển nhiên vì `Application`, `Domain`, `Infrastructure` chưa có kiểu; đã thử bằng lớp tạm cho luật mới, thử lại khi có kiểu thật (bước 3–4). `POST` tới đường dẫn trang trả `index.html` 200: vô hại, không phải API
 
 **Bước 2, việc 2d: Compose bộ thử, Caddy, header bảo mật**
 
