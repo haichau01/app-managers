@@ -1,6 +1,6 @@
 # Tiến độ dự án app quản lý rửa xe
 
-Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
+Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 ## Hiện trạng
 
@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.10, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1, 2 xong. Bước 2: `Host` phục vụ React, `IntegrationTests` (Testcontainers), file khoá NuGet, Dockerfile, Compose bộ thử với Caddy HTTPS 8443, header bảo mật, đã review. Tiếp theo bước 3 (T3, T14 đã trả lời) |
+| Code | Giai đoạn 1: bước 1, 2, 3 xong. Bước 3: 21 bảng, 2 migration, lệnh `migrate`, tài khoản PostgreSQL ít quyền, đã review. Tiếp theo bước 4 (UnitOfWork, khoá dòng, cấp mã, nhật ký, giờ Việt Nam, lệnh `init`); 7 câu hỏi ràng buộc ở mục 05/12 chờ trả lời |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -38,13 +38,46 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bật Docker Desktop trước bước 2 của giai đoạn 1
 - [x] Tạo project xong thì ghi cấu trúc thư mục và lệnh vào `.claude/CLAUDE.md`
 - [ ] Trước khi dùng thật: trả lời X4–X11
-- [ ] Bước 3: role PostgreSQL riêng cho app, không dùng siêu quản trị
+- [x] Bước 3: role PostgreSQL riêng cho app, không dùng siêu quản trị
+- [ ] Trả lời 7 câu hỏi về ràng buộc dữ liệu (mục 05/12 bên dưới), rồi thêm ràng buộc còn thiếu bằng migration mới
 - [ ] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; thử với bản build Vite
 - [ ] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data` khi đăng xuất, nơi lưu khoá Data Protection ngoài container
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
+
+### 05/12/2026
+
+**Bước 3: cơ sở dữ liệu, 21 bảng, `migrate`, tài khoản ít quyền**
+
+- [x] 3a: từ vựng có tên mọi cột của 21 bảng (mục "Cột của từng bảng")
+- [x] 3b: `AppDbContext` một cho cả app; tên snake_case tự viết; enum lưu chuỗi CHỮ_HOA kèm CHECK; khoá ngoại không xoá dây chuyền
+- [x] 3c: entity phần chung (`counters`, `audit_logs`, người dùng, thiết bị, phiên, cài đặt) và 15 bảng của CarWash, ràng buộc theo 9.3
+- [x] 3d: migration `InitialCreate` tạo 21 bảng và 11 bộ đếm mã; tạo migration chỉ qua `scripts/add-migration.ps1`
+- [x] 3e: lệnh `migrate` chạy bằng tài khoản chủ rồi cấp quyền cho `app_managers_app`: chỉ đọc ghi dữ liệu, không sửa xoá `audit_logs`, `stock_movements`, không đọc lịch sử migration. Script `deploy/postgres/initdb` tạo tài khoản
+- [x] 3f: test tên bảng, cột theo từ vựng; model khớp snapshot; ràng buộc trên PostgreSQL thật; quyền tài khoản app; ranh giới phân hệ
+- [x] Đã thử trên bộ thử: `migrate` chạy lại nhiều lần không lỗi, app đăng nhập bằng tài khoản ít quyền, `/api/health` qua Caddy 200
+
+**Bước 3, việc 3g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer`)**
+
+- Không có lỗi mức Nghiêm trọng, Cao. Đã kiểm tra lại từng điểm với code và tài liệu
+- [x] **Bảo mật:** `migrate` dừng, không cấp quyền khi tài khoản app trùng tài khoản chủ, là superuser, có quyền tạo DB, tạo tài khoản, replication, bỏ qua RLS, là thành viên vai trò khác, là `public` hoặc `pg_...`. Test đỏ với code cũ, xanh với code mới
+- [x] Script tạo tài khoản: mật khẩu đọc bằng `getenv`, không còn trên dòng lệnh psql; thêm `NOREPLICATION NOBYPASSRLS`. Đã chạy lại trên bộ thử
+- [x] Bảng chỉ thêm do cấu hình EF tự đánh dấu, phần chung không ghi cứng tên bảng của CarWash
+- [x] Dọn code: một chỗ liệt kê module có bảng (`Program.cs`); tách `CancellationChecks`, `DiscountChecks`; đặt tên chỉ mục một cách; tên enum tiếng Anh trong chú thích
+- [x] Test: app vẫn thêm được vào bảng chỉ thêm, khoá dòng được (`FOR UPDATE`, `FOR NO KEY UPDATE`, khoá advisory)
+- [x] Migration `AddRuleChecksAndDateIndexes`: chỉ mục theo ngày cho danh sách đơn và sổ quỹ; chỉ hai đầu chuyển quỹ được chung mã; phiếu quỹ tạo tay phải có mã chống trùng; các ràng buộc tài liệu đã nói rõ (thối không quá khách đưa, nợ không quá phải trả, giá vốn không âm, dấu biến động kho, kiểm kho không có tiền, thu nợ chỉ ghi số thực giữ, bỏ đơn vướng phải có lý do...). Đã chạy trên bộ thử
+- 165 test qua
+- **Chờ người dùng trả lời** trước khi thêm ràng buộc:
+  1. Đơn ghi nợ Chờ xác nhận được gửi hộ (N27) không có mã tạm, nhưng 9.3 bắt buộc `ma_tam` ở `don_cho_xu_ly`
+  2. Thu dư (4.10.8): khoản thanh toán lưu số đã trừ phần dư, phần dư là phiếu thu khác?
+  3. Thu thiếu khi đơn giảm theo %: đổi kiểu giảm sang tiền hay giữ %?
+  4. Đơn lưu tạm có giảm cả đơn lớn hơn tổng tiền: cho lưu không? (quyết định CHECK doanh thu thuần của dòng)
+  5. Phiếu nhập có dòng số lượng 0; kiểm kho không chênh lệch có ghi biến động 0?
+  6. Giảm mặc định lớn hơn đơn giá: đưa giá mới về 0 hay báo lỗi?
+  7. Thu quyền xoá (và sửa?) của app ở phiếu quỹ, khoản thanh toán, phiếu thu nợ, phiếu kho, bộ đếm
+- Để sau: tên đăng nhập, tên thư mục có phân biệt hoa thường (hỏi khi làm bước 6, 8); `shop_settings` chỉ một dòng (bước 7); số điện thoại chuỗi rỗng (use case); khoá ngoại ghép; chỉ mục trigram khi có màn tìm kiếm
 
 ### 04/12/2026 (tiếp)
 
