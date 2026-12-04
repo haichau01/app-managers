@@ -141,7 +141,7 @@ Không sửa `tai-lieu-thiet-ke/` khi người dùng chưa đồng ý. Cần đ�
 
 ## Subagent
 
-Gọi agent review trước mỗi commit có code hoặc cấu hình (xem phần Git), và trước một giai đoạn. Chọn agent theo mô tả của nó.
+Gọi khi xong một tính năng lớn (xem phần Git) hoặc trước một giai đoạn, chọn agent theo mô tả của nó. Không gọi cho từng commit nhỏ.
 
 Kiểm tra lại nhận xét của agent với code và tài liệu trước khi sửa. Hỏi kiến trúc qua `system-architect`, không dùng thẳng skill `architecture-advisor` (mặc định của skill này trái tài liệu).
 
@@ -149,12 +149,12 @@ Kiểm tra lại nhận xét của agent với code và tài liệu trước khi
 
 - **Commit ngay khi xong mỗi việc**, không chờ người dùng yêu cầu: một chức năng, một lần sửa lỗi, một lần sửa tài liệu hay cấu hình. Mục đích là lịch sử Git ghi riêng từng việc.
 - Chỉ commit khi việc đã đạt "Xong khi" (build, test liên quan qua). Chưa đạt thì không commit, báo người dùng phần còn lỗi.
-- **Review trước mỗi commit** có code hoặc cấu hình (kể cả sửa nhỏ):
-  1. Gọi song song agent `code-reviewer` (clean code, đối chiếu phần "Clean code") và `security-auditor` (bảo mật, đối chiếu "Quyền và dữ liệu riêng" và "Biến môi trường và bí mật"). Đưa cho agent danh sách file đã đổi.
+- Commit từng phần trong lúc làm: không cần gọi agent review.
+- **Review khi xong một tính năng lớn**, trước commit cuối của tính năng:
+  1. Gọi song song agent `code-reviewer` (clean code, đối chiếu phần "Clean code") và `security-auditor` (bảo mật, đối chiếu "Quyền và dữ liệu riêng" và "Biến môi trường và bí mật"). Đưa cho agent toàn bộ thay đổi của tính năng (`git diff <commit trước khi bắt đầu>`).
   2. Gọi thêm theo phần thay đổi: `business-rules-reviewer` nếu đụng tiền, kho, đơn; `database-reviewer` nếu có bảng, migration, truy vấn; `ui-reviewer` nếu có màn hình.
-  3. Kiểm tra từng nhận xét với code và tài liệu thiết kế (tài liệu ưu tiên hơn agent). Sửa lỗi thật, build và test lại, rồi mới commit.
+  3. Kiểm tra từng nhận xét với code và tài liệu thiết kế (tài liệu ưu tiên hơn agent). Sửa lỗi thật, build và test lại, rồi commit phần sửa.
   4. Báo người dùng ngắn gọn: đã review gì, sửa gì, nhận xét nào bỏ qua và vì sao.
-  - Commit chỉ có tài liệu: không cần gọi agent, chỉ xem `git diff --cached` để chắc không lộ bí mật.
 - Mỗi commit một việc, không gộp nhiều việc. Nội dung bằng tiếng Việt, có mã F hoặc NT nếu có. Dòng đầu nói việc gì, các dòng sau nói vì sao.
 - Push chỉ khi người dùng yêu cầu.
 - **Không ghi thông tin về Claude trong commit**: không thêm `Co-Authored-By: Claude...`, không thêm "Generated with Claude Code", không nhắc Claude hay AI trong nội dung commit, tên nhánh, tag, pull request. Tác giả là tài khoản Git của người dùng. Quy định này ưu tiên hơn hướng dẫn mặc định của công cụ.
