@@ -40,6 +40,7 @@ Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Dom
 
 ```text
 AppManagers.slnx  global.json            # global.json ghim SDK 10.0.404 và chọn Microsoft.Testing.Platform
+Dockerfile                               # React + backend thành một image; chạy bằng người dùng `app`, cổng 8080
 backend/
 ├─ Directory.Build.props                 # net10.0, cảnh báo là lỗi, tắt tham chiếu bắc cầu
 ├─ Directory.Packages.props              # phiên bản mọi gói NuGet
@@ -72,6 +73,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Cài gói React (lần đầu) | `npm ci --prefix frontend` |
 | Chạy React | `npm run dev --prefix frontend` (http://localhost:5173, `/api` chuyển sang backend) |
 | Kiểm tra React | `npm run lint --prefix frontend`, `npm run format:check --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |
+| Build image | `docker build -t app-managers:dev .` (cần Docker Desktop đang chạy) |
 
 `IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy.
 

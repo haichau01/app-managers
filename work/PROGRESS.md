@@ -9,7 +9,7 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.9, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`), 2b (Testcontainers) |
+| Code | Giai đoạn 1: bước 1 xong (1a–1f); bước 2 đang làm: xong 2a (`Host` phục vụ React, `IntegrationTests`), 2b (Testcontainers), file khoá NuGet, 2c (Dockerfile) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -42,6 +42,14 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 04/12/2026 (tiếp)
+
+**Bước 2, việc 2c: Dockerfile**
+
+- [x] `Dockerfile` 3 tầng: build React bằng `node:22-alpine`, build backend bằng `dotnet/sdk:10.0` (restore ở chế độ khoá), chạy bằng `dotnet/aspnet:10.0` (Ubuntu 24.04). React chép vào `wwwroot`. Chạy bằng người dùng `app` (không phải root), cổng 8080
+- [x] Build image mất khoảng 25 giây (có bộ nhớ đệm gói). Đã chạy thử: `/`, `/orders` ra trang React; `/api/health` 200; `/api/nope` 404 JSON; `POST /api/health` 405 JSON; môi trường `Production`
+- [x] **Thử trong container** bằng chương trình tạm (không đưa vào repo): múi giờ `Asia/Ho_Chi_Minh` đúng, 16:59 UTC là 23:59, 17:00 UTC là 00:00 ngày hôm sau; ICU bật (không ở chế độ invariant); bỏ dấu ra `rua xe duong ho chi minh aaaaa` (chữ "đ" phải đổi riêng, như 16.2 đã dặn); so sánh bỏ qua dấu coi "đường" bằng "duong"
+- Thẻ image chỉ ghim bản chính (`10.0`, `22`) để build lại là có bản vá bảo mật
+- **Phát hiện:** bản publish thiếu `CarWash.Application.dll`, `CarWash.Domain.dll`, vì `Host` không tham chiếu trực tiếp và tham chiếu bắc cầu đã tắt. Hiện chưa có code gọi tới nên app vẫn chạy; endpoint đầu tiên dùng use case sẽ lỗi `FileNotFoundException`. Chờ người dùng chọn cách sửa
 
 **Bước 2: file khoá gói NuGet**
 
