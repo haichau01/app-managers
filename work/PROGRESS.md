@@ -43,6 +43,11 @@ Cập nhật lần cuối: 04/12/2026. Mục mới nhất ghi ở trên.
 
 ### 04/12/2026
 
+**Đổi quy tắc commit sang tiếng Anh và gitmoji**
+
+- [x] Viết lại nội dung 16 commit đã có sang tiếng Anh, thêm gitmoji. Code không đổi; bản cũ giữ ở nhánh `backup/vietnamese-messages`
+- [x] `.claude/CLAUDE.md`: commit sau viết tiếng Anh, dòng đầu bắt đầu bằng gitmoji; có danh sách gitmoji theo loại việc
+
 **Review bước 1: frontend (`code-reviewer`, điểm 9, 10) và tổng kết**
 
 - [x] `tsconfig.node.json` bật `noUncheckedIndexedAccess` như `tsconfig.app.json`

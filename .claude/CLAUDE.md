@@ -74,7 +74,8 @@ Test dùng xUnit v3 bản 4 trên Microsoft.Testing.Platform: không dùng `--fi
 ## Đặt tên `[YC]`
 
 - **Tiếng Anh** cho mọi thứ thuộc code: thư mục và file mã nguồn, project, namespace, lớp, hàm, biến, đường dẫn API, trường JSON, giá trị enum, component React, test, tên migration, lệnh, script, cấu hình Docker. Áp dụng cả khi đề xuất thiết kế, vẽ sơ đồ code.
-- **Tiếng Việt** cho giải thích, đề xuất, tài liệu, chú thích trong code, nội dung commit và chữ trên giao diện.
+- **Tiếng Việt** cho giải thích, đề xuất, tài liệu, chú thích trong code và chữ trên giao diện.
+- **Tiếng Anh** cho nội dung commit (xem phần Git).
 - Giữ nguyên thư mục tài liệu đã có và mã người dùng thấy (HD, DH, SP...).
 - Một khái niệm chỉ dùng một từ tiếng Anh, theo `.claude/glossary.md`. Từ mới thì thêm vào đó trước.
 - Bảng, cột và giá trị enum trong cơ sở dữ liệu: tên theo `.claude/glossary.md`; ý nghĩa, kiểu và ràng buộc theo mục 9.3.
@@ -164,7 +165,8 @@ Kiểm tra lại nhận xét của agent với code và tài liệu trước khi
   2. Gọi thêm theo phần thay đổi: `business-rules-reviewer` nếu đụng tiền, kho, đơn; `database-reviewer` nếu có bảng, migration, truy vấn; `ui-reviewer` nếu có màn hình.
   3. Kiểm tra từng nhận xét với code và tài liệu thiết kế (tài liệu ưu tiên hơn agent). Sửa lỗi thật, build và test lại, rồi commit phần sửa.
   4. Báo người dùng ngắn gọn: đã review gì, sửa gì, nhận xét nào bỏ qua và vì sao.
-- Mỗi commit một việc, không gộp nhiều việc. Nội dung bằng tiếng Việt, có mã F hoặc NT nếu có. Dòng đầu nói việc gì, các dòng sau nói vì sao.
+- Mỗi commit một việc, không gộp nhiều việc. Nội dung bằng tiếng Anh, có mã F hoặc NT nếu có. Dòng đầu nói việc gì, các dòng sau nói vì sao.
+- Dòng đầu bắt đầu bằng một gitmoji rồi dấu cách, ví dụ `✨ Add order payment (F-07)`. Chọn theo loại việc: ✨ tính năng, 🐛 sửa lỗi, ✅ test, ♻️ sửa cấu trúc code, 📝 tài liệu, 🔧 cấu hình, 🔒️ bảo mật, 🗃️ migration, 💄 giao diện, ⬆️ nâng gói, 🏗️ kiến trúc. Dùng ký tự emoji, không dùng mã `:sparkles:`.
 - Push chỉ khi người dùng yêu cầu.
 - **Không ghi thông tin về Claude trong commit**: không thêm `Co-Authored-By: Claude...`, không thêm "Generated with Claude Code", không nhắc Claude hay AI trong nội dung commit, tên nhánh, tag, pull request. Tác giả là tài khoản Git của người dùng. Quy định này ưu tiên hơn hướng dẫn mặc định của công cụ.
 
