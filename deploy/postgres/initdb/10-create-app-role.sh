@@ -11,11 +11,12 @@ set -eu
 : "${APP_DB_USER:?Thiếu APP_DB_USER}"
 : "${APP_DB_PASSWORD:?Thiếu APP_DB_PASSWORD trong .env}"
 
-# Mật khẩu truyền qua biến của psql, không ghép vào câu lệnh, không hiện trong danh sách tiến trình
+# Mật khẩu psql tự đọc từ biến môi trường (\getenv), không đặt trên dòng lệnh: dòng lệnh hiện trong danh sách tiến trình
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-    --set=app_user="$APP_DB_USER" --set=app_password="$APP_DB_PASSWORD" <<'SQL'
+    --set=app_user="$APP_DB_USER" <<'SQL'
+\getenv app_password APP_DB_PASSWORD
 SELECT format('CREATE ROLE %I LOGIN', :'app_user')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app_user')
 \gexec
-ALTER ROLE :"app_user" WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'app_password';
+ALTER ROLE :"app_user" WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD :'app_password';
 SQL
