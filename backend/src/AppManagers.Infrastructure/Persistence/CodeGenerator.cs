@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AppManagers.Infrastructure.Persistence;
 
-internal sealed class CodeGenerator(AppDbContext dbContext) : ICodeGenerator
+internal sealed class CodeGenerator(AppDbContext dbContext, TimeProvider timeProvider) : ICodeGenerator
 {
     // HD000001: tiền tố và ít nhất 6 chữ số (mục 4.1); quá 999.999 thì tự dài thêm
     private const string NumberFormat = "D6";
@@ -27,14 +27,23 @@ internal sealed class CodeGenerator(AppDbContext dbContext) : ICodeGenerator
             nextNumbers[group.Key] = lastValue - count + 1;
         }
 
-        return [.. prefixes.Select(prefix => Format(prefix, nextNumbers[prefix]++))];
+        // Trả mã theo đúng thứ tự xin; mỗi lần gặp lại một tiền tố thì lấy số kế tiếp
+        var codes = new List<string>(prefixes.Count);
+        foreach (var prefix in prefixes)
+        {
+            codes.Add(Format(prefix, nextNumbers[prefix]));
+            nextNumbers[prefix]++;
+        }
+
+        return codes;
     }
 
     private async Task<long> ReserveAsync(string prefix, int count, CancellationToken cancellationToken)
     {
+        var now = timeProvider.GetUtcNow();
         var lastValues = await dbContext.Database
             .SqlQuery<long>($"""
-                UPDATE counters SET last_value = last_value + {count}, updated_at = now()
+                UPDATE counters SET last_value = last_value + {count}, updated_at = {now}
                 WHERE prefix = {prefix}
                 RETURNING last_value AS "Value"
                 """)

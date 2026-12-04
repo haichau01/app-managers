@@ -24,13 +24,19 @@ public sealed class CodeGeneratorTests(MigratedDatabaseFixture database) : IClas
     {
         const int Transactions = 20;
 
+        var attempts = 0;
+
         // Một nửa xin mã theo thứ tự ngược lại; bộ đếm vẫn khoá cùng thứ tự nên không deadlock
         var issued = await Task.WhenAll(Enumerable.Range(0, Transactions)
-            .Select(index => IssueAsync(index % 2 == 0 ? ["PC", "TN"] : ["TN", "PC"])));
+            .Select(index => IssueAsync(
+                index % 2 == 0 ? ["PC", "TN"] : ["TN", "PC"],
+                () => Interlocked.Increment(ref attempts))));
 
-        var receiptCodes = issued.SelectMany(codes => codes).Where(code => code.StartsWith("PC", StringComparison.Ordinal)).ToList();
-        Assert.Equal(Transactions, receiptCodes.Distinct().Count());
-        Assert.Equal("PC000020", receiptCodes.Max());
+        var pcPrefixedCodes = issued.SelectMany(codes => codes).Where(code => code.StartsWith("PC", StringComparison.Ordinal)).ToList();
+        Assert.Equal(Transactions, pcPrefixedCodes.Distinct().Count());
+        Assert.Equal("PC000020", pcPrefixedCodes.Max());
+        // UnitOfWork tự chạy lại khi deadlock; mỗi transaction chạy đúng một lần mới chứng tỏ không có deadlock
+        Assert.Equal(Transactions, attempts);
     }
 
     // Huỷ đơn lưu tạm hay thanh toán bị từ chối không làm dãy mã hoá đơn bị khuyết (mục 4.1)
@@ -64,9 +70,15 @@ public sealed class CodeGeneratorTests(MigratedDatabaseFixture database) : IClas
 
     public async ValueTask DisposeAsync() => await _services.DisposeAsync();
 
-    private Task<IReadOnlyList<string>> IssueAsync(IReadOnlyList<string> prefixes) =>
+    private Task<IReadOnlyList<string>> IssueAsync(IReadOnlyList<string> prefixes) => IssueAsync(prefixes, onAttempt: () => { });
+
+    private Task<IReadOnlyList<string>> IssueAsync(IReadOnlyList<string> prefixes, Action onAttempt) =>
         _services.RunAsync(services =>
             services.GetRequiredService<IUnitOfWork>().RunInTransactionAsync(
-                cancellationToken => services.GetRequiredService<ICodeGenerator>().IssueAsync(prefixes, cancellationToken),
+                cancellationToken =>
+                {
+                    onAttempt();
+                    return services.GetRequiredService<ICodeGenerator>().IssueAsync(prefixes, cancellationToken);
+                },
                 TestContext.Current.CancellationToken));
 }
