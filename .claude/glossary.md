@@ -106,6 +106,12 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Đổi mật khẩu mà mật khẩu hiện tại sai | `CURRENT_PASSWORD_WRONG` | `Invalid` |
 | Lệnh `reset-password` với tên đăng nhập không có | `USER_NOT_FOUND` | `NotFound` |
 | Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
+| Địa chỉ tiệm quá dài | `INVALID_ADDRESS` | `Invalid` |
+| Số điện thoại quá dài hoặc có ký tự khác số, dấu cách, `+ . -` | `INVALID_PHONE` | `Invalid` |
+| Thêm người dùng với tên đăng nhập đã có (M20) | `USERNAME_TAKEN` | `Conflict` |
+| Khoá hoặc hạ vai trò chủ tiệm đang hoạt động cuối cùng (M20, T28) | `LAST_OWNER` | `Conflict` |
+| Chủ tiệm tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình ở M20 (T29) | `CANNOT_CHANGE_SELF` | `Forbidden` |
+| Lọc nhật ký với ngày bắt đầu sau ngày kết thúc | `INVALID_DATE_RANGE` | `Invalid` |
 
 ## Việc ghi nhật ký
 
@@ -116,7 +122,11 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Tạo người dùng (kể cả chủ tiệm đầu tiên ở lệnh `init`) | `CREATE_USER` |
 | Tạo thông tin tiệm ở lệnh `init` | `CREATE_SHOP_SETTINGS` |
 | Người dùng đổi mật khẩu của mình | `CHANGE_PASSWORD` |
-| Đặt lại mật khẩu (lệnh `reset-password`, sau này chủ tiệm ở M20) | `RESET_PASSWORD` |
+| Đặt lại mật khẩu (lệnh `reset-password`, chủ tiệm ở M20) | `RESET_PASSWORD` |
+| Sửa thông tin tiệm (M20) | `UPDATE_SHOP_SETTINGS` |
+| Sửa họ tên, vai trò người dùng (M20) | `UPDATE_USER` |
+| Khoá người dùng (M20) | `LOCK_USER` |
+| Mở khoá người dùng (M20) | `UNLOCK_USER` |
 
 ## Giá trị enum
 

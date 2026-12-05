@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.15 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.16 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,15 @@ Phiên bản 1.15 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.16** (05/12/2026): làm rõ quản lý người dùng và nhật ký ở M20. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 7 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-7-cai-dat-nguoi-dung.md)). Chỗ sửa có ghi chú *(Thêm ở 1.16)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T28 | Sửa người dùng chỉ đổi họ tên và vai trò; tên đăng nhập không đổi. Không hạ được chủ tiệm cuối cùng xuống thu ngân | Nhật ký và người dùng nhớ theo tên đăng nhập. Hạ chủ tiệm cuối cùng thì không ai vào được Cài đặt, giống khoá chủ tiệm cuối cùng | M20 |
+| T29 | Chủ tiệm không tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình ở M20 | Tránh tự đăng xuất hay mất quyền vì bấm nhầm; đổi mật khẩu của mình đã có Đổi mật khẩu (hỏi mật khẩu hiện tại) | M20 |
+| T30 | Đặt lại mật khẩu: chủ tiệm gõ mật khẩu mới hai lần; mọi phiên của người đó kết thúc | Giống lệnh `reset-password` trên máy chủ; gõ hai lần để không đặt nhầm | M20 |
+| T31 | Nhật ký mới nhất trước, lọc theo khoảng ngày và người | Tìm nhanh ai đã làm gì trong một ngày | M20 |
 
 **Thay đổi ở phiên bản 1.15** (05/12/2026): tách tên người dùng thành họ và tên; nút tài khoản trên menu ngang. Người dùng đồng ý ngày 05/12/2026 ([kế hoạch](../work/2026-12-05-ho-ten-nguoi-dung.md)). Chỗ sửa có ghi chú *(Thêm ở 1.15)* hoặc *(Sửa ở 1.15)*.
 

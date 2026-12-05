@@ -510,9 +510,9 @@ Máy tính:
 | Mục đích, người dùng | Thiết lập tiệm; chủ tiệm |
 | Bố cục | 5 mục: Thông tin tiệm · Người dùng · Hình thức thanh toán · Tài khoản và quỹ · Nhật ký |
 | Dữ liệu | Tiệm: tên, địa chỉ, số điện thoại. Người dùng: họ tên đầy đủ, vai trò, trạng thái; form có hai ô "Họ và tên đệm" (không bắt buộc) và "Tên" *(Sửa ở 1.15)*. Hình thức: tên, loại, tài khoản mặc định, thứ tự. Nhật ký: thời gian, người, việc, trước/sau |
-| Nút | **Thêm/Sửa** → form. **Khoá/Mở khoá** người dùng. **Đặt lại mật khẩu**. **Ngừng dùng** hình thức. **Tài khoản và quỹ** → M13 |
+| Nút | **Thêm/Sửa** → form. **Khoá/Mở khoá** người dùng. **Đặt lại mật khẩu**. **Ngừng dùng** hình thức. **Tài khoản và quỹ** → M13. Sửa người dùng chỉ đổi họ tên và vai trò; tên đăng nhập không đổi sau khi tạo. Đặt lại mật khẩu: chủ tiệm gõ mật khẩu mới hai lần, mọi phiên của người đó kết thúc *(Thêm ở 1.16)* |
 | Kiểm tra | Tên tiệm bắt buộc. Tên đăng nhập 4–30 ký tự, không dấu, không trùng. Tên người dùng bắt buộc, họ và tên đệm không bắt buộc, mỗi ô tối đa 50 ký tự *(Thêm ở 1.15)*. Mật khẩu từ 8 ký tự. Hình thức: tên không trùng; loại Tiền mặt hoặc Chuyển khoản, không đổi loại sau khi đã dùng |
-| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Nhật ký chỉ xem |
+| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Nhật ký chỉ xem. Chủ tiệm không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình ở đây; đổi mật khẩu của mình dùng Đổi mật khẩu. Không hạ được chủ tiệm cuối cùng xuống thu ngân. Nhật ký mới nhất trước, lọc theo khoảng ngày và người *(Thêm ở 1.16)* |
 | Máy tính | Danh mục bên trái, nội dung bên phải |
 
 ### M21: Khách hàng và công nợ
