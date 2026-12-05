@@ -67,6 +67,16 @@ describe('danh sách thư mục', () => {
     )
   })
 
+  it('bấm tên thư mục mở danh sách sản phẩm lọc thư mục đó (M10)', async () => {
+    fakeApi({ [`GET ${listPath}`]: listCategories })
+    renderApp('OWNER', '/categories')
+
+    expect(await screen.findByRole('link', { name: 'Xe máy' })).toHaveAttribute(
+      'href',
+      '/products?category=11',
+    )
+  })
+
   it('con của thư mục đã ẩn ghi "Ẩn theo thư mục cha" (T33)', async () => {
     fakeApi({
       [`GET ${listPath}`]: () => jsonResponse(200, [{ ...carWash, isHidden: true }, motorbike]),

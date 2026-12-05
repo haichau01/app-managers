@@ -49,7 +49,14 @@ function CategoryListItem({ row }: { row: CategoryRow }) {
   return (
     <li className={row.parent ? 'category-item category-child' : 'category-item'}>
       <div className="category-text">
-        <span className="category-name">{category.name}</span>
+        {/* M10: bấm dòng mở M11 lọc thư mục đó. M11 là mục cùng cấp với Thư mục trên menu */}
+        <Link
+          className="category-name"
+          to={`../products?category=${String(category.id)}`}
+          relative="path"
+        >
+          {category.name}
+        </Link>
         <span className="note">{category.onSaleProductCount} sản phẩm đang bán</span>
         {visibility !== 'VISIBLE' && (
           <span className="category-hidden">{visibilityLabels[visibility]}</span>

@@ -1,0 +1,167 @@
+import { useMutation } from '@tanstack/react-query'
+import { Link, useNavigate } from 'react-router'
+import { BackLink } from '../../../../shared/BackLink'
+import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
+import { PageHeading } from '../../../../shared/PageHeading'
+import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { formatDecimal, formatMoney } from '../../../../shared/format/money'
+import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import {
+  useNoticeFromPreviousPage,
+  type NoticeState,
+} from '../../../../shared/useNoticeFromPreviousPage'
+import { useCategories } from '../categories/useCategories'
+import { productsApi, type ProductSummary } from './productsApi'
+import { productStatusLabel } from './productLabels'
+import { productNotFoundMessage, useProductFromRoute, useRefreshProducts } from './useProducts'
+import './products.css'
+
+/** M11, một sản phẩm: thông tin, Sửa, Ngừng bán/Bán lại, Xoá khi chưa có trong đơn nào (F06). */
+export function ProductDetailPage() {
+  const query = useProductFromRoute()
+  const state = queryScreenState(query)
+  // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem sản phẩm nào
+  const title = state.kind === 'ready' ? `Sản phẩm: ${state.data.name}` : 'Sản phẩm'
+
+  return (
+    <>
+      <BackLink to=".." label="Sản phẩm" />
+      <PageHeading title={title} />
+      <ScreenStateView
+        state={state}
+        emptyMessage={productNotFoundMessage}
+        onRetry={() => {
+          void query.refetch()
+        }}
+      >
+        {(product) => <ProductDetail product={product} />}
+      </ScreenStateView>
+    </>
+  )
+}
+
+function ProductDetail({ product }: { product: ProductSummary }) {
+  const navigate = useNavigate()
+  const [notice, setNotice] = useNoticeFromPreviousPage()
+
+  return (
+    <div className="product-detail">
+      <ProductFacts product={product} />
+      {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
+      <p className="form-success" role="status">
+        {notice}
+      </p>
+      <StatusControl product={product} onNotice={setNotice} />
+      {/* F06: đã có trong đơn thì chỉ ngừng bán. Xoá xa nút chính Sửa, để khó bấm nhầm */}
+      {!product.hasSales && (
+        <DeleteWithConfirm
+          buttonLabel="Xoá sản phẩm"
+          question={
+            <>
+              Xoá sản phẩm <strong>{product.name}</strong>? Không lấy lại được. Nếu chỉ muốn không
+              bán nữa, hãy ngừng bán.
+            </>
+          }
+          remove={() => productsApi.remove(product.id)}
+          errorMessageOf={errorMessageOf}
+          onAsk={() => {
+            setNotice('')
+          }}
+          onDeleted={async () => {
+            await navigate('..', {
+              relative: 'path',
+              state: { notice: `Đã xoá ${product.code} ${product.name}.` } satisfies NoticeState,
+            })
+          }}
+        />
+      )}
+      <Link className="button-primary full-width sticky-action" to="edit">
+        Sửa
+      </Link>
+    </div>
+  )
+}
+
+function ProductFacts({ product }: { product: ProductSummary }) {
+  const categoriesQuery = useCategories()
+  const categoryName =
+    categoriesQuery.data?.find((category) => category.id === product.categoryId)?.name ?? '…'
+
+  return (
+    <dl className="product-facts">
+      <dt>Mã</dt>
+      <dd>{product.code}</dd>
+      <dt>Thư mục</dt>
+      <dd>{categoryName}</dd>
+      <dt>Giá bán</dt>
+      <dd>
+        {formatMoney(product.salePrice)}
+        {product.requiresPriceAtSale && ' (giá gợi ý, nhập giá khi bán)'}
+      </dd>
+      <dt>Giảm giá</dt>
+      <dd>{discountText(product)}</dd>
+      <dt>Giá sau giảm</dt>
+      <dd>{formatMoney(product.discountedPrice)}</dd>
+      <dt>Đơn vị</dt>
+      <dd>{product.unit ?? 'Không có'}</dd>
+      <dt>Số lượng lẻ</dt>
+      <dd>{product.allowsFractionalQuantity ? 'Cho phép' : 'Không'}</dd>
+      <dt>Giá vốn</dt>
+      <dd>{formatDecimal(product.costPrice)}đ</dd>
+      <dt>Trạng thái</dt>
+      <dd>{productStatusLabel(product.status)}</dd>
+    </dl>
+  )
+}
+
+function discountText(product: ProductSummary): string {
+  if (product.discountType === 'AMOUNT') {
+    return formatMoney(product.discountAmount ?? 0)
+  }
+  if (product.discountType === 'PERCENT') {
+    return `${formatDecimal(product.discountPercent ?? '0')}%`
+  }
+  return 'Không giảm'
+}
+
+/** Ngừng bán: không hiện ở màn bán hàng, vẫn có trong báo cáo cũ (F06). */
+function StatusControl({
+  product,
+  onNotice,
+}: {
+  product: ProductSummary
+  onNotice: (notice: string) => void
+}) {
+  const refreshProducts = useRefreshProducts()
+  const isOnSale = product.status === 'ON_SALE'
+
+  const change = useMutation({
+    mutationFn: () =>
+      isOnSale ? productsApi.discontinue(product.id) : productsApi.resume(product.id),
+    onSuccess: async () => {
+      await refreshProducts()
+      onNotice(isOnSale ? 'Đã ngừng bán.' : 'Đã bán lại.')
+    },
+  })
+
+  return (
+    <div className="product-status-control">
+      <button
+        type="button"
+        className="button full-width"
+        disabled={change.isPending}
+        onClick={() => {
+          onNotice('')
+          change.mutate()
+        }}
+      >
+        {isOnSale ? 'Ngừng bán' : 'Bán lại'}
+      </button>
+      <p className="note">Sản phẩm ngừng bán không hiện ở màn bán hàng, vẫn có trong báo cáo cũ.</p>
+      <p className="form-error" role="alert">
+        {change.isError ? errorMessageOf(change.error) : ''}
+      </p>
+    </div>
+  )
+}
