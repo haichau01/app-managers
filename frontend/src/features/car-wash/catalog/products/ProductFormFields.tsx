@@ -2,7 +2,8 @@ import { selectAllOnFocus } from '../../../../shared/form/selectAllOnFocus'
 import { FieldLayout } from '../../../../shared/form/FieldLayout'
 import { OptionalField } from '../../../../shared/form/OptionalField'
 import { RequiredField } from '../../../../shared/form/RequiredField'
-import { formatMoney, groupThousands, moneyInputDigits } from '../../../../shared/format/money'
+import { formatMoney } from '../../../../shared/format/money'
+import { MoneyInput } from '../../../../shared/form/MoneyInput'
 import type { CategorySummary } from '../categories/categoriesApi'
 import { toCategoryRows } from '../categories/categoryTree'
 import {
@@ -339,46 +340,6 @@ function previewText(preview: ReturnType<typeof previewDiscountedPrice>): string
         ? formatMoney(preview.price)
         : `${formatMoney(preview.price)} (không giảm)`
   }
-}
-
-interface MoneyInputProps {
-  id: string
-  value: string
-  inputRef: (element: HTMLElement | null) => void
-  describedBy: string | undefined
-  isRequired: boolean
-  isInvalid: boolean
-  onChange: (digits: string) => void
-}
-
-/** Ô tiền tự chèn dấu chấm ngăn nghìn (8.5); giữ trong form chỉ chữ số. */
-function MoneyInput({
-  id,
-  value,
-  inputRef,
-  describedBy,
-  isRequired,
-  isInvalid,
-  onChange,
-}: MoneyInputProps) {
-  return (
-    <input
-      ref={inputRef}
-      id={id}
-      className="text-input number-input"
-      type="text"
-      inputMode="numeric"
-      onFocus={selectAllOnFocus}
-      value={groupThousands(value)}
-      autoComplete="off"
-      aria-describedby={describedBy}
-      aria-required={isRequired}
-      aria-invalid={isInvalid}
-      onChange={(event) => {
-        onChange(moneyInputDigits(event.target.value))
-      }}
-    />
-  )
 }
 
 interface SwitchProps {
