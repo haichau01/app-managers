@@ -37,11 +37,7 @@ export function ScreenStateView<TData>({
         </section>
       )
     case 'error':
-      return isNetworkUnavailable(state.error) ? (
-        <OfflineView onRetry={onRetry} />
-      ) : (
-        <ErrorView error={state.error} onRetry={onRetry} />
-      )
+      return <ErrorStateView error={state.error} onRetry={onRetry} />
     case 'offline':
       return <OfflineView onRetry={onRetry} />
     case 'forbidden':
@@ -65,9 +61,16 @@ export function ForbiddenView() {
   )
 }
 
-// Mất mạng khi đang tải là trạng thái mất mạng, không phải lỗi máy chủ
-function isNetworkUnavailable(error: unknown): boolean {
-  return error instanceof ApiError && error.isNetworkUnavailable
+// Mất mạng khi đang tải là trạng thái mất mạng, máy chủ từ chối vì vai trò là không có quyền;
+// chỉ còn lại mới là lỗi (mục 7.0)
+function ErrorStateView({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  if (error instanceof ApiError && error.isNetworkUnavailable) {
+    return <OfflineView onRetry={onRetry} />
+  }
+  if (error instanceof ApiError && error.isForbidden) {
+    return <ForbiddenView />
+  }
+  return <ErrorView error={error} onRetry={onRetry} />
 }
 
 function LoadingView({ onRetry }: { onRetry: () => void }) {

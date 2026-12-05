@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.13, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–5 xong; bước 6 phần máy chủ xong (6a–6e: đăng nhập, phiên, quyền, đổi và đặt lại mật khẩu). Tiếp theo 6f: màn M01 và menu tài khoản trong React, rồi 6g review |
+| Code | Giai đoạn 1: bước 1–5 xong; bước 6 xong 6a–6f (máy chủ, màn M01, đổi mật khẩu, đăng xuất, menu tài khoản). Tiếp theo 6g: review cả bước 6 |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -42,15 +42,31 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Trả lời 7 câu hỏi về ràng buộc dữ liệu (mục 05/12 bên dưới), rồi thêm ràng buộc còn thiếu bằng migration mới
 - [x] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`: `SecurityHeadersTests` qua, đã commit
 - [x] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data: "cache"` khi đăng xuất. Khoá Data Protection không cần: phiên là mã ngẫu nhiên tra trong bảng, không ký bằng Data Protection
-- [ ] Bước 6: bỏ `roleUntilLoginExists` ở `frontend/src/app/App.tsx`, lấy vai trò từ phiên; tạo lại router khi đổi người (đăng xuất thì nạp lại trang)
-- [ ] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng (máy chủ xong); React đưa 401 về đăng nhập, 403 hiện không có quyền (6f)
-- [ ] Bước 6: Đăng xuất là nút gọi POST rồi hỏi theo N28, không phải trang `/logout`; xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
+- [x] Bước 6: bỏ `roleUntilLoginExists` ở `frontend/src/app/App.tsx`, lấy vai trò từ phiên; tạo lại router khi đổi người (đăng xuất thì nạp lại trang)
+- [x] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng (máy chủ xong); React đưa 401 về đăng nhập, 403 hiện không có quyền (6f)
+- [x] Bước 6: Đăng xuất là nút gọi POST, không phải trang `/logout`
+- [ ] Giai đoạn 2, 4: đăng xuất hỏi theo N28 (đơn đang nhập, đơn chờ đồng bộ); xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
+- [ ] Bước 7: M01 hiện tên tiệm (cần API mở không cần đăng nhập, chỉ trả tên tiệm)
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 6, việc 6f: màn đăng nhập M01, đổi mật khẩu, đăng xuất, menu tài khoản**
+
+- [x] Mở app thì hỏi `/api/auth/me`: chưa đăng nhập hiện M01, đã đăng nhập vào app theo vai trò trong phiên (bỏ vai trò cố định). Không tới được máy chủ thì báo mất mạng, có Thử lại
+- [x] M01: hai ô không trống, báo dưới từng ô; câu sai, khoá tạm, bị khoá đúng M01; nút Hiện/Ẩn mật khẩu; Quên mật khẩu chỉ hướng dẫn (16.6); đang gửi thì khoá nút. Đăng nhập xong vào Tổng quan (M02)
+- [x] Mã cài đặt máy: UUID giữ trong localStorage, giữ qua đăng xuất
+- [x] 401 ở bất kỳ API nào: về M01, báo "Phiên đăng nhập đã hết" (mục 3.3, không phải đăng xuất). 403 `FORBIDDEN` hiện trạng thái không có quyền; 403 khác mã (khoá tạm) vẫn là lỗi có câu riêng
+- [x] Đổi mật khẩu (`/account/password`): mật khẩu hiện tại, mới, nhập lại; lỗi máy chủ báo dưới đúng ô; xong về M01, nhắc đăng nhập bằng mật khẩu mới. Độ dài do máy chủ kiểm tra, React chỉ ghi gợi ý
+- [x] Đăng xuất là nút ở cuối "Thêm" và "Tài khoản tôi"; xong thì nạp lại trang để bỏ dữ liệu của người cũ. Phiên đã hết ở máy chủ thì coi như đã đăng xuất
+- [x] T20: chủ tiệm có tên người dùng ở góc phải menu ngang, bấm mở Đổi mật khẩu, Đăng xuất; Esc hoặc bấm ra ngoài thì đóng. Thu ngân giữ "Tài khoản tôi" theo 3.2
+- 80 test React qua (thêm 33); lint, định dạng, build qua
+- Đã thử bằng Chrome với bộ thử: đăng nhập tên không có thật thì máy chủ thật trả đúng câu M01 (qua kiểm tra `Origin`, mã cài đặt). Bố cục sau đăng nhập xem bằng phiên giả: 360, 1.200, 1.280 px, chữ 100% và 130% không tràn ngang, vùng bấm từ 48 px. Chưa đăng nhập thật được vì không có mật khẩu bộ thử; chưa thử đổi mật khẩu, đăng xuất với máy chủ thật
+- Khác tài liệu, có lý do: thêm ô "Nhập lại mật khẩu mới" (tránh tự khoá mình vì gõ nhầm, lệnh `reset-password` cũng hỏi hai lần); nút chính của M01 và Đổi mật khẩu nằm theo form, không cố định dưới (8.3) vì form ngắn, cố định dưới sẽ bị bàn phím che; M01 chưa hiện tên tiệm vì chưa có API (bước 7)
+- `/favicon.ico` trả 404 (có từ bước 1, chưa có biểu tượng app)
 
 **Bước 6, phần máy chủ (6a–6e): đăng nhập, phiên, quyền**
 

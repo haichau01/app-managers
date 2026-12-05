@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { LogoutButton } from '../features/auth/LogoutButton'
 import { homePath } from '../shared/homePath'
 import { PageHeading } from '../shared/PageHeading'
 import { serverErrorMessage } from '../shared/api/errorMessages'
@@ -17,7 +18,7 @@ export function ComingSoonPage({ page }: { page: AppPage }) {
   )
 }
 
-/** Trang chỉ là danh sách liên kết: "Thêm" của chủ tiệm, "Tài khoản tôi". */
+/** Trang danh sách liên kết, cuối cùng là Đăng xuất: "Thêm" của chủ tiệm, "Tài khoản tôi" (mục 3.2). */
 export function MenuListPage({ title, items }: { title: string; items: readonly MenuItem[] }) {
   return (
     <>
@@ -28,6 +29,9 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
             <Link to={item.path}>{item.label}</Link>
           </li>
         ))}
+        <li>
+          <LogoutButton className="menu-list-button" />
+        </li>
       </ul>
     </>
   )

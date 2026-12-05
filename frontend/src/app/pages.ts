@@ -35,7 +35,6 @@ export const appPages = {
     allowedRoles: everyone,
     readyInPhase: 1,
   },
-  logout: { path: '/logout', title: 'Đăng xuất', allowedRoles: everyone, readyInPhase: 1 },
 } as const satisfies Record<string, AppPage>
 
 /** Trang chỉ là danh sách liên kết, có sẵn từ bước 5. */

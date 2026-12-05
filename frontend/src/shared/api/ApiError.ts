@@ -4,6 +4,12 @@ export const ClientErrorCode = {
   invalidResponse: 'INVALID_RESPONSE',
 } as const
 
+/** Mã lỗi chung của máy chủ mà phần chung của React cần nhận ra (.claude/glossary.md, "Mã lỗi API chung"). */
+export const CommonErrorCode = {
+  unauthenticated: 'UNAUTHENTICATED',
+  forbidden: 'FORBIDDEN',
+} as const
+
 export type FieldErrors = Readonly<Record<string, readonly string[]>>
 
 /**
@@ -29,5 +35,18 @@ export class ApiError extends Error {
    */
   get isNetworkUnavailable(): boolean {
     return this.code === ClientErrorCode.networkUnavailable
+  }
+
+  /** Chưa đăng nhập hoặc phiên đã hết (401). */
+  get isUnauthenticated(): boolean {
+    return this.code === CommonErrorCode.unauthenticated
+  }
+
+  /**
+   * Đã đăng nhập nhưng vai trò không được làm việc này (bảng 2.2): màn hiện trạng thái không có quyền.
+   * So theo mã, không theo 403: khoá tạm khi đăng nhập cũng là 403 nhưng có mã riêng.
+   */
+  get isForbidden(): boolean {
+    return this.code === CommonErrorCode.forbidden
   }
 }

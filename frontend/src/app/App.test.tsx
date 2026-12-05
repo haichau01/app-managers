@@ -1,0 +1,109 @@
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CurrentUser } from '../features/auth/authApi'
+import { notifySessionExpired } from '../shared/api/sessionExpiry'
+import { fakeApi, jsonResponse, noContentResponse, problemResponse } from '../test/fakeApi'
+import { App } from './App'
+
+const owner: CurrentUser = { userId: 1, displayName: 'Chị Lan', role: 'OWNER' }
+const cashier: CurrentUser = { userId: 2, displayName: 'Bé Na', role: 'CASHIER' }
+
+const notSignedIn = () => problemResponse(401, 'UNAUTHENTICATED')
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/')
+  localStorage.clear()
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+async function findLoginPage() {
+  return screen.findByRole('button', { name: 'Đăng nhập' })
+}
+
+describe('App', () => {
+  it('chưa đăng nhập thì hiện màn đăng nhập', async () => {
+    fakeApi({ 'GET /api/auth/me': notSignedIn })
+
+    render(<App />)
+
+    expect(await findLoginPage()).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('phiên còn thì vào app với menu theo vai trò trong phiên', async () => {
+    fakeApi({ 'GET /api/auth/me': () => jsonResponse(200, cashier) })
+
+    render(<App />)
+
+    const bottomMenu = await screen.findByRole('navigation', { name: 'Menu dưới' })
+    expect(bottomMenu).toHaveTextContent('Tài khoản tôi')
+    expect(bottomMenu).not.toHaveTextContent('Sổ quỹ')
+  })
+
+  it('đăng nhập xong vào Tổng quan (M01 → M02)', async () => {
+    window.history.replaceState(null, '', '/settings')
+    fakeApi({
+      'GET /api/auth/me': notSignedIn,
+      'POST /api/auth/login': () => jsonResponse(200, owner),
+    })
+    render(<App />)
+    await findLoginPage()
+
+    fireEvent.change(screen.getByLabelText(/Tên đăng nhập/), { target: { value: 'lan' } })
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu/), { target: { value: 'mat-khau' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }))
+
+    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByRole('navigation', { name: 'Menu dưới' })).toHaveTextContent('Sổ quỹ')
+  })
+
+  it('phiên hết giữa chừng thì về đăng nhập và báo lý do (mục 3.3)', async () => {
+    fakeApi({ 'GET /api/auth/me': () => jsonResponse(200, owner) })
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Tổng quan' })
+
+    act(() => {
+      notifySessionExpired()
+    })
+
+    expect(await findLoginPage()).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Phiên đăng nhập đã hết')
+  })
+
+  it('đổi mật khẩu xong thì về đăng nhập và nhắc dùng mật khẩu mới', async () => {
+    window.history.replaceState(null, '', '/account/password')
+    fakeApi({
+      'GET /api/auth/me': () => jsonResponse(200, cashier),
+      'POST /api/auth/change-password': () => noContentResponse(),
+    })
+    render(<App />)
+    await screen.findByRole('heading', { name: 'Đổi mật khẩu' })
+
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu hiện tại/), { target: { value: 'cu-12345' } })
+    fireEvent.change(screen.getByLabelText(/^Mật khẩu mới/), { target: { value: 'moi-12345' } })
+    fireEvent.change(screen.getByLabelText(/^Nhập lại mật khẩu mới/), {
+      target: { value: 'moi-12345' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }))
+
+    expect(await findLoginPage()).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Đã đổi mật khẩu')
+  })
+
+  it('không tới được máy chủ khi mở app thì báo mất mạng, Thử lại được', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new TypeError('Failed'))
+      .mockResolvedValue(jsonResponse(200, owner))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument()
+  })
+})

@@ -92,4 +92,17 @@ describe('ScreenStateView', () => {
     expect(screen.getByText('Bạn không có quyền xem mục này')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Về Tổng quan' })).toHaveAttribute('href', '/')
   })
+
+  it('máy chủ trả 403 FORBIDDEN thì báo không có quyền, không phải lỗi', () => {
+    renderState({ kind: 'error', error: new ApiError(403, 'FORBIDDEN') })
+
+    expect(screen.getByText('Bạn không có quyền xem mục này')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument()
+  })
+
+  it('403 có mã khác FORBIDDEN vẫn là lỗi có câu riêng', () => {
+    renderState({ kind: 'error', error: new ApiError(403, 'USER_LOCKED') })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Tài khoản đã bị khoá')
+  })
 })

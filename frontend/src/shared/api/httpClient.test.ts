@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from './ApiError'
 import { errorMessageOf, serverErrorMessage } from './errorMessages'
 import { httpClient } from './httpClient'
+import { onSessionExpired } from './sessionExpiry'
 
 function respondWith(response: Response) {
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response)
@@ -110,6 +111,29 @@ describe('httpClient', () => {
       await expect(httpClient.get(path)).rejects.toThrow('/api/')
     },
   )
+
+  it('401 thì báo phiên đã hết cho app rồi vẫn ném lỗi', async () => {
+    respondWith(jsonResponse(401, { code: 'UNAUTHENTICATED' }))
+    const listener = vi.fn<() => void>()
+    const stopListening = onSessionExpired(listener)
+
+    const error = await catchApiError(httpClient.get('/api/auth/me'))
+    stopListening()
+
+    expect(listener).toHaveBeenCalledOnce()
+    expect(error.isUnauthenticated).toBe(true)
+  })
+
+  it('403 không báo phiên đã hết', async () => {
+    respondWith(jsonResponse(403, { code: 'FORBIDDEN' }))
+    const listener = vi.fn<() => void>()
+    const stopListening = onSessionExpired(listener)
+
+    await catchApiError(httpClient.get('/api/settings'))
+    stopListening()
+
+    expect(listener).not.toHaveBeenCalled()
+  })
 })
 
 describe('errorMessageOf', () => {

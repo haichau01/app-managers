@@ -1,0 +1,39 @@
+/* M01: một cột trên điện thoại; máy tính khung ở giữa rộng khoảng 400 px */
+.login-page {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.login-page h1 {
+  text-align: center;
+}
+
+.login-notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+
+.forgot-password {
+  margin-top: 1rem;
+}
+
+/* Dòng Quên mật khẩu bấm được, cao 48 px như nút (8.3) */
+.forgot-password summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forgot-password ul {
+  margin: 0;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  border-radius: var(--radius);
+  background: var(--color-card);
+}

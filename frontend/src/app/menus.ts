@@ -57,7 +57,7 @@ export const topMenus: Readonly<Record<UserRole, RoleMenu>> = {
   },
 }
 
-// Mục "Thêm" của chủ tiệm
+// Mục "Thêm" của chủ tiệm; Đăng xuất là nút ở cuối danh sách (MenuListPage), không phải trang
 export const moreMenuItems: readonly MenuItem[] = [
   item(appPages.categories),
   item(appPages.products),
@@ -66,11 +66,14 @@ export const moreMenuItems: readonly MenuItem[] = [
   item(appPages.reports),
   item(appPages.settings),
   item(appPages.changePassword),
-  item(appPages.logout),
 ]
 
-// "Tài khoản tôi" chỉ có đổi mật khẩu và đăng xuất
-export const accountMenuItems: readonly MenuItem[] = [
-  item(appPages.changePassword),
-  item(appPages.logout),
-]
+// "Tài khoản tôi" chỉ có đổi mật khẩu và đăng xuất (nút ở cuối danh sách)
+export const accountMenuItems: readonly MenuItem[] = [item(appPages.changePassword)]
+
+// Menu ngang của chủ tiệm không có Thêm nên có thêm tên người dùng ở góc phải (T20);
+// thu ngân đã có mục Tài khoản tôi (mục 3.2)
+export const hasTopAccountMenu: Readonly<Record<UserRole, boolean>> = {
+  OWNER: true,
+  CASHIER: false,
+}

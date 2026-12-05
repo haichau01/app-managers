@@ -19,3 +19,22 @@
   padding: 0.5rem 1rem;
   text-decoration: none;
 }
+
+/* Đăng xuất là nút nhưng trông như một dòng của danh sách; lỗi (nếu có) hiện ngay dưới */
+.menu-list-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-list .form-error {
+  padding: 0 1rem 0.5rem;
+}

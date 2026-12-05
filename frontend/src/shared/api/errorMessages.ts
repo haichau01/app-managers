@@ -1,4 +1,4 @@
-import { ApiError, ClientErrorCode } from './ApiError'
+import { ApiError, ClientErrorCode, CommonErrorCode } from './ApiError'
 
 // Câu chung khi lỗi máy chủ (mục 7.0)
 export const serverErrorMessage = 'Chưa thực hiện được. Vui lòng thử lại.'
@@ -10,6 +10,15 @@ const messageByCode: Readonly<Record<string, string>> = {
   [ClientErrorCode.networkUnavailable]: networkUnavailableMessage,
   VALIDATION_FAILED: 'Thông tin nhập chưa đúng. Kiểm tra các ô báo đỏ.',
   NOT_FOUND: 'Không tìm thấy dữ liệu này. Có thể đã bị xoá hoặc đổi.',
+  [CommonErrorCode.unauthenticated]: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+  [CommonErrorCode.forbidden]: 'Bạn không có quyền làm việc này.',
+  // Đăng nhập, đổi mật khẩu (M01, F01): câu theo M01
+  INVALID_CREDENTIALS: 'Tên đăng nhập hoặc mật khẩu không đúng',
+  LOGIN_TEMPORARILY_LOCKED: 'Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu',
+  USER_LOCKED: 'Tài khoản đã bị khoá, liên hệ chủ tiệm',
+  CURRENT_PASSWORD_WRONG: 'Mật khẩu hiện tại không đúng',
+  PASSWORD_TOO_SHORT: 'Mật khẩu mới phải có ít nhất 8 ký tự',
+  PASSWORD_TOO_LONG: 'Mật khẩu mới chỉ được tối đa 128 ký tự',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

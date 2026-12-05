@@ -116,10 +116,16 @@ html {
     background: var(--color-card);
   }
 
-  .top-menu ul {
+  .top-menu-bar {
+    display: flex;
+    align-items: center;
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1rem;
+    gap: var(--touch-gap);
+  }
+
+  .top-menu ul {
     gap: var(--touch-gap);
     align-items: center;
   }

@@ -122,6 +122,55 @@ button {
   cursor: not-allowed;
 }
 
+/* Form: nhãn trên ô, lỗi ngay dưới ô; ô cao 48 px, bo góc 12 px, ô bắt buộc có * đỏ (mục 8.3) */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+input {
+  font: inherit;
+}
+
+.text-input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.text-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.button-primary.full-width {
+  width: 100%;
+}
+
 .note {
   font-size: var(--font-size-note);
   color: var(--color-text-muted);
@@ -135,4 +184,8 @@ button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.required-mark {
+  color: var(--color-danger);
 }

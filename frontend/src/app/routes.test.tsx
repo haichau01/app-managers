@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { SessionContext } from '../features/auth/session'
 import type { UserRole } from '../features/auth/userRole'
 import { accountMenuItems, bottomMenus, moreMenuItems, topMenus, type MenuItem } from './menus'
 import { appPages, canOpen, menuPages } from './pages'
@@ -8,7 +9,15 @@ import { createAppRoutes } from './routes'
 
 function openApp(role: UserRole, path = '/') {
   const router = createMemoryRouter(createAppRoutes(role), { initialEntries: [path] })
-  render(<RouterProvider router={router} />)
+  const session = {
+    user: { userId: 1, displayName: 'Chị Lan', role },
+    endAfterPasswordChange: () => undefined,
+  }
+  render(
+    <SessionContext value={session}>
+      <RouterProvider router={router} />
+    </SessionContext>,
+  )
 }
 
 function menuLabels(name: string): string[] {
@@ -80,8 +89,50 @@ describe('menu', () => {
       'Báo cáo',
       'Cài đặt',
       'Đổi mật khẩu',
-      'Đăng xuất',
     ])
+    expect(
+      within(screen.getByRole('main')).getByRole('button', { name: 'Đăng xuất' }),
+    ).toBeInTheDocument()
+  })
+
+  it('Tài khoản tôi của thu ngân có Đổi mật khẩu và nút Đăng xuất', () => {
+    openApp('CASHIER', '/account')
+
+    const main = screen.getByRole('main')
+    expect(within(main).getByRole('link', { name: 'Đổi mật khẩu' })).toBeInTheDocument()
+    expect(within(main).getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
+  })
+
+  it('chủ tiệm: tên người dùng ở góc phải menu ngang mở Đổi mật khẩu, Đăng xuất (T20)', () => {
+    openApp('OWNER')
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    const toggle = within(menu).getByRole('button', { name: 'Chị Lan' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    fireEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(within(menu).getByRole('link', { name: 'Đổi mật khẩu' })).toBeVisible()
+    expect(within(menu).getByRole('button', { name: 'Đăng xuất' })).toBeVisible()
+  })
+
+  it('menu tài khoản đóng khi bấm Esc và trả focus về tên người dùng', () => {
+    openApp('OWNER')
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    const toggle = within(menu).getByRole('button', { name: 'Chị Lan' })
+    fireEvent.click(toggle)
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveFocus()
+  })
+
+  it('thu ngân: menu ngang không có tên người dùng vì đã có Tài khoản tôi', () => {
+    openApp('CASHIER')
+
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    expect(within(menu).queryByRole('button', { name: 'Chị Lan' })).not.toBeInTheDocument()
   })
 
   it('đánh dấu mục đang mở', () => {
@@ -113,6 +164,13 @@ describe('trang', () => {
       expect(screen.getByRole('heading', { name: 'Không có quyền' })).toBeInTheDocument()
     },
   )
+
+  it('Đổi mật khẩu là màn đã làm, không còn câu báo giai đoạn', () => {
+    openApp('CASHIER', '/account/password')
+
+    expect(screen.getByRole('heading', { name: 'Đổi mật khẩu' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Mật khẩu hiện tại/)).toBeInTheDocument()
+  })
 
   it('đường dẫn không có thì báo không tìm thấy', () => {
     openApp('OWNER', '/khong-co')
