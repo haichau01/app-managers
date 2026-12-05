@@ -95,6 +95,10 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Tên đăng nhập không phải 4–30 ký tự không dấu | `INVALID_USERNAME` | `Invalid` |
 | Mật khẩu dưới 8 ký tự | `PASSWORD_TOO_SHORT` | `Invalid` |
 | Mật khẩu quá 128 ký tự | `PASSWORD_TOO_LONG` | `Invalid` |
+| Đăng nhập sai tên hoặc mật khẩu (không nói rõ cái nào, F01) | `INVALID_CREDENTIALS` | `Invalid` |
+| Đăng nhập khi đang khoá tạm vì sai 5 lần (M01) | `LOGIN_TEMPORARILY_LOCKED` | `Forbidden` |
+| Đăng nhập đúng mật khẩu nhưng chủ tiệm đã khoá tài khoản (T4) | `USER_LOCKED` | `Forbidden` |
+| Mã cài đặt app gửi lên không phải UUID | `INVALID_INSTALLATION_ID` | `Invalid` |
 | Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 
 ## Việc ghi nhật ký

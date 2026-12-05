@@ -19,4 +19,14 @@ internal sealed class PasswordHasher : IPasswordHasher
 
     // Hàm băm của ASP.NET không dùng tới người dùng; truyền null để không phải tạo User giả
     public string Hash(string password) => Hasher.HashPassword(user: null!, password);
+
+    public PasswordCheck Verify(string passwordHash, string password) =>
+        Hasher.VerifyHashedPassword(user: null!, passwordHash, password) switch
+        {
+            PasswordVerificationResult.Success => PasswordCheck.Correct,
+
+            // Mã băm cũ hơn (ít vòng hơn, thuật toán cũ): đúng mật khẩu, nên băm lại bằng mức hiện tại
+            PasswordVerificationResult.SuccessRehashNeeded => PasswordCheck.CorrectButHashOutdated,
+            _ => PasswordCheck.Wrong,
+        };
 }

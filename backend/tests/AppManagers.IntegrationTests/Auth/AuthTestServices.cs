@@ -1,0 +1,83 @@
+using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Security;
+using AppManagers.IntegrationTests.Database;
+using AppManagers.IntegrationTests.Persistence;
+using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Auth.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AppManagers.IntegrationTests.Auth;
+
+/// <summary>Dịch vụ đăng nhập nối như Program.cs, với đồng hồ test chỉnh được để thử khoá 15 phút, phiên 30 ngày.</summary>
+internal sealed class AuthTestServices : IAsyncDisposable
+{
+    public const string Password = "mat-khau-dung";
+
+    private readonly AppServices _services;
+
+    public AuthTestServices(MigratedDatabaseFixture database)
+    {
+        _services = new AppServices(database, services => services
+            .AddSingleton<TimeProvider>(Clock)
+            .AddAppManagersSecurity()
+            .AddScoped<LoginService>()
+            .AddScoped<SessionService>());
+    }
+
+    public TestClock Clock { get; } = new(new DateTimeOffset(2026, 12, 5, 2, 0, 0, TimeSpan.Zero));
+
+    /// <summary>Người dùng mới, tên riêng cho từng test vì các test trong lớp dùng chung cơ sở dữ liệu.</summary>
+    public Task<string> CreateUserAsync() =>
+        _services.RunAsync(async services =>
+        {
+            var username = $"user{Guid.NewGuid():N}"[..20];
+            var passwordHash = services.GetRequiredService<IPasswordHasher>().Hash(Password);
+            var unitOfWork = services.GetRequiredService<IUnitOfWork>();
+            await unitOfWork.RunInTransactionAsync(
+                _ =>
+                {
+                    services.GetRequiredService<IUserRepository>().Add(User.CreateOwner(username, "Người thử", passwordHash, Clock.GetUtcNow()));
+                    return Task.FromResult(true);
+                },
+                TestContext.Current.CancellationToken);
+            return username;
+        });
+
+    public Task<LoginResult> LoginAsync(string username, string password, string installationId) =>
+        _services.RunAsync(services => services.GetRequiredService<LoginService>()
+            .LoginAsync(new LoginRequest(username, password, installationId, "Android, Chrome"), TestContext.Current.CancellationToken));
+
+    public Task<SignedInUser?> AuthenticateAsync(string token) =>
+        _services.RunAsync(services => services.GetRequiredService<SessionService>()
+            .AuthenticateAsync(token, TestContext.Current.CancellationToken));
+
+    public Task LogoutAsync(long sessionId) =>
+        _services.RunAsync(async services =>
+        {
+            await services.GetRequiredService<SessionService>().LogoutAsync(sessionId, TestContext.Current.CancellationToken);
+            return true;
+        });
+
+    public Task<TResult> QueryAsync<TResult>(Func<AppDbContext, Task<TResult>> query) =>
+        _services.RunAsync(services => query(services.GetRequiredService<AppDbContext>()));
+
+    public Task LockByOwnerAsync(string username) =>
+        QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
+            $"UPDATE users SET status = 'LOCKED' WHERE username = {username}",
+            TestContext.Current.CancellationToken));
+
+    public ValueTask DisposeAsync() => _services.DisposeAsync();
+
+    public static string NewInstallationId() => Guid.NewGuid().ToString();
+}
+
+internal sealed class TestClock(DateTimeOffset start) : TimeProvider
+{
+    private DateTimeOffset _now = start;
+
+    public override DateTimeOffset GetUtcNow() => _now;
+
+    public void Advance(TimeSpan duration) => _now += duration;
+}

@@ -22,6 +22,8 @@ public static class PersistenceSetup
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<IAuditLogger, AuditLogger>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IDeviceRepository, DeviceRepository>();
+        services.AddScoped<IUserSessionRepository, UserSessionRepository>();
         services.AddScoped<IShopSettingsRepository, ShopSettingsRepository>();
         // Giờ máy chủ (mục 16.2); test thay bằng giờ cố định
         services.TryAddSingleton(TimeProvider.System);

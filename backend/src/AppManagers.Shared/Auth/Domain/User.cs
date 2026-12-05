@@ -18,7 +18,9 @@ public sealed partial class User
     // M01: sai 5 lần liên tiếp thì khoá 15 phút
     public const int MaxFailedLogins = 5;
 
-    public static readonly TimeSpan TemporaryLockDuration = TimeSpan.FromMinutes(15);
+    public const int TemporaryLockMinutes = 15;
+
+    public static readonly TimeSpan TemporaryLockDuration = TimeSpan.FromMinutes(TemporaryLockMinutes);
 
     private User()
     {
