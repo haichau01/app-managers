@@ -34,7 +34,7 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | Bố cục | Tên tiệm → Tên đăng nhập → Mật khẩu (nút hiện/ẩn) → Đăng nhập → Quên mật khẩu |
 | Dữ liệu | Tên tiệm; chưa đặt thì hiện "Quản lý rửa xe" |
 | Nút | **Đăng nhập** → M02. **Quên mật khẩu** → hướng dẫn: thu ngân nhờ chủ tiệm đặt lại; chủ tiệm nhờ admin đặt lại (mục 16.6) |
-| Kiểm tra | Hai ô không trống. Sai 5 lần liên tiếp: khoá 15 phút; tên không có thật cũng đếm như vậy để câu báo giống tên có thật *(Thêm ở 1.14)*. Một máy thử quá 10 lần trong 15 phút thì tạm chặn máy đó *(Thêm ở 1.14)* |
+| Kiểm tra | Hai ô không trống. Sai 5 lần liên tiếp: khoá 15 phút; tên không có thật cũng đếm như vậy để câu báo giống tên có thật *(Thêm ở 1.14)*. Một máy thử quá 10 lần trong 15 phút với cùng một tên, hoặc quá 60 lần với mọi tên, thì tạm chặn *(Sửa ở 1.19)* |
 | Trạng thái riêng | Sai: "Tên đăng nhập hoặc mật khẩu không đúng". Khoá tạm vì sai 5 lần: "Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu". Bị chủ tiệm khoá: "Tài khoản đã bị khoá, liên hệ chủ tiệm". Máy bị tạm chặn: "Thử quá nhiều lần. Đợi 15 phút rồi thử lại" *(Thêm ở 1.14)* |
 | Máy tính | Khung ở giữa, rộng khoảng 400 px |
 

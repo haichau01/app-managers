@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.18 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.19 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,15 @@ Phiên bản 1.18 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.19** (06/12/2026): giới hạn thử đăng nhập, giá vốn, giảm giá 0, thu thiếu khi giảm %. Người dùng chốt ngày 06/12/2026, khi rà giai đoạn 1 ([rà soát](../work/2026-12-06-ra-soat-giai-doan-1.md)). Chỗ sửa có ghi chú *(Sửa ở 1.19)* hoặc *(Thêm ở 1.19)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T36 | Thay T21: chặn theo địa chỉ cùng tên đăng nhập (10 lần trong 15 phút); mọi tên từ một địa chỉ cộng lại quá 60 lần thì chặn cả địa chỉ | Máy chủ có thể thấy mọi điện thoại chung một địa chỉ; chỉ chia theo địa chỉ thì một người chặn được việc đăng nhập của cả tiệm | Mục 11.3, M01 |
+| T37 | Giá vốn từ 0, tối đa 4 số lẻ, dấu chấm ngăn nghìn, dấu phẩy là số lẻ | Gõ "185.000" từng bị hiểu là 185đ, lợi nhuận sai nghìn lần | Mục 5.2 |
+| T38 | Giảm giá mặc định 0đ hoặc 0% coi như không giảm | Dòng đơn không hiện "Giảm 0đ" vô nghĩa | Mục 5.2 |
+| T39 | Thu thiếu ở đơn giảm cả đơn theo %: đổi sang giảm VNĐ, cộng thêm phần thiếu | Giữ % thì số tiền giảm không còn bằng làm tròn(tổng × %), khó kiểm tra | Mục 4.10, quy tắc 8 |
 
 **Thay đổi ở phiên bản 1.18** (05/12/2026): giảm giá khi nhập giá lúc bán, công tắc theo dõi kho ở M11. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 9 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-9-san-pham.md)). Chỗ sửa có ghi chú *(Sửa ở 1.18)* hoặc *(Thêm ở 1.18)*.
 
@@ -66,7 +75,7 @@ Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để 
 
 | # | Thay đổi | Vì sao | Ở đâu |
 |---|---|---|---|
-| T21 | Một máy thử đăng nhập hoặc đổi mật khẩu quá 10 lần trong 15 phút thì tạm chặn máy đó | Người lạ trong Wi-Fi tiệm biết tên đăng nhập là khoá được chủ tiệm mãi, và gửi dồn làm máy chủ chậm | M01, mục 11.3 |
+| T21 | Một máy thử đăng nhập hoặc đổi mật khẩu quá 10 lần trong 15 phút thì tạm chặn máy đó | Người lạ trong Wi-Fi tiệm biết tên đăng nhập là khoá được chủ tiệm mãi, và gửi dồn làm máy chủ chậm | M01, mục 11.3. Thay bằng T36 ở 1.19 |
 | T22 | Đổi mật khẩu nhập sai mật khẩu hiện tại thì tính vào 5 lần sai | Người cầm máy đang đăng nhập không được thử mật khẩu mãi | Mục 11.3 |
 | T23 | Tên không có thật cũng đếm 5 lần sai rồi báo khoá tạm | Câu "Đã nhập sai 5 lần" không còn cho người lạ biết tên nào có thật (F01) | M01 |
 | T24 | Nút chính của form ngắn nằm ngay dưới ô cuối | Bàn phím dễ che nút cố định dưới, nhất là trên iPhone | Mục 8.3 |

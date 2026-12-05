@@ -479,7 +479,7 @@ flowchart TD
 7. Còn đơn chờ đồng bộ hoặc chờ xác nhận thì không đăng xuất được. Đơn chờ quá 24 giờ: cảnh báo đỏ.
 8. `[ĐX]` (N24) **Đơn vướng có số tiền lệch.** Màn xử lý hiện cả hai số: số thực giữ (đã trừ tiền thối) và số máy chủ tính. Đơn có ghi nợ thì so **thực giữ + phần ghi nợ** với số máy chủ tính; phần ghi nợ giữ nguyên, không bị coi là thu thiếu.
    - Thu **dư**: hoá đơn ghi số máy chủ tính. Phần dư ghi phiếu **thu khác** vào quỹ đã nhận, lấy từ khoản tiền mặt trước, thiếu thì lấy từ các khoản sau cùng. Trả lại khách thì chủ tiệm tạo phiếu chi. Ví dụ thực giữ 95.000đ, máy chủ tính 90.000đ: hoá đơn 90.000đ, thu khác 5.000đ.
-   - Thu **thiếu**: cộng phần thiếu vào giảm giá cả đơn (VNĐ) rồi chia lại theo quy tắc 5 mục 6.1. Ví dụ thực giữ 85.000đ, máy chủ tính 90.000đ: giảm thêm 5.000đ, hoá đơn 85.000đ.
+   - Thu **thiếu**: cộng phần thiếu vào giảm giá cả đơn (VNĐ) rồi chia lại theo quy tắc 5 mục 6.1. Ví dụ thực giữ 85.000đ, máy chủ tính 90.000đ: giảm thêm 5.000đ, hoá đơn 85.000đ. Đơn đang giảm cả đơn theo % thì đổi sang giảm VNĐ: mức giảm mới = số tiền giảm % đã tính + phần thiếu *(Thêm ở 1.19)*.
    - Huỷ hoá đơn này thì chỉ hoàn số ghi trên hoá đơn; phiếu thu khác giữ nguyên.
 9. Đơn tạo khi xử lý giữ mã lần thanh toán. Mã chống trùng đã thuộc đơn khác thì máy chủ sinh mã mới. Đơn lưu tạm gốc không tự đổi; nếu còn thì app nhắc chủ tiệm kiểm tra và huỷ.
 10. `[ĐX]` (N26) **Gửi hộ.** Người bán bị khoá hoặc không đăng nhập lại được thì chủ tiệm đăng nhập trên chính điện thoại đó, mở M25 và bấm **Gửi hộ**. Máy chủ kiểm tra người gửi là chủ tiệm, lưu cả người bán và người gửi. Mã đã ghi trước đó thì trả về kết quả cũ; còn lại đều vào Chờ xử lý, không tự thành hoá đơn. Thu ngân khác đăng nhập trên máy đó không xem và không gửi được các đơn này.

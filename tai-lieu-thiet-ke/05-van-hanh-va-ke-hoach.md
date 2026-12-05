@@ -32,7 +32,7 @@ Hai phiên bản lớn mới nhất của Chrome, Edge và Safari; Android 10 v�
 - Kiểm tra quyền ở máy chủ cho mọi yêu cầu.
 - Tự đăng xuất sau 30 ngày không dùng. Đổi mật khẩu hoặc khoá người dùng thì đăng xuất mọi thiết bị của người đó.
 - Đổi mật khẩu mà nhập sai mật khẩu hiện tại thì tính vào số lần sai của M01: sai 5 lần liên tiếp thì khoá 15 phút *(Thêm ở 1.14)*.
-- Một máy gửi quá 10 lần đăng nhập hoặc đổi mật khẩu trong 15 phút thì máy chủ tạm chặn máy đó, để người lạ trong cùng Wi-Fi không khoá mãi được tài khoản hay làm máy chủ chậm. Khi lên VPS, mọi máy của tiệm có thể chung một địa chỉ: xem lại mức này *(Thêm ở 1.14)*.
+- Một địa chỉ thử đăng nhập quá 10 lần trong 15 phút với **cùng một tên đăng nhập**, hoặc đổi mật khẩu quá 10 lần với cùng một tài khoản, thì máy chủ tạm chặn địa chỉ đó với tên đó. Mọi lần thử từ một địa chỉ cộng lại quá 60 lần trong 15 phút thì chặn cả địa chỉ, để không ai làm máy chủ chậm. Chia theo cả tên vì máy chủ có thể thấy mọi điện thoại của tiệm chung một địa chỉ (Docker Desktop, VPS): chỉ chia theo địa chỉ thì một người trong Wi-Fi tiệm chặn được việc đăng nhập của cả tiệm *(Sửa ở 1.19)*.
 - Số tài khoản chỉ hiện 3 số cuối, trừ form sửa của chủ tiệm.
 - Tên, số điện thoại và biển số khách là thông tin cá nhân: chỉ dùng để phục vụ đơn hàng và chỉ người đăng nhập mới xem được.
 

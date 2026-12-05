@@ -39,11 +39,12 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | Tên | Có | 1–100 ký tự. Trùng tên trong cùng thư mục: cảnh báo, vẫn cho lưu |
 | Thư mục | Có | Tự điền thư mục đang mở |
 | Giá bán | Có | Số nguyên từ 0 đến 999.999.999 |
-| Giảm giá mặc định | Không | VNĐ: từ 0 đến giá bán. %: từ 0 đến 100, tối đa 2 số lẻ |
+| Giảm giá mặc định | Không | VNĐ: từ 0 đến giá bán. %: từ 0 đến 100, tối đa 2 số lẻ. Mức giảm 0 (0đ hoặc 0%) coi như không giảm: lưu là không có giảm giá, dòng đơn cũng không ghi "Giảm 0đ" *(Thêm ở 1.19)* |
 | Đơn vị | Không | Chọn gợi ý (lần, lít, cái, chai, bộ) hoặc tự gõ; tối đa 20 ký tự |
 | Ảnh | Không | JPG hoặc PNG, tối đa 5 MB; app tự thu nhỏ |
 | Cho phép số lượng lẻ | – | Mặc định tắt |
 | Nhập giá khi bán | – | Mặc định tắt. Khi bật: ẩn giảm giá mặc định và xoá nó khi lưu *(Sửa ở 1.18)* |
+| Giá vốn | Không | Từ 0, tối đa 4 số lẻ. Dấu chấm ngăn nghìn, dấu phẩy là số lẻ (8.5): "185.000" là 185 nghìn đồng; dấu chấm sai chỗ như "185.5" thì báo lỗi. Để trống là 0 *(Thêm ở 1.19)* |
 
 ### 5.3 Tạo đơn hàng
 
