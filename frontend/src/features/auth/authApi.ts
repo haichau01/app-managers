@@ -5,7 +5,10 @@ import type { UserRole } from './userRole'
 /** Người đang đăng nhập, đúng `CurrentUserResponse` của `/api/auth` (không có mật khẩu hay mã phiên). */
 export interface CurrentUser {
   readonly userId: number
-  readonly displayName: string
+  /** Tên, hiện ở nút tài khoản (mục 3.2). */
+  readonly firstName: string
+  /** Họ tên đầy đủ do máy chủ ghép sẵn, hiện ở mọi chỗ ghi người (mục 3.2). */
+  readonly fullName: string
   readonly role: UserRole
 }
 

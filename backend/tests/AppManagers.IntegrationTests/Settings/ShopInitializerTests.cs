@@ -22,7 +22,7 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
 {
     private const string OwnerPassword = "mat-khau-chu-tiem";
 
-    private static readonly InitializeShopRequest Request = new("Rửa xe Hải Châu", "chutiem", "Chủ tiệm", OwnerPassword);
+    private static readonly InitializeShopRequest Request = new("Rửa xe Hải Châu", "chutiem", "Nguyễn Văn", "Lan", OwnerPassword);
 
     // 00:30 sáng 05/12 giờ Việt Nam là 17:30 ngày 04/12 theo UTC: quỹ phải bắt đầu ngày 05/12 (mục 16)
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 17, 30, 0, TimeSpan.Zero);

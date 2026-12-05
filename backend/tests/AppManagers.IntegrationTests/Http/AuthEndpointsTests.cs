@@ -41,7 +41,9 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.DoesNotContain("domain=", cookie, StringComparison.OrdinalIgnoreCase);
 
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-        Assert.Equal("Người thử", body.GetProperty("displayName").GetString());
+        Assert.Equal("Thử", body.GetProperty("firstName").GetString());
+        Assert.Equal("Nguyễn Thử", body.GetProperty("fullName").GetString());
+        Assert.False(body.TryGetProperty("displayName", out _));
         Assert.Equal("OWNER", body.GetProperty("role").GetString());
         Assert.False(body.TryGetProperty("sessionToken", out _));
     }
@@ -60,6 +62,22 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(HttpStatusCode.Unauthorized, beforeLogin.StatusCode);
         Assert.Equal("UNAUTHENTICATED", await ReadErrorCodeAsync(beforeLogin));
         Assert.Equal(HttpStatusCode.OK, afterLogin.StatusCode);
+    }
+
+    // Mục 3.2 (1.15): tên cho nút tài khoản, họ tên đầy đủ cho chỗ khác; phiên đọc lại từ DB ở mỗi yêu cầu
+    [Fact]
+    public async Task CurrentUserHasFirstNameAndFullName()
+    {
+        var username = await _auth.CreateUserAsync();
+        using var client = CreateClient();
+        await PostAsync(client, "/api/auth/login", LoginBody(username, AuthTestServices.Password));
+
+        var response = await client.GetAsync(new Uri("/api/auth/me", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal("Thử", body.GetProperty("firstName").GetString());
+        Assert.Equal("Nguyễn Thử", body.GetProperty("fullName").GetString());
+        Assert.False(body.TryGetProperty("displayName", out _));
     }
 
     [Fact]

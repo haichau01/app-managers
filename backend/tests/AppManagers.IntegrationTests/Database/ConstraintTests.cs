@@ -14,8 +14,8 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
 
     // Dữ liệu nền cho các ca: một chủ tiệm, một quỹ tiền mặt, một thư mục, một sản phẩm
     private const string Setup = """
-        INSERT INTO users (username, display_name, password_hash, role, status, failed_login_count, created_at, updated_at)
-        VALUES ('owner', 'Chủ tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());
+        INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+        VALUES ('owner', 'Chủ', 'Tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());
         INSERT INTO funds (name, kind, opening_balance, start_date, is_default, is_active, business_line, created_at, updated_at)
         VALUES ('Tiền mặt', 'CASH', 0, current_date, false, true, 'CAR_WASH', now(), now());
         INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at)
@@ -58,11 +58,35 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
     public async Task UsernameWithUpperCaseIsRejected()
     {
         const string upperCaseUsername = """
-            INSERT INTO users (username, display_name, password_hash, role, status, failed_login_count, created_at, updated_at)
-            VALUES ('Owner', 'Chủ tiệm hai', 'hash', 'OWNER', 'ACTIVE', 0, now(), now())
+            INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+            VALUES ('Owner', 'Chủ', 'Tiệm hai', 'hash', 'OWNER', 'ACTIVE', 0, now(), now())
             """;
 
         await AssertRejectedAsync(upperCaseUsername, CheckViolation, "ck_users_username_lower_case");
+    }
+
+    // Mục 9.3 (1.15): tên bắt buộc
+    [Fact]
+    public async Task BlankFirstNameIsRejected()
+    {
+        const string blankFirstName = """
+            INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+            VALUES ('owner2', 'Nguyễn', '  ', 'hash', 'OWNER', 'ACTIVE', 0, now(), now())
+            """;
+
+        await AssertRejectedAsync(blankFirstName, CheckViolation, "ck_users_first_name_not_blank");
+    }
+
+    // Họ trống phải lưu NULL, để ghép họ tên không ra dấu cách thừa ở đầu
+    [Fact]
+    public async Task BlankLastNameIsRejected()
+    {
+        const string blankLastName = """
+            INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+            VALUES ('owner2', '', 'Lan', 'hash', 'OWNER', 'ACTIVE', 0, now(), now())
+            """;
+
+        await AssertRejectedAsync(blankLastName, CheckViolation, "ck_users_last_name_not_blank");
     }
 
     [Fact]

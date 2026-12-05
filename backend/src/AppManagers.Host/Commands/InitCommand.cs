@@ -44,7 +44,8 @@ internal static class InitCommand
     {
         var shopName = ConsolePrompt.Ask("Tên tiệm: ");
         var username = ConsolePrompt.Ask("Tên đăng nhập của chủ tiệm (4–30 ký tự, không dấu): ");
-        var displayName = ConsolePrompt.Ask("Tên hiển thị của chủ tiệm: ");
+        var lastName = ConsolePrompt.Ask("Họ và tên đệm của chủ tiệm (có thể bỏ trống): ");
+        var firstName = ConsolePrompt.Ask("Tên của chủ tiệm: ");
         var password = ConsolePrompt.AskNewPassword($"Mật khẩu (ít nhất {User.MinPasswordLength} ký tự): ");
         if (password is null)
         {
@@ -52,6 +53,6 @@ internal static class InitCommand
             return null;
         }
 
-        return new InitializeShopRequest(shopName, username, displayName, password);
+        return new InitializeShopRequest(shopName, username, lastName, firstName, password);
     }
 }

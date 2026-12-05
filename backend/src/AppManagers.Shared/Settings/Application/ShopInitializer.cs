@@ -38,7 +38,7 @@ public sealed class ShopInitializer(
                 // Tạo entity trước: dữ liệu nhập sai thì báo lỗi đó, không báo "đã khởi tạo"
                 var now = timeProvider.GetUtcNow();
                 var shop = ShopSettings.Create(request.ShopName, now);
-                var owner = User.CreateOwner(request.OwnerUsername, request.OwnerDisplayName, passwordHash, now);
+                var owner = User.CreateOwner(request.OwnerUsername, request.OwnerLastName, request.OwnerFirstName, passwordHash, now);
 
                 await rowLocks.LockIdempotencyKeyAsync(InitLockScope, InitLockKey, transactionToken);
                 await EnsureNotInitializedAsync(transactionToken);
@@ -49,7 +49,7 @@ public sealed class ShopInitializer(
                 // Lưu để có id ghi vào nhật ký
                 await unitOfWork.SaveChangesAsync(transactionToken);
                 auditLogger.Log("CREATE_SHOP_SETTINGS", "shop_settings", shop.Id, null, new { shop.Name });
-                auditLogger.Log("CREATE_USER", "users", owner.Id, null, new { owner.Username, owner.DisplayName, owner.Role });
+                auditLogger.Log("CREATE_USER", "users", owner.Id, null, new { owner.Username, owner.LastName, owner.FirstName, owner.Role });
 
                 foreach (var seeder in seeders)
                 {

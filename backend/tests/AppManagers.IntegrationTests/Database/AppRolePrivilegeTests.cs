@@ -16,8 +16,8 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
         """;
 
     private const string InsertStockMovementWithSources = """
-        INSERT INTO users (username, display_name, password_hash, role, status, failed_login_count, created_at, updated_at)
-        VALUES ('owner', 'Chủ tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());
+        INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+        VALUES ('owner', 'Chủ', 'Tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());
         INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at)
         VALUES ('Phụ kiện', 1, false, 'CAR_WASH', now(), now());
         INSERT INTO products (code, category_id, name, unaccented_name, sale_price, allows_fractional_quantity,

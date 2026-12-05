@@ -31,7 +31,12 @@ public sealed class SessionService(IUserSessionRepository sessions, ISessionToke
             await sessions.TouchAsync(session.SessionId, now, cancellationToken);
         }
 
-        return new SignedInUser(session.UserId, session.SessionId, session.DisplayName, session.Role);
+        return new SignedInUser(
+            session.UserId,
+            session.SessionId,
+            session.FirstName,
+            User.ComposeFullName(session.LastName, session.FirstName),
+            session.Role);
     }
 
     public Task LogoutAsync(long sessionId, CancellationToken cancellationToken) =>

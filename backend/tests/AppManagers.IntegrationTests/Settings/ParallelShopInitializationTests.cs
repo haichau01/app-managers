@@ -31,8 +31,8 @@ public sealed class ParallelShopInitializationTests(MigratedDatabaseFixture data
     public async Task OnlyOneOfTwoParallelRunsInitializes()
     {
         var runs = await Task.WhenAll(
-            TryInitializeAsync(new InitializeShopRequest("Tiệm A", "chutiema", "Chủ tiệm A", "mat-khau-chu-tiem")),
-            TryInitializeAsync(new InitializeShopRequest("Tiệm B", "chutiemb", "Chủ tiệm B", "mat-khau-chu-tiem")));
+            TryInitializeAsync(new InitializeShopRequest("Tiệm A", "chutiema", "Chủ tiệm", "A", "mat-khau-chu-tiem")),
+            TryInitializeAsync(new InitializeShopRequest("Tiệm B", "chutiemb", "Chủ tiệm", "B", "mat-khau-chu-tiem")));
 
         Assert.Single(runs, error => error is null);
         Assert.Single(runs, error => error is { Code: "ALREADY_INITIALIZED" });

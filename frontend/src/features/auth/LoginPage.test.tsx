@@ -4,7 +4,12 @@ import { fakeApi, jsonResponse, problemResponse, sentBody } from '../../test/fak
 import type { CurrentUser } from './authApi'
 import { LoginPage } from './LoginPage'
 
-const owner: CurrentUser = { userId: 1, displayName: 'Chị Lan', role: 'OWNER' }
+const owner: CurrentUser = {
+  userId: 1,
+  firstName: 'Lan',
+  fullName: 'Nguyễn Thị Lan',
+  role: 'OWNER',
+}
 
 function renderLogin(notice?: string) {
   const onLoggedIn = vi.fn<(user: CurrentUser) => void>()

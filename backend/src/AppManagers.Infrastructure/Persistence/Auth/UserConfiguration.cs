@@ -14,10 +14,16 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
             // T19: tên đăng nhập lưu chữ thường, nên chỉ mục không trùng cũng chặn "Lan" và "lan"
             table.HasCheckConstraint("ck_users_username_lower_case", "username = lower(username)");
+
+            // Mục 9.3 (1.15): tên bắt buộc thì không chỉ có khoảng trắng; họ trống phải lưu NULL, không lưu chuỗi rỗng
+            table.HasCheckConstraint("ck_users_first_name_not_blank", "btrim(first_name) <> ''");
+            table.HasCheckConstraint("ck_users_last_name_not_blank", "last_name IS NULL OR btrim(last_name) <> ''");
         });
 
         builder.Property(user => user.Username).HasMaxLength(30);
-        builder.Property(user => user.DisplayName).HasMaxLength(User.MaxDisplayNameLength);
+        builder.Property(user => user.LastName).HasMaxLength(User.MaxLastNameLength);
+        builder.Property(user => user.FirstName).HasMaxLength(User.MaxFirstNameLength);
+        builder.Ignore(user => user.FullName);
         builder.HasIndex(user => user.Username).IsUnique();
     }
 }

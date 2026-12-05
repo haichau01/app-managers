@@ -45,7 +45,8 @@ public sealed class LoginServiceTests(MigratedDatabaseFixture database) : IClass
 
         var result = await _auth.LoginAsync($"  {username.ToUpperInvariant()} ", AuthTestServices.Password, AuthTestServices.NewInstallationId());
 
-        Assert.Equal("Người thử", result.User.DisplayName);
+        Assert.Equal("Thử", result.User.FirstName);
+        Assert.Equal("Nguyễn Thử", result.User.FullName);
     }
 
     // F01: thông báo không nói rõ sai tên hay sai mật khẩu

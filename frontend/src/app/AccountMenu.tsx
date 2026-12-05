@@ -71,7 +71,7 @@ export function AccountMenu() {
       <div id={panelId} className="account-menu-panel" hidden={!isOpen}>
         <p className="account-menu-user">
           Đang đăng nhập
-          <strong>{user.displayName}</strong>
+          <strong>{user.fullName}</strong>
         </p>
         <Link
           className="account-menu-item"

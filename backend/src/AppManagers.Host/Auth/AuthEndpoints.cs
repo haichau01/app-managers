@@ -32,7 +32,7 @@ internal static class AuthEndpoints
         var result = await loginService.LoginAsync(request, cancellationToken);
 
         SessionCookie.Write(response, result.SessionToken);
-        return new CurrentUserResponse(result.User.UserId, result.User.DisplayName, result.User.Role);
+        return new CurrentUserResponse(result.User.UserId, result.User.FirstName, result.User.FullName, result.User.Role);
     }
 
     private static async Task<IResult> LogoutAsync(
@@ -51,7 +51,7 @@ internal static class AuthEndpoints
     }
 
     private static CurrentUserResponse GetCurrentUser(ClaimsPrincipal user) =>
-        new(SessionClaims.ReadUserId(user), SessionClaims.ReadDisplayName(user), SessionClaims.ReadRole(user));
+        new(SessionClaims.ReadUserId(user), SessionClaims.ReadFirstName(user), SessionClaims.ReadFullName(user), SessionClaims.ReadRole(user));
 
     private static async Task<IResult> ChangePasswordAsync(
         ChangePasswordBody body,
@@ -80,6 +80,9 @@ internal static class AuthEndpoints
 
     internal sealed record ChangePasswordBody(string? CurrentPassword, string? NewPassword);
 
-    /// <summary>Không có mật khẩu, mã băm hay mã phiên.</summary>
-    internal sealed record CurrentUserResponse(long UserId, string DisplayName, UserRole Role);
+    /// <summary>
+    /// Không có mật khẩu, mã băm hay mã phiên. Tên cho nút tài khoản, họ tên đầy đủ cho chỗ khác (mục 3.2);
+    /// máy chủ ghép sẵn họ tên để React không lặp lại quy tắc ghép.
+    /// </summary>
+    internal sealed record CurrentUserResponse(long UserId, string FirstName, string FullName, UserRole Role);
 }

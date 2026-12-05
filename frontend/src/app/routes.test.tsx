@@ -10,7 +10,7 @@ import { createAppRoutes } from './routes'
 function openApp(role: UserRole, path = '/') {
   const router = createMemoryRouter(createAppRoutes(role), { initialEntries: [path] })
   const session = {
-    user: { userId: 1, displayName: 'Chị Lan', role },
+    user: { userId: 1, firstName: 'Lan', fullName: 'Nguyễn Thị Lan', role },
     endAfterPasswordChange: () => undefined,
   }
   render(
@@ -112,7 +112,7 @@ describe('menu', () => {
     fireEvent.click(toggle)
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(within(menu).getByText('Chị Lan')).toBeVisible()
+    expect(within(menu).getByText('Nguyễn Thị Lan')).toBeVisible()
     expect(within(menu).getByRole('link', { name: 'Đổi mật khẩu' })).toBeVisible()
     expect(within(menu).getByRole('button', { name: 'Đăng xuất' })).toBeVisible()
   })
@@ -145,7 +145,7 @@ describe('menu', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
     expect(
-      within(menu).queryByRole('button', { name: 'Tài khoản Chị Lan' }),
+      within(menu).queryByRole('button', { name: 'Tài khoản Nguyễn Thị Lan' }),
     ).not.toBeInTheDocument()
   })
 

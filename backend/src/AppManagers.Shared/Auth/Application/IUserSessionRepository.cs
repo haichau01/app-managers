@@ -23,4 +23,4 @@ public interface IUserSessionRepository
 }
 
 /// <summary>Phiên đang mở và người dùng của phiên, đủ để kiểm tra từng yêu cầu.</summary>
-public sealed record OpenSession(long SessionId, DateTimeOffset LastUsedAt, long UserId, string DisplayName, UserRole Role, UserStatus Status);
+public sealed record OpenSession(long SessionId, DateTimeOffset LastUsedAt, long UserId, string? LastName, string FirstName, UserRole Role, UserStatus Status);

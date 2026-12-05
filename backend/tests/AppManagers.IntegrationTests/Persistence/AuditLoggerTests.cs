@@ -55,7 +55,7 @@ public sealed class AuditLoggerTests(MigratedDatabaseFixture database) : IClassF
     public async Task NeverSavesPasswordHash()
     {
         var entityId = Random.Shared.NextInt64(1, long.MaxValue);
-        var user = User.CreateOwner("chutiem", "Chủ tiệm", "MA-BAM-BI-MAT", Now);
+        var user = User.CreateOwner("chutiem", lastName: "Chủ", firstName: "Tiệm", "MA-BAM-BI-MAT", Now);
 
         await RunInTransactionAsync(auditLogger => auditLogger.Log("CREATE_USER", "users", entityId, null, user));
 

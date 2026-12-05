@@ -5,8 +5,18 @@ import { notifySessionExpired } from '../shared/api/sessionExpiry'
 import { fakeApi, jsonResponse, noContentResponse, problemResponse } from '../test/fakeApi'
 import { App } from './App'
 
-const owner: CurrentUser = { userId: 1, displayName: 'Chị Lan', role: 'OWNER' }
-const cashier: CurrentUser = { userId: 2, displayName: 'Bé Na', role: 'CASHIER' }
+const owner: CurrentUser = {
+  userId: 1,
+  firstName: 'Lan',
+  fullName: 'Nguyễn Thị Lan',
+  role: 'OWNER',
+}
+const cashier: CurrentUser = {
+  userId: 2,
+  firstName: 'Na',
+  fullName: 'Trần Thị Na',
+  role: 'CASHIER',
+}
 
 const notSignedIn = () => problemResponse(401, 'UNAUTHENTICATED')
 

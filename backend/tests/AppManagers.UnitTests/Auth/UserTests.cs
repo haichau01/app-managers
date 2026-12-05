@@ -14,7 +14,7 @@ public sealed class UserTests
     [InlineData("abcdefghijklmnopqrstuvwxyz1234")]
     public void OwnerAcceptsUsernameOf4To30CharactersWithoutDiacritics(string username)
     {
-        var owner = User.CreateOwner(username, "Chủ tiệm", "hash", Now);
+        var owner = User.CreateOwner(username, "Nguyễn Văn", "Lan", "hash", Now);
 
         Assert.Equal(username, owner.Username);
         Assert.Equal(UserRole.Owner, owner.Role);
@@ -28,18 +28,58 @@ public sealed class UserTests
     [InlineData("chu tiem")]
     public void OwnerRejectsOtherUsernames(string username)
     {
-        var exception = Assert.Throws<BusinessRuleException>(() => User.CreateOwner(username, "Chủ tiệm", "hash", Now));
+        var exception = Assert.Throws<BusinessRuleException>(() => User.CreateOwner(username, "Nguyễn Văn", "Lan", "hash", Now));
 
         Assert.Equal("INVALID_USERNAME", exception.Code);
     }
 
+    // Mục 9.3 (1.15): ho_dem không bắt buộc, ten_rieng bắt buộc, mỗi trường tối đa 50 ký tự
     [Fact]
-    public void DisplayNameIsTrimmedAndRequired()
+    public void NamesAreTrimmedAndJoinedAsLastNameThenFirstName()
     {
-        Assert.Equal("Chủ tiệm", User.CreateOwner("chutiem", "  Chủ tiệm  ", "hash", Now).DisplayName);
+        var owner = User.CreateOwner("chutiem", "  Nguyễn Văn ", "  Lan ", "hash", Now);
 
-        var exception = Assert.Throws<BusinessRuleException>(() => User.CreateOwner("chutiem", "   ", "hash", Now));
+        Assert.Equal("Nguyễn Văn", owner.LastName);
+        Assert.Equal("Lan", owner.FirstName);
+        Assert.Equal("Nguyễn Văn Lan", owner.FullName);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void BlankLastNameIsStoredAsNullAndFullNameIsTheFirstName(string? lastName)
+    {
+        var owner = User.CreateOwner("chutiem", lastName, "Lan", "hash", Now);
+
+        Assert.Null(owner.LastName);
+        Assert.Equal("Lan", owner.FullName);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void FirstNameIsRequired(string firstName)
+    {
+        var exception = Assert.Throws<BusinessRuleException>(() => User.CreateOwner("chutiem", "Nguyễn", firstName, "hash", Now));
+
         Assert.Equal(NameRules.InvalidNameCode, exception.Code);
+    }
+
+    [Fact]
+    public void EachNamePartIsAtMost50Characters()
+    {
+        var fiftyCharacters = new string('a', 50);
+        var owner = User.CreateOwner("chutiem", fiftyCharacters, fiftyCharacters, "hash", Now);
+        Assert.Equal(fiftyCharacters, owner.FirstName);
+
+        var tooLongLastName = Assert.Throws<BusinessRuleException>(
+            () => User.CreateOwner("chutiem", new string('a', 51), "Lan", "hash", Now));
+        var tooLongFirstName = Assert.Throws<BusinessRuleException>(
+            () => User.CreateOwner("chutiem", "Nguyễn", new string('a', 51), "hash", Now));
+
+        Assert.Equal(NameRules.InvalidNameCode, tooLongLastName.Code);
+        Assert.Equal(NameRules.InvalidNameCode, tooLongFirstName.Code);
     }
 
     [Fact]
@@ -64,7 +104,7 @@ public sealed class UserTests
     [Fact]
     public void UsernameIsStoredInLowerCaseWithoutSurroundingSpaces()
     {
-        var owner = User.CreateOwner("  ChuTiem ", "Chủ tiệm", "hash", Now);
+        var owner = User.CreateOwner("  ChuTiem ", "Nguyễn Văn", "Lan", "hash", Now);
 
         Assert.Equal("chutiem", owner.Username);
         Assert.Equal("chutiem", User.NormalizeUsername("CHUTIEM"));
@@ -134,7 +174,7 @@ public sealed class UserTests
         Assert.False(user.IsTemporarilyLocked(Now));
     }
 
-    private static User NewOwner() => User.CreateOwner("chutiem", "Chủ tiệm", "hash", Now);
+    private static User NewOwner() => User.CreateOwner("chutiem", "Nguyễn Văn", "Lan", "hash", Now);
 
     private static void FailLogin(User user, int times)
     {

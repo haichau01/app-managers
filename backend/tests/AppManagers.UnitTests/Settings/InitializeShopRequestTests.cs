@@ -8,7 +8,7 @@ public sealed class InitializeShopRequestTests
     [Fact]
     public void ToStringHidesThePassword()
     {
-        var request = new InitializeShopRequest("Rửa xe Hải Châu", "chutiem", "Chủ tiệm", "mat-khau-chu-tiem");
+        var request = new InitializeShopRequest("Rửa xe Hải Châu", "chutiem", "Nguyễn Văn", "Lan", "mat-khau-chu-tiem");
 
         var text = request.ToString();
 

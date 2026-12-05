@@ -15,7 +15,7 @@ internal sealed class UserSessionRepository(AppDbContext dbContext) : IUserSessi
                 dbContext.Set<User>(),
                 session => session.UserId,
                 user => user.Id,
-                (session, user) => new OpenSession(session.Id, session.LastUsedAt, user.Id, user.DisplayName, user.Role, user.Status))
+                (session, user) => new OpenSession(session.Id, session.LastUsedAt, user.Id, user.LastName, user.FirstName, user.Role, user.Status))
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task TouchAsync(long sessionId, DateTimeOffset now, CancellationToken cancellationToken) =>

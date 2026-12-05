@@ -15,7 +15,8 @@ internal static class SessionClaims
     [
         new(ClaimTypes.NameIdentifier, user.UserId.ToString(CultureInfo.InvariantCulture)),
         new(SessionIdType, user.SessionId.ToString(CultureInfo.InvariantCulture)),
-        new(ClaimTypes.Name, user.DisplayName),
+        new(ClaimTypes.GivenName, user.FirstName),
+        new(ClaimTypes.Name, user.FullName),
         new(ClaimTypes.Role, user.Role.ToString()),
     ];
 
@@ -29,7 +30,10 @@ internal static class SessionClaims
     public static long ReadUserId(ClaimsPrincipal principal) =>
         FindUserId(principal) ?? throw MissingClaim(ClaimTypes.NameIdentifier);
 
-    public static string ReadDisplayName(ClaimsPrincipal principal) =>
+    public static string ReadFirstName(ClaimsPrincipal principal) =>
+        principal.FindFirstValue(ClaimTypes.GivenName) ?? throw MissingClaim(ClaimTypes.GivenName);
+
+    public static string ReadFullName(ClaimsPrincipal principal) =>
         principal.FindFirstValue(ClaimTypes.Name) ?? throw MissingClaim(ClaimTypes.Name);
 
     public static UserRole ReadRole(ClaimsPrincipal principal) =>

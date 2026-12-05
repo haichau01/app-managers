@@ -13,7 +13,10 @@ public sealed partial class User
     // Băm mật khẩu tốn nhiều phép tính theo độ dài; chặn chuỗi rất dài để không ai làm máy chủ chậm bằng một lần đăng nhập
     public const int MaxPasswordLength = 128;
 
-    public const int MaxDisplayNameLength = 100;
+    // Mục 9.3 (1.15): ho_dem không bắt buộc, ten_rieng bắt buộc, mỗi trường tối đa 50 ký tự
+    public const int MaxLastNameLength = 50;
+
+    public const int MaxFirstNameLength = 50;
 
     // M01: sai 5 lần liên tiếp thì khoá 15 phút
     public const int MaxFailedLogins = 5;
@@ -27,7 +30,7 @@ public sealed partial class User
     }
 
     /// <summary>Chủ tiệm đầu tiên, tạo bằng lệnh init (T2). Mật khẩu đã băm và đã kiểm tra bằng <see cref="EnsurePasswordAllowed"/>.</summary>
-    public static User CreateOwner(string username, string displayName, string passwordHash, DateTimeOffset now)
+    public static User CreateOwner(string username, string? lastName, string firstName, string passwordHash, DateTimeOffset now)
     {
         var normalizedUsername = NormalizeUsername(username);
         EnsureUsernameAllowed(normalizedUsername);
@@ -35,7 +38,8 @@ public sealed partial class User
         return new User
         {
             Username = normalizedUsername,
-            DisplayName = NameRules.RequireName(displayName, MaxDisplayNameLength, "Tên người dùng"),
+            LastName = NameRules.OptionalName(lastName, MaxLastNameLength, "Họ và tên đệm"),
+            FirstName = NameRules.RequireName(firstName, MaxFirstNameLength, "Tên"),
             PasswordHash = passwordHash,
             Role = UserRole.Owner,
             Status = UserStatus.Active,
@@ -123,7 +127,20 @@ public sealed partial class User
 
     public string Username { get; private set; } = null!;
 
-    public string DisplayName { get; private set; } = null!;
+    /// <summary>Họ và tên đệm, ví dụ "Nguyễn Văn"; null khi không nhập (mục 9.3, ho_dem).</summary>
+    public string? LastName { get; private set; }
+
+    /// <summary>Tên, ví dụ "Lan"; hiện ở nút tài khoản (mục 3.2, ten_rieng).</summary>
+    public string FirstName { get; private set; } = null!;
+
+    /// <summary>Họ tên đầy đủ, hiện ở mọi chỗ ghi người (mục 3.2). Không lưu, để không lệch với hai trường trên.</summary>
+    public string FullName => ComposeFullName(LastName, FirstName);
+
+    /// <summary>
+    /// Chỗ duy nhất ghép họ tên (mục 9.3): họ và tên đệm, dấu cách, tên. Truy vấn chỉ lấy hai cột cũng dùng hàm này.
+    /// </summary>
+    public static string ComposeFullName(string? lastName, string firstName) =>
+        lastName is null ? firstName : $"{lastName} {firstName}";
 
     /// <summary>
     /// Không đọc ngược lại được mật khẩu; không bao giờ gửi ra API hay ghi log.

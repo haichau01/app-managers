@@ -140,7 +140,7 @@ public sealed class LoginService(
 
         // Lưu để có id phiên cho người đăng nhập
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new LoginResult(sessionToken.Token, new SignedInUser(user.Id, session.Id, user.DisplayName, user.Role));
+        return new LoginResult(sessionToken.Token, new SignedInUser(user.Id, session.Id, user.FirstName, user.FullName, user.Role));
     }
 
     private async Task<Device> RegisterDeviceAsync(LoginRequest request, DateTimeOffset now, CancellationToken cancellationToken)

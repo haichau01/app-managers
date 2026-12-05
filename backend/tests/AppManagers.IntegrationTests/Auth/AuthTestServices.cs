@@ -54,7 +54,7 @@ internal sealed class AuthTestServices : IAsyncDisposable
             await unitOfWork.RunInTransactionAsync(
                 _ =>
                 {
-                    services.GetRequiredService<IUserRepository>().Add(User.CreateOwner(username, "Người thử", passwordHash, Clock.GetUtcNow()));
+                    services.GetRequiredService<IUserRepository>().Add(User.CreateOwner(username, lastName: "Nguyễn", firstName: "Thử", passwordHash, Clock.GetUtcNow()));
                     return Task.CompletedTask;
                 },
                 TestContext.Current.CancellationToken);

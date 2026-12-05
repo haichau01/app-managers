@@ -9,7 +9,7 @@ function renderPage() {
   render(
     <SessionContext
       value={{
-        user: { userId: 2, displayName: 'Bé Na', role: 'CASHIER' },
+        user: { userId: 2, firstName: 'Na', fullName: 'Trần Thị Na', role: 'CASHIER' },
         endAfterPasswordChange,
       }}
     >
