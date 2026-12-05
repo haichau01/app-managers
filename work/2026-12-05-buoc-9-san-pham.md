@@ -1,6 +1,6 @@
 # Kế hoạch: bước 9 giai đoạn 1, làm tròn, giá sau giảm, sản phẩm (M11)
 
-Ngày: 05/12/2026. Trạng thái: **đang làm**. Tài liệu lên 1.18 (T34, T35).
+Ngày: 05/12/2026. Trạng thái: **xong 05/12/2026**. Tài liệu lên 1.18 (T34, T35).
 
 Yêu cầu: F05, F06 (ảnh P3: hoãn), F07, F08. Màn hình: M11; M10 bấm dòng mở M11. Bảng: `products`, `counters` (mã SP); đọc `categories`, `order_lines`. Kiểm tra (mục 11 thiết kế source base): tạo đủ 8 thư mục và sản phẩm mẫu ở M10, M11; thu ngân gọi thẳng API bị chặn. NT01, NT11 kiểm tra trọn ở giai đoạn 2 (cần M03); bước này lo phần sản phẩm của hai NT đó.
 

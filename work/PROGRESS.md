@@ -6,10 +6,10 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.17, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.18, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–8 xong (bước 8: thư mục 2 cấp M10, tên không phân biệt hoa thường, khoá cây thư mục). Tiếp theo bước 9: `MoneyRounding`, giá sau giảm, sản phẩm (M11) |
+| Code | Giai đoạn 1: bước 1–9 xong (bước 9: `MoneyRounding`, giá sau giảm C# và React, sản phẩm M11). Tiếp theo bước 10: rà giai đoạn (điện thoại thật, các agent review) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -49,13 +49,31 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
 - [ ] Bước 7: thử M20 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, khoá, đặt lại mật khẩu, nhật ký) ở 360 px và 1.200 px, chữ 130%
 - [ ] Bước 8: thử M10 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, đổi tên, chuyển, ẩn, lên/xuống, xoá) ở 360 px và 1.200 px, chữ 130%
-- [ ] Bước 9: thêm, chuyển sản phẩm phải lấy khoá cây thư mục `car-wash.categories` như M10, để không chạy đua với xoá thư mục (hiện chỉ có khoá ngoại chặn, sẽ thành lỗi 500)
+- [x] Bước 9: thêm, chuyển sản phẩm phải lấy khoá cây thư mục `car-wash.categories` như M10, để không chạy đua với xoá thư mục
+- [ ] Bước 9: thử M11 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, ngừng bán, xoá; tạo 8 thư mục và sản phẩm mẫu theo "Xong khi" giai đoạn 1)
+- [ ] Bước 10: máy tính ghép M10 (trái) + M11 (phải), form sản phẩm là khung phải (người dùng chốt để sau khi thử điện thoại thật)
+- [ ] Giai đoạn 2: thêm dòng đơn phải đọc sản phẩm có khoá (`FOR NO KEY UPDATE`), để không chạy đua với xoá sản phẩm (xoá kiểm tra "có trong đơn" sau khi khoá dòng)
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 9: làm tròn, giá sau giảm, sản phẩm (M11), [kế hoạch](2026-12-05-buoc-9-san-pham.md)**
+
+- [x] Người dùng chốt (tài liệu 1.18): bật Nhập giá khi bán thì xoá giảm giá mặc định khi lưu (T34); công tắc Theo dõi tồn kho chỉ hiện từ giai đoạn 3 (T35); ô Giá vốn làm ngay để đơn giai đoạn 2 có giá vốn; máy tính dạng bảng, form trang riêng
+- [x] 9b: `MoneyRounding` (nửa đồng làm tròn lên, file duy nhất tắt RS0030, AM0002); `ProductPricing` tính giá sau giảm, chặn giá ngoài 0–999.999.999, giảm VNĐ quá giá bán, giảm % quá 2 số lẻ
+- [x] 9c: React `src/calculations/` tính bằng `BigInt`; C# và Vitest đọc chung `moneyExamples.json` (ví dụ 6.2, biên làm tròn)
+- [x] 9d: migration `AddProductPriceChecks`: giá bán ≤ 999.999.999, giảm VNĐ ≤ giá bán, nhập giá khi bán thì không có giảm giá. Đã chạy trên bộ thử
+- [x] 9e: API `/api/car-wash/products` chỉ chủ tiệm: danh sách, xem, thêm (mã SP từ `counters`), sửa, ngừng bán, bán lại, xoá khi chưa có trong đơn nào (khoá dòng rồi mới kiểm tra). Thêm, sửa lấy khoá cây thư mục: bỏ khoá thì test "thêm sản phẩm cùng lúc xoá thư mục" ra lỗi 500. Phần trăm, giá vốn đi dạng chuỗi (K5): gửi số bị từ chối. Nhật ký `CREATE_PRODUCT`, `UPDATE_PRODUCT` (chỉ trường đổi), `DELETE_PRODUCT`
+- [x] 9f React M11: tìm không dấu hoặc mã, tab thư mục có thư mục con, lọc Đang bán/Ngừng bán (lọc nằm trên đường dẫn); form có giá sau giảm xem trước, cảnh báo vàng trùng tên, ghi chú đổi giá, hỏi lại khi thoát chưa lưu, Lưu và thêm tiếp giữ thư mục; trang sản phẩm có Ngừng bán/Bán lại, Xoá chỉ khi chưa có trong đơn. M10 bấm tên thư mục mở M11 lọc sẵn. Nút Xoá có hỏi lại chuyển sang `shared` dùng chung
+- [x] 9g: màn nhật ký hiện việc, trường sản phẩm bằng chữ; tiền 280.000đ, phần trăm, giá vốn dấu phẩy
+- 455 test máy chủ (thêm 68), 211 test React (thêm 67) qua; lint, định dạng, build qua
+- Đã chụp bằng Chrome với API giả (bản build): 360 px chữ 130% không tràn ngang; 1.200 px các cột thẳng hàng. Chrome headless không hẹp hơn 500 px, nên 360 px chụp bằng cách giới hạn bề rộng trang
+- Khác kế hoạch, có lý do: sửa sản phẩm luôn lấy khoá cây thư mục (không chỉ khi đổi thư mục), cho đơn giản; trạng thái đổi bằng nút riêng, `PUT` không đổi trạng thái; kiểu giảm, trạng thái ở `Application` là chuỗi hằng vì `Api` không tham chiếu `Domain`
+- Chưa kiểm tra: M11 với phiên đăng nhập thật (không có mật khẩu bộ thử), nên chưa tạo sản phẩm mẫu bằng màn hình trên bộ thử
+- `npm test` lại báo cả 24 file lỗi "no tests" một lần, ngay sau khi chạy `vitest run` một thư mục; chạy lại thì qua (giống bước 8)
 
 **Bước 8: thư mục 2 cấp (M10), [kế hoạch](2026-12-05-buoc-8-thu-muc.md)**
 
