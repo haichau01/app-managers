@@ -56,14 +56,21 @@
 body {
   margin: 0;
   font-size: var(--font-size-body);
-  /* Màn hẹp nhất 360 px: chữ dài thì xuống dòng, không tràn ngang */
-  overflow-wrap: anywhere;
+  /* Màn hẹp nhất 360 px: từ quá dài thì xuống dòng, không tràn ngang.
+     Không dùng "anywhere": nó ngắt cả giữa số tiền và làm cột số trong bảng bị bóp */
+  overflow-wrap: break-word;
 }
 
 h1 {
   margin: 0 0 1rem;
   font-size: var(--font-size-title);
   font-weight: 700;
+}
+
+/* Tiêu đề nhận focus khi mở trang để trình đọc màn hình đọc tên trang (PageHeading).
+   Tiêu đề không bấm được nên không cần viền focus */
+h1[tabindex='-1']:focus {
+  outline: none;
 }
 
 a {

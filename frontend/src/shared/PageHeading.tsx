@@ -1,0 +1,23 @@
+import { useEffect, useRef } from 'react'
+
+// Tên app khi chưa có tên tiệm (M01)
+export const appName = 'Quản lý rửa xe'
+
+/**
+ * Tiêu đề trang: đặt tên tab và đưa focus về tiêu đề khi mở trang,
+ * để trình đọc màn hình đọc tên trang mới thay vì im lặng ở menu.
+ */
+export function PageHeading({ title }: { title: string }) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    document.title = `${title} – ${appName}`
+    headingRef.current?.focus()
+  }, [title])
+
+  return (
+    <h1 ref={headingRef} tabIndex={-1}>
+      {title}
+    </h1>
+  )
+}

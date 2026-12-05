@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import type { UserRole } from '../features/auth/userRole'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
@@ -15,6 +15,8 @@ export function AppLayout({ role }: { role: UserRole }) {
       <main className="app-content">
         <Outlet />
       </main>
+      {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
+      <ScrollRestoration />
       <nav className="bottom-menu" aria-label="Menu dưới">
         <MenuLinks menu={bottomMenus[role]} />
       </nav>

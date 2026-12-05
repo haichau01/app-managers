@@ -1,5 +1,8 @@
 import { Link } from 'react-router'
 import { homePath } from '../shared/homePath'
+import { PageHeading } from '../shared/PageHeading'
+import { serverErrorMessage } from '../shared/api/errorMessages'
+import { ForbiddenView } from '../shared/screen-state/ScreenStateView'
 import type { MenuItem } from './menus'
 import type { AppPage } from './pages'
 import './placeholderPages.css'
@@ -8,7 +11,7 @@ import './placeholderPages.css'
 export function ComingSoonPage({ page }: { page: AppPage }) {
   return (
     <>
-      <h1>{page.title}</h1>
+      <PageHeading title={page.title} />
       <p>Mục này đang được xây dựng, sẽ có ở giai đoạn {page.readyInPhase}.</p>
     </>
   )
@@ -18,7 +21,7 @@ export function ComingSoonPage({ page }: { page: AppPage }) {
 export function MenuListPage({ title, items }: { title: string; items: readonly MenuItem[] }) {
   return (
     <>
-      <h1>{title}</h1>
+      <PageHeading title={title} />
       <ul className="menu-list">
         {items.map((item) => (
           <li key={item.path}>
@@ -33,11 +36,38 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
 export function NotFoundPage() {
   return (
     <>
-      <h1>Không tìm thấy trang</h1>
+      <PageHeading title="Không tìm thấy trang" />
       <p>Đường dẫn này không có trong app.</p>
       <Link className="button" to={homePath}>
         Về Tổng quan
       </Link>
     </>
+  )
+}
+
+/** Cả trang không có quyền: có tiêu đề để trình đọc màn hình đọc được (mục 7.0). */
+export function ForbiddenPage() {
+  return (
+    <>
+      <PageHeading title="Không có quyền" />
+      <ForbiddenView />
+    </>
+  )
+}
+
+/**
+ * Lỗi khi vẽ màn: chỉ hiện câu chung, không hiện nội dung lỗi (mục 7.0, 11.3).
+ * Thay trang lỗi mặc định của react-router, trang đó in thông báo lỗi và ở bản dev in cả stack.
+ */
+export function RouteErrorPage() {
+  return (
+    <main className="app-content">
+      <PageHeading title="Có lỗi" />
+      <p>{serverErrorMessage}</p>
+      {/* Thẻ a thường để nạp lại cả trang, bỏ trạng thái đang lỗi */}
+      <a className="button" href={homePath}>
+        Về Tổng quan
+      </a>
+    </main>
   )
 }

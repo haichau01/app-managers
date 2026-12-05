@@ -7,7 +7,10 @@ export type Phase = 1 | 2 | 3 | 4
 export interface AppPage {
   readonly path: string
   readonly title: string
-  /** Vai trò thấy mục này trong menu và được mở. Máy chủ vẫn kiểm tra quyền của từng API (mục 2.2). */
+  /**
+   * Vai trò được mở trang này. Menu liệt kê theo mục 3.2 ở menus.ts; test kiểm tra mục trong menu đều mở được.
+   * Máy chủ vẫn kiểm tra quyền của từng API (mục 2.2).
+   */
   readonly allowedRoles: readonly UserRole[]
   readonly readyInPhase: Phase
 }

@@ -2,12 +2,22 @@
   min-height: 100vh;
 }
 
+/* Chiều cao menu dưới gồm cả vùng an toàn ở đáy iPhone */
+:root {
+  --bottom-nav-space: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Tab bằng bàn phím: cuộn phần tử đang focus lên trên menu dưới, không để bị che */
+html {
+  scroll-padding-bottom: calc(var(--bottom-nav-space) + 0.5rem);
+}
+
 .app-content {
   max-width: 1200px;
   margin: 0 auto;
   padding: 1rem;
   /* Chừa chỗ cho menu dưới để nút cuối trang không bị che */
-  padding-bottom: calc(var(--bottom-nav-height) + 1rem);
+  padding-bottom: calc(var(--bottom-nav-space) + 1rem);
 }
 
 .top-menu ul,
@@ -61,13 +71,22 @@
   bottom: 0;
   left: 0;
   z-index: 1;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--color-border);
   background: var(--color-card);
+}
+
+/* Viền focus vẽ vào trong, không bị cắt ở đáy màn hay chồng lên nút Tạo đơn */
+.bottom-menu :focus-visible {
+  outline-offset: -3px;
 }
 
 .bottom-menu ul {
   min-height: var(--bottom-nav-height);
   align-items: stretch;
+  /* Các mục cách nhau ít nhất 8 px (mục 8.3) */
+  gap: var(--touch-gap);
+  padding: 0 var(--touch-gap);
 }
 
 .bottom-menu li {
@@ -79,12 +98,14 @@
 .bottom-menu .menu-link,
 .bottom-menu .menu-create-order {
   flex: 1;
+  /* 48 px là cỡ ngón tay, không lớn theo chữ; tính theo rem thì chữ 130% làm 5 mục tràn vào khoảng cách */
+  min-width: 48px;
   font-size: var(--font-size-note);
   line-height: 1.2;
 }
 
 .bottom-menu .menu-create-order {
-  margin: 0.375rem 0.25rem;
+  margin: 0.375rem 0;
 }
 
 /* Từ 1.200 px: menu ngang trên cùng, không có menu dưới */
@@ -114,5 +135,9 @@
 
   .app-content {
     padding-bottom: 1rem;
+  }
+
+  html {
+    scroll-padding-bottom: 0;
   }
 }

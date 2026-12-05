@@ -7,3 +7,9 @@ import '@testing-library/jest-dom/vitest'
 afterEach(() => {
   cleanup()
 })
+
+// jsdom không có cuộn trang; ScrollRestoration gọi scrollTo mỗi lần đổi trang nên thay bằng hàm không làm gì.
+// Test chạy trong môi trường Node (eslint.boundaries.test.ts) không có window
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => undefined
+}
