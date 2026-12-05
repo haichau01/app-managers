@@ -36,5 +36,10 @@ export function errorMessageOf(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return serverErrorMessage
   }
-  return messageByCode[error.code] ?? serverErrorMessage
+  return errorMessageForCode(error.code)
+}
+
+/** Câu theo mã lỗi, cho chỗ React tự phát hiện cùng lỗi mà máy chủ cũng báo (ví dụ khoảng ngày ngược). */
+export function errorMessageForCode(code: string): string {
+  return messageByCode[code] ?? serverErrorMessage
 }

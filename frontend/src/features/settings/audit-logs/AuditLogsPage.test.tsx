@@ -1,0 +1,158 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeApi, jsonResponse } from '../../../test/fakeApi'
+import { renderApp } from '../../../test/renderApp'
+import type { AuditLogEntry } from './auditLogsApi'
+
+const users = [
+  {
+    id: 1,
+    username: 'chutiem',
+    lastName: 'Nguyễn Thị',
+    firstName: 'Lan',
+    fullName: 'Nguyễn Thị Lan',
+    role: 'OWNER',
+    status: 'ACTIVE',
+  },
+  {
+    id: 7,
+    username: 'thungan',
+    lastName: 'Trần',
+    firstName: 'Bình',
+    fullName: 'Trần Bình',
+    role: 'OWNER',
+    status: 'ACTIVE',
+  },
+]
+
+const roleChange: AuditLogEntry = {
+  id: 52,
+  createdAt: '2026-12-05T06:46:00Z',
+  actorType: 'USER',
+  userFullName: 'Nguyễn Thị Lan',
+  action: 'UPDATE_USER',
+  entityType: 'users',
+  entityId: 7,
+  oldValues: { role: 'CASHIER' },
+  newValues: { role: 'OWNER' },
+}
+
+const phoneAdded: AuditLogEntry = {
+  id: 51,
+  createdAt: '2026-12-05T02:00:00Z',
+  actorType: 'USER',
+  userFullName: 'Nguyễn Thị Lan',
+  action: 'UPDATE_SHOP_SETTINGS',
+  entityType: 'shop_settings',
+  entityId: 1,
+  oldValues: { phone: null },
+  newValues: { phone: '0901 234 567' },
+}
+
+const adminReset: AuditLogEntry = {
+  id: 3,
+  createdAt: '2026-12-04T17:00:00Z',
+  actorType: 'ADMIN',
+  userFullName: null,
+  action: 'RESET_PASSWORD',
+  entityType: 'users',
+  entityId: 1,
+  oldValues: null,
+  newValues: null,
+}
+
+const page = (items: readonly AuditLogEntry[], nextBefore: number | null) => () =>
+  jsonResponse(200, { items, nextBefore })
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+// M20, Nhật ký (F36, T31)
+describe('AuditLogsPage', () => {
+  it('hiện giờ Việt Nam, việc, người làm và "cũ → mới" bằng chữ', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([roleChange, phoneAdded], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    const [roleCard, phoneCard] = await screen.findAllByRole('article')
+    if (!roleCard || !phoneCard) {
+      throw new Error('Cần đủ hai dòng nhật ký')
+    }
+    expect(roleCard).toHaveTextContent('05/12/2026 13:46')
+    expect(roleCard).toHaveTextContent('Sửa người dùng · Nguyễn Thị Lan')
+    expect(await within(roleCard).findByText('Người dùng: Trần Bình')).toBeInTheDocument()
+    expect(roleCard).toHaveTextContent('Vai trò: Thu ngân → Chủ tiệm')
+    expect(phoneCard).toHaveTextContent('Số điện thoại: (trống) → 0901 234 567')
+  })
+
+  it('việc của admin trên máy chủ ghi là Quản trị máy chủ', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([adminReset], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    expect(await screen.findByRole('article')).toHaveTextContent(
+      'Đặt lại mật khẩu · Quản trị máy chủ',
+    )
+  })
+
+  it('Xem thêm lấy tiếp dưới dòng cuối, không lấy lại trang đầu', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([roleChange, phoneAdded], 51),
+      'GET /api/audit-logs?before=51': page([adminReset], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem thêm' }))
+
+    await vi.waitFor(() => {
+      expect(screen.getAllByRole('article')).toHaveLength(3)
+    })
+    expect(screen.queryByRole('button', { name: 'Xem thêm' })).not.toBeInTheDocument()
+    const firstPageCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/audit-logs')
+    expect(firstPageCalls).toHaveLength(1)
+  })
+
+  it('lọc theo ngày và người thì gửi đúng tham số', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([roleChange], null),
+      'GET /api/audit-logs?from=2026-12-05&to=2026-12-05&userId=7': page([], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+    await screen.findByRole('article')
+    await screen.findByRole('option', { name: 'Trần Bình' })
+
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-12-05' } })
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-12-05' } })
+    fireEvent.change(screen.getByLabelText('Người'), { target: { value: '7' } })
+
+    expect(
+      await screen.findByText('Không có dòng nhật ký nào trong khoảng này.'),
+    ).toBeInTheDocument()
+  })
+
+  it('ngày bắt đầu sau ngày kết thúc thì báo, không gọi máy chủ', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([roleChange], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+    await screen.findByRole('article')
+    const callsBefore = fetchMock.mock.calls.length
+
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-12-06' } })
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '2026-12-05' } })
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc',
+    )
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.length).toBe(callsBefore + 1)
+  })
+})

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { RouteObject } from 'react-router'
 import { ShopSettingsPage } from '../../features/settings/ShopSettingsPage'
+import { AuditLogsPage } from '../../features/settings/audit-logs/AuditLogsPage'
 import { usersRoutes } from '../../features/settings/users/usersRoutes'
 import type { AppPage } from '../pages'
 
@@ -52,5 +53,5 @@ export const settingsSections: readonly SettingsSection[] = [
   section({ path: 'users', title: 'Người dùng', readyInPhase: 1, children: usersRoutes }),
   section({ path: 'payment-methods', title: 'Hình thức thanh toán', readyInPhase: 2 }),
   section({ path: 'funds', title: 'Tài khoản và quỹ', readyInPhase: 2 }),
-  section({ path: 'audit-logs', title: 'Nhật ký', readyInPhase: 1 }),
+  section({ path: 'audit-logs', title: 'Nhật ký', readyInPhase: 1, element: <AuditLogsPage /> }),
 ]

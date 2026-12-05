@@ -1,0 +1,51 @@
+/* Bộ lọc: điện thoại xếp dọc; máy tính một hàng ba ô */
+.audit-filters {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 1200px) {
+  .audit-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .audit-range-error {
+    grid-column: 1 / -1;
+  }
+}
+
+select.text-input {
+  font: inherit;
+}
+
+.audit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.audit-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.audit-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.audit-summary {
+  margin-top: 0.125rem;
+}
+
+.audit-changes {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}

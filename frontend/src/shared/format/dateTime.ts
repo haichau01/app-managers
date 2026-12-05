@@ -1,0 +1,20 @@
+// Mục 16.2: lưu UTC, hiện và chia ngày theo giờ Việt Nam, dù máy đang đặt múi giờ nào
+const vietnamTimeZone = 'Asia/Ho_Chi_Minh'
+
+const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: vietnamTimeZone,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** Mục 8: "02/12/2026 13:46", giờ 24. */
+export function formatDateTime(isoInstant: string): string {
+  const parts = dateTimeFormat.formatToParts(new Date(isoInstant))
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((candidate) => candidate.type === type)?.value ?? ''
+  return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`
+}
