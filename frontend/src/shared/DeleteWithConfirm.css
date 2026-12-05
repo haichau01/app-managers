@@ -1,0 +1,9 @@
+.delete-with-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.delete-with-confirm .form-error:empty {
+  margin: 0;
+}

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
+import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -12,7 +13,6 @@ import {
 import { categoriesApi } from './categoriesApi'
 import { deleteErrorMessage } from './categoryFormErrors'
 import { visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
-import { DeleteCategoryControl } from './DeleteCategoryControl'
 import {
   categoryNotFoundMessage,
   useCategoryFromRoute,
@@ -65,9 +65,15 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
         Chuyển thư mục cha
       </Link>
       {/* Xoá xa nút chính Đổi tên ở cuối trang, để khó bấm nhầm */}
-      <DeleteCategoryControl
-        categoryName={category.name}
-        deleteCategory={() => categoriesApi.remove(category.id)}
+      <DeleteWithConfirm
+        buttonLabel="Xoá thư mục"
+        question={
+          <>
+            Xoá thư mục <strong>{category.name}</strong>? Không lấy lại được. Nếu chỉ muốn thư mục
+            không hiện ở màn bán hàng, hãy ẩn thư mục.
+          </>
+        }
+        remove={() => categoriesApi.remove(category.id)}
         errorMessageOf={deleteErrorMessage}
         onAsk={() => {
           setNotice('')

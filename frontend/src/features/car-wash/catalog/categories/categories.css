@@ -90,8 +90,7 @@
 }
 
 .category-sort,
-.category-visibility,
-.category-delete {
+.category-visibility {
   display: flex;
   flex-direction: column;
   gap: var(--touch-gap);
@@ -105,7 +104,6 @@
 
 .category-visibility .note,
 .category-sort .form-error:empty,
-.category-visibility .form-error:empty,
-.category-delete .form-error:empty {
+.category-visibility .form-error:empty {
   margin: 0;
 }

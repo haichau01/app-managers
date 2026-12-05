@@ -1,31 +1,36 @@
 import { useMutation } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import './DeleteWithConfirm.css'
 
-interface DeleteCategoryControlProps {
-  categoryName: string
-  deleteCategory: () => Promise<void>
+interface DeleteWithConfirmProps {
+  /** Chữ trên nút Xoá và nút xác nhận, ví dụ "Xoá thư mục". */
+  buttonLabel: string
+  /** Câu hỏi lại: xoá gì, không lấy lại được, và cách thay cho xoá nếu có. */
+  question: ReactNode
+  remove: () => Promise<void>
   errorMessageOf: (error: unknown) => string
   onAsk: () => void
   onDeleted: () => Promise<void>
 }
 
 /**
- * Xoá hỏi xác nhận vì không lấy lại được. Máy chủ chặn khi còn sản phẩm, thư mục con hay đã từng bán (F04);
- * khi đó báo lý do và gợi ý ẩn thư mục (M10).
+ * Xoá hỏi xác nhận vì không lấy lại được. Máy chủ có thể chặn (thư mục còn sản phẩm, sản phẩm đã bán...);
+ * khi đó báo lý do ngay dưới nút.
  */
-export function DeleteCategoryControl({
-  categoryName,
-  deleteCategory,
+export function DeleteWithConfirm({
+  buttonLabel,
+  question,
+  remove: removeItem,
   errorMessageOf,
   onAsk,
   onDeleted,
-}: DeleteCategoryControlProps) {
+}: DeleteWithConfirmProps) {
   const [isConfirming, setIsConfirming] = useState(false)
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
   const returnFocusToDelete = useRef(false)
 
   const remove = useMutation({
-    mutationFn: deleteCategory,
+    mutationFn: removeItem,
     onSuccess: onDeleted,
     onError: () => {
       // Bị chặn thì đóng khung hỏi: câu lỗi nói lý do, nút Xoá trở lại chỗ cũ
@@ -44,10 +49,11 @@ export function DeleteCategoryControl({
   }, [isConfirming])
 
   return (
-    <div className="category-delete">
+    <div className="delete-with-confirm">
       {isConfirming ? (
         <DeleteConfirmPanel
-          categoryName={categoryName}
+          buttonLabel={buttonLabel}
+          question={question}
           isPending={remove.isPending}
           onCancel={() => {
             returnFocusToDelete.current = true
@@ -68,7 +74,7 @@ export function DeleteCategoryControl({
             setIsConfirming(true)
           }}
         >
-          Xoá thư mục
+          {buttonLabel}
         </button>
       )}
       <p className="form-error" role="alert">
@@ -79,14 +85,16 @@ export function DeleteCategoryControl({
 }
 
 interface DeleteConfirmPanelProps {
-  categoryName: string
+  buttonLabel: string
+  question: ReactNode
   isPending: boolean
   onCancel: () => void
   onConfirm: () => void
 }
 
 function DeleteConfirmPanel({
-  categoryName,
+  buttonLabel,
+  question,
   isPending,
   onCancel,
   onConfirm,
@@ -101,8 +109,7 @@ function DeleteConfirmPanel({
   return (
     <section className="confirm-panel" aria-label="Xác nhận xoá">
       <p ref={questionRef} tabIndex={-1}>
-        Xoá thư mục <strong>{categoryName}</strong>? Không lấy lại được. Nếu chỉ muốn thư mục không
-        hiện ở màn bán hàng, hãy ẩn thư mục.
+        {question}
       </p>
       <div className="confirm-actions">
         {/* Ghi đúng việc sẽ xảy ra (8.7); "Huỷ" trong app còn nghĩa là huỷ hoá đơn, huỷ phiếu */}
@@ -115,7 +122,7 @@ function DeleteConfirmPanel({
           disabled={isPending}
           onClick={onConfirm}
         >
-          {isPending ? 'Đang xoá…' : 'Xoá thư mục'}
+          {isPending ? 'Đang xoá…' : buttonLabel}
         </button>
       </div>
     </section>
