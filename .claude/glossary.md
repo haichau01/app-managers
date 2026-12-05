@@ -71,6 +71,9 @@ Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi 
 |---|---|
 | Dữ liệu gửi lên sai hình thức (có danh sách lỗi theo trường) | `VALIDATION_FAILED` |
 | Yêu cầu sai khác (400) | `BAD_REQUEST` |
+| Chưa đăng nhập hoặc phiên đã hết (401) | `UNAUTHENTICATED` |
+| Đã đăng nhập nhưng không có quyền (403) | `FORBIDDEN` |
+| Yêu cầu ghi tới API không đến từ trang của app: thiếu `Origin` hoặc `Origin` lạ (403) | `ORIGIN_NOT_ALLOWED` |
 | Không có đường dẫn hoặc dữ liệu (404) | `NOT_FOUND` |
 | Đúng đường dẫn, sai phương thức (405) | `METHOD_NOT_ALLOWED` |
 | Lỗi máy chủ (500) | `INTERNAL_ERROR` |

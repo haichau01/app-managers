@@ -1,3 +1,4 @@
+using AppManagers.Host.Api;
 using AppManagers.Host.Auth;
 using AppManagers.Host.Commands;
 using AppManagers.Host.Database;
@@ -19,6 +20,7 @@ builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 
 builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddApiProblemDetails();
+builder.Services.AddApiJson();
 builder.Services.AddHealthChecks();
 builder.Services.AddFrontendHosting();
 builder.Services.AddHttpContextAccessor();
@@ -49,6 +51,7 @@ if (args is [MigrateCommand.Name])
 
 AddDatabase(builder.Services, appConnectionString);
 builder.Services.AddAppManagersSecurity();
+builder.Services.AddSessionAuthentication();
 builder.Services.AddScoped<ShopInitializer>();
 builder.Services.AddCarWashModule();
 
@@ -64,9 +67,13 @@ if (isInitCommand)
 app.UseForwardedHeaders();
 app.UseSecurityHeaders();
 app.UseApiProblemDetails();
+app.UseOriginCheck();
 app.UseFrontendFiles();
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMethods.Get]));
+app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMethods.Get])).AllowAnonymous();
+app.MapAuthEndpoints();
 
 app.MapFrontendFallback();
 

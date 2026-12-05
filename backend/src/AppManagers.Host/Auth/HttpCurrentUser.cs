@@ -6,8 +6,8 @@ using AppManagers.Shared.Records;
 namespace AppManagers.Host.Auth;
 
 /// <summary>
-/// Người đang thao tác trên app: người đăng nhập của yêu cầu HTTP hiện tại. Cookie đăng nhập (bước 6) đặt id người dùng
-/// vào claim <see cref="ClaimTypes.NameIdentifier"/>.
+/// Người đang thao tác trên app: người đăng nhập của yêu cầu HTTP hiện tại, id lấy từ claim
+/// <see cref="ClaimTypes.NameIdentifier"/> do <see cref="SessionAuthenticationHandler"/> đặt.
 /// </summary>
 public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {

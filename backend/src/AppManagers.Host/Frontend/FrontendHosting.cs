@@ -33,13 +33,17 @@ internal static class FrontendHosting
         return app;
     }
 
-    /// <summary>Mọi đường dẫn trang trả index.html, để React tự chọn màn hình.</summary>
+    /// <summary>
+    /// Mọi đường dẫn trang trả index.html, để React tự chọn màn hình. Mở cho người chưa đăng nhập, vì React phải tải được
+    /// để hiện màn đăng nhập; dữ liệu nằm sau API, API mới kiểm tra quyền.
+    /// </summary>
     public static WebApplication MapFrontendFallback(this WebApplication app)
     {
         app.MapFallbackToFile(
-            PageRoutePattern,
-            IndexFile,
-            new StaticFileOptions { OnPrepareResponse = SetCacheHeader });
+                PageRoutePattern,
+                IndexFile,
+                new StaticFileOptions { OnPrepareResponse = SetCacheHeader })
+            .AllowAnonymous();
         return app;
     }
 

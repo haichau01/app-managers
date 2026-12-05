@@ -1,0 +1,86 @@
+using System.Globalization;
+using System.Security.Claims;
+using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Auth.Domain;
+
+namespace AppManagers.Host.Auth;
+
+/// <summary>Đăng nhập, đăng xuất, đổi mật khẩu (F01, M01). Cả hai vai trò đều dùng được (bảng 2.2).</summary>
+internal static class AuthEndpoints
+{
+    public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var auth = endpoints.MapGroup("/api/auth");
+
+        auth.MapPost("/login", LoginAsync).AllowAnonymous();
+        auth.MapPost("/logout", LogoutAsync);
+        auth.MapGet("/me", GetCurrentUser);
+        auth.MapPost("/change-password", ChangePasswordAsync);
+
+        return endpoints;
+    }
+
+    private static async Task<CurrentUserResponse> LoginAsync(
+        LoginBody body,
+        LoginService loginService,
+        HttpResponse response,
+        CancellationToken cancellationToken)
+    {
+        // Thiếu trường thì coi như để trống: use case báo "sai tên hoặc mật khẩu" như mọi lần sai khác
+        var request = new LoginRequest(body.Username ?? "", body.Password ?? "", body.InstallationId ?? "", body.DeviceName);
+        var result = await loginService.LoginAsync(request, cancellationToken);
+
+        SessionCookie.Write(response, result.SessionToken);
+        return new CurrentUserResponse(result.User.UserId, result.User.DisplayName, result.User.Role);
+    }
+
+    private static async Task<IResult> LogoutAsync(
+        ClaimsPrincipal user,
+        SessionService sessionService,
+        HttpResponse response,
+        CancellationToken cancellationToken)
+    {
+        await sessionService.LogoutAsync(ReadSessionId(user), cancellationToken);
+        EndSessionOnThisDevice(response);
+        return Results.NoContent();
+    }
+
+    private static CurrentUserResponse GetCurrentUser(ClaimsPrincipal user) =>
+        new(ReadUserId(user), user.FindFirstValue(ClaimTypes.Name)!, Enum.Parse<UserRole>(user.FindFirstValue(ClaimTypes.Role)!));
+
+    private static async Task<IResult> ChangePasswordAsync(
+        ChangePasswordBody body,
+        ClaimsPrincipal user,
+        PasswordService passwordService,
+        HttpResponse response,
+        CancellationToken cancellationToken)
+    {
+        await passwordService.ChangeOwnPasswordAsync(ReadUserId(user), body.CurrentPassword ?? "", body.NewPassword ?? "", cancellationToken);
+
+        // Mọi phiên đã kết thúc, kể cả phiên này (mục 9.3): người dùng đăng nhập lại bằng mật khẩu mới
+        EndSessionOnThisDevice(response);
+        return Results.NoContent();
+    }
+
+    private static void EndSessionOnThisDevice(HttpResponse response)
+    {
+        SessionCookie.Delete(response);
+
+        // Chỉ xoá bộ nhớ đệm của trình duyệt. Không xoá "storage": máy phải giữ mã cài đặt và đơn chờ đồng bộ (mục 3.3, 16.2);
+        // React tự xoá dữ liệu bán hàng khác
+        response.Headers["Clear-Site-Data"] = "\"cache\"";
+    }
+
+    private static long ReadUserId(ClaimsPrincipal user) =>
+        long.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
+
+    private static long ReadSessionId(ClaimsPrincipal user) =>
+        long.Parse(user.FindFirstValue(SessionClaimTypes.SessionId)!, CultureInfo.InvariantCulture);
+
+    internal sealed record LoginBody(string? Username, string? Password, string? InstallationId, string? DeviceName);
+
+    internal sealed record ChangePasswordBody(string? CurrentPassword, string? NewPassword);
+
+    /// <summary>Không có mật khẩu, mã băm hay mã phiên.</summary>
+    internal sealed record CurrentUserResponse(long UserId, string DisplayName, UserRole Role);
+}

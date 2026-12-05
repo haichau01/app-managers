@@ -11,13 +11,17 @@ internal static class ApiProblemDetails
     private static readonly Dictionary<int, string> CodeByStatus = new()
     {
         [StatusCodes.Status400BadRequest] = ErrorCodes.BadRequest,
+        [StatusCodes.Status401Unauthorized] = ErrorCodes.Unauthenticated,
+        [StatusCodes.Status403Forbidden] = ErrorCodes.Forbidden,
         [StatusCodes.Status404NotFound] = ErrorCodes.NotFound,
         [StatusCodes.Status405MethodNotAllowed] = ErrorCodes.MethodNotAllowed,
         [StatusCodes.Status500InternalServerError] = ErrorCodes.InternalError,
     };
 
     public static IServiceCollection AddApiProblemDetails(this IServiceCollection services) =>
-        services.AddProblemDetails(options => options.CustomizeProblemDetails = AddErrorCode);
+        services
+            .AddProblemDetails(options => options.CustomizeProblemDetails = AddErrorCode)
+            .AddExceptionHandler<BusinessRuleExceptionHandler>();
 
     /// <summary>
     /// Lỗi chưa bắt và lỗi không có nội dung (như 404) đều trả ProblemDetails, không lộ chi tiết lỗi.

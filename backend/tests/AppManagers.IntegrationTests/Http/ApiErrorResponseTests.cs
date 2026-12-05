@@ -38,17 +38,8 @@ public sealed class ApiErrorResponseTests(AppFactory factory) : IClassFixture<Ap
         Assert.Equal("NOT_FOUND", await ReadErrorCode(response));
     }
 
-    [Fact]
-    public async Task WrongMethodOnExistingApiReturnsMethodNotAllowedProblem()
-    {
-        using var client = factory.CreateClient();
-
-        var response = await client.PostAsync(new Uri("/api/health", UriKind.Relative), content: null, TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
-        Assert.Equal(ProblemJson, response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("METHOD_NOT_ALLOWED", await ReadErrorCode(response));
-    }
+    // Sai phương thức trả 405 khi đã đăng nhập: xem AuthEndpointsTests. Chưa đăng nhập thì 401,
+    // để người lạ không dò được đường dẫn API nào có thật
 
     private static async Task<string?> ReadErrorCode(HttpResponseMessage response)
     {
