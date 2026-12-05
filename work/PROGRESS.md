@@ -6,10 +6,10 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.19, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.20, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–9 xong; bước 10 đã rà bằng 5 agent và sửa ([rà soát](2026-12-06-ra-soat-giai-doan-1.md)). Đã làm theo câu trả lời (T36–T39, nhật ký đăng nhập). Còn: thử điện thoại thật, chốt lệch repository, thử M10, M11, M20 bằng tay |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)): bước 0–8 (máy chủ) xong; đang làm React (bước 9–13) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -52,19 +52,36 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 9: thêm, chuyển sản phẩm phải lấy khoá cây thư mục `car-wash.categories` như M10, để không chạy đua với xoá thư mục
 - [ ] Bước 9: thử M11 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, ngừng bán, xoá; tạo 8 thư mục và sản phẩm mẫu theo "Xong khi" giai đoạn 1)
 - [ ] Bước 10: máy tính ghép M10 (trái) + M11 (phải), form sản phẩm là khung phải (người dùng chốt để sau khi thử điện thoại thật)
-- [ ] Giai đoạn 2: thêm dòng đơn phải đọc sản phẩm có khoá (`FOR NO KEY UPDATE`), để không chạy đua với xoá sản phẩm (xoá kiểm tra "có trong đơn" sau khi khoá dòng)
+- [x] Giai đoạn 2: thêm dòng đơn đọc sản phẩm có khoá (`FOR NO KEY UPDATE`); test chạy song song với xoá sản phẩm qua
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 - [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
 - [x] Trả lời 5 câu hỏi ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#câu-hỏi-cho-người-dùng): giới hạn đăng nhập T21, nhật ký đăng nhập, giá vốn số lẻ, thu thiếu khi giảm %, giảm 0
 - [ ] Giai đoạn 4: thu thiếu ở đơn giảm cả đơn theo % đổi sang giảm VNĐ (T39)
-- [ ] Chốt lệch thiết kế repository (tự khoá dòng, trả kiểu đọc) trước giai đoạn 2
+- [x] Chốt lệch thiết kế repository: phần chung sửa thiết kế cho khớp code; CarWash tách `ICarWashRowLocks`, `I...Queries` (R1, 06/12/2026)
 - [ ] Mất mạng ở M10, M11, M20: làm mờ nút ghi, ghi "Cập nhật lúc" trên dữ liệu cũ (7.0)
 - [ ] Việc "Để sau" khác ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#để-sau)
 
 ## Đã thực hiện
 
 ### 06/12/2026
+
+**Giai đoạn 2, phần máy chủ (bước 0–8), [kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)**
+
+- [x] Người dùng chốt: R1 (repository), T13 thành T40 ở tài liệu 1.20 (thu ngân gửi lại thanh toán sang ngày sau vẫn nhận hoá đơn mình đã thu), T7 không ghi nhật ký, làm màn hình theo wireframe khi chủ tiệm chưa duyệt
+- [x] Bước 0: `ICarWashRowLocks` (đơn FOR UPDATE; khách, sản phẩm FOR NO KEY UPDATE), `ICatalogQueries`; repository CarWash chỉ nạp và thêm
+- [x] Bước 1: tài khoản nhận tiền, hình thức thanh toán (F16, F17): một tài khoản mặc định, tên không trùng (migration `AddCashbookNameIndexes`)
+- [x] Bước 2: khách hàng (F40): tìm không dấu, theo số điện thoại, biển số; cho phép nợ, ngừng dùng chỉ chủ tiệm
+- [x] Bước 3: `OrderPricing`, `PaymentSettlement` (C#) và `priceOrder`, `settlePayment`, `parseQuantity` (React) chung bộ ví dụ 6.2
+- [x] Bước 4: `/api/car-wash/sales/catalog`, `/sales/payment-options`, không có giá vốn, số tài khoản, số dư
+- [x] Bước 5: Lưu tạm theo N32 (gửi lại giống hệt thì thành công, khác thì theo phiên bản), mở lại, huỷ đơn lưu tạm
+- [x] Bước 6: thanh toán theo 4.3 (`CheckoutPolicy`), phiếu thu mỗi khoản; NT04, NT14, F15, F19, F20 qua với PostgreSQL thật
+- [x] Bước 7: danh sách M08 ba tab, tổng, tìm, lọc hình thức; thu ngân chỉ hôm nay (kiểm tra ở máy chủ)
+- [x] Bước 8: huỷ hoá đơn có phiếu chi hoàn tiền, Huỷ và tạo lại; NT09, NT13, N33 qua
+- [x] Sửa test: container PostgreSQL của test cho 500 kết nối (lỗi chập chờn trước đó do hết kết nối)
+- 598 test máy chủ qua. Lệch so với tài liệu: dòng mới gửi đơn giá khác giá hiện tại thì bị từ chối (`PRICE_CHANGED`); thanh toán gửi số phải trả, khác số máy chủ tính thì từ chối (`AMOUNT_MISMATCH`). Ghi ở kế hoạch mục 4
+- Để sau: cảnh báo "quỹ sẽ âm" khi huỷ hoá đơn cần số dư quỹ (giai đoạn 3); sắp xếp thứ tự hình thức thanh toán ở M20
+
 
 **Làm theo câu trả lời rà soát giai đoạn 1**
 
