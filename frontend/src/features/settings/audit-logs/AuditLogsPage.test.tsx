@@ -73,6 +73,23 @@ const categoryMovedAndHidden: AuditLogEntry = {
   newValues: { parentId: 1, parentName: 'Rửa xe', isHidden: true },
 }
 
+const productRepriced: AuditLogEntry = {
+  id: 61,
+  createdAt: '2026-12-05T08:00:00Z',
+  actorType: 'USER',
+  userFullName: 'Nguyễn Thị Lan',
+  action: 'UPDATE_PRODUCT',
+  entityType: 'products',
+  entityId: 5,
+  oldValues: { salePrice: 280000, discountType: null, discountPercent: null, costPrice: 185000.5 },
+  newValues: {
+    salePrice: 290000,
+    discountType: 'PERCENT',
+    discountPercent: 10.5,
+    costPrice: 190000,
+  },
+}
+
 const page = (items: readonly AuditLogEntry[], nextBefore: number | null) => () =>
   jsonResponse(200, { items, nextBefore })
 
@@ -112,6 +129,21 @@ describe('AuditLogsPage', () => {
     expect(card).toHaveTextContent('Sửa thư mục · Nguyễn Thị Lan')
     expect(card).toHaveTextContent('Thư mục cha: Không có, là thư mục cấp 1 → Rửa xe')
     expect(card).toHaveTextContent('Trạng thái: Đang hiện → Đã ẩn')
+  })
+
+  it('việc sản phẩm hiện tiền, phần trăm, trạng thái bằng chữ (M11)', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([productRepriced], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    const card = await screen.findByRole('article')
+    expect(card).toHaveTextContent('Sửa sản phẩm · Nguyễn Thị Lan')
+    expect(card).toHaveTextContent('Giá bán: 280.000đ → 290.000đ')
+    expect(card).toHaveTextContent('Kiểu giảm: Không giảm → %')
+    expect(card).toHaveTextContent('Giảm %: Không có → 10,5%')
+    expect(card).toHaveTextContent('Giá vốn: 185.000,5đ → 190.000đ')
   })
 
   it('việc của admin trên máy chủ ghi là Quản trị máy chủ', async () => {

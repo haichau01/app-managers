@@ -1,3 +1,4 @@
+import { formatDecimal, groupThousands } from '../../../shared/format/money'
 import { roleLabels, statusLabels } from '../users/userLabels'
 import { usersEntityType, type ActorType } from './auditLogsApi'
 
@@ -15,6 +16,9 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_CATEGORY: 'Sửa thư mục',
   REORDER_CATEGORY: 'Đổi thứ tự thư mục',
   DELETE_CATEGORY: 'Xoá thư mục',
+  CREATE_PRODUCT: 'Thêm sản phẩm',
+  UPDATE_PRODUCT: 'Sửa sản phẩm',
+  DELETE_PRODUCT: 'Xoá sản phẩm',
 }
 
 export function actionLabel(action: string): string {
@@ -39,7 +43,15 @@ interface FieldLabel {
   readonly valueLabels?: Readonly<Record<string, string>>
   /** Chữ khi trường trống, nếu trống có nghĩa riêng (thư mục cha trống là thư mục cấp 1). */
   readonly emptyLabel?: string
+  /** Đổi giá trị sang cách viết trên màn, ví dụ tiền 280000 thành 280.000đ (8.5). */
+  readonly format?: (text: string) => string
 }
+
+const moneyField = (label: string): FieldLabel => ({
+  label,
+  format: (text) => `${groupThousands(text)}đ`,
+})
+const yesNo = { true: 'Có', false: 'Không' }
 
 // Tên trường theo bảng bị tác động; trường chưa có chữ thì hiện tên trường
 const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>> = {
@@ -63,6 +75,33 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     isHidden: { label: 'Trạng thái', valueLabels: { true: 'Đã ẩn', false: 'Đang hiện' } },
     sortOrder: { label: 'Thứ tự' },
   },
+  // Sản phẩm (M11)
+  products: {
+    code: { label: 'Mã' },
+    name: { label: 'Tên sản phẩm' },
+    categoryId: { label: 'Mã thư mục' },
+    categoryName: { label: 'Thư mục' },
+    salePrice: moneyField('Giá bán'),
+    discountType: {
+      label: 'Kiểu giảm',
+      valueLabels: { AMOUNT: 'VNĐ', PERCENT: '%' },
+      emptyLabel: 'Không giảm',
+    },
+    discountAmount: { ...moneyField('Giảm VNĐ'), emptyLabel: 'Không có' },
+    discountPercent: {
+      label: 'Giảm %',
+      emptyLabel: 'Không có',
+      format: (text) => `${formatDecimal(text)}%`,
+    },
+    unit: { label: 'Đơn vị', emptyLabel: 'Không có' },
+    allowsFractionalQuantity: { label: 'Cho phép số lượng lẻ', valueLabels: yesNo },
+    requiresPriceAtSale: { label: 'Nhập giá khi bán', valueLabels: yesNo },
+    costPrice: { label: 'Giá vốn', format: (text) => `${formatDecimal(text)}đ` },
+    status: {
+      label: 'Trạng thái',
+      valueLabels: { ON_SALE: 'Đang bán', DISCONTINUED: 'Ngừng bán' },
+    },
+  },
 }
 
 const emptyValueLabel = '(trống)'
@@ -76,5 +115,6 @@ export function valueLabel(entityType: string, field: string, value: unknown): s
     return fieldLabels[entityType]?.[field]?.emptyLabel ?? emptyValueLabel
   }
   const text = typeof value === 'string' ? value : JSON.stringify(value)
-  return fieldLabels[entityType]?.[field]?.valueLabels?.[text] ?? text
+  const labels = fieldLabels[entityType]?.[field]
+  return labels?.valueLabels?.[text] ?? labels?.format?.(text) ?? text
 }
