@@ -8,16 +8,11 @@ namespace CarWash.Application.Catalog;
 /// <summary>Chủ tiệm quản lý thư mục ở M10 (F03, F04, F39).</summary>
 public sealed class CategoryAdministrationService(
     IUnitOfWork unitOfWork,
-    IRowLocks rowLocks,
+    CategoryTreeLock treeLock,
     ICategoryRepository categories,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    // Một khoá cho cả cây thư mục của mảng (bậc 1, kế hoạch bước 8 mục 3): "tối đa 2 cấp" và "không trùng tên" phải đọc
-    // thư mục khác. Không khoá thì máy A đặt X làm con của P cùng lúc máy B thêm con vào X, thành 3 cấp.
-    // Dùng chung cơ chế khoá mã chống trùng; thư mục sửa ít nên chờ nhau không đáng kể
-    private const string TreeLockScope = "car-wash.categories";
-
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
     public Task<IReadOnlyList<CategorySummary>> ListAsync(CancellationToken cancellationToken) =>
@@ -141,9 +136,6 @@ public sealed class CategoryAdministrationService(
     // Nhật ký ghi cả tên thư mục cha để màn nhật ký đọc được; id giữ để tra cứu khi tên đã đổi
     private static string? ParentNameOf(CategoryTree tree, long? parentId) => parentId is { } id ? tree.Get(id).Name : null;
 
-    private async Task<CategoryTree> LockTreeAsync(CancellationToken transactionToken)
-    {
-        await rowLocks.LockIdempotencyKeyAsync(TreeLockScope, CurrentBusinessLine.ToString(), transactionToken);
-        return new CategoryTree(await categories.ListForChangeAsync(CurrentBusinessLine, transactionToken));
-    }
+    private Task<CategoryTree> LockTreeAsync(CancellationToken transactionToken) =>
+        treeLock.LockAsync(CurrentBusinessLine, transactionToken);
 }

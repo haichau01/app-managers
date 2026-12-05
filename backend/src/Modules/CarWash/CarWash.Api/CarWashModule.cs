@@ -13,6 +13,7 @@ public static class CarWashModule
         // Thứ tự nạp dữ liệu ban đầu không quan trọng: hai phân hệ không dùng dữ liệu của nhau
         services.AddScoped<IInitialDataSeeder, CatalogInitialDataSeeder>();
         services.AddScoped<IInitialDataSeeder, CashbookInitialDataSeeder>();
+        services.AddScoped<CategoryTreeLock>();
         services.AddScoped<CategoryAdministrationService>();
         return services;
     }
