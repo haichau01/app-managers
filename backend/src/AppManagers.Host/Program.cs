@@ -1,3 +1,4 @@
+using AppManagers.Host;
 using AppManagers.Host.Api;
 using AppManagers.Host.Auth;
 using AppManagers.Host.Commands;
@@ -11,8 +12,6 @@ using AppManagers.Host.Settings;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Abstractions;
-using AppManagers.Shared.Records;
-using AppManagers.Shared.Settings.Application;
 using CarWash.Api;
 using CarWash.Infrastructure;
 
@@ -56,11 +55,9 @@ if (args is [MigrateCommand.Name])
 
 AddDatabase(builder.Services, appConnectionString);
 builder.Services.AddAppManagersSecurity();
+builder.Services.AddSharedUseCases();
 builder.Services.AddSessionAuthentication();
 builder.Services.AddAuthAttemptLimits();
-builder.Services.AddScoped<ShopInitializer>();
-builder.Services.AddScoped<ShopSettingsService>();
-builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddCarWashModule();
 
 var app = builder.Build();

@@ -1,5 +1,4 @@
 using AppManagers.Shared.Auth;
-using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -10,12 +9,6 @@ internal static class AuthSetup
 {
     public static IServiceCollection AddSessionAuthentication(this IServiceCollection services)
     {
-        services.AddScoped<LoginService>();
-        services.AddSingleton<UnknownUsernameAttempts>();
-        services.AddScoped<SessionService>();
-        services.AddScoped<PasswordService>();
-        services.AddScoped<UserAdministrationService>();
-
         services
             .AddAuthentication(SessionAuthenticationHandler.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthenticationHandler.SchemeName, configureOptions: null);
