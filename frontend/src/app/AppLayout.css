@@ -5,6 +5,8 @@
 /* Chiều cao menu dưới gồm cả vùng an toàn ở đáy iPhone */
 :root {
   --bottom-nav-space: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  /* Bề rộng tối đa của menu ngang và nội dung, tính theo rem để máy đặt chữ to vẫn đủ chỗ cho menu một hàng */
+  --layout-max-width: 80rem;
 }
 
 /* Tab bằng bàn phím: cuộn phần tử đang focus lên trên menu dưới, không để bị che */
@@ -13,7 +15,7 @@ html {
 }
 
 .app-content {
-  max-width: 1200px;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
   padding: 1rem;
   /* Chừa chỗ cho menu dưới để nút cuối trang không bị che */
@@ -116,33 +118,49 @@ html {
     background: var(--color-card);
   }
 
+  /* Một hàng: các mục xem bên trái, Tạo đơn hàng và Thêm bên phải; mép trái thẳng với nội dung */
   .top-menu-bar {
     display: flex;
     align-items: center;
-    max-width: 1200px;
+    max-width: var(--layout-max-width);
+    min-height: 4rem;
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0.5rem 1rem;
     gap: var(--touch-gap);
   }
 
-  /* Màn hẹp hoặc chữ to: cả mục xuống hàng sau, không bẻ đôi chữ của một mục */
+  /* Luôn một hàng. Quá chật (màn 1.200 px, chữ 130%) thì các mục cuộn ngang, không xuống hàng */
   .top-menu ul {
-    flex-wrap: wrap;
-    gap: var(--touch-gap);
+    flex: 1 1 auto;
+    min-width: 0;
     align-items: center;
+    gap: var(--touch-gap);
+    /* Chừa chỗ cho viền focus, vì vùng cuộn cắt mọi thứ tràn ra ngoài */
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .top-menu li {
+    flex-shrink: 0;
   }
 
   .top-menu .menu-link,
   .top-menu .menu-create-order {
+    padding: 0 0.75rem;
     white-space: nowrap;
   }
 
-  .top-menu .menu-link {
-    padding: 0.25rem 0.75rem;
+  /* Nút chính đứng riêng ở bên phải; ghim ở mép phải để khi các mục cuộn ngang vẫn luôn thấy (8.3) */
+  .top-menu .menu-create-order-item {
+    position: sticky;
+    right: 0;
+    margin-left: auto;
+    padding-left: 1rem;
+    background: var(--color-card);
   }
 
   .top-menu .menu-create-order {
-    margin: 0.5rem 0;
     padding: 0 1.25rem;
   }
 

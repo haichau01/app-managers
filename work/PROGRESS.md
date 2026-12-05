@@ -59,6 +59,8 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bỏ nút tên người dùng ở góc phải; thay bằng mục "Thêm ▾" như menu dưới trên điện thoại. Bấm mở: tên người đang đăng nhập (chỉ để xem), Đổi mật khẩu, Đăng xuất. Vì sao: nút tên không cho biết bấm vào để làm gì, và chiếm chỗ làm chữ menu xuống hàng
 - [x] Chữ mỗi mục menu ngang luôn trên một dòng; màn hẹp hoặc chữ 130% thì cả mục xuống hàng sau
 - 86 test React qua; lint, định dạng, build qua. Chưa xem lại bằng trình duyệt ở 1.200 px, chữ 130%
+- [x] Sửa tiếp bố cục menu ngang (người dùng báo menu xuống 2 hàng, Tạo đơn hàng rơi xuống dưới): luôn một hàng; các mục xem bên trái; Tạo đơn hàng và Thêm (có vạch ngăn) bên phải. Bề rộng menu và nội dung là `80rem` thay cho 1.200 px, để máy đặt chữ to vẫn đủ chỗ. Quá chật thì các mục xem cuộn ngang, Tạo đơn hàng ghim ở mép phải nên luôn thấy
+- Đã chụp bằng Chrome trang tĩnh dùng CSS đã build: 1.200 và 1.920 px, chữ 100% và 130%. Chỉ có 1.200 px chữ 130% là "Cài đặt" khuất sau nút, phải kéo ngang. Chưa xem với phiên đăng nhập thật
 
 **Bước 6, việc 6g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `ui-reviewer`)**
 

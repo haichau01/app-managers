@@ -1,7 +1,9 @@
-/* Đẩy sang góc phải menu ngang */
+/* Góc phải menu ngang, sau Tạo đơn hàng; vạch ngăn cho thấy đây là phần tài khoản, không phải một trang */
 .account-menu {
   position: relative;
-  margin-left: auto;
+  flex-shrink: 0;
+  padding-left: var(--touch-gap);
+  border-left: 1px solid var(--color-border);
 }
 
 /* Trông như một mục menu, chữ luôn trên một dòng */

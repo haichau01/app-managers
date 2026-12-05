@@ -34,7 +34,7 @@ function MenuLinks({ menu }: { menu: RoleMenu }) {
       {menu.before.map((item) => (
         <MenuLink key={item.path} item={item} />
       ))}
-      <li>
+      <li className="menu-create-order-item">
         <NavLink className="menu-create-order" to={menu.createOrder.path}>
           {menu.createOrder.label}
         </NavLink>
