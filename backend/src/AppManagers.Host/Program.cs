@@ -27,7 +27,9 @@ builder.Services.AddHttpContextAccessor();
 
 // Lệnh trên máy chủ ghi nhật ký với nguồn ADMIN; trên app là người đăng nhập (T3)
 var isInitCommand = args is [InitCommand.Name];
-if (isInitCommand)
+var isResetPasswordCommand = args is [ResetPasswordCommand.Name];
+var isAdminCommand = isInitCommand || isResetPasswordCommand;
+if (isAdminCommand)
 {
     builder.Services.AddSingleton<ICurrentUser, AdminCurrentUser>();
 }
@@ -60,6 +62,12 @@ var app = builder.Build();
 if (isInitCommand)
 {
     await InitCommand.RunAsync(app.Services);
+    return;
+}
+
+if (isResetPasswordCommand)
+{
+    await ResetPasswordCommand.RunAsync(app.Services);
     return;
 }
 
