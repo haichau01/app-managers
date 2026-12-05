@@ -167,6 +167,16 @@ input {
   display: none;
 }
 
+/* Lưu xong: chữ xanh lá (8.1); trống thì không chiếm chỗ */
+.form-success {
+  margin: 0;
+  color: var(--color-success);
+}
+
+.form-success:empty {
+  display: none;
+}
+
 .button-primary.full-width {
   width: 100%;
 }

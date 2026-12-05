@@ -7,7 +7,7 @@ const apiPrefix = '/api/'
 // Máy chủ trả 401 khi chưa đăng nhập hoặc phiên đã hết; đăng nhập sai trả 400, 403 (.claude/glossary.md)
 const unauthorizedStatus = 401
 
-type Method = 'GET' | 'POST'
+type Method = 'GET' | 'POST' | 'PUT'
 
 /**
  * Gọi API của app. Lỗi khi gọi thành ApiError, kể cả mất mạng và trả lời không phải JSON.
@@ -20,6 +20,9 @@ export const httpClient = {
   },
   post<TResponse>(path: string, body: unknown): Promise<TResponse> {
     return send<TResponse>('POST', path, body)
+  },
+  put<TResponse>(path: string, body: unknown): Promise<TResponse> {
+    return send<TResponse>('PUT', path, body)
   },
 }
 

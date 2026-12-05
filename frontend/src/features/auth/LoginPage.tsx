@@ -9,6 +9,8 @@ import { PasswordInput } from './PasswordInput'
 import './LoginPage.css'
 
 interface LoginPageProps {
+  /** Tên tiệm ở đầu M01; chưa có thì hiện tên app. */
+  shopName?: string
   /** Câu báo vì sao phải đăng nhập lại: phiên đã hết, vừa đổi mật khẩu. */
   notice?: string
   onLoggedIn: (user: CurrentUser) => void
@@ -20,7 +22,7 @@ interface EmptyFieldErrors {
 }
 
 /** M01 Đăng nhập. */
-export function LoginPage({ notice, onLoggedIn }: LoginPageProps) {
+export function LoginPage({ shopName, notice, onLoggedIn }: LoginPageProps) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [emptyFieldErrors, setEmptyFieldErrors] = useState<EmptyFieldErrors>({})
@@ -76,9 +78,9 @@ export function LoginPage({ notice, onLoggedIn }: LoginPageProps) {
     <div className="app-layout">
       <OfflineBanner />
       <main className="login-page">
-        {/* Tên tiệm hiện ở đây khi có API cài đặt (bước 7); chưa có thì hiện tên app (M01) */}
+        {/* M01: tên tiệm; chưa chạy init hoặc chưa lấy được thì hiện tên app */}
         <h1 ref={headingRef} tabIndex={-1}>
-          {appName}
+          {shopName ?? appName}
         </h1>
         {notice && (
           <p className="login-notice" role="status">

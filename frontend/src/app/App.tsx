@@ -1,10 +1,13 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createBrowserRouter, RouterProvider, type DataRouter } from 'react-router'
 import { authApi, type CurrentUser } from '../features/auth/authApi'
 import { LoginPage } from '../features/auth/LoginPage'
+import { settingsApi } from '../features/settings/settingsApi'
 import { SessionContext, type Session } from '../features/auth/session'
 import { ApiError } from '../shared/api/ApiError'
 import { sessionExpiredMessage } from '../shared/api/errorMessages'
+import { createQueryClient } from '../shared/api/queryClient'
 import { onSessionExpired } from '../shared/api/sessionExpiry'
 import { homePath } from '../shared/homePath'
 import type { ScreenState } from '../shared/screen-state/ScreenState'
@@ -87,7 +90,7 @@ export function App() {
         </main>
       )
     case 'signedOut':
-      return <LoginPage notice={authState.notice} onLoggedIn={logIn} />
+      return <LoginScreen notice={authState.notice} onLoggedIn={logIn} />
     case 'signedIn':
       return <SignedInApp user={authState.user} endAfterPasswordChange={endAfterPasswordChange} />
   }
@@ -99,6 +102,31 @@ function toScreenState(
   return authState.kind === 'checking'
     ? { kind: 'loading' }
     : { kind: 'error', error: authState.error }
+}
+
+/** M01 kèm tên tiệm (M01). Không lấy được tên thì vẫn đăng nhập được, chỉ hiện tên app. */
+function LoginScreen({
+  notice,
+  onLoggedIn,
+}: {
+  notice?: string
+  onLoggedIn: (user: CurrentUser) => void
+}) {
+  const [shopName, setShopName] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    settingsApi
+      .getShopName(controller.signal)
+      .then(setShopName)
+      // Tên tiệm chỉ để nhận ra đúng app; lỗi thì giữ tên app, không chặn đăng nhập
+      .catch(() => undefined)
+    return () => {
+      controller.abort()
+    }
+  }, [])
+
+  return <LoginPage shopName={shopName ?? undefined} notice={notice} onLoggedIn={onLoggedIn} />
 }
 
 function SignedInApp({
@@ -121,6 +149,9 @@ function SignedInApp({
     }
   }, [user.role])
 
+  // Dữ liệu máy chủ của người này chỉ nằm trong bộ nhớ; đăng nhập người khác thì tạo mới (mục 8 thiết kế source base)
+  const [queryClient] = useState(createQueryClient)
+
   const session = useMemo<Session>(
     () => ({ user, endAfterPasswordChange }),
     [user, endAfterPasswordChange],
@@ -131,8 +162,10 @@ function SignedInApp({
   }
 
   return (
-    <SessionContext value={session}>
-      <RouterProvider router={router} />
-    </SessionContext>
+    <QueryClientProvider client={queryClient}>
+      <SessionContext value={session}>
+        <RouterProvider router={router} />
+      </SessionContext>
+    </QueryClientProvider>
   )
 }

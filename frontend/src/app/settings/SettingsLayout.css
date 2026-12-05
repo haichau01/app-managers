@@ -1,0 +1,44 @@
+/* Mục đang mở trong danh mục: màu chính trên nền nhạt, kèm chữ đậm để không chỉ dựa vào màu (8.1) */
+.settings-nav .menu-list a.active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Nút quay lại danh sách mục: vùng bấm 48 px (8.3) */
+.settings-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+}
+
+/* Điện thoại: trang danh sách chỉ có danh mục; trang mục chỉ có nội dung */
+.settings-layout[data-view='index'] .settings-content,
+.settings-layout[data-view='section'] .settings-nav {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .settings-columns {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .settings-layout[data-view='index'] .settings-content,
+  .settings-layout[data-view='section'] .settings-nav {
+    display: block;
+  }
+
+  .settings-back {
+    display: none;
+  }
+
+  /* Form không kéo dài hết màn rộng, dễ đọc hơn */
+  .settings-content .form {
+    max-width: 40rem;
+  }
+}

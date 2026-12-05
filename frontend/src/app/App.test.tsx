@@ -43,6 +43,32 @@ describe('App', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  // M01 hiện tên tiệm; lấy tên lỗi thì vẫn đăng nhập được với tên app
+  it('màn đăng nhập hiện tên tiệm', async () => {
+    fakeApi({
+      'GET /api/auth/me': notSignedIn,
+      'GET /api/settings/shop-name': () => jsonResponse(200, { name: 'Rửa xe Hải Châu' }),
+    })
+
+    render(<App />)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rửa xe Hải Châu' }),
+    ).toBeInTheDocument()
+  })
+
+  it('không lấy được tên tiệm thì hiện tên app', async () => {
+    fakeApi({
+      'GET /api/auth/me': notSignedIn,
+      'GET /api/settings/shop-name': () => problemResponse(500, 'INTERNAL_ERROR'),
+    })
+
+    render(<App />)
+
+    expect(await findLoginPage()).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Quản lý rửa xe' })).toBeInTheDocument()
+  })
+
   it('phiên còn thì vào app với menu theo vai trò trong phiên', async () => {
     fakeApi({ 'GET /api/auth/me': () => jsonResponse(200, cashier) })
 

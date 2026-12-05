@@ -1,0 +1,57 @@
+import { screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeApi, jsonResponse } from '../../test/fakeApi'
+import { renderApp } from '../../test/renderApp'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+// M20: 5 mục; Hình thức thanh toán, Tài khoản và quỹ có ở giai đoạn 2 (13.1)
+describe('SettingsLayout', () => {
+  it('chủ tiệm thấy đủ 5 mục theo thứ tự M20', () => {
+    fakeApi({})
+    renderApp('OWNER', '/settings')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Cài đặt' })).toBeInTheDocument()
+    const sections = within(screen.getByRole('navigation', { name: 'Mục cài đặt' }))
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+    expect(sections).toEqual([
+      'Thông tin tiệm',
+      'Người dùng',
+      'Hình thức thanh toán',
+      'Tài khoản và quỹ',
+      'Nhật ký',
+    ])
+  })
+
+  it('mục của giai đoạn sau báo giai đoạn sẽ có', () => {
+    fakeApi({})
+    renderApp('OWNER', '/settings/payment-methods')
+
+    expect(screen.getByText(/sẽ có ở giai đoạn 2/)).toBeInTheDocument()
+  })
+
+  it('trang mục có nút quay lại danh sách cho điện thoại', async () => {
+    fakeApi({
+      'GET /api/settings/shop': () =>
+        jsonResponse(200, { name: 'Rửa xe', address: null, phone: null }),
+    })
+    renderApp('OWNER', '/settings/shop')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Thông tin tiệm' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '‹ Cài đặt' })).toHaveAttribute('href', '/settings')
+  })
+
+  // Bảng 2.2: thu ngân gõ thẳng đường dẫn cũng không vào được; máy chủ vẫn chặn API
+  it('thu ngân mở mục cài đặt thì báo không có quyền, không gọi API', () => {
+    const fetchMock = fakeApi({})
+    renderApp('CASHIER', '/settings/shop')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Không có quyền' })).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})

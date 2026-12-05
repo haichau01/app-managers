@@ -12,6 +12,8 @@ import {
   NotFoundPage,
   RouteErrorPage,
 } from './placeholderPages'
+import { SettingsIndexHint, SettingsLayout } from './settings/SettingsLayout'
+import { settingsSections } from './settings/settingsSections'
 
 // Màn đã làm; trang còn lại hiện câu báo giai đoạn sẽ có
 const builtPages = new Map<string, ReactNode>([
@@ -23,15 +25,31 @@ export function createAppRoutes(role: UserRole): RouteObject[] {
   const onlyFor = (page: { readonly allowedRoles: readonly UserRole[] }, element: ReactNode) =>
     canOpen(page, role) ? element : <ForbiddenPage />
 
+  // Cài đặt có trang con theo mục (M20), nên khai riêng
+  const pagesWithoutChildren = Object.values(appPages).filter(
+    (page) => page.path !== appPages.settings.path,
+  )
+
   return [
     {
       element: <AppLayout role={role} />,
       errorElement: <RouteErrorPage />,
       children: [
-        ...Object.values(appPages).map((page) => ({
+        ...pagesWithoutChildren.map((page) => ({
           path: page.path,
           element: onlyFor(page, builtPages.get(page.path) ?? <ComingSoonPage page={page} />),
         })),
+        {
+          path: appPages.settings.path,
+          element: onlyFor(appPages.settings, <SettingsLayout />),
+          children: [
+            { index: true, element: <SettingsIndexHint /> },
+            ...settingsSections.map((section) => ({
+              path: section.path,
+              element: section.element ?? <ComingSoonPage page={section.page} />,
+            })),
+          ],
+        },
         {
           path: menuPages.more.path,
           element: onlyFor(
