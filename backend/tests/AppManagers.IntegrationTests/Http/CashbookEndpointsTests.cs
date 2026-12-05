@@ -212,26 +212,12 @@ public sealed class CashbookEndpointsTests : IClassFixture<MigratedDatabaseFixtu
 
     private async Task<ApiTestClient> SignInOwnerAsync()
     {
-        await EnsureCashFundAsync();
+        await CarWashTestData.EnsureCashFundAsync(_database.ConnectionString);
         var client = new ApiTestClient(_app);
         await client.LoginAsync(await _auth.CreateUserAsync());
         return client;
     }
 
-    // Lệnh init nạp quỹ tiền mặt (9.5); cơ sở dữ liệu của test chỉ có migration
-    private async Task EnsureCashFundAsync()
-    {
-        await using var connection = new NpgsqlConnection(_database.ConnectionString);
-        await connection.OpenAsync(TestContext.Current.CancellationToken);
-        await using var command = new NpgsqlCommand(
-            """
-            INSERT INTO funds (name, kind, opening_balance, start_date, is_default, is_active, business_line, created_at, updated_at)
-            VALUES ('Tiền mặt', 'CASH', 0, current_date, false, true, 'CAR_WASH', now(), now())
-            ON CONFLICT DO NOTHING
-            """,
-            connection);
-        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-    }
 
     private async Task<string[]> AuditActionsAsync(string table, long entityId)
     {

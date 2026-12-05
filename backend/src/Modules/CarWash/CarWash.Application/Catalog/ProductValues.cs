@@ -13,7 +13,7 @@ public static class DiscountTypes
     public const string Amount = "AMOUNT";
     public const string Percent = "PERCENT";
 
-    internal static string? From(DiscountType? discountType) => discountType switch
+    public static string? From(DiscountType? discountType) => discountType switch
     {
         null => null,
         DiscountType.Amount => Amount,

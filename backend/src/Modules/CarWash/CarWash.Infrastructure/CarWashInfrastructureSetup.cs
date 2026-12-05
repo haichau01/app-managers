@@ -3,6 +3,7 @@ using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
 using CarWash.Application.Receivables;
+using CarWash.Application.Sales;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
 using CarWash.Infrastructure.Queries;
@@ -35,6 +36,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<ICashbookQueries, CashbookQueries>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<ICustomerQueries, CustomerQueries>();
+        services.AddScoped<ISalesCatalogQueries, SalesCatalogQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         return services;
     }
