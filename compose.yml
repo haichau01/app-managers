@@ -14,7 +14,9 @@ x-app-connection: &app-connection Host=db;Database=app_managers_dev;Username=app
 
 services:
   db:
-    image: postgres:17
+    # Ghim cả bản Debian: đổi nền image là đổi bản ICU, glibc, chỉ mục trên cột chữ (collation case_insensitive) lệch thứ tự.
+    # Muốn đổi nền thì chạy REINDEX DATABASE, rồi ALTER DATABASE ... REFRESH COLLATION VERSION và ALTER COLLATION case_insensitive REFRESH VERSION
+    image: postgres:17-trixie
     restart: unless-stopped
     environment:
       POSTGRES_DB: app_managers_dev

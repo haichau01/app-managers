@@ -103,7 +103,7 @@ Docker Desktop phải đang chạy (test tự tạo cơ sở dữ liệu riêng 
 | Một lớp test | `dotnet test --solution AppManagers.slnx --filter-class "*ShopInitializerTests"` |
 | Kiểm tra React | `npm run lint --prefix frontend`, `npm test --prefix frontend`, `npm run build --prefix frontend` |
 
-Test bị dừng giữa chừng: xoá tay container `postgres:17` có nhãn `org.testcontainers`.
+Test bị dừng giữa chừng: xoá tay container `postgres:17-trixie` có nhãn `org.testcontainers`.
 
 ## Xem dữ liệu trong cơ sở dữ liệu thử
 

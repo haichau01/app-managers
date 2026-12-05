@@ -10,8 +10,8 @@ namespace AppManagers.IntegrationTests.Database;
 /// </summary>
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {
-    // Cùng bản chính với compose.yml (mục 16.1: PostgreSQL 17)
-    public const string Image = "postgres:17";
+    // Cùng image với compose.yml (mục 16.1: PostgreSQL 17), kể cả bản Debian
+    public const string Image = "postgres:17-trixie";
 
     // Máy lập trình có thể cũng là máy bán hàng (mục 16.3): container test chỉ mở cho chính máy này
     private const string LocalhostOnly = "127.0.0.1";

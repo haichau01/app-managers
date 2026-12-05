@@ -92,7 +92,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Đặt lại mật khẩu (admin, mục 16.6) | `docker compose run --rm --build app reset-password`: hỏi tên đăng nhập, mật khẩu mới gõ không hiện; mở khoá tạm, kết thúc mọi phiên của người đó |
 | Tạo tài khoản app trên DB thử đã có | Đặt `APP_DB_PASSWORD` trong `.env`, `docker compose up -d db`, rồi `docker compose exec db sh /docker-entrypoint-initdb.d/10-create-app-role.sh` (DB mới thì tự chạy) |
 
-`IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy. Container test chỉ mở cổng trên 127.0.0.1 và không dùng Ryuk; test bị dừng giữa chừng thì xoá tay container `postgres:17` có nhãn `org.testcontainers`.
+`IntegrationTests` tự tạo container PostgreSQL riêng rồi xoá, không đọc chuỗi kết nối của máy; Docker Desktop phải đang chạy. Container test chỉ mở cổng trên 127.0.0.1 và không dùng Ryuk; test bị dừng giữa chừng thì xoá tay container `postgres:17-trixie` có nhãn `org.testcontainers`.
 
 Test dùng xUnit v3 bản 4 trên Microsoft.Testing.Platform: không dùng `--filter "..."` kiểu VSTest; dùng `--filter-class`, `--filter-method`, `--filter-trait`.
 
