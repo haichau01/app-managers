@@ -1,6 +1,5 @@
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Auth.Domain;
-using AppManagers.Shared.Common;
 using AppManagers.Shared.Records;
 
 namespace AppManagers.Shared.Auth.Application;
@@ -15,17 +14,6 @@ public sealed class UserAdministrationService(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    public const string UsernameTakenCode = "USERNAME_TAKEN";
-    public const string LastOwnerCode = "LAST_OWNER";
-    public const string CannotChangeSelfCode = "CANNOT_CHANGE_SELF";
-
-    // Tên việc ghi nhật ký (.claude/glossary.md)
-    private const string CreateUserAction = "CREATE_USER";
-    private const string UpdateUserAction = "UPDATE_USER";
-    private const string LockUserAction = "LOCK_USER";
-    private const string UnlockUserAction = "UNLOCK_USER";
-    private const string UsersTable = "users";
-
     // Không phải mã chống trùng của người dùng: dùng chung cơ chế khoá đó để hai lần thêm cùng một tên đăng nhập
     // chạy lần lượt, lần sau thấy tên đã có và nhận câu báo rõ ràng thay vì lỗi ràng buộc
     private const string UsernameLockScope = "users.username";
@@ -48,14 +36,14 @@ public sealed class UserAdministrationService(
                 await rowLocks.LockIdempotencyKeyAsync(UsernameLockScope, user.Username, transactionToken);
                 if (await users.UsernameExistsAsync(user.Username, transactionToken))
                 {
-                    throw new BusinessRuleException(BusinessRuleKind.Conflict, UsernameTakenCode, "Tên đăng nhập này đã có người dùng.");
+                    throw UserErrors.UsernameTaken();
                 }
 
                 users.Add(user);
 
                 // Lưu để có id ghi vào nhật ký
                 await unitOfWork.SaveChangesAsync(transactionToken);
-                auditLogger.Log(CreateUserAction, UsersTable, user.Id, null, new { user.Username, user.LastName, user.FirstName, user.Role });
+                UserAudit.LogCreated(auditLogger, user);
                 return user.Id;
             },
             cancellationToken);
@@ -65,12 +53,12 @@ public sealed class UserAdministrationService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, activeOwnerCount) = await LockUserAndActiveOwnersAsync(userId, transactionToken);
+                var (user, activeOwnerCount) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
 
                 // T29: tự hạ mình là mất quyền vào Cài đặt ngay; sửa họ tên của mình thì được
                 if (user.Id == actorUserId && request.Role != user.Role)
                 {
-                    throw CannotChangeSelf();
+                    throw UserErrors.CannotChangeSelf();
                 }
 
                 if (user.IsActiveOwner && request.Role != UserRole.Owner)
@@ -87,7 +75,7 @@ public sealed class UserAdministrationService(
                     .Compare("role", oldRole, user.Role);
                 if (!changes.IsEmpty)
                 {
-                    auditLogger.Log(UpdateUserAction, UsersTable, user.Id, changes.OldValues, changes.NewValues);
+                    auditLogger.Log(UserAudit.UpdateUserAction, UserAudit.UsersTable, user.Id, changes.OldValues, changes.NewValues);
                 }
             },
             cancellationToken);
@@ -98,13 +86,13 @@ public sealed class UserAdministrationService(
         // T29: tự khoá là tự đăng xuất, không vào lại được
         if (userId == actorUserId)
         {
-            throw CannotChangeSelf();
+            throw UserErrors.CannotChangeSelf();
         }
 
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, activeOwnerCount) = await LockUserAndActiveOwnersAsync(userId, transactionToken);
+                var (user, activeOwnerCount) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
                 if (user.IsLockedByOwner)
                 {
                     return;
@@ -120,45 +108,34 @@ public sealed class UserAdministrationService(
 
                 // Mục 9.3: khoá người dùng thì kết thúc mọi phiên của người đó, cùng transaction
                 await sessions.EndAllOpenOfUserAsync(user.Id, now, transactionToken);
-                auditLogger.Log(LockUserAction, UsersTable, user.Id, new { Status = UserStatus.Active }, new { user.Status });
+                auditLogger.Log(UserAudit.LockUserAction, UserAudit.UsersTable, user.Id, new { Status = UserStatus.Active }, new { user.Status });
             },
             cancellationToken);
     }
 
-    public Task UnlockAsync(long userId, CancellationToken cancellationToken) =>
+    public Task UnlockAsync(long actorUserId, long userId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var user = await users.FindByIdForUpdateAsync(userId, transactionToken) ?? throw UserNotFound();
+                var (user, _) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
                 if (!user.IsLockedByOwner)
                 {
                     return;
                 }
 
                 user.Unlock(timeProvider.GetUtcNow());
-                auditLogger.Log(UnlockUserAction, UsersTable, user.Id, new { Status = UserStatus.Locked }, new { user.Status });
+                auditLogger.Log(UserAudit.UnlockUserAction, UserAudit.UsersTable, user.Id, new { Status = UserStatus.Locked }, new { user.Status });
             },
             cancellationToken);
 
-    internal static BusinessRuleException CannotChangeSelf() =>
-        new(BusinessRuleKind.Forbidden, CannotChangeSelfCode, "Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác làm.");
-
-    internal static BusinessRuleException UserNotFound() =>
-        new(BusinessRuleKind.NotFound, PasswordService.UserNotFoundCode, "Không có người dùng này.");
-
-    private async Task<(User User, int ActiveOwnerCount)> LockUserAndActiveOwnersAsync(long userId, CancellationToken cancellationToken)
-    {
-        var lockedUsers = await users.FindWithActiveOwnersForUpdateAsync(userId, cancellationToken);
-        var user = lockedUsers.SingleOrDefault(candidate => candidate.Id == userId) ?? throw UserNotFound();
-        return (user, lockedUsers.Count(candidate => candidate.IsActiveOwner));
-    }
-
     private static void EnsureAnotherActiveOwner(int activeOwnerCount, string message)
     {
-        // Người đang bị đổi là một trong số chủ tiệm đang hoạt động; phải còn ít nhất một người khác
+        // T28. Người đang bị đổi là một trong số chủ tiệm đang hoạt động; phải còn ít nhất một người khác.
+        // Người thao tác đã được kiểm tra là chủ tiệm đang hoạt động khác người bị đổi, nên đây là chốt chặn thứ hai,
+        // giữ lại để quy tắc vẫn đúng nếu sau này T29 hay cách kiểm tra người thao tác thay đổi
         if (activeOwnerCount <= 1)
         {
-            throw new BusinessRuleException(BusinessRuleKind.Conflict, LastOwnerCode, message);
+            throw UserErrors.LastOwner(message);
         }
     }
 }

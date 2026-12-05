@@ -30,12 +30,16 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
     {
         EnsureInTransaction();
 
+        // Giá trị lưu trong cơ sở dữ liệu lấy từ enum, cùng cách với cấu hình EF, không viết tay chuỗi
+        var ownerRole = EnumDatabaseValues.From(UserRole.Owner);
+        var activeStatus = EnumDatabaseValues.From(UserStatus.Active);
+
         // ORDER BY id: khoá theo thứ tự id (bậc 7) để hai lần gọi cùng lúc không chờ vòng nhau.
         // Dòng vừa bị lần trước khoá xong được PostgreSQL kiểm tra lại điều kiện, nên chủ tiệm vừa bị khoá không còn được đếm
         return await dbContext.Set<User>()
             .FromSql($"""
                 SELECT * FROM users
-                WHERE id = {userId} OR (role = 'OWNER' AND status = 'ACTIVE')
+                WHERE id = {userId} OR (role = {ownerRole} AND status = {activeStatus})
                 ORDER BY id
                 FOR NO KEY UPDATE
                 """)

@@ -52,6 +52,17 @@ public sealed class UserEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal("VALIDATION_FAILED", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // Vai trò phải là chữ: số lạ như 5 không được lọt xuống tới ràng buộc của cơ sở dữ liệu thành lỗi 500
+    [Fact]
+    public async Task RoleAsANumberIsABadRequest()
+    {
+        using var owner = await SignInOwnerAsync();
+
+        var response = await owner.SendAsync(HttpMethod.Post, "/api/users", new { username = "thungan2", firstName = "Bình", password = AuthTestServices.Password, role = 5 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task OwnerLockingThemselvesIsForbiddenWithItsCode()
     {

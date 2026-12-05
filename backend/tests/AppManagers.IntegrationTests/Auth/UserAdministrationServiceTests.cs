@@ -40,7 +40,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         var exception = await Assert.ThrowsAsync<BusinessRuleException>(() =>
             CreateAsync(new CreateUserRequest(existing.ToUpperInvariant(), null, "Bình", AuthTestServices.Password, UserRole.Cashier)));
 
-        Assert.Equal(UserAdministrationService.UsernameTakenCode, exception.Code);
+        Assert.Equal(UserErrors.UsernameTakenCode, exception.Code);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         var outcomes = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => CaptureCodeAsync(() => CreateAsync(request))));
 
         Assert.Equal(1, outcomes.Count(code => code is null));
-        Assert.All(outcomes.Where(code => code is not null), code => Assert.Equal(UserAdministrationService.UsernameTakenCode, code));
+        Assert.All(outcomes.Where(code => code is not null), code => Assert.Equal(UserErrors.UsernameTakenCode, code));
     }
 
     // TC F37: người bị khoá bị đăng xuất và không vào lại được
@@ -81,7 +81,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         var userId = await _auth.FindUserIdAsync(username);
         await _auth.UseAsync<UserAdministrationService>(service => service.LockAsync(ownerId, userId, TestContext.Current.CancellationToken));
 
-        await _auth.UseAsync<UserAdministrationService>(service => service.UnlockAsync(userId, TestContext.Current.CancellationToken));
+        await _auth.UseAsync<UserAdministrationService>(service => service.UnlockAsync(ownerId, userId, TestContext.Current.CancellationToken));
 
         Assert.NotNull(await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId()));
         Assert.Equal(1, await AuditLogCountAsync(userId, "UNLOCK_USER"));
@@ -100,7 +100,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
             await CaptureCodeAsync(() => _auth.UseAsync<PasswordService>(service => service.ResetUserPasswordAsync(ownerId, ownerId, NewPassword, TestContext.Current.CancellationToken))),
         };
 
-        Assert.All(codes, code => Assert.Equal(UserAdministrationService.CannotChangeSelfCode, code));
+        Assert.All(codes, code => Assert.Equal(UserErrors.CannotChangeSelfCode, code));
     }
 
     [Fact]
@@ -115,26 +115,43 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         Assert.Equal(1, await AuditLogCountAsync(ownerId, "UPDATE_USER"));
     }
 
-    // T28: hạ chủ tiệm cuối cùng thì không ai vào được Cài đặt. Thu ngân đang thao tác là tình huống giả để chỉ còn một chủ tiệm
+    // Người thao tác vừa bị khoá hay hạ vai trò trong lúc chờ khoá dòng thì không làm tiếp được (kiểm tra lại sau khi khoá).
+    // Thu ngân thao tác là cách giả lập người đó đã mất quyền chủ tiệm
     [Fact]
-    public async Task LastActiveOwnerCannotBeDemotedOrLocked()
+    public async Task ActorWhoIsNoLongerAnActiveOwnerIsRefused()
     {
-        await using var auth = new AuthTestServices(await FreshDatabaseAsync());
-        var ownerId = await auth.FindUserIdAsync(await auth.CreateUserAsync());
-        var cashierName = await auth.CreateUserAsync();
-        await auth.MakeCashierAsync(cashierName);
-        var cashierId = await auth.FindUserIdAsync(cashierName);
+        var ownerId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+        var cashierName = await _auth.CreateUserAsync();
+        await _auth.MakeCashierAsync(cashierName);
+        var cashierId = await _auth.FindUserIdAsync(cashierName);
 
-        var demote = await CaptureCodeAsync(() => auth.UseAsync<UserAdministrationService>(service =>
-            service.UpdateAsync(cashierId, ownerId, new UpdateUserRequest("Nguyễn", "Thử", UserRole.Cashier), TestContext.Current.CancellationToken)));
-        var lockOwner = await CaptureCodeAsync(() => auth.UseAsync<UserAdministrationService>(service =>
-            service.LockAsync(cashierId, ownerId, TestContext.Current.CancellationToken)));
+        string?[] codes =
+        [
+            await CaptureCodeAsync(() => UpdateAsync(cashierId, ownerId, new UpdateUserRequest("Nguyễn", "Thử", UserRole.Cashier))),
+            await CaptureCodeAsync(() => _auth.UseAsync<UserAdministrationService>(service => service.LockAsync(cashierId, ownerId, TestContext.Current.CancellationToken))),
+            await CaptureCodeAsync(() => _auth.UseAsync<UserAdministrationService>(service => service.UnlockAsync(cashierId, ownerId, TestContext.Current.CancellationToken))),
+            await CaptureCodeAsync(() => _auth.UseAsync<PasswordService>(service => service.ResetUserPasswordAsync(cashierId, ownerId, NewPassword, TestContext.Current.CancellationToken))),
+        ];
 
-        Assert.Equal(UserAdministrationService.LastOwnerCode, demote);
-        Assert.Equal(UserAdministrationService.LastOwnerCode, lockOwner);
+        Assert.All(codes, code => Assert.Equal(UserErrors.NoLongerOwnerCode, code));
+        Assert.Equal(0, await AuditLogCountAsync(ownerId, "UPDATE_USER"));
     }
 
-    // Mục 11 thiết kế source base: hai chủ tiệm khoá nhau cùng lúc vẫn còn một người. Lặp vài lần để không đỗ may
+    // T28: còn chủ tiệm khác thì hạ được một chủ tiệm
+    [Fact]
+    public async Task OwnerCanDemoteAnotherOwnerWhenOneRemains()
+    {
+        var actorId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+        var otherOwnerId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+
+        await UpdateAsync(actorId, otherOwnerId, new UpdateUserRequest("Trần", "Bình", UserRole.Cashier));
+
+        var demoted = Assert.Single(await ListAsync(), user => user.Id == otherOwnerId);
+        Assert.Equal(UserRole.Cashier, demoted.Role);
+    }
+
+    // Mục 11 thiết kế source base: hai chủ tiệm khoá nhau cùng lúc vẫn còn một người. Lặp vài lần để không đỗ may.
+    // Người chờ khoá dòng thấy mình đã bị khoá nên bị từ chối; LAST_OWNER là chốt chặn thứ hai của T28
     [Fact]
     public async Task TwoOwnersLockingEachOtherAtOnceLeaveOneActiveOwner()
     {
@@ -149,7 +166,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
                 CaptureCodeAsync(() => auth.UseAsync<UserAdministrationService>(service => service.LockAsync(secondId, firstId, TestContext.Current.CancellationToken))));
 
             Assert.Equal(1, outcomes.Count(code => code is null));
-            Assert.Contains(UserAdministrationService.LastOwnerCode, outcomes);
+            Assert.Contains(outcomes, code => code is UserErrors.NoLongerOwnerCode or UserErrors.LastOwnerCode);
             var activeOwners = await auth.QueryAsync(dbContext => dbContext.Set<User>()
                 .CountAsync(user => user.Role == UserRole.Owner && user.Status == UserStatus.Active, TestContext.Current.CancellationToken));
             Assert.Equal(1, activeOwners);

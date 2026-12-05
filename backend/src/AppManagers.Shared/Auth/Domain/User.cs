@@ -52,10 +52,11 @@ public sealed partial class User
         };
     }
 
-    /// <summary>T19: tên đăng nhập không phân biệt hoa thường; lưu và tìm bằng chữ thường.</summary>
+    public const string InvalidUsernameCode = "INVALID_USERNAME";
     public const string PasswordTooShortCode = "PASSWORD_TOO_SHORT";
     public const string PasswordTooLongCode = "PASSWORD_TOO_LONG";
 
+    /// <summary>T19: tên đăng nhập không phân biệt hoa thường; lưu và tìm bằng chữ thường.</summary>
     public static string NormalizeUsername(string username) => username.Trim().ToLowerInvariant();
 
     /// <summary>Kiểm tra trước khi băm, vì sau khi băm không biết mật khẩu dài bao nhiêu.</summary>
@@ -152,7 +153,7 @@ public sealed partial class User
         {
             throw new BusinessRuleException(
                 BusinessRuleKind.Invalid,
-                "INVALID_USERNAME",
+                InvalidUsernameCode,
                 "Tên đăng nhập phải có 4–30 ký tự, chỉ gồm chữ không dấu, số và dấu . _ -.");
         }
     }

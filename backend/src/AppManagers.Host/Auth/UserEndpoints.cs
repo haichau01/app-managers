@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using System.Text;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 
@@ -59,9 +61,9 @@ internal static class UserEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> UnlockAsync(long userId, UserAdministrationService service, CancellationToken cancellationToken)
+    private static async Task<IResult> UnlockAsync(long userId, ClaimsPrincipal user, UserAdministrationService service, CancellationToken cancellationToken)
     {
-        await service.UnlockAsync(userId, cancellationToken);
+        await service.UnlockAsync(SessionClaims.ReadUserId(user), userId, cancellationToken);
         return Results.NoContent();
     }
 
@@ -81,11 +83,29 @@ internal static class UserEndpoints
     private static IResult MissingRole() =>
         Results.ValidationProblem(new Dictionary<string, string[]> { ["role"] = ["Chọn vai trò."] });
 
-    internal sealed record CreateUserBody(string? Username, string? LastName, string? FirstName, string? Password, UserRole? Role);
+    internal sealed record CreateUserBody(string? Username, string? LastName, string? FirstName, string? Password, UserRole? Role)
+    {
+        // Record tự in mọi thuộc tính khi ToString; lỡ ghi body vào log thì không lộ mật khẩu (mục 11.3)
+        private bool PrintMembers(StringBuilder builder)
+        {
+            builder.Append(CultureInfo.InvariantCulture, $"Username = {Username}, LastName = {LastName}, FirstName = {FirstName}, Password = ***, Role = {Role}");
+            return true;
+        }
+    }
 
     internal sealed record UpdateUserBody(string? LastName, string? FirstName, UserRole? Role);
 
-    internal sealed record ResetPasswordBody(string? NewPassword);
+    internal sealed record ResetPasswordBody(string? NewPassword)
+    {
+        // C# yêu cầu PrintMembers của record là hàm thường, không được static
+#pragma warning disable CA1822
+        private bool PrintMembers(StringBuilder builder)
+        {
+            builder.Append("NewPassword = ***");
+            return true;
+        }
+#pragma warning restore CA1822
+    }
 
     internal sealed record CreatedUserResponse(long Id);
 }

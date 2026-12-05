@@ -25,6 +25,8 @@ public sealed class ShopInitializer(
     private const string InitLockScope = "app.init";
     private const string InitLockKey = "init";
 
+    public const string AlreadyInitializedCode = "ALREADY_INITIALIZED";
+
     /// <returns>Id của chủ tiệm đầu tiên.</returns>
     public Task<long> InitializeAsync(InitializeShopRequest request, CancellationToken cancellationToken)
     {
@@ -49,7 +51,7 @@ public sealed class ShopInitializer(
                 // Lưu để có id ghi vào nhật ký
                 await unitOfWork.SaveChangesAsync(transactionToken);
                 auditLogger.Log("CREATE_SHOP_SETTINGS", "shop_settings", shop.Id, null, new { shop.Name });
-                auditLogger.Log("CREATE_USER", "users", owner.Id, null, new { owner.Username, owner.LastName, owner.FirstName, owner.Role });
+                UserAudit.LogCreated(auditLogger, owner);
 
                 foreach (var seeder in seeders)
                 {
@@ -67,7 +69,7 @@ public sealed class ShopInitializer(
         {
             throw new BusinessRuleException(
                 BusinessRuleKind.Conflict,
-                "ALREADY_INITIALIZED",
+                AlreadyInitializedCode,
                 "Cơ sở dữ liệu đã có người dùng hoặc thông tin tiệm; init chỉ chạy một lần trên cơ sở dữ liệu mới.");
         }
     }

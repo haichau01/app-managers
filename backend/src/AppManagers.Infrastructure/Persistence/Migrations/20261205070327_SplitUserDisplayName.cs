@@ -81,8 +81,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                 nullable: false,
                 defaultValue: "");
 
-            // Ghép lại như User.ComposeFullName: họ, dấu cách, tên
-            migrationBuilder.Sql("UPDATE users SET display_name = concat_ws(' ', last_name, first_name);");
+            // Ghép lại như User.ComposeFullName: họ, dấu cách, tên. Họ và tên mỗi phần tối đa 50 nên có thể ra 101 ký tự: cắt còn 100.
+            // Bỏ DEFAULT tạm dùng để thêm cột, cho giống cấu trúc của migration trước
+            migrationBuilder.Sql("UPDATE users SET display_name = left(concat_ws(' ', last_name, first_name), 100);");
+            migrationBuilder.Sql("ALTER TABLE users ALTER COLUMN display_name DROP DEFAULT;");
 
             migrationBuilder.DropColumn(
                 name: "first_name",

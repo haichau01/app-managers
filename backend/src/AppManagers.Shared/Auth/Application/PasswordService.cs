@@ -14,12 +14,6 @@ public sealed class PasswordService(
     TimeProvider timeProvider)
 {
     public const string CurrentPasswordWrongCode = "CURRENT_PASSWORD_WRONG";
-    public const string UserNotFoundCode = "USER_NOT_FOUND";
-
-    // Tên việc ghi nhật ký (.claude/glossary.md)
-    private const string ChangePasswordAction = "CHANGE_PASSWORD";
-    private const string ResetPasswordAction = "RESET_PASSWORD";
-    private const string UsersTable = "users";
 
     public async Task ChangeOwnPasswordAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
@@ -71,7 +65,7 @@ public sealed class PasswordService(
         // Nhập đúng mật khẩu thì chuỗi sai liên tiếp kết thúc, như khi đăng nhập đúng
         user.RecordSuccessfulLogin(now);
         user.ReplacePasswordHash(passwordHasher.Hash(newPassword), now);
-        await EndSessionsAndLogAsync(user.Id, ChangePasswordAction, cancellationToken);
+        await EndSessionsAndLogAsync(user.Id, UserAudit.ChangePasswordAction, cancellationToken);
         return ChangeOutcome.Changed;
     }
 
@@ -85,10 +79,10 @@ public sealed class PasswordService(
             async transactionToken =>
             {
                 var user = await users.FindByUsernameForUpdateAsync(User.NormalizeUsername(username), transactionToken)
-                    ?? throw new BusinessRuleException(BusinessRuleKind.NotFound, UserNotFoundCode, "Không có người dùng với tên đăng nhập này.");
+                    ?? throw UserErrors.UserNotFound("Không có người dùng với tên đăng nhập này.");
 
                 user.ResetPassword(newPasswordHash, timeProvider.GetUtcNow());
-                await EndSessionsAndLogAsync(user.Id, ResetPasswordAction, transactionToken);
+                await EndSessionsAndLogAsync(user.Id, UserAudit.ResetPasswordAction, transactionToken);
             },
             cancellationToken);
     }
@@ -98,7 +92,7 @@ public sealed class PasswordService(
     {
         if (userId == actorUserId)
         {
-            throw UserAdministrationService.CannotChangeSelf();
+            throw UserErrors.CannotChangeSelf();
         }
 
         User.EnsurePasswordAllowed(newPassword);
@@ -107,10 +101,10 @@ public sealed class PasswordService(
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var user = await users.FindByIdForUpdateAsync(userId, transactionToken) ?? throw UserAdministrationService.UserNotFound();
+                var (user, _) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
 
                 user.ResetPassword(newPasswordHash, timeProvider.GetUtcNow());
-                await EndSessionsAndLogAsync(user.Id, ResetPasswordAction, transactionToken);
+                await EndSessionsAndLogAsync(user.Id, UserAudit.ResetPasswordAction, transactionToken);
             },
             cancellationToken);
     }
@@ -124,7 +118,7 @@ public sealed class PasswordService(
         await sessions.EndAllOpenOfUserAsync(userId, timeProvider.GetUtcNow(), cancellationToken);
 
         // Không ghi mật khẩu hay mã băm vào nhật ký (mục 16.2), chỉ ghi là đã đổi
-        auditLogger.Log(auditAction, UsersTable, userId, null, null);
+        auditLogger.Log(auditAction, UserAudit.UsersTable, userId, null, null);
     }
 
     private enum ChangeOutcome

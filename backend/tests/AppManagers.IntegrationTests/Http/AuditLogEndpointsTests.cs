@@ -84,6 +84,36 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     }
 
     [Fact]
+    public async Task UserFilterHidesOtherUsersLogs()
+    {
+        var (owner, ownerId) = await SignInOwnerAsync();
+        var otherUserId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+        var at = new DateTimeOffset(2030, 2, 1, 3, 0, 0, TimeSpan.Zero);
+        await AddLogsAsync([
+            UserLog(ownerId, at, action: "BY_OWNER"),
+            UserLog(otherUserId, at + TimeSpan.FromMinutes(1), action: "BY_OTHER"),
+        ]);
+
+        var page = await owner.GetJsonAsync($"/api/audit-logs?from=2030-02-01&to=2030-02-01&userId={ownerId}");
+
+        var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
+        Assert.Equal(["BY_OWNER"], actions);
+    }
+
+    // Ngày nhỏ nhất, lớn nhất không có nửa đêm kế tiếp hay trước đó: coi như không giới hạn, không lỗi 500
+    [Theory]
+    [InlineData("from=0001-01-01")]
+    [InlineData("to=9999-12-31")]
+    public async Task ExtremeDatesMeanNoBound(string query)
+    {
+        var (owner, _) = await SignInOwnerAsync();
+
+        var response = await owner.GetAsync($"/api/audit-logs?{query}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
     public async Task StartDateAfterEndDateIsRejected()
     {
         var (owner, _) = await SignInOwnerAsync();
