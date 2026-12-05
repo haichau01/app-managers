@@ -1,12 +1,36 @@
 {
   "description": "Ví dụ tính tiền dùng chung cho test C# (AppManagers.UnitTests) và test React (Vitest), mục 16.2. Số tiền là số nguyên đồng; số lẻ, phần trăm là chuỗi như JSON của API. Kết quả lấy từ mục 6.1, 6.2; sửa thì chạy test cả hai phía.",
   "rounding": [
-    { "name": "Dưới 0,5 làm tròn xuống", "amount": "2.4999", "expected": 2 },
-    { "name": "Đúng 0,5 làm tròn lên, không về số chẵn", "amount": "2.5", "expected": 3 },
-    { "name": "Đúng 0,5 làm tròn lên, số lẻ", "amount": "3.5", "expected": 4 },
-    { "name": "Nửa đồng thành 1 đồng", "amount": "0.5", "expected": 1 },
-    { "name": "Số nguyên giữ nguyên", "amount": "90000", "expected": 90000 },
-    { "name": "6.2: chia giảm đơn cho Trọn gói 7", "amount": "4285.7142857", "expected": 4286 }
+    {
+      "name": "Dưới 0,5 làm tròn xuống",
+      "amount": "2.4999",
+      "expected": 2
+    },
+    {
+      "name": "Đúng 0,5 làm tròn lên, không về số chẵn",
+      "amount": "2.5",
+      "expected": 3
+    },
+    {
+      "name": "Đúng 0,5 làm tròn lên, số lẻ",
+      "amount": "3.5",
+      "expected": 4
+    },
+    {
+      "name": "Nửa đồng thành 1 đồng",
+      "amount": "0.5",
+      "expected": 1
+    },
+    {
+      "name": "Số nguyên giữ nguyên",
+      "amount": "90000",
+      "expected": 90000
+    },
+    {
+      "name": "6.2: chia giảm đơn cho Trọn gói 7",
+      "amount": "4285.7142857",
+      "expected": 4286
+    }
   ],
   "discountedPrice": [
     {
@@ -92,6 +116,455 @@
       "discountType": "PERCENT",
       "discountValue": "10",
       "expected": 0
+    }
+  ],
+  "orderPricing": [
+    {
+      "name": "6.2: đơn mẫu, giảm cả đơn 75.000đ",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": "PERCENT",
+          "discountValue": "10"
+        },
+        {
+          "quantity": "5.5",
+          "unitPrice": 280000,
+          "discountType": "AMOUNT",
+          "discountValue": "10000"
+        }
+      ],
+      "orderDiscountType": "AMOUNT",
+      "orderDiscountValue": "75000",
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 90000,
+            "listAmount": 100000,
+            "lineAmount": 90000,
+            "allocatedOrderDiscount": 4286,
+            "netRevenue": 85714
+          },
+          {
+            "discountedPrice": 270000,
+            "listAmount": 1540000,
+            "lineAmount": 1485000,
+            "allocatedOrderDiscount": 70714,
+            "netRevenue": 1414286
+          }
+        ],
+        "totalListAmount": 1640000,
+        "totalLineAmount": 1575000,
+        "orderDiscountAmount": 75000,
+        "amountDue": 1500000
+      }
+    },
+    {
+      "name": "6.2: lệch 1đ, dòng đầu nhận thêm",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        }
+      ],
+      "orderDiscountType": "AMOUNT",
+      "orderDiscountValue": "10000",
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 3334,
+            "netRevenue": 96666
+          },
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 3333,
+            "netRevenue": 96667
+          },
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 3333,
+            "netRevenue": 96667
+          }
+        ],
+        "totalListAmount": 300000,
+        "totalLineAmount": 300000,
+        "orderDiscountAmount": 10000,
+        "amountDue": 290000
+      }
+    },
+    {
+      "name": "6.2: lệch −2đ, hai dòng đầu bớt 1đ",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": null,
+          "discountValue": null
+        }
+      ],
+      "orderDiscountType": "AMOUNT",
+      "orderDiscountValue": "3",
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 100000
+          },
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 100000
+          },
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 1,
+            "netRevenue": 99999
+          },
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 1,
+            "netRevenue": 99999
+          },
+          {
+            "discountedPrice": 100000,
+            "listAmount": 100000,
+            "lineAmount": 100000,
+            "allocatedOrderDiscount": 1,
+            "netRevenue": 99999
+          }
+        ],
+        "totalListAmount": 500000,
+        "totalLineAmount": 500000,
+        "orderDiscountAmount": 3,
+        "amountDue": 499997
+      }
+    },
+    {
+      "name": "Phần lệch về dòng thành tiền lớn nhất, bằng nhau thì dòng trước",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 10000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 20000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 20000,
+          "discountType": null,
+          "discountValue": null
+        }
+      ],
+      "orderDiscountType": "AMOUNT",
+      "orderDiscountValue": "1",
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 10000,
+            "listAmount": 10000,
+            "lineAmount": 10000,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 10000
+          },
+          {
+            "discountedPrice": 20000,
+            "listAmount": 20000,
+            "lineAmount": 20000,
+            "allocatedOrderDiscount": 1,
+            "netRevenue": 19999
+          },
+          {
+            "discountedPrice": 20000,
+            "listAmount": 20000,
+            "lineAmount": 20000,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 20000
+          }
+        ],
+        "totalListAmount": 50000,
+        "totalLineAmount": 50000,
+        "orderDiscountAmount": 1,
+        "amountDue": 49999
+      }
+    },
+    {
+      "name": "Giảm cả đơn 10%, dòng nhập giá mới",
+      "lines": [
+        {
+          "quantity": "2",
+          "unitPrice": 45000,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 30000,
+          "discountType": "NEW_PRICE",
+          "discountValue": "25000"
+        }
+      ],
+      "orderDiscountType": "PERCENT",
+      "orderDiscountValue": "10",
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 45000,
+            "listAmount": 90000,
+            "lineAmount": 90000,
+            "allocatedOrderDiscount": 9000,
+            "netRevenue": 81000
+          },
+          {
+            "discountedPrice": 25000,
+            "listAmount": 30000,
+            "lineAmount": 25000,
+            "allocatedOrderDiscount": 2500,
+            "netRevenue": 22500
+          }
+        ],
+        "totalListAmount": 120000,
+        "totalLineAmount": 115000,
+        "orderDiscountAmount": 11500,
+        "amountDue": 103500
+      }
+    },
+    {
+      "name": "Số lượng lẻ làm tròn thành tiền; giảm 33,33%",
+      "lines": [
+        {
+          "quantity": "1.5",
+          "unitPrice": 33333,
+          "discountType": null,
+          "discountValue": null
+        },
+        {
+          "quantity": "1",
+          "unitPrice": 100000,
+          "discountType": "PERCENT",
+          "discountValue": "33.33"
+        }
+      ],
+      "orderDiscountType": null,
+      "orderDiscountValue": null,
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 33333,
+            "listAmount": 50000,
+            "lineAmount": 50000,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 50000
+          },
+          {
+            "discountedPrice": 66670,
+            "listAmount": 100000,
+            "lineAmount": 66670,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 66670
+          }
+        ],
+        "totalListAmount": 150000,
+        "totalLineAmount": 116670,
+        "orderDiscountAmount": 0,
+        "amountDue": 116670
+      }
+    },
+    {
+      "name": "Đơn 0đ: không chia giảm giá",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 50000,
+          "discountType": "PERCENT",
+          "discountValue": "100"
+        }
+      ],
+      "orderDiscountType": "AMOUNT",
+      "orderDiscountValue": "0",
+      "expected": {
+        "lines": [
+          {
+            "discountedPrice": 0,
+            "listAmount": 50000,
+            "lineAmount": 0,
+            "allocatedOrderDiscount": 0,
+            "netRevenue": 0
+          }
+        ],
+        "totalListAmount": 50000,
+        "totalLineAmount": 0,
+        "orderDiscountAmount": 0,
+        "amountDue": 0
+      }
+    },
+    {
+      "name": "Giảm cả đơn vượt tổng thành tiền",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 50000,
+          "discountType": null,
+          "discountValue": null
+        }
+      ],
+      "orderDiscountType": "AMOUNT",
+      "orderDiscountValue": "60000",
+      "expectedError": "ORDER_DISCOUNT_TOO_LARGE"
+    },
+    {
+      "name": "Giá mới cao hơn đơn giá",
+      "lines": [
+        {
+          "quantity": "1",
+          "unitPrice": 50000,
+          "discountType": "NEW_PRICE",
+          "discountValue": "60000"
+        }
+      ],
+      "orderDiscountType": null,
+      "orderDiscountValue": null,
+      "expectedError": "INVALID_LINE_DISCOUNT"
+    }
+  ],
+  "paymentSettlement": [
+    {
+      "name": "F19: đơn 90.000đ, khách đưa 100.000đ",
+      "amountDue": 90000,
+      "cashReceived": 100000,
+      "nonCashAmounts": [],
+      "expected": {
+        "changeAmount": 10000,
+        "cashKept": 90000
+      }
+    },
+    {
+      "name": "6.2: 500.000đ tiền mặt và 1.000.000đ chuyển khoản",
+      "amountDue": 1500000,
+      "cashReceived": 500000,
+      "nonCashAmounts": [1000000],
+      "expected": {
+        "changeAmount": 0,
+        "cashKept": 500000
+      }
+    },
+    {
+      "name": "Kết hợp, tiền mặt dư thì thối phần dư",
+      "amountDue": 1500000,
+      "cashReceived": 600000,
+      "nonCashAmounts": [1000000],
+      "expected": {
+        "changeAmount": 100000,
+        "cashKept": 500000
+      }
+    },
+    {
+      "name": "Chuyển khoản toàn bộ",
+      "amountDue": 90000,
+      "cashReceived": null,
+      "nonCashAmounts": [90000],
+      "expected": {
+        "changeAmount": 0,
+        "cashKept": 0
+      }
+    },
+    {
+      "name": "Đơn 0đ không có khoản thanh toán",
+      "amountDue": 0,
+      "cashReceived": null,
+      "nonCashAmounts": [],
+      "expected": {
+        "changeAmount": 0,
+        "cashKept": 0
+      }
+    },
+    {
+      "name": "Chuyển khoản vượt số phải trả",
+      "amountDue": 90000,
+      "cashReceived": null,
+      "nonCashAmounts": [100000],
+      "expectedError": "INVALID_PAYMENT"
+    },
+    {
+      "name": "Chuyển khoản đã đủ mà còn tiền mặt",
+      "amountDue": 90000,
+      "cashReceived": 10000,
+      "nonCashAmounts": [90000],
+      "expectedError": "INVALID_PAYMENT"
+    },
+    {
+      "name": "Trả thiếu khi chưa có ghi nợ",
+      "amountDue": 90000,
+      "cashReceived": 50000,
+      "nonCashAmounts": [],
+      "expectedError": "PAYMENT_SHORT"
+    },
+    {
+      "name": "Đơn 0đ có khoản thanh toán",
+      "amountDue": 0,
+      "cashReceived": 10000,
+      "nonCashAmounts": [],
+      "expectedError": "INVALID_PAYMENT"
     }
   ]
 }

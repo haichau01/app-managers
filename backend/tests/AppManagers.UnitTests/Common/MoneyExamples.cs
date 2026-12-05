@@ -20,6 +20,12 @@ public static class MoneyExamples
     public static IEnumerable<TheoryDataRow<DiscountedPriceExample>> DiscountedPrice() =>
         File.Value.DiscountedPrice.Select(example => new TheoryDataRow<DiscountedPriceExample>(example) { TestDisplayName = example.Name });
 
+    public static IEnumerable<TheoryDataRow<OrderPricingExample>> OrderPricing() =>
+        File.Value.OrderPricing.Select(example => new TheoryDataRow<OrderPricingExample>(example) { TestDisplayName = example.Name });
+
+    public static IEnumerable<TheoryDataRow<PaymentSettlementExample>> PaymentSettlement() =>
+        File.Value.PaymentSettlement.Select(example => new TheoryDataRow<PaymentSettlementExample>(example) { TestDisplayName = example.Name });
+
     private static ExampleFile Load()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "moneyExamples.json");
@@ -27,10 +33,46 @@ public static class MoneyExamples
             ?? throw new InvalidOperationException("File ví dụ tính tiền trống.");
     }
 
-    private sealed record ExampleFile(IReadOnlyList<RoundingExample> Rounding, IReadOnlyList<DiscountedPriceExample> DiscountedPrice);
+    private sealed record ExampleFile(
+        IReadOnlyList<RoundingExample> Rounding,
+        IReadOnlyList<DiscountedPriceExample> DiscountedPrice,
+        IReadOnlyList<OrderPricingExample> OrderPricing,
+        IReadOnlyList<PaymentSettlementExample> PaymentSettlement);
 }
 
 public sealed record RoundingExample(string Name, decimal Amount, long Expected);
 
 /// <summary>Kiểu giảm như JSON của API: "AMOUNT", "PERCENT" hoặc không giảm.</summary>
 public sealed record DiscountedPriceExample(string Name, long SalePrice, string? DiscountType, string? DiscountValue, long Expected);
+
+/// <summary>Một dòng đơn như JSON của API: số lượng là chuỗi; kiểu giảm "AMOUNT", "PERCENT", "NEW_PRICE" hoặc không giảm.</summary>
+public sealed record OrderLineExample(decimal Quantity, long UnitPrice, string? DiscountType, string? DiscountValue);
+
+public sealed record OrderLineResultExample(long DiscountedPrice, long ListAmount, long LineAmount, long AllocatedOrderDiscount, long NetRevenue);
+
+public sealed record OrderResultExample(
+    IReadOnlyList<OrderLineResultExample> Lines,
+    long TotalListAmount,
+    long TotalLineAmount,
+    long OrderDiscountAmount,
+    long AmountDue);
+
+/// <summary>Mục 6.1 quy tắc 1–7. Có <see cref="Expected"/> hoặc <see cref="ExpectedError"/> (mã lỗi).</summary>
+public sealed record OrderPricingExample(
+    string Name,
+    IReadOnlyList<OrderLineExample> Lines,
+    string? OrderDiscountType,
+    string? OrderDiscountValue,
+    OrderResultExample? Expected,
+    string? ExpectedError);
+
+public sealed record PaymentSettlementResultExample(long ChangeAmount, long CashKept);
+
+/// <summary>Mục 6.1 quy tắc 13–15. Có <see cref="Expected"/> hoặc <see cref="ExpectedError"/> (mã lỗi).</summary>
+public sealed record PaymentSettlementExample(
+    string Name,
+    long AmountDue,
+    long? CashReceived,
+    IReadOnlyList<long> NonCashAmounts,
+    PaymentSettlementResultExample? Expected,
+    string? ExpectedError);

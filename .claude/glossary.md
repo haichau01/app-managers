@@ -57,6 +57,8 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 |---|---|---|
 | Nơi duy nhất làm tròn tiền | `MoneyRounding` | `AppManagers.Shared/Common`; nửa đồng làm tròn lên (6.1, 16.2) |
 | Giá sau giảm của sản phẩm | `ProductPricing.DiscountedPrice` | `CarWash.Domain/Catalog`; React: `discountedPrice` ở `calculations/` |
+| Tính tiền đơn (quy tắc 1–7) | `OrderPricing` | `CarWash.Domain/Sales`; React: `priceOrder` ở `calculations/orderPricing.ts` |
+| Thanh toán kết hợp, tiền thối (quy tắc 13–15) | `PaymentSettlement` | `CarWash.Domain/Sales`; React: `settlePayment` ở `calculations/paymentSettlement.ts` |
 | Nơi duy nhất ghi tồn kho | `Inventory.StockLedger` | |
 | Tạo giao dịch quỹ theo loại | `FundEntry.ForSale`, `ForDebtCollection`, `ForRefund`, `ForStockPurchase`, `ForManual`, `ForTransfer` | Nhận mã phiếu đã cấp |
 | So nội dung khi gửi lại phiếu | `IdempotencyCheck` | `CarWash.Domain/Common`; kết quả `New`, `Replay`, `Conflict` |
@@ -153,6 +155,14 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Khách hàng không có (M21) | `CUSTOMER_NOT_FOUND` | `NotFound` |
 | Cho phép nợ khách không có số điện thoại và biển số, hoặc xoá trống cả hai khi đang được phép nợ (M21) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
 | Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
+| Số lượng không lớn hơn 0, quá 9.999,999 hoặc quá 3 số lẻ (mục 5.3) | `INVALID_QUANTITY` | `Invalid` |
+| Số lượng lẻ cho sản phẩm tắt "Cho phép số lượng lẻ" (F07) | `FRACTIONAL_QUANTITY_NOT_ALLOWED` | `Invalid` |
+| Giảm giá dòng làm giá mới âm hoặc cao hơn đơn giá; giảm % ngoài 0–100 hoặc quá 2 số lẻ (M05) | `INVALID_LINE_DISCOUNT` | `Invalid` |
+| Đơn giá của sản phẩm nhập giá khi bán không lớn hơn 0 (M05) | `INVALID_UNIT_PRICE` | `Invalid` |
+| Giảm giá cả đơn vượt tổng thành tiền (quy tắc 4) | `ORDER_DISCOUNT_TOO_LARGE` | `Invalid` |
+| Giảm giá cả đơn âm, hoặc % ngoài 0–100, quá 2 số lẻ | `INVALID_ORDER_DISCOUNT` | `Invalid` |
+| Khoản thanh toán trái quy tắc 13–15 (M06) | `INVALID_PAYMENT` | `Invalid` |
+| Khách trả chưa đủ mà chưa có ghi nợ (giai đoạn 2) | `PAYMENT_SHORT` | `Invalid` |
 
 ## Việc ghi nhật ký
 
