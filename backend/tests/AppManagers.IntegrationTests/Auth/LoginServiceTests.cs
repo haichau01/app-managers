@@ -83,6 +83,26 @@ public sealed class LoginServiceTests(MigratedDatabaseFixture database) : IClass
         Assert.NotNull(afterLock.SessionToken);
     }
 
+    // T23: tên không có thật cũng bị báo khoá tạm ở lần sai thứ 5, câu báo không cho biết tên nào có thật
+    [Fact]
+    public async Task UnknownUsernameIsLockedLikeARealOne()
+    {
+        var realUser = await _auth.CreateUserAsync();
+        const string unknownUser = "khong-co-nguoi-nay";
+
+        var realFailures = new List<string>();
+        var unknownFailures = new List<string>();
+        for (var attempt = 1; attempt <= User.MaxFailedLogins + 1; attempt++)
+        {
+            realFailures.Add((await LoginFailureAsync(realUser, WrongPassword)).Code);
+            unknownFailures.Add((await LoginFailureAsync(unknownUser.ToUpperInvariant(), WrongPassword)).Code);
+        }
+
+        Assert.Equal(realFailures, unknownFailures);
+        Assert.Equal(LoginService.TemporarilyLockedCode, unknownFailures[User.MaxFailedLogins - 1]);
+        Assert.Equal(LoginService.InvalidCredentialsCode, unknownFailures[User.MaxFailedLogins - 2]);
+    }
+
     // Bước 6: sai 5 lần gửi cùng lúc vẫn bị khoá, không lần nào ghi đè số đếm của lần khác
     [Fact]
     public async Task ParallelWrongPasswordsAreAllCounted()

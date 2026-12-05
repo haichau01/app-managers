@@ -44,6 +44,47 @@ public sealed class PasswordServiceTests(MigratedDatabaseFixture database) : ICl
         Assert.Equal(0, await AuditLogCountAsync(login.User.UserId, "CHANGE_PASSWORD"));
     }
 
+    // T22: sai mật khẩu hiện tại tính vào 5 lần sai; bị khoá thì đăng nhập ở máy khác cũng phải chờ
+    [Fact]
+    public async Task FifthWrongCurrentPasswordLocksTheAccount()
+    {
+        var username = await _auth.CreateUserAsync();
+        var login = await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
+
+        var codes = new List<string>();
+        for (var attempt = 1; attempt <= User.MaxFailedLogins; attempt++)
+        {
+            var exception = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+                _auth.ChangeOwnPasswordAsync(login.User.UserId, "mat-khau-sai", NewPassword));
+            codes.Add(exception.Code);
+        }
+
+        var correctWhileLocked = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _auth.ChangeOwnPasswordAsync(login.User.UserId, AuthTestServices.Password, NewPassword));
+        var loginWhileLocked = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId()));
+
+        Assert.Equal(PasswordService.CurrentPasswordWrongCode, codes[User.MaxFailedLogins - 2]);
+        Assert.Equal(LoginService.TemporarilyLockedCode, codes[User.MaxFailedLogins - 1]);
+        Assert.Equal(LoginService.TemporarilyLockedCode, correctWhileLocked.Code);
+        Assert.Equal(LoginService.TemporarilyLockedCode, loginWhileLocked.Code);
+    }
+
+    [Fact]
+    public async Task CorrectCurrentPasswordResetsTheFailedCount()
+    {
+        var username = await _auth.CreateUserAsync();
+        var login = await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
+        await Assert.ThrowsAsync<BusinessRuleException>(() => _auth.ChangeOwnPasswordAsync(login.User.UserId, "mat-khau-sai", NewPassword));
+
+        await _auth.ChangeOwnPasswordAsync(login.User.UserId, AuthTestServices.Password, NewPassword);
+
+        Assert.Equal(0, await _auth.QueryAsync(dbContext => dbContext.Set<User>()
+            .Where(user => user.Username == username)
+            .Select(user => user.FailedLoginCount)
+            .SingleAsync(TestContext.Current.CancellationToken)));
+    }
+
     [Fact]
     public async Task OverlongCurrentPasswordIsWrong()
     {

@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.14, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–5 xong; bước 6 xong 6a–6f (máy chủ, màn M01, đổi mật khẩu, đăng xuất, menu tài khoản). 6g review xong; chờ người dùng chốt giới hạn số lần thử đăng nhập (xem mục 6g). Tiếp theo bước 7 |
+| Code | Giai đoạn 1: bước 1–6 xong (bước 6: máy chủ, M01, đổi mật khẩu, đăng xuất, menu tài khoản, review 6g, T21–T25). Tiếp theo bước 7: cài đặt, người dùng, nhật ký (M20) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -65,6 +65,8 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - Không sửa, có lý do: số 5 lần, 15 phút, 8, 128 ký tự viết trong câu báo của React vì câu lấy đúng từ M01; đổi quy tắc thì sửa cùng `errorMessages.ts`. Chưa gửi tên thiết bị (để M20). Migration `LowerCaseUsernames` không sửa (đã chạy trên bộ thử; không cập nhật `updated_at` là chấp nhận được). Chưa dọn phiên hết hạn (9.3 không yêu cầu). Gọi API chưa có giới hạn thời gian chờ (xem lại khi làm thanh toán, giai đoạn 2). Màn kiểm tra phiên không có router nên không vẽ được "không có quyền", nhưng `/api/auth/me` không trả 403
 - Để giai đoạn 2: 401 giữa chừng cũng phải xoá dữ liệu bán hàng trên máy như khi đăng xuất (trừ đơn chờ); đổi mật khẩu, phiên hết cũng xem lại việc nạp lại trang khi có bộ nhớ đệm
 - [x] Người dùng chốt ngày 05/12 (tài liệu 1.14, T21–T25): giới hạn theo máy gửi; đổi mật khẩu sai tính vào 5 lần sai; tên không có thật cũng đếm 5 lần (đếm trong bộ nhớ); nút chính form ngắn theo form; dải mất mạng đổi câu tạm đến giai đoạn 4
+- [x] Đã làm T21–T25: máy chủ chặn một máy quá 10 lần đăng nhập hoặc đổi mật khẩu trong 15 phút (429 `TOO_MANY_ATTEMPTS`, bộ giới hạn có sẵn của ASP.NET Core, chia theo địa chỉ máy sau Caddy); đổi mật khẩu sai mật khẩu hiện tại tính vào 5 lần sai, đúng thì đếm lại; tên không có thật đếm 5 lần trong bộ nhớ rồi báo khoá tạm giống tên có thật (quy tắc khoá dùng chung `FailedLogins`); dải mất mạng ghi "Đang ngoại tuyến. Kiểm tra kết nối mạng." đến giai đoạn 4. 272 test máy chủ, 86 test React qua. Đã thử trên bộ thử: lần thứ 11 trả 429 (máy lập trình bị chặn đăng nhập bộ thử 15 phút sau lần thử này)
+- Giới hạn đếm cả lần đăng nhập đúng; khởi động lại app thì bộ đếm tên không có thật và bộ giới hạn về 0. Lên VPS phải xem lại mức 10 lần vì các máy của tiệm có thể chung một địa chỉ
 
 **Bước 6, việc 6f: màn đăng nhập M01, đổi mật khẩu, đăng xuất, menu tài khoản**
 

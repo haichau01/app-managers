@@ -21,7 +21,7 @@ public sealed class PasswordService(
     private const string ResetPasswordAction = "RESET_PASSWORD";
     private const string UsersTable = "users";
 
-    public Task ChangeOwnPasswordAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    public async Task ChangeOwnPasswordAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
         // Kiểm tra độ dài trước khi băm: sau khi băm không biết mật khẩu dài bao nhiêu
         User.EnsurePasswordAllowed(newPassword);
@@ -32,23 +32,47 @@ public sealed class PasswordService(
             throw CurrentPasswordWrong();
         }
 
-        return unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                var user = await users.FindByIdForUpdateAsync(userId, transactionToken)
-                    ?? throw new InvalidOperationException("Người đăng nhập không còn trong cơ sở dữ liệu.");
-
-                // Người cầm máy đang đăng nhập chưa chắc là chủ tài khoản: hỏi lại mật khẩu cũ.
-                // Chỉ băm mật khẩu mới khi mật khẩu cũ đúng, để mỗi lần thử sai không tốn công băm hai lần
-                if (passwordHasher.Verify(user.PasswordHash, currentPassword) == PasswordCheck.Wrong)
-                {
-                    throw CurrentPasswordWrong();
-                }
-
-                user.ReplacePasswordHash(passwordHasher.Hash(newPassword), timeProvider.GetUtcNow());
-                await EndSessionsAndLogAsync(user.Id, ChangePasswordAction, transactionToken);
-            },
+        // Lần sai phải được lưu rồi mới báo lỗi (T22), nên transaction trả kết quả thay vì ném lỗi bên trong
+        var outcome = await unitOfWork.RunInTransactionAsync(
+            transactionToken => AttemptChangeAsync(userId, currentPassword, newPassword, transactionToken),
             cancellationToken);
+
+        switch (outcome)
+        {
+            case ChangeOutcome.Changed:
+                return;
+            case ChangeOutcome.TemporarilyLocked:
+                throw LoginService.TemporarilyLockedError();
+            default:
+                throw CurrentPasswordWrong();
+        }
+    }
+
+    private async Task<ChangeOutcome> AttemptChangeAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdForUpdateAsync(userId, cancellationToken)
+            ?? throw new InvalidOperationException("Người đăng nhập không còn trong cơ sở dữ liệu.");
+        var now = timeProvider.GetUtcNow();
+
+        // T22: người cầm máy đang đăng nhập chưa chắc là chủ tài khoản, nên hỏi lại mật khẩu cũ
+        // và tính lần sai vào 5 lần sai như đăng nhập; đang khoá tạm thì không thử
+        if (user.IsTemporarilyLocked(now))
+        {
+            return ChangeOutcome.TemporarilyLocked;
+        }
+
+        // Chỉ băm mật khẩu mới khi mật khẩu cũ đúng, để mỗi lần thử sai không tốn công băm hai lần
+        if (passwordHasher.Verify(user.PasswordHash, currentPassword) == PasswordCheck.Wrong)
+        {
+            user.RecordFailedLogin(now);
+            return user.IsTemporarilyLocked(now) ? ChangeOutcome.TemporarilyLocked : ChangeOutcome.CurrentPasswordWrong;
+        }
+
+        // Nhập đúng mật khẩu thì chuỗi sai liên tiếp kết thúc, như khi đăng nhập đúng
+        user.RecordSuccessfulLogin(now);
+        user.ReplacePasswordHash(passwordHasher.Hash(newPassword), now);
+        await EndSessionsAndLogAsync(user.Id, ChangePasswordAction, cancellationToken);
+        return ChangeOutcome.Changed;
     }
 
     /// <summary>Lệnh reset-password trên máy chủ, sau khi admin đã xác minh đúng người (mục 16.6).</summary>
@@ -79,5 +103,12 @@ public sealed class PasswordService(
 
         // Không ghi mật khẩu hay mã băm vào nhật ký (mục 16.2), chỉ ghi là đã đổi
         auditLogger.Log(auditAction, UsersTable, userId, null, null);
+    }
+
+    private enum ChangeOutcome
+    {
+        Changed,
+        CurrentPasswordWrong,
+        TemporarilyLocked,
     }
 }

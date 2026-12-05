@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using AppManagers.Shared.Auth.Application;
+using AppManagers.Host.Security;
 using AppManagers.Shared.Auth.Domain;
 
 namespace AppManagers.Host.Auth;
@@ -11,11 +12,11 @@ internal static class AuthEndpoints
     {
         var auth = endpoints.MapGroup("/api/auth");
 
-        auth.MapPost("/login", LoginAsync).AllowAnonymous();
+        auth.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting(AuthAttemptLimits.PolicyName);
         // Phiên đã hết ở máy chủ vẫn đăng xuất được: chỉ xoá cookie, app không phải báo "phiên đã hết" khi người dùng tự đăng xuất
         auth.MapPost("/logout", LogoutAsync).AllowAnonymous();
         auth.MapGet("/me", GetCurrentUser);
-        auth.MapPost("/change-password", ChangePasswordAsync);
+        auth.MapPost("/change-password", ChangePasswordAsync).RequireRateLimiting(AuthAttemptLimits.PolicyName);
 
         return endpoints;
     }

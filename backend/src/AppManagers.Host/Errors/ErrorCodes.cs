@@ -13,6 +13,9 @@ internal static class ErrorCodes
     public const string OriginNotAllowed = "ORIGIN_NOT_ALLOWED";
     public const string NotFound = "NOT_FOUND";
     public const string MethodNotAllowed = "METHOD_NOT_ALLOWED";
+
+    // Chỉ có giới hạn số lần thử đăng nhập, đổi mật khẩu (T21)
+    public const string TooManyAttempts = "TOO_MANY_ATTEMPTS";
     public const string InternalError = "INTERNAL_ERROR";
     public const string OtherHttpError = "HTTP_ERROR";
 }

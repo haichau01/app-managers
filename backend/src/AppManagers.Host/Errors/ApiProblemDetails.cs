@@ -15,6 +15,7 @@ internal static class ApiProblemDetails
         [StatusCodes.Status403Forbidden] = ErrorCodes.Forbidden,
         [StatusCodes.Status404NotFound] = ErrorCodes.NotFound,
         [StatusCodes.Status405MethodNotAllowed] = ErrorCodes.MethodNotAllowed,
+        [StatusCodes.Status429TooManyRequests] = ErrorCodes.TooManyAttempts,
         [StatusCodes.Status500InternalServerError] = ErrorCodes.InternalError,
     };
 

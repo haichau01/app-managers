@@ -90,6 +90,24 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Contains("__Host-session=;", Assert.Single(logout.Headers.GetValues("Set-Cookie")), StringComparison.Ordinal);
     }
 
+    // T21: một máy thử quá 10 lần trong 15 phút thì bị chặn, kể cả với tên khác nhau mỗi lần
+    [Fact]
+    public async Task EleventhLoginAttemptFromOneDeviceIsRejected()
+    {
+        using var client = CreateClient();
+        for (var attempt = 1; attempt <= 10; attempt++)
+        {
+            var allowed = await PostAsync(client, "/api/auth/login", LoginBody($"nguoi-la-{attempt}", "mat-khau-sai"));
+            Assert.Equal(HttpStatusCode.BadRequest, allowed.StatusCode);
+        }
+
+        var rejected = await PostAsync(client, "/api/auth/login", LoginBody("nguoi-la-11", "mat-khau-sai"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+        Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("TOO_MANY_ATTEMPTS", await ReadErrorCodeAsync(rejected));
+    }
+
     [Fact]
     public async Task WrongPasswordIsABadRequestWithTheVietnameseMessage()
     {

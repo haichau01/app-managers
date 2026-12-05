@@ -26,6 +26,7 @@ internal sealed class AuthTestServices : IAsyncDisposable
             .AddSingleton<TimeProvider>(Clock)
             .AddAppManagersSecurity()
             .AddScoped<LoginService>()
+            .AddSingleton<UnknownUsernameAttempts>()
             .AddScoped<SessionService>()
             .AddScoped<PasswordService>()
 

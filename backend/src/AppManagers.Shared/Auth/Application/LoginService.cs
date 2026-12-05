@@ -14,6 +14,7 @@ public sealed class LoginService(
     ICodeGenerator codeGenerator,
     IPasswordHasher passwordHasher,
     ISessionTokens sessionTokens,
+    UnknownUsernameAttempts unknownUsernameAttempts,
     TimeProvider timeProvider)
 {
     public const string InvalidCredentialsCode = "INVALID_CREDENTIALS";
@@ -36,13 +37,16 @@ public sealed class LoginService(
 
         // Lần sai phải được lưu rồi mới báo lỗi, nên transaction trả kết quả thay vì ném lỗi bên trong
         var attempt = await unitOfWork.RunInTransactionAsync(token => AttemptAsync(normalizedRequest, token), cancellationToken);
-        return attempt.Outcome switch
+
+        // Đếm sau khi transaction xong: chạy lại vì deadlock không được đếm hai lần
+        var outcome = attempt.Outcome == LoginOutcome.UnknownUsername
+            ? RecordUnknownUsernameFailure(normalizedRequest.Username)
+            : attempt.Outcome;
+
+        return outcome switch
         {
             LoginOutcome.SignedIn => attempt.Result!,
-            LoginOutcome.TemporarilyLocked => throw new BusinessRuleException(
-                BusinessRuleKind.Forbidden,
-                TemporarilyLockedCode,
-                $"Đã nhập sai {User.MaxFailedLogins} lần. Thử lại sau {User.TemporaryLockMinutes} phút hoặc nhờ đặt lại mật khẩu."),
+            LoginOutcome.TemporarilyLocked => throw TemporarilyLockedError(),
             LoginOutcome.LockedByOwner => throw new BusinessRuleException(
                 BusinessRuleKind.Forbidden,
                 LockedByOwnerCode,
@@ -54,6 +58,19 @@ public sealed class LoginService(
         };
     }
 
+    /// <summary>Câu khoá tạm của M01; đổi mật khẩu sai nhiều lần cũng báo câu này (T22).</summary>
+    internal static BusinessRuleException TemporarilyLockedError() =>
+        new(
+            BusinessRuleKind.Forbidden,
+            TemporarilyLockedCode,
+            $"Đã nhập sai {User.MaxFailedLogins} lần. Thử lại sau {User.TemporaryLockMinutes} phút hoặc nhờ đặt lại mật khẩu.");
+
+    private LoginOutcome RecordUnknownUsernameFailure(string username)
+    {
+        var isNowLocked = unknownUsernameAttempts.RecordFailure(User.NormalizeUsername(username));
+        return isNowLocked ? LoginOutcome.TemporarilyLocked : LoginOutcome.WrongCredentials;
+    }
+
     private async Task<LoginAttempt> AttemptAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         // Mật khẩu dài hơn mức cho phép không thể đúng; không băm để không tốn công máy chủ
@@ -63,12 +80,19 @@ public sealed class LoginService(
         }
 
         await rowLocks.LockIdempotencyKeyAsync(DeviceLockScope, request.InstallationId, cancellationToken);
-        var user = await users.FindByUsernameForUpdateAsync(User.NormalizeUsername(request.Username), cancellationToken);
+        var username = User.NormalizeUsername(request.Username);
+        var user = await users.FindByUsernameForUpdateAsync(username, cancellationToken);
         if (user is null)
         {
+            // T23: tên không có thật cũng bị khoá tạm sau 5 lần sai, như tên có thật
+            if (unknownUsernameAttempts.IsLocked(username))
+            {
+                return LoginAttempt.Failed(LoginOutcome.TemporarilyLocked);
+            }
+
             // Băm cho tốn thời gian như khi tên có thật, để không đoán được tên nào có thật qua tốc độ trả lời (F01)
             passwordHasher.Hash(request.Password);
-            return LoginAttempt.Failed(LoginOutcome.WrongCredentials);
+            return LoginAttempt.Failed(LoginOutcome.UnknownUsername);
         }
 
         var now = timeProvider.GetUtcNow();
@@ -134,6 +158,9 @@ public sealed class LoginService(
     {
         SignedIn,
         WrongCredentials,
+
+        // Tên không có thật: đếm lần sai trong bộ nhớ sau transaction (T23)
+        UnknownUsername,
         TemporarilyLocked,
         LockedByOwner,
     }

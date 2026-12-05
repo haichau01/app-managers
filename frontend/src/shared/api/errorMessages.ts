@@ -19,6 +19,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_CREDENTIALS: 'Tên đăng nhập hoặc mật khẩu không đúng',
   LOGIN_TEMPORARILY_LOCKED: 'Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu',
   USER_LOCKED: 'Tài khoản đã bị khoá, liên hệ chủ tiệm',
+  TOO_MANY_ATTEMPTS: 'Thử quá nhiều lần. Đợi 15 phút rồi thử lại',
   CURRENT_PASSWORD_WRONG: 'Mật khẩu hiện tại không đúng',
   PASSWORD_TOO_SHORT: 'Mật khẩu mới phải có ít nhất 8 ký tự',
   PASSWORD_TOO_LONG: 'Mật khẩu mới chỉ được tối đa 128 ký tự',

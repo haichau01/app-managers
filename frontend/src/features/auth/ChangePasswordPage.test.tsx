@@ -82,6 +82,17 @@ describe('ChangePasswordPage', () => {
     expect(screen.getByLabelText(/^Mật khẩu mới/)).toHaveFocus()
   })
 
+  it('sai mật khẩu hiện tại lần thứ 5 thì báo khoá tạm (T22)', async () => {
+    fakeApi({
+      'POST /api/auth/change-password': () => problemResponse(403, 'LOGIN_TEMPORARILY_LOCKED'),
+    })
+    renderPage()
+
+    fillAndSubmit('sai-12345', 'moi-12345', 'moi-12345')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Đã nhập sai 5 lần')
+  })
+
   it('lỗi khác thì báo câu chung và cho bấm lại', async () => {
     fakeApi({ 'POST /api/auth/change-password': () => problemResponse(500, 'INTERNAL_ERROR') })
     renderPage()

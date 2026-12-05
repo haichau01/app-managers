@@ -54,6 +54,7 @@ if (args is [MigrateCommand.Name])
 AddDatabase(builder.Services, appConnectionString);
 builder.Services.AddAppManagersSecurity();
 builder.Services.AddSessionAuthentication();
+builder.Services.AddAuthAttemptLimits();
 builder.Services.AddScoped<ShopInitializer>();
 builder.Services.AddCarWashModule();
 
@@ -79,6 +80,9 @@ app.UseOriginCheck();
 app.UseFrontendFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Sau UseForwardedHeaders để chia theo địa chỉ thật của máy gửi, sau UseStatusCodePages để 429 thành ProblemDetails
+app.UseRateLimiter();
 
 app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMethods.Get])).AllowAnonymous();
 app.MapAuthEndpoints();

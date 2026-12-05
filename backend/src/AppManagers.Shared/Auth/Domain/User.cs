@@ -70,26 +70,14 @@ public sealed partial class User
         }
     }
 
-    public bool IsTemporarilyLocked(DateTimeOffset now) => LockedUntil > now;
+    public bool IsTemporarilyLocked(DateTimeOffset now) => CurrentFailedLogins.IsLocked(now);
 
     public bool IsLockedByOwner => Status == UserStatus.Locked;
 
     /// <summary>Lần thứ <see cref="MaxFailedLogins"/> liên tiếp thì khoá tạm (M01).</summary>
     public void RecordFailedLogin(DateTimeOffset now)
     {
-        // Mục 9.3: hết khoá tạm thì số lần sai về 0, đếm lại từ đầu
-        if (LockedUntil <= now)
-        {
-            FailedLoginCount = 0;
-            LockedUntil = null;
-        }
-
-        FailedLoginCount++;
-        if (FailedLoginCount >= MaxFailedLogins)
-        {
-            LockedUntil = now + TemporaryLockDuration;
-        }
-
+        (FailedLoginCount, LockedUntil) = CurrentFailedLogins.AfterFailure(now);
         UpdatedAt = now;
     }
 
@@ -149,6 +137,8 @@ public sealed partial class User
     public UserStatus Status { get; private set; }
 
     /// <summary>Số lần sai liên tiếp; sai 5 lần thì khoá tạm 15 phút (mục 9.3).</summary>
+    private FailedLogins CurrentFailedLogins => new(FailedLoginCount, LockedUntil);
+
     public int FailedLoginCount { get; private set; }
 
     public DateTimeOffset? LockedUntil { get; private set; }

@@ -13,6 +13,7 @@ internal static class AuthSetup
     public static IServiceCollection AddSessionAuthentication(this IServiceCollection services)
     {
         services.AddScoped<LoginService>();
+        services.AddSingleton<UnknownUsernameAttempts>();
         services.AddScoped<SessionService>();
         services.AddScoped<PasswordService>();
 

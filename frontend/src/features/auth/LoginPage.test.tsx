@@ -65,6 +65,7 @@ describe('LoginPage', () => {
       'Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu',
     ],
     ['USER_LOCKED', 403, 'Tài khoản đã bị khoá, liên hệ chủ tiệm'],
+    ['TOO_MANY_ATTEMPTS', 429, 'Thử quá nhiều lần. Đợi 15 phút rồi thử lại'],
   ])('máy chủ báo %s thì hiện đúng câu của M01', async (code, status, message) => {
     fakeApi({ 'POST /api/auth/login': () => problemResponse(status, code) })
     const onLoggedIn = renderLogin()
