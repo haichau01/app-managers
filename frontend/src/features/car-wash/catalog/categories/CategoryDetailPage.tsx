@@ -1,0 +1,201 @@
+import { useMutation } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { BackLink } from '../../../../shared/BackLink'
+import { PageHeading } from '../../../../shared/PageHeading'
+import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import {
+  useNoticeFromPreviousPage,
+  type NoticeState,
+} from '../../../../shared/useNoticeFromPreviousPage'
+import { categoriesApi } from './categoriesApi'
+import { deleteErrorMessage } from './categoryFormErrors'
+import { visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
+import { DeleteCategoryControl } from './DeleteCategoryControl'
+import {
+  categoryNotFoundMessage,
+  useCategoryFromRoute,
+  useRefreshCategories,
+} from './useCategories'
+
+/** M10, menu ⋯ của một thư mục: Đổi tên, Chuyển thư mục cha, Ẩn/Hiện, Xoá, Lên trên, Xuống dưới (T32). */
+export function CategoryDetailPage() {
+  const { state, retry } = useCategoryFromRoute()
+  // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem thư mục nào
+  const title = state.kind === 'ready' ? `Thư mục: ${state.data.row.category.name}` : 'Thư mục'
+
+  return (
+    <>
+      <BackLink to=".." label="Thư mục" />
+      <PageHeading title={title} />
+      <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
+        {({ row }) => <CategoryDetail row={row} />}
+      </ScreenStateView>
+    </>
+  )
+}
+
+function CategoryDetail({ row }: { row: CategoryRow }) {
+  const { category } = row
+  const navigate = useNavigate()
+  const [notice, setNotice] = useNoticeFromPreviousPage()
+
+  return (
+    <div className="category-detail">
+      <dl className="category-facts">
+        <dt>Thư mục cha</dt>
+        <dd>{row.parent?.name ?? 'Không có, là thư mục cấp 1'}</dd>
+        <dt>Sản phẩm đang bán</dt>
+        <dd>{category.onSaleProductCount}</dd>
+        <dt>Trạng thái</dt>
+        <dd>{visibilityLabels[visibilityOf(row)]}</dd>
+        <dt>Vị trí</dt>
+        <dd>
+          {row.position} / {row.groupSize}
+        </dd>
+      </dl>
+      {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
+      <p className="form-success" role="status">
+        {notice}
+      </p>
+      <SortControls row={row} onNotice={setNotice} />
+      <VisibilityControl row={row} onNotice={setNotice} />
+      <Link className="button full-width" to="move">
+        Chuyển thư mục cha
+      </Link>
+      {/* Xoá xa nút chính Đổi tên ở cuối trang, để khó bấm nhầm */}
+      <DeleteCategoryControl
+        categoryName={category.name}
+        deleteCategory={() => categoriesApi.remove(category.id)}
+        errorMessageOf={deleteErrorMessage}
+        onAsk={() => {
+          setNotice('')
+        }}
+        onDeleted={async () => {
+          await navigate('..', {
+            relative: 'path',
+            state: { notice: `Đã xoá thư mục ${category.name}.` } satisfies NoticeState,
+          })
+        }}
+      />
+      <Link className="button-primary full-width sticky-action" to="rename">
+        Đổi tên
+      </Link>
+    </div>
+  )
+}
+
+type SortDirection = 'UP' | 'DOWN'
+
+/** T32: Lên trên, Xuống dưới trong nhóm cùng cha. Ở đầu, cuối nhóm thì nút tương ứng mờ. */
+function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: string) => void }) {
+  const refreshCategories = useRefreshCategories()
+  const upButtonRef = useRef<HTMLButtonElement>(null)
+  const downButtonRef = useRef<HTMLButtonElement>(null)
+  const isFirst = row.position === 1
+  const isLast = row.position === row.groupSize
+
+  const move = useMutation({
+    mutationFn: (direction: SortDirection) =>
+      direction === 'UP'
+        ? categoriesApi.moveUp(row.category.id)
+        : categoriesApi.moveDown(row.category.id),
+    onSuccess: async (_, direction) => {
+      await refreshCategories()
+      onNotice(direction === 'UP' ? 'Đã đưa lên trên.' : 'Đã đưa xuống dưới.')
+    },
+  })
+
+  // Lên tới đầu (hay xuống tới cuối) thì nút vừa bấm mờ đi và mất focus; đưa focus sang nút còn lại
+  useEffect(() => {
+    if (isFirst && document.activeElement === document.body && move.variables === 'UP') {
+      downButtonRef.current?.focus()
+    }
+    if (isLast && document.activeElement === document.body && move.variables === 'DOWN') {
+      upButtonRef.current?.focus()
+    }
+  }, [isFirst, isLast, move.variables])
+
+  function moveTo(direction: SortDirection) {
+    onNotice('')
+    move.mutate(direction)
+  }
+
+  return (
+    <div className="category-sort">
+      <div className="category-sort-buttons">
+        <button
+          ref={upButtonRef}
+          type="button"
+          className="button"
+          disabled={isFirst || move.isPending}
+          onClick={() => {
+            moveTo('UP')
+          }}
+        >
+          Lên trên
+        </button>
+        <button
+          ref={downButtonRef}
+          type="button"
+          className="button"
+          disabled={isLast || move.isPending}
+          onClick={() => {
+            moveTo('DOWN')
+          }}
+        >
+          Xuống dưới
+        </button>
+      </div>
+      <p className="form-error" role="alert">
+        {move.isError ? errorMessageOf(move.error) : ''}
+      </p>
+    </div>
+  )
+}
+
+/** Ẩn: không hiện ở màn bán hàng nhưng vẫn có trong báo cáo (F04). Ẩn cha thì con không hiện (T33). */
+function VisibilityControl({
+  row,
+  onNotice,
+}: {
+  row: CategoryRow
+  onNotice: (notice: string) => void
+}) {
+  const refreshCategories = useRefreshCategories()
+  const { category } = row
+
+  const change = useMutation({
+    mutationFn: () =>
+      category.isHidden ? categoriesApi.show(category.id) : categoriesApi.hide(category.id),
+    onSuccess: async () => {
+      await refreshCategories()
+      onNotice(category.isHidden ? 'Đã hiện thư mục.' : 'Đã ẩn thư mục.')
+    },
+  })
+
+  return (
+    <div className="category-visibility">
+      <button
+        type="button"
+        className="button full-width"
+        disabled={change.isPending}
+        onClick={() => {
+          onNotice('')
+          change.mutate()
+        }}
+      >
+        {category.isHidden ? 'Hiện thư mục' : 'Ẩn thư mục'}
+      </button>
+      <p className="note">
+        {row.parent === null
+          ? 'Thư mục ẩn và các thư mục con không hiện ở màn bán hàng, vẫn có trong báo cáo.'
+          : 'Thư mục ẩn không hiện ở màn bán hàng, vẫn có trong báo cáo.'}
+      </p>
+      <p className="form-error" role="alert">
+        {change.isError ? errorMessageOf(change.error) : ''}
+      </p>
+    </div>
+  )
+}

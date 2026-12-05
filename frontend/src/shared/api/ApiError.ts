@@ -12,6 +12,9 @@ export const CommonErrorCode = {
 
 export type FieldErrors = Readonly<Record<string, readonly string[]>>
 
+/** Mọi trường của ProblemDetails, gồm dữ liệu kèm lỗi nghiệp vụ, ví dụ `productCount` của CATEGORY_HAS_PRODUCTS. */
+export type ProblemFields = Readonly<Record<string, unknown>>
+
 /**
  * Lỗi khi gọi API, có `code` ổn định để tra câu tiếng Việt ở errorMessages.ts (mục 4 thiết kế source base).
  * `status` là null khi yêu cầu không tới được máy chủ.
@@ -20,13 +23,20 @@ export class ApiError extends Error {
   readonly status: number | null
   readonly code: string
   readonly fieldErrors: FieldErrors
+  readonly problem: ProblemFields
 
-  constructor(status: number | null, code: string, fieldErrors: FieldErrors = {}) {
+  constructor(
+    status: number | null,
+    code: string,
+    fieldErrors: FieldErrors = {},
+    problem: ProblemFields = {},
+  ) {
     super(`Gọi API lỗi: ${code}`)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.fieldErrors = fieldErrors
+    this.problem = problem
   }
 
   /**

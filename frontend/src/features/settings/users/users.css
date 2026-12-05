@@ -77,24 +77,6 @@
   gap: var(--touch-gap);
 }
 
-.confirm-panel {
-  padding: 1rem;
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius);
-  background: var(--color-card);
-}
-
-.confirm-panel p {
-  margin-top: 0;
-}
-
-.confirm-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--touch-gap);
-  justify-content: flex-end;
-}
-
 /* Vai trò: mỗi lựa chọn là một dòng bấm được cao 48 px */
 .role-field {
   display: flex;

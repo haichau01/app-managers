@@ -29,6 +29,14 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác làm',
   USER_NOT_FOUND: 'Không tìm thấy người dùng này',
   INVALID_DATE_RANGE: 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc',
+  // Thư mục (M10): câu theo M10
+  CATEGORY_NOT_FOUND: 'Không tìm thấy thư mục này. Có thể máy khác vừa xoá',
+  CATEGORY_NAME_TAKEN: 'Đã có thư mục cùng tên ở đây',
+  INVALID_PARENT_CATEGORY:
+    'Không chuyển được: thư mục chỉ có 2 cấp, thư mục đang có con không vào thư mục khác được',
+  CATEGORY_HAS_CHILDREN: 'Thư mục còn thư mục con. Hãy chuyển hoặc xoá thư mục con trước',
+  CATEGORY_HAS_PRODUCTS: 'Thư mục còn sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục',
+  CATEGORY_HAS_SALES: 'Thư mục đã có hàng bán nên không xoá được, chỉ ẩn được',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

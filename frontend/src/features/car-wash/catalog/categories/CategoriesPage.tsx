@@ -1,0 +1,67 @@
+import { Link } from 'react-router'
+import { PageHeading } from '../../../../shared/PageHeading'
+import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
+import { toCategoryRows, visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
+import { useCategories } from './useCategories'
+import './categories.css'
+
+/** M10: thư mục cấp 1, các con thụt vào ngay dưới; ⋯ mở các việc với thư mục đó. */
+export function CategoriesPage() {
+  const query = useCategories()
+  const [notice] = useNoticeFromPreviousPage()
+
+  return (
+    <>
+      <PageHeading title="Thư mục" />
+      {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
+      <p className="form-success" role="status">
+        {notice}
+      </p>
+      <ScreenStateView
+        state={queryScreenState(query, (categories) => categories.length === 0)}
+        emptyMessage="Chưa có thư mục"
+        onRetry={() => {
+          void query.refetch()
+        }}
+      >
+        {(categories) => (
+          <ul className="category-list" aria-label="Danh sách thư mục">
+            {toCategoryRows(categories).map((row) => (
+              <CategoryListItem key={row.category.id} row={row} />
+            ))}
+          </ul>
+        )}
+      </ScreenStateView>
+      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3) */}
+      <Link className="button-primary full-width sticky-action categories-add" to="new">
+        Thêm thư mục
+      </Link>
+    </>
+  )
+}
+
+function CategoryListItem({ row }: { row: CategoryRow }) {
+  const { category } = row
+  const visibility = visibilityOf(row)
+
+  return (
+    <li className={row.parent ? 'category-item category-child' : 'category-item'}>
+      <div className="category-text">
+        <span className="category-name">{category.name}</span>
+        <span className="note">{category.onSaleProductCount} sản phẩm đang bán</span>
+        {visibility !== 'VISIBLE' && (
+          <span className="category-hidden">{visibilityLabels[visibility]}</span>
+        )}
+      </div>
+      <Link
+        className="category-actions-link"
+        to={String(category.id)}
+        aria-label={`Việc với thư mục ${category.name}`}
+      >
+        <span aria-hidden="true">⋯</span>
+      </Link>
+    </li>
+  )
+}

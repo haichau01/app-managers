@@ -1,0 +1,68 @@
+import type { CategorySummary } from './categoriesApi'
+
+/** Một dòng của danh sách M10: thư mục cấp 1, rồi các con ngay dưới. */
+export interface CategoryRow {
+  readonly category: CategorySummary
+  readonly parent: CategorySummary | null
+  /** Thứ tự trong nhóm cùng cha, đếm từ 1, và số thư mục của nhóm: để biết còn Lên trên, Xuống dưới được không (T32). */
+  readonly position: number
+  readonly groupSize: number
+  readonly childCount: number
+}
+
+export type VisibilityStatus = 'VISIBLE' | 'HIDDEN' | 'HIDDEN_BY_PARENT'
+
+// Cùng thứ tự với máy chủ: theo thứ tự rồi theo id
+function bySortOrder(first: CategorySummary, second: CategorySummary): number {
+  return first.sortOrder - second.sortOrder || first.id - second.id
+}
+
+/** Xếp danh sách phẳng của máy chủ thành cây 2 cấp (F39). */
+export function toCategoryRows(categories: readonly CategorySummary[]): CategoryRow[] {
+  const topLevel = categories.filter((category) => category.parentId === null).sort(bySortOrder)
+  const childrenOf = (parentId: number) =>
+    categories.filter((category) => category.parentId === parentId).sort(bySortOrder)
+
+  return topLevel.flatMap((parent, parentIndex) => {
+    const children = childrenOf(parent.id)
+    const parentRow: CategoryRow = {
+      category: parent,
+      parent: null,
+      position: parentIndex + 1,
+      groupSize: topLevel.length,
+      childCount: children.length,
+    }
+    const childRows = children.map((child, childIndex) => ({
+      category: child,
+      parent,
+      position: childIndex + 1,
+      groupSize: children.length,
+      childCount: 0,
+    }))
+    return [parentRow, ...childRows]
+  })
+}
+
+/** Thư mục chọn được làm thư mục cha: chỉ thư mục cấp 1 (F39), trừ chính thư mục đang chuyển. */
+export function parentChoices(
+  categories: readonly CategorySummary[],
+  exceptCategoryId?: number,
+): CategorySummary[] {
+  return categories
+    .filter((category) => category.parentId === null && category.id !== exceptCategoryId)
+    .sort(bySortOrder)
+}
+
+/** T33: con giữ trạng thái riêng, nhưng không hiện ở M03 khi cha ẩn. */
+export function visibilityOf(row: CategoryRow): VisibilityStatus {
+  if (row.category.isHidden) {
+    return 'HIDDEN'
+  }
+  return row.parent?.isHidden ? 'HIDDEN_BY_PARENT' : 'VISIBLE'
+}
+
+export const visibilityLabels: Readonly<Record<VisibilityStatus, string>> = {
+  VISIBLE: 'Đang hiện',
+  HIDDEN: 'Đã ẩn',
+  HIDDEN_BY_PARENT: 'Ẩn theo thư mục cha',
+}

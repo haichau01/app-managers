@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { RouteObject } from 'react-router'
+import { Outlet, type RouteObject } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
+import { categoriesRoutes } from '../features/car-wash/catalog/categories/categoriesRoutes'
 import type { UserRole } from '../features/auth/userRole'
 import { AppLayout } from './AppLayout'
 import { accountMenuItems, moreMenuItems } from './menus'
@@ -20,6 +21,11 @@ const builtPages = new Map<string, ReactNode>([
   [appPages.changePassword.path, <ChangePasswordPage />],
 ])
 
+// Màn đã làm có trang con (thêm, chi tiết...); gắn cả cây đường dẫn dưới trang
+const builtPagesWithChildren = new Map<string, RouteObject[]>([
+  [appPages.categories.path, categoriesRoutes],
+])
+
 /** Mọi đường dẫn của app theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */
 export function createAppRoutes(role: UserRole): RouteObject[] {
   const onlyFor = (page: { readonly allowedRoles: readonly UserRole[] }, element: ReactNode) =>
@@ -27,8 +33,12 @@ export function createAppRoutes(role: UserRole): RouteObject[] {
 
   // Cài đặt có trang con theo mục (M20), nên khai riêng
   const pagesWithoutChildren = Object.values(appPages).filter(
-    (page) => page.path !== appPages.settings.path,
+    (page) => page.path !== appPages.settings.path && !builtPagesWithChildren.has(page.path),
   )
+  const pagesWithChildren = Object.values(appPages).flatMap((page) => {
+    const children = builtPagesWithChildren.get(page.path)
+    return children ? [{ page, children }] : []
+  })
 
   return [
     {
@@ -38,6 +48,12 @@ export function createAppRoutes(role: UserRole): RouteObject[] {
         ...pagesWithoutChildren.map((page) => ({
           path: page.path,
           element: onlyFor(page, builtPages.get(page.path) ?? <ComingSoonPage page={page} />),
+        })),
+        ...pagesWithChildren.map(({ page, children }) => ({
+          path: page.path,
+          // Thu ngân thấy không có quyền, không vẽ trang con nào
+          element: onlyFor(page, <Outlet />),
+          children,
         })),
         {
           path: appPages.settings.path,

@@ -24,10 +24,6 @@
   margin-bottom: 1rem;
 }
 
-select.text-input {
-  font: inherit;
-}
-
 .audit-list {
   display: flex;
   flex-direction: column;

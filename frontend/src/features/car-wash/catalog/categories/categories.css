@@ -1,0 +1,111 @@
+.categories-add {
+  margin-top: 1rem;
+}
+
+/* Danh sách thư mục dạng thẻ; thư mục con thụt vào dưới cha (F39). Mỗi thẻ cao từ 48 px (8.3) */
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.category-child {
+  margin-left: 1.5rem;
+}
+
+.category-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.category-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.category-text .note {
+  margin: 0;
+}
+
+/* Trạng thái có chữ, không chỉ dựa vào màu (8.1) */
+.category-hidden {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-weight: 600;
+}
+
+/* Nút ⋯ vuông 48 px */
+.category-actions-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.category-detail,
+.category-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  max-width: 40rem;
+}
+
+.category-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.category-facts dt {
+  color: var(--color-text-muted);
+}
+
+.category-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.category-sort,
+.category-visibility,
+.category-delete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.category-sort-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--touch-gap);
+}
+
+.category-visibility .note,
+.category-sort .form-error:empty,
+.category-visibility .form-error:empty,
+.category-delete .form-error:empty {
+  margin: 0;
+}

@@ -74,6 +74,26 @@ describe('httpClient', () => {
     expect(error.fieldErrors).toEqual({ name: ['Tên không được trống'] })
   })
 
+  // Lỗi nghiệp vụ có thể kèm số liệu để ghép câu, ví dụ "Thư mục còn 5 sản phẩm" (M10)
+  it('giữ dữ liệu kèm lỗi nghiệp vụ', async () => {
+    respondWith(jsonResponse(409, { status: 409, code: 'CATEGORY_HAS_PRODUCTS', productCount: 5 }))
+
+    const error = await catchApiError(httpClient.delete('/api/car-wash/categories/3'))
+
+    expect(error.code).toBe('CATEGORY_HAS_PRODUCTS')
+    expect(error.problem.productCount).toBe(5)
+  })
+
+  it('gửi DELETE không có thân', async () => {
+    const fetchMock = respondWith(new Response(null, { status: 204 }))
+
+    await httpClient.delete('/api/car-wash/categories/3')
+
+    const init = fetchMock.mock.calls[0]?.[1]
+    expect(init?.method).toBe('DELETE')
+    expect(init?.body).toBeUndefined()
+  })
+
   it('báo mất mạng khi không gửi được yêu cầu', async () => {
     vi.stubGlobal(
       'fetch',

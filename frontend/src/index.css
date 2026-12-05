@@ -157,6 +157,11 @@ input {
   border-color: var(--color-danger);
 }
 
+/* Ô chọn dùng phông của app như ô nhập chữ */
+select.text-input {
+  font: inherit;
+}
+
 .field-error,
 .form-error {
   margin: 0;
@@ -229,4 +234,23 @@ input {
 /* Gợi ý dưới ô nằm sát ô như câu lỗi */
 .field .note {
   margin: 0;
+}
+
+/* Khung hỏi lại trước việc khó lấy lại (khoá người dùng, xoá thư mục): viền đỏ, nút xếp xuống hàng khi chật */
+.confirm-panel {
+  padding: 1rem;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.confirm-panel p {
+  margin-top: 0;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  justify-content: flex-end;
 }
