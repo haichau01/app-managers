@@ -1,0 +1,43 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
+
+/**
+ * Nơi duy nhất mở và nâng cấp IndexedDB của app (mục 8 thiết kế source base). Nâng cấp không xoá kho để tạo lại, để không
+ * làm mất đơn trên máy khi cập nhật app (CLAUDE.md, Ngoại tuyến). Phần dùng kho tự kiểm tra nội dung đọc ra.
+ */
+const databaseName = 'app-managers'
+const databaseVersion = 1
+
+export const draftOrdersStore = 'draft-orders'
+
+interface AppDatabaseSchema extends DBSchema {
+  /** Đơn đang nhập, mỗi người dùng một đơn trên máy này (mục 3.3). */
+  [draftOrdersStore]: { key: number; value: StoredRecord }
+}
+
+/** Bản ghi có số phiên bản nội dung, để bản app sau đọc được bản ghi của bản app trước. */
+export interface StoredRecord {
+  readonly userId: number
+  readonly schemaVersion: number
+  readonly content: unknown
+}
+
+let databasePromise: Promise<IDBPDatabase<AppDatabaseSchema>> | null = null
+
+export function openAppDatabase(): Promise<IDBPDatabase<AppDatabaseSchema>> {
+  databasePromise ??= openDB<AppDatabaseSchema>(databaseName, databaseVersion, {
+    upgrade(database, oldVersion) {
+      // Mỗi phiên bản chỉ thêm kho hay chỉ mục mới; không xoá kho cũ
+      if (oldVersion < 1) {
+        database.createObjectStore(draftOrdersStore, { keyPath: 'userId' })
+      }
+    },
+  })
+  return databasePromise
+}
+
+/** Đóng và quên kết nối; chỉ dùng trong test để mỗi test bắt đầu với cơ sở dữ liệu mới. */
+export async function closeAppDatabaseForTests(): Promise<void> {
+  const database = await databasePromise
+  database?.close()
+  databasePromise = null
+}
