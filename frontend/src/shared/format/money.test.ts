@@ -4,6 +4,7 @@ import {
   formatDecimal,
   formatMoney,
   groupThousands,
+  isWellFormedNumberInput,
   moneyInputDigits,
 } from './money'
 
@@ -37,6 +38,21 @@ describe('định dạng tiền và số (mục 8.5)', () => {
     expect(decimalInputToApi('33,33')).toBe('33.33')
     expect(decimalInputToApi('185.000,5')).toBe('185000.5')
     expect(decimalInputToApi(' 10 ')).toBe('10')
-    expect(decimalInputToApi('10.5')).toBe('10.5')
+  })
+
+  it('dấu chấm là ngăn nghìn dù không có dấu phẩy', () => {
+    expect(decimalInputToApi('185.000')).toBe('185000')
+    expect(decimalInputToApi('1.500.000')).toBe('1500000')
+  })
+
+  it('chỉ nhận dấu chấm đúng chỗ ngăn nghìn', () => {
+    expect(isWellFormedNumberInput('185.000')).toBe(true)
+    expect(isWellFormedNumberInput('185.000,5')).toBe(true)
+    expect(isWellFormedNumberInput('185000,5')).toBe(true)
+    expect(isWellFormedNumberInput(' 10 ')).toBe(true)
+    expect(isWellFormedNumberInput('10.5')).toBe(false)
+    expect(isWellFormedNumberInput('1.50.000')).toBe(false)
+    expect(isWellFormedNumberInput('1,5,0')).toBe(false)
+    expect(isWellFormedNumberInput('abc')).toBe(false)
   })
 })

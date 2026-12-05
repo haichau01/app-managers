@@ -292,7 +292,7 @@ describe('sửa và trang sản phẩm', () => {
 
     const price = await screen.findByLabelText(/^Giá bán/)
     expect(price).toHaveValue('280.000')
-    expect(screen.getByLabelText(/^Giá vốn/)).toHaveValue('185000,5')
+    expect(screen.getByLabelText(/^Giá vốn/)).toHaveValue('185.000,5')
     fireEvent.change(price, { target: { value: '290000' } })
 
     expect(screen.getByText('Chỉ áp dụng khi thêm vào đơn từ bây giờ.')).toBeInTheDocument()

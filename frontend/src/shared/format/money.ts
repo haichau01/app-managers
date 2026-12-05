@@ -26,8 +26,18 @@ export function moneyInputDigits(text: string): string {
   return text.replace(/\D/g, '').replace(/^0+(?=\d)/, '')
 }
 
-/** Số người dùng gõ bằng dấu phẩy thập phân ("33,33") thành dạng của API ("33.33"). Bỏ dấu chấm ngăn nghìn. */
+// Dấu chấm chỉ đứng trước từng nhóm 3 chữ số; một dấu phẩy thập phân (mục 8.5)
+const numberInputPattern = /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/
+
+/**
+ * Số gõ có đúng cách viết mục 8.5 không. "185.5" bị từ chối: không đoán là 185,5 hay 1.855,
+ * vì đoán sai thì giá vốn lệch nghìn lần mà không ai biết.
+ */
+export function isWellFormedNumberInput(text: string): boolean {
+  return numberInputPattern.test(text.trim())
+}
+
+/** Số người dùng gõ ("185.000,5") thành dạng của API ("185000.5"): bỏ dấu chấm ngăn nghìn, dấu phẩy thành dấu chấm. */
 export function decimalInputToApi(text: string): string {
-  const trimmed = text.trim()
-  return trimmed.includes(',') ? trimmed.replace(/\./g, '').replace(',', '.') : trimmed
+  return text.trim().replace(/\./g, '').replace(',', '.')
 }

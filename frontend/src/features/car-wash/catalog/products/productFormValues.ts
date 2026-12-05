@@ -1,6 +1,11 @@
 import { parseScaledDecimal } from '../../../../calculations/money'
 import { discountedPrice, type ProductDiscount } from '../../../../calculations/productPricing'
-import { decimalInputToApi, formatDecimal, groupThousands } from '../../../../shared/format/money'
+import {
+  decimalInputToApi,
+  formatDecimal,
+  groupThousands,
+  isWellFormedNumberInput,
+} from '../../../../shared/format/money'
 import type { DiscountType, ProductRequest, ProductStatus, ProductSummary } from './productsApi'
 
 // mục 5.2 và 9.3
@@ -8,6 +13,7 @@ export const maxNameLength = 100
 export const maxUnitLength = 20
 const maxSalePrice = 999_999_999n
 const costPriceDecimalPlaces = 4
+const percentDecimalPlaces = 2
 
 export const unitSuggestions = ['lần', 'lít', 'cái', 'chai', 'bộ'] as const
 
@@ -65,7 +71,7 @@ export function productFormFrom(product: ProductSummary): ProductFormValues {
     unit: product.unit ?? '',
     allowsFractionalQuantity: product.allowsFractionalQuantity,
     requiresPriceAtSale: product.requiresPriceAtSale,
-    costPrice: product.costPrice === '0' ? '' : product.costPrice.replace('.', ','),
+    costPrice: product.costPrice === '0' ? '' : formatDecimal(product.costPrice),
     status: product.status,
   }
 }
@@ -122,7 +128,7 @@ export function validateProductForm(
     errors.salePrice = 'Nhập giá bán'
   } else if (BigInt(values.salePrice) > maxSalePrice) {
     errors.salePrice = `Giá bán tối đa ${groupThousands(String(maxSalePrice))}đ`
-  } else if (previewDiscountedPrice(values).kind === 'INVALID_DISCOUNT') {
+  } else if (!isValidDiscount(values)) {
     errors.discountValue =
       values.discountType === 'AMOUNT'
         ? 'Giảm giá VNĐ phải từ 0 đến giá bán'
@@ -134,9 +140,20 @@ export function validateProductForm(
   return errors
 }
 
+function isValidDiscount(values: ProductFormValues): boolean {
+  const isPercentText = values.discountType === 'PERCENT' && values.discountValue.trim() !== ''
+  if (isPercentText && !isWellFormedNumberInput(values.discountValue)) {
+    return false
+  }
+  return previewDiscountedPrice(values).kind !== 'INVALID_DISCOUNT'
+}
+
 function isValidCostPrice(costPrice: string): boolean {
+  if (costPrice.trim() === '') {
+    return true
+  }
   return (
-    costPrice.trim() === '' ||
+    isWellFormedNumberInput(costPrice) &&
     parseScaledDecimal(decimalInputToApi(costPrice), costPriceDecimalPlaces) !== null
   )
 }
@@ -166,6 +183,17 @@ export function changesSellingPrice(saved: ProductSummary, values: ProductFormVa
     request.salePrice !== saved.salePrice ||
     request.discountType !== saved.discountType ||
     request.discountAmount !== saved.discountAmount ||
-    request.discountPercent !== saved.discountPercent
+    !isSamePercent(request.discountPercent, saved.discountPercent)
+  )
+}
+
+/** "33.30" và "33.3" là cùng một mức giảm. */
+function isSamePercent(typed: string | null, saved: string | null): boolean {
+  if (typed === null || saved === null) {
+    return typed === saved
+  }
+  return (
+    parseScaledDecimal(typed, percentDecimalPlaces) ===
+    parseScaledDecimal(saved, percentDecimalPlaces)
   )
 }

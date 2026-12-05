@@ -98,6 +98,17 @@ describe('kiểm tra form M11 (mục 5.2)', () => {
     expect(validateProductForm(form({ costPrice: 'abc' })).costPrice).toBeDefined()
     expect(validateProductForm(form({ costPrice: '185000,5' })).costPrice).toBeUndefined()
   })
+
+  it('giá vốn có dấu chấm sai chỗ ngăn nghìn thì báo lỗi, không đoán là số lẻ (mục 8.5)', () => {
+    expect(validateProductForm(form({ costPrice: '185.5' })).costPrice).toBeDefined()
+    expect(validateProductForm(form({ costPrice: '185.000' })).costPrice).toBeUndefined()
+  })
+
+  it('giảm % có dấu chấm sai chỗ ngăn nghìn thì báo lỗi', () => {
+    const errors = validateProductForm(form({ discountType: 'PERCENT', discountValue: '0.5' }))
+
+    expect(errors.discountValue).toBeDefined()
+  })
 })
 
 describe('gửi máy chủ', () => {
@@ -120,6 +131,10 @@ describe('gửi máy chủ', () => {
     })
   })
 
+  it('giá vốn gõ 185.000 gửi là 185 nghìn đồng', () => {
+    expect(toProductRequest(form({ costPrice: '185.000' })).costPrice).toBe('185000')
+  })
+
   it('ô mức giảm trống là không giảm; giá vốn trống là 0', () => {
     const request = toProductRequest(form({ discountType: 'AMOUNT', discountValue: '' }))
 
@@ -132,7 +147,13 @@ describe('gửi máy chủ', () => {
     const values = productFormFrom(saved)
 
     expect(values.discountValue).toBe('33,33')
-    expect(values.costPrice).toBe('185000,5')
+    expect(values.costPrice).toBe('185.000,5')
+    expect(changesSellingPrice(saved, values)).toBe(false)
+  })
+
+  it('gõ lại cùng phần trăm có số 0 ở cuối thì không báo đổi giá', () => {
+    const values = { ...productFormFrom(saved), discountValue: '33,330' }
+
     expect(changesSellingPrice(saved, values)).toBe(false)
   })
 
