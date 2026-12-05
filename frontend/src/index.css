@@ -29,7 +29,8 @@
   /* Chiều cao menu dưới, để nội dung không bị che */
   --bottom-nav-height: 4rem;
 
-  font-family: system-ui, sans-serif;
+  /* Chưa tải xong Be Vietnam Pro thì tạm dùng phông của thiết bị (8.2) */
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.5;
   color: var(--color-text);
