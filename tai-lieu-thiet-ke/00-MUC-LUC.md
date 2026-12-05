@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.11 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.12 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,12 @@ Phiên bản 1.11 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.12** (05/12/2026): đổi phông chữ ở mục 8.2. Người dùng đồng ý ngày 05/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.12)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T16 | Phông chung là Be Vietnam Pro, đóng gói cùng app; chưa tải xong thì dùng phông có sẵn của thiết bị | Người dùng chọn phông này. Đóng gói cùng app để chạy được khi mất mạng và không phải mở CSP cho trang phông bên ngoài | Mục 8.2 |
 
 **Thay đổi ở phiên bản 1.11** (05/12/2026): sửa dữ liệu ban đầu ở mục 9.5. Người dùng đồng ý ngày 05/12/2026, khi làm lệnh `init` (bước 4 giai đoạn 1). Chỗ sửa có ghi chú *(Sửa ở 1.11)*.
 

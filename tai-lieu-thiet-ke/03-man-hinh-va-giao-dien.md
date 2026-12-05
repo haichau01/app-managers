@@ -598,7 +598,7 @@ Không chỉ dùng màu để phân biệt: tiền vào/ra luôn có dấu +/−
 
 ### 8.2 Chữ
 
-Dùng phông có sẵn của thiết bị, đủ dấu tiếng Việt. Số trong bảng dùng kiểu chữ số rộng bằng nhau để thẳng cột.
+Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OFL dùng thương mại được). File phông đi kèm app, không tải từ trang ngoài, nên vẫn hiện đúng khi mất mạng. Khi chưa tải xong phông thì tạm dùng phông có sẵn của thiết bị. Số trong bảng dùng kiểu chữ số rộng bằng nhau để thẳng cột. *(Sửa ở 1.12)*
 
 | Loại | Điện thoại | Máy tính |
 |---|---:|---:|
