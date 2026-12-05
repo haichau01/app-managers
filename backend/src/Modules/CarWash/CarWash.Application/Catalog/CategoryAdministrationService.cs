@@ -34,7 +34,12 @@ public sealed class CategoryAdministrationService(
 
                 // Lưu để có id ghi vào nhật ký
                 await unitOfWork.SaveChangesAsync(transactionToken);
-                auditLogger.Log(CategoryAudit.CreateAction, CategoryAudit.CategoriesTable, category.Id, null, new { category.Name, category.ParentId });
+                auditLogger.Log(
+                    CategoryAudit.CreateAction,
+                    CategoryAudit.CategoriesTable,
+                    category.Id,
+                    null,
+                    new { category.Name, category.ParentId, ParentName = ParentNameOf(tree, category.ParentId) });
                 return category.Id;
             },
             cancellationToken);
@@ -82,7 +87,12 @@ public sealed class CategoryAdministrationService(
                 }
 
                 categories.Remove(category);
-                auditLogger.Log(CategoryAudit.DeleteAction, CategoryAudit.CategoriesTable, category.Id, new { category.Name, category.ParentId }, null);
+                auditLogger.Log(
+                    CategoryAudit.DeleteAction,
+                    CategoryAudit.CategoriesTable,
+                    category.Id,
+                    new { category.Name, category.ParentId, ParentName = ParentNameOf(tree, category.ParentId) },
+                    null);
             },
             cancellationToken);
 
@@ -100,6 +110,7 @@ public sealed class CategoryAdministrationService(
                 var changes = new AuditChanges()
                     .Compare("name", oldName, category.Name)
                     .Compare("parentId", oldParentId, category.ParentId)
+                    .Compare("parentName", ParentNameOf(tree, oldParentId), ParentNameOf(tree, category.ParentId))
                     .Compare("isHidden", oldIsHidden, category.IsHidden);
                 if (!changes.IsEmpty)
                 {
@@ -126,6 +137,9 @@ public sealed class CategoryAdministrationService(
                     new { SortOrder = change.NewSortOrder });
             },
             cancellationToken);
+
+    // Nhật ký ghi cả tên thư mục cha để màn nhật ký đọc được; id giữ để tra cứu khi tên đã đổi
+    private static string? ParentNameOf(CategoryTree tree, long? parentId) => parentId is { } id ? tree.Get(id).Name : null;
 
     private async Task<CategoryTree> LockTreeAsync(CancellationToken transactionToken)
     {

@@ -61,6 +61,18 @@ const adminReset: AuditLogEntry = {
   newValues: null,
 }
 
+const categoryMovedAndHidden: AuditLogEntry = {
+  id: 60,
+  createdAt: '2026-12-05T08:00:00Z',
+  actorType: 'USER',
+  userFullName: 'Nguyễn Thị Lan',
+  action: 'UPDATE_CATEGORY',
+  entityType: 'categories',
+  entityId: 11,
+  oldValues: { parentId: null, parentName: null, isHidden: false },
+  newValues: { parentId: 1, parentName: 'Rửa xe', isHidden: true },
+}
+
 const page = (items: readonly AuditLogEntry[], nextBefore: number | null) => () =>
   jsonResponse(200, { items, nextBefore })
 
@@ -86,6 +98,20 @@ describe('AuditLogsPage', () => {
     expect(await within(roleCard).findByText('Người dùng: Trần Bình')).toBeInTheDocument()
     expect(roleCard).toHaveTextContent('Vai trò: Thu ngân → Chủ tiệm')
     expect(phoneCard).toHaveTextContent('Số điện thoại: (trống) → 0901 234 567')
+  })
+
+  // M10: thư mục cha trống nghĩa là thư mục cấp 1; ẩn, hiện ghi bằng chữ
+  it('việc với thư mục ghi tên thư mục cha và trạng thái bằng chữ', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([categoryMovedAndHidden], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    const card = await screen.findByRole('article')
+    expect(card).toHaveTextContent('Sửa thư mục · Nguyễn Thị Lan')
+    expect(card).toHaveTextContent('Thư mục cha: Không có, là thư mục cấp 1 → Rửa xe')
+    expect(card).toHaveTextContent('Trạng thái: Đang hiện → Đã ẩn')
   })
 
   it('việc của admin trên máy chủ ghi là Quản trị máy chủ', async () => {

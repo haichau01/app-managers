@@ -88,7 +88,8 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task RenameMoveAndHideAreSavedAndLogged()
     {
         using var owner = await SignInOwnerAsync();
-        var parentId = await CreateAsync(owner, UniqueName("Mỡ"));
+        var parentName = UniqueName("Mỡ");
+        var parentId = await CreateAsync(owner, parentName);
         var categoryId = await CreateAsync(owner, UniqueName("Mỡ bò"));
         var newName = UniqueName("Mỡ chịu nhiệt");
 
@@ -102,6 +103,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal(parentId, category.GetProperty("parentId").GetInt64());
         Assert.True(category.GetProperty("isHidden").GetBoolean());
         Assert.Equal(["CREATE_CATEGORY", "UPDATE_CATEGORY", "UPDATE_CATEGORY", "UPDATE_CATEGORY"], await AuditActionsAsync(categoryId));
+        Assert.Equal(parentName, await LoggedNewParentNameAsync(categoryId));
     }
 
     [Fact]
@@ -332,6 +334,18 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         }
 
         return [.. actions];
+    }
+
+    // Màn nhật ký hiện tên thư mục cha, không chỉ id
+    private async Task<string?> LoggedNewParentNameAsync(long categoryId)
+    {
+        await using var connection = new NpgsqlConnection(_database.ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(
+            "SELECT new_values->>'parentName' FROM audit_logs WHERE entity_type = 'categories' AND entity_id = @id AND new_values->>'parentName' IS NOT NULL",
+            connection);
+        command.Parameters.AddWithValue("id", categoryId);
+        return (string?)await command.ExecuteScalarAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<long> CountThirdLevelCategoriesAsync()

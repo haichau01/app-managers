@@ -11,6 +11,10 @@ const actionLabels: Readonly<Record<string, string>> = {
   UNLOCK_USER: 'Mở khoá người dùng',
   CHANGE_PASSWORD: 'Đổi mật khẩu',
   RESET_PASSWORD: 'Đặt lại mật khẩu',
+  CREATE_CATEGORY: 'Thêm thư mục',
+  UPDATE_CATEGORY: 'Sửa thư mục',
+  REORDER_CATEGORY: 'Đổi thứ tự thư mục',
+  DELETE_CATEGORY: 'Xoá thư mục',
 }
 
 export function actionLabel(action: string): string {
@@ -33,6 +37,8 @@ interface FieldLabel {
   readonly label: string
   /** Đổi giá trị mã (OWNER, LOCKED) sang chữ trên màn. */
   readonly valueLabels?: Readonly<Record<string, string>>
+  /** Chữ khi trường trống, nếu trống có nghĩa riêng (thư mục cha trống là thư mục cấp 1). */
+  readonly emptyLabel?: string
 }
 
 // Tên trường theo bảng bị tác động; trường chưa có chữ thì hiện tên trường
@@ -49,6 +55,14 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     role: { label: 'Vai trò', valueLabels: roleLabels },
     status: { label: 'Trạng thái', valueLabels: statusLabels },
   },
+  // Thư mục (M10); bảng của car-wash nhưng chỉ là tên trường, không import car-wash
+  categories: {
+    name: { label: 'Tên thư mục' },
+    parentId: { label: 'Mã thư mục cha', emptyLabel: 'Không có' },
+    parentName: { label: 'Thư mục cha', emptyLabel: 'Không có, là thư mục cấp 1' },
+    isHidden: { label: 'Trạng thái', valueLabels: { true: 'Đã ẩn', false: 'Đang hiện' } },
+    sortOrder: { label: 'Thứ tự' },
+  },
 }
 
 const emptyValueLabel = '(trống)'
@@ -59,7 +73,7 @@ export function fieldLabel(entityType: string, field: string): string {
 
 export function valueLabel(entityType: string, field: string, value: unknown): string {
   if (value === null || value === undefined || value === '') {
-    return emptyValueLabel
+    return fieldLabels[entityType]?.[field]?.emptyLabel ?? emptyValueLabel
   }
   const text = typeof value === 'string' ? value : JSON.stringify(value)
   return fieldLabels[entityType]?.[field]?.valueLabels?.[text] ?? text
