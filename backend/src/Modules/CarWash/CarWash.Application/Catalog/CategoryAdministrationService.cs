@@ -10,13 +10,14 @@ public sealed class CategoryAdministrationService(
     IUnitOfWork unitOfWork,
     CategoryTreeLock treeLock,
     ICategoryRepository categories,
+    ICatalogQueries catalogQueries,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
     public Task<IReadOnlyList<CategorySummary>> ListAsync(CancellationToken cancellationToken) =>
-        categories.ListSummariesAsync(CurrentBusinessLine, cancellationToken);
+        catalogQueries.ListCategorySummariesAsync(CurrentBusinessLine, cancellationToken);
 
     /// <returns>Id của thư mục mới.</returns>
     public Task<long> CreateAsync(string name, long? parentId, CancellationToken cancellationToken) =>
@@ -69,13 +70,13 @@ public sealed class CategoryAdministrationService(
                 tree.Get(categoryId);
 
                 // Kiểm tra trước: đã bán thì chuyển con hay sản phẩm đi cũng không xoá được, báo ngay "chỉ ẩn được"
-                if (await categories.HasSalesAsync(categoryId, transactionToken))
+                if (await catalogQueries.CategoryHasSalesAsync(categoryId, transactionToken))
                 {
                     throw CategoryErrors.HasSales();
                 }
 
                 var category = tree.GetDeletable(categoryId);
-                var productCount = await categories.CountProductsAsync(categoryId, transactionToken);
+                var productCount = await catalogQueries.CountCategoryProductsAsync(categoryId, transactionToken);
                 if (productCount > 0)
                 {
                     throw CategoryErrors.HasProducts(productCount);

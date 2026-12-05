@@ -1,5 +1,6 @@
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Records;
+using CarWash.Application.Abstractions;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
 
@@ -10,6 +11,8 @@ public sealed class ProductAdministrationService(
     IUnitOfWork unitOfWork,
     CategoryTreeLock treeLock,
     IProductRepository products,
+    ICatalogQueries catalogQueries,
+    ICarWashRowLocks carWashLocks,
     ICodeGenerator codeGenerator,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
@@ -19,14 +22,14 @@ public sealed class ProductAdministrationService(
     public async Task<IReadOnlyList<ProductSummary>> ListAsync(CancellationToken cancellationToken)
     {
         var all = await products.ListAsync(CurrentBusinessLine, cancellationToken);
-        var idsWithSales = await products.ListIdsWithSalesAsync(CurrentBusinessLine, cancellationToken);
+        var idsWithSales = await catalogQueries.ListProductIdsWithSalesAsync(CurrentBusinessLine, cancellationToken);
         return [.. all.Select(product => ProductSummary.From(product, idsWithSales.Contains(product.Id)))];
     }
 
     public async Task<ProductSummary> GetAsync(long productId, CancellationToken cancellationToken)
     {
         var product = await products.FindAsync(productId, cancellationToken) ?? throw ProductErrors.NotFound();
-        return ProductSummary.From(product, await products.HasSalesAsync(productId, cancellationToken));
+        return ProductSummary.From(product, await catalogQueries.ProductHasSalesAsync(productId, cancellationToken));
     }
 
     /// <summary>Mã SP000001 lấy từ bảng counters trong cùng transaction (mục 16.2).</summary>
@@ -83,7 +86,7 @@ public sealed class ProductAdministrationService(
             async transactionToken =>
             {
                 var product = await LockProductAsync(productId, transactionToken);
-                if (await products.HasSalesAsync(productId, transactionToken))
+                if (await catalogQueries.ProductHasSalesAsync(productId, transactionToken))
                 {
                     throw ProductErrors.HasSales();
                 }
@@ -110,8 +113,12 @@ public sealed class ProductAdministrationService(
             },
             cancellationToken);
 
-    private async Task<Product> LockProductAsync(long productId, CancellationToken transactionToken) =>
-        await products.FindForUpdateAsync(productId, transactionToken) ?? throw ProductErrors.NotFound();
+    // Sửa sản phẩm khoá dòng để không chạy đua với lần bán (mục 2 thiết kế source base)
+    private async Task<Product> LockProductAsync(long productId, CancellationToken transactionToken)
+    {
+        await carWashLocks.LockProductsAsync([productId], transactionToken);
+        return await products.FindForChangeAsync(productId, transactionToken) ?? throw ProductErrors.NotFound();
+    }
 
     // Nhật ký ghi trước và sau chỉ các trường đổi
     private void LogChanges(long productId, AuditSnapshot before, AuditSnapshot after)
