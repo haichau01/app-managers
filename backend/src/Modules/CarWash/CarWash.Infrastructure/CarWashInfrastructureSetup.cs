@@ -1,6 +1,7 @@
 using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
+using CarWash.Domain.Catalog;
 using CarWash.Infrastructure.Repositories.Cashbook;
 using CarWash.Infrastructure.Repositories.Catalog;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,10 @@ public static class CarWashInfrastructureSetup
     {
         // Bảng của CarWash nằm chung AppDbContext để ghi trong một transaction (mục 1 thiết kế source base)
         services.AddSingleton(new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly));
+        // Hai máy ghi cùng lúc, kiểm tra trong code cùng qua: ràng buộc chặn lần sau, người dùng thấy câu như khi code chặn
+        services.AddSingleton(new KnownConstraint("ux_categories_name_business_line_parent_id", CategoryErrors.NameTaken));
+        // Chỉ vi phạm khi xoá sản phẩm đã có trong đơn: thêm dòng đơn khoá sản phẩm và kiểm tra còn sản phẩm trước
+        services.AddSingleton(new KnownConstraint("fk_order_lines_product_id", ProductErrors.HasSales));
 
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();

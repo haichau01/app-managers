@@ -9,7 +9,10 @@ namespace AppManagers.Infrastructure.Persistence;
 /// Transaction mức Read Committed (mặc định của PostgreSQL); use case khoá trước rồi mới nạp entity (mục 5 thiết kế source base).
 /// Chỉ chạy lại khi deadlock; không bật EnableRetryOnFailure vì chạy lại lỗi khác có thể ghi hai lần.
 /// </summary>
-internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfWork> logger) : IUnitOfWork
+internal sealed partial class UnitOfWork(
+    AppDbContext dbContext,
+    IEnumerable<KnownConstraint> knownConstraints,
+    ILogger<UnitOfWork> logger) : IUnitOfWork
 {
     // Deadlock giữa hai việc ghi hiếm và tự hết khi chạy lại; quá số lần này thì báo lỗi thay vì chạy mãi
     private const int MaxAttempts = 3;
@@ -80,6 +83,11 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
                 // Entity thêm ở lần chạy hỏng vẫn đang được theo dõi: bỏ đi để lần sau không ghi hai lần,
                 // và để scope không còn entity chờ lưu sau khi báo lỗi
                 dbContext.ChangeTracker.Clear();
+                if (FindKnownConstraint(exception) is { } knownConstraint)
+                {
+                    throw knownConstraint.ToError();
+                }
+
                 if (attempt >= MaxAttempts || !IsDeadlock(exception))
                 {
                     throw;
@@ -106,18 +114,29 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
     [LoggerMessage(Level = LogLevel.Warning, Message = "Gặp deadlock, chạy lại việc ghi lần {Attempt}")]
     private static partial void LogDeadlockRetry(ILogger logger, int attempt);
 
+    private static bool IsDeadlock(Exception exception) =>
+        FindPostgresException(exception) is { SqlState: DeadlockDetected };
+
+    private KnownConstraint? FindKnownConstraint(Exception exception)
+    {
+        var constraintName = FindPostgresException(exception)?.ConstraintName;
+        return constraintName is null
+            ? null
+            : knownConstraints.FirstOrDefault(constraint => constraint.Name == constraintName);
+    }
+
     // EF Core có thể bọc lỗi của PostgreSQL trong DbUpdateException, nên dò cả lỗi bên trong
-    private static bool IsDeadlock(Exception exception)
+    private static PostgresException? FindPostgresException(Exception exception)
     {
         for (var current = exception; current is not null; current = current.InnerException)
         {
-            if (current is PostgresException { SqlState: DeadlockDetected })
+            if (current is PostgresException postgresException)
             {
-                return true;
+                return postgresException;
             }
         }
 
-        return false;
+        return null;
     }
 }
 

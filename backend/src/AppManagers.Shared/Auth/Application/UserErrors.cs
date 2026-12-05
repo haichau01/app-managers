@@ -13,7 +13,7 @@ public static class UserErrors
     // Mã chung "không có quyền": React đã có câu báo cho mã này
     public const string NoLongerOwnerCode = "FORBIDDEN";
 
-    internal static BusinessRuleException UsernameTaken() =>
+    public static BusinessRuleException UsernameTaken() =>
         new(BusinessRuleKind.Conflict, UsernameTakenCode, "Tên đăng nhập này đã có người dùng.");
 
     internal static BusinessRuleException LastOwner(string message) =>
