@@ -52,6 +52,23 @@ public sealed class ProductTests
         Assert.Null(details.Discount);
     }
 
+    // T38: giảm 0đ hoặc 0% coi như không giảm, dòng đơn không ghi "Giảm 0đ"
+    [Fact]
+    public void ZeroAmountDiscountMeansNoDiscount()
+    {
+        var details = Details(discount: ProductDiscount.ByAmount(0));
+
+        Assert.Null(details.Discount);
+    }
+
+    [Fact]
+    public void ZeroPercentDiscountMeansNoDiscount()
+    {
+        var details = Details(discount: ProductDiscount.ByPercent(0m));
+
+        Assert.Null(details.Discount);
+    }
+
     [Fact]
     public void DiscontinueAndResumeChangeStatus()
     {

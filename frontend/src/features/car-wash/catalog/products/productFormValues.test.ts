@@ -62,6 +62,20 @@ describe('giá sau giảm ở form M11', () => {
     })
     expect(toProductRequest(values).discountType).toBeNull()
   })
+
+  it('giảm 0đ hoặc 0% coi như không giảm (T38)', () => {
+    const zeroAmount = form({ discountType: 'AMOUNT', discountValue: '0' })
+    const zeroPercent = form({ discountType: 'PERCENT', discountValue: '0,00' })
+
+    expect(previewDiscountedPrice(zeroAmount)).toEqual({
+      kind: 'PRICE',
+      price: 100_000n,
+      hasDiscount: false,
+    })
+    expect(previewDiscountedPrice(zeroPercent)).toMatchObject({ hasDiscount: false })
+    expect(toProductRequest(zeroAmount).discountType).toBeNull()
+    expect(toProductRequest(zeroPercent).discountType).toBeNull()
+  })
 })
 
 describe('kiểm tra form M11 (mục 5.2)', () => {

@@ -48,8 +48,7 @@ public sealed record ProductDetails
         bool requiresPriceAtSale,
         decimal costPrice)
     {
-        // T34: nhập giá khi bán thì giảm giá mặc định bị xoá, kể cả khi form còn gửi lên
-        var keptDiscount = requiresPriceAtSale ? null : discount;
+        var keptDiscount = KeptDiscount(discount, requiresPriceAtSale);
         ProductPricing.RequireValidPrice(salePrice, keptDiscount);
         RequireValidCostPrice(costPrice);
 
@@ -64,6 +63,18 @@ public sealed record ProductDetails
             RequiresPriceAtSale = requiresPriceAtSale,
             CostPrice = costPrice,
         };
+    }
+
+    private static ProductDiscount? KeptDiscount(ProductDiscount? discount, bool requiresPriceAtSale)
+    {
+        // T34: nhập giá khi bán thì giảm giá mặc định bị xoá, kể cả khi form còn gửi lên
+        if (requiresPriceAtSale)
+        {
+            return null;
+        }
+
+        // T38: giảm 0 coi như không giảm, để dòng đơn không ghi "Giảm 0đ"
+        return discount is { IsZero: true } ? null : discount;
     }
 
     private static void RequireValidCostPrice(decimal costPrice)

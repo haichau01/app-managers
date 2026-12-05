@@ -1,5 +1,9 @@
 import { parseScaledDecimal } from '../../../../calculations/money'
-import { discountedPrice, type ProductDiscount } from '../../../../calculations/productPricing'
+import {
+  discountedPrice,
+  isZeroDiscount,
+  type ProductDiscount,
+} from '../../../../calculations/productPricing'
 import {
   decimalInputToApi,
   formatDecimal,
@@ -86,14 +90,16 @@ function discountValueOf(product: ProductSummary): string {
   return ''
 }
 
-/** Giảm giá sẽ lưu: trống khi nhập giá lúc bán (T34) hoặc ô mức giảm trống. */
+/** Giảm giá sẽ lưu: trống khi nhập giá lúc bán (T34), ô mức giảm trống hoặc giảm 0 (T38). */
 function discountOf(values: ProductFormValues): ProductDiscount | null {
   if (values.requiresPriceAtSale || values.discountValue.trim() === '') {
     return null
   }
-  return values.discountType === 'AMOUNT'
-    ? { type: 'AMOUNT', amount: BigInt(values.discountValue) }
-    : { type: 'PERCENT', percent: decimalInputToApi(values.discountValue) }
+  const discount: ProductDiscount =
+    values.discountType === 'AMOUNT'
+      ? { type: 'AMOUNT', amount: BigInt(values.discountValue) }
+      : { type: 'PERCENT', percent: decimalInputToApi(values.discountValue) }
+  return isZeroDiscount(discount) ? null : discount
 }
 
 /** Ô Giá sau giảm: chỉ để xem, máy chủ tính lại khi lưu. Chưa có giá bán thì không có gì để xem. */
