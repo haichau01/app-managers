@@ -1,0 +1,16 @@
+using CarWash.Api.Catalog;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+
+namespace CarWash.Api;
+
+/// <summary>Mọi API của module ở /api/car-wash/... (CLAUDE.md); Host gọi một lần ở Program.cs.</summary>
+public static class CarWashEndpoints
+{
+    public static IEndpointRouteBuilder MapCarWashEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var carWash = endpoints.MapGroup("/api/car-wash");
+        carWash.MapCategoryEndpoints();
+        return endpoints;
+    }
+}

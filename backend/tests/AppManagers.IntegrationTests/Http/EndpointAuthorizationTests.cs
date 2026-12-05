@@ -29,6 +29,15 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     private static readonly string[] OwnerOnlyApiRoutes =
     [
         "GET /api/audit-logs",
+        "GET /api/car-wash/categories",
+        "POST /api/car-wash/categories",
+        "PUT /api/car-wash/categories/{categoryId:long}/name",
+        "PUT /api/car-wash/categories/{categoryId:long}/parent",
+        "POST /api/car-wash/categories/{categoryId:long}/hide",
+        "POST /api/car-wash/categories/{categoryId:long}/show",
+        "POST /api/car-wash/categories/{categoryId:long}/move-up",
+        "POST /api/car-wash/categories/{categoryId:long}/move-down",
+        "DELETE /api/car-wash/categories/{categoryId:long}",
         "GET /api/settings/shop",
         "PUT /api/settings/shop",
         "GET /api/users",

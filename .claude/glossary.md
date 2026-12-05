@@ -118,7 +118,6 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Xoá thư mục còn thư mục con (M10) | `CATEGORY_HAS_CHILDREN` | `Conflict` |
 | Xoá thư mục còn sản phẩm, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
 | Xoá thư mục đã từng có hàng bán (F04) | `CATEGORY_HAS_SALES` | `Conflict` |
-| Sắp xếp với danh sách không đúng nhóm thư mục hiện tại, ví dụ máy khác vừa thêm (M10) | `CATEGORY_ORDER_OUTDATED` | `Conflict` |
 
 ## Việc ghi nhật ký
 
@@ -136,7 +135,7 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Mở khoá người dùng (M20) | `UNLOCK_USER` |
 | Thêm thư mục (M10) | `CREATE_CATEGORY` |
 | Đổi tên, chuyển thư mục cha, ẩn, hiện thư mục (M10) | `UPDATE_CATEGORY` |
-| Sắp xếp thư mục trong một nhóm cùng cha (M10) | `REORDER_CATEGORIES` |
+| Đưa thư mục lên trên hoặc xuống dưới một bậc trong nhóm cùng cha (M10, T32) | `REORDER_CATEGORY` |
 | Xoá thư mục (M10) | `DELETE_CATEGORY` |
 
 ## Giá trị enum

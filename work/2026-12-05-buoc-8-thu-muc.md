@@ -21,10 +21,10 @@ Yêu cầu: F03 (P1), F04 (đổi tên P1; sắp xếp, ẩn, xoá P2), F39 (P1)
 | `PUT /api/car-wash/categories/{id}/name` | Đổi tên | `UPDATE_CATEGORY` |
 | `PUT /api/car-wash/categories/{id}/parent` | Chuyển thư mục cha (trống là thành thư mục cha); xếp cuối nhóm mới | `UPDATE_CATEGORY` |
 | `POST /api/car-wash/categories/{id}/hide`, `/show` | Ẩn, hiện | `UPDATE_CATEGORY` |
-| `PUT /api/car-wash/categories/order` | Thứ tự mới của một nhóm cùng cha: gửi đủ danh sách id | `REORDER_CATEGORIES` |
+| `POST /api/car-wash/categories/{id}/move-up`, `/move-down` | Đổi chỗ với thư mục ngay trên hoặc dưới trong nhóm cùng cha; đánh số lại nhóm từ 1 (T32) | `REORDER_CATEGORY` |
 | `DELETE /api/car-wash/categories/{id}` | Xoá thư mục trống, chưa từng bán | `DELETE_CATEGORY` |
 
-Mã lỗi mới (thêm vào từ vựng trước): `CATEGORY_NOT_FOUND`, `CATEGORY_NAME_TAKEN`, `INVALID_PARENT_CATEGORY` (thư mục cha là thư mục con, thư mục đang có con thành con, tự làm cha mình), `CATEGORY_HAS_CHILDREN`, `CATEGORY_HAS_PRODUCTS` (kèm số sản phẩm cho câu M10), `CATEGORY_HAS_SALES`, `CATEGORY_ORDER_OUTDATED` (danh sách gửi lên không đúng nhóm hiện tại, ví dụ máy khác vừa thêm).
+Mã lỗi mới (thêm vào từ vựng trước): `CATEGORY_NOT_FOUND`, `CATEGORY_NAME_TAKEN`, `INVALID_PARENT_CATEGORY` (thư mục cha là thư mục con, thư mục đang có con thành con, tự làm cha mình), `CATEGORY_HAS_CHILDREN`, `CATEGORY_HAS_PRODUCTS` (kèm số sản phẩm cho câu M10), `CATEGORY_HAS_SALES`.
 
 Chính sách `Owner` hiện nằm trong `Host`. Chuyển tên chính sách sang `AppManagers.Shared` để `CarWash.Api` dùng được mà không tham chiếu `Host`.
 

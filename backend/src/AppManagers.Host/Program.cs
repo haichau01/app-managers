@@ -94,6 +94,7 @@ app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapSettingsEndpoints();
 app.MapAuditLogEndpoints();
+app.MapCarWashEndpoints();
 
 app.MapFrontendFallback();
 
