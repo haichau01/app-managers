@@ -59,12 +59,7 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
       <p className="form-success" role="status">
         {notice}
       </p>
-      <SortControls row={row} onNotice={setNotice} />
-      <VisibilityControl row={row} onNotice={setNotice} />
-      <Link className="button full-width" to="move">
-        Chuyển thư mục cha
-      </Link>
-      {/* Xoá xa nút chính Đổi tên ở cuối trang, để khó bấm nhầm */}
+      {/* Xoá đặt trên các nút khác, xa nút chính Đổi tên ở cuối trang, để khó bấm nhầm (8.3) */}
       <DeleteWithConfirm
         buttonLabel="Xoá thư mục"
         question={
@@ -85,6 +80,11 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
           })
         }}
       />
+      <SortControls row={row} onNotice={setNotice} />
+      <VisibilityControl row={row} onNotice={setNotice} />
+      <Link className="button full-width" to="move">
+        Chuyển thư mục cha
+      </Link>
       <Link className="button-primary full-width sticky-action" to="rename">
         Đổi tên
       </Link>

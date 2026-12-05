@@ -52,8 +52,7 @@ function ProductDetail({ product }: { product: ProductSummary }) {
       <p className="form-success" role="status">
         {notice}
       </p>
-      <StatusControl product={product} onNotice={setNotice} />
-      {/* F06: đã có trong đơn thì chỉ ngừng bán. Xoá xa nút chính Sửa, để khó bấm nhầm */}
+      {/* F06: đã có trong đơn thì chỉ ngừng bán. Xoá đặt trên các nút khác, xa nút chính Sửa ở cuối trang, để khó bấm nhầm (8.3) */}
       {!product.hasSales && (
         <DeleteWithConfirm
           buttonLabel="Xoá sản phẩm"
@@ -76,6 +75,7 @@ function ProductDetail({ product }: { product: ProductSummary }) {
           }}
         />
       )}
+      <StatusControl product={product} onNotice={setNotice} />
       <Link className="button-primary full-width sticky-action" to="edit">
         Sửa
       </Link>
