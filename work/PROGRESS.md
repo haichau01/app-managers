@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.11, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–5 xong (5f: review và sửa; header CSP chờ chạy test cần Docker). Bước 5: vỏ React, menu theo vai trò, `httpClient`, `ScreenState`. Tiếp theo bước 6 (đăng nhập); câu hỏi chờ trả lời ở mục 05/12 |
+| Code | Giai đoạn 1: bước 1–5 xong (5f: review và sửa; header CSP chờ chạy test cần Docker); đã đổi phông sang Be Vietnam Pro (tài liệu 1.12). Bước 5: vỏ React, menu theo vai trò, `httpClient`, `ScreenState`. Tiếp theo bước 6 (đăng nhập); câu hỏi chờ trả lời ở mục 05/12 |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -69,6 +69,13 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
   2. App tắt mà Caddy còn chạy (502, 503): coi là mất kết nối máy chủ (ảnh hưởng hàng chờ ngoại tuyến giai đoạn 4) hay lỗi máy chủ như hiện tại?
   3. Dải vàng "Đơn sẽ lưu trên máy này" (7.0) đúng từ giai đoạn 4; giai đoạn 2–3 có đổi câu tạm không?
   4. Khoảng cách 8 px (8.3) có áp cho thanh menu dưới không (hiện đã áp)?
+
+**Đổi phông chữ sang Be Vietnam Pro (người dùng yêu cầu)**
+
+- [x] Sửa mục 8.2, tài liệu lên 1.12 (T16); người dùng đồng ý sửa và chọn đóng gói phông cùng app
+- [x] Gói `@fontsource/be-vietnam-pro` 5.3.0 (OFL-1.1, còn bảo trì); lấy độ đậm 400, 500, 600, 700; trình duyệt chỉ tải bộ chữ Latin, tiếng Việt cần dùng; chưa tải xong thì dùng phông của thiết bị
+- Đã thử bằng Chrome: chữ hiện bằng Be Vietnam Pro, không vi phạm CSP, không tràn ngang ở 360 px, chữ 130%. Lint, định dạng, 47 test, build qua
+- **Chờ người dùng trả lời:** Be Vietnam Pro không có chữ số rộng bằng nhau (bật `tnum` cũng không đổi), nên số trong bảng sẽ không thẳng cột như 8.2 yêu cầu. Chưa có bảng nào nên chưa ảnh hưởng; cần chốt trước khi làm M11 (bảng giá)
 
 **Bước 4, việc 4g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer`)**
 
