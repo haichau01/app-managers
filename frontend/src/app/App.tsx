@@ -72,6 +72,11 @@ export function App() {
     setAuthState({ kind: 'signedOut', notice: passwordChangedNotice })
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    const user = await authApi.getCurrentUser()
+    setAuthState((current) => (current.kind === 'signedIn' ? { kind: 'signedIn', user } : current))
+  }, [])
+
   switch (authState.kind) {
     case 'checking':
     case 'checkFailed':
@@ -92,7 +97,13 @@ export function App() {
     case 'signedOut':
       return <LoginScreen notice={authState.notice} onLoggedIn={logIn} />
     case 'signedIn':
-      return <SignedInApp user={authState.user} endAfterPasswordChange={endAfterPasswordChange} />
+      return (
+        <SignedInApp
+          user={authState.user}
+          endAfterPasswordChange={endAfterPasswordChange}
+          refreshUser={refreshUser}
+        />
+      )
   }
 }
 
@@ -132,9 +143,11 @@ function LoginScreen({
 function SignedInApp({
   user,
   endAfterPasswordChange,
+  refreshUser,
 }: {
   user: CurrentUser
   endAfterPasswordChange: () => void
+  refreshUser: () => Promise<void>
 }) {
   // Mỗi lần đăng nhập dựng router mới theo vai trò; đóng router cũ để không còn nghe lịch sử trình duyệt
   const [router, setRouter] = useState<DataRouter | null>(null)
@@ -153,8 +166,8 @@ function SignedInApp({
   const [queryClient] = useState(createQueryClient)
 
   const session = useMemo<Session>(
-    () => ({ user, endAfterPasswordChange }),
-    [user, endAfterPasswordChange],
+    () => ({ user, endAfterPasswordChange, refreshUser }),
+    [user, endAfterPasswordChange, refreshUser],
   )
 
   if (router === null) {

@@ -62,19 +62,27 @@ describe('thêm người dùng', () => {
     fireEvent.change(screen.getByLabelText(/^Nhập lại mật khẩu/), { target: { value: confirm } })
   }
 
-  it('gửi đủ thông tin, mặc định là thu ngân, xong về danh sách', async () => {
+  it('gửi đủ thông tin, mặc định là thu ngân, xong sang trang người vừa thêm', async () => {
+    const added: UserSummary = {
+      id: 9,
+      username: 'lean',
+      lastName: 'Lê',
+      firstName: 'An',
+      fullName: 'Lê An',
+      role: 'CASHIER',
+      status: 'ACTIVE',
+    }
     const fetchMock = fakeApi({
       'POST /api/users': () => jsonResponse(201, { id: 9 }),
-      'GET /api/users': listUsers,
+      'GET /api/users': () => jsonResponse(200, [me, cashier, added]),
     })
     const router = renderApp('OWNER', '/settings/users/new')
 
     fillForm()
     fireEvent.click(screen.getByRole('button', { name: 'Thêm người dùng' }))
 
-    await vi.waitFor(() => {
-      expect(router.state.location.pathname).toBe('/settings/users')
-    })
+    expect(await screen.findByText('Đã thêm người dùng.')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/settings/users/9')
     expect(sentBody(fetchMock, 'POST', '/api/users')).toEqual({
       username: 'lean',
       lastName: 'Lê',
@@ -187,6 +195,37 @@ describe('sửa người dùng', () => {
       firstName: 'Bình',
       role: 'OWNER',
     })
+  })
+
+  // Nút tài khoản lấy họ tên từ phiên: sửa tên của mình xong phải đọc lại phiên mới hiện tên mới
+  it('sửa họ tên của chính mình thì đọc lại người đăng nhập', async () => {
+    fakeApi({
+      'GET /api/users': listUsers,
+      [`PUT /api/users/${String(signedInUserId)}`]: () => noContentResponse(),
+    })
+    const refreshUser = vi.fn(() => Promise.resolve())
+    renderApp('OWNER', `/settings/users/${String(signedInUserId)}/edit`, refreshUser)
+
+    fireEvent.change(await screen.findByLabelText(/^Tên \*/), { target: { value: 'Mai' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+
+    expect(await screen.findByText('Đã lưu thông tin người dùng.')).toBeInTheDocument()
+    expect(refreshUser).toHaveBeenCalledOnce()
+  })
+
+  it('sửa người khác thì không đọc lại người đăng nhập', async () => {
+    fakeApi({
+      'GET /api/users': listUsers,
+      'PUT /api/users/7': () => noContentResponse(),
+    })
+    const refreshUser = vi.fn(() => Promise.resolve())
+    renderApp('OWNER', '/settings/users/7/edit', refreshUser)
+
+    fireEvent.change(await screen.findByLabelText(/^Tên \*/), { target: { value: 'Minh' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+
+    expect(await screen.findByText('Đã lưu thông tin người dùng.')).toBeInTheDocument()
+    expect(refreshUser).not.toHaveBeenCalled()
   })
 })
 

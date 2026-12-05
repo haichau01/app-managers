@@ -15,6 +15,15 @@
   }
 }
 
+/* Không tải được danh sách người dùng: câu báo và nút Thử lại cách nhau ít nhất 8 px (8.3) */
+.audit-users-error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
 select.text-input {
   font: inherit;
 }

@@ -12,6 +12,7 @@ function openApp(role: UserRole, path = '/') {
   const session = {
     user: { userId: 1, firstName: 'Lan', fullName: 'Nguyễn Thị Lan', role },
     endAfterPasswordChange: () => undefined,
+    refreshUser: () => Promise.resolve(),
   }
   render(
     <SessionContext value={session}>

@@ -6,8 +6,7 @@ export function SignedInAs({ className }: { className: string }) {
 
   return (
     <p className={className}>
-      Đang đăng nhập
-      <strong>{user.fullName}</strong>
+      Đang đăng nhập <strong>{user.fullName}</strong>
     </p>
   )
 }

@@ -13,9 +13,6 @@ export function UsersPage() {
   return (
     <>
       <PageHeading title="Người dùng" />
-      <Link className="button-primary full-width users-add" to="new">
-        Thêm người dùng
-      </Link>
       <ScreenStateView
         state={queryScreenState(query, (users) => users.length === 0)}
         emptyMessage="Chưa có người dùng"
@@ -41,6 +38,10 @@ export function UsersPage() {
           </ul>
         )}
       </ScreenStateView>
+      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3) */}
+      <Link className="button-primary full-width sticky-action users-add" to="new">
+        Thêm người dùng
+      </Link>
     </>
   )
 }

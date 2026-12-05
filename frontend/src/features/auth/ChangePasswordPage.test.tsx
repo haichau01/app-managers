@@ -11,6 +11,7 @@ function renderPage() {
       value={{
         user: { userId: 2, firstName: 'Na', fullName: 'Trần Thị Na', role: 'CASHIER' },
         endAfterPasswordChange,
+        refreshUser: () => Promise.resolve(),
       }}
     >
       <ChangePasswordPage />

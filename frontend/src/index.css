@@ -177,6 +177,25 @@ input {
   display: none;
 }
 
+/* Nút quay lại trang cha: vùng bấm 48 px (8.3) */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  margin-bottom: 0.5rem;
+  text-decoration: none;
+}
+
+/* Nút chính cố định dưới màn trên điện thoại, ngay trên menu dưới (8.3). Form ngắn không dùng (T24) */
+@media (max-width: 1199.98px) {
+  .sticky-action {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-space) + 0.5rem);
+    z-index: 1;
+    box-shadow: 0 0 0 0.5rem var(--color-page);
+  }
+}
+
 .button.full-width,
 .button-primary.full-width {
   width: 100%;

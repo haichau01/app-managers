@@ -6,6 +6,8 @@ export interface Session {
   readonly user: CurrentUser
   /** Đổi mật khẩu xong thì máy chủ đã kết thúc mọi phiên (mục 11.3): về màn đăng nhập. */
   readonly endAfterPasswordChange: () => void
+  /** Đọc lại người đăng nhập từ máy chủ, ví dụ sau khi chủ tiệm sửa họ tên của chính mình ở M20. */
+  readonly refreshUser: () => Promise<void>
 }
 
 export const SessionContext = createContext<Session | null>(null)

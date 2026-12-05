@@ -1,60 +1,47 @@
-import { useRef, useState, type RefObject, type SubmitEvent } from 'react'
-import { flushSync } from 'react-dom'
+import { useState, type SubmitEvent } from 'react'
 import { PageHeading } from '../../shared/PageHeading'
 import { ApiError } from '../../shared/api/ApiError'
 import { errorMessageOf } from '../../shared/api/errorMessages'
 import { RequiredField } from '../../shared/form/RequiredField'
+import { useFieldErrors, type FieldErrors } from '../../shared/form/useFieldErrors'
 import { authApi } from './authApi'
+import {
+  emptyNewPassword,
+  newPasswordErrorCodes,
+  validateNewPassword,
+  type NewPasswordField,
+  type NewPasswordValues,
+} from './newPassword'
+import { NewPasswordFields } from './NewPasswordFields'
 import { PasswordInput } from './PasswordInput'
 import { useSession } from './session'
 
-type PasswordField = 'currentPassword' | 'newPassword' | 'confirmPassword'
-
-type FieldErrors = Partial<Record<PasswordField, string>>
+type PasswordField = 'currentPassword' | NewPasswordField
 
 // Thứ tự ô trên màn: báo lỗi thì đưa focus về ô sai đầu tiên
 const fieldOrder: readonly PasswordField[] = ['currentPassword', 'newPassword', 'confirmPassword']
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
-const fieldByErrorCode: Readonly<Record<string, PasswordField>> = {
-  CURRENT_PASSWORD_WRONG: 'currentPassword',
-  PASSWORD_TOO_SHORT: 'newPassword',
-  PASSWORD_TOO_LONG: 'newPassword',
-}
+const newPasswordLabel = 'Mật khẩu mới'
+
+const currentPasswordWrongCode = 'CURRENT_PASSWORD_WRONG'
 
 /** Đổi mật khẩu của chính mình (F01). Độ dài mật khẩu do máy chủ kiểm tra; React chỉ ghi gợi ý, không kiểm tra lại. */
 export function ChangePasswordPage() {
   const { endAfterPasswordChange } = useSession()
-  const [values, setValues] = useState<Record<PasswordField, string>>({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  })
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState<NewPasswordValues>(emptyNewPassword)
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const inputRefs: Record<PasswordField, RefObject<HTMLInputElement | null>> = {
-    currentPassword: useRef<HTMLInputElement>(null),
-    newPassword: useRef<HTMLInputElement>(null),
-    confirmPassword: useRef<HTMLInputElement>(null),
-  }
-
-  function showFieldErrors(errors: FieldErrors) {
-    // Vẽ ngay để ô đã trỏ tới câu lỗi (aria-describedby) khi nhận focus, trình đọc màn hình đọc kèm lỗi
-    flushSync(() => {
-      setFieldErrors(errors)
-    })
-    const firstInvalid = fieldOrder.find((field) => errors[field] !== undefined)
-    if (firstInvalid) {
-      inputRefs[firstInvalid].current?.focus()
-    }
-  }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError('')
 
-    const errors = validate(values)
+    const errors: FieldErrors<PasswordField> = {
+      ...(currentPassword === '' ? { currentPassword: 'Nhập mật khẩu hiện tại' } : {}),
+      ...validateNewPassword(newPassword, newPasswordLabel),
+    }
     showFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       return
@@ -62,38 +49,17 @@ export function ChangePasswordPage() {
 
     setIsSubmitting(true)
     try {
-      await authApi.changePassword(values.currentPassword, values.newPassword)
+      await authApi.changePassword(currentPassword, newPassword.newPassword)
       endAfterPasswordChange()
     } catch (error) {
       setIsSubmitting(false)
-      const field = error instanceof ApiError ? fieldByErrorCode[error.code] : undefined
+      const field = error instanceof ApiError ? fieldOfErrorCode(error.code) : undefined
       if (field) {
         showFieldErrors({ [field]: errorMessageOf(error) })
         return
       }
       setFormError(errorMessageOf(error))
     }
-  }
-
-  function renderPasswordField(field: PasswordField, label: string, hint?: string) {
-    const id = `change-password-${field}`
-    return (
-      <RequiredField id={id} label={label} hint={hint} error={fieldErrors[field]}>
-        {(describedBy) => (
-          <PasswordInput
-            ref={inputRefs[field]}
-            id={id}
-            value={values[field]}
-            onChange={(value) => {
-              setValues((current) => ({ ...current, [field]: value }))
-            }}
-            autoComplete={field === 'currentPassword' ? 'current-password' : 'new-password'}
-            describedBy={describedBy}
-            isInvalid={fieldErrors[field] !== undefined}
-          />
-        )}
-      </RequiredField>
-    )
   }
 
   return (
@@ -109,9 +75,31 @@ export function ChangePasswordPage() {
           void handleSubmit(event)
         }}
       >
-        {renderPasswordField('currentPassword', 'Mật khẩu hiện tại')}
-        {renderPasswordField('newPassword', 'Mật khẩu mới', 'Ít nhất 8 ký tự')}
-        {renderPasswordField('confirmPassword', 'Nhập lại mật khẩu mới')}
+        <RequiredField
+          id="change-password-currentPassword"
+          label="Mật khẩu hiện tại"
+          error={fieldErrors.currentPassword}
+        >
+          {(describedBy) => (
+            <PasswordInput
+              ref={inputRef('currentPassword')}
+              id="change-password-currentPassword"
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              autoComplete="current-password"
+              describedBy={describedBy}
+              isInvalid={fieldErrors.currentPassword !== undefined}
+            />
+          )}
+        </RequiredField>
+        <NewPasswordFields
+          idPrefix="change-password"
+          label={newPasswordLabel}
+          values={newPassword}
+          errors={fieldErrors}
+          onChange={setNewPassword}
+          inputRef={inputRef}
+        />
         {/* Luôn có trong trang để trình đọc màn hình đọc câu lỗi mới */}
         <p className="form-error" role="alert">
           {formError}
@@ -124,18 +112,10 @@ export function ChangePasswordPage() {
   )
 }
 
-function validate(values: Record<PasswordField, string>): FieldErrors {
-  const errors: FieldErrors = {}
-  if (values.currentPassword === '') {
-    errors.currentPassword = 'Nhập mật khẩu hiện tại'
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
+function fieldOfErrorCode(code: string): PasswordField | undefined {
+  if (code === currentPasswordWrongCode) {
+    return 'currentPassword'
   }
-  if (values.newPassword === '') {
-    errors.newPassword = 'Nhập mật khẩu mới'
-  }
-  if (values.confirmPassword === '') {
-    errors.confirmPassword = 'Nhập lại mật khẩu mới'
-  } else if (values.confirmPassword !== values.newPassword) {
-    errors.confirmPassword = 'Hai lần nhập mật khẩu mới chưa giống nhau'
-  }
-  return errors
+  return newPasswordErrorCodes.includes(code) ? 'newPassword' : undefined
 }

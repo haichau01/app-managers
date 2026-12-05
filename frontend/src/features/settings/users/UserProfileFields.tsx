@@ -47,6 +47,8 @@ export function UserProfileFields({
         maxLength={maxNameLength}
         autoComplete="off"
         aria-describedby={describedBy}
+        // Dấu * của nhãn bị ẩn với trình đọc màn hình; ô Tên bắt buộc thì báo bằng thuộc tính này
+        aria-required={field === 'firstName'}
         aria-invalid={errors[field] !== undefined}
         onChange={(event) => {
           onChange({ ...values, [field]: event.target.value })

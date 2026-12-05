@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { BackLink } from '../../../shared/BackLink'
 import { PageHeading } from '../../../shared/PageHeading'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -8,6 +9,7 @@ import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldE
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
+import { type NoticeState } from './useNoticeFromPreviousPage'
 import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
 import { usersApi, type UserChanges, type UserSummary } from './usersApi'
 import { userNotFoundMessage, useUserFromRoute } from './useUserFromRoute'
@@ -15,12 +17,18 @@ import { useRefreshUsers } from './useUsers'
 
 const fieldOrder: readonly ProfileField[] = ['lastName', 'firstName']
 
+const savedNotice = 'Đã lưu thông tin người dùng.'
+
+// Đã lưu xong; lỗi khi đọc lại tên chỉ làm nút tài khoản còn tên cũ đến lần mở app sau, không báo lỗi lưu
+const keepShowingOldName = () => undefined
+
 /** M20: sửa người dùng, chỉ họ tên và vai trò (T28). */
 export function UserEditPage() {
   const { state, retry } = useUserFromRoute()
 
   return (
     <>
+      <BackLink to=".." label={state.kind === 'ready' ? state.data.fullName : 'Người dùng'} />
       <PageHeading title="Sửa người dùng" />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {(user) => <UserEditForm user={user} />}
@@ -32,7 +40,8 @@ export function UserEditPage() {
 function UserEditForm({ user }: { user: UserSummary }) {
   const navigate = useNavigate()
   const refreshUsers = useRefreshUsers()
-  const isSelf = useSession().user.userId === user.id
+  const { user: signedInUser, refreshUser } = useSession()
+  const isSelf = signedInUser.userId === user.id
   const [profile, setProfile] = useState<ProfileValues>({
     lastName: user.lastName ?? '',
     firstName: user.firstName,
@@ -45,7 +54,14 @@ function UserEditForm({ user }: { user: UserSummary }) {
     mutationFn: (changes: UserChanges) => usersApi.update(user.id, changes),
     onSuccess: async () => {
       await refreshUsers()
-      await navigate('..', { relative: 'path' })
+      if (isSelf) {
+        // Họ tên trên nút tài khoản lấy từ phiên lúc đăng nhập; đọc lại để hiện tên mới
+        await refreshUser().catch(keepShowingOldName)
+      }
+      await navigate('..', {
+        relative: 'path',
+        state: { notice: savedNotice } satisfies NoticeState,
+      })
     },
     onError: (error) => {
       if (error instanceof ApiError && error.code === 'INVALID_NAME') {

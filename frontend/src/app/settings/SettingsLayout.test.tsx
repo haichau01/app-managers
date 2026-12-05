@@ -43,7 +43,9 @@ describe('SettingsLayout', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Thông tin tiệm' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '‹ Cài đặt' })).toHaveAttribute('href', '/settings')
+    // Dấu ‹ chỉ để nhìn nên tên đọc là "Cài đặt"; tìm trong nội dung chính vì menu cũng có mục "Cài đặt"
+    const backLink = within(screen.getByRole('main')).getByRole('link', { name: 'Cài đặt' })
+    expect(backLink).toHaveAttribute('href', '/settings')
   })
 
   // Bảng 2.2: thu ngân gõ thẳng đường dẫn cũng không vào được; máy chủ vẫn chặn API

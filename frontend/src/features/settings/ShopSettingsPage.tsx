@@ -107,9 +107,13 @@ function ShopSettingsForm({ saved }: { saved: ShopSettings }) {
         value={values[field]}
         maxLength={maxLength[field]}
         aria-describedby={describedBy}
+        // Dấu * của nhãn bị ẩn với trình đọc màn hình; ô bắt buộc báo bằng thuộc tính này
+        aria-required={field === 'name'}
         aria-invalid={fieldErrors[field] !== undefined}
         onChange={(event) => {
           const { value } = event.target
+          // Đang sửa tiếp là có thay đổi chưa lưu: bỏ câu "Đã lưu"
+          setSavedNotice('')
           setValues((current) => ({ ...current, [field]: value }))
         }}
       />

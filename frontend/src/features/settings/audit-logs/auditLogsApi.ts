@@ -5,6 +5,9 @@ export type ActorType = 'USER' | 'ADMIN' | 'SYSTEM'
 /** Giá trị trước, sau của một dòng nhật ký: tên trường JSON → giá trị (mục 9.3, không có mật khẩu). */
 export type AuditValues = Readonly<Record<string, unknown>>
 
+/** Bảng người dùng trong nhật ký (mục 9.3): dòng về người dùng thì hiện thêm người bị tác động. */
+export const usersEntityType = 'users'
+
 /** Một dòng nhật ký, đúng `AuditLogEntryResponse` của `/api/audit-logs`. */
 export interface AuditLogEntry {
   readonly id: number

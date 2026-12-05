@@ -1,5 +1,5 @@
 import { roleLabels, statusLabels } from '../users/userLabels'
-import type { ActorType } from './auditLogsApi'
+import { usersEntityType, type ActorType } from './auditLogsApi'
 
 // Chữ tiếng Việt cho từng việc ghi nhật ký (.claude/glossary.md, phần "Việc ghi nhật ký"). Việc chưa có chữ thì hiện mã
 const actionLabels: Readonly<Record<string, string>> = {
@@ -42,7 +42,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     address: { label: 'Địa chỉ' },
     phone: { label: 'Số điện thoại' },
   },
-  users: {
+  [usersEntityType]: {
     username: { label: 'Tên đăng nhập' },
     lastName: { label: 'Họ và tên đệm' },
     firstName: { label: 'Tên' },

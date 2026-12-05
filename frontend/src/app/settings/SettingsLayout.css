@@ -5,15 +5,6 @@
   font-weight: 600;
 }
 
-/* Nút quay lại danh sách mục: vùng bấm 48 px (8.3) */
-.settings-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  margin-bottom: 0.5rem;
-  text-decoration: none;
-}
-
 /* Điện thoại: trang danh sách chỉ có danh mục; trang mục chỉ có nội dung */
 .settings-layout[data-view='index'] .settings-content,
 .settings-layout[data-view='section'] .settings-nav {

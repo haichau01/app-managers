@@ -9,12 +9,19 @@ import { createQueryClient } from '../shared/api/queryClient'
 /** Người đang đăng nhập trong test: id 1, như phiên máy chủ trả. */
 export const signedInUserId = 1
 
-/** Mở app đã đăng nhập ở một đường dẫn, đủ router, dữ liệu máy chủ và phiên như khi chạy thật. */
-export function renderApp(role: UserRole, path: string) {
+/**
+ * Mở app đã đăng nhập ở một đường dẫn, đủ router, dữ liệu máy chủ và phiên như khi chạy thật.
+ * @param refreshUser Thay việc đọc lại người đăng nhập, để test kiểm tra app có gọi không. */
+export function renderApp(
+  role: UserRole,
+  path: string,
+  refreshUser: () => Promise<void> = () => Promise.resolve(),
+) {
   const router = createMemoryRouter(createAppRoutes(role), { initialEntries: [path] })
   const session = {
     user: { userId: signedInUserId, firstName: 'Lan', fullName: 'Nguyễn Thị Lan', role },
     endAfterPasswordChange: () => undefined,
+    refreshUser,
   }
   render(
     <QueryClientProvider client={createQueryClient()}>

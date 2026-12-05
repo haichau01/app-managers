@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useMatch } from 'react-router'
+import { NavLink, Outlet, useMatch } from 'react-router'
+import { BackLink } from '../../shared/BackLink'
 import { PageHeading } from '../../shared/PageHeading'
 import { settingsPath, settingsSections } from './settingsSections'
 import './SettingsLayout.css'
@@ -9,6 +10,8 @@ import './SettingsLayout.css'
  */
 export function SettingsLayout() {
   const isIndex = useMatch(settingsPath) !== null
+  // Trang gốc của một mục quay về danh sách mục; trang con (thêm, sửa người dùng...) tự có nút về trang cha của nó
+  const isSectionRoot = useMatch(`${settingsPath}/:section`) !== null
 
   return (
     <div className="settings-layout" data-view={isIndex ? 'index' : 'section'}>
@@ -24,11 +27,7 @@ export function SettingsLayout() {
           </ul>
         </nav>
         <div className="settings-content">
-          {!isIndex && (
-            <Link className="settings-back" to={settingsPath}>
-              ‹ Cài đặt
-            </Link>
-          )}
+          {isSectionRoot && <BackLink to={settingsPath} label="Cài đặt" />}
           <Outlet />
         </div>
       </div>

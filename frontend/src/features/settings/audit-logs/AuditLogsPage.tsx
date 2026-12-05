@@ -11,6 +11,7 @@ import { actionLabel, actorLabel, fieldLabel, valueLabel } from './auditLogLabel
 import {
   auditLogsApi,
   auditLogsQueryKey,
+  usersEntityType,
   type AuditLogEntry,
   type AuditLogFilter,
   type AuditLogPage,
@@ -35,8 +36,29 @@ export function AuditLogsPage() {
         rangeError={isRangeValid ? undefined : errorMessageForCode('INVALID_DATE_RANGE')}
         onChange={setFilter}
       />
+      {users.isError && (
+        <UsersLoadError
+          onRetry={() => {
+            void users.refetch()
+          }}
+        />
+      )}
       {isRangeValid && <AuditLogResults filter={filter} users={users.data ?? []} />}
     </>
+  )
+}
+
+/** Nhật ký vẫn xem được khi không tải được danh sách người dùng; chỉ thiếu lọc theo người và tên người bị tác động. */
+function UsersLoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="audit-users-error">
+      <p className="form-error" role="alert">
+        Không tải được danh sách người dùng: chưa lọc theo người được.
+      </p>
+      <button type="button" className="button" onClick={onRetry}>
+        Thử lại
+      </button>
+    </div>
   )
 }
 
@@ -172,7 +194,9 @@ function entriesOf(data: InfiniteData<AuditLogPage>): readonly AuditLogEntry[] {
 function AuditLogCard({ entry, users }: { entry: AuditLogEntry; users: readonly UserSummary[] }) {
   const changedFields = Object.keys({ ...entry.oldValues, ...entry.newValues })
   const affectedUser =
-    entry.entityType === 'users' ? users.find((user) => user.id === entry.entityId) : undefined
+    entry.entityType === usersEntityType
+      ? users.find((user) => user.id === entry.entityId)
+      : undefined
 
   return (
     <article className="audit-card">

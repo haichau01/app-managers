@@ -1,26 +1,39 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { BackLink } from '../../../shared/BackLink'
 import { PageHeading } from '../../../shared/PageHeading'
 import { ApiError } from '../../../shared/api/ApiError'
-import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { errorMessageForCode, errorMessageOf } from '../../../shared/api/errorMessages'
+import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
-import { PasswordInput } from '../../auth/PasswordInput'
-import { emptyToNull } from '../../../shared/form/emptyToNull'
-import { UserProfileFields, type ProfileValues } from './UserProfileFields'
+import {
+  emptyNewPassword,
+  newPasswordErrorCodes,
+  validateNewPassword,
+  type NewPasswordField,
+  type NewPasswordValues,
+} from '../../auth/newPassword'
+import { NewPasswordFields } from '../../auth/NewPasswordFields'
+import { type NoticeState } from './useNoticeFromPreviousPage'
+import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
 import { usersApi, type NewUser } from './usersApi'
 import { useRefreshUsers } from './useUsers'
 
-type CreateField = 'lastName' | 'firstName' | 'username' | 'password' | 'confirmPassword'
+type CreateField = ProfileField | 'username' | NewPasswordField
 
 const fieldOrder: readonly CreateField[] = [
   'lastName',
   'firstName',
   'username',
-  'password',
+  'newPassword',
   'confirmPassword',
 ]
+
+const passwordLabel = 'Mật khẩu'
+
+const createdNotice = 'Đã thêm người dùng.'
 
 // Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
 const fieldErrorByCode: Readonly<Record<string, { field: CreateField; message: string }>> = {
@@ -30,8 +43,6 @@ const fieldErrorByCode: Readonly<Record<string, { field: CreateField; message: s
     message: 'Tên đăng nhập 4–30 ký tự, chỉ gồm chữ không dấu, số và . _ -',
   },
   USERNAME_TAKEN: { field: 'username', message: 'Tên đăng nhập này đã có người dùng' },
-  PASSWORD_TOO_SHORT: { field: 'password', message: 'Mật khẩu phải có ít nhất 8 ký tự' },
-  PASSWORD_TOO_LONG: { field: 'password', message: 'Mật khẩu chỉ được tối đa 128 ký tự' },
 }
 
 /** M20: thêm người dùng (F37). Kiểm tra tên đăng nhập, độ dài mật khẩu ở máy chủ; React chỉ ghi gợi ý. */
@@ -44,18 +55,31 @@ export function UserCreatePage() {
     firstName: '',
     role: 'CASHIER',
   })
-  const [account, setAccount] = useState({ username: '', password: '', confirmPassword: '' })
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState<NewPasswordValues>(emptyNewPassword)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const [formError, setFormError] = useState('')
 
   const create = useMutation({
     mutationFn: (user: NewUser) => usersApi.create(user),
-    onSuccess: async () => {
+    onSuccess: async (userId) => {
       await refreshUsers()
-      await navigate('..', { relative: 'path' })
+      // Sang trang của người vừa thêm: thấy ngay đã thêm đúng, sửa hay khoá được ngay
+      await navigate(`../${String(userId)}`, {
+        relative: 'path',
+        state: { notice: createdNotice } satisfies NoticeState,
+      })
     },
     onError: (error) => {
-      const fieldError = error instanceof ApiError ? fieldErrorByCode[error.code] : undefined
+      if (!(error instanceof ApiError)) {
+        setFormError(errorMessageOf(error))
+        return
+      }
+      if (newPasswordErrorCodes.includes(error.code)) {
+        showFieldErrors({ newPassword: errorMessageForCode(error.code) })
+        return
+      }
+      const fieldError = fieldErrorByCode[error.code]
       if (fieldError) {
         showFieldErrors({ [fieldError.field]: fieldError.message })
         return
@@ -68,48 +92,28 @@ export function UserCreatePage() {
     event.preventDefault()
     setFormError('')
 
-    const errors = validate(profile, account)
+    const errors: FieldErrors<CreateField> = {
+      ...(profile.firstName.trim() === '' ? { firstName: 'Nhập tên' } : {}),
+      ...(username.trim() === '' ? { username: 'Nhập tên đăng nhập' } : {}),
+      ...validateNewPassword(password, passwordLabel),
+    }
     showFieldErrors(errors)
     if (Object.keys(errors).length > 0) {
       return
     }
 
     create.mutate({
-      username: account.username,
+      username,
       lastName: emptyToNull(profile.lastName),
       firstName: profile.firstName,
-      password: account.password,
+      password: password.newPassword,
       role: profile.role,
     })
   }
 
-  function renderPasswordField(
-    field: 'password' | 'confirmPassword',
-    label: string,
-    hint?: string,
-  ) {
-    const id = `new-user-${field}`
-    return (
-      <RequiredField id={id} label={label} hint={hint} error={fieldErrors[field]}>
-        {(describedBy) => (
-          <PasswordInput
-            ref={inputRef(field)}
-            id={id}
-            value={account[field]}
-            onChange={(value) => {
-              setAccount((current) => ({ ...current, [field]: value }))
-            }}
-            autoComplete="new-password"
-            describedBy={describedBy}
-            isInvalid={fieldErrors[field] !== undefined}
-          />
-        )}
-      </RequiredField>
-    )
-  }
-
   return (
     <>
+      <BackLink to=".." label="Người dùng" />
       <PageHeading title="Thêm người dùng" />
       <form className="form" noValidate onSubmit={handleSubmit}>
         <UserProfileFields
@@ -131,23 +135,29 @@ export function UserCreatePage() {
               id="new-user-username"
               className="text-input"
               type="text"
-              value={account.username}
+              value={username}
               maxLength={30}
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
               aria-describedby={describedBy}
+              aria-required="true"
               aria-invalid={fieldErrors.username !== undefined}
               onChange={(event) => {
-                const { value } = event.target
-                setAccount((current) => ({ ...current, username: value }))
+                setUsername(event.target.value)
               }}
             />
           )}
         </RequiredField>
-        {renderPasswordField('password', 'Mật khẩu', 'Ít nhất 8 ký tự')}
-        {renderPasswordField('confirmPassword', 'Nhập lại mật khẩu')}
+        <NewPasswordFields
+          idPrefix="new-user"
+          label={passwordLabel}
+          values={password}
+          errors={fieldErrors}
+          onChange={setPassword}
+          inputRef={inputRef}
+        />
         <p className="form-error" role="alert">
           {formError}
         </p>
@@ -157,26 +167,4 @@ export function UserCreatePage() {
       </form>
     </>
   )
-}
-
-function validate(
-  profile: ProfileValues,
-  account: { username: string; password: string; confirmPassword: string },
-): FieldErrors<CreateField> {
-  const errors: FieldErrors<CreateField> = {}
-  if (profile.firstName.trim() === '') {
-    errors.firstName = 'Nhập tên'
-  }
-  if (account.username.trim() === '') {
-    errors.username = 'Nhập tên đăng nhập'
-  }
-  if (account.password === '') {
-    errors.password = 'Nhập mật khẩu'
-  }
-  if (account.confirmPassword === '') {
-    errors.confirmPassword = 'Nhập lại mật khẩu'
-  } else if (account.confirmPassword !== account.password) {
-    errors.confirmPassword = 'Hai lần nhập mật khẩu chưa giống nhau'
-  }
-  return errors
 }
