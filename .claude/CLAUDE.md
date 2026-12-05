@@ -59,7 +59,9 @@ backend/
 └─ tests/
    ├─ AppManagers.UnitTests/             # Architecture/: chiều tham chiếu, luật phụ thuộc, ranh giới phân hệ (ArchUnitNET); Analyzers/: test AM0001, AM0002; Persistence/: tên bảng, cột theo từ vựng; Common/, Auth/, Records/: quy tắc phần chung
    └─ AppManagers.IntegrationTests/      # Http/: test qua HTTP (AppFactory); Database/: PostgreSQL 17 thật qua Testcontainers (migration, ràng buộc, quyền tài khoản app); Persistence/: transaction, khoá, cấp mã, nhật ký (AppServices nối DI như Program.cs); Settings/: init. Cần Docker đang chạy
-frontend/                                # React, TypeScript 6 (strict), Vite 8, ESLint, Prettier, Vitest với jsdom
+frontend/                                # React, TypeScript 6 (strict), Vite 8, react-router 8, ESLint, Prettier, Vitest với jsdom
+├─ eslint.boundaries.js                  # luật chặn import sai chiều (shared, features, app, car-wash); test ở eslint.boundaries.test.ts
+└─ src/  app/ (router, khung, menu theo vai trò mục 3.2, trang tạm)  shared/ (api/: httpClient, ApiError, errorMessages; screen-state/; network/; PageHeading)  features/auth/
 ```
 
 Lỗi RS0030, AM0001 hoặc AM0002: đổi sang `long`, `decimal` hoặc `MoneyRounding`. Chỉ tắt lỗi ở đúng dòng, kèm lý do.
