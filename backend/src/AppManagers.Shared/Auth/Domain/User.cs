@@ -10,7 +10,15 @@ public sealed partial class User
     // Mục 7, M20: tên đăng nhập 4–30 ký tự, không dấu; mật khẩu từ 8 ký tự
     public const int MinPasswordLength = 8;
 
+    // Băm mật khẩu tốn nhiều phép tính theo độ dài; chặn chuỗi rất dài để không ai làm máy chủ chậm bằng một lần đăng nhập
+    public const int MaxPasswordLength = 128;
+
     public const int MaxDisplayNameLength = 100;
+
+    // M01: sai 5 lần liên tiếp thì khoá 15 phút
+    public const int MaxFailedLogins = 5;
+
+    public static readonly TimeSpan TemporaryLockDuration = TimeSpan.FromMinutes(15);
 
     private User()
     {
@@ -19,11 +27,12 @@ public sealed partial class User
     /// <summary>Chủ tiệm đầu tiên, tạo bằng lệnh init (T2). Mật khẩu đã băm và đã kiểm tra bằng <see cref="EnsurePasswordAllowed"/>.</summary>
     public static User CreateOwner(string username, string displayName, string passwordHash, DateTimeOffset now)
     {
-        EnsureUsernameAllowed(username);
+        var normalizedUsername = NormalizeUsername(username);
+        EnsureUsernameAllowed(normalizedUsername);
 
         return new User
         {
-            Username = username,
+            Username = normalizedUsername,
             DisplayName = NameRules.RequireName(displayName, MaxDisplayNameLength, "Tên người dùng"),
             PasswordHash = passwordHash,
             Role = UserRole.Owner,
@@ -32,6 +41,9 @@ public sealed partial class User
             UpdatedAt = now,
         };
     }
+
+    /// <summary>T19: tên đăng nhập không phân biệt hoa thường; lưu và tìm bằng chữ thường.</summary>
+    public static string NormalizeUsername(string username) => username.Trim().ToLowerInvariant();
 
     /// <summary>Kiểm tra trước khi băm, vì sau khi băm không biết mật khẩu dài bao nhiêu.</summary>
     public static void EnsurePasswordAllowed(string password)
@@ -43,6 +55,60 @@ public sealed partial class User
                 "PASSWORD_TOO_SHORT",
                 $"Mật khẩu phải có ít nhất {MinPasswordLength} ký tự.");
         }
+
+        if (password.Length > MaxPasswordLength)
+        {
+            throw new BusinessRuleException(
+                BusinessRuleKind.Invalid,
+                "PASSWORD_TOO_LONG",
+                $"Mật khẩu dài tối đa {MaxPasswordLength} ký tự.");
+        }
+    }
+
+    public bool IsTemporarilyLocked(DateTimeOffset now) => LockedUntil > now;
+
+    public bool IsLockedByOwner => Status == UserStatus.Locked;
+
+    /// <summary>Lần thứ <see cref="MaxFailedLogins"/> liên tiếp thì khoá tạm (M01).</summary>
+    public void RecordFailedLogin(DateTimeOffset now)
+    {
+        // Mục 9.3: hết khoá tạm thì số lần sai về 0, đếm lại từ đầu
+        if (LockedUntil <= now)
+        {
+            FailedLoginCount = 0;
+            LockedUntil = null;
+        }
+
+        FailedLoginCount++;
+        if (FailedLoginCount >= MaxFailedLogins)
+        {
+            LockedUntil = now + TemporaryLockDuration;
+        }
+
+        UpdatedAt = now;
+    }
+
+    public void RecordSuccessfulLogin(DateTimeOffset now)
+    {
+        FailedLoginCount = 0;
+        LockedUntil = null;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Đổi mật khẩu của chính mình, hoặc băm lại mật khẩu cũ bằng cách băm mới hơn.</summary>
+    public void ReplacePasswordHash(string passwordHash, DateTimeOffset now)
+    {
+        PasswordHash = passwordHash;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Chủ tiệm hoặc admin đặt lại mật khẩu: số lần sai về 0, xoá khoá tạm (mục 9.3).</summary>
+    public void ResetPassword(string passwordHash, DateTimeOffset now)
+    {
+        PasswordHash = passwordHash;
+        FailedLoginCount = 0;
+        LockedUntil = null;
+        UpdatedAt = now;
     }
 
     private static void EnsureUsernameAllowed(string username)
@@ -56,8 +122,8 @@ public sealed partial class User
         }
     }
 
-    // "Không dấu" (M20): chữ cái tiếng Anh, số và . _ - để gõ được trên mọi bàn phím
-    [GeneratedRegex("^[A-Za-z0-9._-]{4,30}$")]
+    // "Không dấu" (M20): chữ cái tiếng Anh, số và . _ - để gõ được trên mọi bàn phím. Đã đổi sang chữ thường (T19)
+    [GeneratedRegex("^[a-z0-9._-]{4,30}$")]
     private static partial Regex AllowedUsername();
 
     public long Id { get; private set; }

@@ -138,6 +138,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_users_role", "role IN ('OWNER', 'CASHIER')");
 
                             t.HasCheckConstraint("ck_users_status", "status IN ('ACTIVE', 'LOCKED')");
+
+                            t.HasCheckConstraint("ck_users_username_lower_case", "username = lower(username)");
                         });
                 });
 

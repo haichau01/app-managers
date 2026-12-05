@@ -50,4 +50,97 @@ public sealed class UserTests
         var exception = Assert.Throws<BusinessRuleException>(() => User.EnsurePasswordAllowed("1234567"));
         Assert.Equal("PASSWORD_TOO_SHORT", exception.Code);
     }
+
+    [Fact]
+    public void PasswordIsAtMost128Characters()
+    {
+        User.EnsurePasswordAllowed(new string('a', 128));
+
+        var exception = Assert.Throws<BusinessRuleException>(() => User.EnsurePasswordAllowed(new string('a', 129)));
+        Assert.Equal("PASSWORD_TOO_LONG", exception.Code);
+    }
+
+    // T19: tên đăng nhập không phân biệt hoa thường, lưu chữ thường
+    [Fact]
+    public void UsernameIsStoredInLowerCaseWithoutSurroundingSpaces()
+    {
+        var owner = User.CreateOwner("  ChuTiem ", "Chủ tiệm", "hash", Now);
+
+        Assert.Equal("chutiem", owner.Username);
+        Assert.Equal("chutiem", User.NormalizeUsername("CHUTIEM"));
+    }
+
+    // M01: sai 5 lần liên tiếp thì khoá 15 phút
+    [Fact]
+    public void FourFailedLoginsDoNotLock()
+    {
+        var user = NewOwner();
+
+        FailLogin(user, times: 4);
+
+        Assert.Equal(4, user.FailedLoginCount);
+        Assert.False(user.IsTemporarilyLocked(Now));
+    }
+
+    [Fact]
+    public void FifthFailedLoginLocksFor15Minutes()
+    {
+        var user = NewOwner();
+
+        FailLogin(user, times: 5);
+
+        Assert.Equal(Now + TimeSpan.FromMinutes(15), user.LockedUntil);
+        Assert.True(user.IsTemporarilyLocked(Now + TimeSpan.FromMinutes(14)));
+        Assert.False(user.IsTemporarilyLocked(Now + TimeSpan.FromMinutes(15)));
+    }
+
+    [Fact]
+    public void SuccessfulLoginResetsTheFailedCount()
+    {
+        var user = NewOwner();
+        FailLogin(user, times: 4);
+
+        user.RecordSuccessfulLogin(Now);
+        FailLogin(user, times: 4);
+
+        Assert.Equal(4, user.FailedLoginCount);
+        Assert.False(user.IsTemporarilyLocked(Now));
+    }
+
+    // Mục 9.3: số lần sai về 0 khi hết khoá tạm
+    [Fact]
+    public void FailedLoginAfterTheLockExpiresStartsCountingFromOne()
+    {
+        var user = NewOwner();
+        FailLogin(user, times: 5);
+
+        user.RecordFailedLogin(Now + TimeSpan.FromMinutes(15));
+
+        Assert.Equal(1, user.FailedLoginCount);
+        Assert.Null(user.LockedUntil);
+    }
+
+    // Mục 9.3: đặt lại mật khẩu thì số lần sai về 0 và xoá khoá tạm
+    [Fact]
+    public void ResetPasswordClearsTheTemporaryLock()
+    {
+        var user = NewOwner();
+        FailLogin(user, times: 5);
+
+        user.ResetPassword("new-hash", Now);
+
+        Assert.Equal("new-hash", user.PasswordHash);
+        Assert.Equal(0, user.FailedLoginCount);
+        Assert.False(user.IsTemporarilyLocked(Now));
+    }
+
+    private static User NewOwner() => User.CreateOwner("chutiem", "Chủ tiệm", "hash", Now);
+
+    private static void FailLogin(User user, int times)
+    {
+        for (var attempt = 0; attempt < times; attempt++)
+        {
+            user.RecordFailedLogin(Now);
+        }
+    }
 }

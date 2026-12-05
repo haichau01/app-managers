@@ -53,6 +53,18 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
         await AssertRejectedAsync(InsertAuditLog("ROBOT", "NULL"), CheckViolation, "ck_audit_logs_actor_type");
     }
 
+    // T19: tên đăng nhập lưu chữ thường, nên "Owner" không lọt qua chỉ mục không trùng bên cạnh "owner"
+    [Fact]
+    public async Task UsernameWithUpperCaseIsRejected()
+    {
+        const string upperCaseUsername = """
+            INSERT INTO users (username, display_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+            VALUES ('Owner', 'Chủ tiệm hai', 'hash', 'OWNER', 'ACTIVE', 0, now(), now())
+            """;
+
+        await AssertRejectedAsync(upperCaseUsername, CheckViolation, "ck_users_username_lower_case");
+    }
+
     [Fact]
     public async Task TopLevelCategoriesCannotShareAName()
     {
