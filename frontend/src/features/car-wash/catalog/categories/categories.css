@@ -14,6 +14,7 @@
 }
 
 .category-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -40,6 +41,24 @@
   overflow-wrap: anywhere;
 }
 
+/* Cả thẻ bấm được để mở M11 (8.4), không chỉ chữ tên; tên liên kết vẫn là tên thư mục */
+.category-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+/* Viền bàn phím bao cả thẻ, đúng vùng bấm được */
+.category-name:focus-visible {
+  outline: none;
+}
+
+.category-name:focus-visible::after {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .category-text .note {
   margin: 0;
 }
@@ -51,8 +70,10 @@
   font-weight: 600;
 }
 
-/* Nút ⋯ vuông 48 px */
+/* Nút ⋯ vuông 48 px, nằm trên lớp phủ của tên để bấm riêng */
 .category-actions-link {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
