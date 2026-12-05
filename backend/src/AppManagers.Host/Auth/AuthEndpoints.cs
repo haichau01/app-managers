@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using System.Text;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Host.Security;
 using AppManagers.Shared.Auth.Domain;
@@ -76,9 +78,27 @@ internal static class AuthEndpoints
         response.Headers["Clear-Site-Data"] = "\"cache\"";
     }
 
-    internal sealed record LoginBody(string? Username, string? Password, string? InstallationId, string? DeviceName);
+    internal sealed record LoginBody(string? Username, string? Password, string? InstallationId, string? DeviceName)
+    {
+        // Record tự in mọi thuộc tính khi ToString; lỡ ghi vào log thì không lộ mật khẩu, mã phiên (mục 11.3)
+        private bool PrintMembers(StringBuilder builder)
+        {
+            builder.Append(CultureInfo.InvariantCulture, $"Username = {Username}, Password = ***, InstallationId = {InstallationId}, DeviceName = {DeviceName}");
+            return true;
+        }
+    }
 
-    internal sealed record ChangePasswordBody(string? CurrentPassword, string? NewPassword);
+    internal sealed record ChangePasswordBody(string? CurrentPassword, string? NewPassword)
+    {
+        // C# yêu cầu PrintMembers của record là hàm thường, không được static
+#pragma warning disable CA1822
+        private bool PrintMembers(StringBuilder builder)
+        {
+            builder.Append("CurrentPassword = ***, NewPassword = ***");
+            return true;
+        }
+#pragma warning restore CA1822
+    }
 
     /// <summary>
     /// Không có mật khẩu, mã băm hay mã phiên. Tên cho nút tài khoản, họ tên đầy đủ cho chỗ khác (mục 3.2);
