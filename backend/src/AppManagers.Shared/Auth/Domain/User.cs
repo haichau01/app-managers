@@ -30,7 +30,11 @@ public sealed partial class User
     }
 
     /// <summary>Chủ tiệm đầu tiên, tạo bằng lệnh init (T2). Mật khẩu đã băm và đã kiểm tra bằng <see cref="EnsurePasswordAllowed"/>.</summary>
-    public static User CreateOwner(string username, string? lastName, string firstName, string passwordHash, DateTimeOffset now)
+    public static User CreateOwner(string username, string? lastName, string firstName, string passwordHash, DateTimeOffset now) =>
+        Create(username, lastName, firstName, passwordHash, UserRole.Owner, now);
+
+    /// <summary>Chủ tiệm thêm người dùng ở M20. Mật khẩu đã băm và đã kiểm tra bằng <see cref="EnsurePasswordAllowed"/>.</summary>
+    public static User Create(string username, string? lastName, string firstName, string passwordHash, UserRole role, DateTimeOffset now)
     {
         var normalizedUsername = NormalizeUsername(username);
         EnsureUsernameAllowed(normalizedUsername);
@@ -38,10 +42,10 @@ public sealed partial class User
         return new User
         {
             Username = normalizedUsername,
-            LastName = NameRules.OptionalName(lastName, MaxLastNameLength, "Họ và tên đệm"),
-            FirstName = NameRules.RequireName(firstName, MaxFirstNameLength, "Tên"),
+            LastName = CheckLastName(lastName),
+            FirstName = CheckFirstName(firstName),
             PasswordHash = passwordHash,
-            Role = UserRole.Owner,
+            Role = role,
             Status = UserStatus.Active,
             CreatedAt = now,
             UpdatedAt = now,
@@ -107,6 +111,40 @@ public sealed partial class User
         LockedUntil = null;
         UpdatedAt = now;
     }
+
+    /// <summary>Sửa người dùng ở M20 (T28): chỉ họ tên và vai trò, tên đăng nhập không đổi.</summary>
+    public void Update(string? lastName, string firstName, UserRole role, DateTimeOffset now)
+    {
+        // Kiểm tra hết rồi mới gán, để dữ liệu sai không đổi được một nửa
+        var checkedLastName = CheckLastName(lastName);
+        var checkedFirstName = CheckFirstName(firstName);
+
+        LastName = checkedLastName;
+        FirstName = checkedFirstName;
+        Role = role;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Chủ tiệm khoá (F37). Kết thúc phiên do use case làm, cùng transaction.</summary>
+    public void Lock(DateTimeOffset now)
+    {
+        Status = UserStatus.Locked;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Mở khoá không xoá số lần sai mật khẩu: khoá tạm vì sai 5 lần là việc khác (M01).</summary>
+    public void Unlock(DateTimeOffset now)
+    {
+        Status = UserStatus.Active;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Còn vào được Cài đặt: tiệm phải luôn có ít nhất một người như vậy (M20).</summary>
+    public bool IsActiveOwner => Role == UserRole.Owner && Status == UserStatus.Active;
+
+    private static string? CheckLastName(string? lastName) => NameRules.OptionalName(lastName, MaxLastNameLength, "Họ và tên đệm");
+
+    private static string CheckFirstName(string firstName) => NameRules.RequireName(firstName, MaxFirstNameLength, "Tên");
 
     private static void EnsureUsernameAllowed(string username)
     {

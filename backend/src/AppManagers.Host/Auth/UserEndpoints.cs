@@ -1,0 +1,91 @@
+using System.Security.Claims;
+using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Auth.Domain;
+
+namespace AppManagers.Host.Auth;
+
+/// <summary>Quản lý người dùng (F37, M20): chỉ chủ tiệm (bảng 2.2).</summary>
+internal static class UserEndpoints
+{
+    public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        var users = endpoints.MapGroup("/api/users").RequireAuthorization(AuthSetup.OwnerPolicy);
+
+        users.MapGet("", ListAsync);
+        users.MapPost("", CreateAsync);
+        users.MapPut("/{userId:long}", UpdateAsync);
+        users.MapPost("/{userId:long}/lock", LockAsync);
+        users.MapPost("/{userId:long}/unlock", UnlockAsync);
+        users.MapPost("/{userId:long}/reset-password", ResetPasswordAsync);
+
+        return endpoints;
+    }
+
+    private static Task<IReadOnlyList<UserSummary>> ListAsync(UserAdministrationService service, CancellationToken cancellationToken) =>
+        service.ListAsync(cancellationToken);
+
+    private static async Task<IResult> CreateAsync(CreateUserBody body, UserAdministrationService service, CancellationToken cancellationToken)
+    {
+        if (body.Role is not { } role)
+        {
+            return MissingRole();
+        }
+
+        // Thiếu trường chữ thì coi như để trống: miền báo đúng lỗi của ô đó
+        var request = new CreateUserRequest(body.Username ?? "", body.LastName, body.FirstName ?? "", body.Password ?? "", role);
+        var userId = await service.CreateAsync(request, cancellationToken);
+        return Results.Created($"/api/users/{userId}", new CreatedUserResponse(userId));
+    }
+
+    private static async Task<IResult> UpdateAsync(
+        long userId,
+        UpdateUserBody body,
+        ClaimsPrincipal user,
+        UserAdministrationService service,
+        CancellationToken cancellationToken)
+    {
+        if (body.Role is not { } role)
+        {
+            return MissingRole();
+        }
+
+        await service.UpdateAsync(SessionClaims.ReadUserId(user), userId, new UpdateUserRequest(body.LastName, body.FirstName ?? "", role), cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> LockAsync(long userId, ClaimsPrincipal user, UserAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.LockAsync(SessionClaims.ReadUserId(user), userId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> UnlockAsync(long userId, UserAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.UnlockAsync(userId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> ResetPasswordAsync(
+        long userId,
+        ResetPasswordBody body,
+        ClaimsPrincipal user,
+        PasswordService service,
+        CancellationToken cancellationToken)
+    {
+        // T30: React so hai ô mật khẩu; máy chủ chỉ nhận một
+        await service.ResetUserPasswordAsync(SessionClaims.ReadUserId(user), userId, body.NewPassword ?? "", cancellationToken);
+        return Results.NoContent();
+    }
+
+    // Không có vai trò mặc định: lỡ thiếu trường thì không được thành chủ tiệm
+    private static IResult MissingRole() =>
+        Results.ValidationProblem(new Dictionary<string, string[]> { ["role"] = ["Chọn vai trò."] });
+
+    internal sealed record CreateUserBody(string? Username, string? LastName, string? FirstName, string? Password, UserRole? Role);
+
+    internal sealed record UpdateUserBody(string? LastName, string? FirstName, UserRole? Role);
+
+    internal sealed record ResetPasswordBody(string? NewPassword);
+
+    internal sealed record CreatedUserResponse(long Id);
+}

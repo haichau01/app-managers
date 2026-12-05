@@ -26,6 +26,38 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
             .SingleOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<User>> FindWithActiveOwnersForUpdateAsync(long userId, CancellationToken cancellationToken)
+    {
+        EnsureInTransaction();
+
+        // ORDER BY id: khoá theo thứ tự id (bậc 7) để hai lần gọi cùng lúc không chờ vòng nhau.
+        // Dòng vừa bị lần trước khoá xong được PostgreSQL kiểm tra lại điều kiện, nên chủ tiệm vừa bị khoá không còn được đếm
+        return await dbContext.Set<User>()
+            .FromSql($"""
+                SELECT * FROM users
+                WHERE id = {userId} OR (role = 'OWNER' AND status = 'ACTIVE')
+                ORDER BY id
+                FOR NO KEY UPDATE
+                """)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<bool> UsernameExistsAsync(string normalizedUsername, CancellationToken cancellationToken) =>
+        dbContext.Set<User>().AnyAsync(user => user.Username == normalizedUsername, cancellationToken);
+
+    public async Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken)
+    {
+        var rows = await dbContext.Set<User>()
+            .AsNoTracking()
+            .OrderBy(user => user.Id)
+            .Select(user => new { user.Id, user.Username, user.LastName, user.FirstName, user.Role, user.Status })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new UserSummary(row.Id, row.Username, row.LastName, row.FirstName, User.ComposeFullName(row.LastName, row.FirstName), row.Role, row.Status))
+            .ToList();
+    }
+
     public void Add(User user) => dbContext.Set<User>().Add(user);
 
     // Khoá ngoài transaction thì mở ngay sau câu lệnh, không chặn được việc ghi song song

@@ -88,6 +88,7 @@ app.UseRateLimiter();
 
 app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMethods.Get])).AllowAnonymous();
 app.MapAuthEndpoints();
+app.MapUserEndpoints();
 app.MapSettingsEndpoints();
 
 app.MapFrontendFallback();

@@ -183,4 +183,69 @@ public sealed class UserTests
             user.RecordFailedLogin(Now);
         }
     }
+
+    // M20: chủ tiệm thêm người dùng với vai trò chọn
+    [Fact]
+    public void CreatedCashierIsActive()
+    {
+        var cashier = User.Create("thungan", null, "Bình", "hash", UserRole.Cashier, Now);
+
+        Assert.Equal(UserRole.Cashier, cashier.Role);
+        Assert.Equal(UserStatus.Active, cashier.Status);
+        Assert.False(cashier.IsActiveOwner);
+    }
+
+    // T28: sửa chỉ đổi họ tên và vai trò
+    [Fact]
+    public void UpdateChangesNamesAndRoleButNotUsername()
+    {
+        var user = User.Create("thungan", null, "Bình", "hash", UserRole.Cashier, Now);
+        var later = Now + TimeSpan.FromHours(1);
+
+        user.Update(" Trần ", " An ", UserRole.Owner, later);
+
+        Assert.Equal("thungan", user.Username);
+        Assert.Equal("Trần An", user.FullName);
+        Assert.Equal(UserRole.Owner, user.Role);
+        Assert.Equal(later, user.UpdatedAt);
+    }
+
+    [Fact]
+    public void RejectedUpdateChangesNothing()
+    {
+        var user = User.Create("thungan", "Trần", "Bình", "hash", UserRole.Cashier, Now);
+
+        Assert.Throws<BusinessRuleException>(() => user.Update("Lê", " ", UserRole.Owner, Now));
+
+        Assert.Equal("Trần Bình", user.FullName);
+        Assert.Equal(UserRole.Cashier, user.Role);
+    }
+
+    [Fact]
+    public void LockedOwnerIsNoLongerAnActiveOwner()
+    {
+        var owner = User.CreateOwner("chutiem", null, "Lan", "hash", Now);
+
+        owner.Lock(Now);
+
+        Assert.True(owner.IsLockedByOwner);
+        Assert.False(owner.IsActiveOwner);
+    }
+
+    // Mở khoá là việc của chủ tiệm; khoá tạm vì sai 5 lần vẫn chạy theo giờ của nó (M01)
+    [Fact]
+    public void UnlockKeepsTheTemporaryLockFromWrongPasswords()
+    {
+        var user = User.Create("thungan", null, "Bình", "hash", UserRole.Cashier, Now);
+        for (var attempt = 0; attempt < User.MaxFailedLogins; attempt++)
+        {
+            user.RecordFailedLogin(Now);
+        }
+
+        user.Lock(Now);
+        user.Unlock(Now);
+
+        Assert.False(user.IsLockedByOwner);
+        Assert.True(user.IsTemporarilyLocked(Now));
+    }
 }

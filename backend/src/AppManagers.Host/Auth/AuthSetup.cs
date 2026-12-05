@@ -16,6 +16,7 @@ internal static class AuthSetup
         services.AddSingleton<UnknownUsernameAttempts>();
         services.AddScoped<SessionService>();
         services.AddScoped<PasswordService>();
+        services.AddScoped<UserAdministrationService>();
 
         services
             .AddAuthentication(SessionAuthenticationHandler.SchemeName)

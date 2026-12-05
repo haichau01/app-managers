@@ -30,6 +30,12 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     [
         "GET /api/settings/shop",
         "PUT /api/settings/shop",
+        "GET /api/users",
+        "POST /api/users",
+        "PUT /api/users/{userId:long}",
+        "POST /api/users/{userId:long}/lock",
+        "POST /api/users/{userId:long}/unlock",
+        "POST /api/users/{userId:long}/reset-password",
     ];
 
     [Fact]
@@ -57,7 +63,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
             .OfType<RouteEndpoint>()
             .Where(predicate)
             .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? ["ANY"])
-                .Select(method => $"{method} /{endpoint.RoutePattern.RawText?.TrimStart('/')}"))
+                .Select(method => $"{method} /{endpoint.RoutePattern.RawText?.Trim('/')}"))
             .Where(route => route.Contains(" /api", StringComparison.OrdinalIgnoreCase));
 
     private static IEnumerable<string> Sorted(IEnumerable<string> routes) => routes.Order(StringComparer.Ordinal);

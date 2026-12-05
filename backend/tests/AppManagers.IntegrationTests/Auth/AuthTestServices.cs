@@ -29,6 +29,7 @@ internal sealed class AuthTestServices : IAsyncDisposable
             .AddSingleton<UnknownUsernameAttempts>()
             .AddScoped<SessionService>()
             .AddScoped<PasswordService>()
+            .AddScoped<UserAdministrationService>()
 
             // Nhật ký cần người làm; đặt lại mật khẩu là việc của admin trên máy chủ
             .AddSingleton<ICurrentUser>(new AdminCurrentUser()));
@@ -90,6 +91,18 @@ internal sealed class AuthTestServices : IAsyncDisposable
             await services.GetRequiredService<PasswordService>().ResetPasswordAsync(username, newPassword, TestContext.Current.CancellationToken);
             return true;
         });
+
+    /// <summary>Chạy một việc với dịch vụ trong scope riêng, như một yêu cầu HTTP.</summary>
+    public Task UseAsync<TService>(Func<TService, Task> work)
+        where TService : notnull =>
+        _services.RunAsync(async services =>
+        {
+            await work(services.GetRequiredService<TService>());
+            return true;
+        });
+
+    public Task<long> FindUserIdAsync(string username) =>
+        QueryAsync(dbContext => dbContext.Set<User>().Where(user => user.Username == username).Select(user => user.Id).SingleAsync(TestContext.Current.CancellationToken));
 
     public Task<TResult> QueryAsync<TResult>(Func<AppDbContext, Task<TResult>> query) =>
         _services.RunAsync(services => query(services.GetRequiredService<AppDbContext>()));

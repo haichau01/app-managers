@@ -93,6 +93,28 @@ public sealed class PasswordService(
             cancellationToken);
     }
 
+    /// <summary>Chủ tiệm đặt lại mật khẩu ở M20 (T30). Không tự đặt lại cho mình (T29): dùng đổi mật khẩu, có hỏi mật khẩu hiện tại.</summary>
+    public Task ResetUserPasswordAsync(long actorUserId, long userId, string newPassword, CancellationToken cancellationToken)
+    {
+        if (userId == actorUserId)
+        {
+            throw UserAdministrationService.CannotChangeSelf();
+        }
+
+        User.EnsurePasswordAllowed(newPassword);
+        var newPasswordHash = passwordHasher.Hash(newPassword);
+
+        return unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var user = await users.FindByIdForUpdateAsync(userId, transactionToken) ?? throw UserAdministrationService.UserNotFound();
+
+                user.ResetPassword(newPasswordHash, timeProvider.GetUtcNow());
+                await EndSessionsAndLogAsync(user.Id, ResetPasswordAction, transactionToken);
+            },
+            cancellationToken);
+    }
+
     private static BusinessRuleException CurrentPasswordWrong() =>
         new(BusinessRuleKind.Invalid, CurrentPasswordWrongCode, "Mật khẩu hiện tại không đúng.");
 

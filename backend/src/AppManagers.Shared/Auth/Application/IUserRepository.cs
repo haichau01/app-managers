@@ -16,5 +16,17 @@ public interface IUserRepository
     /// <summary>Như <see cref="FindByUsernameForUpdateAsync"/>, tìm theo id.</summary>
     Task<User?> FindByIdForUpdateAsync(long userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Khoá dòng người dùng này cùng mọi chủ tiệm đang hoạt động, theo id (bậc 7), rồi mới đếm chủ tiệm còn lại (M20).
+    /// Hai chủ tiệm khoá nhau cùng lúc: lần sau chờ lần trước xong, đọc lại thấy chỉ còn một người.
+    /// </summary>
+    Task<IReadOnlyList<User>> FindWithActiveOwnersForUpdateAsync(long userId, CancellationToken cancellationToken);
+
+    /// <param name="normalizedUsername">Đã qua <see cref="User.NormalizeUsername"/>.</param>
+    Task<bool> UsernameExistsAsync(string normalizedUsername, CancellationToken cancellationToken);
+
+    /// <summary>Danh sách M20, theo thứ tự tạo.</summary>
+    Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken);
+
     void Add(User user);
 }
