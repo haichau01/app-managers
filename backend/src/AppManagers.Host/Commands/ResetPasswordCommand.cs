@@ -37,6 +37,6 @@ internal static class ResetPasswordCommand
             return;
         }
 
-        Console.WriteLine($"Đã đặt lại mật khẩu cho \"{username.Trim()}\". Mọi máy của người này phải đăng nhập lại.");
+        Console.WriteLine($"Đã đặt lại mật khẩu cho \"{User.NormalizeUsername(username)}\". Mọi máy của người này phải đăng nhập lại.");
     }
 }
