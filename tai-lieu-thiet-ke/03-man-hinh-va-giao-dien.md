@@ -18,7 +18,7 @@ Các trạng thái dưới đây áp dụng cho mọi màn hình. Từng màn h�
 | Trống | Một câu giải thích và nút làm việc tiếp theo, nếu có |
 | Lỗi nhập liệu | Viền đỏ và câu báo lỗi ngay dưới ô; dữ liệu đã nhập không mất |
 | Lỗi máy chủ | "Chưa thực hiện được. Vui lòng thử lại." kèm nút Thử lại |
-| Mất mạng | Dải vàng trên cùng: "Đang ngoại tuyến. Đơn sẽ lưu trên máy này." kèm số đơn chờ đồng bộ, chạm để mở M25. Nút không dùng được khi ngoại tuyến (bảng ở mục 4.10) bị mờ; số liệu đang xem được giữ và ghi "Cập nhật lúc 14:05" |
+| Mất mạng | Dải vàng trên cùng: "Đang ngoại tuyến. Đơn sẽ lưu trên máy này." kèm số đơn chờ đồng bộ, chạm để mở M25. Trước giai đoạn 4 (chưa bán được khi mất mạng) dải chỉ ghi "Đang ngoại tuyến. Kiểm tra kết nối mạng." *(Thêm ở 1.14)* Nút không dùng được khi ngoại tuyến (bảng ở mục 4.10) bị mờ; số liệu đang xem được giữ và ghi "Cập nhật lúc 14:05" |
 | Không có quyền | "Bạn không có quyền xem mục này" và nút về Tổng quan |
 | Đang gửi | Nút đổi thành "Đang lưu..." và không bấm lại được |
 
@@ -34,8 +34,8 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | Bố cục | Tên tiệm → Tên đăng nhập → Mật khẩu (nút hiện/ẩn) → Đăng nhập → Quên mật khẩu |
 | Dữ liệu | Tên tiệm; chưa đặt thì hiện "Quản lý rửa xe" |
 | Nút | **Đăng nhập** → M02. **Quên mật khẩu** → hướng dẫn: thu ngân nhờ chủ tiệm đặt lại; chủ tiệm nhờ admin đặt lại (mục 16.6) |
-| Kiểm tra | Hai ô không trống. Sai 5 lần liên tiếp: khoá 15 phút |
-| Trạng thái riêng | Sai: "Tên đăng nhập hoặc mật khẩu không đúng". Khoá tạm vì sai 5 lần: "Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu". Bị chủ tiệm khoá: "Tài khoản đã bị khoá, liên hệ chủ tiệm" |
+| Kiểm tra | Hai ô không trống. Sai 5 lần liên tiếp: khoá 15 phút; tên không có thật cũng đếm như vậy để câu báo giống tên có thật *(Thêm ở 1.14)*. Một máy thử quá 10 lần trong 15 phút thì tạm chặn máy đó *(Thêm ở 1.14)* |
+| Trạng thái riêng | Sai: "Tên đăng nhập hoặc mật khẩu không đúng". Khoá tạm vì sai 5 lần: "Đã nhập sai 5 lần. Thử lại sau 15 phút hoặc nhờ đặt lại mật khẩu". Bị chủ tiệm khoá: "Tài khoản đã bị khoá, liên hệ chủ tiệm". Máy bị tạm chặn: "Thử quá nhiều lần. Đợi 15 phút rồi thử lại" *(Thêm ở 1.14)* |
 | Máy tính | Khung ở giữa, rộng khoảng 400 px |
 
 ### M02: Tổng quan
@@ -611,7 +611,7 @@ Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OF
 ### 8.3 Nút và ô nhập
 
 - Vùng bấm tối thiểu 48 × 48 px; cách nhau ít nhất 8 px.
-- Nút chính cao 52 px, nền xanh, cố định ở dưới trên điện thoại. Mỗi màn chỉ một nút chính.
+- Nút chính cao 52 px, nền xanh, cố định ở dưới trên điện thoại. Mỗi màn chỉ một nút chính. Form ngắn (M01, Đổi mật khẩu) để nút ngay dưới ô cuối, không cố định dưới, vì bàn phím dễ che nút cố định *(Thêm ở 1.14)*.
 - Nút, ô nhập, thẻ và mục menu bo góc 12 px cho mềm mại. *(Thêm ở 1.13)*
 - Nút nguy hiểm (huỷ, xoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận.
 - Ô tiền và số lượng mở bàn phím số; ô số lượng có dấu thập phân. Chạm vào ô thì chọn hết số cũ.

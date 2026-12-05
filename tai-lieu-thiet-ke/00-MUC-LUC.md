@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.13 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.14 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,16 @@ Phiên bản 1.13 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.14** (05/12/2026): thêm chặn dò mật khẩu ở M01 và mục 11.3, ngoại lệ nút chính ở mục 8.3, câu dải mất mạng trước giai đoạn 4 ở mục 7.0. Người dùng đồng ý ngày 05/12/2026, khi review bước 6 giai đoạn 1. Chỗ sửa có ghi chú *(Thêm ở 1.14)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T21 | Một máy thử đăng nhập hoặc đổi mật khẩu quá 10 lần trong 15 phút thì tạm chặn máy đó | Người lạ trong Wi-Fi tiệm biết tên đăng nhập là khoá được chủ tiệm mãi, và gửi dồn làm máy chủ chậm | M01, mục 11.3 |
+| T22 | Đổi mật khẩu nhập sai mật khẩu hiện tại thì tính vào 5 lần sai | Người cầm máy đang đăng nhập không được thử mật khẩu mãi | Mục 11.3 |
+| T23 | Tên không có thật cũng đếm 5 lần sai rồi báo khoá tạm | Câu "Đã nhập sai 5 lần" không còn cho người lạ biết tên nào có thật (F01) | M01 |
+| T24 | Nút chính của form ngắn nằm ngay dưới ô cuối | Bàn phím dễ che nút cố định dưới, nhất là trên iPhone | Mục 8.3 |
+| T25 | Trước giai đoạn 4, dải mất mạng chỉ ghi "Đang ngoại tuyến. Kiểm tra kết nối mạng." | Chưa bán được khi mất mạng, câu "Đơn sẽ lưu trên máy này" sẽ hứa sai | Mục 7.0 |
 
 **Thay đổi ở phiên bản 1.13** (05/12/2026): sửa chữ số ở mục 8.2, thêm độ bo góc ở mục 8.3. Người dùng đồng ý ngày 05/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.13)* hoặc *(Thêm ở 1.13)*.
 

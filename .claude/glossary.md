@@ -76,6 +76,7 @@ Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi 
 | Yêu cầu ghi tới API không đến từ trang của app: thiếu `Origin` hoặc `Origin` lạ (403) | `ORIGIN_NOT_ALLOWED` |
 | Không có đường dẫn hoặc dữ liệu (404) | `NOT_FOUND` |
 | Đúng đường dẫn, sai phương thức (405) | `METHOD_NOT_ALLOWED` |
+| Một máy thử đăng nhập hoặc đổi mật khẩu quá nhiều lần, tạm chặn (429, T21) | `TOO_MANY_ATTEMPTS` |
 | Lỗi máy chủ (500) | `INTERNAL_ERROR` |
 | Mã HTTP lỗi khác chưa có mã riêng | `HTTP_ERROR` |
 
@@ -99,7 +100,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Mật khẩu dưới 8 ký tự | `PASSWORD_TOO_SHORT` | `Invalid` |
 | Mật khẩu quá 128 ký tự | `PASSWORD_TOO_LONG` | `Invalid` |
 | Đăng nhập sai tên hoặc mật khẩu (không nói rõ cái nào, F01) | `INVALID_CREDENTIALS` | `Invalid` |
-| Đăng nhập khi đang khoá tạm vì sai 5 lần (M01) | `LOGIN_TEMPORARILY_LOCKED` | `Forbidden` |
+| Đăng nhập hoặc đổi mật khẩu khi đang khoá tạm vì sai 5 lần (M01, T22) | `LOGIN_TEMPORARILY_LOCKED` | `Forbidden` |
 | Đăng nhập đúng mật khẩu nhưng chủ tiệm đã khoá tài khoản (T4) | `USER_LOCKED` | `Forbidden` |
 | Mã cài đặt app gửi lên không phải UUID | `INVALID_INSTALLATION_ID` | `Invalid` |
 | Đổi mật khẩu mà mật khẩu hiện tại sai | `CURRENT_PASSWORD_WRONG` | `Invalid` |
