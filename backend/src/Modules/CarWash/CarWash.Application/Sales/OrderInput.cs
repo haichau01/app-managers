@@ -17,11 +17,11 @@ public sealed record DraftLineInput(
     string? Note);
 
 /// <summary>
-/// Lưu tạm (F14, 4.3). <see cref="ClientOrderId"/> do app sinh khi bắt đầu đơn, giữ suốt đời đơn.
+/// Nội dung đơn app gửi khi Lưu tạm (F14) và khi thanh toán (4.3). <see cref="ClientOrderId"/> do app sinh khi bắt đầu đơn, giữ suốt đời đơn.
 /// <see cref="ExpectedVersion"/> trống khi app chưa từng lưu đơn này.
 /// </summary>
 /// <param name="OrderDiscountType">Một giá trị của <c>DiscountTypes</c> hoặc trống.</param>
-public sealed record SaveDraftCommand(
+public sealed record OrderInput(
     string ClientOrderId,
     int? ExpectedVersion,
     string? LicensePlate,

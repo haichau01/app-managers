@@ -9,6 +9,37 @@ public sealed class FundEntry
     {
     }
 
+    public const string ReceiptCodePrefix = "PT";
+
+    /// <summary>
+    /// Phiếu thu tự tạo cho một khoản thanh toán của hoá đơn (F26). Mã PT đã cấp sẵn trong cùng lần cấp với mã HD
+    /// (mục 5 thiết kế source base, bậc 8). Giờ thu là giờ hoàn tất.
+    /// </summary>
+    public static FundEntry ForSale(
+        string code,
+        long fundId,
+        long orderId,
+        long paymentId,
+        long amount,
+        string invoiceCode,
+        long createdById,
+        DateTimeOffset occurredAt) => new()
+    {
+        Code = code,
+        FundId = fundId,
+        Direction = FundDirection.In,
+        Kind = FundEntryKind.Sale,
+        Amount = amount,
+        OccurredAt = occurredAt,
+        Description = $"Thu bán hàng {invoiceCode}",
+        OrderId = orderId,
+        PaymentId = paymentId,
+        Status = DocumentStatus.Active,
+        CreatedById = createdById,
+        CreatedAt = occurredAt,
+        UpdatedAt = occurredAt,
+    };
+
     public long Id { get; private set; }
 
     public string Code { get; private set; } = null!;

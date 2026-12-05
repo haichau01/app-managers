@@ -24,6 +24,7 @@ public sealed class Order
     ];
 
     private readonly List<OrderLine> _lines = [];
+    private readonly List<Payment> _payments = [];
 
     private Order()
     {
@@ -103,6 +104,8 @@ public sealed class Order
 
     public IReadOnlyList<OrderLine> Lines => _lines;
 
+    public IReadOnlyList<Payment> Payments => _payments;
+
     /// <summary>Giảm giá cả đơn như người dùng đã nhập, dựng lại từ các cột.</summary>
     public OrderDiscount? OrderDiscount => OrderDiscountType switch
     {
@@ -127,6 +130,51 @@ public sealed class Order
         };
         order.ApplyDraftContent(content, now);
         return order;
+    }
+
+    /// <summary>Thu tiền ngay, không qua lưu tạm (4.1). Mã DH, HD đã cấp sẵn.</summary>
+    /// <param name="expectedAmountDue">Số phải trả app đang hiện; máy chủ tính lại, khác thì từ chối (6.1).</param>
+    public static Order CreateCompleted(
+        string orderCode,
+        string invoiceCode,
+        string clientOrderId,
+        string paymentAttemptId,
+        DraftContent content,
+        long expectedAmountDue,
+        IReadOnlyList<PaymentPart> payments,
+        long collectedById,
+        DateTimeOffset now)
+    {
+        var order = new Order
+        {
+            OrderCode = orderCode,
+            ClientOrderId = clientOrderId,
+            Status = OrderStatus.Draft,
+            CreatedById = collectedById,
+            Version = FirstVersion,
+            BusinessLine = BusinessLine.CarWash,
+            CreatedAt = now,
+        };
+        order.Complete(invoiceCode, paymentAttemptId, content, expectedAmountDue, payments, collectedById, now);
+        return order;
+    }
+
+    /// <summary>Thu tiền đơn lưu tạm (4.3 bước 7) với nội dung app đang giữ.</summary>
+    /// <returns>Các dòng cũ đã bị thay, như <see cref="ReplaceDraft"/>.</returns>
+    public IReadOnlyList<OrderLine> CompleteDraft(
+        string invoiceCode,
+        string paymentAttemptId,
+        DraftContent content,
+        long expectedAmountDue,
+        IReadOnlyList<PaymentPart> payments,
+        long collectedById,
+        DateTimeOffset now)
+    {
+        EnsureStatus(OrderStatus.Draft);
+        var oldLines = _lines.ToList();
+        Complete(invoiceCode, paymentAttemptId, content, expectedAmountDue, payments, collectedById, now);
+        Version++;
+        return oldLines;
     }
 
     /// <summary>Lưu tạm lần sau với nội dung mới (N32): tăng phiên bản để máy khác biết đơn đã đổi.</summary>
@@ -186,7 +234,51 @@ public sealed class Order
         return normalized.Length == 0 ? null : normalized;
     }
 
-    private void ApplyDraftContent(DraftContent content, DateTimeOffset now)
+    // Hoàn tất: tính lại tiền, chép tên, thư mục, giá vốn lúc hoàn tất (6.1 quy tắc 11), ghi các khoản thanh toán
+    private void Complete(
+        string invoiceCode,
+        string paymentAttemptId,
+        DraftContent content,
+        long expectedAmountDue,
+        IReadOnlyList<PaymentPart> parts,
+        long collectedById,
+        DateTimeOffset now)
+    {
+        ApplyContent(content, line => line.Product.UnitCostPrice, now);
+        if (AmountDue != expectedAmountDue)
+        {
+            throw SalesErrors.AmountMismatch(AmountDue);
+        }
+
+        var cashParts = parts.Where(part => part.IsCash).ToList();
+        if (cashParts.Count > 1)
+        {
+            throw SalesErrors.InvalidPayment("Chỉ một khoản tiền mặt mỗi đơn.");
+        }
+
+        var settlement = PaymentSettlement.Settle(
+            AmountDue,
+            cashParts.FirstOrDefault()?.Amount,
+            [.. parts.Where(part => !part.IsCash).Select(part => part.Amount)]);
+
+        MoveTo(OrderStatus.Completed);
+        InvoiceCode = invoiceCode;
+        PaymentAttemptId = paymentAttemptId;
+        CollectedById = collectedById;
+        CompletedAt = now;
+        CashReceived = settlement.CashReceived;
+        ChangeAmount = settlement.ChangeAmount;
+        foreach (var part in parts)
+        {
+            // Quỹ chỉ ghi số thực giữ (F19): khoản tiền mặt trừ tiền thối
+            _payments.Add(Payment.Create(part, part.IsCash ? settlement.CashKept : part.Amount, now));
+        }
+    }
+
+    // Đơn lưu tạm để giá vốn 0 (9.3)
+    private void ApplyDraftContent(DraftContent content, DateTimeOffset now) => ApplyContent(content, _ => 0, now);
+
+    private void ApplyContent(DraftContent content, Func<DraftLine, decimal> unitCostOf, DateTimeOffset now)
     {
         // M04: cần ít nhất 1 dòng để lưu hoặc thanh toán
         if (content.Lines.Count == 0)
@@ -217,8 +309,8 @@ public sealed class Order
         _lines.Clear();
         for (var index = 0; index < content.Lines.Count; index++)
         {
-            // Đơn lưu tạm để giá vốn 0 (9.3)
-            _lines.Add(OrderLine.Create(index + 1, content.Lines[index], price.Lines[index], unitCostPrice: 0, now));
+            var line = content.Lines[index];
+            _lines.Add(OrderLine.Create(index + 1, line, price.Lines[index], unitCostOf(line), now));
         }
 
         UpdatedAt = now;

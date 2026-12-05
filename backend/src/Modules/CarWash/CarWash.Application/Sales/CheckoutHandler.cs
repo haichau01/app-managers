@@ -1,0 +1,107 @@
+using AppManagers.Shared.Abstractions;
+using CarWash.Application.Cashbook;
+using CarWash.Domain.Cashbook;
+using CarWash.Domain.Sales;
+
+namespace CarWash.Application.Sales;
+
+/// <summary>
+/// Thanh toán theo mục 4.3: khoá mã chống trùng của đơn, khoá đơn, kiểm tra bước 2–5 (<see cref="CheckoutPolicy"/>), rồi
+/// tính lại tiền, ghi hoá đơn và phiếu thu trong một transaction (F20, F26). Bấm nhiều lần chỉ ghi một hoá đơn.
+/// </summary>
+public sealed class CheckoutHandler(
+    IUnitOfWork unitOfWork,
+    OrderLocks orderLocks,
+    DraftContentBuilder contentBuilder,
+    PaymentParts paymentParts,
+    IOrderRepository orders,
+    IFundEntryRepository fundEntries,
+    ICodeGenerator codeGenerator,
+    TimeProvider timeProvider)
+{
+    public Task<CheckoutResult> HandleAsync(CheckoutCommand command, SalesActor actor, CancellationToken cancellationToken)
+    {
+        // Mã lần thanh toán do app sinh khi mở M06 (4.3); dạng UUID để hai máy không trùng nhau
+        if (!Guid.TryParseExact(command.PaymentAttemptId, "D", out _))
+        {
+            throw SalesErrors.InvalidPaymentAttemptId();
+        }
+
+        return unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var order = await orderLocks.LockByClientOrderIdAsync(command.Order.ClientOrderId, transactionToken);
+
+                // Mục 4.3 bước 2–5
+                switch (CheckoutPolicy.Decide(order, command.PaymentAttemptId, command.Order.ExpectedVersion))
+                {
+                    case ReplayCheckout replay:
+                        return new CheckoutResult(replay.OrderId, IsReplay: true);
+                    case RejectCheckout reject:
+                        throw reject.Error;
+                }
+
+                // Mục 4.3 bước 7: tính lại tiền, ghi hoá đơn, phiếu thu trong một thao tác
+                var content = await contentBuilder.BuildAsync(command.Order, order, transactionToken);
+                var parts = await paymentParts.ResolveAsync(command.Payments, transactionToken);
+                var completed = await CompleteAsync(command, order, content, parts, actor, transactionToken);
+                return new CheckoutResult(completed.Id, IsReplay: false);
+            },
+            cancellationToken);
+    }
+
+    private async Task<Order> CompleteAsync(
+        CheckoutCommand command,
+        Order? draft,
+        DraftContent content,
+        IReadOnlyList<PaymentPart> parts,
+        SalesActor actor,
+        CancellationToken transactionToken)
+    {
+        // Bậc 8: mọi mã của transaction cấp trong một lần gọi; mỗi khoản thanh toán một phiếu thu
+        var receiptPrefixes = Enumerable.Repeat(FundEntry.ReceiptCodePrefix, parts.Count);
+        var orderPrefixes = draft is null ? new[] { Order.OrderCodePrefix, Order.InvoiceCodePrefix } : [Order.InvoiceCodePrefix];
+        var codes = await codeGenerator.IssueAsync([.. orderPrefixes, .. receiptPrefixes], transactionToken);
+        var receiptCodes = codes.Skip(orderPrefixes.Length).ToList();
+        var now = timeProvider.GetUtcNow();
+
+        Order order;
+        if (draft is null)
+        {
+            order = Order.CreateCompleted(
+                codes[0],
+                codes[1],
+                command.Order.ClientOrderId,
+                command.PaymentAttemptId,
+                content,
+                command.ExpectedAmountDue,
+                parts,
+                actor.UserId,
+                now);
+            orders.Add(order);
+        }
+        else
+        {
+            order = draft;
+            orders.RemoveLines(order.CompleteDraft(codes[0], command.PaymentAttemptId, content, command.ExpectedAmountDue, parts, actor.UserId, now));
+        }
+
+        // Lưu để có id khoản thanh toán cho phiếu thu (9.3: phiếu BAN_HANG trỏ tới khoản thanh toán)
+        await unitOfWork.SaveChangesAsync(transactionToken);
+        for (var index = 0; index < order.Payments.Count; index++)
+        {
+            var payment = order.Payments[index];
+            fundEntries.Add(FundEntry.ForSale(
+                receiptCodes[index],
+                payment.FundId,
+                order.Id,
+                payment.Id,
+                payment.Amount,
+                order.InvoiceCode!,
+                actor.UserId,
+                order.CompletedAt!.Value));
+        }
+
+        return order;
+    }
+}

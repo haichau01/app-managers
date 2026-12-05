@@ -58,6 +58,7 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             order.CreatedAt,
             names[order.CreatedById],
             order.CompletedAt,
+            order.CollectedById,
             NameOf(names, order.CollectedById),
             order.CancelledAt,
             NameOf(names, order.CancelledById),

@@ -59,6 +59,7 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Giá sau giảm của sản phẩm | `ProductPricing.DiscountedPrice` | `CarWash.Domain/Catalog`; React: `discountedPrice` ở `calculations/` |
 | Tính tiền đơn (quy tắc 1–7) | `OrderPricing` | `CarWash.Domain/Sales`; React: `priceOrder` ở `calculations/orderPricing.ts` |
 | Thanh toán kết hợp, tiền thối (quy tắc 13–15) | `PaymentSettlement` | `CarWash.Domain/Sales`; React: `settlePayment` ở `calculations/paymentSettlement.ts` |
+| Kiểm tra bước 2–5 khi thanh toán (4.3) | `CheckoutPolicy` | `CarWash.Domain/Sales`; trả `Proceed`, `Replay`, `Reject` |
 | Nơi duy nhất ghi tồn kho | `Inventory.StockLedger` | |
 | Tạo giao dịch quỹ theo loại | `FundEntry.ForSale`, `ForDebtCollection`, `ForRefund`, `ForStockPurchase`, `ForManual`, `ForTransfer` | Nhận mã phiếu đã cấp |
 | So nội dung khi gửi lại phiếu | `IdempotencyCheck` | `CarWash.Domain/Common`; kết quả `New`, `Replay`, `Conflict` |
@@ -79,6 +80,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
 | Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
 | Lưu tạm, huỷ đơn lưu tạm | `SaveDraft`, `CancelDraft` | `POST /orders/drafts`, `/cancel-draft` | Cả hai vai trò |
+| Thanh toán | `Checkout` | `POST /orders/checkout` | Cả hai vai trò; trả hoá đơn |
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
@@ -173,6 +175,13 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Dòng mới gửi đơn giá khác giá hiện tại của sản phẩm (6.1 quy tắc 11); kèm `productId` | `PRICE_CHANGED` | `Conflict` |
 | Mã chống trùng của đơn không phải UUID | `INVALID_CLIENT_ORDER_ID` | `Invalid` |
 | Thu ngân xem đơn ngoài phạm vi bảng 2.2 | `ORDER_NOT_VISIBLE` | `Forbidden` |
+| Thanh toán đơn đã có hoá đơn bằng mã lần thanh toán khác (4.3 bước 3); kèm `orderId`, `completedAt` | `ALREADY_PAID` | `Conflict` |
+| Thanh toán đơn đã huỷ (4.3 bước 4) | `ORDER_CANCELLED` | `Conflict` |
+| Số phải trả app gửi khác số máy chủ tính lại; kèm `amountDue` | `AMOUNT_MISMATCH` | `Conflict` |
+| Mã lần thanh toán không phải UUID | `INVALID_PAYMENT_ATTEMPT_ID` | `Invalid` |
+| Mã lần thanh toán đã dùng cho đơn khác (lỗi phía app) | `PAYMENT_ATTEMPT_REUSED` | `Conflict` |
+| Hình thức hoặc quỹ nhận tiền không có, ngừng dùng hoặc sai loại (M06) | `PAYMENT_METHOD_UNAVAILABLE` | `Conflict` |
+| Chuyển khoản mà không chọn tài khoản, hình thức không có tài khoản, tiệm chưa có tài khoản mặc định (M06) | `NO_RECEIVING_ACCOUNT` | `Invalid` |
 
 ## Việc ghi nhật ký
 

@@ -21,6 +21,7 @@ internal static class OrderEndpoints
         var orders = endpoints.MapGroup("/orders");
 
         orders.MapPost("/drafts", SaveDraftAsync);
+        orders.MapPost("/checkout", CheckoutAsync);
         orders.MapGet("/{orderId:long}", GetAsync);
         orders.MapPost("/{orderId:long}/cancel-draft", CancelDraftAsync);
 
@@ -40,8 +41,25 @@ internal static class OrderEndpoints
         }
 
         var actor = SalesActors.From(user);
-        var orderId = await handler.HandleAsync(body.ToCommand(), actor, cancellationToken);
+        var orderId = await handler.HandleAsync(body.ToInput(), actor, cancellationToken);
         return Results.Ok(await view.GetAsync(orderId, actor, cancellationToken));
+    }
+
+    private static async Task<IResult> CheckoutAsync(
+        CheckoutBody body,
+        ClaimsPrincipal user,
+        CheckoutHandler handler,
+        OrderViewService view,
+        CancellationToken cancellationToken)
+    {
+        if (Validate(body) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var actor = SalesActors.From(user);
+        var result = await handler.HandleAsync(body.ToCommand(), actor, cancellationToken);
+        return Results.Ok(await view.GetCheckoutResultAsync(result, actor, cancellationToken));
     }
 
     private static Task<OrderDetail> GetAsync(long orderId, ClaimsPrincipal user, OrderViewService view, CancellationToken cancellationToken) =>
@@ -58,10 +76,43 @@ internal static class OrderEndpoints
         return Results.NoContent();
     }
 
-    // Kiểm tra hình thức: thiếu trường, kiểu lạ là lỗi phía app (mục 1 thiết kế source base, "Kiểm tra dữ liệu")
+    private static IResult? Validate(CheckoutBody body)
+    {
+        var errors = OrderErrors(body.Order);
+        if (string.IsNullOrWhiteSpace(body.PaymentAttemptId))
+        {
+            errors["paymentAttemptId"] = ["Thiếu mã lần thanh toán."];
+        }
+
+        if (body.ExpectedAmountDue is null)
+        {
+            errors["expectedAmountDue"] = ["Thiếu số phải trả app đang hiện."];
+        }
+
+        if (body.Payments is null || body.Payments.Any(payment => payment.PaymentMethodId is null || payment.Amount is null))
+        {
+            errors["payments"] = ["Mỗi khoản cần hình thức và số tiền."];
+        }
+
+        return errors.Count == 0 ? null : Results.ValidationProblem(errors);
+    }
+
     private static IResult? Validate(SaveDraftBody body)
     {
+        var errors = OrderErrors(body);
+        return errors.Count == 0 ? null : Results.ValidationProblem(errors);
+    }
+
+    // Kiểm tra hình thức: thiếu trường, kiểu lạ là lỗi phía app (mục 1 thiết kế source base, "Kiểm tra dữ liệu")
+    private static Dictionary<string, string[]> OrderErrors(SaveDraftBody? body)
+    {
         var errors = new Dictionary<string, string[]>();
+        if (body is null)
+        {
+            errors["order"] = ["Thiếu nội dung đơn."];
+            return errors;
+        }
+
         if (string.IsNullOrWhiteSpace(body.ClientOrderId))
         {
             errors["clientOrderId"] = ["Thiếu mã chống trùng của đơn."];
@@ -89,7 +140,7 @@ internal static class OrderEndpoints
             }
         }
 
-        return errors.Count == 0 ? null : Results.ValidationProblem(errors);
+        return errors;
     }
 
     internal sealed record SaveDraftLineBody(
@@ -114,8 +165,8 @@ internal static class OrderEndpoints
         decimal? OrderDiscountPercent,
         IReadOnlyList<SaveDraftLineBody>? Lines)
     {
-        // Chỉ gọi sau Validate
-        public SaveDraftCommand ToCommand() => new(
+        // Chỉ gọi sau kiểm tra OrderErrors
+        public OrderInput ToInput() => new(
             ClientOrderId!.Trim(),
             Version,
             LicensePlate,
@@ -134,6 +185,19 @@ internal static class OrderEndpoints
                 line.DiscountPercent,
                 line.NewPrice,
                 line.Note))]);
+    }
+
+    internal sealed record PaymentBody(long? PaymentMethodId, long? FundId, long? Amount);
+
+    /// <summary>Thanh toán: nội dung đơn app đang giữ, mã lần thanh toán, số phải trả app đang hiện, các khoản.</summary>
+    internal sealed record CheckoutBody(SaveDraftBody? Order, string? PaymentAttemptId, long? ExpectedAmountDue, IReadOnlyList<PaymentBody>? Payments)
+    {
+        // Chỉ gọi sau Validate
+        public CheckoutCommand ToCommand() => new(
+            Order!.ToInput(),
+            PaymentAttemptId!.Trim(),
+            ExpectedAmountDue!.Value,
+            [.. Payments!.Select(payment => new PaymentInput(payment.PaymentMethodId!.Value, payment.FundId, payment.Amount!.Value))]);
     }
 
     internal sealed record CancelDraftBody(string? Reason);

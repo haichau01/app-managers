@@ -13,7 +13,6 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(payment => payment.PaymentMethodName).HasMaxLength(50);
 
-        builder.HasOne<Order>().WithMany().HasForeignKey(payment => payment.OrderId);
         builder.HasOne<PaymentMethod>().WithMany().HasForeignKey(payment => payment.PaymentMethodId);
         builder.HasOne<Fund>().WithMany().HasForeignKey(payment => payment.FundId);
     }

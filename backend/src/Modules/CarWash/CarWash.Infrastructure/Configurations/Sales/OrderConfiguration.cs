@@ -73,6 +73,8 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         // Dòng hàng thuộc đơn: nạp cùng đơn, lưu cùng đơn
         builder.HasMany(order => order.Lines).WithOne().HasForeignKey(line => line.OrderId);
         builder.Navigation(order => order.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.HasMany(order => order.Payments).WithOne().HasForeignKey(payment => payment.OrderId);
+        builder.Navigation(order => order.Payments).UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CollectedById);

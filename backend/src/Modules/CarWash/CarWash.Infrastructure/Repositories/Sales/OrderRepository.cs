@@ -16,6 +16,7 @@ internal sealed class OrderRepository(AppDbContext dbContext) : IOrderRepository
     public Task<Order?> FindForChangeAsync(long orderId, CancellationToken cancellationToken) =>
         dbContext.Set<Order>()
             .Include(order => order.Lines)
+            .Include(order => order.Payments)
             .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);
 
     public void Add(Order order) => dbContext.Set<Order>().Add(order);

@@ -141,6 +141,8 @@ public sealed class CashbookEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task DeactivatedPaymentMethodCanBeActivatedAgain()
     {
         using var owner = await SignInOwnerAsync();
+        // Thêm một hình thức khác để hình thức của test không phải hình thức cuối cùng (M20)
+        await CreatePaymentMethodAsync(owner, UniqueName("Tiền mặt"), "CASH", null);
         var methodId = await CreatePaymentMethodAsync(owner, UniqueName("Ví"), "BANK_TRANSFER", null);
 
         var deactivate = await owner.SendAsync(HttpMethod.Post, $"{PaymentMethodsPath}/{methodId}/deactivate");

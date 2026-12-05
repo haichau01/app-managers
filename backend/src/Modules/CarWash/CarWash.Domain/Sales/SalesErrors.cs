@@ -20,6 +20,20 @@ public static class SalesErrors
     public const string OrderVersionConflictCode = "ORDER_VERSION_CONFLICT";
     public const string PriceChangedCode = "PRICE_CHANGED";
     public const string InvalidClientOrderIdCode = "INVALID_CLIENT_ORDER_ID";
+    public const string AlreadyPaidCode = "ALREADY_PAID";
+    public const string OrderCancelledCode = "ORDER_CANCELLED";
+    public const string AmountMismatchCode = "AMOUNT_MISMATCH";
+    public const string InvalidPaymentAttemptIdCode = "INVALID_PAYMENT_ATTEMPT_ID";
+    public const string PaymentAttemptReusedCode = "PAYMENT_ATTEMPT_REUSED";
+    public const string PaymentMethodUnavailableCode = "PAYMENT_METHOD_UNAVAILABLE";
+    public const string NoReceivingAccountCode = "NO_RECEIVING_ACCOUNT";
+
+    /// <summary>Dữ liệu kèm lỗi <see cref="AlreadyPaidCode"/>: hoá đơn để mở và giờ thu, cho câu "lúc 13:46" (4.3 bước 3).</summary>
+    public const string OrderIdDetail = "orderId";
+    public const string CompletedAtDetail = "completedAt";
+
+    /// <summary>Dữ liệu kèm lỗi <see cref="AmountMismatchCode"/>: số máy chủ tính.</summary>
+    public const string AmountDueDetail = "amountDue";
 
     /// <summary>Dữ liệu kèm lỗi <see cref="OrderNotDraftCode"/>: trạng thái mới, để app báo đúng (4.3, N32).</summary>
     public const string StatusDetail = "status";
@@ -93,4 +107,33 @@ public static class SalesErrors
 
     public static BusinessRuleException InvalidClientOrderId() =>
         new(BusinessRuleKind.Invalid, InvalidClientOrderIdCode, "Mã chống trùng của đơn phải là UUID.");
+
+    public static BusinessRuleException AlreadyPaid(long orderId, DateTimeOffset completedAt) =>
+        new(
+            BusinessRuleKind.Conflict,
+            AlreadyPaidCode,
+            "Đơn đã được thu tiền trên máy khác. Đừng thu thêm tiền.",
+            new Dictionary<string, object?> { [OrderIdDetail] = orderId, [CompletedAtDetail] = completedAt });
+
+    public static BusinessRuleException OrderCancelled() =>
+        new(BusinessRuleKind.Conflict, OrderCancelledCode, "Đơn đã bị huỷ, không thu tiền được.");
+
+    public static BusinessRuleException AmountMismatch(long amountDue) =>
+        new(
+            BusinessRuleKind.Conflict,
+            AmountMismatchCode,
+            "Số phải trả đã thay đổi. Tải lại đơn rồi kiểm tra trước khi thu tiền.",
+            new Dictionary<string, object?> { [AmountDueDetail] = amountDue });
+
+    public static BusinessRuleException InvalidPaymentAttemptId() =>
+        new(BusinessRuleKind.Invalid, InvalidPaymentAttemptIdCode, "Mã lần thanh toán phải là UUID.");
+
+    public static BusinessRuleException PaymentAttemptReused() =>
+        new(BusinessRuleKind.Conflict, PaymentAttemptReusedCode, "Mã lần thanh toán đã dùng cho đơn khác. Mở lại màn thanh toán.");
+
+    public static BusinessRuleException PaymentMethodUnavailable() =>
+        new(BusinessRuleKind.Conflict, PaymentMethodUnavailableCode, "Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán.");
+
+    public static BusinessRuleException NoReceivingAccount() =>
+        new(BusinessRuleKind.Invalid, NoReceivingAccountCode, "Chưa có tài khoản nhận tiền. Chọn tài khoản hoặc nhờ chủ tiệm thêm.");
 }

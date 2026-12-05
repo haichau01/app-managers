@@ -24,6 +24,7 @@ public sealed record OrderDetail(
     DateTimeOffset CreatedAt,
     string CreatedByName,
     DateTimeOffset? CompletedAt,
+    long? CollectedById,
     string? CollectedByName,
     DateTimeOffset? CancelledAt,
     string? CancelledByName,

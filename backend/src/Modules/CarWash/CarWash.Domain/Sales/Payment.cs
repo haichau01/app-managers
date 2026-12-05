@@ -20,4 +20,14 @@ public sealed class Payment
     public long Amount { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
+
+    /// <param name="amountKept">Số thực giữ lại, đã trừ tiền thối (9.3).</param>
+    internal static Payment Create(PaymentPart part, long amountKept, DateTimeOffset now) => new()
+    {
+        PaymentMethodId = part.PaymentMethodId,
+        FundId = part.FundId,
+        PaymentMethodName = part.PaymentMethodName,
+        Amount = amountKept,
+        CreatedAt = now,
+    };
 }

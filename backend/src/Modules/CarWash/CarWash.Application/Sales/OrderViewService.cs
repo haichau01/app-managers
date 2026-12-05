@@ -10,12 +10,24 @@ public sealed class OrderViewService(ISalesQueries salesQueries, TimeProvider ti
 
     public async Task<OrderDetail> GetAsync(long orderId, SalesActor actor, CancellationToken cancellationToken)
     {
-        var order = await salesQueries.FindOrderAsync(orderId, cancellationToken) ?? throw SalesErrors.OrderNotFound();
-        if (!OrderVisibility.CanSee(actor, order, timeProvider.GetUtcNow()))
-        {
-            throw new BusinessRuleException(BusinessRuleKind.Forbidden, OrderNotVisibleCode, "Bạn không có quyền xem đơn này.");
-        }
-
-        return order;
+        var order = await FindAsync(orderId, cancellationToken);
+        return OrderVisibility.CanSee(actor, order, timeProvider.GetUtcNow()) ? order : throw NotVisible();
     }
+
+    /// <summary>
+    /// Hoá đơn trả về sau khi thanh toán. Gửi lại sang ngày sau (mạng chậm qua 0 giờ): người đã thu vẫn nhận đủ hoá đơn,
+    /// để không thu tiền lần nữa (T40, mục 4.3 bước 2).
+    /// </summary>
+    public async Task<OrderDetail> GetCheckoutResultAsync(CheckoutResult result, SalesActor actor, CancellationToken cancellationToken)
+    {
+        var order = await FindAsync(result.OrderId, cancellationToken);
+        var isOwnCollection = order.CollectedById == actor.UserId;
+        return isOwnCollection || OrderVisibility.CanSee(actor, order, timeProvider.GetUtcNow()) ? order : throw NotVisible();
+    }
+
+    private static BusinessRuleException NotVisible() =>
+        new(BusinessRuleKind.Forbidden, OrderNotVisibleCode, "Bạn không có quyền xem đơn này.");
+
+    private async Task<OrderDetail> FindAsync(long orderId, CancellationToken cancellationToken) =>
+        await salesQueries.FindOrderAsync(orderId, cancellationToken) ?? throw SalesErrors.OrderNotFound();
 }
