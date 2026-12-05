@@ -429,6 +429,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("is_default");
 
+                    b.HasIndex(new[] { "Name", "BusinessLine" }, "ux_funds_name_business_line")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex(new[] { "Name", "BusinessLine" }, "ux_funds_name_business_line"), new[] { "case_insensitive" });
+
                     b.ToTable("funds", null, t =>
                         {
                             t.HasCheckConstraint("ck_funds_business_line", "business_line IN ('CAR_WASH')");
@@ -652,9 +657,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("DefaultFundId")
                         .HasDatabaseName("ix_payment_methods_default_fund_id");
 
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ux_payment_methods_name");
+                    b.HasIndex(new[] { "Name" }, "ux_payment_methods_name")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex(new[] { "Name" }, "ux_payment_methods_name"), new[] { "case_insensitive" });
 
                     b.ToTable("payment_methods", null, t =>
                         {

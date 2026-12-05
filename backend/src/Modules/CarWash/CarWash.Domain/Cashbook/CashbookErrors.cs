@@ -1,0 +1,61 @@
+using AppManagers.Shared.Common;
+
+namespace CarWash.Domain.Cashbook;
+
+/// <summary>Mã lỗi của quỹ, tài khoản, hình thức thanh toán (.claude/glossary.md), câu báo theo M13, M20.</summary>
+public static class CashbookErrors
+{
+    public const string FundNotFoundCode = "FUND_NOT_FOUND";
+    public const string FundNameTakenCode = "FUND_NAME_TAKEN";
+    public const string InvalidBankDetailsCode = "INVALID_BANK_DETAILS";
+    public const string DefaultFundCannotBeDeactivatedCode = "DEFAULT_FUND_CANNOT_BE_DEACTIVATED";
+    public const string FundUsedByPaymentMethodCode = "FUND_USED_BY_PAYMENT_METHOD";
+    public const string PaymentMethodNotFoundCode = "PAYMENT_METHOD_NOT_FOUND";
+    public const string PaymentMethodNameTakenCode = "PAYMENT_METHOD_NAME_TAKEN";
+    public const string PaymentMethodKindLockedCode = "PAYMENT_METHOD_KIND_LOCKED";
+    public const string LastPaymentMethodCode = "LAST_PAYMENT_METHOD";
+    public const string InvalidDefaultFundCode = "INVALID_DEFAULT_FUND";
+
+    /// <summary>Tên trường kèm lỗi <see cref="FundUsedByPaymentMethodCode"/>: tên hình thức đang dùng tài khoản.</summary>
+    public const string PaymentMethodNameDetail = "paymentMethodName";
+
+    public static BusinessRuleException FundNotFound() =>
+        new(BusinessRuleKind.NotFound, FundNotFoundCode, "Không có tài khoản này.");
+
+    public static BusinessRuleException FundNameTaken() =>
+        new(BusinessRuleKind.Conflict, FundNameTakenCode, "Đã có quỹ hoặc tài khoản cùng tên.");
+
+    public static BusinessRuleException InvalidBankDetails() =>
+        new(
+            BusinessRuleKind.Invalid,
+            InvalidBankDetailsCode,
+            $"Tên ngân hàng tối đa {Fund.MaxBankNameLength} ký tự, số tài khoản tối đa {Fund.MaxAccountNumberLength} ký tự.");
+
+    public static BusinessRuleException DefaultFundCannotBeDeactivated() =>
+        new(
+            BusinessRuleKind.Conflict,
+            DefaultFundCannotBeDeactivatedCode,
+            "Đây là tài khoản mặc định. Hãy đặt tài khoản khác làm mặc định trước khi ngừng dùng.");
+
+    public static BusinessRuleException FundUsedByPaymentMethod(string paymentMethodName) =>
+        new(
+            BusinessRuleKind.Conflict,
+            FundUsedByPaymentMethodCode,
+            $"Hình thức \"{paymentMethodName}\" đang nhận tiền vào tài khoản này. Hãy đổi tài khoản của hình thức đó trước.",
+            new Dictionary<string, object?> { [PaymentMethodNameDetail] = paymentMethodName });
+
+    public static BusinessRuleException PaymentMethodNotFound() =>
+        new(BusinessRuleKind.NotFound, PaymentMethodNotFoundCode, "Không có hình thức thanh toán này.");
+
+    public static BusinessRuleException PaymentMethodNameTaken() =>
+        new(BusinessRuleKind.Conflict, PaymentMethodNameTakenCode, "Đã có hình thức thanh toán cùng tên.");
+
+    public static BusinessRuleException PaymentMethodKindLocked() =>
+        new(BusinessRuleKind.Conflict, PaymentMethodKindLockedCode, "Hình thức đã dùng để thu tiền nên không đổi loại được.");
+
+    public static BusinessRuleException LastPaymentMethod() =>
+        new(BusinessRuleKind.Conflict, LastPaymentMethodCode, "Phải còn ít nhất một hình thức thanh toán đang dùng.");
+
+    public static BusinessRuleException InvalidDefaultFund() =>
+        new(BusinessRuleKind.Invalid, InvalidDefaultFundCode, "Chọn một tài khoản đang dùng để nhận tiền.");
+}

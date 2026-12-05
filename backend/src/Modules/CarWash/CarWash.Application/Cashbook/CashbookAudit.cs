@@ -1,0 +1,13 @@
+namespace CarWash.Application.Cashbook;
+
+/// <summary>Tên việc nhật ký về quỹ và hình thức thanh toán (.claude/glossary.md).</summary>
+internal static class CashbookAudit
+{
+    public const string FundsTable = "funds";
+    public const string PaymentMethodsTable = "payment_methods";
+
+    public const string CreateFundAction = "CREATE_FUND";
+    public const string UpdateFundAction = "UPDATE_FUND";
+    public const string CreatePaymentMethodAction = "CREATE_PAYMENT_METHOD";
+    public const string UpdatePaymentMethodAction = "UPDATE_PAYMENT_METHOD";
+}

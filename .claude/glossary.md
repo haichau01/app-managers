@@ -76,6 +76,8 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
 | Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
+| Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
+| Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
 
 ## Mã lỗi API chung
 
@@ -137,6 +139,16 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Giảm VNĐ âm hoặc lớn hơn giá bán; giảm % ngoài 0–100 hoặc quá 2 số lẻ (mục 5.2) | `INVALID_DISCOUNT` | `Invalid` |
 | Đơn vị quá 20 ký tự (mục 5.2) | `INVALID_UNIT` | `Invalid` |
 | Xoá sản phẩm đã có trong đơn, chỉ ngừng bán được (F06) | `PRODUCT_HAS_SALES` | `Conflict` |
+| Quỹ, tài khoản không có (M13) | `FUND_NOT_FOUND` | `NotFound` |
+| Tên quỹ, tài khoản trùng, không phân biệt hoa thường (M13) | `FUND_NAME_TAKEN` | `Conflict` |
+| Tên ngân hàng quá 100 ký tự, số tài khoản quá 30 ký tự (M13) | `INVALID_BANK_DETAILS` | `Invalid` |
+| Ngừng dùng tài khoản mặc định (M13) | `DEFAULT_FUND_CANNOT_BE_DEACTIVATED` | `Conflict` |
+| Ngừng dùng tài khoản đang là tài khoản nhận tiền của một hình thức đang dùng | `FUND_USED_BY_PAYMENT_METHOD` | `Conflict` |
+| Hình thức thanh toán không có (M20) | `PAYMENT_METHOD_NOT_FOUND` | `NotFound` |
+| Tên hình thức thanh toán trùng, không phân biệt hoa thường (M20) | `PAYMENT_METHOD_NAME_TAKEN` | `Conflict` |
+| Đổi loại hình thức đã dùng để thu tiền (M20) | `PAYMENT_METHOD_KIND_LOCKED` | `Conflict` |
+| Ngừng dùng hình thức thanh toán cuối cùng (M20) | `LAST_PAYMENT_METHOD` | `Conflict` |
+| Tài khoản nhận tiền không phải tài khoản đang dùng (M20, M13) | `INVALID_DEFAULT_FUND` | `Invalid` |
 
 ## Việc ghi nhật ký
 
@@ -161,6 +173,10 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Thêm sản phẩm (M11) | `CREATE_PRODUCT` |
 | Sửa sản phẩm, ngừng bán, bán lại (M11) | `UPDATE_PRODUCT` |
 | Xoá sản phẩm (M11) | `DELETE_PRODUCT` |
+| Thêm tài khoản nhận tiền (M13) | `CREATE_FUND` |
+| Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản (M13) | `UPDATE_FUND` |
+| Thêm hình thức thanh toán (M20) | `CREATE_PAYMENT_METHOD` |
+| Sửa, ngừng dùng, dùng lại hình thức thanh toán (M20) | `UPDATE_PAYMENT_METHOD` |
 
 ## Giá trị enum
 

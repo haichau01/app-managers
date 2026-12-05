@@ -1,3 +1,4 @@
+using CarWash.Api.Cashbook;
 using CarWash.Api.Catalog;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
@@ -12,6 +13,8 @@ public static class CarWashEndpoints
         var carWash = endpoints.MapGroup("/api/car-wash");
         carWash.MapCategoryEndpoints();
         carWash.MapProductEndpoints();
+        carWash.MapFundEndpoints();
+        carWash.MapPaymentMethodEndpoints();
         return endpoints;
     }
 }

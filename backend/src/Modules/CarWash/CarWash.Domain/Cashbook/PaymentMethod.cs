@@ -14,7 +14,7 @@ public sealed class PaymentMethod
     /// <param name="defaultFundId">Tiền mặt luôn là quỹ tiền mặt; chuyển khoản để trống thì dùng tài khoản mặc định (mục 9.3).</param>
     public static PaymentMethod Create(string name, PaymentMethodKind kind, long? defaultFundId, int sortOrder, DateTimeOffset now) => new()
     {
-        Name = NameRules.RequireName(name, MaxNameLength, "Tên hình thức thanh toán"),
+        Name = ValidName(name),
         Kind = kind,
         DefaultFundId = defaultFundId,
         SortOrder = sortOrder,
@@ -38,4 +38,26 @@ public sealed class PaymentMethod
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    public static string ValidName(string name) => NameRules.RequireName(name, MaxNameLength, "Tên hình thức thanh toán");
+
+    internal void Update(string validName, PaymentMethodKind kind, long? defaultFundId, DateTimeOffset now)
+    {
+        Name = validName;
+        Kind = kind;
+        DefaultFundId = defaultFundId;
+        UpdatedAt = now;
+    }
+
+    internal void Deactivate(DateTimeOffset now)
+    {
+        IsActive = false;
+        UpdatedAt = now;
+    }
+
+    internal void Activate(DateTimeOffset now)
+    {
+        IsActive = true;
+        UpdatedAt = now;
+    }
 }

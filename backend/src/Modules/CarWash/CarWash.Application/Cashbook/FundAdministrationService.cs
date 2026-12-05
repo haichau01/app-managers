@@ -1,0 +1,120 @@
+using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Common;
+using CarWash.Domain.Cashbook;
+using CarWash.Domain.Common;
+
+namespace CarWash.Application.Cashbook;
+
+/// <summary>Chủ tiệm quản lý tài khoản nhận tiền ở M13, phần form, chưa có số dư (giai đoạn 2; F17).</summary>
+public sealed class FundAdministrationService(
+    IUnitOfWork unitOfWork,
+    CashbookSettingsLock settingsLock,
+    IFundRepository funds,
+    ICashbookQueries cashbookQueries,
+    IAuditLogger auditLogger,
+    TimeProvider timeProvider)
+{
+    private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
+
+    public Task<IReadOnlyList<FundSummary>> ListAsync(CancellationToken cancellationToken) =>
+        cashbookQueries.ListFundsAsync(CurrentBusinessLine, cancellationToken);
+
+    /// <returns>Id của tài khoản mới.</returns>
+    public Task<long> CreateBankAccountAsync(BankAccountInput input, bool makeDefault, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var details = input.ToDetails();
+                var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
+                var now = timeProvider.GetUtcNow();
+                var account = settings.AddBankAccount(details, VietnamClock.DateOf(now), now);
+                funds.Add(account);
+
+                // Lưu để có id ghi vào nhật ký
+                await unitOfWork.SaveChangesAsync(transactionToken);
+                if (makeDefault)
+                {
+                    await SetDefaultAsync(settings, account, now, transactionToken);
+                }
+
+                auditLogger.Log(CashbookAudit.CreateFundAction, CashbookAudit.FundsTable, account.Id, null, AuditSnapshot.Of(account));
+                return account.Id;
+            },
+            cancellationToken);
+
+    public Task UpdateBankAccountAsync(long fundId, BankAccountInput input, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var details = input.ToDetails();
+                var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
+                var account = settings.GetBankAccount(fundId);
+                var before = AuditSnapshot.Of(account);
+
+                settings.UpdateBankAccount(fundId, details, timeProvider.GetUtcNow());
+
+                LogIfChanged(account.Id, before, AuditSnapshot.Of(account));
+            },
+            cancellationToken);
+
+    /// <summary>Tài khoản cũ hết là mặc định; nhật ký chỉ ghi tài khoản được bấm.</summary>
+    public Task SetDefaultAsync(long fundId, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
+                var account = settings.GetBankAccount(fundId);
+                var before = AuditSnapshot.Of(account);
+
+                await SetDefaultAsync(settings, account, timeProvider.GetUtcNow(), transactionToken);
+
+                LogIfChanged(account.Id, before, AuditSnapshot.Of(account));
+            },
+            cancellationToken);
+
+    public Task DeactivateAsync(long fundId, CancellationToken cancellationToken) =>
+        ChangeAsync(fundId, (settings, now) => settings.DeactivateAccount(fundId, now), cancellationToken);
+
+    public Task ActivateAsync(long fundId, CancellationToken cancellationToken) =>
+        ChangeAsync(fundId, (settings, now) => settings.ActivateAccount(fundId, now), cancellationToken);
+
+    private async Task SetDefaultAsync(CashbookSettings settings, Fund account, DateTimeOffset now, CancellationToken transactionToken)
+    {
+        if (!settings.ReleaseDefaultFor(account, now))
+        {
+            return;
+        }
+
+        // Chỉ mục "một mặc định" kiểm tra từng dòng: bỏ mặc định cũ xuống trước rồi mới đặt mặc định mới
+        await unitOfWork.SaveChangesAsync(transactionToken);
+        settings.MakeDefaultAccount(account, now);
+    }
+
+    private Task ChangeAsync(long fundId, Func<CashbookSettings, DateTimeOffset, bool> change, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
+                var account = settings.GetBankAccount(fundId);
+                var before = AuditSnapshot.Of(account);
+
+                change(settings, timeProvider.GetUtcNow());
+
+                LogIfChanged(account.Id, before, AuditSnapshot.Of(account));
+            },
+            cancellationToken);
+
+    // Bấm lại khi máy khác đã đổi trước: không có gì đổi thì không ghi nhật ký
+    private void LogIfChanged(long fundId, AuditSnapshot before, AuditSnapshot after)
+    {
+        if (before != after)
+        {
+            auditLogger.Log(CashbookAudit.UpdateFundAction, CashbookAudit.FundsTable, fundId, before, after);
+        }
+    }
+
+    private sealed record AuditSnapshot(string Name, string? BankName, string? AccountNumber, bool IsDefault, bool IsActive)
+    {
+        public static AuditSnapshot Of(Fund fund) => new(fund.Name, fund.BankName, fund.AccountNumber, fund.IsDefault, fund.IsActive);
+    }
+}

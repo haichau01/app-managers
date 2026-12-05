@@ -16,6 +16,9 @@ public static class CarWashModule
         services.AddScoped<CategoryTreeLock>();
         services.AddScoped<CategoryAdministrationService>();
         services.AddScoped<ProductAdministrationService>();
+        services.AddScoped<CashbookSettingsLock>();
+        services.AddScoped<FundAdministrationService>();
+        services.AddScoped<PaymentMethodAdministrationService>();
         return services;
     }
 }

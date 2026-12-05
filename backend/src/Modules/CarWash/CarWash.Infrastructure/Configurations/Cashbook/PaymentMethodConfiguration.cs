@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence;
 using CarWash.Domain.Cashbook;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -13,6 +14,7 @@ internal sealed class PaymentMethodConfiguration : IEntityTypeConfiguration<Paym
         builder.Property(method => method.Name).HasMaxLength(PaymentMethod.MaxNameLength);
 
         builder.HasOne<Fund>().WithMany().HasForeignKey(method => method.DefaultFundId);
-        builder.HasIndex(method => method.Name).IsUnique();
+        // Tên không trùng, không phân biệt hoa thường (M20)
+        builder.HasIndex(method => method.Name, "ux_payment_methods_name").IsUnique().UseCollation(DatabaseCollations.CaseInsensitive);
     }
 }

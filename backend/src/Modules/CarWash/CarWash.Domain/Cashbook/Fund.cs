@@ -7,6 +7,8 @@ namespace CarWash.Domain.Cashbook;
 public sealed class Fund
 {
     public const int MaxNameLength = 50;
+    public const int MaxBankNameLength = 100;
+    public const int MaxAccountNumberLength = 30;
 
     private Fund()
     {
@@ -17,6 +19,23 @@ public sealed class Fund
     {
         Name = NameRules.RequireName(name, MaxNameLength, "Tên quỹ"),
         Kind = FundKind.Cash,
+        StartDate = startDate,
+        IsActive = true,
+        BusinessLine = BusinessLine.CarWash,
+        CreatedAt = now,
+        UpdatedAt = now,
+    };
+
+    /// <summary>
+    /// Tài khoản nhận tiền (M13). Giai đoạn 2 chưa nhập số dư ban đầu: số dư 0, ngày bắt đầu là ngày tạo, nên không có
+    /// giao dịch nào trước ngày bắt đầu. Kiểm tra trùng tên, tài khoản mặc định ở <see cref="CashbookSettings"/>.
+    /// </summary>
+    internal static Fund CreateBankAccount(BankAccountDetails details, DateOnly startDate, DateTimeOffset now) => new()
+    {
+        Name = details.Name,
+        Kind = FundKind.BankAccount,
+        BankName = details.BankName,
+        AccountNumber = details.AccountNumber,
         StartDate = startDate,
         IsActive = true,
         BusinessLine = BusinessLine.CarWash,
@@ -47,4 +66,50 @@ public sealed class Fund
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    public bool IsBankAccount => Kind == FundKind.BankAccount;
+
+    internal void UpdateAccountDetails(BankAccountDetails details, DateTimeOffset now)
+    {
+        EnsureBankAccount();
+        Name = details.Name;
+        BankName = details.BankName;
+        AccountNumber = details.AccountNumber;
+        UpdatedAt = now;
+    }
+
+    internal void MakeDefault(DateTimeOffset now)
+    {
+        EnsureBankAccount();
+        IsDefault = true;
+        UpdatedAt = now;
+    }
+
+    internal void ClearDefault(DateTimeOffset now)
+    {
+        IsDefault = false;
+        UpdatedAt = now;
+    }
+
+    internal void Deactivate(DateTimeOffset now)
+    {
+        EnsureBankAccount();
+        IsActive = false;
+        UpdatedAt = now;
+    }
+
+    internal void Activate(DateTimeOffset now)
+    {
+        IsActive = true;
+        UpdatedAt = now;
+    }
+
+    // Quỹ tiền mặt luôn có và luôn dùng (9.3, 9.5): gọi nhầm là lỗi lập trình
+    private void EnsureBankAccount()
+    {
+        if (!IsBankAccount)
+        {
+            throw new InvalidOperationException("Chỉ tài khoản mới sửa, đặt mặc định hay ngừng dùng được.");
+        }
+    }
 }

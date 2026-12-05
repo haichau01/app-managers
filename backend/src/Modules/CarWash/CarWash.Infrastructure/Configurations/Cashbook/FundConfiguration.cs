@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence;
 using CarWash.Domain.Cashbook;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -21,6 +22,10 @@ internal sealed class FundConfiguration : IEntityTypeConfiguration<Fund>
         builder.HasIndex(fund => fund.BusinessLine, "ux_funds_business_line_cash")
             .IsUnique()
             .HasFilter("kind = 'CASH'");
+        // Tên gợi nhớ không trùng trong mảng, không phân biệt hoa thường (M13)
+        builder.HasIndex(fund => new { fund.Name, fund.BusinessLine }, "ux_funds_name_business_line")
+            .IsUnique()
+            .UseCollation(DatabaseCollations.CaseInsensitive);
         builder.HasIndex(fund => fund.BusinessLine, "ux_funds_business_line_default")
             .IsUnique()
             .HasFilter("is_default");

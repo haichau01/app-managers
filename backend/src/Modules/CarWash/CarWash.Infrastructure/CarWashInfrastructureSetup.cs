@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
+using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
 using CarWash.Infrastructure.Queries;
 using CarWash.Infrastructure.Repositories.Cashbook;
@@ -21,11 +22,15 @@ public static class CarWashInfrastructureSetup
         // Chỉ vi phạm khi xoá sản phẩm đã có trong đơn: thêm dòng đơn khoá sản phẩm và kiểm tra còn sản phẩm trước
         services.AddSingleton(new KnownConstraint("fk_order_lines_product_id", ProductErrors.HasSales));
 
+        services.AddSingleton(new KnownConstraint("ux_funds_name_business_line", CashbookErrors.FundNameTaken));
+        services.AddSingleton(new KnownConstraint("ux_payment_methods_name", CashbookErrors.PaymentMethodNameTaken));
+
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IFundRepository, FundRepository>();
         services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
+        services.AddScoped<ICashbookQueries, CashbookQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         return services;
     }
