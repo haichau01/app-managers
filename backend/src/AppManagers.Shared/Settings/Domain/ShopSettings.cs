@@ -44,8 +44,8 @@ public sealed partial class ShopSettings
 
     private static string? OptionalAddress(string? address)
     {
-        var trimmed = address?.Trim() ?? string.Empty;
-        if (trimmed.Length > MaxAddressLength)
+        var normalized = NameRules.Normalize(address);
+        if (normalized.Length > MaxAddressLength)
         {
             throw new BusinessRuleException(
                 BusinessRuleKind.Invalid,
@@ -53,7 +53,7 @@ public sealed partial class ShopSettings
                 $"Địa chỉ tối đa {MaxAddressLength} ký tự.");
         }
 
-        return trimmed.Length == 0 ? null : trimmed;
+        return normalized.Length == 0 ? null : normalized;
     }
 
     private static string? OptionalPhone(string? phone)

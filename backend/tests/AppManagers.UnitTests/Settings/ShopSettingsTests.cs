@@ -22,6 +22,18 @@ public sealed class ShopSettingsTests
         Assert.Equal(Now, shop.UpdatedAt);
     }
 
+    [Fact]
+    public void AddressWithSeparateAccentsIsStoredComposed()
+    {
+        var shop = ShopSettings.Create("Rửa xe", CreatedAt);
+        // "ợ" gõ thành "o" kèm hai dấu rời, như vài bàn phím điện thoại gửi
+        var decomposed = "12 Lê Lợi".Normalize(System.Text.NormalizationForm.FormD);
+
+        shop.Update("Rửa xe", decomposed, null, Now);
+
+        Assert.Equal("12 Lê Lợi".Normalize(System.Text.NormalizationForm.FormC), shop.Address);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

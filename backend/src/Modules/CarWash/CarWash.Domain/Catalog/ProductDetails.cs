@@ -1,4 +1,3 @@
-using System.Text;
 using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Catalog;
@@ -76,10 +75,10 @@ public sealed record ProductDetails
         }
     }
 
-    // Đơn vị không bắt buộc: trống thành không có. Chuẩn hoá NFC như tên để "lít" gõ từ máy nào cũng là một
+    // Đơn vị không bắt buộc: trống thành không có. Chuẩn hoá như tên để "lít" gõ từ máy nào cũng là một
     private static string? ValidUnit(string? unit)
     {
-        var normalized = (unit ?? string.Empty).Trim().Normalize(NormalizationForm.FormC);
+        var normalized = NameRules.Normalize(unit);
         if (normalized.Length == 0)
         {
             return null;

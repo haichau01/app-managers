@@ -27,7 +27,7 @@ public static class NameRules
     /// <summary>Tên không bắt buộc: trống hoặc chỉ có khoảng trắng thì trả về null, để cơ sở dữ liệu lưu NULL.</summary>
     public static string? OptionalName(string? name, int maxLength, string fieldDescription)
     {
-        var normalized = Normalize(name ?? string.Empty);
+        var normalized = Normalize(name);
         if (normalized.Length == 0)
         {
             return null;
@@ -44,7 +44,10 @@ public static class NameRules
         return normalized;
     }
 
-    // Bàn phím điện thoại có thể gửi "ớ" là một ký tự hoặc "o" kèm dấu rời. Cùng một dạng thì so trùng tên đúng
-    // và độ dài đếm theo chữ người dùng thấy
-    private static string Normalize(string name) => name.Trim().Normalize(NormalizationForm.FormC);
+    /// <summary>
+    /// Chuẩn hoá chữ người dùng gõ, dùng cho cả chữ không phải tên (địa chỉ, đơn vị) có mã lỗi riêng.
+    /// Bàn phím điện thoại có thể gửi "ớ" là một ký tự hoặc "o" kèm dấu rời. Cùng một dạng thì so trùng đúng
+    /// và độ dài đếm theo chữ người dùng thấy.
+    /// </summary>
+    public static string Normalize(string? text) => (text ?? string.Empty).Trim().Normalize(NormalizationForm.FormC);
 }
