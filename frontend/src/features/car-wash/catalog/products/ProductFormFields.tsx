@@ -1,3 +1,4 @@
+import { selectAllOnFocus } from '../../../../shared/form/selectAllOnFocus'
 import { FieldLayout } from '../../../../shared/form/FieldLayout'
 import { OptionalField } from '../../../../shared/form/OptionalField'
 import { RequiredField } from '../../../../shared/form/RequiredField'
@@ -172,6 +173,7 @@ export function ProductFormFields({
             className="text-input number-input"
             type="text"
             inputMode="decimal"
+            onFocus={selectAllOnFocus}
             value={values.costPrice}
             autoComplete="off"
             aria-describedby={describedBy}
@@ -298,6 +300,7 @@ function DiscountFields({ idPrefix, values, errors, inputRef, onChange }: Discou
               className="text-input number-input"
               type="text"
               inputMode="decimal"
+              onFocus={selectAllOnFocus}
               value={values.discountValue}
               autoComplete="off"
               aria-describedby={describedBy}
@@ -365,6 +368,7 @@ function MoneyInput({
       className="text-input number-input"
       type="text"
       inputMode="numeric"
+      onFocus={selectAllOnFocus}
       value={groupThousands(value)}
       autoComplete="off"
       aria-describedby={describedBy}

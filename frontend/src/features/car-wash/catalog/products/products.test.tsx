@@ -341,6 +341,19 @@ function clickBackToProducts() {
 }
 
 describe('sửa và trang sản phẩm', () => {
+  it('chạm vào ô số thì chọn hết số cũ để gõ đè (8.3)', async () => {
+    catalogApi({ [`GET ${productsPath}/6`]: () => jsonResponse(200, redOil) })
+    renderApp('OWNER', '/products/6/edit')
+
+    const price = await screen.findByLabelText<HTMLInputElement>(/^Giá bán/)
+    const cost = screen.getByLabelText<HTMLInputElement>(/^Giá vốn/)
+    fireEvent.focus(price)
+    fireEvent.focus(cost)
+
+    expect([price.selectionStart, price.selectionEnd]).toEqual([0, price.value.length])
+    expect([cost.selectionStart, cost.selectionEnd]).toEqual([0, cost.value.length])
+  })
+
   it('form sửa điền sẵn; đổi giá có ghi chú; lưu gửi PUT', async () => {
     const fetchMock = catalogApi({
       [`GET ${productsPath}/6`]: () => jsonResponse(200, redOil),
