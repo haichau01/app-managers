@@ -18,6 +18,9 @@ public sealed class SecurityHeadersTests(AppFactory factory) : IClassFixture<App
         Assert.Equal("nosniff", HeaderValue(response, "X-Content-Type-Options"));
         Assert.Equal("DENY", HeaderValue(response, "X-Frame-Options"));
         Assert.Equal("same-origin", HeaderValue(response, "Referrer-Policy"));
+        Assert.Equal("same-origin", HeaderValue(response, "Cross-Origin-Opener-Policy"));
+        Assert.Equal("camera=(), microphone=(), geolocation=(), payment=()", HeaderValue(response, "Permissions-Policy"));
+        Assert.StartsWith("default-src 'self'; script-src 'self';", HeaderValue(response, "Content-Security-Policy"), StringComparison.Ordinal);
     }
 
     [Fact]
