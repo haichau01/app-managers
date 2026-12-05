@@ -22,6 +22,7 @@ internal static class OrderEndpoints
 
         orders.MapPost("/drafts", SaveDraftAsync);
         orders.MapPost("/checkout", CheckoutAsync);
+        orders.MapGet("", ListAsync);
         orders.MapGet("/{orderId:long}", GetAsync);
         orders.MapPost("/{orderId:long}/cancel-draft", CancelDraftAsync);
 
@@ -60,6 +61,32 @@ internal static class OrderEndpoints
         var actor = SalesActors.From(user);
         var result = await handler.HandleAsync(body.ToCommand(), actor, cancellationToken);
         return Results.Ok(await view.GetCheckoutResultAsync(result, actor, cancellationToken));
+    }
+
+    /// <param name="from">Ngày bắt đầu, dạng 2026-12-01, theo giờ Việt Nam.</param>
+    /// <param name="to">Ngày kết thúc, gồm trọn ngày đó.</param>
+    private static async Task<IResult> ListAsync(
+        string? tab,
+        DateOnly? from,
+        DateOnly? to,
+        string? search,
+        long? paymentMethodId,
+        int? page,
+        ClaimsPrincipal user,
+        OrderListService service,
+        CancellationToken cancellationToken)
+    {
+        var selectedTab = tab ?? OrderListTabs.Invoices;
+        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || page is < 1)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["query"] = ["Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; trang từ 1."],
+            });
+        }
+
+        var filter = new OrderListFilter(selectedTab, from.Value, to.Value, search, paymentMethodId, page ?? 1);
+        return Results.Ok(await service.ListAsync(filter, SalesActors.From(user), cancellationToken));
     }
 
     private static Task<OrderDetail> GetAsync(long orderId, ClaimsPrincipal user, OrderViewService view, CancellationToken cancellationToken) =>

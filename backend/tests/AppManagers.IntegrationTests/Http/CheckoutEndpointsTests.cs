@@ -13,8 +13,6 @@ namespace AppManagers.IntegrationTests.Http;
 /// <summary>Thanh toán qua HTTP với PostgreSQL thật (F15–F20, F26; mục 4.3; NT04, NT14).</summary>
 public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
-    private const string CheckoutPath = "/api/car-wash/orders/checkout";
-
     // Đủ lần để hai yêu cầu thật sự chạy chồng lên nhau ít nhất một lần nếu thiếu khoá
     private const int ConcurrentRounds = 10;
 
@@ -28,7 +26,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         _database = database;
         _auth = new AuthTestServices(database);
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
-        _sales = new SalesTestClient(_app, _auth);
+        _sales = new SalesTestClient(_app, _auth, database.ConnectionString);
     }
 
     // NT04: đơn mẫu 6.2 trả bằng hai hình thức; F26: hai phiếu thu, đúng quỹ
@@ -36,7 +34,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task SampleOrderPaidWithCashAndTransferWritesInvoiceAndTwoReceipts()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         using var cashier = await _sales.SignInCashierAsync();
 
         var invoice = await CheckoutAsync(cashier, Checkout(
@@ -63,7 +61,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task CashOverpaymentGivesChangeAndKeepsOnlyTheAmountDue()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         var product = await CreateProductAsync(owner, setup.CategoryId, "Trọn gói 5 chỗ", 90_000);
 
         var invoice = await CheckoutAsync(owner, Checkout(
@@ -82,7 +80,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task SubmittingTheSamePaymentFiveTimesWritesOneInvoice()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         var checkout = Checkout(SampleOrder(Guid.NewGuid().ToString(), setup), 1_500_000, [Cash(setup, 1_500_000)]);
 
         var invoices = new List<JsonElement>();
@@ -100,7 +98,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task TwoPhonesPayingTheSameDraftProduceOneInvoice()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         using var firstPhone = await _sales.SignInCashierAsync();
         using var secondPhone = await _sales.SignInCashierAsync();
 
@@ -129,7 +127,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task ParallelPaymentsOfDifferentOrdersGetDifferentInvoiceCodes()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         using var firstPhone = await _sales.SignInCashierAsync();
         using var secondPhone = await _sales.SignInCashierAsync();
 
@@ -145,7 +143,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task ZeroAmountOrderCompletesWithoutPayments()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
 
         var invoice = await CheckoutAsync(owner, Checkout(
             Draft(Guid.NewGuid().ToString(), [Line(setup.PackageId, "1", 100_000, "PERCENT", discountPercent: "100")]),
@@ -161,7 +159,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task PaymentShortOfTheAmountDueIsRejected()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
 
         var response = await owner.SendAsync(HttpMethod.Post, CheckoutPath, Checkout(SampleOrder(Guid.NewGuid().ToString(), setup), 1_500_000, [Cash(setup, 1_000_000)]));
 
@@ -174,7 +172,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task AmountDueDifferentFromTheServerIsRejected()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
 
         var response = await owner.SendAsync(HttpMethod.Post, CheckoutPath, Checkout(SampleOrder(Guid.NewGuid().ToString(), setup), 1_400_000, [Cash(setup, 1_400_000)]));
 
@@ -187,7 +185,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task CostPriceIsCopiedAtCompletionButNotReturned()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         var product = await CreateProductAsync(owner, setup.CategoryId, "Nước kính", 50_000, allowsFractionalQuantity: true, costPrice: "12000.5");
 
         var invoice = await CheckoutAsync(owner, Checkout(Draft(Guid.NewGuid().ToString(), [Line(product, "2.5", 50_000)]), 125_000, [Cash(setup, 125_000)]));
@@ -202,7 +200,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task PayingACancelledDraftIsRejected()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         var clientOrderId = Guid.NewGuid().ToString();
         var orderId = (await SaveDraftAsync(owner, SampleOrder(clientOrderId, setup))).GetProperty("id").GetInt64();
         await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/{orderId}/cancel-draft", new { });
@@ -218,7 +216,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     public async Task CashierRetryingAfterMidnightStillGetsTheInvoiceTheyCollected()
     {
         using var owner = await _sales.SignInOwnerAsync();
-        var setup = await SetupAsync(owner);
+        var setup = await _sales.SetupAsync(owner);
         using var cashier = await _sales.SignInCashierAsync();
         var checkout = Checkout(SampleOrder(Guid.NewGuid().ToString(), setup), 1_500_000, [Cash(setup, 1_500_000)]);
         var invoice = await CheckoutAsync(cashier, checkout);
@@ -239,46 +237,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         await _auth.DisposeAsync();
     }
 
-    private sealed record Setup(long CategoryId, long PackageId, long OilId, long CashFundId, long CashMethodId, long AccountId, long TransferMethodId);
-
     private sealed record Receipt(string Code, long FundId, long Amount);
-
-    private static object Checkout(object order, long expectedAmountDue, IEnumerable<object> payments) =>
-        new { order, paymentAttemptId = Guid.NewGuid().ToString(), expectedAmountDue, payments };
-
-    private static object Cash(Setup setup, long amount) => new { paymentMethodId = setup.CashMethodId, amount };
-
-    private static object Transfer(Setup setup, long amount) => new { paymentMethodId = setup.TransferMethodId, fundId = setup.AccountId, amount };
-
-    private static object SampleOrder(string clientOrderId, Setup setup, int? version = null) => Draft(
-        clientOrderId,
-        [Line(setup.PackageId, "1", 100_000, "PERCENT", discountPercent: "10"), Line(setup.OilId, "5.5", 280_000, "AMOUNT", discountAmount: 10_000)],
-        version: version,
-        orderDiscountType: "AMOUNT",
-        orderDiscountAmount: 75_000);
-
-    private static async Task<JsonElement> CheckoutAsync(ApiTestClient client, object checkout)
-    {
-        var response = await client.SendAsync(HttpMethod.Post, CheckoutPath, checkout);
-        Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
-        return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-    }
-
-    // Sản phẩm của đơn mẫu 6.2, quỹ tiền mặt với hình thức Tiền mặt, một tài khoản với hình thức Chuyển khoản
-    private async Task<Setup> SetupAsync(ApiTestClient owner)
-    {
-        await CarWashTestData.EnsureCashFundAsync(_database.ConnectionString);
-        var categoryId = await CreateCategoryAsync(owner);
-        var package = await CreateProductAsync(owner, categoryId, "Trọn gói 7", 100_000);
-        var oil = await CreateProductAsync(owner, categoryId, "Nhớt (lít)", 280_000, allowsFractionalQuantity: true);
-        var accountResponse = await owner.SendAsync(HttpMethod.Post, "/api/car-wash/funds", new { name = $"TK {Guid.NewGuid():N}"[..20] });
-        var accountId = await ReadIdAsync(accountResponse);
-        var funds = await owner.GetJsonAsync("/api/car-wash/funds");
-        var cashFundId = funds.EnumerateArray().Single(fund => fund.GetProperty("kind").GetString() == "CASH").GetProperty("id").GetInt64();
-        var cashMethod = await owner.SendAsync(HttpMethod.Post, "/api/car-wash/payment-methods", new { name = $"TM {Guid.NewGuid():N}"[..20], kind = "CASH" });
-        var transferMethod = await owner.SendAsync(HttpMethod.Post, "/api/car-wash/payment-methods", new { name = $"CK {Guid.NewGuid():N}"[..20], kind = "BANK_TRANSFER" });
-        return new Setup(categoryId, package, oil, cashFundId, await ReadIdAsync(cashMethod), accountId, await ReadIdAsync(transferMethod));
-    }
 
     private async Task<List<Receipt>> ReceiptsAsync(long orderId)
     {

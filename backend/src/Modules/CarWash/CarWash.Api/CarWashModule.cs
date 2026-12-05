@@ -31,6 +31,7 @@ public static class CarWashModule
         services.AddScoped<CheckoutHandler>();
         services.AddScoped<CancelDraftHandler>();
         services.AddScoped<OrderViewService>();
+        services.AddScoped<OrderListService>();
         return services;
     }
 }

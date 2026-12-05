@@ -1,9 +1,11 @@
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Auth.Domain;
+using AppManagers.Shared.Common;
 using CarWash.Application.Catalog;
 using CarWash.Application.Sales;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
+using CarWash.Domain.Common;
 using CarWash.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +13,51 @@ namespace CarWash.Infrastructure.Queries;
 
 internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
 {
+    // M08: máy tính 50 dòng mỗi trang; điện thoại cuộn để tải thêm từng 50 dòng
+    private const int PageSize = 50;
+
+    public async Task<OrderListPage> ListOrdersAsync(OrderListFilter filter, DateOnly? cashierToday, CancellationToken cancellationToken)
+    {
+        var orders = Filtered(filter, cashierToday);
+        var count = await orders.CountAsync(cancellationToken);
+        var amount = filter.Tab == OrderListTabs.Cancelled ? 0 : await orders.SumAsync(order => order.AmountDue, cancellationToken);
+        long? paymentMethodAmount = filter.PaymentMethodId is { } methodId
+            ? await dbContext.Set<Payment>()
+                .Where(payment => payment.PaymentMethodId == methodId && orders.Any(order => order.Id == payment.OrderId))
+                .SumAsync(payment => payment.Amount, cancellationToken)
+            : null;
+        var isFiltered = !string.IsNullOrWhiteSpace(filter.Search) || filter.PaymentMethodId is not null;
+
+        var page = await Sorted(orders, filter.Tab)
+            .Skip((filter.Page - 1) * PageSize)
+            .Take(PageSize)
+            .ToListAsync(cancellationToken);
+        var pageIds = page.Select(order => order.Id).ToList();
+        var methodNames = (await dbContext.Set<Payment>()
+                .AsNoTracking()
+                .Where(payment => pageIds.Contains(payment.OrderId))
+                .OrderBy(payment => payment.Id)
+                .Select(payment => new { payment.OrderId, payment.PaymentMethodName })
+                .ToListAsync(cancellationToken))
+            .GroupBy(payment => payment.OrderId)
+            .ToDictionary(group => group.Key, group => group.Select(payment => payment.PaymentMethodName).ToList());
+
+        var items = page.Select(order => new OrderListItem(
+            order.Id,
+            order.OrderCode,
+            order.InvoiceCode,
+            OrderStatuses.From(order.Status),
+            order.LicensePlate,
+            order.CustomerName,
+            order.AmountDue,
+            order.CreatedAt,
+            order.CompletedAt,
+            order.CancelledAt,
+            order.CancelReason,
+            methodNames.GetValueOrDefault(order.Id) ?? [])).ToList();
+        return new OrderListPage(items, new OrderListSummary(count, amount, paymentMethodAmount, isFiltered), filter.Page, PageSize);
+    }
+
     public async Task<OrderDetail?> FindOrderAsync(long orderId, CancellationToken cancellationToken)
     {
         var order = await dbContext.Set<Order>().AsNoTracking().SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);
@@ -85,6 +132,62 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
                 row.AllowsFractionalQuantity,
                 row.RequiresPriceAtSale))],
             payments);
+    }
+
+    private static IQueryable<Order> Sorted(IQueryable<Order> orders, string tab) => tab switch
+    {
+        // Đang chờ: chờ lâu nhất trước; hai tab còn lại: mới nhất trước (M08)
+        OrderListTabs.Drafts => orders.OrderBy(order => order.CreatedAt).ThenBy(order => order.Id),
+        OrderListTabs.Cancelled => orders.OrderByDescending(order => order.CancelledAt).ThenByDescending(order => order.Id),
+        _ => orders.OrderByDescending(order => order.CompletedAt).ThenByDescending(order => order.Id),
+    };
+
+    private IQueryable<Order> Filtered(OrderListFilter filter, DateOnly? cashierToday)
+    {
+        var start = VietnamClock.StartOf(filter.From);
+        var end = VietnamClock.StartOf(filter.To.AddDays(1));
+        var orders = dbContext.Set<Order>().AsNoTracking().Where(order => order.BusinessLine == BusinessLine.CarWash);
+        orders = filter.Tab switch
+        {
+            // Hoá đơn lọc theo lúc hoàn tất; Đang chờ không lọc ngày; Đã huỷ lọc theo lúc huỷ (M08)
+            OrderListTabs.Drafts => orders.Where(order => order.Status == OrderStatus.Draft),
+            OrderListTabs.Cancelled => orders.Where(order =>
+                order.Status == OrderStatus.Cancelled && order.CancelledAt >= start && order.CancelledAt < end),
+            _ => orders.Where(order => order.Status == OrderStatus.Completed && order.CompletedAt >= start && order.CompletedAt < end),
+        };
+
+        if (cashierToday is { } today && filter.Tab == OrderListTabs.Cancelled)
+        {
+            // Bảng 2.2: thu ngân chỉ thấy hoá đơn bán và huỷ trong hôm nay, và đơn lưu tạm huỷ hôm nay
+            var todayStart = VietnamClock.StartOf(today);
+            orders = orders.Where(order => order.CompletedAt == null || order.CompletedAt >= todayStart);
+        }
+
+        if (filter.PaymentMethodId is { } methodId)
+        {
+            orders = orders.Where(order => dbContext.Set<Payment>().Any(payment => payment.OrderId == order.Id && payment.PaymentMethodId == methodId));
+        }
+
+        return Searched(orders, filter.Search);
+    }
+
+    // M08: tìm theo mã, biển số, tên, số điện thoại trong khoảng thời gian đang chọn; tên không dấu như M03
+    private static IQueryable<Order> Searched(IQueryable<Order> orders, string? search)
+    {
+        var text = NameRules.Normalize(search);
+        if (text.Length == 0)
+        {
+            return orders;
+        }
+
+        var upper = text.ToUpperInvariant();
+        var unaccented = DiacriticsRemover.ToUnaccentedLowercase(text);
+        return orders.Where(order =>
+            order.OrderCode.Contains(upper)
+            || (order.InvoiceCode != null && order.InvoiceCode.Contains(upper))
+            || (order.LicensePlate != null && order.LicensePlate.Contains(upper))
+            || (order.CustomerUnaccentedName != null && order.CustomerUnaccentedName.Contains(unaccented))
+            || (order.CustomerPhone != null && order.CustomerPhone.Contains(text)));
     }
 
     private static string? NameOf(Dictionary<long, string> names, long? userId) => userId is { } id ? names[id] : null;

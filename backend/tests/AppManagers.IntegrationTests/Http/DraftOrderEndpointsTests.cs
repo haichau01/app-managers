@@ -22,7 +22,7 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
     {
         _auth = new AuthTestServices(database);
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
-        _sales = new SalesTestClient(_app, _auth);
+        _sales = new SalesTestClient(_app, _auth, database.ConnectionString);
     }
 
     // TC F14: mở lại trên điện thoại khác thấy đủ dòng và đúng giá; 6.2: đúng toàn bộ con số
