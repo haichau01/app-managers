@@ -13,5 +13,8 @@ public interface IUserRepository
     /// <param name="normalizedUsername">Đã qua <see cref="User.NormalizeUsername"/>.</param>
     Task<User?> FindByUsernameForUpdateAsync(string normalizedUsername, CancellationToken cancellationToken);
 
+    /// <summary>Như <see cref="FindByUsernameForUpdateAsync"/>, tìm theo id.</summary>
+    Task<User?> FindByIdForUpdateAsync(long userId, CancellationToken cancellationToken);
+
     void Add(User user);
 }

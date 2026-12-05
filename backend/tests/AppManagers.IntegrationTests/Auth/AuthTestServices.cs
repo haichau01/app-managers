@@ -1,3 +1,4 @@
+using AppManagers.Host.Commands;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Infrastructure.Security;
 using AppManagers.IntegrationTests.Database;
@@ -23,7 +24,11 @@ internal sealed class AuthTestServices : IAsyncDisposable
             .AddSingleton<TimeProvider>(Clock)
             .AddAppManagersSecurity()
             .AddScoped<LoginService>()
-            .AddScoped<SessionService>());
+            .AddScoped<SessionService>()
+            .AddScoped<PasswordService>()
+
+            // Nhật ký cần người làm; đặt lại mật khẩu là việc của admin trên máy chủ
+            .AddSingleton<ICurrentUser>(new AdminCurrentUser()));
     }
 
     public TestClock Clock { get; } = new(new DateTimeOffset(2026, 12, 5, 2, 0, 0, TimeSpan.Zero));
@@ -57,6 +62,21 @@ internal sealed class AuthTestServices : IAsyncDisposable
         _services.RunAsync(async services =>
         {
             await services.GetRequiredService<SessionService>().LogoutAsync(sessionId, TestContext.Current.CancellationToken);
+            return true;
+        });
+
+    public Task ChangeOwnPasswordAsync(long userId, string currentPassword, string newPassword) =>
+        _services.RunAsync(async services =>
+        {
+            await services.GetRequiredService<PasswordService>()
+                .ChangeOwnPasswordAsync(userId, currentPassword, newPassword, TestContext.Current.CancellationToken);
+            return true;
+        });
+
+    public Task ResetPasswordAsync(string username, string newPassword) =>
+        _services.RunAsync(async services =>
+        {
+            await services.GetRequiredService<PasswordService>().ResetPasswordAsync(username, newPassword, TestContext.Current.CancellationToken);
             return true;
         });
 

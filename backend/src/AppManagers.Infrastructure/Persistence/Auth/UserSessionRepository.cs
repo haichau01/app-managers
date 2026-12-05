@@ -28,6 +28,9 @@ internal sealed class UserSessionRepository(AppDbContext dbContext) : IUserSessi
     public Task EndAsync(long sessionId, DateTimeOffset now, CancellationToken cancellationToken) =>
         EndOpenAsync(dbContext.Set<UserSession>().Where(session => session.Id == sessionId), now, cancellationToken);
 
+    public Task EndAllOpenOfUserAsync(long userId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        EndOpenAsync(dbContext.Set<UserSession>().Where(session => session.UserId == userId), now, cancellationToken);
+
     public Task EndOpenOnDeviceAsync(long deviceId, DateTimeOffset now, CancellationToken cancellationToken) =>
         EndOpenAsync(dbContext.Set<UserSession>().Where(session => session.DeviceId == deviceId), now, cancellationToken);
 

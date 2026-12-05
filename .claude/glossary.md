@@ -99,6 +99,8 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Đăng nhập khi đang khoá tạm vì sai 5 lần (M01) | `LOGIN_TEMPORARILY_LOCKED` | `Forbidden` |
 | Đăng nhập đúng mật khẩu nhưng chủ tiệm đã khoá tài khoản (T4) | `USER_LOCKED` | `Forbidden` |
 | Mã cài đặt app gửi lên không phải UUID | `INVALID_INSTALLATION_ID` | `Invalid` |
+| Đổi mật khẩu mà mật khẩu hiện tại sai | `CURRENT_PASSWORD_WRONG` | `Invalid` |
+| Lệnh `reset-password` với tên đăng nhập không có | `USER_NOT_FOUND` | `NotFound` |
 | Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 
 ## Việc ghi nhật ký
@@ -109,6 +111,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 |---|---|
 | Tạo người dùng (kể cả chủ tiệm đầu tiên ở lệnh `init`) | `CREATE_USER` |
 | Tạo thông tin tiệm ở lệnh `init` | `CREATE_SHOP_SETTINGS` |
+| Người dùng đổi mật khẩu của mình | `CHANGE_PASSWORD` |
+| Đặt lại mật khẩu (lệnh `reset-password`, sau này chủ tiệm ở M20) | `RESET_PASSWORD` |
 
 ## Giá trị enum
 

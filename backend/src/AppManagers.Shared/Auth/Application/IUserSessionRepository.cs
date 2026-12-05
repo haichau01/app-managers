@@ -17,6 +17,9 @@ public interface IUserSessionRepository
 
     /// <summary>T6: người khác đăng nhập trên máy này thì phiên đang mở của máy kết thúc.</summary>
     Task EndOpenOnDeviceAsync(long deviceId, DateTimeOffset now, CancellationToken cancellationToken);
+
+    /// <summary>Mục 9.3: đổi hoặc đặt lại mật khẩu, khoá người dùng thì kết thúc mọi phiên của người đó.</summary>
+    Task EndAllOpenOfUserAsync(long userId, DateTimeOffset now, CancellationToken cancellationToken);
 }
 
 /// <summary>Phiên đang mở và người dùng của phiên, đủ để kiểm tra từng yêu cầu.</summary>
