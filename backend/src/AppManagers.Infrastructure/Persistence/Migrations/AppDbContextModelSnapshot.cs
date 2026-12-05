@@ -17,6 +17,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasAnnotation("Npgsql:CollationDefinition:case_insensitive", "und-u-ks-level2,und-u-ks-level2,icu,False")
                 .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -705,11 +706,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_categories_parent_id");
 
-                    b.HasIndex("BusinessLine", "ParentId", "Name")
+                    b.HasIndex("Name", "BusinessLine", "ParentId")
                         .IsUnique()
-                        .HasDatabaseName("ux_categories_business_line_parent_id_name");
+                        .HasDatabaseName("ux_categories_name_business_line_parent_id");
 
-                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("BusinessLine", "ParentId", "Name"), false);
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("Name", "BusinessLine", "ParentId"), false);
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Name", "BusinessLine", "ParentId"), new[] { "case_insensitive" });
 
                     b.ToTable("categories", null, t =>
                         {

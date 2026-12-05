@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence;
 using CarWash.Domain.Catalog;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -8,7 +9,7 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
     public void Configure(EntityTypeBuilder<Category> builder)
     {
-        // "Thư mục được trỏ tới phải không có cha" cần đọc dòng khác, CHECK không làm được: kiểm tra ở Domain
+        // "Thư mục được trỏ tới phải không có cha" cần đọc dòng khác, CHECK không làm được: kiểm tra ở use case
         builder.ToTable("categories", table =>
             table.HasCheckConstraint("ck_categories_not_own_parent", "parent_id IS NULL OR parent_id <> id"));
 
@@ -16,9 +17,11 @@ internal sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.HasOne<Category>().WithMany().HasForeignKey(category => category.ParentId);
 
-        // Không trùng tên trong cùng thư mục cha và mảng; hai thư mục cha (parent_id trống) cũng không được trùng
-        builder.HasIndex(category => new { category.BusinessLine, category.ParentId, category.Name })
+        // Không trùng tên trong cùng thư mục cha và mảng, không phân biệt hoa thường (M10);
+        // hai thư mục cha (parent_id trống) cũng không được trùng. Tên đứng đầu vì collation chỉ khai cho cột đầu
+        builder.HasIndex(category => new { category.Name, category.BusinessLine, category.ParentId })
             .IsUnique()
-            .AreNullsDistinct(false);
+            .AreNullsDistinct(false)
+            .UseCollation(DatabaseCollations.CaseInsensitive);
     }
 }

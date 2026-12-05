@@ -18,6 +18,7 @@ public sealed class AppDbContext(
             modelBuilder.ApplyConfigurationsFromAssembly(moduleConfiguration.Assembly);
         }
 
+        DatabaseCollations.Apply(modelBuilder);
         RestrictDeletes(modelBuilder);
         DatabaseNaming.Apply(modelBuilder.Model);
     }

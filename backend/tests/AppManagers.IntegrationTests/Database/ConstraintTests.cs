@@ -29,6 +29,8 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
     private const string OwnerId = "(SELECT id FROM users WHERE username = 'owner')";
     private const string CashFundId = "(SELECT id FROM funds WHERE kind = 'CASH')";
     private const string ProductId = "(SELECT id FROM products WHERE code = 'SP000001')";
+    private const string CarWashCategoryId = "(SELECT id FROM categories WHERE name = 'Rửa xe')";
+    private const string CategoryNameIndex = "ux_categories_name_business_line_parent_id";
 
     [Theory]
     [InlineData("ADMIN", "NULL")]
@@ -93,12 +95,43 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
     public async Task TopLevelCategoriesCannotShareAName()
     {
         // Thư mục cha có parent_id trống; mặc định PostgreSQL coi hai giá trị trống là khác nhau
-        const string secondTopLevelCategory = """
-            INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at)
-            VALUES ('Rửa xe', 2, false, 'CAR_WASH', now(), now())
-            """;
+        await AssertRejectedAsync(InsertCategory("Rửa xe", "NULL"), UniqueViolation, CategoryNameIndex);
+    }
 
-        await AssertRejectedAsync(secondTopLevelCategory, UniqueViolation, "ux_categories_business_line_parent_id_name");
+    // M10: không trùng tên, không phân biệt hoa thường
+    [Theory]
+    [InlineData("rửa xe")]
+    [InlineData("RỬA XE")]
+    public async Task CategoryNameDifferingOnlyInCaseIsRejected(string name)
+    {
+        await AssertRejectedAsync(InsertCategory(name, "NULL"), UniqueViolation, CategoryNameIndex);
+    }
+
+    // Dấu làm đổi nghĩa tiếng Việt nên vẫn là tên khác
+    [Fact]
+    public async Task CategoryNameDifferingInDiacriticsIsAccepted()
+    {
+        await AssertAcceptedAsync(InsertCategory("Rua xe", "NULL"));
+    }
+
+    [Fact]
+    public async Task ChildCategoryMayShareANameWithAnotherParentsChild()
+    {
+        await AssertAcceptedAsync($"""
+            INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at)
+            VALUES ('Vá vỏ', 2, false, 'CAR_WASH', now(), now());
+            {InsertCategory("Xe máy", CarWashCategoryId)};
+            {InsertCategory("Xe máy", "(SELECT id FROM categories WHERE name = 'Vá vỏ')")}
+            """);
+    }
+
+    [Fact]
+    public async Task ChildCategoriesOfOneParentCannotShareANameInAnyCase()
+    {
+        await AssertRejectedAsync(
+            $"{InsertCategory("Xe máy", CarWashCategoryId)}; {InsertCategory("XE MÁY", CarWashCategoryId)}",
+            UniqueViolation,
+            CategoryNameIndex);
     }
 
     [Theory]
@@ -372,6 +405,11 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
     private static string InsertAuditLog(string actorType, string userId) => $"""
         INSERT INTO audit_logs (actor_type, user_id, action, entity_type, entity_id, created_at)
         VALUES ('{actorType}', {userId}, 'TEST', 'products', 1, now())
+        """;
+
+    private static string InsertCategory(string name, string parentId) => $"""
+        INSERT INTO categories (name, parent_id, sort_order, is_hidden, business_line, created_at, updated_at)
+        VALUES ('{name}', {parentId}, 9, false, 'CAR_WASH', now(), now())
         """;
 
     private static string UpdateProductDiscount(string discountType, string amount, string percent) => $"""
