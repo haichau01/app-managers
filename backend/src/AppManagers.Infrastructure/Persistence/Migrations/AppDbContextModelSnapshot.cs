@@ -259,6 +259,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_audit_logs");
 
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_audit_logs_created_at");
+
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_audit_logs_user_id");
 

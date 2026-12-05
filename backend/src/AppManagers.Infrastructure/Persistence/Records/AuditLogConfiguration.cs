@@ -24,5 +24,7 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.HasOne<User>().WithMany().HasForeignKey(log => log.UserId);
         // Màn nhật ký (M20) và chi tiết đơn (M09) tìm theo bản ghi bị tác động
         builder.HasIndex(log => new { log.EntityType, log.EntityId });
+        // Màn nhật ký lọc theo ngày: không có chỉ mục thì xem một ngày cũ phải đọc lùi qua mọi dòng mới hơn
+        builder.HasIndex(log => log.CreatedAt);
     }
 }
