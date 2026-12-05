@@ -23,7 +23,10 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors
   }
 
-  /** Mất mạng hoặc máy chủ tắt: màn hiện trạng thái mất mạng thay vì lỗi máy chủ (mục 7.0). */
+  /**
+   * Không tới được Caddy hay máy chủ (mất mạng, máy tắt): màn hiện trạng thái mất mạng (mục 7.0).
+   * App tắt mà Caddy còn chạy thì Caddy trả trang lỗi 502, thành INVALID_RESPONSE.
+   */
   get isNetworkUnavailable(): boolean {
     return this.code === ClientErrorCode.networkUnavailable
   }

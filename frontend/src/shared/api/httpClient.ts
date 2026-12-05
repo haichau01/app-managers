@@ -6,7 +6,8 @@ const apiPrefix = '/api/'
 type Method = 'GET' | 'POST'
 
 /**
- * Gọi API của app. Mọi lỗi đều thành ApiError, kể cả mất mạng và trả lời không phải JSON.
+ * Gọi API của app. Lỗi khi gọi thành ApiError, kể cả mất mạng và trả lời không phải JSON.
+ * Hai trường hợp không phải ApiError: đường dẫn sai (lỗi lập trình, ném Error) và yêu cầu bị huỷ bằng signal (ném lại nguyên lỗi huỷ).
  * Kiểu trả về do người gọi khai báo theo hợp đồng API; máy chủ là nơi kiểm tra dữ liệu.
  */
 export const httpClient = {
@@ -24,7 +25,7 @@ async function send<TResponse>(
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<TResponse> {
-  if (!path.startsWith(apiPrefix)) {
+  if (!isApiPath(path)) {
     throw new Error(`Đường dẫn API phải bắt đầu bằng ${apiPrefix}: ${path}`)
   }
 
@@ -42,6 +43,15 @@ async function send<TResponse>(
   return readJson<TResponse>(response)
 }
 
+// Trình duyệt chuẩn hoá ".." và "%2e%2e" trước khi gửi: so cả đường dẫn sau khi chuẩn hoá,
+// để một giá trị ghép vào đường dẫn không đưa yêu cầu sang chỗ khác ngoài /api/
+function isApiPath(path: string): boolean {
+  return (
+    path.startsWith(apiPrefix) &&
+    new URL(path, window.location.origin).pathname.startsWith(apiPrefix)
+  )
+}
+
 function buildHeaders(body: unknown): HeadersInit {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) {
@@ -54,8 +64,9 @@ async function fetchOrThrowNetworkError(path: string, init: RequestInit): Promis
   try {
     return await fetch(path, init)
   } catch (error) {
-    // Người dùng rời màn thì để lỗi huỷ đi tiếp, không báo mất mạng
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    // Người gọi đã huỷ (rời màn, hết giờ chờ): để lỗi huỷ đi tiếp, không báo mất mạng.
+    // Xét theo signal vì abort(lý do) và AbortSignal.timeout() không ném lỗi tên AbortError
+    if (init.signal?.aborted) {
       throw error
     }
     throw new ApiError(null, ClientErrorCode.networkUnavailable)

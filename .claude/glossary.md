@@ -80,8 +80,8 @@ Mã chỉ có ở React (`ApiError.code`), khi lỗi không đến từ app:
 
 | Khi nào | `code` |
 |---|---|
-| Không gửi được yêu cầu: mất mạng, máy chủ tắt | `NETWORK_UNAVAILABLE` |
-| Có trả lời nhưng không phải JSON đúng dạng (ví dụ trang lỗi của Caddy) | `INVALID_RESPONSE` |
+| Không gửi được yêu cầu, không tới được Caddy hay máy chủ: mất mạng, máy tắt | `NETWORK_UNAVAILABLE` |
+| Có trả lời nhưng không phải JSON đúng dạng, ví dụ trang lỗi 502 của Caddy khi app đang tắt | `INVALID_RESPONSE` |
 
 Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "Cột của từng bảng".
 

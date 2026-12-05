@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../api/ApiError'
-import { errorMessageOf } from '../api/errorMessages'
+import { errorMessageOf, networkUnavailableMessage } from '../api/errorMessages'
 import { homePath } from '../homePath'
 import type { ScreenState } from './ScreenState'
 import './ScreenStateView.css'
@@ -72,6 +72,8 @@ function isNetworkUnavailable(error: unknown): boolean {
 
 function LoadingView({ onRetry }: { onRetry: () => void }) {
   const [isSlow, setIsSlow] = useState(false)
+  // Tăng mỗi lần bấm Thử lại để đếm lại 10 giây từ đầu, khi người gọi vẫn để trạng thái đang tải
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -80,19 +82,28 @@ function LoadingView({ onRetry }: { onRetry: () => void }) {
     return () => {
       clearTimeout(timer)
     }
-  }, [])
+  }, [attempt])
+
+  const retry = () => {
+    setIsSlow(false)
+    setAttempt((current) => current + 1)
+    onRetry()
+  }
 
   return (
-    <section className="screen-state" aria-busy="true">
-      <p className="visually-hidden">Đang tải</p>
+    <section className="screen-state">
+      {/* Câu cho trình đọc màn hình; vùng status đọc lên khi câu đổi */}
+      <p className="visually-hidden" role="status">
+        {isSlow ? 'Tải lâu hơn bình thường.' : 'Đang tải'}
+      </p>
       {/* Khung xám giữ chỗ (mục 7.0) */}
       <div className="skeleton" aria-hidden="true" />
       <div className="skeleton" aria-hidden="true" />
       <div className="skeleton" aria-hidden="true" />
       {isSlow && (
         <>
-          <p>Tải lâu hơn bình thường.</p>
-          <RetryButton onRetry={onRetry} />
+          <p aria-hidden="true">Tải lâu hơn bình thường.</p>
+          <RetryButton onRetry={retry} />
         </>
       )}
     </section>
@@ -110,8 +121,8 @@ function ErrorView({ error, onRetry }: { error: unknown; onRetry: () => void }) 
 
 function OfflineView({ onRetry }: { onRetry: () => void }) {
   return (
-    <section className="screen-state">
-      <p>Đang ngoại tuyến. Mục này cần có mạng để xem.</p>
+    <section className="screen-state" role="status">
+      <p>{networkUnavailableMessage}</p>
       <RetryButton onRetry={onRetry} />
     </section>
   )
@@ -125,6 +136,7 @@ function RetryButton({ onRetry }: { onRetry: () => void }) {
   )
 }
 
+// Chỉ in loại trạng thái: thông báo lỗi có thể hiện trên màn hay console, không được kèm dữ liệu
 function assertNever(state: never): never {
-  throw new Error(`Trạng thái màn chưa được xử lý: ${JSON.stringify(state)}`)
+  throw new Error(`Trạng thái màn chưa được xử lý: ${(state as { kind: string }).kind}`)
 }

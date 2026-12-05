@@ -94,14 +94,22 @@ describe('httpClient', () => {
     expect(error.code).toBe('INVALID_RESPONSE')
   })
 
-  it('để lỗi huỷ đi tiếp khi người dùng rời màn', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn<typeof fetch>().mockRejectedValue(new DOMException('Aborted', 'AbortError')),
-    )
+  it('để lỗi huỷ đi tiếp khi người gọi huỷ, kể cả huỷ có lý do riêng', async () => {
+    const controller = new AbortController()
+    controller.abort('rời màn')
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue('rời màn'))
 
-    await expect(httpClient.get('/api/health')).rejects.toBeInstanceOf(DOMException)
+    await expect(httpClient.get('/api/health', controller.signal)).rejects.toBe('rời màn')
   })
+
+  it.each(['/api/../admin', '/api/%2e%2e/admin'])(
+    'từ chối đường dẫn ra khỏi /api/ sau khi chuẩn hoá: %s',
+    async (path) => {
+      respondWith(jsonResponse(200, {}))
+
+      await expect(httpClient.get(path)).rejects.toThrow('/api/')
+    },
+  )
 })
 
 describe('errorMessageOf', () => {

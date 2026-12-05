@@ -46,6 +46,22 @@ describe('ScreenStateView', () => {
     expect(onRetry).toHaveBeenCalledOnce()
   })
 
+  it('bấm Thử lại khi vẫn đang tải thì chờ thêm 10 giây mới hiện lại nút', () => {
+    vi.useFakeTimers()
+    renderState({ kind: 'loading' })
+    act(() => {
+      vi.advanceTimersByTime(slowLoadingMilliseconds)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(slowLoadingMilliseconds)
+    })
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
   it('hiện câu lỗi máy chủ và nút Thử lại', () => {
     renderState({ kind: 'error', error: new ApiError(500, 'INTERNAL_ERROR') })
 
@@ -56,14 +72,18 @@ describe('ScreenStateView', () => {
   it('coi lỗi không tới được máy chủ là mất mạng', () => {
     renderState({ kind: 'error', error: new ApiError(null, 'NETWORK_UNAVAILABLE') })
 
-    expect(screen.getByText(/Đang ngoại tuyến/)).toBeInTheDocument()
+    expect(
+      screen.getByText('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('hiện mất mạng', () => {
     renderState({ kind: 'offline' })
 
-    expect(screen.getByText(/Đang ngoại tuyến/)).toBeInTheDocument()
+    expect(
+      screen.getByText('Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'),
+    ).toBeInTheDocument()
   })
 
   it('báo không có quyền và cho về Tổng quan', () => {
