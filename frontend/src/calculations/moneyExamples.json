@@ -9,17 +9,89 @@
     { "name": "6.2: chia giảm đơn cho Trọn gói 7", "amount": "4285.7142857", "expected": 4286 }
   ],
   "discountedPrice": [
-    { "name": "6.2: Trọn gói 7 giảm 10%", "salePrice": 100000, "discountType": "PERCENT", "discountValue": "10", "expected": 90000 },
-    { "name": "6.2: Nhớt giảm 10.000đ", "salePrice": 280000, "discountType": "AMOUNT", "discountValue": "10000", "expected": 270000 },
-    { "name": "Không giảm", "salePrice": 100000, "discountType": null, "discountValue": null, "expected": 100000 },
-    { "name": "Giảm 0%", "salePrice": 100000, "discountType": "PERCENT", "discountValue": "0", "expected": 100000 },
-    { "name": "Giảm 100%", "salePrice": 100000, "discountType": "PERCENT", "discountValue": "100", "expected": 0 },
-    { "name": "Giảm VNĐ bằng giá bán", "salePrice": 50000, "discountType": "AMOUNT", "discountValue": "50000", "expected": 0 },
-    { "name": "Giá mới lẻ 0,5 đồng làm tròn lên", "salePrice": 100001, "discountType": "PERCENT", "discountValue": "50", "expected": 50001 },
-    { "name": "Giá mới lẻ dưới 0,5 đồng làm tròn xuống", "salePrice": 99999, "discountType": "PERCENT", "discountValue": "33.33", "expected": 66669 },
-    { "name": "Phần trăm 2 số lẻ chia hết", "salePrice": 100000, "discountType": "PERCENT", "discountValue": "33.33", "expected": 66670 },
-    { "name": "Giá bán lớn nhất, giảm 0,01%", "salePrice": 999999999, "discountType": "PERCENT", "discountValue": "0.01", "expected": 999899999 },
-    { "name": "Giá 1 đồng giảm 50%", "salePrice": 1, "discountType": "PERCENT", "discountValue": "50", "expected": 1 },
-    { "name": "Giá 0 đồng", "salePrice": 0, "discountType": "PERCENT", "discountValue": "10", "expected": 0 }
+    {
+      "name": "6.2: Trọn gói 7 giảm 10%",
+      "salePrice": 100000,
+      "discountType": "PERCENT",
+      "discountValue": "10",
+      "expected": 90000
+    },
+    {
+      "name": "6.2: Nhớt giảm 10.000đ",
+      "salePrice": 280000,
+      "discountType": "AMOUNT",
+      "discountValue": "10000",
+      "expected": 270000
+    },
+    {
+      "name": "Không giảm",
+      "salePrice": 100000,
+      "discountType": null,
+      "discountValue": null,
+      "expected": 100000
+    },
+    {
+      "name": "Giảm 0%",
+      "salePrice": 100000,
+      "discountType": "PERCENT",
+      "discountValue": "0",
+      "expected": 100000
+    },
+    {
+      "name": "Giảm 100%",
+      "salePrice": 100000,
+      "discountType": "PERCENT",
+      "discountValue": "100",
+      "expected": 0
+    },
+    {
+      "name": "Giảm VNĐ bằng giá bán",
+      "salePrice": 50000,
+      "discountType": "AMOUNT",
+      "discountValue": "50000",
+      "expected": 0
+    },
+    {
+      "name": "Giá mới lẻ 0,5 đồng làm tròn lên",
+      "salePrice": 100001,
+      "discountType": "PERCENT",
+      "discountValue": "50",
+      "expected": 50001
+    },
+    {
+      "name": "Giá mới lẻ dưới 0,5 đồng làm tròn xuống",
+      "salePrice": 99999,
+      "discountType": "PERCENT",
+      "discountValue": "33.33",
+      "expected": 66669
+    },
+    {
+      "name": "Phần trăm 2 số lẻ chia hết",
+      "salePrice": 100000,
+      "discountType": "PERCENT",
+      "discountValue": "33.33",
+      "expected": 66670
+    },
+    {
+      "name": "Giá bán lớn nhất, giảm 0,01%",
+      "salePrice": 999999999,
+      "discountType": "PERCENT",
+      "discountValue": "0.01",
+      "expected": 999899999
+    },
+    {
+      "name": "Giá 1 đồng giảm 50%",
+      "salePrice": 1,
+      "discountType": "PERCENT",
+      "discountValue": "50",
+      "expected": 1
+    },
+    {
+      "name": "Giá 0 đồng",
+      "salePrice": 0,
+      "discountType": "PERCENT",
+      "discountValue": "10",
+      "expected": 0
+    }
   ]
 }
