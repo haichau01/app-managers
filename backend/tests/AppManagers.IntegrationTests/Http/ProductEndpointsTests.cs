@@ -220,6 +220,9 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal("PRODUCT_HAS_SALES", await ApiTestClient.ReadErrorCodeAsync(response));
         Assert.True((await owner.GetJsonAsync($"{ProductsPath}/{created.Id}")).GetProperty("hasSales").GetBoolean());
+        var listed = (await owner.GetJsonAsync(ProductsPath)).EnumerateArray()
+            .Single(item => item.GetProperty("id").GetInt64() == created.Id);
+        Assert.True(listed.GetProperty("hasSales").GetBoolean());
     }
 
     // Bảng 2.2: sản phẩm có giá vốn, chỉ chủ tiệm; gọi thẳng API cũng bị chặn

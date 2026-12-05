@@ -19,7 +19,7 @@ public sealed class ProductAdministrationService(
     public async Task<IReadOnlyList<ProductSummary>> ListAsync(CancellationToken cancellationToken)
     {
         var all = await products.ListAsync(CurrentBusinessLine, cancellationToken);
-        var idsWithSales = await products.ListIdsWithSalesAsync(cancellationToken);
+        var idsWithSales = await products.ListIdsWithSalesAsync(CurrentBusinessLine, cancellationToken);
         return [.. all.Select(product => ProductSummary.From(product, idsWithSales.Contains(product.Id)))];
     }
 

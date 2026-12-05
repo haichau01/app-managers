@@ -10,15 +10,17 @@ namespace CarWash.Infrastructure.Repositories.Catalog;
 internal sealed class ProductRepository(AppDbContext dbContext) : IProductRepository
 {
     public async Task<IReadOnlyList<Product>> ListAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
-        await dbContext.Set<Product>()
+        await InBusinessLine(businessLine)
             .AsNoTracking()
-            .Where(product => dbContext.Set<Category>()
-                .Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine))
             .OrderBy(product => product.Id)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlySet<long>> ListIdsWithSalesAsync(CancellationToken cancellationToken) =>
-        (await dbContext.Set<OrderLine>().Select(line => line.ProductId).Distinct().ToListAsync(cancellationToken)).ToHashSet();
+    // Tra chỉ mục dòng đơn theo từng sản phẩm, không đọc cả bảng dòng đơn vốn lớn dần theo số hoá đơn
+    public async Task<IReadOnlySet<long>> ListIdsWithSalesAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
+        (await InBusinessLine(businessLine)
+            .Where(product => dbContext.Set<OrderLine>().Any(line => line.ProductId == product.Id))
+            .Select(product => product.Id)
+            .ToListAsync(cancellationToken)).ToHashSet();
 
     public Task<Product?> FindAsync(long productId, CancellationToken cancellationToken) =>
         dbContext.Set<Product>().AsNoTracking().SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
@@ -39,6 +41,10 @@ internal sealed class ProductRepository(AppDbContext dbContext) : IProductReposi
     public void Add(Product product) => dbContext.Set<Product>().Add(product);
 
     public void Remove(Product product) => dbContext.Set<Product>().Remove(product);
+
+    private IQueryable<Product> InBusinessLine(BusinessLine businessLine) =>
+        dbContext.Set<Product>().Where(product => dbContext.Set<Category>()
+            .Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine));
 
     private void EnsureInTransaction()
     {
