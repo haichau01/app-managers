@@ -90,6 +90,11 @@ export function ProductForm({
   }
 
   const primaryAction = actions.find((action) => action.isPrimary)
+  const secondaryActions = actions.filter((action) => !action.isPrimary)
+
+  function labelOf(action: ProductSaveAction): string {
+    return save.isPending && save.variables === action ? action.pendingLabel : action.label
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -115,27 +120,29 @@ export function ProductForm({
       <p className="form-error" role="alert">
         {formError}
       </p>
-      <div className="product-form-actions">
-        {actions.map((action) => (
-          <button
-            key={action.label}
-            type={action.isPrimary ? 'submit' : 'button'}
-            className={
-              action.isPrimary ? 'button-primary full-width sticky-action' : 'button full-width'
-            }
-            disabled={save.isPending}
-            onClick={
-              action.isPrimary
-                ? undefined
-                : () => {
-                    submitWith(action)
-                  }
-            }
-          >
-            {save.isPending && save.variables === action ? action.pendingLabel : action.label}
-          </button>
-        ))}
-      </div>
+      {secondaryActions.map((action) => (
+        <button
+          key={action.label}
+          type="button"
+          className="button full-width"
+          disabled={save.isPending}
+          onClick={() => {
+            submitWith(action)
+          }}
+        >
+          {labelOf(action)}
+        </button>
+      ))}
+      {/* Con trực tiếp của form để dính dưới màn khi cuộn form dài (M11: Lưu cố định dưới) */}
+      {primaryAction && (
+        <button
+          type="submit"
+          className="button-primary full-width sticky-action"
+          disabled={save.isPending}
+        >
+          {labelOf(primaryAction)}
+        </button>
+      )}
     </form>
   )
 }

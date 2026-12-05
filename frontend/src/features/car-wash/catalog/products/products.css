@@ -237,12 +237,6 @@
   font-weight: 600;
 }
 
-.product-form-actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--touch-gap);
-}
-
 .product-facts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
