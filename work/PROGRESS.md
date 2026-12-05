@@ -54,6 +54,12 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 ### 05/12/2026
 
+**Sửa menu ngang của chủ tiệm (T20, người dùng yêu cầu)**
+
+- [x] Bỏ nút tên người dùng ở góc phải; thay bằng mục "Thêm ▾" như menu dưới trên điện thoại. Bấm mở: tên người đang đăng nhập (chỉ để xem), Đổi mật khẩu, Đăng xuất. Vì sao: nút tên không cho biết bấm vào để làm gì, và chiếm chỗ làm chữ menu xuống hàng
+- [x] Chữ mỗi mục menu ngang luôn trên một dòng; màn hẹp hoặc chữ 130% thì cả mục xuống hàng sau
+- 86 test React qua; lint, định dạng, build qua. Chưa xem lại bằng trình duyệt ở 1.200 px, chữ 130%
+
 **Bước 6, việc 6g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `ui-reviewer`)**
 
 - Không có lỗi Nghiêm trọng, Cao. Đã kiểm tra lại từng điểm với code và tài liệu. `dotnet list package --vulnerable`, `npm audit`: 0 lỗ hổng

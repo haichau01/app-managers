@@ -71,7 +71,7 @@ export const moreMenuItems: readonly MenuItem[] = [
 // "Tài khoản tôi" chỉ có đổi mật khẩu và đăng xuất (nút ở cuối danh sách)
 export const accountMenuItems: readonly MenuItem[] = [item(appPages.changePassword)]
 
-// Menu ngang của chủ tiệm không có Thêm nên có thêm tên người dùng ở góc phải (T20);
+// Menu ngang của chủ tiệm (3.2) không có chỗ cho Đổi mật khẩu, Đăng xuất nên có mục Thêm ở góc phải (T20);
 // thu ngân đã có mục Tài khoản tôi (mục 3.2)
 export const hasTopAccountMenu: Readonly<Record<UserRole, boolean>> = {
   OWNER: true,

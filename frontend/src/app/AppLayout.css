@@ -125,9 +125,20 @@ html {
     gap: var(--touch-gap);
   }
 
+  /* Màn hẹp hoặc chữ to: cả mục xuống hàng sau, không bẻ đôi chữ của một mục */
   .top-menu ul {
+    flex-wrap: wrap;
     gap: var(--touch-gap);
     align-items: center;
+  }
+
+  .top-menu .menu-link,
+  .top-menu .menu-create-order {
+    white-space: nowrap;
+  }
+
+  .top-menu .menu-link {
+    padding: 0.25rem 0.75rem;
   }
 
   .top-menu .menu-create-order {

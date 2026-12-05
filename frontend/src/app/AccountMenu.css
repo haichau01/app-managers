@@ -4,19 +4,47 @@
   margin-left: auto;
 }
 
+/* Trông như một mục menu, chữ luôn trên một dòng */
 .account-menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   min-height: var(--touch-target);
-  max-width: 16rem;
   padding: 0 0.75rem;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: none;
   border-radius: var(--radius);
-  background: var(--color-card);
-  color: var(--color-text);
-  font-weight: 600;
-  text-overflow: ellipsis;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.account-menu-toggle:hover,
+.account-menu-toggle[aria-expanded='true'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.account-menu-arrow {
+  font-size: 0.75em;
+}
+
+/* Tên người đang đăng nhập: chỉ để xem, không bấm được */
+.account-menu-user {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  overflow-wrap: anywhere;
+}
+
+.account-menu-user strong {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
 }
 
 .account-menu-panel {
