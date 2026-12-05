@@ -148,7 +148,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
 
     private void EnsureCanBeParent(long parentId)
     {
-        var parent = categories.SingleOrDefault(category => category.Id == parentId) ?? throw CategoryErrors.NotFound();
+        var parent = Get(parentId);
         if (!parent.IsTopLevel)
         {
             throw CategoryErrors.ParentIsChild();
