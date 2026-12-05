@@ -1,5 +1,5 @@
 using System.Text.Json;
-using AppManagers.Host.Auth;
+using AppManagers.Shared.Auth;
 using AppManagers.Shared.Records;
 
 namespace AppManagers.Host.Records;
@@ -9,7 +9,7 @@ internal static class AuditLogEndpoints
 {
     public static IEndpointRouteBuilder MapAuditLogEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/api/audit-logs", ListAsync).RequireAuthorization(AuthSetup.OwnerPolicy);
+        endpoints.MapGet("/api/audit-logs", ListAsync).RequireAuthorization(AuthorizationPolicies.Owner);
         return endpoints;
     }
 

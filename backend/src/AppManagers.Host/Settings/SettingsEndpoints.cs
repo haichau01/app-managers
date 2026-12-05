@@ -1,4 +1,4 @@
-using AppManagers.Host.Auth;
+using AppManagers.Shared.Auth;
 using AppManagers.Shared.Settings.Application;
 
 namespace AppManagers.Host.Settings;
@@ -13,7 +13,7 @@ internal static class SettingsEndpoints
         // M01 hiện tên tiệm trước khi đăng nhập; chỉ trả tên, không trả địa chỉ hay số điện thoại
         settings.MapGet("/shop-name", GetShopNameAsync).AllowAnonymous();
 
-        var ownerOnly = settings.MapGroup("").RequireAuthorization(AuthSetup.OwnerPolicy);
+        var ownerOnly = settings.MapGroup("").RequireAuthorization(AuthorizationPolicies.Owner);
         ownerOnly.MapGet("/shop", GetShopAsync);
         ownerOnly.MapPut("/shop", UpdateShopAsync);
 

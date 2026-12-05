@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
+using AppManagers.Shared.Auth;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 
@@ -11,7 +12,7 @@ internal static class UserEndpoints
 {
     public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var users = endpoints.MapGroup("/api/users").RequireAuthorization(AuthSetup.OwnerPolicy);
+        var users = endpoints.MapGroup("/api/users").RequireAuthorization(AuthorizationPolicies.Owner);
 
         users.MapGet("", ListAsync);
         users.MapPost("", CreateAsync);
