@@ -38,3 +38,8 @@
 .menu-list .form-error {
   padding: 0 1rem 0.5rem;
 }
+
+.menu-list-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

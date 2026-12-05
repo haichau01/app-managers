@@ -4,13 +4,13 @@ import { authApi, type CurrentUser } from '../features/auth/authApi'
 import { LoginPage } from '../features/auth/LoginPage'
 import { SessionContext, type Session } from '../features/auth/session'
 import { ApiError } from '../shared/api/ApiError'
+import { sessionExpiredMessage } from '../shared/api/errorMessages'
 import { onSessionExpired } from '../shared/api/sessionExpiry'
 import { homePath } from '../shared/homePath'
 import type { ScreenState } from '../shared/screen-state/ScreenState'
 import { ScreenStateView } from '../shared/screen-state/ScreenStateView'
 import { createAppRoutes } from './routes'
 
-const sessionExpiredNotice = 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'
 const passwordChangedNotice = 'Đã đổi mật khẩu. Đăng nhập lại bằng mật khẩu mới.'
 
 type AuthState =
@@ -52,7 +52,7 @@ export function App() {
       onSessionExpired(() => {
         setAuthState((current) =>
           current.kind === 'signedIn'
-            ? { kind: 'signedOut', notice: sessionExpiredNotice }
+            ? { kind: 'signedOut', notice: sessionExpiredMessage }
             : current,
         )
       }),

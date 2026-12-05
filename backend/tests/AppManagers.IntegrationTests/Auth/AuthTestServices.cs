@@ -6,8 +6,10 @@ using AppManagers.IntegrationTests.Persistence;
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace AppManagers.IntegrationTests.Auth;
 
@@ -35,16 +37,24 @@ internal sealed class AuthTestServices : IAsyncDisposable
 
     /// <summary>Người dùng mới, tên riêng cho từng test vì các test trong lớp dùng chung cơ sở dữ liệu.</summary>
     public Task<string> CreateUserAsync() =>
+        CreateUserWithHashAsync(services => services.GetRequiredService<IPasswordHasher>().Hash(Password));
+
+    /// <summary>Người dùng có mã băm ít vòng hơn mức hiện tại, như mã băm tạo trước khi tăng độ khó.</summary>
+    public Task<string> CreateUserWithOutdatedHashAsync() =>
+        CreateUserWithHashAsync(_ => new PasswordHasher<User>(Options.Create(new PasswordHasherOptions { IterationCount = 1_000 }))
+            .HashPassword(user: null!, Password));
+
+    private Task<string> CreateUserWithHashAsync(Func<IServiceProvider, string> hashPassword) =>
         _services.RunAsync(async services =>
         {
             var username = $"user{Guid.NewGuid():N}"[..20];
-            var passwordHash = services.GetRequiredService<IPasswordHasher>().Hash(Password);
+            var passwordHash = hashPassword(services);
             var unitOfWork = services.GetRequiredService<IUnitOfWork>();
             await unitOfWork.RunInTransactionAsync(
                 _ =>
                 {
                     services.GetRequiredService<IUserRepository>().Add(User.CreateOwner(username, "Người thử", passwordHash, Clock.GetUtcNow()));
-                    return Task.FromResult(true);
+                    return Task.CompletedTask;
                 },
                 TestContext.Current.CancellationToken);
             return username;

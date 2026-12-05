@@ -1,4 +1,5 @@
 import { useRef, useState, type RefObject, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { PageHeading } from '../../shared/PageHeading'
 import { ApiError } from '../../shared/api/ApiError'
 import { errorMessageOf } from '../../shared/api/errorMessages'
@@ -39,7 +40,10 @@ export function ChangePasswordPage() {
   }
 
   function showFieldErrors(errors: FieldErrors) {
-    setFieldErrors(errors)
+    // Vẽ ngay để ô đã trỏ tới câu lỗi (aria-describedby) khi nhận focus, trình đọc màn hình đọc kèm lỗi
+    flushSync(() => {
+      setFieldErrors(errors)
+    })
     const firstInvalid = fieldOrder.find((field) => errors[field] !== undefined)
     if (firstInvalid) {
       inputRefs[firstInvalid].current?.focus()

@@ -19,6 +19,7 @@ public sealed class LoginService(
     public const string InvalidCredentialsCode = "INVALID_CREDENTIALS";
     public const string TemporarilyLockedCode = "LOGIN_TEMPORARILY_LOCKED";
     public const string LockedByOwnerCode = "USER_LOCKED";
+    public const string InvalidInstallationIdCode = "INVALID_INSTALLATION_ID";
 
     // Khoá theo mã cài đặt (bậc 1): hai lần đăng nhập đầu tiên cùng lúc trên một máy không tạo hai thiết bị
     private const string DeviceLockScope = "auth.device";
@@ -28,11 +29,13 @@ public sealed class LoginService(
         // Mã cài đặt do app sinh; sai dạng là lỗi của app, không phải người dùng gõ sai
         if (!Device.IsValidInstallationId(request.InstallationId))
         {
-            throw new BusinessRuleException(BusinessRuleKind.Invalid, "INVALID_INSTALLATION_ID", "Mã cài đặt của máy không đúng dạng.");
+            throw new BusinessRuleException(BusinessRuleKind.Invalid, InvalidInstallationIdCode, "Mã cài đặt của máy không đúng dạng.");
         }
 
+        var normalizedRequest = request with { InstallationId = Device.NormalizeInstallationId(request.InstallationId) };
+
         // Lần sai phải được lưu rồi mới báo lỗi, nên transaction trả kết quả thay vì ném lỗi bên trong
-        var attempt = await unitOfWork.RunInTransactionAsync(token => AttemptAsync(request, token), cancellationToken);
+        var attempt = await unitOfWork.RunInTransactionAsync(token => AttemptAsync(normalizedRequest, token), cancellationToken);
         return attempt.Outcome switch
         {
             LoginOutcome.SignedIn => attempt.Result!,

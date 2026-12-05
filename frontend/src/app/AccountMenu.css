@@ -56,3 +56,8 @@
 .account-menu-panel .form-error {
   padding: 0 0.75rem 0.5rem;
 }
+
+.account-menu-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

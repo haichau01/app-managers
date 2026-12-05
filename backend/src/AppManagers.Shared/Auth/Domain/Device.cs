@@ -26,6 +26,9 @@ public sealed class Device
     public static bool IsValidInstallationId(string installationId) =>
         installationId.Length == 36 && Guid.TryParseExact(installationId, "D", out _);
 
+    /// <summary>Cùng một UUID viết hoa hay thường vẫn là một máy: lưu, khoá và tìm bằng chữ thường.</summary>
+    public static string NormalizeInstallationId(string installationId) => installationId.ToLowerInvariant();
+
     private static string? ShortenName(string? name)
     {
         var trimmed = name?.Trim();

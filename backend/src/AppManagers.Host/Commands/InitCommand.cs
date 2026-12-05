@@ -1,3 +1,4 @@
+using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Common;
 using AppManagers.Shared.Settings.Application;
 
@@ -44,7 +45,7 @@ internal static class InitCommand
         var shopName = ConsolePrompt.Ask("Tên tiệm: ");
         var username = ConsolePrompt.Ask("Tên đăng nhập của chủ tiệm (4–30 ký tự, không dấu): ");
         var displayName = ConsolePrompt.Ask("Tên hiển thị của chủ tiệm: ");
-        var password = ConsolePrompt.AskNewPassword("Mật khẩu (ít nhất 8 ký tự): ");
+        var password = ConsolePrompt.AskNewPassword($"Mật khẩu (ít nhất {User.MinPasswordLength} ký tự): ");
         if (password is null)
         {
             Console.Error.WriteLine("Hai lần nhập mật khẩu không giống nhau. Chạy lại lệnh init.");

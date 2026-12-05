@@ -46,7 +46,7 @@ internal static class ConsolePrompt
                 continue;
             }
 
-            // Mũi tên, F1, Esc, Tab cho ký tự điều khiển; chủ tiệm không gõ lại được trên điện thoại nên bỏ qua
+            // Bỏ ký tự điều khiển (mũi tên, F1, Esc, Tab): mật khẩu có ký tự này thì không gõ được trên điện thoại khi đăng nhập
             if (char.IsControl(key.KeyChar))
             {
                 continue;

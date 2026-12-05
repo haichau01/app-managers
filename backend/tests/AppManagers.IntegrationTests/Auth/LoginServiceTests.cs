@@ -128,18 +128,45 @@ public sealed class LoginServiceTests(MigratedDatabaseFixture database) : IClass
             dbContext.Set<Device>().CountAsync(device => device.InstallationId == installationId, TestContext.Current.CancellationToken)));
     }
 
+    // Hai người khác nhau: khoá dòng người dùng không xếp hàng hai lần đăng nhập, chỉ khoá theo mã cài đặt chặn được
     [Fact]
     public async Task ParallelFirstLoginsOnOneDeviceRegisterItOnce()
+    {
+        var firstUser = await _auth.CreateUserAsync();
+        var secondUser = await _auth.CreateUserAsync();
+        var installationId = AuthTestServices.NewInstallationId();
+
+        await Task.WhenAll(
+            _auth.LoginAsync(firstUser, AuthTestServices.Password, installationId),
+            _auth.LoginAsync(secondUser, AuthTestServices.Password, installationId));
+
+        Assert.Equal(1, await _auth.QueryAsync(dbContext =>
+            dbContext.Set<Device>().CountAsync(device => device.InstallationId == installationId, TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task InstallationIdIgnoresLetterCase()
     {
         var username = await _auth.CreateUserAsync();
         var installationId = AuthTestServices.NewInstallationId();
 
-        await Task.WhenAll(
-            _auth.LoginAsync(username, AuthTestServices.Password, installationId),
-            _auth.LoginAsync(username, AuthTestServices.Password, installationId));
+        await _auth.LoginAsync(username, AuthTestServices.Password, installationId);
+        await _auth.LoginAsync(username, AuthTestServices.Password, installationId.ToUpperInvariant());
 
         Assert.Equal(1, await _auth.QueryAsync(dbContext =>
             dbContext.Set<Device>().CountAsync(device => device.InstallationId == installationId, TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task CorrectPasswordWithOutdatedHashIsRehashed()
+    {
+        var username = await _auth.CreateUserWithOutdatedHashAsync();
+        var outdatedHash = await PasswordHashAsync(username);
+
+        await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
+
+        Assert.NotEqual(outdatedHash, await PasswordHashAsync(username));
+        await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
     }
 
     [Theory]
@@ -159,6 +186,12 @@ public sealed class LoginServiceTests(MigratedDatabaseFixture database) : IClass
 
     private Task<BusinessRuleException> LoginFailureAsync(string username, string password) =>
         Assert.ThrowsAsync<BusinessRuleException>(() => _auth.LoginAsync(username, password, AuthTestServices.NewInstallationId()));
+
+    private Task<string> PasswordHashAsync(string username) =>
+        _auth.QueryAsync(dbContext => dbContext.Set<User>()
+            .Where(user => user.Username == username)
+            .Select(user => user.PasswordHash)
+            .SingleAsync(TestContext.Current.CancellationToken));
 
     private Task<int> FailedLoginCountAsync(string username) =>
         _auth.QueryAsync(dbContext => dbContext.Set<User>()

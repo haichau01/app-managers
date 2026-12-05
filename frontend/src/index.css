@@ -189,3 +189,8 @@ input {
 .required-mark {
   color: var(--color-danger);
 }
+
+/* Gợi ý dưới ô nằm sát ô như câu lỗi */
+.field .note {
+  margin: 0;
+}

@@ -117,6 +117,7 @@ describe('LoginPage', () => {
     renderLogin('Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.')
 
     expect(screen.getByRole('status')).toHaveTextContent('Phiên đăng nhập đã hết')
+    expect(screen.getByRole('heading', { name: 'Quản lý rửa xe' })).toHaveFocus()
   })
 
   it('chưa có tên tiệm thì hiện tên app', () => {

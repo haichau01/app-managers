@@ -5,12 +5,15 @@ export const serverErrorMessage = 'Chưa thực hiện được. Vui lòng thử
 
 export const networkUnavailableMessage = 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'
 
+// Phiên hết hoặc bị khoá giữa chừng: app về M01 kèm câu này (mục 3.3)
+export const sessionExpiredMessage = 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'
+
 // Một chỗ cho câu tiếng Việt theo mã lỗi (mục 4 thiết kế source base). Thêm mã nghiệp vụ khi làm màn dùng nó
 const messageByCode: Readonly<Record<string, string>> = {
   [ClientErrorCode.networkUnavailable]: networkUnavailableMessage,
   VALIDATION_FAILED: 'Thông tin nhập chưa đúng. Kiểm tra các ô báo đỏ.',
   NOT_FOUND: 'Không tìm thấy dữ liệu này. Có thể đã bị xoá hoặc đổi.',
-  [CommonErrorCode.unauthenticated]: 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.',
+  [CommonErrorCode.unauthenticated]: sessionExpiredMessage,
   [CommonErrorCode.forbidden]: 'Bạn không có quyền làm việc này.',
   // Đăng nhập, đổi mật khẩu (M01, F01): câu theo M01
   INVALID_CREDENTIALS: 'Tên đăng nhập hoặc mật khẩu không đúng',

@@ -42,12 +42,23 @@ export function AccountMenu() {
   }, [isOpen])
 
   return (
-    <div className="account-menu" ref={containerRef}>
+    <div
+      className="account-menu"
+      ref={containerRef}
+      onBlur={(event) => {
+        // Tab ra khỏi menu thì đóng, để khung không đè lên nội dung phía dưới
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false)
+        }
+      }}
+    >
       <button
         ref={toggleRef}
         type="button"
         className="account-menu-toggle"
         aria-expanded={isOpen}
+        // Nói rõ nút mở menu tài khoản; tên đọc vẫn chứa đúng chữ đang hiện
+        aria-label={`Tài khoản ${user.displayName}`}
         aria-controls={panelId}
         onClick={() => {
           setIsOpen((current) => !current)

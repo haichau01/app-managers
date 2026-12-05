@@ -10,7 +10,8 @@ namespace AppManagers.IntegrationTests.Http;
 /// </summary>
 public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixture<AppFactory>
 {
-    private static readonly string[] AnonymousApiRoutes = ["/api/health", "/api/auth/login"];
+    // Đăng xuất mở để phiên đã hết vẫn xoá được cookie; không đọc hay ghi dữ liệu của ai
+    private static readonly string[] AnonymousApiRoutes = ["/api/health", "/api/auth/login", "/api/auth/logout"];
 
     [Fact]
     public void OnlyListedApiRoutesAllowAnonymousUsers()

@@ -106,7 +106,7 @@ describe('menu', () => {
   it('chủ tiệm: tên người dùng ở góc phải menu ngang mở Đổi mật khẩu, Đăng xuất (T20)', () => {
     openApp('OWNER')
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
-    const toggle = within(menu).getByRole('button', { name: 'Chị Lan' })
+    const toggle = within(menu).getByRole('button', { name: 'Tài khoản Chị Lan' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     fireEvent.click(toggle)
@@ -119,7 +119,7 @@ describe('menu', () => {
   it('menu tài khoản đóng khi bấm Esc và trả focus về tên người dùng', () => {
     openApp('OWNER')
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
-    const toggle = within(menu).getByRole('button', { name: 'Chị Lan' })
+    const toggle = within(menu).getByRole('button', { name: 'Tài khoản Chị Lan' })
     fireEvent.click(toggle)
 
     fireEvent.keyDown(document, { key: 'Escape' })
@@ -128,11 +128,24 @@ describe('menu', () => {
     expect(toggle).toHaveFocus()
   })
 
+  it('menu tài khoản đóng khi focus rời khỏi menu bằng phím Tab', () => {
+    openApp('OWNER')
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    const toggle = within(menu).getByRole('button', { name: 'Tài khoản Chị Lan' })
+    fireEvent.click(toggle)
+
+    fireEvent.blur(toggle, { relatedTarget: within(menu).getByRole('link', { name: 'Tổng quan' }) })
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('thu ngân: menu ngang không có tên người dùng vì đã có Tài khoản tôi', () => {
     openApp('CASHIER')
 
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
-    expect(within(menu).queryByRole('button', { name: 'Chị Lan' })).not.toBeInTheDocument()
+    expect(
+      within(menu).queryByRole('button', { name: 'Tài khoản Chị Lan' }),
+    ).not.toBeInTheDocument()
   })
 
   it('đánh dấu mục đang mở', () => {

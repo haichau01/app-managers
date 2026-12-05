@@ -45,6 +45,18 @@ public sealed class PasswordServiceTests(MigratedDatabaseFixture database) : ICl
     }
 
     [Fact]
+    public async Task OverlongCurrentPasswordIsWrong()
+    {
+        var username = await _auth.CreateUserAsync();
+        var login = await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
+
+        var exception = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _auth.ChangeOwnPasswordAsync(login.User.UserId, new string('a', User.MaxPasswordLength + 1), NewPassword));
+
+        Assert.Equal(PasswordService.CurrentPasswordWrongCode, exception.Code);
+    }
+
+    [Fact]
     public async Task NewPasswordMustFollowTheLengthRule()
     {
         var username = await _auth.CreateUserAsync();

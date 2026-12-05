@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
@@ -13,7 +12,8 @@ internal static class AuthEndpoints
         var auth = endpoints.MapGroup("/api/auth");
 
         auth.MapPost("/login", LoginAsync).AllowAnonymous();
-        auth.MapPost("/logout", LogoutAsync);
+        // Phiên đã hết ở máy chủ vẫn đăng xuất được: chỉ xoá cookie, app không phải báo "phiên đã hết" khi người dùng tự đăng xuất
+        auth.MapPost("/logout", LogoutAsync).AllowAnonymous();
         auth.MapGet("/me", GetCurrentUser);
         auth.MapPost("/change-password", ChangePasswordAsync);
 
@@ -40,13 +40,17 @@ internal static class AuthEndpoints
         HttpResponse response,
         CancellationToken cancellationToken)
     {
-        await sessionService.LogoutAsync(ReadSessionId(user), cancellationToken);
+        if (SessionClaims.FindSessionId(user) is { } sessionId)
+        {
+            await sessionService.LogoutAsync(sessionId, cancellationToken);
+        }
+
         EndSessionOnThisDevice(response);
         return Results.NoContent();
     }
 
     private static CurrentUserResponse GetCurrentUser(ClaimsPrincipal user) =>
-        new(ReadUserId(user), user.FindFirstValue(ClaimTypes.Name)!, Enum.Parse<UserRole>(user.FindFirstValue(ClaimTypes.Role)!));
+        new(SessionClaims.ReadUserId(user), SessionClaims.ReadDisplayName(user), SessionClaims.ReadRole(user));
 
     private static async Task<IResult> ChangePasswordAsync(
         ChangePasswordBody body,
@@ -55,7 +59,7 @@ internal static class AuthEndpoints
         HttpResponse response,
         CancellationToken cancellationToken)
     {
-        await passwordService.ChangeOwnPasswordAsync(ReadUserId(user), body.CurrentPassword ?? "", body.NewPassword ?? "", cancellationToken);
+        await passwordService.ChangeOwnPasswordAsync(SessionClaims.ReadUserId(user), body.CurrentPassword ?? "", body.NewPassword ?? "", cancellationToken);
 
         // Mọi phiên đã kết thúc, kể cả phiên này (mục 9.3): người dùng đăng nhập lại bằng mật khẩu mới
         EndSessionOnThisDevice(response);
@@ -70,12 +74,6 @@ internal static class AuthEndpoints
         // React tự xoá dữ liệu bán hàng khác
         response.Headers["Clear-Site-Data"] = "\"cache\"";
     }
-
-    private static long ReadUserId(ClaimsPrincipal user) =>
-        long.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
-
-    private static long ReadSessionId(ClaimsPrincipal user) =>
-        long.Parse(user.FindFirstValue(SessionClaimTypes.SessionId)!, CultureInfo.InvariantCulture);
 
     internal sealed record LoginBody(string? Username, string? Password, string? InstallationId, string? DeviceName);
 

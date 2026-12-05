@@ -1,13 +1,11 @@
-using System.Globalization;
-using System.Security.Claims;
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Records;
 
 namespace AppManagers.Host.Auth;
 
 /// <summary>
-/// Người đang thao tác trên app: người đăng nhập của yêu cầu HTTP hiện tại, id lấy từ claim
-/// <see cref="ClaimTypes.NameIdentifier"/> do <see cref="SessionAuthenticationHandler"/> đặt.
+/// Người đang thao tác trên app: người đăng nhập của yêu cầu HTTP hiện tại, đọc từ claim
+/// do <see cref="SessionAuthenticationHandler"/> đặt (<see cref="SessionClaims"/>).
 /// </summary>
 public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
@@ -19,9 +17,8 @@ public sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) : 
     private long ReadSignedInUserId()
     {
         // Không có người đăng nhập mà vẫn ghi thì là lỗi phân quyền ở endpoint: dừng, không ghi nhật ký thiếu người làm
-        var userIdClaim = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? throw new InvalidOperationException("Chưa có người đăng nhập cho yêu cầu này.");
-
-        return long.Parse(userIdClaim, CultureInfo.InvariantCulture);
+        var principal = httpContextAccessor.HttpContext?.User;
+        var userId = principal is null ? null : SessionClaims.FindUserId(principal);
+        return userId ?? throw new InvalidOperationException("Chưa có người đăng nhập cho yêu cầu này.");
     }
 }

@@ -13,6 +13,9 @@ public interface IUnitOfWork
     /// </summary>
     Task<TResult> RunInTransactionAsync<TResult>(Func<CancellationToken, Task<TResult>> work, CancellationToken cancellationToken);
 
+    /// <summary>Như <see cref="RunInTransactionAsync{TResult}"/>, cho việc ghi không cần trả kết quả.</summary>
+    Task RunInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken);
+
     /// <summary>Lưu giữa chừng để lấy id (giao dịch quỹ, biến động kho, nhật ký). Chưa commit; chỉ gọi bên trong <see cref="RunInTransactionAsync{TResult}"/>.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }

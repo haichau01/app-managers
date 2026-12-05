@@ -45,6 +45,9 @@ public sealed partial class User
     }
 
     /// <summary>T19: tên đăng nhập không phân biệt hoa thường; lưu và tìm bằng chữ thường.</summary>
+    public const string PasswordTooShortCode = "PASSWORD_TOO_SHORT";
+    public const string PasswordTooLongCode = "PASSWORD_TOO_LONG";
+
     public static string NormalizeUsername(string username) => username.Trim().ToLowerInvariant();
 
     /// <summary>Kiểm tra trước khi băm, vì sau khi băm không biết mật khẩu dài bao nhiêu.</summary>
@@ -54,7 +57,7 @@ public sealed partial class User
         {
             throw new BusinessRuleException(
                 BusinessRuleKind.Invalid,
-                "PASSWORD_TOO_SHORT",
+                PasswordTooShortCode,
                 $"Mật khẩu phải có ít nhất {MinPasswordLength} ký tự.");
         }
 
@@ -62,7 +65,7 @@ public sealed partial class User
         {
             throw new BusinessRuleException(
                 BusinessRuleKind.Invalid,
-                "PASSWORD_TOO_LONG",
+                PasswordTooLongCode,
                 $"Mật khẩu dài tối đa {MaxPasswordLength} ký tự.");
         }
     }

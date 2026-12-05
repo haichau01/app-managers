@@ -14,12 +14,23 @@ public sealed class PasswordService(
     TimeProvider timeProvider)
 {
     public const string CurrentPasswordWrongCode = "CURRENT_PASSWORD_WRONG";
+    public const string UserNotFoundCode = "USER_NOT_FOUND";
+
+    // Tên việc ghi nhật ký (.claude/glossary.md)
+    private const string ChangePasswordAction = "CHANGE_PASSWORD";
+    private const string ResetPasswordAction = "RESET_PASSWORD";
+    private const string UsersTable = "users";
 
     public Task ChangeOwnPasswordAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
     {
-        // Kiểm tra trước khi băm: sau khi băm không biết mật khẩu dài bao nhiêu
+        // Kiểm tra độ dài trước khi băm: sau khi băm không biết mật khẩu dài bao nhiêu
         User.EnsurePasswordAllowed(newPassword);
-        var newPasswordHash = passwordHasher.Hash(newPassword);
+
+        // Không mật khẩu nào dài hơn mức tối đa, nên khỏi tốn công băm chuỗi quá dài
+        if (currentPassword.Length > User.MaxPasswordLength)
+        {
+            throw CurrentPasswordWrong();
+        }
 
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
@@ -27,15 +38,15 @@ public sealed class PasswordService(
                 var user = await users.FindByIdForUpdateAsync(userId, transactionToken)
                     ?? throw new InvalidOperationException("Người đăng nhập không còn trong cơ sở dữ liệu.");
 
-                // Người cầm máy đang đăng nhập chưa chắc là chủ tài khoản: hỏi lại mật khẩu cũ
+                // Người cầm máy đang đăng nhập chưa chắc là chủ tài khoản: hỏi lại mật khẩu cũ.
+                // Chỉ băm mật khẩu mới khi mật khẩu cũ đúng, để mỗi lần thử sai không tốn công băm hai lần
                 if (passwordHasher.Verify(user.PasswordHash, currentPassword) == PasswordCheck.Wrong)
                 {
-                    throw new BusinessRuleException(BusinessRuleKind.Invalid, CurrentPasswordWrongCode, "Mật khẩu hiện tại không đúng.");
+                    throw CurrentPasswordWrong();
                 }
 
-                user.ReplacePasswordHash(newPasswordHash, timeProvider.GetUtcNow());
-                await EndSessionsAndLogAsync(user.Id, "CHANGE_PASSWORD", transactionToken);
-                return true;
+                user.ReplacePasswordHash(passwordHasher.Hash(newPassword), timeProvider.GetUtcNow());
+                await EndSessionsAndLogAsync(user.Id, ChangePasswordAction, transactionToken);
             },
             cancellationToken);
     }
@@ -50,14 +61,16 @@ public sealed class PasswordService(
             async transactionToken =>
             {
                 var user = await users.FindByUsernameForUpdateAsync(User.NormalizeUsername(username), transactionToken)
-                    ?? throw new BusinessRuleException(BusinessRuleKind.NotFound, "USER_NOT_FOUND", "Không có người dùng với tên đăng nhập này.");
+                    ?? throw new BusinessRuleException(BusinessRuleKind.NotFound, UserNotFoundCode, "Không có người dùng với tên đăng nhập này.");
 
                 user.ResetPassword(newPasswordHash, timeProvider.GetUtcNow());
-                await EndSessionsAndLogAsync(user.Id, "RESET_PASSWORD", transactionToken);
-                return true;
+                await EndSessionsAndLogAsync(user.Id, ResetPasswordAction, transactionToken);
             },
             cancellationToken);
     }
+
+    private static BusinessRuleException CurrentPasswordWrong() =>
+        new(BusinessRuleKind.Invalid, CurrentPasswordWrongCode, "Mật khẩu hiện tại không đúng.");
 
     private async Task EndSessionsAndLogAsync(long userId, string auditAction, CancellationToken cancellationToken)
     {
@@ -65,6 +78,6 @@ public sealed class PasswordService(
         await sessions.EndAllOpenOfUserAsync(userId, timeProvider.GetUtcNow(), cancellationToken);
 
         // Không ghi mật khẩu hay mã băm vào nhật ký (mục 16.2), chỉ ghi là đã đổi
-        auditLogger.Log(auditAction, "users", userId, null, null);
+        auditLogger.Log(auditAction, UsersTable, userId, null, null);
     }
 }

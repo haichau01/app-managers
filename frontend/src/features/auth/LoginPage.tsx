@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { appName } from '../../shared/PageHeading'
 import { errorMessageOf } from '../../shared/api/errorMessages'
 import { RequiredField } from '../../shared/form/RequiredField'
@@ -28,9 +29,19 @@ export function LoginPage({ notice, onLoggedIn }: LoginPageProps) {
   const usernameRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
   useEffect(() => {
     document.title = `Đăng nhập – ${appName}`
   }, [])
+
+  // Bị đưa về đây giữa chừng (phiên hết, vừa đổi mật khẩu): đưa focus lên đầu trang để trình đọc màn hình
+  // đọc tên trang và câu báo ngay dưới, thay vì im lặng
+  useEffect(() => {
+    if (notice) {
+      headingRef.current?.focus()
+    }
+  }, [notice])
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -38,7 +49,10 @@ export function LoginPage({ notice, onLoggedIn }: LoginPageProps) {
 
     // M01: hai ô không trống
     const errors = findEmptyFields(username, password)
-    setEmptyFieldErrors(errors)
+    // Vẽ ngay để ô đã trỏ tới câu lỗi (aria-describedby) khi nhận focus, trình đọc màn hình đọc kèm lỗi
+    flushSync(() => {
+      setEmptyFieldErrors(errors)
+    })
     if (errors.username) {
       usernameRef.current?.focus()
       return
@@ -63,7 +77,9 @@ export function LoginPage({ notice, onLoggedIn }: LoginPageProps) {
       <OfflineBanner />
       <main className="login-page">
         {/* Tên tiệm hiện ở đây khi có API cài đặt (bước 7); chưa có thì hiện tên app (M01) */}
-        <h1>{appName}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          {appName}
+        </h1>
         {notice && (
           <p className="login-notice" role="status">
             {notice}

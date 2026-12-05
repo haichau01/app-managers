@@ -1,4 +1,5 @@
 using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Common;
 
 namespace AppManagers.Host.Commands;
@@ -16,7 +17,7 @@ internal static class ResetPasswordCommand
         ConsolePrompt.UseUtf8();
 
         var username = ConsolePrompt.Ask("Tên đăng nhập cần đặt lại mật khẩu: ");
-        var password = ConsolePrompt.AskNewPassword("Mật khẩu mới (ít nhất 8 ký tự): ");
+        var password = ConsolePrompt.AskNewPassword($"Mật khẩu mới (ít nhất {User.MinPasswordLength} ký tự): ");
         if (password is null)
         {
             Console.Error.WriteLine("Hai lần nhập mật khẩu không giống nhau. Chạy lại lệnh reset-password.");

@@ -18,6 +18,15 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
 
     private bool _isRunning;
 
+    public Task RunInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken) =>
+        RunInTransactionAsync(
+            async transactionToken =>
+            {
+                await work(transactionToken);
+                return NoResult.Value;
+            },
+            cancellationToken);
+
     public async Task<TResult> RunInTransactionAsync<TResult>(
         Func<CancellationToken, Task<TResult>> work,
         CancellationToken cancellationToken)
@@ -110,4 +119,10 @@ internal sealed partial class UnitOfWork(AppDbContext dbContext, ILogger<UnitOfW
 
         return false;
     }
+}
+
+/// <summary>Kết quả rỗng cho việc ghi không trả gì, để dùng chung đường chạy có kết quả.</summary>
+file sealed class NoResult
+{
+    public static readonly NoResult Value = new();
 }

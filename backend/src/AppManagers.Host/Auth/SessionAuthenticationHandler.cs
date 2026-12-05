@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using AppManagers.Shared.Auth.Application;
@@ -35,15 +34,7 @@ internal sealed class SessionAuthenticationHandler(
             return AuthenticateResult.Fail("Phiên không còn hiệu lực.");
         }
 
-        var identity = new ClaimsIdentity(CreateClaims(user), SchemeName);
+        var identity = new ClaimsIdentity(SessionClaims.Create(user), SchemeName);
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
     }
-
-    private static Claim[] CreateClaims(SignedInUser user) =>
-    [
-        new(ClaimTypes.NameIdentifier, user.UserId.ToString(CultureInfo.InvariantCulture)),
-        new(SessionClaimTypes.SessionId, user.SessionId.ToString(CultureInfo.InvariantCulture)),
-        new(ClaimTypes.Name, user.DisplayName),
-        new(ClaimTypes.Role, user.Role.ToString()),
-    ];
 }

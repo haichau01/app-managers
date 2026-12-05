@@ -78,6 +78,18 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
     }
 
+    // Phiên đã hết ở máy chủ: đăng xuất vẫn xoá cookie trên máy, không trả 401
+    [Fact]
+    public async Task LogoutWithoutSessionStillClearsTheCookie()
+    {
+        using var client = CreateClient();
+
+        var logout = await PostAsync(client, "/api/auth/logout", new { });
+
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        Assert.Contains("__Host-session=;", Assert.Single(logout.Headers.GetValues("Set-Cookie")), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task WrongPasswordIsABadRequestWithTheVietnameseMessage()
     {
