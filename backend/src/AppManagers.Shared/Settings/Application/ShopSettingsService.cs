@@ -10,10 +10,6 @@ public sealed class ShopSettingsService(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    // Tên việc ghi nhật ký (.claude/glossary.md)
-    private const string UpdateShopSettingsAction = "UPDATE_SHOP_SETTINGS";
-    private const string ShopSettingsTable = "shop_settings";
-
     public Task<ShopSettingsView?> GetAsync(CancellationToken cancellationToken) => shopSettings.FindViewAsync(cancellationToken);
 
     public Task UpdateAsync(UpdateShopSettingsRequest request, CancellationToken cancellationToken) =>
@@ -33,7 +29,7 @@ public sealed class ShopSettingsService(
                     .Compare("phone", oldPhone, shop.Phone);
                 if (!changes.IsEmpty)
                 {
-                    auditLogger.Log(UpdateShopSettingsAction, ShopSettingsTable, shop.Id, changes.OldValues, changes.NewValues);
+                    auditLogger.Log(ShopSettingsAudit.UpdateShopSettingsAction, ShopSettingsAudit.ShopSettingsTable, shop.Id, changes.OldValues, changes.NewValues);
                 }
             },
             cancellationToken);

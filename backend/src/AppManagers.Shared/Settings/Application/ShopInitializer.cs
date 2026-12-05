@@ -50,7 +50,7 @@ public sealed class ShopInitializer(
 
                 // Lưu để có id ghi vào nhật ký
                 await unitOfWork.SaveChangesAsync(transactionToken);
-                auditLogger.Log("CREATE_SHOP_SETTINGS", "shop_settings", shop.Id, null, new { shop.Name });
+                auditLogger.Log(ShopSettingsAudit.CreateShopSettingsAction, ShopSettingsAudit.ShopSettingsTable, shop.Id, null, new { shop.Name });
                 UserAudit.LogCreated(auditLogger, owner);
 
                 foreach (var seeder in seeders)
