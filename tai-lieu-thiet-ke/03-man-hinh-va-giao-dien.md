@@ -302,8 +302,8 @@ Cách lấy thời gian của từng tab:
 | Mục đích, người dùng | Thêm, đổi tên, sắp xếp, ẩn, xoá thư mục; chủ tiệm |
 | Bố cục | Tiêu đề → danh sách thư mục → nút **Thêm thư mục** cố định dưới |
 | Dữ liệu | Tên, số sản phẩm đang bán, trạng thái ẩn |
-| Nút | **Thêm thư mục** → nhập tên, chọn thư mục cha nếu là thư mục con. **Dòng** → M11 lọc thư mục đó. **Kéo ☰** sắp xếp. **⋯** → Đổi tên / Chuyển thư mục cha / Ẩn hoặc Hiện / Xoá |
-| Kiểm tra | Tên 1–50 ký tự, không trùng thư mục cùng cha (không phân biệt hoa thường). Thư mục đang có con thì không đặt làm con của thư mục khác và không xoá được. Ẩn cha thì ẩn luôn các con |
+| Nút | **Thêm thư mục** → nhập tên, chọn thư mục cha nếu là thư mục con. **Dòng** → M11 lọc thư mục đó. **⋯** → Đổi tên / Chuyển thư mục cha / Ẩn hoặc Hiện / Xoá / Lên trên / Xuống dưới. Sắp xếp bằng Lên trên, Xuống dưới trong nhóm cùng cha, không kéo thả *(Sửa ở 1.17)* |
+| Kiểm tra | Tên 1–50 ký tự, không trùng thư mục cùng cha (không phân biệt hoa thường). Thư mục đang có con thì không đặt làm con của thư mục khác và không xoá được. Ẩn cha thì các con không hiện ở M03; mỗi con giữ trạng thái ẩn riêng, hiện lại cha thì con trở về như trước *(Sửa ở 1.17)* |
 | Trạng thái riêng | Xoá khi còn sản phẩm: "Thư mục còn 5 sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
 | Máy tính | Bảng; thư mục bên trái, sản phẩm M11 bên phải |
 

@@ -6,7 +6,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.16, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.17, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
 | Code | Giai đoạn 1: bước 1–7 xong (bước 7: M20 thông tin tiệm, người dùng, nhật ký; tách họ tên; M01 hiện tên tiệm; review 7h). Tiếp theo bước 8: thư mục 2 cấp (M10) |
