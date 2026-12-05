@@ -15,6 +15,7 @@ public static class CarWashModule
         services.AddScoped<IInitialDataSeeder, CashbookInitialDataSeeder>();
         services.AddScoped<CategoryTreeLock>();
         services.AddScoped<CategoryAdministrationService>();
+        services.AddScoped<ProductAdministrationService>();
         return services;
     }
 }

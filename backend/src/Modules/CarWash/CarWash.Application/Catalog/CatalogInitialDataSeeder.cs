@@ -13,8 +13,6 @@ public sealed class CatalogInitialDataSeeder(
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : IInitialDataSeeder
 {
-    private const string ProductCodePrefix = "SP";
-
     private const string CarWashCategory = "Rửa xe";
     private const string OilCategory = "Nhớt";
     private const string CoolantCategory = "Nước mát";
@@ -54,7 +52,7 @@ public sealed class CatalogInitialDataSeeder(
         var now = timeProvider.GetUtcNow();
         var categoryIds = await AddCategoriesAsync(now, cancellationToken);
 
-        var codes = await codeGenerator.IssueAsync([.. SampleProducts.Select(_ => ProductCodePrefix)], cancellationToken);
+        var codes = await codeGenerator.IssueAsync([.. SampleProducts.Select(_ => Product.CodePrefix)], cancellationToken);
         for (var index = 0; index < SampleProducts.Length; index++)
         {
             products.Add(SampleProducts[index].ToProduct(codes[index], categoryIds[SampleProducts[index].CategoryName], now));
@@ -84,15 +82,18 @@ public sealed class CatalogInitialDataSeeder(
         bool AllowsFractionalQuantity = false,
         bool RequiresPriceAtSale = false)
     {
-        public Product ToProduct(string code, long categoryId, DateTimeOffset now) => Product.Create(
-            code,
-            categoryId,
-            Name,
-            SalePrice ?? 0,
-            Unit,
-            AllowsFractionalQuantity,
-            RequiresPriceAtSale,
-            SalePrice.HasValue ? ProductStatus.OnSale : ProductStatus.Discontinued,
-            now);
+        public Product ToProduct(string code, long categoryId, DateTimeOffset now)
+        {
+            var details = ProductDetails.Create(
+                categoryId,
+                Name,
+                SalePrice ?? 0,
+                discount: null,
+                Unit,
+                AllowsFractionalQuantity,
+                RequiresPriceAtSale,
+                costPrice: 0);
+            return Product.Create(code, details, SalePrice.HasValue ? ProductStatus.OnSale : ProductStatus.Discontinued, now);
+        }
     }
 }

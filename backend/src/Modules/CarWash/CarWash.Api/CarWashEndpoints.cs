@@ -11,6 +11,7 @@ public static class CarWashEndpoints
     {
         var carWash = endpoints.MapGroup("/api/car-wash");
         carWash.MapCategoryEndpoints();
+        carWash.MapProductEndpoints();
         return endpoints;
     }
 }

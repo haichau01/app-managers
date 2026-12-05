@@ -26,6 +26,9 @@ public static class ProductErrors
     public static BusinessRuleException DiscountPercentOutOfRange() =>
         new(BusinessRuleKind.Invalid, InvalidDiscountCode, "Giảm giá % phải từ 0 đến 100, tối đa 2 số lẻ.");
 
+    public static BusinessRuleException UnknownDiscountType() =>
+        new(BusinessRuleKind.Invalid, InvalidDiscountCode, "Chọn giảm giá theo VNĐ hoặc %.");
+
     public static BusinessRuleException UnitTooLong(int maxLength) =>
         new(BusinessRuleKind.Invalid, InvalidUnitCode, $"Đơn vị tối đa {maxLength} ký tự.");
 

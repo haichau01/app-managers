@@ -28,16 +28,16 @@ Yêu cầu: F05, F06 (ảnh P3: hoãn), F07, F08. Màn hình: M11; M10 bấm dò
 | `GET /api/car-wash/products` | Mọi sản phẩm (cả ngừng bán): id, mã, thư mục, tên, giá bán, giảm giá, đơn vị, số lẻ, nhập giá khi bán, trạng thái, có trong đơn chưa. Lọc, tìm ở React (số sản phẩm ít) | |
 | `GET /api/car-wash/products/{id}` | Một sản phẩm cho form sửa | |
 | `POST /api/car-wash/products` | Thêm; cấp mã `SP000001` từ `counters` | `CREATE_PRODUCT` |
-| `PUT /api/car-wash/products/{id}` | Sửa mọi trường của form (cả thư mục) | `UPDATE_PRODUCT` (chỉ trường đổi) |
+| `PUT /api/car-wash/products/{id}` | Sửa các ô của form (cả thư mục), trừ trạng thái: trạng thái đổi bằng nút Ngừng bán/Bán lại | `UPDATE_PRODUCT` (chỉ trường đổi) |
 | `POST /api/car-wash/products/{id}/discontinue`, `/resume` | Ngừng bán, Bán lại | `UPDATE_PRODUCT` |
 | `DELETE /api/car-wash/products/{id}` | Xoá khi chưa có dòng đơn nào (mọi trạng thái đơn) | `DELETE_PRODUCT` |
 
-Tiền là số nguyên, phần trăm là chuỗi (K5). Mã lỗi mới (thêm vào từ vựng trước): `PRODUCT_NOT_FOUND`, `PRODUCT_HAS_SALES`, `INVALID_PRICE`, `INVALID_DISCOUNT`, `INVALID_UNIT` (chi tiết ở từ vựng). Thư mục không có: dùng lại `CATEGORY_NOT_FOUND`.
+Tiền là số nguyên; phần trăm, giá vốn là chuỗi (K5): máy chủ chỉ nhận chuỗi, gửi số thì báo lỗi 400. Kiểu giảm, trạng thái là chuỗi hằng ở `Application` vì `Api` không tham chiếu `Domain`. Mã lỗi mới (thêm vào từ vựng trước): `PRODUCT_NOT_FOUND`, `PRODUCT_HAS_SALES`, `INVALID_PRICE`, `INVALID_DISCOUNT`, `INVALID_UNIT` (chi tiết ở từ vựng). Thư mục không có: dùng lại `CATEGORY_NOT_FOUND`.
 
 ## 4. Quy tắc ghi dữ liệu
 
 - Kiểm tra theo bảng 5.2: tên 1–100 ký tự (NFC như thư mục); giá bán 0–999.999.999; giảm VNĐ 0 đến giá bán; giảm % 0–100, tối đa 2 số lẻ; đơn vị tối đa 20 ký tự, trống thành không có.
-- **Thêm, sửa có đổi thư mục lấy khoá cây thư mục** `car-wash.categories` rồi mới đọc thư mục, như M10. Vì sao: không chạy đua với xoá thư mục (hiện chỉ có khoá ngoại chặn, thành lỗi 500). Sửa, ngừng bán, xoá khoá dòng sản phẩm.
+- **Thêm, sửa lấy khoá cây thư mục** `car-wash.categories` rồi mới đọc thư mục, như M10 (sửa luôn lấy, cho đơn giản; sản phẩm sửa ít). Vì sao: không chạy đua với xoá thư mục (hiện chỉ có khoá ngoại chặn, thành lỗi 500). Sửa, ngừng bán, xoá khoá dòng sản phẩm.
 - **Xoá và kiểm tra "có trong đơn"** chạy sau khi khoá dòng sản phẩm. Giai đoạn 2, thêm dòng đơn phải đọc sản phẩm có khoá, để không xoá mất sản phẩm vừa được thêm vào đơn. Ghi việc này vào `PROGRESS.md`.
 - Trùng tên trong thư mục: máy chủ **không** chặn (5.2). React tự so với danh sách đã tải (không phân biệt hoa thường) và hiện cảnh báo vàng.
 - Đổi giá không đụng `order_lines` (giá lấy lúc thêm vào đơn, B9).

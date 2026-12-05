@@ -32,10 +32,10 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         });
 
         builder.Property(product => product.Code).HasMaxLength(20);
-        builder.Property(product => product.Name).HasMaxLength(Product.MaxNameLength);
-        builder.Property(product => product.UnaccentedName).HasMaxLength(Product.MaxNameLength);
+        builder.Property(product => product.Name).HasMaxLength(ProductDetails.MaxNameLength);
+        builder.Property(product => product.UnaccentedName).HasMaxLength(ProductDetails.MaxNameLength);
         builder.Property(product => product.DiscountPercent).HasPrecision(5, 2);
-        builder.Property(product => product.Unit).HasMaxLength(20);
+        builder.Property(product => product.Unit).HasMaxLength(ProductDetails.MaxUnitLength);
         builder.Property(product => product.ImagePath).HasMaxLength(500);
         builder.Property(product => product.StockQuantity).HasPrecision(13, 3);
         builder.Property(product => product.CostPrice).HasPrecision(15, 4);

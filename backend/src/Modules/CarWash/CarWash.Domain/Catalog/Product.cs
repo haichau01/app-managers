@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using AppManagers.Shared.Common;
 using CarWash.Domain.Common;
 
@@ -6,42 +7,27 @@ namespace CarWash.Domain.Catalog;
 /// <summary>Sản phẩm hoặc dịch vụ (mục 9.3, san_pham). Tồn và giá vốn của hàng đang theo dõi kho chỉ đổi qua Inventory.StockLedger.</summary>
 public sealed class Product
 {
-    public const int MaxNameLength = 100;
+    /// <summary>Loại mã trong bảng counters: SP000001 (F06).</summary>
+    public const string CodePrefix = "SP";
 
     private Product()
     {
     }
 
     /// <summary>
-    /// Sản phẩm mới: chưa giảm giá, chưa có ảnh, chưa theo dõi kho (bật ở giai đoạn 3, T15).
+    /// Sản phẩm mới, chưa có ảnh (P3), chưa theo dõi kho (giai đoạn 3, T15, T35).
     /// Tên không dấu tự tính từ tên (mục 9.3, ten_khong_dau).
     /// </summary>
-    public static Product Create(
-        string code,
-        long categoryId,
-        string name,
-        long salePrice,
-        string? unit,
-        bool allowsFractionalQuantity,
-        bool requiresPriceAtSale,
-        ProductStatus status,
-        DateTimeOffset now)
+    public static Product Create(string code, ProductDetails details, ProductStatus status, DateTimeOffset now)
     {
-        var validName = NameRules.RequireName(name, MaxNameLength, "Tên sản phẩm");
-        return new Product
+        var product = new Product
         {
             Code = code,
-            CategoryId = categoryId,
-            Name = validName,
-            UnaccentedName = DiacriticsRemover.ToUnaccentedLowercase(validName),
-            SalePrice = salePrice,
-            Unit = unit,
-            AllowsFractionalQuantity = allowsFractionalQuantity,
-            RequiresPriceAtSale = requiresPriceAtSale,
             Status = status,
             CreatedAt = now,
-            UpdatedAt = now,
         };
+        product.Apply(details, now);
+        return product;
     }
 
     public long Id { get; private set; }
@@ -83,4 +69,53 @@ public sealed class Product
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>Giảm giá mặc định đọc từ ba cột discount_* (ràng buộc ck_products_discount_matches_type giữ chúng khớp nhau).</summary>
+    public ProductDiscount? Discount => DiscountType switch
+    {
+        null => null,
+        Common.DiscountType.Amount => ProductDiscount.ByAmount(DiscountAmount ?? throw MissingDiscountValue()),
+        Common.DiscountType.Percent => ProductDiscount.ByPercent(DiscountPercent ?? throw MissingDiscountValue()),
+        _ => throw new UnreachableException($"Chưa đọc được kiểu giảm {DiscountType}."),
+    };
+
+    public void Update(ProductDetails details, DateTimeOffset now) => Apply(details, now);
+
+    public void Discontinue(DateTimeOffset now) => ChangeStatus(ProductStatus.Discontinued, now);
+
+    public void Resume(DateTimeOffset now) => ChangeStatus(ProductStatus.OnSale, now);
+
+    private void Apply(ProductDetails details, DateTimeOffset now)
+    {
+        CategoryId = details.CategoryId;
+        Name = details.Name;
+        UnaccentedName = DiacriticsRemover.ToUnaccentedLowercase(details.Name);
+        SalePrice = details.SalePrice;
+        (DiscountType, DiscountAmount, DiscountPercent) = details.Discount switch
+        {
+            null => ((DiscountType?)null, (long?)null, (decimal?)null),
+            AmountDiscount amount => (Common.DiscountType.Amount, amount.Amount, null),
+            PercentDiscount percent => (Common.DiscountType.Percent, null, percent.Percent),
+            _ => throw new UnreachableException($"Chưa lưu được kiểu giảm {details.Discount.GetType().Name}."),
+        };
+        Unit = details.Unit;
+        AllowsFractionalQuantity = details.AllowsFractionalQuantity;
+        RequiresPriceAtSale = details.RequiresPriceAtSale;
+        // Hàng theo dõi kho tự tính giá vốn (mục 6.6); chưa có ở giai đoạn 1 nhưng không để form ghi đè
+        if (!IsStockTracked)
+        {
+            CostPrice = details.CostPrice;
+        }
+
+        UpdatedAt = now;
+    }
+
+    private void ChangeStatus(ProductStatus status, DateTimeOffset now)
+    {
+        Status = status;
+        UpdatedAt = now;
+    }
+
+    private static InvalidOperationException MissingDiscountValue() =>
+        new("Sản phẩm có kiểu giảm nhưng thiếu mức giảm; ràng buộc cơ sở dữ liệu lẽ ra đã chặn.");
 }
