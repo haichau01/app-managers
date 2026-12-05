@@ -1,6 +1,6 @@
 # Tiến độ dự án app quản lý rửa xe
 
-Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
+Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 ## Hiện trạng
 
@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.18, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–9 xong (bước 9: `MoneyRounding`, giá sau giảm C# và React, sản phẩm M11). Tiếp theo bước 10: rà giai đoạn (điện thoại thật, các agent review) |
+| Code | Giai đoạn 1: bước 1–9 xong; bước 10 đã rà bằng 5 agent và sửa ([rà soát](2026-12-06-ra-soat-giai-doan-1.md)). Còn: thử điện thoại thật, trả lời 5 câu hỏi rà soát, thử M10, M11, M20 bằng tay |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -55,8 +55,25 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Giai đoạn 2: thêm dòng đơn phải đọc sản phẩm có khoá (`FOR NO KEY UPDATE`), để không chạy đua với xoá sản phẩm (xoá kiểm tra "có trong đơn" sau khi khoá dòng)
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
+- [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
+- [ ] Trả lời 5 câu hỏi ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#câu-hỏi-cho-người-dùng): giới hạn đăng nhập T21, nhật ký đăng nhập, giá vốn số lẻ, thu thiếu khi giảm %, giảm 0
+- [ ] Chốt lệch thiết kế repository (tự khoá dòng, trả kiểu đọc) trước giai đoạn 2
+- [ ] Mất mạng ở M10, M11, M20: làm mờ nút ghi, ghi "Cập nhật lúc" trên dữ liệu cũ (7.0)
+- [ ] Việc "Để sau" khác ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#để-sau)
 
 ## Đã thực hiện
+
+### 06/12/2026
+
+**Bước 10: rà giai đoạn 1, [kết quả](2026-12-06-ra-soat-giai-doan-1.md)**
+
+- [x] Gọi song song `code-reviewer`, `security-auditor`, `business-rules-reviewer`, `database-reviewer`, `ui-reviewer` trên toàn bộ code từ `b13c862`. Không có lỗi Nghiêm trọng; quét NuGet, npm không có lỗ hổng
+- [x] Sửa 23 nhận xét, mỗi việc một commit. Lỗi đáng kể nhất: giá vốn gõ "185.000" lưu thành 185đ; vi phạm ràng buộc đã biết ra 500 thay vì `Conflict`; form sản phẩm thoát không hỏi sau lần lưu lỗi
+- [x] Migration `KeepPendingOrderPayloadVerbatim` (`json` theo 9.3), `AddAuditLogCreatedAtIndex`. Đã chạy trên bộ thử
+- [x] Ghim `postgres:17-trixie` ở compose và Testcontainers (DB thử đang chạy trên Debian 13; agent đề xuất bookworm là sai)
+- 470 test máy chủ (thêm 15), 226 test React (thêm 15) qua; lint, định dạng, build qua
+- Chưa kiểm tra: giao diện mới (nút Lưu dính, thẻ thư mục bấm cả thẻ, viền focus) chưa mở trên trình duyệt hay điện thoại thật, chỉ có test jsdom
+- 5 câu hỏi và một lệch thiết kế chờ người dùng chốt
 
 ### 05/12/2026
 
