@@ -83,6 +83,8 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
+  /* Hai mục cách nhau ít nhất 8 px (8.3) */
+  gap: var(--touch-gap);
   min-width: 14rem;
   padding: 0.25rem;
   border: 1px solid var(--color-border);

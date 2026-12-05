@@ -81,6 +81,8 @@
 .role-field {
   display: flex;
   flex-direction: column;
+  /* Hai lựa chọn cách nhau ít nhất 8 px (8.3) */
+  gap: var(--touch-gap);
   margin: 0;
   padding: 0;
   border: none;
