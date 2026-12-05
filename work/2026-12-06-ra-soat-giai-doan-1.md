@@ -74,6 +74,8 @@ Cần chọn: sửa thiết kế cho khớp code, hoặc tách `ICarWashRowLocks
 
 ## Câu hỏi cho người dùng
 
+Đã trả lời ngày 06/12/2026, ghi ở tài liệu 1.19: (1) chia theo địa chỉ cộng tên đăng nhập (T36); (2) làm theo 11.5; (3) giá vốn 4 số lẻ (T37); (4) đổi sang giảm VNĐ (T39); (5) coi như không giảm (T38). Lệch repository: người dùng hỏi thêm ảnh hưởng, chưa chốt.
+
 1. **Giới hạn đăng nhập (T21) trên Docker Desktop.** App thấy mọi điện thoại cùng một địa chỉ (`PROGRESS.md`, bước 2), nên 10 lần trong 15 phút là hạn mức chung của cả tiệm. Một người trong Wi-Fi tiệm chặn được việc đăng nhập của mọi người. Chọn: chia theo (địa chỉ, tên đăng nhập) cộng hạn mức chung rộng hơn; hoặc tìm cách cho app thấy IP thật rồi giữ T21.
 2. **Nhật ký đăng nhập.** Mục 11.5 ghi "Đăng nhập, sai mật khẩu nhiều lần". Bước 6 đã quyết định không ghi (lý do "F36 chỉ ghi thay đổi"), trái tài liệu. Có làm theo 11.5 không: ghi `LOGIN` khi đăng nhập được và một dòng khi bị khoá tạm?
 3. **Giá vốn có số lẻ không** (5.2, M11 chưa ghi cách nhập). Hiện cho tối đa 4 số lẻ, dấu phẩy là số lẻ.

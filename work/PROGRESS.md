@@ -6,10 +6,10 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.18, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.19, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–9 xong; bước 10 đã rà bằng 5 agent và sửa ([rà soát](2026-12-06-ra-soat-giai-doan-1.md)). Còn: thử điện thoại thật, trả lời 5 câu hỏi rà soát, thử M10, M11, M20 bằng tay |
+| Code | Giai đoạn 1: bước 1–9 xong; bước 10 đã rà bằng 5 agent và sửa ([rà soát](2026-12-06-ra-soat-giai-doan-1.md)). Đã làm theo câu trả lời (T36–T39, nhật ký đăng nhập). Còn: thử điện thoại thật, chốt lệch repository, thử M10, M11, M20 bằng tay |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -56,7 +56,8 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 - [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
-- [ ] Trả lời 5 câu hỏi ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#câu-hỏi-cho-người-dùng): giới hạn đăng nhập T21, nhật ký đăng nhập, giá vốn số lẻ, thu thiếu khi giảm %, giảm 0
+- [x] Trả lời 5 câu hỏi ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#câu-hỏi-cho-người-dùng): giới hạn đăng nhập T21, nhật ký đăng nhập, giá vốn số lẻ, thu thiếu khi giảm %, giảm 0
+- [ ] Giai đoạn 4: thu thiếu ở đơn giảm cả đơn theo % đổi sang giảm VNĐ (T39)
 - [ ] Chốt lệch thiết kế repository (tự khoá dòng, trả kiểu đọc) trước giai đoạn 2
 - [ ] Mất mạng ở M10, M11, M20: làm mờ nút ghi, ghi "Cập nhật lúc" trên dữ liệu cũ (7.0)
 - [ ] Việc "Để sau" khác ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#để-sau)
@@ -64,6 +65,15 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 06/12/2026
+
+**Làm theo câu trả lời rà soát giai đoạn 1**
+
+- [x] Người dùng chốt (tài liệu 1.19): T36 thay T21, chặn theo (địa chỉ, tên đăng nhập) 10 lần trong 15 phút, mọi tên từ một địa chỉ 60 lần; T37 giá vốn 4 số lẻ, dấu phẩy là số lẻ; T38 giảm 0 coi như không giảm; T39 thu thiếu khi giảm % đổi sang giảm VNĐ. Mức 60 lần do Claude đề xuất, đổi được
+- [x] T36: kiểm tra trong endpoint đăng nhập, đổi mật khẩu (cần tên trong body); bỏ middleware rate limiter
+- [x] Nhật ký theo 11.5: `LOGIN` (người đó, kèm mã và tên máy), `TEMPORARILY_LOCK_USER` (hệ thống, một dòng khi lần sai làm khoá tạm, ở M01 hoặc đổi mật khẩu). Tên không có thật không ghi vì không có bản ghi người dùng. `IAuditLogger` thêm `LogByUser`, `LogBySystem`
+- [x] T38: máy chủ bỏ giảm 0 khi lưu sản phẩm; form xem trước "không giảm". DB thử không có sản phẩm giảm 0
+- 477 test máy chủ, 228 test React qua; lint, kiểu, định dạng qua
+- Chưa kiểm tra trên bộ thử bằng phiên đăng nhập thật: màn nhật ký hiện Đăng nhập, Khoá tạm
 
 **Bước 10: rà giai đoạn 1, [kết quả](2026-12-06-ra-soat-giai-doan-1.md)**
 
