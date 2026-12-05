@@ -1,0 +1,65 @@
+using AppManagers.Shared.Auth.Domain;
+using AppManagers.Shared.Records;
+using Microsoft.EntityFrameworkCore;
+
+namespace AppManagers.Infrastructure.Persistence.Records;
+
+internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
+{
+    public async Task<IReadOnlyList<AuditLogEntry>> ListAsync(
+        DateTimeOffset? fromInclusive,
+        DateTimeOffset? toExclusive,
+        long? userId,
+        long? beforeId,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        var logs = dbContext.Set<AuditLog>().AsNoTracking();
+        if (fromInclusive is { } from)
+        {
+            logs = logs.Where(log => log.CreatedAt >= from);
+        }
+
+        if (toExclusive is { } to)
+        {
+            logs = logs.Where(log => log.CreatedAt < to);
+        }
+
+        if (userId is { } id)
+        {
+            logs = logs.Where(log => log.UserId == id);
+        }
+
+        if (beforeId is { } before)
+        {
+            logs = logs.Where(log => log.Id < before);
+        }
+
+        var rows = await logs
+            .OrderByDescending(log => log.Id)
+            .Take(take)
+            .GroupJoin(dbContext.Set<User>(), log => log.UserId, user => (long?)user.Id, (log, users) => new { log, users })
+            .SelectMany(joined => joined.users.DefaultIfEmpty(), (joined, user) => new
+            {
+                joined.log,
+                UserLastName = user == null ? null : user.LastName,
+                UserFirstName = user == null ? null : user.FirstName,
+            })
+            .OrderByDescending(row => row.log.Id)
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new AuditLogEntry(
+                row.log.Id,
+                row.log.CreatedAt,
+                row.log.ActorType,
+                row.log.UserId,
+                row.UserFirstName is null ? null : User.ComposeFullName(row.UserLastName, row.UserFirstName),
+                row.log.Action,
+                row.log.EntityType,
+                row.log.EntityId,
+                row.log.OldValues,
+                row.log.NewValues))
+            .ToList();
+    }
+}

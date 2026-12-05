@@ -1,0 +1,134 @@
+using System.Net;
+using System.Text.Json;
+using AppManagers.IntegrationTests.Auth;
+using AppManagers.IntegrationTests.Database;
+using AppManagers.Shared.Records;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace AppManagers.IntegrationTests.Http;
+
+/// <summary>Xem nhật ký qua HTTP (F36, M20, T31): chỉ chủ tiệm, mới nhất trước, lọc theo ngày giờ Việt Nam và người.</summary>
+public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
+{
+    private readonly AuthTestServices _auth;
+    private readonly WebApplicationFactory<Program> _app;
+
+    public AuditLogEndpointsTests(MigratedDatabaseFixture database)
+    {
+        _auth = new AuthTestServices(database);
+        _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
+    }
+
+    // "Xem thêm" lấy tiếp theo id, nên không trùng, không sót dòng nào
+    [Fact]
+    public async Task PagesCoverEveryLogOnceNewestFirst()
+    {
+        var (owner, ownerId) = await SignInOwnerAsync();
+        var at = new DateTimeOffset(2027, 1, 10, 3, 0, 0, TimeSpan.Zero);
+        await AddLogsAsync(Enumerable.Range(0, 120).Select(index => UserLog(ownerId, at + TimeSpan.FromMinutes(index))));
+
+        var ids = new List<long>();
+        var pageSizes = new List<int>();
+        string? before = null;
+        do
+        {
+            var page = await owner.GetJsonAsync($"/api/audit-logs?userId={ownerId}{(before is null ? "" : $"&before={before}")}");
+            var items = page.GetProperty("items").EnumerateArray().ToList();
+            pageSizes.Add(items.Count);
+            ids.AddRange(items.Select(item => item.GetProperty("id").GetInt64()));
+            before = page.GetProperty("nextBefore").ValueKind == JsonValueKind.Null ? null : page.GetProperty("nextBefore").GetInt64().ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        while (before is not null);
+
+        Assert.Equal([50, 50, 20], pageSizes);
+        Assert.Equal(120, ids.Distinct().Count());
+        Assert.Equal(ids.OrderDescending(), ids);
+    }
+
+    // 16:59 UTC ngày 4 là 23:59 ngày 4 giờ Việt Nam; 17:00 UTC là 00:00 ngày 5 (mục 16.2)
+    [Fact]
+    public async Task DateFilterSplitsDaysAtMidnightVietnamTime()
+    {
+        var (owner, ownerId) = await SignInOwnerAsync();
+        await AddLogsAsync([
+            UserLog(ownerId, new DateTimeOffset(2028, 3, 4, 16, 59, 0, TimeSpan.Zero), action: "LATE_ON_THE_4TH"),
+            UserLog(ownerId, new DateTimeOffset(2028, 3, 4, 17, 0, 0, TimeSpan.Zero), action: "EARLY_ON_THE_5TH"),
+            UserLog(ownerId, new DateTimeOffset(2028, 3, 5, 16, 59, 0, TimeSpan.Zero), action: "LATE_ON_THE_5TH"),
+            UserLog(ownerId, new DateTimeOffset(2028, 3, 5, 17, 0, 0, TimeSpan.Zero), action: "EARLY_ON_THE_6TH"),
+        ]);
+
+        var page = await owner.GetJsonAsync("/api/audit-logs?from=2028-03-05&to=2028-03-05");
+
+        var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
+        Assert.Equal(["LATE_ON_THE_5TH", "EARLY_ON_THE_5TH"], actions);
+    }
+
+    [Fact]
+    public async Task EntryHasTheFullNameAndValuesAsObjects()
+    {
+        var (owner, ownerId) = await SignInOwnerAsync();
+        await AddLogsAsync([
+            AuditLog.Create(ActorType.User, ownerId, "UPDATE_SHOP_SETTINGS", "shop_settings", 1, """{"name":"Cũ"}""", """{"name":"Mới"}""", new DateTimeOffset(2029, 5, 1, 3, 0, 0, TimeSpan.Zero)),
+            AuditLog.Create(ActorType.Admin, null, "RESET_PASSWORD", "users", ownerId, null, null, new DateTimeOffset(2029, 5, 1, 4, 0, 0, TimeSpan.Zero)),
+        ]);
+
+        var items = (await owner.GetJsonAsync("/api/audit-logs?from=2029-05-01&to=2029-05-01")).GetProperty("items").EnumerateArray().ToList();
+
+        Assert.Equal("ADMIN", items[0].GetProperty("actorType").GetString());
+        Assert.Equal(JsonValueKind.Null, items[0].GetProperty("userFullName").ValueKind);
+        Assert.Equal("USER", items[1].GetProperty("actorType").GetString());
+        Assert.Equal("Nguyễn Thử", items[1].GetProperty("userFullName").GetString());
+        Assert.Equal("Cũ", items[1].GetProperty("oldValues").GetProperty("name").GetString());
+        Assert.Equal("Mới", items[1].GetProperty("newValues").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task StartDateAfterEndDateIsRejected()
+    {
+        var (owner, _) = await SignInOwnerAsync();
+
+        var response = await owner.GetAsync("/api/audit-logs?from=2026-12-06&to=2026-12-05");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("INVALID_DATE_RANGE", await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+
+    // Mục 11 thiết kế source base: thu ngân không xem được nhật ký
+    [Fact]
+    public async Task CashierCannotReadTheAuditLog()
+    {
+        var cashierName = await _auth.CreateUserAsync();
+        await _auth.MakeCashierAsync(cashierName);
+        using var cashier = new ApiTestClient(_app);
+        await cashier.LoginAsync(cashierName);
+
+        var response = await cashier.GetAsync("/api/audit-logs");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _app.DisposeAsync();
+        await _auth.DisposeAsync();
+    }
+
+    private static AuditLog UserLog(long userId, DateTimeOffset createdAt, string action = "UPDATE_USER") =>
+        AuditLog.Create(ActorType.User, userId, action, "users", userId, null, null, createdAt);
+
+    private Task<int> AddLogsAsync(IEnumerable<AuditLog> logs) =>
+        _auth.QueryAsync(dbContext =>
+        {
+            dbContext.AddRange(logs);
+            return dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+    private async Task<(ApiTestClient Client, long UserId)> SignInOwnerAsync()
+    {
+        var username = await _auth.CreateUserAsync();
+        var client = new ApiTestClient(_app);
+        await client.LoginAsync(username);
+        return (client, await _auth.FindUserIdAsync(username));
+    }
+}

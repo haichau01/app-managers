@@ -28,6 +28,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
 
     private static readonly string[] OwnerOnlyApiRoutes =
     [
+        "GET /api/audit-logs",
         "GET /api/settings/shop",
         "PUT /api/settings/shop",
         "GET /api/users",

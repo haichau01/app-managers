@@ -4,6 +4,7 @@ using AppManagers.Infrastructure.Persistence.Auth;
 using AppManagers.Infrastructure.Persistence.Records;
 using AppManagers.Infrastructure.Persistence.Settings;
 using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Records;
 using AppManagers.Shared.Settings.Application;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -21,6 +22,7 @@ public static class PersistenceSetup
         services.AddScoped<IRowLocks, RowLocks>();
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<IAuditLogger, AuditLogger>();
+        services.AddScoped<IAuditLogQueries, AuditLogQueries>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IDeviceRepository, DeviceRepository>();
         services.AddScoped<IUserSessionRepository, UserSessionRepository>();

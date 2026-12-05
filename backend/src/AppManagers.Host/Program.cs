@@ -5,11 +5,13 @@ using AppManagers.Host.Database;
 using AppManagers.Host.Errors;
 using AppManagers.Host.Frontend;
 using AppManagers.Host.ReverseProxy;
+using AppManagers.Host.Records;
 using AppManagers.Host.Security;
 using AppManagers.Host.Settings;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Records;
 using AppManagers.Shared.Settings.Application;
 using CarWash.Api;
 using CarWash.Infrastructure;
@@ -58,6 +60,7 @@ builder.Services.AddSessionAuthentication();
 builder.Services.AddAuthAttemptLimits();
 builder.Services.AddScoped<ShopInitializer>();
 builder.Services.AddScoped<ShopSettingsService>();
+builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddCarWashModule();
 
 var app = builder.Build();
@@ -90,6 +93,7 @@ app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMeth
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapSettingsEndpoints();
+app.MapAuditLogEndpoints();
 
 app.MapFrontendFallback();
 
