@@ -108,22 +108,72 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Contains("__Host-session=;", Assert.Single(logout.Headers.GetValues("Set-Cookie")), StringComparison.Ordinal);
     }
 
-    // T21: một máy thử quá 10 lần trong 15 phút thì bị chặn, kể cả với tên khác nhau mỗi lần
+    // T36: một địa chỉ thử quá 10 lần trong 15 phút với cùng một tên thì bị chặn với tên đó
     [Fact]
-    public async Task EleventhLoginAttemptFromOneDeviceIsRejected()
+    public async Task EleventhLoginAttemptForOneUsernameIsRejected()
     {
         using var client = CreateClient();
         for (var attempt = 1; attempt <= 10; attempt++)
         {
-            var allowed = await PostAsync(client, "/api/auth/login", LoginBody($"nguoi-la-{attempt}", "mat-khau-sai"));
-            Assert.Equal(HttpStatusCode.BadRequest, allowed.StatusCode);
+            var allowed = await PostAsync(client, "/api/auth/login", LoginBody("nguoi-la", "mat-khau-sai"));
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, allowed.StatusCode);
         }
 
-        var rejected = await PostAsync(client, "/api/auth/login", LoginBody("nguoi-la-11", "mat-khau-sai"));
+        var rejected = await PostAsync(client, "/api/auth/login", LoginBody("NGUOI-LA", "mat-khau-sai"));
 
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
         Assert.Equal("application/problem+json", rejected.Content.Headers.ContentType?.MediaType);
         Assert.Equal("TOO_MANY_ATTEMPTS", await ReadErrorCodeAsync(rejected));
+    }
+
+    // T36: mọi điện thoại của tiệm có thể chung một địa chỉ; một người thử sai tên khác không chặn được người khác
+    [Fact]
+    public async Task OtherUsersStillSignInWhenOneUsernameIsBlocked()
+    {
+        var username = await _auth.CreateUserAsync();
+        using var client = CreateClient();
+        for (var attempt = 1; attempt <= 11; attempt++)
+        {
+            await PostAsync(client, "/api/auth/login", LoginBody("nguoi-la", "mat-khau-sai"));
+        }
+
+        var response = await PostAsync(client, "/api/auth/login", LoginBody(username, AuthTestServices.Password));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    // T36: mọi tên từ một địa chỉ cộng lại quá 60 lần trong 15 phút thì chặn cả địa chỉ, để không làm máy chủ chậm
+    [Fact]
+    public async Task SixtyFirstLoginAttemptFromOneAddressIsRejected()
+    {
+        using var client = CreateClient();
+        for (var attempt = 1; attempt <= 60; attempt++)
+        {
+            var allowed = await PostAsync(client, "/api/auth/login", LoginBody($"nguoi-la-{attempt}", "mat-khau-sai"));
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, allowed.StatusCode);
+        }
+
+        var rejected = await PostAsync(client, "/api/auth/login", LoginBody("nguoi-la-61", "mat-khau-sai"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+    }
+
+    // T36: đổi mật khẩu đã đăng nhập nên chia theo tài khoản; quá 10 lần trong 15 phút thì bị chặn
+    [Fact]
+    public async Task EleventhPasswordChangeForOneAccountIsRejected()
+    {
+        var username = await _auth.CreateUserAsync();
+        using var client = CreateClient();
+        await PostAsync(client, "/api/auth/login", LoginBody(username, AuthTestServices.Password));
+        for (var attempt = 1; attempt <= 10; attempt++)
+        {
+            var allowed = await PostAsync(client, "/api/auth/change-password", WrongPasswordChange());
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, allowed.StatusCode);
+        }
+
+        var rejected = await PostAsync(client, "/api/auth/change-password", WrongPasswordChange());
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
     }
 
     [Fact]
@@ -208,6 +258,8 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
 
     private static object LoginBody(string username, string password) =>
         new { username, password, installationId = AuthTestServices.NewInstallationId(), deviceName = "Android, Chrome" };
+
+    private static object WrongPasswordChange() => new { currentPassword = "mat-khau-sai", newPassword = "mat-khau-moi-123" };
 
     private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string path, object body)
     {

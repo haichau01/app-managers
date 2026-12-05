@@ -14,27 +14,34 @@ internal static class AuthEndpoints
     {
         var auth = endpoints.MapGroup("/api/auth");
 
-        auth.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting(AuthAttemptLimits.PolicyName);
+        auth.MapPost("/login", LoginAsync).AllowAnonymous();
         // Phiên đã hết ở máy chủ vẫn đăng xuất được: chỉ xoá cookie, app không phải báo "phiên đã hết" khi người dùng tự đăng xuất
         auth.MapPost("/logout", LogoutAsync).AllowAnonymous();
         auth.MapGet("/me", GetCurrentUser);
-        auth.MapPost("/change-password", ChangePasswordAsync).RequireRateLimiting(AuthAttemptLimits.PolicyName);
+        auth.MapPost("/change-password", ChangePasswordAsync);
 
         return endpoints;
     }
 
-    private static async Task<CurrentUserResponse> LoginAsync(
+    private static async Task<IResult> LoginAsync(
         LoginBody body,
         LoginService loginService,
-        HttpResponse response,
+        AuthAttemptLimiter attemptLimiter,
+        HttpContext httpContext,
         CancellationToken cancellationToken)
     {
+        // T36: xét trước khi băm mật khẩu, để thử dồn không làm máy chủ chậm
+        if (!attemptLimiter.TryAcquireLogin(httpContext.Connection.RemoteIpAddress, body.Username ?? ""))
+        {
+            return AuthAttemptLimits.TooManyAttempts();
+        }
+
         // Thiếu trường thì coi như để trống: use case báo "sai tên hoặc mật khẩu" như mọi lần sai khác
         var request = new LoginRequest(body.Username ?? "", body.Password ?? "", body.InstallationId ?? "", body.DeviceName);
         var result = await loginService.LoginAsync(request, cancellationToken);
 
-        SessionCookie.Write(response, result.SessionToken);
-        return new CurrentUserResponse(result.User.UserId, result.User.FirstName, result.User.FullName, result.User.Role);
+        SessionCookie.Write(httpContext.Response, result.SessionToken);
+        return Results.Ok(new CurrentUserResponse(result.User.UserId, result.User.FirstName, result.User.FullName, result.User.Role));
     }
 
     private static async Task<IResult> LogoutAsync(
@@ -59,13 +66,20 @@ internal static class AuthEndpoints
         ChangePasswordBody body,
         ClaimsPrincipal user,
         PasswordService passwordService,
-        HttpResponse response,
+        AuthAttemptLimiter attemptLimiter,
+        HttpContext httpContext,
         CancellationToken cancellationToken)
     {
-        await passwordService.ChangeOwnPasswordAsync(SessionClaims.ReadUserId(user), body.CurrentPassword ?? "", body.NewPassword ?? "", cancellationToken);
+        var userId = SessionClaims.ReadUserId(user);
+        if (!attemptLimiter.TryAcquirePasswordChange(httpContext.Connection.RemoteIpAddress, userId))
+        {
+            return AuthAttemptLimits.TooManyAttempts();
+        }
+
+        await passwordService.ChangeOwnPasswordAsync(userId, body.CurrentPassword ?? "", body.NewPassword ?? "", cancellationToken);
 
         // Mọi phiên đã kết thúc, kể cả phiên này (mục 9.3): người dùng đăng nhập lại bằng mật khẩu mới
-        EndSessionOnThisDevice(response);
+        EndSessionOnThisDevice(httpContext.Response);
         return Results.NoContent();
     }
 
