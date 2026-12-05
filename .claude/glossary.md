@@ -55,6 +55,8 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 
 | Khái niệm | Trong code | Ghi chú |
 |---|---|---|
+| Nơi duy nhất làm tròn tiền | `MoneyRounding` | `AppManagers.Shared/Common`; nửa đồng làm tròn lên (6.1, 16.2) |
+| Giá sau giảm của sản phẩm | `ProductPricing.DiscountedPrice` | `CarWash.Domain/Catalog`; React: `discountedPrice` ở `calculations/` |
 | Nơi duy nhất ghi tồn kho | `Inventory.StockLedger` | |
 | Tạo giao dịch quỹ theo loại | `FundEntry.ForSale`, `ForDebtCollection`, `ForRefund`, `ForStockPurchase`, `ForManual`, `ForTransfer` | Nhận mã phiếu đã cấp |
 | So nội dung khi gửi lại phiếu | `IdempotencyCheck` | `CarWash.Domain/Common`; kết quả `New`, `Replay`, `Conflict` |
@@ -118,6 +120,11 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Xoá thư mục còn thư mục con (M10) | `CATEGORY_HAS_CHILDREN` | `Conflict` |
 | Xoá thư mục còn sản phẩm, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
 | Xoá thư mục đã từng có hàng bán (F04) | `CATEGORY_HAS_SALES` | `Conflict` |
+| Sản phẩm không có (M11) | `PRODUCT_NOT_FOUND` | `NotFound` |
+| Giá bán ngoài 0–999.999.999, giá vốn âm hoặc quá 4 số lẻ (mục 5.2, 9.3) | `INVALID_PRICE` | `Invalid` |
+| Giảm VNĐ âm hoặc lớn hơn giá bán; giảm % ngoài 0–100 hoặc quá 2 số lẻ (mục 5.2) | `INVALID_DISCOUNT` | `Invalid` |
+| Đơn vị quá 20 ký tự (mục 5.2) | `INVALID_UNIT` | `Invalid` |
+| Xoá sản phẩm đã có trong đơn, chỉ ngừng bán được (F06) | `PRODUCT_HAS_SALES` | `Conflict` |
 
 ## Việc ghi nhật ký
 
@@ -137,6 +144,9 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Đổi tên, chuyển thư mục cha, ẩn, hiện thư mục (M10) | `UPDATE_CATEGORY` |
 | Đưa thư mục lên trên hoặc xuống dưới một bậc trong nhóm cùng cha (M10, T32) | `REORDER_CATEGORY` |
 | Xoá thư mục (M10) | `DELETE_CATEGORY` |
+| Thêm sản phẩm (M11) | `CREATE_PRODUCT` |
+| Sửa sản phẩm, ngừng bán, bán lại (M11) | `UPDATE_PRODUCT` |
+| Xoá sản phẩm (M11) | `DELETE_PRODUCT` |
 
 ## Giá trị enum
 

@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.17 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.18 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.17 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.18** (05/12/2026): giảm giá khi nhập giá lúc bán, công tắc theo dõi kho ở M11. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 9 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-9-san-pham.md)). Chỗ sửa có ghi chú *(Sửa ở 1.18)* hoặc *(Thêm ở 1.18)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T34 | Bật **Nhập giá khi bán** thì giảm giá mặc định bị xoá khi lưu | Giảm giá ẩn mà vẫn áp dụng thì người bán không biết vì sao giá bị giảm | Mục 5.2 |
+| T35 | Công tắc **Theo dõi tồn kho** ở M11 chỉ hiện từ giai đoạn 3 | Bật công tắc phải mở M24 nhập tồn ban đầu, mà M24 làm ở giai đoạn 3 | M11 |
 
 **Thay đổi ở phiên bản 1.17** (05/12/2026): sắp xếp và ẩn thư mục ở M10. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 8 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-8-thu-muc.md)). Chỗ sửa có ghi chú *(Sửa ở 1.17)*.
 

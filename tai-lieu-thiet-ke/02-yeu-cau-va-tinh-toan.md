@@ -43,7 +43,7 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | Đơn vị | Không | Chọn gợi ý (lần, lít, cái, chai, bộ) hoặc tự gõ; tối đa 20 ký tự |
 | Ảnh | Không | JPG hoặc PNG, tối đa 5 MB; app tự thu nhỏ |
 | Cho phép số lượng lẻ | – | Mặc định tắt |
-| Nhập giá khi bán | – | Mặc định tắt. Khi bật: ẩn giảm giá mặc định |
+| Nhập giá khi bán | – | Mặc định tắt. Khi bật: ẩn giảm giá mặc định và xoá nó khi lưu *(Sửa ở 1.18)* |
 
 ### 5.3 Tạo đơn hàng
 
