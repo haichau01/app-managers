@@ -65,6 +65,18 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 
 Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có kiểu bọc `Money`.
 
+## Việc trên bản ghi (tên hàm và đường dẫn API)
+
+| Tài liệu | Hàm | Đường dẫn | Ghi chú |
+|---|---|---|---|
+| Khoá, mở khoá người dùng | `Lock`, `Unlock` | `/lock`, `/unlock` | Chủ tiệm khoá (M20), khác khoá tạm khi sai mật khẩu |
+| Đặt lại mật khẩu | `ResetPassword` | `/reset-password` | |
+| Đổi tên thư mục | `Rename` | `PUT /name` | |
+| Chuyển thư mục cha | `Move` | `PUT /parent` | |
+| Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
+| Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
+| Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
+
 ## Mã lỗi API chung
 
 Trường `code` trong ProblemDetails (mục 6 thiết kế source base). Lỗi nghiệp vụ có mã riêng; các mã dưới dùng khi lỗi không có mã riêng.
