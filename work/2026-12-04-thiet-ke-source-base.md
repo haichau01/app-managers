@@ -95,7 +95,7 @@ Bảng dưới áp dụng cho bộ project của module. Phần chung theo cùng
 
 - **Use case** là lớp thường, tiêm thẳng vào endpoint, không dùng MediatR. Luồng phức tạp mỗi lớp một việc (`CheckoutHandler`). CRUD đơn giản gom một lớp cho mỗi aggregate (`CategoryService`).
 - **Đọc:** mỗi phân hệ một interface truy vấn (`ISalesQueries`), trả thẳng kiểu kết quả. Endpoint gọi thẳng interface này khi quyền chỉ theo vai trò; có quyền theo dữ liệu (thu ngân chỉ xem hôm nay) thì phải qua use case.
-- **Repository** theo từng aggregate, chỉ nạp và thêm, không khoá, không tự lưu. Không có `IRepository<T>` chung, không trả `IQueryable`.
+- **Repository** theo từng aggregate, chỉ nạp và thêm, không khoá, không tự lưu. Không có `IRepository<T>` chung, không trả `IQueryable`. *Ngoại lệ phần chung (người dùng chốt 06/12/2026, R1):* `Auth` chỉ khoá một bảng nên repository của `Auth` được tự khoá dòng (`UserRepository`), ghi thẳng (`UserSessionRepository.ExecuteUpdateAsync`) và trả kiểu đọc (`UserRepository.ListAsync`). CarWash giữ đúng quy tắc trên: khoá qua `ICarWashRowLocks`, đọc qua `I...Queries`.
 - **Entity dùng chung cho nghiệp vụ và EF**, `private set`, đổi trạng thái qua phương thức. Entity khác phân hệ nối bằng id, không có navigation.
 - **Id** là `bigint identity`, khớp `nhat_ky.doi_tuong_id bigint` (9.3).
 - **Không trả entity ra API.** Kiểu ra của `Application` dùng luôn cho JSON; chỉ chép sang DTO khác khi phải giữ tương thích bản app cũ. Thu ngân có kiểu riêng, không có giá vốn.
@@ -501,9 +501,9 @@ Test C# tự tạo container riêng, không đọc chuỗi kết nối của má
 | T6 | Người khác đăng nhập cùng máy thì phiên cũ ra sao | **Đã chốt 05/12:** kết thúc phiên cũ, không xoá đơn trên máy | Bước 6 |
 | T19 | Tên đăng nhập có phân biệt hoa thường | **Đã chốt 05/12:** không phân biệt; lưu chữ thường, "Lan" và "lan" là một | Bước 6 |
 | T20 | Menu ngang của chủ tiệm (3.2) không có chỗ cho Đổi mật khẩu, Đăng xuất | **Đã chốt 05/12, sửa cùng ngày:** nút tài khoản ở góc phải (hình tròn chữ cái + tên + ▾), cho cả thu ngân; ghi vào tài liệu 1.15 (T27) | Bước 6 |
-| T7 | Giá đơn trực tuyến khác giá hiện tại: chưa nói có ghi nhật ký | Ghi nhật ký như đơn ngoại tuyến | Giai đoạn 2 |
-| T8 | Cột "Xong khi" giai đoạn 2 thiếu nhiều TC | Ghi "mọi TC của F trong giai đoạn" | Giai đoạn 2 |
-| T13 | Thu ngân gửi lại thanh toán sang hôm sau: 4.3 trả hoá đơn cũ, 2.2 không cho xem hoá đơn ngày khác | Chỉ trả mã HD, trạng thái, số tiền cho đúng người bán | Giai đoạn 2 |
+| T7 | Giá đơn trực tuyến khác giá hiện tại: chưa nói có ghi nhật ký | **Đã chốt 06/12:** không ghi nhật ký | Giai đoạn 2 |
+| T8 | Cột "Xong khi" giai đoạn 2 thiếu nhiều TC | Làm theo khuyến nghị (06/12): kiểm tra mọi TC của F trong giai đoạn | Giai đoạn 2 |
+| T13 | Thu ngân gửi lại thanh toán sang hôm sau: 4.3 trả hoá đơn cũ, 2.2 không cho xem hoá đơn ngày khác | **Đã chốt 06/12:** trả đủ hoá đơn cho đúng người đã thu. Tài liệu 1.20 (T40) | Giai đoạn 2 |
 | T9 | Làm tròn số âm: 6.1 và 16.2 có thể hiểu khác nhau | Theo 16.2, ghi rõ ở 6.1 | Giai đoạn 3 |
 | T10 | 4.10 quy tắc 5: "ở tương lai", "cũ hơn 7 ngày" so với mốc nào | Hỏi, không tự đặt | Giai đoạn 4 |
 | T11 | 4.3 nói từ chối, 4.10 nói đơn ngoại tuyến vào Chờ xử lý | Ghi rõ ở 4.3: đơn ngoại tuyến theo 4.10 | Giai đoạn 4 |

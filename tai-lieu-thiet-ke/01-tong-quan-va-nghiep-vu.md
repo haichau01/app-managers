@@ -158,7 +158,7 @@ Mỗi người dùng một tài khoản riêng để biết ai đã tạo hoặc
 | Xem, mở lại, sửa mọi đơn lưu tạm (kể cả ngày trước) | Có | Có |
 | Huỷ đơn lưu tạm | Có | Có |
 | Xem hoá đơn và tổng doanh thu hôm nay | Có | Có |
-| Xem hoá đơn và doanh thu các ngày khác | Có | Không |
+| Xem hoá đơn và doanh thu các ngày khác | Có | Không; trừ hoá đơn chính mình đã thu khi app gửi lại lần thanh toán sang ngày sau (mục 4.3, bước 2) *(Thêm ở 1.20)* |
 | Xem đơn đã huỷ | Có | Chỉ hoá đơn **bán và huỷ trong hôm nay**, và đơn lưu tạm huỷ hôm nay |
 | Huỷ hoá đơn, Huỷ và tạo lại | Có | Không |
 | Xem, thêm khách hàng; sửa tên, số điện thoại, biển số; xem số nợ của khách `[ĐX]` (N25) | Có | Có; ở hoá đơn nợ ngày trước chỉ thấy mã, ngày, số còn nợ |
@@ -328,7 +328,7 @@ sequenceDiagram
 Khi nhận yêu cầu thanh toán, máy chủ khoá đơn và kiểm tra **theo đúng thứ tự**:
 
 1. Mã lần thanh toán đã có trong Đơn chờ xử lý: trả về kết quả hiện tại (đang chờ, hoá đơn đã ghi, hoặc đã bỏ kèm lý do), không ghi thêm.
-2. Đơn đã có hoá đơn, **cùng** mã lần thanh toán: đây là gửi lại. Trả về hoá đơn cũ với trạng thái hiện tại, không ghi thêm.
+2. Đơn đã có hoá đơn, **cùng** mã lần thanh toán: đây là gửi lại. Trả về hoá đơn cũ với trạng thái hiện tại, không ghi thêm. Thu ngân gửi lại sang ngày sau (mạng chậm qua 0 giờ) vẫn nhận đủ hoá đơn nếu chính người đó đã thu *(Thêm ở 1.20)*.
 3. Đơn đã có hoá đơn và chưa huỷ, **khác** mã lần thanh toán: từ chối, báo "Đơn đã được thu tiền trên máy khác lúc 13:46. Đừng thu thêm tiền" và nút **Xem hoá đơn**.
 4. Đơn đã huỷ: từ chối, báo trạng thái mới.
 5. Đơn lưu tạm có phiên bản khác bản trên máy: từ chối, yêu cầu tải lại.

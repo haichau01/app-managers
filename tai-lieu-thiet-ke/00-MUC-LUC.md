@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.19 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.20 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,12 @@ Phiên bản 1.19 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.20** (06/12/2026): thu ngân nhận hoá đơn khi gửi lại thanh toán sang ngày sau. Người dùng chốt ngày 06/12/2026, khi lên kế hoạch giai đoạn 2 ([kế hoạch](../work/2026-12-06-ke-hoach-giai-doan-2.md)). Chỗ sửa có ghi chú *(Thêm ở 1.20)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T40 | Thu ngân gửi lại lần thanh toán sang ngày sau vẫn nhận đủ hoá đơn, nếu chính người đó đã thu | Mạng chậm qua 0 giờ: mục 4.3 trả hoá đơn cũ, nhưng 2.2 không cho thu ngân xem hoá đơn ngày khác. Người bán phải thấy đơn đã thu để không thu tiền lần nữa | Mục 2.2, 4.3 bước 2 |
 
 **Thay đổi ở phiên bản 1.19** (06/12/2026): giới hạn thử đăng nhập, giá vốn, giảm giá 0, thu thiếu khi giảm %. Người dùng chốt ngày 06/12/2026, khi rà giai đoạn 1 ([rà soát](../work/2026-12-06-ra-soat-giai-doan-1.md)). Chỗ sửa có ghi chú *(Sửa ở 1.19)* hoặc *(Thêm ở 1.19)*.
 
