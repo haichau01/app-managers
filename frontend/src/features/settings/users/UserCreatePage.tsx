@@ -16,7 +16,7 @@ import {
   type NewPasswordValues,
 } from '../../auth/newPassword'
 import { NewPasswordFields } from '../../auth/NewPasswordFields'
-import { type NoticeState } from './useNoticeFromPreviousPage'
+import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
 import { usersApi, type NewUser } from './usersApi'
 import { useRefreshUsers } from './useUsers'

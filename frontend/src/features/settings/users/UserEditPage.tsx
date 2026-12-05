@@ -9,7 +9,7 @@ import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldE
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
-import { type NoticeState } from './useNoticeFromPreviousPage'
+import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
 import { usersApi, type UserChanges, type UserSummary } from './usersApi'
 import { userNotFoundMessage, useUserFromRoute } from './useUserFromRoute'

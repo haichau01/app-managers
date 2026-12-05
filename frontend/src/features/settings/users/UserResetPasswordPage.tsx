@@ -17,7 +17,7 @@ import {
 import { NewPasswordFields } from '../../auth/NewPasswordFields'
 import { useSession } from '../../auth/session'
 import { OwnAccountNote } from './OwnAccountNote'
-import { type NoticeState } from './useNoticeFromPreviousPage'
+import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { usersApi, type UserSummary } from './usersApi'
 import { userNotFoundMessage, useUserFromRoute } from './useUserFromRoute'
 
