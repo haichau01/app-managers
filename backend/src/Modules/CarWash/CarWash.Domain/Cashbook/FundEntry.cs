@@ -40,6 +40,37 @@ public sealed class FundEntry
         UpdatedAt = occurredAt,
     };
 
+    public const string PaymentVoucherCodePrefix = "PC";
+
+    /// <summary>
+    /// Phiếu chi hoàn tiền khi huỷ hoá đơn (6.1 quy tắc 12): ngày huỷ, đúng quỹ đã nhận, một phiếu cho mỗi khoản thanh toán.
+    /// Phiếu thu cũ giữ nguyên.
+    /// </summary>
+    public static FundEntry ForRefund(
+        string code,
+        long fundId,
+        long orderId,
+        long paymentId,
+        long amount,
+        string invoiceCode,
+        long createdById,
+        DateTimeOffset occurredAt) => new()
+    {
+        Code = code,
+        FundId = fundId,
+        Direction = FundDirection.Out,
+        Kind = FundEntryKind.Refund,
+        Amount = amount,
+        OccurredAt = occurredAt,
+        Description = $"Hoàn tiền huỷ {invoiceCode}",
+        OrderId = orderId,
+        PaymentId = paymentId,
+        Status = DocumentStatus.Active,
+        CreatedById = createdById,
+        CreatedAt = occurredAt,
+        UpdatedAt = occurredAt,
+    };
+
     public long Id { get; private set; }
 
     public string Code { get; private set; } = null!;

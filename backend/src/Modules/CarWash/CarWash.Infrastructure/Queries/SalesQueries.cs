@@ -89,6 +89,7 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             order.Id,
             order.OrderCode,
             order.InvoiceCode,
+            order.ClientOrderId,
             OrderStatuses.From(order.Status),
             order.Version,
             order.LicensePlate,
@@ -132,6 +133,25 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
                 row.AllowsFractionalQuantity,
                 row.RequiresPriceAtSale))],
             payments);
+    }
+
+    public async Task<IReadOnlyList<OrderFundEntry>> ListOrderFundEntriesAsync(long orderId, CancellationToken cancellationToken)
+    {
+        var entries = await dbContext.Set<FundEntry>()
+            .AsNoTracking()
+            .Where(entry => entry.OrderId == orderId)
+            .OrderBy(entry => entry.Id)
+            .Join(dbContext.Set<Fund>(), entry => entry.FundId, fund => fund.Id, (entry, fund) => new { Entry = entry, FundName = fund.Name })
+            .ToListAsync(cancellationToken);
+        return [.. entries.Select(row => new OrderFundEntry(
+            row.Entry.Id,
+            row.Entry.Code,
+            EnumDatabaseValues.From(row.Entry.Kind),
+            EnumDatabaseValues.From(row.Entry.Direction),
+            row.FundName,
+            row.Entry.Amount,
+            row.Entry.OccurredAt,
+            EnumDatabaseValues.From(row.Entry.Status)))];
     }
 
     private static IQueryable<Order> Sorted(IQueryable<Order> orders, string tab) => tab switch

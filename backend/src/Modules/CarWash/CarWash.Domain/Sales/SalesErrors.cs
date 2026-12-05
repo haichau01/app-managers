@@ -27,6 +27,8 @@ public static class SalesErrors
     public const string PaymentAttemptReusedCode = "PAYMENT_ATTEMPT_REUSED";
     public const string PaymentMethodUnavailableCode = "PAYMENT_METHOD_UNAVAILABLE";
     public const string NoReceivingAccountCode = "NO_RECEIVING_ACCOUNT";
+    public const string OrderAlreadyCancelledCode = "ORDER_ALREADY_CANCELLED";
+    public const string OrderNotCompletedCode = "ORDER_NOT_COMPLETED";
 
     /// <summary>Dữ liệu kèm lỗi <see cref="AlreadyPaidCode"/>: hoá đơn để mở và giờ thu, cho câu "lúc 13:46" (4.3 bước 3).</summary>
     public const string OrderIdDetail = "orderId";
@@ -136,4 +138,10 @@ public static class SalesErrors
 
     public static BusinessRuleException NoReceivingAccount() =>
         new(BusinessRuleKind.Invalid, NoReceivingAccountCode, "Chưa có tài khoản nhận tiền. Chọn tài khoản hoặc nhờ chủ tiệm thêm.");
+
+    public static BusinessRuleException OrderAlreadyCancelled() =>
+        new(BusinessRuleKind.Conflict, OrderAlreadyCancelledCode, "Đơn đã được huỷ trước đó.");
+
+    public static BusinessRuleException OrderNotCompleted() =>
+        new(BusinessRuleKind.Conflict, OrderNotCompletedCode, "Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm.");
 }

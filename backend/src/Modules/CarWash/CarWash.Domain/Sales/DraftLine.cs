@@ -47,6 +47,13 @@ public sealed record DraftLine
         return new DraftLine(product, quantity, unitPrice, IsZero(discount, unitPrice) ? null : discount, validNote.Length == 0 ? null : validNote);
     }
 
+    /// <summary>
+    /// Chép một dòng đã bán sang đơn tạo lại (4.4): giữ số lượng, đơn giá, giảm giá, ghi chú như lúc bán. Không kiểm tra lại số
+    /// lượng lẻ: dòng đã hợp lệ khi bán, công tắc của sản phẩm có thể đã đổi sau đó.
+    /// </summary>
+    internal static DraftLine CopyOf(OrderLine line, SoldProduct product) =>
+        new(product, line.Quantity, line.UnitPrice, line.Discount, line.Note);
+
     private static bool IsZero(LineDiscount? discount, long unitPrice) => discount switch
     {
         AmountLineDiscount amount => amount.Amount == 0,

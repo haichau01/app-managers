@@ -82,6 +82,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Lưu tạm, huỷ đơn lưu tạm | `SaveDraft`, `CancelDraft` | `POST /orders/drafts`, `/cancel-draft` | Cả hai vai trò |
 | Thanh toán | `Checkout` | `POST /orders/checkout` | Cả hai vai trò; trả hoá đơn |
 | Danh sách đơn (M08) | `ListOrders` | `GET /orders?tab=INVOICES|DRAFTS|CANCELLED` | Thu ngân chỉ hôm nay |
+| Huỷ hoá đơn, Huỷ và tạo lại | `CancelInvoice`, `CancelAndRecreate` | `/cancel-invoice`, `/cancel-and-recreate` | Chỉ chủ tiệm |
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
@@ -183,6 +184,8 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Mã lần thanh toán đã dùng cho đơn khác (lỗi phía app) | `PAYMENT_ATTEMPT_REUSED` | `Conflict` |
 | Hình thức hoặc quỹ nhận tiền không có, ngừng dùng hoặc sai loại (M06) | `PAYMENT_METHOD_UNAVAILABLE` | `Conflict` |
 | Chuyển khoản mà không chọn tài khoản, hình thức không có tài khoản, tiệm chưa có tài khoản mặc định (M06) | `NO_RECEIVING_ACCOUNT` | `Invalid` |
+| Huỷ hoá đơn đã huỷ (N33) | `ORDER_ALREADY_CANCELLED` | `Conflict` |
+| Huỷ hoá đơn, Huỷ và tạo lại với đơn chưa thu tiền | `ORDER_NOT_COMPLETED` | `Conflict` |
 
 ## Việc ghi nhật ký
 
@@ -214,6 +217,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Thêm khách hàng (M21, M06) | `CREATE_CUSTOMER` |
 | Sửa khách, cho phép nợ, bỏ cho phép nợ, ngừng dùng, dùng lại (M21) | `UPDATE_CUSTOMER` |
 | Huỷ đơn lưu tạm (4.4) | `CANCEL_DRAFT_ORDER` |
+| Huỷ hoá đơn (4.4, F36) | `CANCEL_INVOICE` |
+| Huỷ và tạo lại: ghi trên hoá đơn cũ, kèm id đơn mới (4.4) | `RECREATE_INVOICE` |
 
 ## Giá trị enum
 

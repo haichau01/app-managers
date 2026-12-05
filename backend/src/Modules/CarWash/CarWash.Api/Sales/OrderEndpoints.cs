@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using AppManagers.Shared.Auth;
 using CarWash.Application.Catalog;
 using CarWash.Application.Sales;
 using Microsoft.AspNetCore.Builder;
@@ -25,6 +26,12 @@ internal static class OrderEndpoints
         orders.MapGet("", ListAsync);
         orders.MapGet("/{orderId:long}", GetAsync);
         orders.MapPost("/{orderId:long}/cancel-draft", CancelDraftAsync);
+
+        // Bảng 2.2: huỷ hoá đơn, Huỷ và tạo lại chỉ chủ tiệm
+        var ownerOnly = orders.MapGroup("/{orderId:long}").RequireAuthorization(AuthorizationPolicies.Owner);
+        ownerOnly.MapGet("/fund-entries", ListFundEntriesAsync);
+        ownerOnly.MapPost("/cancel-invoice", CancelInvoiceAsync);
+        ownerOnly.MapPost("/cancel-and-recreate", CancelAndRecreateAsync);
 
         return endpoints;
     }
@@ -130,6 +137,33 @@ internal static class OrderEndpoints
         return errors.Count == 0 ? null : Results.ValidationProblem(errors);
     }
 
+    private static Task<IReadOnlyList<OrderFundEntry>> ListFundEntriesAsync(long orderId, ISalesQueries queries, CancellationToken cancellationToken) =>
+        queries.ListOrderFundEntriesAsync(orderId, cancellationToken);
+
+    private static async Task<IResult> CancelInvoiceAsync(
+        long orderId,
+        CancelInvoiceBody body,
+        ClaimsPrincipal user,
+        CancelInvoiceHandler handler,
+        CancellationToken cancellationToken)
+    {
+        await handler.CancelAsync(orderId, body.Reason ?? "", SalesActors.From(user), cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> CancelAndRecreateAsync(
+        long orderId,
+        CancelInvoiceBody body,
+        ClaimsPrincipal user,
+        CancelInvoiceHandler handler,
+        OrderViewService view,
+        CancellationToken cancellationToken)
+    {
+        var actor = SalesActors.From(user);
+        var newOrderId = await handler.CancelAndRecreateAsync(orderId, body.Reason ?? "", actor, cancellationToken);
+        return Results.Ok(await view.GetAsync(newOrderId, actor, cancellationToken));
+    }
+
     // Kiểm tra hình thức: thiếu trường, kiểu lạ là lỗi phía app (mục 1 thiết kế source base, "Kiểm tra dữ liệu")
     private static Dictionary<string, string[]> OrderErrors(SaveDraftBody? body)
     {
@@ -228,4 +262,7 @@ internal static class OrderEndpoints
     }
 
     internal sealed record CancelDraftBody(string? Reason);
+
+    /// <summary>Lý do bắt buộc 3–200 ký tự (M09); thiếu thì coi như trống, miền báo lỗi.</summary>
+    internal sealed record CancelInvoiceBody(string? Reason);
 }

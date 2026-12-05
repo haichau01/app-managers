@@ -1,13 +1,14 @@
 namespace CarWash.Application.Sales;
 
 /// <summary>
-/// Một đơn đủ để mở lại ở M04 và xem ở M09 (F23), cho cả hai vai trò. Không có giá vốn (mục 6 thiết kế source base).
+/// Một đơn đủ để mở lại ở M04 và xem ở M09 (F23), cho cả hai vai trò. Mã chống trùng để app lưu tạm, thanh toán tiếp đơn đã mở. Không có giá vốn (mục 6 thiết kế source base).
 /// Trạng thái là <see cref="OrderStatuses"/>; kiểu giảm cả đơn là <c>DiscountTypes</c>.
 /// </summary>
 public sealed record OrderDetail(
     long Id,
     string OrderCode,
     string? InvoiceCode,
+    string ClientOrderId,
     string Status,
     int Version,
     string? LicensePlate,

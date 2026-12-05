@@ -13,6 +13,7 @@ public sealed class Order
     public const string OrderCodePrefix = "DH";
     public const string InvoiceCodePrefix = "HD";
     public const int MaxCancelReasonLength = 200;
+    public const int MinInvoiceCancelReasonLength = 3;
 
     private const int FirstVersion = 1;
 
@@ -211,6 +212,53 @@ public sealed class Order
         CancelReason = OptionalReason(reason);
         UpdatedAt = now;
         Version++;
+    }
+
+    /// <summary>
+    /// Huỷ hoá đơn (4.4, 6.1 quy tắc 12): bắt buộc lý do 3–200 ký tự; giữ đơn để tra cứu. Phiếu chi hoàn tiền do use case tạo
+    /// theo từng khoản thanh toán.
+    /// </summary>
+    public void CancelInvoice(long cancelledById, string reason, DateTimeOffset now)
+    {
+        var validReason = NameRules.Normalize(reason);
+        if (validReason.Length < MinInvoiceCancelReasonLength || validReason.Length > MaxCancelReasonLength)
+        {
+            throw SalesErrors.InvalidCancelReason();
+        }
+
+        EnsureStatus(OrderStatus.Completed);
+        MoveTo(OrderStatus.Cancelled);
+        CancelledById = cancelledById;
+        CancelledAt = now;
+        CancelReason = validReason;
+        UpdatedAt = now;
+        Version++;
+    }
+
+    /// <summary>
+    /// Đơn lưu tạm mới của Huỷ và tạo lại (4.4): chép khách, biển số, dòng hàng, giá và giảm giá của hoá đơn đã huỷ; không chép
+    /// khoản thanh toán. Mã DH và mã chống trùng mới đã cấp sẵn.
+    /// </summary>
+    public static Order RecreateFrom(
+        Order cancelledInvoice,
+        string orderCode,
+        string clientOrderId,
+        IReadOnlyDictionary<long, SoldProduct> products,
+        long createdById,
+        DateTimeOffset now)
+    {
+        if (cancelledInvoice.Status != OrderStatus.Cancelled || cancelledInvoice.InvoiceCode is null)
+        {
+            throw new InvalidOperationException("Chỉ tạo lại từ hoá đơn đã huỷ.");
+        }
+
+        var content = new DraftContent(
+            OrderContact.Create(cancelledInvoice.LicensePlate, cancelledInvoice.CustomerName, cancelledInvoice.CustomerPhone),
+            cancelledInvoice.OrderDiscount,
+            [.. cancelledInvoice._lines.OrderBy(line => line.SortOrder).Select(line => DraftLine.CopyOf(line, products[line.ProductId]))]);
+        var order = CreateDraft(orderCode, clientOrderId, content, createdById, now);
+        order.RecreatedFromOrderId = cancelledInvoice.Id;
+        return order;
     }
 
     /// <summary>Kiểm tra một cặp trạng thái có hợp lệ theo mục 4.1, để test duyệt mọi cặp.</summary>
