@@ -14,8 +14,7 @@ public sealed class UserAdministrationService(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    // Không phải mã chống trùng của người dùng: dùng chung cơ chế khoá đó để hai lần thêm cùng một tên đăng nhập
-    // chạy lần lượt, lần sau thấy tên đã có và nhận câu báo rõ ràng thay vì lỗi ràng buộc
+    // Hai lần thêm cùng một tên đăng nhập chạy lần lượt: lần sau thấy tên đã có và nhận câu báo rõ ràng thay vì lỗi ràng buộc
     private const string UsernameLockScope = "users.username";
 
     public Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken) => users.ListAsync(cancellationToken);
@@ -33,7 +32,7 @@ public sealed class UserAdministrationService(
                 // Tạo entity trước: tên sai thì báo lỗi đó, không báo "đã có"
                 var user = User.Create(request.Username, request.LastName, request.FirstName, passwordHash, request.Role, timeProvider.GetUtcNow());
 
-                await rowLocks.LockIdempotencyKeyAsync(UsernameLockScope, user.Username, transactionToken);
+                await rowLocks.LockNamedAsync(UsernameLockScope, user.Username, transactionToken);
                 if (await users.UsernameExistsAsync(user.Username, transactionToken))
                 {
                     throw UserErrors.UsernameTaken();

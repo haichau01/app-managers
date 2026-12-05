@@ -12,4 +12,12 @@ public interface IRowLocks
     /// <param name="scope">Loại mã, mỗi loại một tên cố định, ví dụ "car-wash.order" cho ClientOrderId.</param>
     /// <param name="key">Mã chống trùng app gửi lên.</param>
     Task LockIdempotencyKeyAsync(string scope, string key, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Bậc 1 của thứ tự khoá: khoá theo tên khi chưa có dòng nào để khoá, ví dụ cả cây thư mục, một tên đăng nhập sắp thêm.
+    /// Việc nào lấy cùng tên thì chạy lần lượt. Phải gọi trong <see cref="IUnitOfWork.RunInTransactionAsync{TResult}"/>.
+    /// </summary>
+    /// <param name="scope">Loại khoá, mỗi loại một tên cố định, ví dụ "car-wash.categories".</param>
+    /// <param name="name">Thứ bị khoá trong loại đó, ví dụ tên đăng nhập.</param>
+    Task LockNamedAsync(string scope, string name, CancellationToken cancellationToken);
 }

@@ -79,7 +79,7 @@ public sealed class LoginService(
             return LoginAttempt.Failed(LoginOutcome.WrongCredentials);
         }
 
-        await rowLocks.LockIdempotencyKeyAsync(DeviceLockScope, request.InstallationId, cancellationToken);
+        await rowLocks.LockNamedAsync(DeviceLockScope, request.InstallationId, cancellationToken);
         var username = User.NormalizeUsername(request.Username);
         var user = await users.FindByUsernameForUpdateAsync(username, cancellationToken);
         if (user is null)

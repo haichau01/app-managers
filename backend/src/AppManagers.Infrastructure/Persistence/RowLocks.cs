@@ -8,15 +8,21 @@ namespace AppManagers.Infrastructure.Persistence;
 
 internal sealed class RowLocks(AppDbContext dbContext) : IRowLocks
 {
-    public async Task LockIdempotencyKeyAsync(string scope, string key, CancellationToken cancellationToken)
+    // Đơn mới chưa có dòng để khoá nên khoá theo mã (mục 5 thiết kế source base, bậc 1)
+    public Task LockIdempotencyKeyAsync(string scope, string key, CancellationToken cancellationToken) =>
+        LockAsync(scope, key, cancellationToken);
+
+    public Task LockNamedAsync(string scope, string name, CancellationToken cancellationToken) =>
+        LockAsync(scope, name, cancellationToken);
+
+    private async Task LockAsync(string scope, string key, CancellationToken cancellationToken)
     {
         // Khoá advisory dạng xact tự mở khi transaction kết thúc; ngoài transaction thì mở ngay, không chặn được gì
         if (dbContext.Database.CurrentTransaction is null)
         {
-            throw new InvalidOperationException("Khoá mã chống trùng phải nằm trong RunInTransactionAsync.");
+            throw new InvalidOperationException("Khoá phải nằm trong RunInTransactionAsync.");
         }
 
-        // Đơn mới chưa có dòng để khoá nên khoá theo mã (mục 5 thiết kế source base, bậc 1)
         await dbContext.Database.ExecuteSqlAsync(
             $"SELECT pg_advisory_xact_lock({ToLockNumber(scope)}, {ToLockNumber(key)})",
             cancellationToken);
