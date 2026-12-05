@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.13, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–5 xong, gồm header CSP; phông Be Vietnam Pro cho cả số (tài liệu 1.13), nút bo góc 12 px. Tiếp theo bước 6 (đăng nhập): kế hoạch và câu hỏi ở mục 05/12 |
+| Code | Giai đoạn 1: bước 1–5 xong; bước 6 phần máy chủ xong (6a–6e: đăng nhập, phiên, quyền, đổi và đặt lại mật khẩu). Tiếp theo 6f: màn M01 và menu tài khoản trong React, rồi 6g review |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -41,9 +41,9 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 3: role PostgreSQL riêng cho app, không dùng siêu quản trị
 - [ ] Trả lời 7 câu hỏi về ràng buộc dữ liệu (mục 05/12 bên dưới), rồi thêm ràng buộc còn thiếu bằng migration mới
 - [x] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`: `SecurityHeadersTests` qua, đã commit
-- [ ] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data` khi đăng xuất, nơi lưu khoá Data Protection ngoài container
+- [x] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data: "cache"` khi đăng xuất. Khoá Data Protection không cần: phiên là mã ngẫu nhiên tra trong bảng, không ký bằng Data Protection
 - [ ] Bước 6: bỏ `roleUntilLoginExists` ở `frontend/src/app/App.tsx`, lấy vai trò từ phiên; tạo lại router khi đổi người (đăng xuất thì nạp lại trang)
-- [ ] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng; React đưa 401 về đăng nhập, 403 hiện không có quyền
+- [ ] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng (máy chủ xong); React đưa 401 về đăng nhập, 403 hiện không có quyền (6f)
 - [ ] Bước 6: Đăng xuất là nút gọi POST rồi hỏi theo N28, không phải trang `/logout`; xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
@@ -51,6 +51,19 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 6, phần máy chủ (6a–6e): đăng nhập, phiên, quyền**
+
+- [x] Người dùng chốt: T4 chỉ báo "đã bị khoá" khi mật khẩu đúng; T6 người khác đăng nhập cùng máy thì phiên cũ kết thúc; T19 tên đăng nhập không phân biệt hoa thường (lưu chữ thường, có CHECK, migration `LowerCaseUsernames`); T20 menu ngang có tên người dùng góc phải mở Đổi mật khẩu, Đăng xuất (làm ở 6f)
+- [x] 6a: sai 5 lần liên tiếp khoá 15 phút; hết khoá hoặc đặt lại mật khẩu thì đếm lại; mật khẩu tối đa 128 ký tự
+- [x] 6b: `LoginService` khoá dòng người dùng (bậc 7), lưu lần sai rồi mới báo lỗi; tên không có vẫn băm để tốc độ trả lời như nhau. Thiết bị mã `TB000001` từ bộ đếm TB, khoá theo mã cài đặt (bậc 1). Phiên: mã ngẫu nhiên 256 bit, chỉ lưu SHA-256, hết hạn sau 30 ngày không dùng, ghi lần dùng cuối tối đa 5 phút một lần
+- [x] 6c: đổi mật khẩu (hỏi mật khẩu hiện tại), đặt lại mật khẩu; cả hai kết thúc mọi phiên, ghi nhật ký `CHANGE_PASSWORD`, `RESET_PASSWORD` không có mật khẩu
+- [x] 6d: cookie `__Host-session` (HttpOnly, Secure, SameSite=Lax); mặc định mọi API phải đăng nhập, chỉ `/api/health`, `/api/auth/login` mở (có test); 401, 403 là ProblemDetails có `code`; yêu cầu ghi phải có `Origin` của chính trang; lỗi nghiệp vụ đổi sang mã HTTP ở một chỗ; JSON enum chữ hoa (`OWNER`). API: `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `POST /api/auth/change-password`
+- [x] 6e: lệnh `reset-password`. Đã thử trên bộ thử: tên không có thì từ chối, hai lần nhập khác nhau thì dừng. Chưa thử đặt lại thật trên bộ thử (để không đổi mật khẩu chủ tiệm đang dùng)
+- 262 test qua (thêm test đăng nhập song song: bỏ khoá dòng thì đỏ). Migration đã chạy trên bộ thử
+- Khác với kế hoạch, có lý do: người chưa đăng nhập gửi sai phương thức nhận 401 thay vì 405 (không dò được API có thật); đã đăng nhập vẫn 405. Đăng nhập không ghi nhật ký (F36 chỉ yêu cầu ghi thay đổi)
+- Cần review ở 6g: khoá tạm hiện câu "sai 5 lần" cho cả người lạ đã thử sai 5 lần với một tên, nên người lạ biết tên đó có thật (M01 yêu cầu câu này); chưa giới hạn số lần đăng nhập theo địa chỉ máy
+
 
 **Số dùng Be Vietnam Pro, nút bo góc 12 px; commit header CSP**
 
