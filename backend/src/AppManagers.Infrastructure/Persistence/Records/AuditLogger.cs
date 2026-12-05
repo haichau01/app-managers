@@ -13,11 +13,27 @@ internal sealed class AuditLogger(AppDbContext dbContext, ICurrentUser currentUs
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper) },
     };
 
-    public void Log(string action, string entityType, long entityId, object? oldValues, object? newValues)
+    public void Log(string action, string entityType, long entityId, object? oldValues, object? newValues) =>
+        Add(currentUser.ActorType, currentUser.UserId, action, entityType, entityId, oldValues, newValues);
+
+    public void LogByUser(long userId, string action, string entityType, long entityId, object? oldValues, object? newValues) =>
+        Add(ActorType.User, userId, action, entityType, entityId, oldValues, newValues);
+
+    public void LogBySystem(string action, string entityType, long entityId, object? oldValues, object? newValues) =>
+        Add(ActorType.System, null, action, entityType, entityId, oldValues, newValues);
+
+    private void Add(
+        ActorType actorType,
+        long? userId,
+        string action,
+        string entityType,
+        long entityId,
+        object? oldValues,
+        object? newValues)
     {
         var auditLog = AuditLog.Create(
-            currentUser.ActorType,
-            currentUser.UserId,
+            actorType,
+            userId,
             action,
             entityType,
             entityId,

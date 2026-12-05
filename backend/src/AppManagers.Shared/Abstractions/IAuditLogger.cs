@@ -14,4 +14,13 @@ public interface IAuditLogger
     /// <param name="oldValues">Giá trị trước khi đổi, ghi thành JSON. Không truyền mật khẩu, mã băm mật khẩu hay cookie.</param>
     /// <param name="newValues">Giá trị sau khi đổi, như <paramref name="oldValues"/>.</param>
     void Log(string action, string entityType, long entityId, object? oldValues, object? newValues);
+
+    /// <summary>
+    /// Như <see cref="Log"/>, nhưng người làm là <paramref name="userId"/>, không phải người đang đăng nhập.
+    /// Dùng khi chưa có phiên, ví dụ ghi lần đăng nhập vừa được (mục 11.5).
+    /// </summary>
+    void LogByUser(long userId, string action, string entityType, long entityId, object? oldValues, object? newValues);
+
+    /// <summary>Như <see cref="Log"/>, nhưng app tự làm, không do ai bấm, ví dụ khoá tạm sau 5 lần sai mật khẩu.</summary>
+    void LogBySystem(string action, string entityType, long entityId, object? oldValues, object? newValues);
 }

@@ -4,7 +4,7 @@ using AppManagers.Shared.Common;
 
 namespace AppManagers.Shared.Auth.Application;
 
-/// <summary>Đăng nhập (F01, M01): kiểm tra mật khẩu, đếm lần sai, mở phiên trên thiết bị.</summary>
+/// <summary>Đăng nhập (F01, M01): kiểm tra mật khẩu, đếm lần sai, mở phiên trên thiết bị, ghi nhật ký (mục 11.5).</summary>
 public sealed class LoginService(
     IUnitOfWork unitOfWork,
     IRowLocks rowLocks,
@@ -15,6 +15,7 @@ public sealed class LoginService(
     IPasswordHasher passwordHasher,
     ISessionTokens sessionTokens,
     UnknownUsernameAttempts unknownUsernameAttempts,
+    IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
     public const string InvalidCredentialsCode = "INVALID_CREDENTIALS";
@@ -106,8 +107,8 @@ public sealed class LoginService(
         var passwordCheck = passwordHasher.Verify(user.PasswordHash, request.Password);
         if (passwordCheck == PasswordCheck.Wrong)
         {
-            user.RecordFailedLogin(now);
-            return LoginAttempt.Failed(user.IsTemporarilyLocked(now) ? LoginOutcome.TemporarilyLocked : LoginOutcome.WrongCredentials);
+            var isNowLocked = UserAudit.RecordFailedLogin(auditLogger, user, now);
+            return LoginAttempt.Failed(isNowLocked ? LoginOutcome.TemporarilyLocked : LoginOutcome.WrongCredentials);
         }
 
         // T4: chỉ báo "đã bị khoá" khi mật khẩu đúng, để người lạ không dò được tên đăng nhập có thật
@@ -140,6 +141,7 @@ public sealed class LoginService(
 
         // Lưu để có id phiên cho người đăng nhập
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        UserAudit.LogLogin(auditLogger, user, device);
         return new LoginResult(sessionToken.Token, new SignedInUser(user.Id, session.Id, user.FirstName, user.FullName, user.Role));
     }
 

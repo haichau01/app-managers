@@ -2,6 +2,7 @@ using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Common;
+using AppManagers.Shared.Records;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppManagers.IntegrationTests.Auth;
@@ -35,6 +36,42 @@ public sealed class LoginServiceTests(MigratedDatabaseFixture database) : IClass
         // Cơ sở dữ liệu chỉ có mã băm; lộ bản sao lưu cũng không dùng lại được phiên
         Assert.NotEqual(result.SessionToken, session.TokenHash);
         Assert.DoesNotContain(result.SessionToken, session.TokenHash, StringComparison.Ordinal);
+    }
+
+    // Mục 11.5: ghi đăng nhập, người làm là chính người đó, kèm máy để chủ tiệm biết đăng nhập từ đâu
+    [Fact]
+    public async Task SuccessfulLoginIsLoggedWithTheDevice()
+    {
+        var username = await _auth.CreateUserAsync();
+
+        var result = await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
+
+        var log = await _auth.QueryAsync(dbContext => dbContext.Set<AuditLog>().SingleAsync(
+            log => log.EntityType == "users" && log.EntityId == result.User.UserId && log.Action == "LOGIN",
+            TestContext.Current.CancellationToken));
+        Assert.Equal(ActorType.User, log.ActorType);
+        Assert.Equal(result.User.UserId, log.UserId);
+        Assert.Contains("Android, Chrome", log.NewValues, StringComparison.Ordinal);
+    }
+
+    // Mục 11.5: sai mật khẩu nhiều lần ghi một dòng khi bị khoá tạm, không ghi từng lần sai
+    [Fact]
+    public async Task TemporaryLockIsLoggedOnce()
+    {
+        var username = await _auth.CreateUserAsync();
+
+        for (var attempt = 1; attempt <= User.MaxFailedLogins + 1; attempt++)
+        {
+            await LoginFailureAsync(username, WrongPassword);
+        }
+
+        var logs = await _auth.QueryAsync(dbContext => dbContext.Set<AuditLog>()
+            .Where(log => log.EntityType == "users" && log.Action == "TEMPORARILY_LOCK_USER")
+            .Join(dbContext.Set<User>().Where(user => user.Username == username), log => log.EntityId, user => user.Id, (log, _) => log)
+            .ToListAsync(TestContext.Current.CancellationToken));
+        var log = Assert.Single(logs);
+        Assert.Equal(ActorType.System, log.ActorType);
+        Assert.Null(log.UserId);
     }
 
     // T19

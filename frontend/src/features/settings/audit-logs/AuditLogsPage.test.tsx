@@ -73,6 +73,31 @@ const categoryMovedAndHidden: AuditLogEntry = {
   newValues: { parentId: 1, parentName: 'Rửa xe', isHidden: true },
 }
 
+const loginThenLocked: readonly AuditLogEntry[] = [
+  {
+    id: 71,
+    createdAt: '2026-12-05T08:05:00Z',
+    actorType: 'SYSTEM',
+    userFullName: null,
+    action: 'TEMPORARILY_LOCK_USER',
+    entityType: 'users',
+    entityId: 2,
+    oldValues: null,
+    newValues: { lockedUntil: '2026-12-05T08:20:00Z' },
+  },
+  {
+    id: 70,
+    createdAt: '2026-12-05T08:00:00Z',
+    actorType: 'USER',
+    userFullName: 'Nguyễn Thị Lan',
+    action: 'LOGIN',
+    entityType: 'users',
+    entityId: 2,
+    oldValues: null,
+    newValues: { deviceCode: 'TB000003', deviceName: 'Android, Chrome' },
+  },
+]
+
 const productRepriced: AuditLogEntry = {
   id: 61,
   createdAt: '2026-12-05T08:00:00Z',
@@ -144,6 +169,21 @@ describe('AuditLogsPage', () => {
     expect(card).toHaveTextContent('Kiểu giảm: Không giảm → %')
     expect(card).toHaveTextContent('Giảm %: Không có → 10,5%')
     expect(card).toHaveTextContent('Giá vốn: 185.000,5đ → 190.000đ')
+  })
+
+  it('đăng nhập ghi máy; khoá tạm ghi giờ hết khoá, người làm là hệ thống (mục 11.5)', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page(loginThenLocked, null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    const [locked, login] = await screen.findAllByRole('article')
+    expect(locked).toHaveTextContent('Khoá tạm vì sai mật khẩu 5 lần · Hệ thống')
+    expect(locked).toHaveTextContent('Khoá đến: 05/12/2026 15:20')
+    expect(login).toHaveTextContent('Đăng nhập · Nguyễn Thị Lan')
+    expect(login).toHaveTextContent('Máy: Android, Chrome')
+    expect(login).toHaveTextContent('Mã máy: TB000003')
   })
 
   it('việc của admin trên máy chủ ghi là Quản trị máy chủ', async () => {

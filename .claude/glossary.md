@@ -147,6 +147,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Tạo người dùng (kể cả chủ tiệm đầu tiên ở lệnh `init`) | `CREATE_USER` |
 | Tạo thông tin tiệm ở lệnh `init` | `CREATE_SHOP_SETTINGS` |
 | Người dùng đổi mật khẩu của mình | `CHANGE_PASSWORD` |
+| Đăng nhập được (mục 11.5); người làm là chính người đó, kèm máy | `LOGIN` |
+| Khoá tạm sau 5 lần sai mật khẩu, ở M01 hoặc đổi mật khẩu (mục 11.5); người làm là hệ thống | `TEMPORARILY_LOCK_USER` |
 | Đặt lại mật khẩu (lệnh `reset-password`, chủ tiệm ở M20) | `RESET_PASSWORD` |
 | Sửa thông tin tiệm (M20) | `UPDATE_SHOP_SETTINGS` |
 | Sửa họ tên, vai trò người dùng (M20) | `UPDATE_USER` |

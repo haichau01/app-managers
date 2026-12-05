@@ -41,8 +41,9 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         }
         while (before is not null);
 
-        Assert.Equal([50, 50, 20], pageSizes);
-        Assert.Equal(120, ids.Distinct().Count());
+        // 120 dòng thêm vào và một dòng LOGIN khi chủ tiệm đăng nhập (mục 11.5)
+        Assert.Equal([50, 50, 21], pageSizes);
+        Assert.Equal(121, ids.Distinct().Count());
         Assert.Equal(ids.OrderDescending(), ids);
     }
 

@@ -68,6 +68,8 @@ public sealed class PasswordServiceTests(MigratedDatabaseFixture database) : ICl
         Assert.Equal(LoginService.TemporarilyLockedCode, codes[User.MaxFailedLogins - 1]);
         Assert.Equal(LoginService.TemporarilyLockedCode, correctWhileLocked.Code);
         Assert.Equal(LoginService.TemporarilyLockedCode, loginWhileLocked.Code);
+        // Mục 11.5: lần sai làm khoá tạm được ghi một lần, do app tự khoá
+        Assert.Equal(1, await AuditLogCountAsync(login.User.UserId, "TEMPORARILY_LOCK_USER"));
     }
 
     [Fact]

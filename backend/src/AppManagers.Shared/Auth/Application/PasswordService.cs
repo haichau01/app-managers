@@ -58,8 +58,8 @@ public sealed class PasswordService(
         // Chỉ băm mật khẩu mới khi mật khẩu cũ đúng, để mỗi lần thử sai không tốn công băm hai lần
         if (passwordHasher.Verify(user.PasswordHash, currentPassword) == PasswordCheck.Wrong)
         {
-            user.RecordFailedLogin(now);
-            return user.IsTemporarilyLocked(now) ? ChangeOutcome.TemporarilyLocked : ChangeOutcome.CurrentPasswordWrong;
+            var isNowLocked = UserAudit.RecordFailedLogin(auditLogger, user, now);
+            return isNowLocked ? ChangeOutcome.TemporarilyLocked : ChangeOutcome.CurrentPasswordWrong;
         }
 
         // Nhập đúng mật khẩu thì chuỗi sai liên tiếp kết thúc, như khi đăng nhập đúng

@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatDecimal, groupThousands } from '../../../shared/format/money'
 import { roleLabels, statusLabels } from '../users/userLabels'
 import { usersEntityType, type ActorType } from './auditLogsApi'
@@ -12,6 +13,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   UNLOCK_USER: 'Mở khoá người dùng',
   CHANGE_PASSWORD: 'Đổi mật khẩu',
   RESET_PASSWORD: 'Đặt lại mật khẩu',
+  LOGIN: 'Đăng nhập',
+  TEMPORARILY_LOCK_USER: 'Khoá tạm vì sai mật khẩu 5 lần',
   CREATE_CATEGORY: 'Thêm thư mục',
   UPDATE_CATEGORY: 'Sửa thư mục',
   REORDER_CATEGORY: 'Đổi thứ tự thư mục',
@@ -66,6 +69,10 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     firstName: { label: 'Tên' },
     role: { label: 'Vai trò', valueLabels: roleLabels },
     status: { label: 'Trạng thái', valueLabels: statusLabels },
+    // Đăng nhập, khoá tạm (mục 11.5)
+    deviceName: { label: 'Máy', emptyLabel: 'Không rõ' },
+    deviceCode: { label: 'Mã máy' },
+    lockedUntil: { label: 'Khoá đến', format: formatDateTime },
   },
   // Thư mục (M10); bảng của car-wash nhưng chỉ là tên trường, không import car-wash
   categories: {
