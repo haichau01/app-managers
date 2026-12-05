@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
@@ -8,9 +7,9 @@ import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
 import { categoryIdParam } from './productFilters'
 import { emptyProductForm, toProductRequest, type ProductFormValues } from './productFormValues'
 import { ProductForm, type ProductSaveAction } from './ProductForm'
-import { productsApi, productsQueryKey } from './productsApi'
+import { productsApi } from './productsApi'
 import { ProductStatusField } from './ProductStatusField'
-import { useCatalog, type Catalog } from './useProducts'
+import { useCatalog, useRefreshProducts, type Catalog } from './useProducts'
 
 /** M11: Thêm mới sản phẩm (F05). Thư mục tự điền thư mục đang mở (5.2). */
 export function ProductCreatePage() {
@@ -29,14 +28,14 @@ export function ProductCreatePage() {
 
 function ProductCreateForm({ catalog }: { catalog: Catalog }) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const refreshProducts = useRefreshProducts()
   const [searchParams] = useSearchParams()
   const [lastAdded, setLastAdded] = useState('')
 
   /** @returns "SP000017 Tên" để báo người dùng. */
   async function create(values: ProductFormValues): Promise<string> {
     const created = await productsApi.create(toProductRequest(values), values.status)
-    await queryClient.invalidateQueries({ queryKey: productsQueryKey })
+    await refreshProducts()
     return `${created.code} ${values.name.trim()}`
   }
 

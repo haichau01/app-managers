@@ -1,18 +1,18 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
 import { PageHeading } from '../../../../shared/PageHeading'
-import type { ScreenState } from '../../../../shared/screen-state/ScreenState'
+import { combineScreenStates } from '../../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
 import { changesSellingPrice, productFormFrom, toProductRequest } from './productFormValues'
 import { ProductForm, type ProductSaveAction } from './ProductForm'
-import { productsApi, productsQueryKey, type ProductSummary } from './productsApi'
+import { productsApi, type ProductSummary } from './productsApi'
 import {
   productNotFoundMessage,
   useCatalog,
   useProductFromRoute,
+  useRefreshProducts,
   type Catalog,
 } from './useProducts'
 
@@ -20,8 +20,15 @@ import {
 export function ProductEditPage() {
   const productQuery = useProductFromRoute()
   const { state: catalogState, retry } = useCatalog()
-  const productState = queryScreenState(productQuery)
-  const state = editPageState(productState, catalogState)
+  // Form sửa cần sản phẩm (đọc mới) và danh sách thư mục, sản phẩm
+  const state = combineScreenStates(
+    queryScreenState(productQuery),
+    catalogState,
+    (product, catalog) => ({
+      product,
+      catalog,
+    }),
+  )
 
   return (
     <>
@@ -41,23 +48,9 @@ export function ProductEditPage() {
   )
 }
 
-/** Form sửa cần sản phẩm (đọc mới) và danh sách thư mục, sản phẩm: chỉ sẵn sàng khi đủ. */
-function editPageState(
-  productState: ScreenState<ProductSummary>,
-  catalogState: ScreenState<Catalog>,
-): ScreenState<{ product: ProductSummary; catalog: Catalog }> {
-  if (productState.kind !== 'ready') {
-    return productState
-  }
-  if (catalogState.kind !== 'ready') {
-    return catalogState
-  }
-  return { kind: 'ready', data: { product: productState.data, catalog: catalogState.data } }
-}
-
 function ProductEditForm({ product, catalog }: { product: ProductSummary; catalog: Catalog }) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const refreshProducts = useRefreshProducts()
 
   const actions: ProductSaveAction[] = [
     {
@@ -66,7 +59,7 @@ function ProductEditForm({ product, catalog }: { product: ProductSummary; catalo
       isPrimary: true,
       save: async (values) => {
         await productsApi.update(product.id, toProductRequest(values))
-        await queryClient.invalidateQueries({ queryKey: productsQueryKey })
+        await refreshProducts()
         await navigate('..', {
           relative: 'path',
           state: { notice: `Đã lưu ${values.name.trim()}.` } satisfies NoticeState,

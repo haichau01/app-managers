@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { combineScreenStates } from '../../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import type { ScreenState } from '../../../../shared/screen-state/ScreenState'
 import type { CategorySummary } from '../categories/categoriesApi'
@@ -42,24 +43,14 @@ export interface Catalog {
 export function useCatalog(): { state: ScreenState<Catalog>; retry: () => void } {
   const productsQuery = useProducts()
   const categoriesQuery = useCategories()
-  const productsState = queryScreenState(productsQuery)
-  const categoriesState = queryScreenState(categoriesQuery)
+  const state = combineScreenStates(
+    queryScreenState(productsQuery),
+    queryScreenState(categoriesQuery),
+    (products, categories) => ({ products, categories }),
+  )
   const retry = () => {
     void productsQuery.refetch()
     void categoriesQuery.refetch()
   }
-
-  if (productsState.kind !== 'ready') {
-    return { state: productsState, retry }
-  }
-  if (categoriesState.kind !== 'ready') {
-    return { state: categoriesState, retry }
-  }
-  return {
-    state: {
-      kind: 'ready',
-      data: { products: productsState.data, categories: categoriesState.data },
-    },
-    retry,
-  }
+  return { state, retry }
 }
