@@ -29,6 +29,8 @@ public sealed class PostgreSqlFixture : IAsyncLifetime
     public PostgreSqlFixture() =>
         _container = new PostgreSqlBuilder(Image)
             .WithPassword(Convert.ToHexString(RandomNumberGenerator.GetBytes(16)))
+            // Mỗi lớp test có cơ sở dữ liệu và bể kết nối riêng, chạy song song trên cùng container: 100 kết nối mặc định không đủ
+            .WithCommand("-c", "max_connections=500")
             .WithCreateParameterModifier(parameters =>
             {
                 // PostgreSqlBuilder luôn mở cổng 5432 ra một cổng ngẫu nhiên của máy
