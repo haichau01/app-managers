@@ -24,7 +24,8 @@ internal sealed class PendingOrderConfiguration : IEntityTypeConfiguration<Pendi
         builder.Property(pending => pending.PaymentAttemptId).HasMaxLength(36);
         builder.Property(pending => pending.ClientOrderId).HasMaxLength(36);
         builder.Property(pending => pending.TemporaryCode).HasMaxLength(20);
-        builder.Property(pending => pending.Payload).HasColumnType("jsonb");
+        // json, không phải jsonb: jsonb sắp lại khoá và bỏ khoá trùng, không còn nguyên văn đơn điện thoại gửi (9.3)
+        builder.Property(pending => pending.Payload).HasColumnType("json");
         builder.Property(pending => pending.BlockReason).HasMaxLength(200);
         builder.Property(pending => pending.Note).HasMaxLength(200);
 
