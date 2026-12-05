@@ -1,6 +1,6 @@
 # Kế hoạch: bước 8 giai đoạn 1, thư mục 2 cấp (M10)
 
-Ngày: 05/12/2026. Trạng thái: **đã duyệt 05/12/2026**, đang làm. Tài liệu lên 1.17 (T32, T33).
+Ngày: 05/12/2026. Trạng thái: **xong 05/12/2026**. Tài liệu lên 1.17 (T32, T33).
 
 Yêu cầu: F03 (P1), F04 (đổi tên P1; sắp xếp, ẩn, xoá P2), F39 (P1). Màn hình: M10. Bảng: `categories`; đọc `products`, `order_lines`. Kiểm tra (mục 11 thiết kế source base): F03, F04, F39; thu ngân gọi thẳng API bị chặn. NT15 (báo cáo theo thư mục) để giai đoạn 4, nhưng `order_lines` đã lưu bản sao thư mục lúc bán nên chuyển thư mục không làm đổi số cũ.
 

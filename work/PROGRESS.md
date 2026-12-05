@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.17, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–7 xong (bước 7: M20 thông tin tiệm, người dùng, nhật ký; tách họ tên; M01 hiện tên tiệm; review 7h). Tiếp theo bước 8: thư mục 2 cấp (M10) |
+| Code | Giai đoạn 1: bước 1–8 xong (bước 8: thư mục 2 cấp M10, tên không phân biệt hoa thường, khoá cây thư mục). Tiếp theo bước 9: `MoneyRounding`, giá sau giảm, sản phẩm (M11) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -48,12 +48,28 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Giai đoạn 2, 4: đăng xuất hỏi theo N28 (đơn đang nhập, đơn chờ đồng bộ); xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
 - [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
 - [ ] Bước 7: thử M20 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, khoá, đặt lại mật khẩu, nhật ký) ở 360 px và 1.200 px, chữ 130%
+- [ ] Bước 8: thử M10 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, đổi tên, chuyển, ẩn, lên/xuống, xoá) ở 360 px và 1.200 px, chữ 130%
+- [ ] Bước 9: thêm, chuyển sản phẩm phải lấy khoá cây thư mục `car-wash.categories` như M10, để không chạy đua với xoá thư mục (hiện chỉ có khoá ngoại chặn, sẽ thành lỗi 500)
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 8: thư mục 2 cấp (M10), [kế hoạch](2026-12-05-buoc-8-thu-muc.md)**
+
+- [x] Người dùng chốt T32, T33 (tài liệu 1.17): sắp xếp bằng Lên trên, Xuống dưới trong ⋯, không kéo thả; ẩn cha thì con không hiện ở M03 nhưng giữ trạng thái riêng
+- [x] 8b: mọi tên chuẩn hoá Unicode NFC trước khi kiểm tra độ dài, trùng tên (việc treo từ bước 3)
+- [x] 8c: tên chính sách `Owner` chuyển sang `AppManagers.Shared` để module dùng được
+- [x] 8d: migration `CaseInsensitiveCategoryNames`: chỉ mục không trùng tên thư mục dùng collation ICU `case_insensitive` ("nhớt" trùng "Nhớt", "Nhot" khác). Đã chạy trên bộ thử
+- [x] 8e: API `/api/car-wash/categories` chỉ chủ tiệm: danh sách (kèm số sản phẩm đang bán), thêm, đổi tên, chuyển thư mục cha, ẩn, hiện, lên, xuống, xoá. Mọi việc ghi lấy một khoá cho cả cây thư mục rồi mới đọc; bỏ khoá thì 2 test song song đỏ (trùng tên thành lỗi 500; thành 3 cấp). Xoá bị chặn khi đã từng bán (cả khi là thư mục cha của dòng hàng), còn con, còn sản phẩm (kèm số sản phẩm). Nhật ký `CREATE_CATEGORY`, `UPDATE_CATEGORY`, `REORDER_CATEGORY`, `DELETE_CATEGORY`
+- [x] 8f–8g React: M10 danh sách cây 2 cấp, trang ⋯ (Đổi tên, Chuyển thư mục cha, Ẩn/Hiện, Lên trên, Xuống dưới, Xoá có hỏi lại), thêm thư mục. Nhật ký ghi thêm tên thư mục cha, màn nhật ký hiện chữ tiếng Việt. `httpClient` có DELETE; `ApiError` giữ trường kèm lỗi (`productCount`)
+- 387 test máy chủ (thêm 56), 144 test React (thêm 24) qua; lint, định dạng, build qua
+- Đã chụp bằng Chrome với API giả (bản build): 360 và 1.200 px, chữ 100% và 130%: không tràn ngang, mọi nút, liên kết từ 48 px
+- Khác kế hoạch, có lý do: sắp xếp là hai API `move-up`, `move-down` cho một thư mục thay cho gửi cả danh sách thứ tự: không cần mã lỗi "danh sách đã cũ", nhật ký ghi đúng thư mục được chuyển
+- Chưa kiểm tra: M10 với phiên đăng nhập thật (không có mật khẩu bộ thử). Bấm dòng thư mục chưa mở M11 (bước 9)
+- `npm test` lại báo cả 18 file lỗi mà không chạy test nào ("Vitest failed to find the current suite" ở `src/test/setup.ts`), hai lần, đều ngay sau khi chạy `vitest run` một thư mục; chạy lại thì qua. Chưa rõ nguyên nhân
 
 **Bước 7: cài đặt, người dùng, nhật ký (M20), [kế hoạch](2026-12-05-buoc-7-cai-dat-nguoi-dung.md)**
 
