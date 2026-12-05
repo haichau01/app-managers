@@ -1,27 +1,40 @@
 import type { ReactNode } from 'react'
+import type { RouteObject } from 'react-router'
 import { ShopSettingsPage } from '../../features/settings/ShopSettingsPage'
+import { usersRoutes } from '../../features/settings/users/usersRoutes'
 import type { AppPage } from '../pages'
 
 export interface SettingsSection {
   /** Đường dẫn con dưới /settings. */
   readonly path: string
   readonly page: AppPage
-  /** Màn đã làm; chưa có thì hiện câu báo giai đoạn sẽ có. */
+  /** Màn của mục; mục có trang con thì dùng `children`. Không có cả hai thì hiện câu báo giai đoạn sẽ có. */
   readonly element?: ReactNode
+  readonly children?: RouteObject[]
 }
 
 export const settingsPath = '/settings'
 
-function section(
-  path: string,
-  title: string,
-  readyInPhase: AppPage['readyInPhase'],
-  element?: ReactNode,
-): SettingsSection {
+interface SectionOptions {
+  path: string
+  title: string
+  readyInPhase: AppPage['readyInPhase']
+  element?: ReactNode
+  children?: RouteObject[]
+}
+
+function section({
+  path,
+  title,
+  readyInPhase,
+  element,
+  children,
+}: SectionOptions): SettingsSection {
   return {
     path,
     page: { path: `${settingsPath}/${path}`, title, allowedRoles: ['OWNER'], readyInPhase },
     element,
+    children,
   }
 }
 
@@ -30,9 +43,14 @@ function section(
  * Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash, làm ở giai đoạn 2 (mục 8 thiết kế source base, 13.1).
  */
 export const settingsSections: readonly SettingsSection[] = [
-  section('shop', 'Thông tin tiệm', 1, <ShopSettingsPage />),
-  section('users', 'Người dùng', 1),
-  section('payment-methods', 'Hình thức thanh toán', 2),
-  section('funds', 'Tài khoản và quỹ', 2),
-  section('audit-logs', 'Nhật ký', 1),
+  section({
+    path: 'shop',
+    title: 'Thông tin tiệm',
+    readyInPhase: 1,
+    element: <ShopSettingsPage />,
+  }),
+  section({ path: 'users', title: 'Người dùng', readyInPhase: 1, children: usersRoutes }),
+  section({ path: 'payment-methods', title: 'Hình thức thanh toán', readyInPhase: 2 }),
+  section({ path: 'funds', title: 'Tài khoản và quỹ', readyInPhase: 2 }),
+  section({ path: 'audit-logs', title: 'Nhật ký', readyInPhase: 1 }),
 ]

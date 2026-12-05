@@ -44,10 +44,14 @@ export function createAppRoutes(role: UserRole): RouteObject[] {
           element: onlyFor(appPages.settings, <SettingsLayout />),
           children: [
             { index: true, element: <SettingsIndexHint /> },
-            ...settingsSections.map((section) => ({
-              path: section.path,
-              element: section.element ?? <ComingSoonPage page={section.page} />,
-            })),
+            ...settingsSections.map((section) =>
+              section.children
+                ? { path: section.path, children: section.children }
+                : {
+                    path: section.path,
+                    element: section.element ?? <ComingSoonPage page={section.page} />,
+                  },
+            ),
           ],
         },
         {

@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { PageHeading } from '../../shared/PageHeading'
 import { ApiError } from '../../shared/api/ApiError'
 import { errorMessageOf } from '../../shared/api/errorMessages'
+import { emptyToNull } from '../../shared/form/emptyToNull'
 import { OptionalField } from '../../shared/form/OptionalField'
 import { RequiredField } from '../../shared/form/RequiredField'
 import { useFieldErrors, type FieldErrors } from '../../shared/form/useFieldErrors'
@@ -139,8 +140,4 @@ function ShopSettingsForm({ saved }: { saved: ShopSettings }) {
       </button>
     </form>
   )
-}
-
-function emptyToNull(value: string): string | null {
-  return value.trim() === '' ? null : value
 }

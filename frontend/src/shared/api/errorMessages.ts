@@ -23,6 +23,12 @@ const messageByCode: Readonly<Record<string, string>> = {
   CURRENT_PASSWORD_WRONG: 'Mật khẩu hiện tại không đúng',
   PASSWORD_TOO_SHORT: 'Mật khẩu mới phải có ít nhất 8 ký tự',
   PASSWORD_TOO_LONG: 'Mật khẩu mới chỉ được tối đa 128 ký tự',
+  // Cài đặt, người dùng, nhật ký (M20)
+  LAST_OWNER: 'Tiệm phải còn ít nhất một chủ tiệm đang dùng',
+  CANNOT_CHANGE_SELF:
+    'Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác làm',
+  USER_NOT_FOUND: 'Không tìm thấy người dùng này',
+  INVALID_DATE_RANGE: 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

@@ -1,0 +1,117 @@
+.users-add {
+  margin-bottom: 1rem;
+}
+
+/* Danh sách người dùng dạng thẻ, cả thẻ bấm được, cao từ 48 px (8.3, 8.4) */
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-card {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--touch-target);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.user-card-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-card .note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Trạng thái có chữ, không chỉ dựa vào màu (8.1) */
+.user-status {
+  font-size: var(--font-size-note);
+  font-weight: 600;
+}
+
+.user-status-active {
+  color: var(--color-success);
+}
+
+.user-status-locked {
+  color: var(--color-danger);
+}
+
+.user-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  max-width: 40rem;
+}
+
+.user-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.user-facts dt {
+  color: var(--color-text-muted);
+}
+
+.user-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lock-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.confirm-panel {
+  padding: 1rem;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.confirm-panel p {
+  margin-top: 0;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  justify-content: flex-end;
+}
+
+/* Vai trò: mỗi lựa chọn là một dòng bấm được cao 48 px */
+.role-field {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+}
+
+.role-option input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
