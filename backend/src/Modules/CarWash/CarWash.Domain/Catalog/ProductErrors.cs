@@ -1,0 +1,34 @@
+using AppManagers.Shared.Common;
+
+namespace CarWash.Domain.Catalog;
+
+/// <summary>Mã lỗi sản phẩm (.claude/glossary.md), câu báo theo mục 5.2 và M11.</summary>
+public static class ProductErrors
+{
+    public const string NotFoundCode = "PRODUCT_NOT_FOUND";
+    public const string InvalidPriceCode = "INVALID_PRICE";
+    public const string InvalidDiscountCode = "INVALID_DISCOUNT";
+    public const string InvalidUnitCode = "INVALID_UNIT";
+    public const string HasSalesCode = "PRODUCT_HAS_SALES";
+
+    public static BusinessRuleException NotFound() =>
+        new(BusinessRuleKind.NotFound, NotFoundCode, "Không có sản phẩm này. Có thể máy khác vừa xoá.");
+
+    public static BusinessRuleException SalePriceOutOfRange() =>
+        new(BusinessRuleKind.Invalid, InvalidPriceCode, "Giá bán phải là số nguyên từ 0 đến 999.999.999.");
+
+    public static BusinessRuleException InvalidCostPrice() =>
+        new(BusinessRuleKind.Invalid, InvalidPriceCode, "Giá vốn phải từ 0, tối đa 4 số lẻ.");
+
+    public static BusinessRuleException DiscountAmountOutOfRange() =>
+        new(BusinessRuleKind.Invalid, InvalidDiscountCode, "Giảm giá VNĐ phải từ 0 đến giá bán.");
+
+    public static BusinessRuleException DiscountPercentOutOfRange() =>
+        new(BusinessRuleKind.Invalid, InvalidDiscountCode, "Giảm giá % phải từ 0 đến 100, tối đa 2 số lẻ.");
+
+    public static BusinessRuleException UnitTooLong(int maxLength) =>
+        new(BusinessRuleKind.Invalid, InvalidUnitCode, $"Đơn vị tối đa {maxLength} ký tự.");
+
+    public static BusinessRuleException HasSales() =>
+        new(BusinessRuleKind.Conflict, HasSalesCode, "Sản phẩm đã có trong đơn nên không xoá được, chỉ ngừng bán được.");
+}

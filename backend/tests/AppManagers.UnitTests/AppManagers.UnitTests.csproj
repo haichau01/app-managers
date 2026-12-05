@@ -33,6 +33,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Ví dụ tính tiền dùng chung với test React (mục 16.2): một file, hai phía cùng đọc -->
+    <None Include="../../../frontend/src/calculations/moneyExamples.json" Link="moneyExamples.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
