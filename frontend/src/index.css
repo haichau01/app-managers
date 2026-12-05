@@ -25,6 +25,8 @@
   --touch-target: 3rem;
   --touch-gap: 0.5rem;
   --primary-button-height: 3.25rem;
+  /* Nút, ô nhập, thẻ, mục menu bo góc 12 px cho mềm mại (8.3) */
+  --radius: 12px;
 
   /* Chiều cao menu dưới, để nội dung không bị che */
   --bottom-nav-height: 4rem;
@@ -35,8 +37,6 @@
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-page);
-  /* Số thẳng cột trong bảng (8.2) */
-  font-variant-numeric: tabular-nums;
 }
 
 /* 8.2 Chữ trên máy tính; 8.6 menu ngang từ 1.200 px */
@@ -97,7 +97,7 @@ button {
   min-width: var(--touch-target);
   min-height: var(--touch-target);
   padding: 0 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
