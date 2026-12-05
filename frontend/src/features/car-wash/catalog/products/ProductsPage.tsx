@@ -99,7 +99,11 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
       <ProductList
         products={visible}
         categories={catalog.categories}
-        isFiltered={search !== '' || categoryId !== null}
+        emptyMessage={emptyMessageOf({
+          isSearchedOrInCategory: search !== '' || categoryId !== null,
+          status,
+          hasAnyProduct: catalog.products.length > 0,
+        })}
       />
       {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3); tự điền thư mục đang mở (5.2) */}
       <Link
@@ -193,20 +197,37 @@ function FilterButton({
   )
 }
 
+interface EmptyListContext {
+  isSearchedOrInCategory: boolean
+  status: ProductStatus
+  hasAnyProduct: boolean
+}
+
+/** Câu khi danh sách trống phải nói đúng lý do (7.0, trạng thái Trống). */
+function emptyMessageOf({
+  isSearchedOrInCategory,
+  status,
+  hasAnyProduct,
+}: EmptyListContext): string {
+  if (isSearchedOrInCategory) {
+    return 'Không có sản phẩm nào khớp. Thử bỏ bớt điều kiện lọc.'
+  }
+  if (!hasAnyProduct) {
+    return 'Chưa có sản phẩm'
+  }
+  return status === 'DISCONTINUED' ? 'Không có sản phẩm ngừng bán' : 'Không có sản phẩm đang bán'
+}
+
 interface ProductListProps {
   products: readonly ProductSummary[]
   categories: readonly CategorySummary[]
-  isFiltered: boolean
+  emptyMessage: string
 }
 
 /** Điện thoại: thẻ; máy tính: các cột thẳng hàng như bảng (M11). */
-function ProductList({ products, categories, isFiltered }: ProductListProps) {
+function ProductList({ products, categories, emptyMessage }: ProductListProps) {
   if (products.length === 0) {
-    return (
-      <p className="screen-state">
-        {isFiltered ? 'Không có sản phẩm nào khớp. Thử bỏ bớt điều kiện lọc.' : 'Chưa có sản phẩm'}
-      </p>
-    )
+    return <p className="screen-state">{emptyMessage}</p>
   }
 
   const nameById = new Map(categories.map((category) => [category.id, category.name]))

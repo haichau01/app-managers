@@ -147,6 +147,27 @@ describe('danh sách sản phẩm', () => {
     expect(productNames()).toEqual(['Nhớt cũ'])
   })
 
+  it('tiệm có sản phẩm nhưng không có sản phẩm ngừng bán thì nói đúng như vậy', async () => {
+    catalogApi({ [`GET ${productsPath}`]: () => jsonResponse(200, [package7, scooter]) })
+    renderApp('OWNER', '/products?status=DISCONTINUED')
+
+    expect(await screen.findByText('Không có sản phẩm ngừng bán')).toBeInTheDocument()
+  })
+
+  it('chỉ còn sản phẩm ngừng bán thì tab Đang bán nói không có sản phẩm đang bán', async () => {
+    catalogApi({ [`GET ${productsPath}`]: () => jsonResponse(200, [oldOil]) })
+    renderApp('OWNER', '/products')
+
+    expect(await screen.findByText('Không có sản phẩm đang bán')).toBeInTheDocument()
+  })
+
+  it('tiệm chưa có sản phẩm nào', async () => {
+    catalogApi({ [`GET ${productsPath}`]: () => jsonResponse(200, []) })
+    renderApp('OWNER', '/products')
+
+    expect(await screen.findByText('Chưa có sản phẩm')).toBeInTheDocument()
+  })
+
   it('thu ngân mở thì thấy không có quyền, không gọi API', async () => {
     const fetchMock = catalogApi()
     renderApp('CASHIER', '/products')
