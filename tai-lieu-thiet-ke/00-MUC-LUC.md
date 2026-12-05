@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.12 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.13 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.12 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.13** (05/12/2026): sửa chữ số ở mục 8.2, thêm độ bo góc ở mục 8.3. Người dùng đồng ý ngày 05/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.13)* hoặc *(Thêm ở 1.13)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T17 | Số tiền và số trong bảng dùng Be Vietnam Pro, căn phải; bỏ yêu cầu chữ số rộng bằng nhau | Be Vietnam Pro không có chữ số rộng bằng nhau (bật kiểu chữ số đều cũng không đổi). Người dùng chọn một phông cho cả app, chấp nhận cột số chỉ gần thẳng | Mục 8.2 |
+| T18 | Nút, ô nhập, thẻ và mục menu bo góc 12 px | Người dùng muốn giao diện mềm mại hơn | Mục 8.3 |
 
 **Thay đổi ở phiên bản 1.12** (05/12/2026): đổi phông chữ ở mục 8.2. Người dùng đồng ý ngày 05/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.12)*.
 

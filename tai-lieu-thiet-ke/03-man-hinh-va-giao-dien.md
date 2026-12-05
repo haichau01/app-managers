@@ -598,7 +598,7 @@ Không chỉ dùng màu để phân biệt: tiền vào/ra luôn có dấu +/−
 
 ### 8.2 Chữ
 
-Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OFL dùng thương mại được). File phông đi kèm app, không tải từ trang ngoài, nên vẫn hiện đúng khi mất mạng. Khi chưa tải xong phông thì tạm dùng phông có sẵn của thiết bị. Số trong bảng dùng kiểu chữ số rộng bằng nhau để thẳng cột. *(Sửa ở 1.12)*
+Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OFL dùng thương mại được). File phông đi kèm app, không tải từ trang ngoài, nên vẫn hiện đúng khi mất mạng. Khi chưa tải xong phông thì tạm dùng phông có sẵn của thiết bị. *(Sửa ở 1.12)* Số tiền và số trong bảng cũng dùng Be Vietnam Pro. Chữ số của phông này không rộng bằng nhau (số 1 hẹp hơn số 8) nên cột số chỉ gần thẳng; số luôn căn phải (8.4) để chữ số cuối nằm cùng một mép. *(Sửa ở 1.13)*
 
 | Loại | Điện thoại | Máy tính |
 |---|---:|---:|
@@ -612,6 +612,7 @@ Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OF
 
 - Vùng bấm tối thiểu 48 × 48 px; cách nhau ít nhất 8 px.
 - Nút chính cao 52 px, nền xanh, cố định ở dưới trên điện thoại. Mỗi màn chỉ một nút chính.
+- Nút, ô nhập, thẻ và mục menu bo góc 12 px cho mềm mại. *(Thêm ở 1.13)*
 - Nút nguy hiểm (huỷ, xoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận.
 - Ô tiền và số lượng mở bàn phím số; ô số lượng có dấu thập phân. Chạm vào ô thì chọn hết số cũ.
 - Ô bắt buộc có dấu * đỏ.
