@@ -6,10 +6,10 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.15, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.16, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–6 xong (bước 6: máy chủ, M01, đổi mật khẩu, đăng xuất, menu tài khoản, review 6g, T21–T25). Tiếp theo bước 7: cài đặt, người dùng, nhật ký (M20) |
+| Code | Giai đoạn 1: bước 1–7 xong (bước 7: M20 thông tin tiệm, người dùng, nhật ký; tách họ tên; M01 hiện tên tiệm; review 7h). Tiếp theo bước 8: thư mục 2 cấp (M10) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -46,13 +46,24 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng (máy chủ xong); React đưa 401 về đăng nhập, 403 hiện không có quyền (6f)
 - [x] Bước 6: Đăng xuất là nút gọi POST, không phải trang `/logout`
 - [ ] Giai đoạn 2, 4: đăng xuất hỏi theo N28 (đơn đang nhập, đơn chờ đồng bộ); xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
-- [ ] Bước 7: M01 hiện tên tiệm (cần API mở không cần đăng nhập, chỉ trả tên tiệm)
+- [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
+- [ ] Bước 7: thử M20 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, khoá, đặt lại mật khẩu, nhật ký) ở 360 px và 1.200 px, chữ 130%
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 7: cài đặt, người dùng, nhật ký (M20), [kế hoạch](2026-12-05-buoc-7-cai-dat-nguoi-dung.md)**
+
+- [x] Tách họ tên người dùng (T26, tài liệu 1.15): `last_name` (có thể trống), `first_name`; migration `SplitUserDisplayName` chép tên cũ (chữ cuối là tên). Nút tài khoản có chữ cái đầu và tên cho cả hai vai trò (T27)
+- [x] Người dùng chốt T28–T31 (tài liệu 1.16): sửa chỉ họ tên và vai trò; chủ tiệm không tự khoá, tự hạ vai trò, tự đặt lại mật khẩu; mật khẩu đặt lại gõ hai lần; nhật ký lọc theo khoảng ngày và người
+- [x] 7b–7d máy chủ: thông tin tiệm (nhật ký chỉ ghi trường đổi), tên tiệm mở cho M01; quản lý người dùng; nhật ký 50 dòng một trang, trang sau tiếp từ id cuối nên không trùng, không sót. Mọi API phải khai mở, cần đăng nhập hay chỉ chủ tiệm. Khoá, hạ vai trò: khoá dòng mọi chủ tiệm đang hoạt động theo id rồi đếm (bỏ khoá thì test đỏ). Khoá, đặt lại mật khẩu kết thúc mọi phiên của người đó trong cùng transaction
+- [x] 7e–7g React: khung M20 (điện thoại mỗi mục một trang, máy tính danh mục trái); thông tin tiệm; người dùng (danh sách, thêm, chi tiết, sửa, khoá có hỏi, mở khoá, đặt lại mật khẩu); nhật ký (lọc, Xem thêm, "Trường: cũ → mới" bằng chữ tiếng Việt). Hình thức thanh toán, quỹ báo giai đoạn 2. Thêm TanStack Query (MIT)
+- [x] 7h review (`code-reviewer`, `security-auditor`, `database-reviewer`, `ui-reviewer`). Máy chủ: kiểm tra lại người làm vẫn là chủ tiệm đang hoạt động sau khi khoá dòng; enum gửi dạng số bị từ chối (trước đây thành lỗi 500); ngày cực nhỏ, cực lớn ở bộ lọc nhật ký không tràn; che mật khẩu khi in yêu cầu; `Down` của migration họ tên cắt 100 ký tự. Giao diện: nút quay lại ở mọi trang con; nút chính cuối danh sách, cố định trên menu dưới ở điện thoại; Khoá xa nút Sửa; thêm xong mở trang người vừa thêm; câu báo thành công trình đọc màn hình đọc được, tải lại không hiện lại; focus về đúng nút sau khoá, huỷ; sửa tên của mình thì nút tài khoản đổi tên ngay; tải lại lỗi vẫn giữ dữ liệu cũ; nhật ký vẫn xem được khi không tải được danh sách người dùng; ô mật khẩu mới dùng chung cho ba form
+- 331 test máy chủ, 120 test React qua; lint, định dạng, build qua. Migration họ tên đã chạy trên bộ thử; bộ thử đã dựng lại với bản mới, `/api/settings/shop-name` trả đúng tên
+- Chưa kiểm tra: thử M20 bằng tay với phiên đăng nhập thật và chụp bố cục 360, 1.200 px, chữ 130% sau lần sửa review
 
 **Sửa menu ngang của chủ tiệm (T20, người dùng yêu cầu)**
 
