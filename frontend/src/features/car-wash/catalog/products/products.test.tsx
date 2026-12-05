@@ -267,11 +267,7 @@ describe('thêm sản phẩm', () => {
     fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
       target: { value: 'Đang gõ' },
     })
-    // Nút quay lại ở đầu trang; menu cũng có mục Sản phẩm
-    const backLink = screen
-      .getAllByRole('link', { name: 'Sản phẩm' })
-      .find((link) => link.classList.contains('back-link'))
-    fireEvent.click(backLink ?? document.body)
+    clickBackToProducts()
 
     expect(
       await screen.findByText('Thay đổi chưa được lưu. Thoát thì mất các thay đổi này.'),
@@ -280,7 +276,48 @@ describe('thêm sản phẩm', () => {
     expect(router.state.location.pathname).toBe('/products/new')
     expect(screen.getByLabelText(/^Tên sản phẩm/)).toHaveValue('Đang gõ')
   })
+
+  it('lưu bị máy chủ từ chối thì thoát vẫn hỏi lại', async () => {
+    catalogApi({ [`POST ${productsPath}`]: () => problemResponse(400, 'INVALID_DISCOUNT') })
+    renderApp('OWNER', '/products/new?category=1')
+
+    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), { target: { value: 'Vá vỏ' } })
+    fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '50000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    await screen.findByText('Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ')
+    clickBackToProducts()
+
+    expect(
+      await screen.findByText('Thay đổi chưa được lưu. Thoát thì mất các thay đổi này.'),
+    ).toBeInTheDocument()
+  })
+
+  it('Lưu và thêm tiếp rồi gõ sản phẩm sau, thoát vẫn hỏi lại', async () => {
+    catalogApi({ [`POST ${productsPath}`]: () => jsonResponse(201, { id: 9, code: 'SP000009' }) })
+    renderApp('OWNER', '/products/new?category=2')
+
+    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
+      target: { value: 'Nhớt Xanh' },
+    })
+    fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '280000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu và thêm tiếp' }))
+    await screen.findByText('Đã thêm SP000009 Nhớt Xanh. Nhập sản phẩm tiếp theo.')
+    fireEvent.change(screen.getByLabelText(/^Tên sản phẩm/), { target: { value: 'Nhớt Đỏ' } })
+    clickBackToProducts()
+
+    expect(
+      await screen.findByText('Thay đổi chưa được lưu. Thoát thì mất các thay đổi này.'),
+    ).toBeInTheDocument()
+  })
 })
+
+/** Nút quay lại ở đầu trang; menu cũng có mục Sản phẩm. */
+function clickBackToProducts() {
+  const backLink = screen
+    .getAllByRole('link', { name: 'Sản phẩm' })
+    .find((link) => link.classList.contains('back-link'))
+  fireEvent.click(backLink ?? document.body)
+}
 
 describe('sửa và trang sản phẩm', () => {
   it('form sửa điền sẵn; đổi giá có ghi chú; lưu gửi PUT', async () => {

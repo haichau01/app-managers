@@ -52,21 +52,24 @@ export function ProductForm({
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(productFieldOrder)
   const [formError, setFormError] = useState('')
   const hasUnsavedChanges = JSON.stringify(values) !== JSON.stringify(baseline)
-  const { prompt, allowLeaving } = useUnsavedChangesGuard(hasUnsavedChanges)
+  const { prompt, allowLeaving, blockLeaving } = useUnsavedChangesGuard(hasUnsavedChanges)
 
   const save = useMutation({
     mutationFn: async (action: ProductSaveAction) => {
+      // Lưu xong, action chuyển trang ngay bên trong save, nên phải cho phép thoát từ trước
       allowLeaving()
       return action.save(values)
     },
     onSuccess: (nextValues) => {
       if (nextValues) {
+        blockLeaving()
         // Lưu và thêm tiếp: form trống mới là mốc "chưa đổi gì"
         setBaseline(nextValues)
         setValues(nextValues)
       }
     },
     onError: (error) => {
+      blockLeaving()
       const { field, message } = productFormError(error)
       if (field) {
         showFieldErrors({ [field]: message })
