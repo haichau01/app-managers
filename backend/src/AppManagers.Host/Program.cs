@@ -6,6 +6,7 @@ using AppManagers.Host.Errors;
 using AppManagers.Host.Frontend;
 using AppManagers.Host.ReverseProxy;
 using AppManagers.Host.Security;
+using AppManagers.Host.Settings;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Abstractions;
@@ -56,6 +57,7 @@ builder.Services.AddAppManagersSecurity();
 builder.Services.AddSessionAuthentication();
 builder.Services.AddAuthAttemptLimits();
 builder.Services.AddScoped<ShopInitializer>();
+builder.Services.AddScoped<ShopSettingsService>();
 builder.Services.AddCarWashModule();
 
 var app = builder.Build();
@@ -86,6 +88,7 @@ app.UseRateLimiter();
 
 app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMethods.Get])).AllowAnonymous();
 app.MapAuthEndpoints();
+app.MapSettingsEndpoints();
 
 app.MapFrontendFallback();
 

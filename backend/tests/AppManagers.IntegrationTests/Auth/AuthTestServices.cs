@@ -99,6 +99,12 @@ internal sealed class AuthTestServices : IAsyncDisposable
             $"UPDATE users SET status = 'LOCKED' WHERE username = {username}",
             TestContext.Current.CancellationToken));
 
+    /// <summary>Đổi vai trò bằng câu lệnh trực tiếp, để thử quyền của thu ngân.</summary>
+    public Task MakeCashierAsync(string username) =>
+        QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
+            $"UPDATE users SET role = 'CASHIER' WHERE username = {username}",
+            TestContext.Current.CancellationToken));
+
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 
     public static string NewInstallationId() => Guid.NewGuid().ToString();

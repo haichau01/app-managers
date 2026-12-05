@@ -5,25 +5,60 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Mọi API phải đăng nhập, trừ vài đường dẫn ghi rõ ở đây (mục 6 thiết kế source base, F02).
-/// Thêm API mở cho người chưa đăng nhập thì phải sửa danh sách này, để việc đó luôn được xem xét.
+/// Quyền của mọi API theo bảng 2.2 (mục 6 thiết kế source base, F02). Mỗi API phải nằm trong đúng một danh sách:
+/// mở cho người chưa đăng nhập, cả hai vai trò, hoặc chỉ chủ tiệm. Thêm API thì phải sửa danh sách này,
+/// để quyền của nó luôn được xem xét.
 /// </summary>
 public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixture<AppFactory>
 {
-    // Đăng xuất mở để phiên đã hết vẫn xoá được cookie; không đọc hay ghi dữ liệu của ai
-    private static readonly string[] AnonymousApiRoutes = ["/api/health", "/api/auth/login", "/api/auth/logout"];
+    // Đăng xuất mở để phiên đã hết vẫn xoá được cookie; tên tiệm cho M01 chỉ trả tên. Không đọc hay ghi dữ liệu của ai
+    private static readonly string[] AnonymousApiRoutes =
+    [
+        "GET /api/health",
+        "GET /api/settings/shop-name",
+        "POST /api/auth/login",
+        "POST /api/auth/logout",
+    ];
+
+    private static readonly string[] SignedInApiRoutes =
+    [
+        "GET /api/auth/me",
+        "POST /api/auth/change-password",
+    ];
+
+    private static readonly string[] OwnerOnlyApiRoutes =
+    [
+        "GET /api/settings/shop",
+        "PUT /api/settings/shop",
+    ];
 
     [Fact]
-    public void OnlyListedApiRoutesAllowAnonymousUsers()
+    public void OnlyListedApiRoutesAllowAnonymousUsers() =>
+        Assert.Equal(Sorted(AnonymousApiRoutes), Sorted(ApiRoutes(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)));
+
+    [Fact]
+    public void OnlyListedApiRoutesAreOwnerOnly() =>
+        Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(IsOwnerOnly)));
+
+    [Fact]
+    public void EveryApiRouteIsInExactlyOneList()
     {
-        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
+        var listed = AnonymousApiRoutes.Concat(SignedInApiRoutes).Concat(OwnerOnlyApiRoutes).ToList();
 
-        var anonymousApiRoutes = endpoints
-            .Where(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
-            .Select(endpoint => "/" + endpoint.RoutePattern.RawText?.TrimStart('/'))
-            .Where(route => route.StartsWith("/api", StringComparison.OrdinalIgnoreCase))
-            .Order(StringComparer.Ordinal);
-
-        Assert.Equal(AnonymousApiRoutes.Order(StringComparer.Ordinal), anonymousApiRoutes);
+        Assert.Equal(listed.Count, listed.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(Sorted(listed), Sorted(ApiRoutes(_ => true)));
     }
+
+    private static bool IsOwnerOnly(RouteEndpoint endpoint) =>
+        endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(authorize => authorize.Policy == "Owner");
+
+    private IEnumerable<string> ApiRoutes(Func<RouteEndpoint, bool> predicate) =>
+        factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Where(predicate)
+            .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? ["ANY"])
+                .Select(method => $"{method} /{endpoint.RoutePattern.RawText?.TrimStart('/')}"))
+            .Where(route => route.Contains(" /api", StringComparison.OrdinalIgnoreCase));
+
+    private static IEnumerable<string> Sorted(IEnumerable<string> routes) => routes.Order(StringComparer.Ordinal);
 }
