@@ -6,10 +6,10 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.11, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.13, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–5 xong (5f: review và sửa; header CSP chờ chạy test cần Docker); đã đổi phông sang Be Vietnam Pro (tài liệu 1.12). Bước 5: vỏ React, menu theo vai trò, `httpClient`, `ScreenState`. Tiếp theo bước 6 (đăng nhập); câu hỏi chờ trả lời ở mục 05/12 |
+| Code | Giai đoạn 1: bước 1–5 xong, gồm header CSP; phông Be Vietnam Pro cho cả số (tài liệu 1.13), nút bo góc 12 px. Tiếp theo bước 6 (đăng nhập): kế hoạch và câu hỏi ở mục 05/12 |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -40,7 +40,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Trước khi dùng thật: trả lời X4–X11
 - [x] Bước 3: role PostgreSQL riêng cho app, không dùng siêu quản trị
 - [ ] Trả lời 7 câu hỏi về ràng buộc dữ liệu (mục 05/12 bên dưới), rồi thêm ràng buộc còn thiếu bằng migration mới
-- [ ] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`: đã viết và thử bản build Vite dưới CSP trong Chrome; chờ chạy `SecurityHeadersTests` (cần Docker) rồi commit
+- [x] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`: `SecurityHeadersTests` qua, đã commit
 - [ ] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data` khi đăng xuất, nơi lưu khoá Data Protection ngoài container
 - [ ] Bước 6: bỏ `roleUntilLoginExists` ở `frontend/src/app/App.tsx`, lấy vai trò từ phiên; tạo lại router khi đổi người (đăng xuất thì nạp lại trang)
 - [ ] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng; React đưa 401 về đăng nhập, 403 hiện không có quyền
@@ -51,6 +51,13 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Số dùng Be Vietnam Pro, nút bo góc 12 px; commit header CSP**
+
+- [x] Người dùng chọn giữ Be Vietnam Pro cho cả số, căn phải (cách 2). Tài liệu lên 1.13: T17 sửa 8.2, T18 thêm bo góc 12 px vào 8.3 (người dùng yêu cầu)
+- [x] Biến `--radius` (12 px) dùng chung cho nút, nút Tạo đơn, mục menu (cả nền mục đang mở), thẻ danh sách, khung tải. Bỏ `tabular-nums` vì phông này không có chữ số rộng đều
+- [x] Header CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`: `SecurityHeadersTests` 4/4 qua với Docker
+- Lint, định dạng, 47 test React, build qua. Chưa xem lại bằng Chrome sau khi đổi bo góc (chỉ đổi độ bo, không đổi kích thước)
 
 **Bước 5: vỏ React**
 
@@ -75,7 +82,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [x] Sửa mục 8.2, tài liệu lên 1.12 (T16); người dùng đồng ý sửa và chọn đóng gói phông cùng app
 - [x] Gói `@fontsource/be-vietnam-pro` 5.3.0 (OFL-1.1, còn bảo trì); lấy độ đậm 400, 500, 600, 700; trình duyệt chỉ tải bộ chữ Latin, tiếng Việt cần dùng; chưa tải xong thì dùng phông của thiết bị
 - Đã thử bằng Chrome: chữ hiện bằng Be Vietnam Pro, không vi phạm CSP, không tràn ngang ở 360 px, chữ 130%. Lint, định dạng, 47 test, build qua
-- **Chờ người dùng trả lời:** Be Vietnam Pro không có chữ số rộng bằng nhau (bật `tnum` cũng không đổi), nên số trong bảng sẽ không thẳng cột như 8.2 yêu cầu. Chưa có bảng nào nên chưa ảnh hưởng; cần chốt trước khi làm M11 (bảng giá)
+- [x] Đã chốt (người dùng chọn cách 2): số cũng dùng Be Vietnam Pro, căn phải, cột số chỉ gần thẳng. Xem mục "Số dùng Be Vietnam Pro" ở trên
 
 **Bước 4, việc 4g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer`)**
 
