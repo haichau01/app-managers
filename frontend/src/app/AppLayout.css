@@ -14,6 +14,13 @@ html {
   scroll-padding-bottom: calc(var(--bottom-nav-space) + 0.5rem);
 }
 
+/* Trang có nút chính dính dưới (cao khoảng 52 px, cách 8 px): chừa thêm chỗ để thẻ cuối không nằm dưới nút (WCAG 2.4.11) */
+@media (max-width: 1199.98px) {
+  html:has(.sticky-action) {
+    scroll-padding-bottom: calc(var(--bottom-nav-space) + 4.5rem);
+  }
+}
+
 .app-content {
   max-width: var(--layout-max-width);
   margin: 0 auto;
@@ -81,6 +88,11 @@ html {
 /* Viền focus vẽ vào trong, không bị cắt ở đáy màn hay chồng lên nút Tạo đơn */
 .bottom-menu :focus-visible {
   outline-offset: -3px;
+}
+
+/* Nút Tạo đơn có nền cùng màu viền focus: dùng viền trắng để còn thấy */
+.bottom-menu .menu-create-order:focus-visible {
+  outline-color: #ffffff;
 }
 
 .bottom-menu ul {

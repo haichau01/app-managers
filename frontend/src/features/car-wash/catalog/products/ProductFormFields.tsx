@@ -321,7 +321,7 @@ function DiscountedPriceView({ values }: { values: ProductFormValues }) {
   const preview = previewDiscountedPrice(values)
 
   return (
-    <div className="product-discounted-price" aria-live="polite">
+    <div className="product-discounted-price">
       <span className="field-label">Giá sau giảm</span>
       <span className="product-discounted-value">{previewText(preview)}</span>
     </div>

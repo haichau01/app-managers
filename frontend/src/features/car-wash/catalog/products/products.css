@@ -28,7 +28,8 @@
 .filter-scroll {
   flex-wrap: nowrap;
   overflow-x: auto;
-  padding-bottom: 0.25rem;
+  /* overflow cắt cả chiều dọc: chừa đủ chỗ cho viền focus 3 px cách 2 px */
+  padding: 5px;
 }
 
 .filter-button {
