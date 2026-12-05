@@ -2,11 +2,13 @@ using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
+using CarWash.Application.Receivables;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
 using CarWash.Infrastructure.Queries;
 using CarWash.Infrastructure.Repositories.Cashbook;
 using CarWash.Infrastructure.Repositories.Catalog;
+using CarWash.Infrastructure.Repositories.Receivables;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CarWash.Infrastructure;
@@ -31,6 +33,8 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<ICashbookQueries, CashbookQueries>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<ICustomerQueries, CustomerQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         return services;
     }

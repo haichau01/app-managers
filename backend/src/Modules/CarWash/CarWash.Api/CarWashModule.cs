@@ -1,6 +1,7 @@
 using AppManagers.Shared.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
+using CarWash.Application.Receivables;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CarWash.Api;
@@ -19,6 +20,7 @@ public static class CarWashModule
         services.AddScoped<CashbookSettingsLock>();
         services.AddScoped<FundAdministrationService>();
         services.AddScoped<PaymentMethodAdministrationService>();
+        services.AddScoped<CustomerService>();
         return services;
     }
 }

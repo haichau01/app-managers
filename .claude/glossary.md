@@ -76,6 +76,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
 | Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
+| Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
 
@@ -123,7 +124,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Lệnh `reset-password` với tên đăng nhập không có | `USER_NOT_FOUND` | `NotFound` |
 | Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 | Địa chỉ tiệm quá dài | `INVALID_ADDRESS` | `Invalid` |
-| Số điện thoại quá dài hoặc có ký tự khác số, dấu cách, `+ . -` | `INVALID_PHONE` | `Invalid` |
+| Số điện thoại tiệm quá dài hoặc có ký tự khác số, dấu cách, `+ . -`; số điện thoại khách không phải 9–11 chữ số (M04, M21) | `INVALID_PHONE` | `Invalid` |
 | Thêm người dùng với tên đăng nhập đã có (M20) | `USERNAME_TAKEN` | `Conflict` |
 | Khoá hoặc hạ vai trò chủ tiệm đang hoạt động cuối cùng (M20, T28) | `LAST_OWNER` | `Conflict` |
 | Chủ tiệm tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình ở M20 (T29) | `CANNOT_CHANGE_SELF` | `Forbidden` |
@@ -149,6 +150,9 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Đổi loại hình thức đã dùng để thu tiền (M20) | `PAYMENT_METHOD_KIND_LOCKED` | `Conflict` |
 | Ngừng dùng hình thức thanh toán cuối cùng (M20) | `LAST_PAYMENT_METHOD` | `Conflict` |
 | Tài khoản nhận tiền không phải tài khoản đang dùng (M20, M13) | `INVALID_DEFAULT_FUND` | `Invalid` |
+| Khách hàng không có (M21) | `CUSTOMER_NOT_FOUND` | `NotFound` |
+| Cho phép nợ khách không có số điện thoại và biển số, hoặc xoá trống cả hai khi đang được phép nợ (M21) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
+| Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
 
 ## Việc ghi nhật ký
 
@@ -177,6 +181,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản (M13) | `UPDATE_FUND` |
 | Thêm hình thức thanh toán (M20) | `CREATE_PAYMENT_METHOD` |
 | Sửa, ngừng dùng, dùng lại hình thức thanh toán (M20) | `UPDATE_PAYMENT_METHOD` |
+| Thêm khách hàng (M21, M06) | `CREATE_CUSTOMER` |
+| Sửa khách, cho phép nợ, bỏ cho phép nợ, ngừng dùng, dùng lại (M21) | `UPDATE_CUSTOMER` |
 
 ## Giá trị enum
 

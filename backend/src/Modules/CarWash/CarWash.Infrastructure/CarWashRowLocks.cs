@@ -4,8 +4,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure;
 
+/// <summary>
+/// Đơn khoá FOR UPDATE (16.2). Phiếu, khách, sản phẩm khoá FOR NO KEY UPDATE, để không chặn việc kiểm tra khoá ngoại
+/// khi máy khác ghi dòng hàng hay nhật ký trỏ tới chúng (mục 5 thiết kế source base).
+/// </summary>
 internal sealed class CarWashRowLocks(AppDbContext dbContext) : ICarWashRowLocks
 {
+    public async Task LockCustomerAsync(long customerId, CancellationToken cancellationToken)
+    {
+        EnsureInTransaction();
+        await dbContext.Database
+            .SqlQuery<long>($"SELECT id AS \"Value\" FROM customers WHERE id = {customerId} FOR NO KEY UPDATE")
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task LockProductsAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken)
     {
         EnsureInTransaction();
@@ -16,7 +28,6 @@ internal sealed class CarWashRowLocks(AppDbContext dbContext) : ICarWashRowLocks
 
         var ids = productIds.Distinct().ToArray();
 
-        // FOR NO KEY UPDATE (mục 5 thiết kế source base): không chặn kiểm tra khoá ngoại khi máy khác ghi dòng đơn.
         // ORDER BY id để mọi việc khoá theo cùng thứ tự, tránh deadlock
         await dbContext.Database
             .SqlQuery<long>($"SELECT id AS \"Value\" FROM products WHERE id = ANY({ids}) ORDER BY id FOR NO KEY UPDATE")
