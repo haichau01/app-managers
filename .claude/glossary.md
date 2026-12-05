@@ -78,6 +78,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
 | Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
+| Lưu tạm, huỷ đơn lưu tạm | `SaveDraft`, `CancelDraft` | `POST /orders/drafts`, `/cancel-draft` | Cả hai vai trò |
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
@@ -163,6 +164,15 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Giảm giá cả đơn âm, hoặc % ngoài 0–100, quá 2 số lẻ | `INVALID_ORDER_DISCOUNT` | `Invalid` |
 | Khoản thanh toán trái quy tắc 13–15 (M06) | `INVALID_PAYMENT` | `Invalid` |
 | Khách trả chưa đủ mà chưa có ghi nợ (giai đoạn 2) | `PAYMENT_SHORT` | `Invalid` |
+| Lưu tạm hoặc thanh toán đơn không có dòng nào (M04) | `ORDER_EMPTY` | `Invalid` |
+| Ghi chú dòng quá 200 ký tự (M05) | `INVALID_NOTE` | `Invalid` |
+| Lý do huỷ quá 200 ký tự, hoặc lý do huỷ hoá đơn dưới 3 ký tự (M09) | `INVALID_CANCEL_REASON` | `Invalid` |
+| Đơn không có | `ORDER_NOT_FOUND` | `NotFound` |
+| Lưu tạm, huỷ đơn lưu tạm khi đơn đã hoàn tất hoặc đã huỷ (N32); kèm `status` | `ORDER_NOT_DRAFT` | `Conflict` |
+| Lưu tạm với phiên bản cũ, máy khác vừa sửa (4.3 bước 5, N32) | `ORDER_VERSION_CONFLICT` | `Conflict` |
+| Dòng mới gửi đơn giá khác giá hiện tại của sản phẩm (6.1 quy tắc 11); kèm `productId` | `PRICE_CHANGED` | `Conflict` |
+| Mã chống trùng của đơn không phải UUID | `INVALID_CLIENT_ORDER_ID` | `Invalid` |
+| Thu ngân xem đơn ngoài phạm vi bảng 2.2 | `ORDER_NOT_VISIBLE` | `Forbidden` |
 
 ## Việc ghi nhật ký
 
@@ -193,6 +203,7 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa, ngừng dùng, dùng lại hình thức thanh toán (M20) | `UPDATE_PAYMENT_METHOD` |
 | Thêm khách hàng (M21, M06) | `CREATE_CUSTOMER` |
 | Sửa khách, cho phép nợ, bỏ cho phép nợ, ngừng dùng, dùng lại (M21) | `UPDATE_CUSTOMER` |
+| Huỷ đơn lưu tạm (4.4) | `CANCEL_DRAFT_ORDER` |
 
 ## Giá trị enum
 

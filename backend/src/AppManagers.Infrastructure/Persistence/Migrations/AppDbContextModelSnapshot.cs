@@ -2193,7 +2193,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_order_lines_category_id");
 
                     b.HasOne("CarWash.Domain.Sales.Order", null)
-                        .WithMany()
+                        .WithMany("Lines")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -2271,6 +2271,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pending_orders_sender_id");
+                });
+
+            modelBuilder.Entity("CarWash.Domain.Sales.Order", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }

@@ -10,6 +10,7 @@ using CarWash.Infrastructure.Queries;
 using CarWash.Infrastructure.Repositories.Cashbook;
 using CarWash.Infrastructure.Repositories.Catalog;
 using CarWash.Infrastructure.Repositories.Receivables;
+using CarWash.Infrastructure.Repositories.Sales;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CarWash.Infrastructure;
@@ -37,6 +38,8 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<ICustomerQueries, CustomerQueries>();
         services.AddScoped<ISalesCatalogQueries, SalesCatalogQueries>();
+        services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<ISalesQueries, SalesQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         return services;
     }

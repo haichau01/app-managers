@@ -6,6 +6,9 @@ namespace CarWash.Application.Abstractions;
 /// </summary>
 public interface ICarWashRowLocks
 {
+    /// <summary>Bậc 3: khoá một đơn (FOR UPDATE, 16.2). Id không có thì bỏ qua; use case tự báo không tìm thấy khi nạp.</summary>
+    Task LockOrderAsync(long orderId, CancellationToken cancellationToken);
+
     /// <summary>Bậc 5: khoá một khách. Id không có thì bỏ qua; use case tự báo không tìm thấy khi nạp.</summary>
     Task LockCustomerAsync(long customerId, CancellationToken cancellationToken);
 

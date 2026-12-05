@@ -13,6 +13,19 @@ public static class SalesErrors
     public const string InvalidOrderDiscountCode = "INVALID_ORDER_DISCOUNT";
     public const string InvalidPaymentCode = "INVALID_PAYMENT";
     public const string PaymentShortCode = "PAYMENT_SHORT";
+    public const string OrderEmptyCode = "ORDER_EMPTY";
+    public const string InvalidCancelReasonCode = "INVALID_CANCEL_REASON";
+    public const string OrderNotFoundCode = "ORDER_NOT_FOUND";
+    public const string OrderNotDraftCode = "ORDER_NOT_DRAFT";
+    public const string OrderVersionConflictCode = "ORDER_VERSION_CONFLICT";
+    public const string PriceChangedCode = "PRICE_CHANGED";
+    public const string InvalidClientOrderIdCode = "INVALID_CLIENT_ORDER_ID";
+
+    /// <summary>Dữ liệu kèm lỗi <see cref="OrderNotDraftCode"/>: trạng thái mới, để app báo đúng (4.3, N32).</summary>
+    public const string StatusDetail = "status";
+
+    /// <summary>Dữ liệu kèm lỗi <see cref="PriceChangedCode"/>: sản phẩm vừa đổi giá.</summary>
+    public const string ProductIdDetail = "productId";
 
     /// <summary>Tên trường kèm lỗi <see cref="PaymentShortCode"/>: số tiền còn thiếu.</summary>
     public const string ShortfallDetail = "shortfall";
@@ -50,4 +63,34 @@ public static class SalesErrors
             PaymentShortCode,
             "Khách trả chưa đủ. Thu đủ trước khi hoàn tất.",
             new Dictionary<string, object?> { [ShortfallDetail] = shortfall });
+
+    public static BusinessRuleException OrderEmpty() =>
+        new(BusinessRuleKind.Invalid, OrderEmptyCode, "Chưa chọn sản phẩm/dịch vụ.");
+
+    public static BusinessRuleException InvalidCancelReason() =>
+        new(BusinessRuleKind.Invalid, InvalidCancelReasonCode, "Lý do huỷ hoá đơn từ 3 đến 200 ký tự.");
+
+    public static BusinessRuleException OrderNotFound() =>
+        new(BusinessRuleKind.NotFound, OrderNotFoundCode, "Không có đơn này.");
+
+    /// <param name="status">Trạng thái mới như API gửi, ví dụ COMPLETED.</param>
+    public static BusinessRuleException OrderNotDraft(string status) =>
+        new(
+            BusinessRuleKind.Conflict,
+            OrderNotDraftCode,
+            "Đơn không còn lưu tạm: đã được thu tiền hoặc đã huỷ trên máy khác.",
+            new Dictionary<string, object?> { [StatusDetail] = status });
+
+    public static BusinessRuleException OrderVersionConflict() =>
+        new(BusinessRuleKind.Conflict, OrderVersionConflictCode, "Đơn đã thay đổi trên máy khác. Tải lại đơn.");
+
+    public static BusinessRuleException PriceChanged(long productId) =>
+        new(
+            BusinessRuleKind.Conflict,
+            PriceChangedCode,
+            "Giá sản phẩm vừa đổi. Tải lại danh sách sản phẩm rồi kiểm tra đơn.",
+            new Dictionary<string, object?> { [ProductIdDetail] = productId });
+
+    public static BusinessRuleException InvalidClientOrderId() =>
+        new(BusinessRuleKind.Invalid, InvalidClientOrderIdCode, "Mã chống trùng của đơn phải là UUID.");
 }

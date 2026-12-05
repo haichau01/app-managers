@@ -23,6 +23,10 @@ public static class CarWashModule
         services.AddScoped<PaymentMethodAdministrationService>();
         services.AddScoped<CustomerService>();
         services.AddScoped<SalesCatalogService>();
+        services.AddScoped<SoldProducts>();
+        services.AddScoped<SaveDraftHandler>();
+        services.AddScoped<CancelDraftHandler>();
+        services.AddScoped<OrderViewService>();
         return services;
     }
 }

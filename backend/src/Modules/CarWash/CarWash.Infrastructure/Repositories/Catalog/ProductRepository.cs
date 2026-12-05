@@ -22,6 +22,9 @@ internal sealed class ProductRepository(AppDbContext dbContext) : IProductReposi
     public Task<Product?> FindForChangeAsync(long productId, CancellationToken cancellationToken) =>
         dbContext.Set<Product>().SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
 
+    public async Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken) =>
+        await dbContext.Set<Product>().AsNoTracking().Where(product => productIds.Contains(product.Id)).ToListAsync(cancellationToken);
+
     public void Add(Product product) => dbContext.Set<Product>().Add(product);
 
     public void Remove(Product product) => dbContext.Set<Product>().Remove(product);

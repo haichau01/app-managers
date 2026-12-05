@@ -26,6 +26,7 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
             table.HasCheckConstraint("ck_order_lines_unit_cost_price", "unit_cost_price >= 0");
         });
 
+        builder.Ignore(line => line.Discount);
         builder.Property(line => line.CategoryName).HasMaxLength(50);
         builder.Property(line => line.ParentCategoryName).HasMaxLength(50);
         builder.Property(line => line.ProductCode).HasMaxLength(20);
@@ -36,7 +37,6 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
         builder.Property(line => line.UnitCostPrice).HasPrecision(15, 4);
         builder.Property(line => line.Note).HasMaxLength(200);
 
-        builder.HasOne<Order>().WithMany().HasForeignKey(line => line.OrderId);
         builder.HasOne<Product>().WithMany().HasForeignKey(line => line.ProductId);
         builder.HasOne<Category>().WithMany().HasForeignKey(line => line.CategoryId);
         builder.HasOne<Category>().WithMany().HasForeignKey(line => line.ParentCategoryId);

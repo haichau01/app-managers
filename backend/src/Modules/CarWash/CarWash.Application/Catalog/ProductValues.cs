@@ -13,6 +13,8 @@ public static class DiscountTypes
     public const string Amount = "AMOUNT";
     public const string Percent = "PERCENT";
 
+    public static bool IsKnown(string discountType) => discountType is Amount or Percent;
+
     public static string? From(DiscountType? discountType) => discountType switch
     {
         null => null,

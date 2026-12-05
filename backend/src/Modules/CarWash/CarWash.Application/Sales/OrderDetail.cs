@@ -1,0 +1,61 @@
+namespace CarWash.Application.Sales;
+
+/// <summary>
+/// Một đơn đủ để mở lại ở M04 và xem ở M09 (F23), cho cả hai vai trò. Không có giá vốn (mục 6 thiết kế source base).
+/// Trạng thái là <see cref="OrderStatuses"/>; kiểu giảm cả đơn là <c>DiscountTypes</c>.
+/// </summary>
+public sealed record OrderDetail(
+    long Id,
+    string OrderCode,
+    string? InvoiceCode,
+    string Status,
+    int Version,
+    string? LicensePlate,
+    string? CustomerName,
+    string? CustomerPhone,
+    long TotalListAmount,
+    long TotalLineAmount,
+    string? OrderDiscountType,
+    decimal? OrderDiscountPercent,
+    long OrderDiscountAmount,
+    long AmountDue,
+    long CashReceived,
+    long ChangeAmount,
+    DateTimeOffset CreatedAt,
+    string CreatedByName,
+    DateTimeOffset? CompletedAt,
+    string? CollectedByName,
+    DateTimeOffset? CancelledAt,
+    string? CancelledByName,
+    string? CancelReason,
+    long? RecreatedFromOrderId,
+    IReadOnlyList<OrderLineDetail> Lines,
+    IReadOnlyList<PaymentDetail> Payments);
+
+/// <summary>
+/// Một dòng đơn. Kiểu giảm là <see cref="LineDiscountTypes"/>. Hai công tắc của sản phẩm (đọc lúc xem) để M05 sửa đúng cách:
+/// sản phẩm nhập giá khi bán thì sửa được đơn giá, tắt số lượng lẻ thì chỉ nhận số nguyên.
+/// </summary>
+public sealed record OrderLineDetail(
+    long Id,
+    long ProductId,
+    string ProductCode,
+    string ProductName,
+    string? Unit,
+    string CategoryName,
+    decimal Quantity,
+    long UnitPrice,
+    string? DiscountType,
+    long? DiscountAmount,
+    decimal? DiscountPercent,
+    long DiscountedPrice,
+    long ListAmount,
+    long LineAmount,
+    long AllocatedOrderDiscount,
+    long NetRevenue,
+    string? Note,
+    bool AllowsFractionalQuantity,
+    bool RequiresPriceAtSale);
+
+/// <summary>Một khoản thanh toán: tên hình thức lúc bán, quỹ nhận tiền, số thực giữ.</summary>
+public sealed record PaymentDetail(long Id, string PaymentMethodName, long FundId, string FundName, long Amount);

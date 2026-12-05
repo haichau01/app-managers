@@ -10,6 +10,14 @@ namespace CarWash.Infrastructure;
 /// </summary>
 internal sealed class CarWashRowLocks(AppDbContext dbContext) : ICarWashRowLocks
 {
+    public async Task LockOrderAsync(long orderId, CancellationToken cancellationToken)
+    {
+        EnsureInTransaction();
+        await dbContext.Database
+            .SqlQuery<long>($"SELECT id AS \"Value\" FROM orders WHERE id = {orderId} FOR UPDATE")
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task LockCustomerAsync(long customerId, CancellationToken cancellationToken)
     {
         EnsureInTransaction();

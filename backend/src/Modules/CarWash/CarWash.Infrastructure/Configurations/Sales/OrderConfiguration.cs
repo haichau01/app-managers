@@ -57,6 +57,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             table.HasCheckConstraint("ck_orders_version", "version >= 0");
         });
 
+        builder.Ignore(order => order.OrderDiscount);
         builder.Property(order => order.OrderCode).HasMaxLength(20);
         builder.Property(order => order.InvoiceCode).HasMaxLength(20);
         builder.Property(order => order.LicensePlate).HasMaxLength(15);
@@ -68,6 +69,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(order => order.ClientOrderId).HasMaxLength(36);
         builder.Property(order => order.PaymentAttemptId).HasMaxLength(36);
         builder.Property(order => order.TemporaryCode).HasMaxLength(20);
+
+        // Dòng hàng thuộc đơn: nạp cùng đơn, lưu cùng đơn
+        builder.HasMany(order => order.Lines).WithOne().HasForeignKey(line => line.OrderId);
+        builder.Navigation(order => order.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CollectedById);
