@@ -9,7 +9,7 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.11, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1: bước 1–4 xong (4g: review và sửa). Bước 4: transaction, khoá mã chống trùng, cấp mã, nhật ký, giờ Việt Nam, lệnh `init`. Tiếp theo bước 5 (vỏ React); 7 câu hỏi ràng buộc và 3 câu hỏi bước 4 ở mục 05/12 chờ trả lời |
+| Code | Giai đoạn 1: bước 1–5 xong (5f: review và sửa; header CSP chờ chạy test cần Docker). Bước 5: vỏ React, menu theo vai trò, `httpClient`, `ScreenState`. Tiếp theo bước 6 (đăng nhập); câu hỏi chờ trả lời ở mục 05/12 |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -40,14 +40,35 @@ Cập nhật lần cuối: 05/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Trước khi dùng thật: trả lời X4–X11
 - [x] Bước 3: role PostgreSQL riêng cho app, không dùng siêu quản trị
 - [ ] Trả lời 7 câu hỏi về ràng buộc dữ liệu (mục 05/12 bên dưới), rồi thêm ràng buộc còn thiếu bằng migration mới
-- [ ] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`; thử với bản build Vite
+- [ ] Bước 5: CSP, `Permissions-Policy`, `Cross-Origin-Opener-Policy`: đã viết và thử bản build Vite dưới CSP trong Chrome; chờ chạy `SecurityHeadersTests` (cần Docker) rồi commit
 - [ ] Bước 6: cookie `Secure` luôn bật, `Clear-Site-Data` khi đăng xuất, nơi lưu khoá Data Protection ngoài container
+- [ ] Bước 6: bỏ `roleUntilLoginExists` ở `frontend/src/app/App.tsx`, lấy vai trò từ phiên; tạo lại router khi đổi người (đăng xuất thì nạp lại trang)
+- [ ] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng; React đưa 401 về đăng nhập, 403 hiện không có quyền
+- [ ] Bước 6: Đăng xuất là nút gọi POST rồi hỏi theo N28, không phải trang `/logout`; xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
 - [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 
 ## Đã thực hiện
 
 ### 05/12/2026
+
+**Bước 5: vỏ React**
+
+- [x] 5a: `httpClient` chỉ gọi `/api/...`; mọi lỗi thành `ApiError` có `code`, lỗi theo trường; mã phía React `NETWORK_UNAVAILABLE`, `INVALID_RESPONSE` (đã thêm vào từ vựng); câu tiếng Việt ở `errorMessages.ts`
+- [x] 5b: `ScreenState`, `ScreenStateView` đủ trạng thái mục 7.0 (tải quá 10 giây có Thử lại); dải vàng ngoại tuyến theo `navigator.onLine`
+- [x] 5c: kiểu chung mục 8 (màu, cỡ chữ theo rem, nút 48 px)
+- [x] 5d: menu theo vai trò mục 3.2 (dưới 1.200 px menu dưới, từ 1.200 px menu ngang); mục chưa làm báo giai đoạn sẽ có; thu ngân mở mục của chủ tiệm thấy không có quyền; tạm cố định vai trò chủ tiệm đến bước 6 (người dùng chọn). Gói react-router 8.5.3 (MIT); TanStack Query để khi có dữ liệu (người dùng chọn)
+- [x] 5e: ESLint chặn import sai chiều (`shared` không dùng `app`, `features`; `features` không dùng `app`; `auth`, `settings` không dùng `car-wash`), mỗi luật có ca thử
+- [x] 5f: review (`code-reviewer`, `security-auditor`, `ui-reviewer`): không có lỗi Nghiêm trọng, Cao. Đã sửa: huỷ bằng signal không báo nhầm mất mạng; đường dẫn kiểm tra lại sau khi chuẩn hoá `..`; Thử lại khi đang tải đếm lại 10 giây; trình đọc màn hình nghe được trạng thái tải, mất mạng, tên trang mới (tên tab, focus tiêu đề); trang lỗi chung không lộ chi tiết; menu dưới cách nhau 8 px, chừa vùng an toàn iPhone; focus không bị menu che; số không bị ngắt dòng; test mục menu nào cũng mở được với vai trò đó; `engines.node` ≥ 22.22
+- Đã thử bằng Chrome (playwright-core ở thư mục tạm, không vào repo): 360, 1.199, 1.200, 1.280 px, chữ 100% và 130%: không tràn ngang, vùng bấm từ 48 px, menu dưới cách nhau từ 8 px; bản build chạy dưới CSP không có vi phạm. Chưa thử điện thoại thật (bước 10), chưa nghe thử TalkBack, VoiceOver
+- 47 test React qua; lint, định dạng, build qua. `npm audit`: 0 lỗ hổng
+- Hai lần `npm test` báo cả 5 file lỗi mà không chạy test nào, ngay sau khi tắt máy chủ xem thử; chạy lại đều qua, chưa tái hiện được
+- Không sửa, có lý do: mục Thêm chưa sáng khi ở trang con (chờ có trang thật); trạng thái "có dữ liệu cũ khi mất mạng" (7.0, "Cập nhật lúc") thêm khi làm M02, M12
+- **Chờ người dùng trả lời:**
+  1. Menu ngang của chủ tiệm (3.2) không có Thư mục, Đổi mật khẩu, Đăng xuất: thêm "Tài khoản tôi" hoặc "Thêm"?
+  2. App tắt mà Caddy còn chạy (502, 503): coi là mất kết nối máy chủ (ảnh hưởng hàng chờ ngoại tuyến giai đoạn 4) hay lỗi máy chủ như hiện tại?
+  3. Dải vàng "Đơn sẽ lưu trên máy này" (7.0) đúng từ giai đoạn 4; giai đoạn 2–3 có đổi câu tạm không?
+  4. Khoảng cách 8 px (8.3) có áp cho thanh menu dưới không (hiện đã áp)?
 
 **Bước 4, việc 4g: review (`code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer`)**
 
