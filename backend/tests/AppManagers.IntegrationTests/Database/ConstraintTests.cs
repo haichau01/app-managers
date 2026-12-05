@@ -152,6 +152,52 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
         await AssertRejectedAsync(UpdateProductDiscount(discountType, amount, percent), CheckViolation, "ck_products_discount_matches_type");
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("999999999")]
+    public async Task ProductAcceptsSalePriceWithinRange(string salePrice)
+    {
+        await AssertAcceptedAsync($"UPDATE products SET sale_price = {salePrice}");
+    }
+
+    [Theory]
+    [InlineData("-1")]
+    [InlineData("1000000000")]
+    public async Task ProductRejectsSalePriceOutsideRange(string salePrice)
+    {
+        await AssertRejectedAsync($"UPDATE products SET sale_price = {salePrice}", CheckViolation, "ck_products_sale_price");
+    }
+
+    [Fact]
+    public async Task ProductAcceptsAmountDiscountEqualToSalePrice()
+    {
+        await AssertAcceptedAsync(UpdateProductDiscount("'AMOUNT'", "30000", "NULL"));
+    }
+
+    [Fact]
+    public async Task ProductRejectsAmountDiscountAboveSalePrice()
+    {
+        await AssertRejectedAsync(
+            UpdateProductDiscount("'AMOUNT'", "30001", "NULL"),
+            CheckViolation,
+            "ck_products_discount_within_sale_price");
+    }
+
+    // T34: nhập giá khi bán thì không có giảm giá mặc định
+    [Fact]
+    public async Task PriceAtSaleProductWithoutDiscountIsAccepted()
+    {
+        await AssertAcceptedAsync("UPDATE products SET requires_price_at_sale = true");
+    }
+
+    [Fact]
+    public async Task PriceAtSaleProductWithDiscountIsRejected()
+    {
+        var discountThenPriceAtSale = UpdateProductDiscount("'PERCENT'", "NULL", "10") + "; UPDATE products SET requires_price_at_sale = true";
+
+        await AssertRejectedAsync(discountThenPriceAtSale, CheckViolation, "ck_products_price_at_sale_without_discount");
+    }
+
     [Fact]
     public async Task SecondCashFundIsRejected()
     {

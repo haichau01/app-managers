@@ -840,7 +840,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_products_discount_type", "discount_type IN ('AMOUNT', 'PERCENT')");
 
-                            t.HasCheckConstraint("ck_products_sale_price", "sale_price >= 0");
+                            t.HasCheckConstraint("ck_products_discount_within_sale_price", "discount_amount IS NULL OR discount_amount <= sale_price");
+
+                            t.HasCheckConstraint("ck_products_price_at_sale_without_discount", "NOT requires_price_at_sale OR discount_type IS NULL");
+
+                            t.HasCheckConstraint("ck_products_sale_price", "sale_price BETWEEN 0 AND 999999999");
 
                             t.HasCheckConstraint("ck_products_status", "status IN ('ON_SALE', 'DISCONTINUED')");
 

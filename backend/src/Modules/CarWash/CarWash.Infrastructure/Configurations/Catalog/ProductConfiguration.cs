@@ -11,11 +11,20 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     {
         builder.ToTable("products", table =>
         {
-            table.HasCheckConstraint("ck_products_sale_price", "sale_price >= 0");
+            // Mục 5.2: giá bán là số nguyên từ 0 đến 999.999.999
+            table.HasCheckConstraint("ck_products_sale_price", $"sale_price BETWEEN 0 AND {ProductPricing.MaxSalePrice}");
             // Giá vốn tính ra âm thì giữ giá vốn cũ, nên không bao giờ âm (mục 6.6, quy tắc 7)
             table.HasCheckConstraint("ck_products_cost_price", "cost_price >= 0");
             table.HasCheckConstraint("ck_products_discount_matches_type", DiscountChecks.DiscountMatchesType);
             table.HasCheckConstraint("ck_products_discount_range", DiscountChecks.DiscountValuesInRange);
+            // Giảm VNĐ quá giá bán làm giá sau giảm âm (mục 5.2)
+            table.HasCheckConstraint(
+                "ck_products_discount_within_sale_price",
+                "discount_amount IS NULL OR discount_amount <= sale_price");
+            // Nhập giá khi bán thì không có giảm giá mặc định (T34)
+            table.HasCheckConstraint(
+                "ck_products_price_at_sale_without_discount",
+                "NOT requires_price_at_sale OR discount_type IS NULL");
             // Tồn được âm (mục 9.3); đang theo dõi kho thì phải biết bật từ lúc nào (mục 6.6)
             table.HasCheckConstraint(
                 "ck_products_stock_tracked_since",
