@@ -112,6 +112,13 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Khoá hoặc hạ vai trò chủ tiệm đang hoạt động cuối cùng (M20, T28) | `LAST_OWNER` | `Conflict` |
 | Chủ tiệm tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình ở M20 (T29) | `CANNOT_CHANGE_SELF` | `Forbidden` |
 | Lọc nhật ký với ngày bắt đầu sau ngày kết thúc | `INVALID_DATE_RANGE` | `Invalid` |
+| Thư mục không có (M10) | `CATEGORY_NOT_FOUND` | `NotFound` |
+| Tên thư mục trùng thư mục khác cùng cha, không phân biệt hoa thường (M10) | `CATEGORY_NAME_TAKEN` | `Conflict` |
+| Thư mục cha là thư mục con, thư mục đang có con thành con, hoặc tự làm cha mình (F39) | `INVALID_PARENT_CATEGORY` | `Invalid` |
+| Xoá thư mục còn thư mục con (M10) | `CATEGORY_HAS_CHILDREN` | `Conflict` |
+| Xoá thư mục còn sản phẩm, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
+| Xoá thư mục đã từng có hàng bán (F04) | `CATEGORY_HAS_SALES` | `Conflict` |
+| Sắp xếp với danh sách không đúng nhóm thư mục hiện tại, ví dụ máy khác vừa thêm (M10) | `CATEGORY_ORDER_OUTDATED` | `Conflict` |
 
 ## Việc ghi nhật ký
 
@@ -127,6 +134,10 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa họ tên, vai trò người dùng (M20) | `UPDATE_USER` |
 | Khoá người dùng (M20) | `LOCK_USER` |
 | Mở khoá người dùng (M20) | `UNLOCK_USER` |
+| Thêm thư mục (M10) | `CREATE_CATEGORY` |
+| Đổi tên, chuyển thư mục cha, ẩn, hiện thư mục (M10) | `UPDATE_CATEGORY` |
+| Sắp xếp thư mục trong một nhóm cùng cha (M10) | `REORDER_CATEGORIES` |
+| Xoá thư mục (M10) | `DELETE_CATEGORY` |
 
 ## Giá trị enum
 
