@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.14 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.15 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.14 · 05/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.15** (05/12/2026): tách tên người dùng thành họ và tên; nút tài khoản trên menu ngang. Người dùng đồng ý ngày 05/12/2026 ([kế hoạch](../work/2026-12-05-ho-ten-nguoi-dung.md)). Chỗ sửa có ghi chú *(Thêm ở 1.15)* hoặc *(Sửa ở 1.15)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T26 | Bảng `nguoi_dung`: `ten_hien_thi` thay bằng `ho_dem` (không bắt buộc) và `ten_rieng` (bắt buộc), mỗi trường tối đa 50 ký tự | Góc menu hiện tên ngắn "Lan", chỗ khác hiện họ tên đầy đủ để phân biệt người trùng tên | Mục 9.3, M20 |
+| T27 | Menu ngang của cả hai vai trò có nút tài khoản ở góc phải: hình tròn chữ cái đầu, tên, ▾; bấm mở họ tên, Đổi mật khẩu, Đăng xuất. Thu ngân trên máy tính không còn mục "Tài khoản tôi" | Menu ngang của chủ tiệm không có chỗ cho hai việc này; cùng một nút cho hai vai trò thì dễ nhận ra ai đang đăng nhập | Mục 3.2 |
 
 **Thay đổi ở phiên bản 1.14** (05/12/2026): thêm chặn dò mật khẩu ở M01 và mục 11.3, ngoại lệ nút chính ở mục 8.3, câu dải mất mạng trước giai đoạn 4 ở mục 7.0. Người dùng đồng ý ngày 05/12/2026, khi review bước 6 giai đoạn 1. Chỗ sửa có ghi chú *(Thêm ở 1.14)*.
 

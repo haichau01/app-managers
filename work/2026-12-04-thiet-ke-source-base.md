@@ -500,7 +500,7 @@ Test C# tự tạo container riêng, không đọc chuỗi kết nối của má
 | T5 | M11 bật theo dõi kho thì mở M24, nhưng M24 ở giai đoạn 3 | Ẩn công tắc đến giai đoạn 3 | Bước 9 |
 | T6 | Người khác đăng nhập cùng máy thì phiên cũ ra sao | **Đã chốt 05/12:** kết thúc phiên cũ, không xoá đơn trên máy | Bước 6 |
 | T19 | Tên đăng nhập có phân biệt hoa thường | **Đã chốt 05/12:** không phân biệt; lưu chữ thường, "Lan" và "lan" là một | Bước 6 |
-| T20 | Menu ngang của chủ tiệm (3.2) không có chỗ cho Đổi mật khẩu, Đăng xuất | **Đã chốt 05/12, sửa cùng ngày:** mục "Thêm ▾" ở góc phải, bấm mở tên người đang đăng nhập, Đổi mật khẩu, Đăng xuất (trước là nút tên người dùng) | Bước 6 |
+| T20 | Menu ngang của chủ tiệm (3.2) không có chỗ cho Đổi mật khẩu, Đăng xuất | **Đã chốt 05/12, sửa cùng ngày:** nút tài khoản ở góc phải (hình tròn chữ cái + tên + ▾), cho cả thu ngân; ghi vào tài liệu 1.15 (T27) | Bước 6 |
 | T7 | Giá đơn trực tuyến khác giá hiện tại: chưa nói có ghi nhật ký | Ghi nhật ký như đơn ngoại tuyến | Giai đoạn 2 |
 | T8 | Cột "Xong khi" giai đoạn 2 thiếu nhiều TC | Ghi "mọi TC của F trong giai đoạn" | Giai đoạn 2 |
 | T13 | Thu ngân gửi lại thanh toán sang hôm sau: 4.3 trả hoá đơn cũ, 2.2 không cho xem hoá đơn ngày khác | Chỉ trả mã HD, trạng thái, số tiền cho đúng người bán | Giai đoạn 2 |

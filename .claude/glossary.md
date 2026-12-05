@@ -183,7 +183,7 @@ Cột trong cơ sở dữ liệu viết snake_case; thuộc tính C# là bản P
 | `shop_settings` | ten_tiem → `name`; dia_chi → `address` |
 | `counters` | loai → `prefix`; gia_tri → `last_value` |
 | `devices` | ma_cai_dat → `installation_id` |
-| `users` | ten_dang_nhap → `username`; ten_hien_thi → `display_name`; mat_khau_ma_hoa → `password_hash`; vai_tro → `role`; so_lan_sai → `failed_login_count`; khoa_tam_den → `locked_until` |
+| `users` | ten_dang_nhap → `username`; ho_dem → `last_name`; ten_rieng → `first_name`; họ tên đầy đủ (chỉ tính, không lưu) → `full_name`; mat_khau_ma_hoa → `password_hash`; vai_tro → `role`; so_lan_sai → `failed_login_count`; khoa_tam_den → `locked_until` |
 | `user_sessions` | ma_phien_ma_hoa → `token_hash`; dung_lan_cuoi → `last_used_at`; ket_thuc_luc → `ended_at` |
 | `categories` | cha_id → `parent_id`; dang_an → `is_hidden` |
 | `products` | gia_ban → `sale_price`; don_vi → `unit`; anh → `image_path`; cho_so_luong_le → `allows_fractional_quantity`; nhap_gia_khi_ban → `requires_price_at_sale`; theo_doi_ton → `is_stock_tracked`; theo_doi_tu → `stock_tracked_since`; ton_kho → `stock_quantity`; gia_von → `cost_price` |

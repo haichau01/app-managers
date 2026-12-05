@@ -181,7 +181,8 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | Trường | Kiểu | BB | Ghi chú |
 |---|---|:---:|---|
 | ten_dang_nhap | chuỗi 30 | Có | Không trùng |
-| ten_hien_thi | chuỗi 100 | Có | |
+| ho_dem | chuỗi 50 | Không | Họ và tên đệm, ví dụ "Nguyễn Văn". Trống thì lưu NULL *(Thêm ở 1.15)* |
+| ten_rieng | chuỗi 50 | Có | Tên, ví dụ "Lan". Không trống. Họ tên đầy đủ là ho_dem, dấu cách, ten_rieng; không lưu riêng *(Thêm ở 1.15, thay ten_hien_thi)* |
 | mat_khau_ma_hoa | chuỗi | Có | Lưu dạng không đọc ngược lại được |
 | vai_tro | CHU_TIEM / THU_NGAN | Có | |
 | trang_thai | HOAT_DONG / KHOA | Có | |

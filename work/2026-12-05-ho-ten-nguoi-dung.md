@@ -1,6 +1,6 @@
 # Kế hoạch: tách tên người dùng thành Họ và Tên
 
-Ngày: 05/12/2026. Trạng thái: **chờ người dùng duyệt**.
+Ngày: 05/12/2026. Trạng thái: **đã duyệt 05/12/2026**, đang làm. Tài liệu đã lên 1.15 (T26, T27).
 
 ## 1. Người dùng đã chốt (05/12/2026)
 
@@ -9,16 +9,18 @@ Ngày: 05/12/2026. Trạng thái: **chờ người dùng duyệt**.
 | Chia tên | Hai ô: **Họ và tên đệm** (`last_name`, không bắt buộc) và **Tên** (`first_name`, bắt buộc). Ví dụ "Nguyễn Văn Lan": họ "Nguyễn Văn", tên "Lan" |
 | Góc phải menu ngang | Hình tròn có chữ cái đầu của Tên, rồi Tên và ▾. Ví dụ `(L) Lan ▾`. Tên dài thì cắt bằng "…" |
 | Chỗ khác (người tạo, người thu tiền, sổ quỹ, danh sách người dùng, khung tài khoản) | Họ tên đầy đủ "Nguyễn Văn Lan" |
+| Thu ngân trên máy tính | Đổi giống chủ tiệm: nút tài khoản thay cho mục "Tài khoản tôi" |
 
 ## 2. Thay đổi so với tài liệu (cần tăng phiên bản 1.15)
 
 | Chỗ | Hiện tại | Sau khi sửa |
 |---|---|---|
-| 9.3, bảng `nguoi_dung` | `ten_hien_thi` chuỗi 100, bắt buộc | `ho` chuỗi 50, không bắt buộc; `ten` chuỗi 50, bắt buộc. Họ tên đầy đủ là `ho` + dấu cách + `ten` |
+| 9.3, bảng `nguoi_dung` | `ten_hien_thi` chuỗi 100, bắt buộc | `ho_dem` chuỗi 50, không bắt buộc; `ten_rieng` chuỗi 50, bắt buộc. Họ tên đầy đủ là `ho_dem` + dấu cách + `ten_rieng`. Không dùng `ho`, `ten` vì glossary đã có quy tắc chung `ten` → `name` |
 | M20, Dữ liệu người dùng | tên, vai trò, trạng thái | họ tên, vai trò, trạng thái; form có hai ô Họ và tên đệm, Tên |
 | M20, Kiểm tra | | Tên bắt buộc, tối đa 50 ký tự; họ tối đa 50 ký tự |
-| `.claude/glossary.md` | ten_hien_thi → `display_name` | ho → `last_name`; ten → `first_name`; họ tên đầy đủ → `full_name` (chỉ tính, không lưu) |
+| `.claude/glossary.md` | ten_hien_thi → `display_name` | ho_dem → `last_name`; ten_rieng → `first_name`; họ tên đầy đủ → `full_name` (chỉ tính, không lưu) |
 | T20 (file thiết kế source base) | mục "Thêm ▾" | hình tròn chữ cái + Tên + ▾; khung mở ra có họ tên đầy đủ, Đổi mật khẩu, Đăng xuất |
+| 3.2, thu ngân trên máy tính | mục "Tài khoản tôi" | nút tài khoản như chủ tiệm |
 
 Menu dưới trên điện thoại giữ nguyên "Thêm" và "Tài khoản tôi" (mục 3.2). Đầu hai trang này thêm dòng "Đang đăng nhập: họ tên đầy đủ", để biết đang dùng tài khoản nào như trên máy tính.
 
@@ -63,4 +65,4 @@ Mỗi bước build và test qua thì commit riêng.
 - Làm trước bước 7 (M20 quản lý người dùng), để form người dùng làm luôn theo hai ô, không phải sửa hai lần.
 - DB thử chỉ có một tài khoản, chưa có dữ liệu thật, nên migration chép dữ liệu ít rủi ro. Vẫn viết để chạy đúng nếu đã có nhiều người dùng.
 - React và máy chủ nằm chung một image, nên đổi trường JSON không làm hỏng bản app cũ. Phiên đang mở vẫn dùng được vì máy chủ đọc tên từ DB ở mỗi lần gọi.
-- Câu còn mở: thu ngân trên máy tính đang có mục "Tài khoản tôi" theo 3.2. Có đổi sang hình tròn chữ cái + Tên giống chủ tiệm không? Mặc định giữ đúng 3.2.
+- Thu ngân trên máy tính: người dùng chốt đổi giống chủ tiệm (05/12/2026), mục 3.2 đã sửa ở 1.15 (T27).
