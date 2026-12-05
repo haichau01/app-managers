@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { LogoutButton } from '../features/auth/LogoutButton'
+import { SignedInAs } from '../features/auth/SignedInAs'
 import { homePath } from '../shared/homePath'
 import { PageHeading } from '../shared/PageHeading'
 import { serverErrorMessage } from '../shared/api/errorMessages'
@@ -23,6 +24,7 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
   return (
     <>
       <PageHeading title={title} />
+      <SignedInAs className="menu-list-user" />
       <ul className="menu-list">
         {items.map((item) => (
           <li key={item.path}>

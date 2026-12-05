@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { LogoutButton } from '../features/auth/LogoutButton'
+import { nameInitial } from '../features/auth/nameInitial'
 import { useSession } from '../features/auth/session'
-import { appPages, menuPages } from './pages'
+import { SignedInAs } from '../features/auth/SignedInAs'
+import { appPages } from './pages'
 import './AccountMenu.css'
 
 /**
- * Mục "Thêm" ở góc phải menu ngang của chủ tiệm, bấm mở Đổi mật khẩu, Đăng xuất (T20, sửa 05/12/2026):
- * menu ngang ở mục 3.2 không có chỗ cho hai việc này. Dùng chữ "Thêm" như menu dưới trên điện thoại
- * để người dùng tìm cùng một chỗ trên mọi máy; tên người đang đăng nhập nằm trong khung mở ra.
+ * Nút tài khoản ở góc phải menu ngang, cho cả hai vai trò (mục 3.2, T27): hình tròn chữ cái đầu, tên, ▾.
+ * Bấm mở họ tên đầy đủ, Đổi mật khẩu, Đăng xuất.
  */
 export function AccountMenu() {
   const { user } = useSession()
@@ -59,20 +60,22 @@ export function AccountMenu() {
         className="account-menu-toggle"
         aria-expanded={isOpen}
         aria-controls={panelId}
+        // Nói rõ nút mở menu tài khoản; tên đọc vẫn chứa đúng chữ đang hiện
+        aria-label={`Tài khoản ${user.firstName}`}
         onClick={() => {
           setIsOpen((current) => !current)
         }}
       >
-        {menuPages.more.title}
+        <span className="account-menu-avatar" aria-hidden="true">
+          {nameInitial(user.firstName)}
+        </span>
+        <span className="account-menu-name">{user.firstName}</span>
         <span className="account-menu-arrow" aria-hidden="true">
           ▾
         </span>
       </button>
       <div id={panelId} className="account-menu-panel" hidden={!isOpen}>
-        <p className="account-menu-user">
-          Đang đăng nhập
-          <strong>{user.fullName}</strong>
-        </p>
+        <SignedInAs className="account-menu-user" />
         <Link
           className="account-menu-item"
           to={appPages.changePassword.path}

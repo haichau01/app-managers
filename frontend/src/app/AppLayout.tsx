@@ -2,7 +2,7 @@ import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import type { UserRole } from '../features/auth/userRole'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
-import { bottomMenus, hasTopAccountMenu, topMenus, type MenuItem, type RoleMenu } from './menus'
+import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
 import './AppLayout.css'
 
 /** Khung chung: dải mất mạng, menu ngang từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
@@ -13,7 +13,7 @@ export function AppLayout({ role }: { role: UserRole }) {
       <nav className="top-menu" aria-label="Menu ngang">
         <div className="top-menu-bar">
           <MenuLinks menu={topMenus[role]} />
-          {hasTopAccountMenu[role] && <AccountMenu />}
+          <AccountMenu />
         </div>
       </nav>
       <main className="app-content">
