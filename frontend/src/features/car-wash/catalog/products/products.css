@@ -207,11 +207,27 @@
   margin: 0;
 }
 
-/* Máy tính: không có thanh nút dưới màn, đưa nút Thêm lên góc phải trên cùng cho dễ thấy */
+/* Máy tính: không có thanh nút dưới màn, đưa nút Thêm lên cùng hàng ô tìm, bên phải */
 @media (min-width: 75rem) {
-  .products-add {
-    order: -1;
-    align-self: flex-end;
+  .product-catalog {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .product-catalog > * {
+    grid-column: 1 / -1;
+  }
+
+  .product-catalog > .field {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .product-catalog > .products-add {
+    grid-column: 2;
+    grid-row: 1;
     width: auto;
+    max-width: none;
   }
 }

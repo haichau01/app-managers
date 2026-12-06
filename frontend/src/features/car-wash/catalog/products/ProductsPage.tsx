@@ -25,7 +25,8 @@ export function ProductsPage() {
 
   return (
     <>
-      <PageHeading title="Sản phẩm" />
+      {/* Máy tính: menu trên đã tô đậm "Sản phẩm", tab trình duyệt có tên trang, nhãn ô tìm nói "sản phẩm"; bỏ chữ tiêu đề cho gọn */}
+      <PageHeading title="Sản phẩm" className="visually-hidden-on-desktop" />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
@@ -123,7 +124,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
         })}
       />
       <Pagination page={page} totalPages={totalPages} onChange={changePage} />
-      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), lên đầu trang trên máy tính; tự điền thư mục đang mở (5.2) */}
+      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), cùng hàng ô tìm trên máy tính; tự điền thư mục đang mở (5.2) */}
       <Link
         className="button-primary full-width sticky-action products-add"
         to={{

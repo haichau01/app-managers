@@ -261,6 +261,18 @@ select.text-input {
   white-space: nowrap;
 }
 
+/* Máy tính: menu trên đã tô đậm trang đang mở, ẩn chữ tiêu đề nhưng trình đọc màn hình vẫn đọc */
+@media (min-width: 1200px) {
+  .visually-hidden-on-desktop {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .required-mark {
   color: var(--color-danger);
 }

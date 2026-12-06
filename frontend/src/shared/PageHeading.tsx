@@ -7,7 +7,7 @@ export const appName = 'Quản lý rửa xe'
  * Tiêu đề trang: đặt tên tab và đưa focus về tiêu đề khi mở trang,
  * để trình đọc màn hình đọc tên trang mới thay vì im lặng ở menu.
  */
-export function PageHeading({ title }: { title: string }) {
+export function PageHeading({ title, className }: { title: string; className?: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export function PageHeading({ title }: { title: string }) {
   }, [title])
 
   return (
-    <h1 ref={headingRef} tabIndex={-1}>
+    <h1 ref={headingRef} tabIndex={-1} className={className}>
       {title}
     </h1>
   )
