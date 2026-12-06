@@ -75,6 +75,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 - [x] Lập [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md), 12 bước; người dùng chốt 4 câu hỏi của rà giai đoạn 2 và dời xuất file quỹ, công nợ sang giai đoạn 4 (tài liệu 1.21, T41)
 - [x] Q3 rà giai đoạn 2: giỏ hàng báo dòng có số lượng lẻ ở sản phẩm nay chỉ bán số nguyên, làm mờ Lưu tạm và Thanh toán đến khi sửa
+- [x] Bước 1: số dư quỹ theo kỳ `GET /api/car-wash/funds/balances` (ba tab và từng quỹ, `FundBalances` theo 6.1 quy tắc 9, 16, 17; ví dụ 6.3 bằng unit test), sửa số dư ban đầu và ngày bắt đầu `PUT /funds/{id}/opening` có nhật ký; khoảng ngày M18 dùng chung `ReportPeriod`. Số dư ban đầu giới hạn ±999.999.999.999đ (giới hạn kỹ thuật của số JavaScript, tài liệu chưa ghi)
 
 **Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
 

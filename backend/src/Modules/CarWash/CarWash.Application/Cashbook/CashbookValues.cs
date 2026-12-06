@@ -15,6 +15,13 @@ public static class FundKinds
         FundKind.BankAccount => BankAccount,
         _ => throw new UnreachableException($"Chưa có chuỗi cho loại quỹ {kind}."),
     };
+
+    internal static FundKind ToDomain(string kind) => kind switch
+    {
+        Cash => FundKind.Cash,
+        BankAccount => FundKind.BankAccount,
+        _ => throw new UnreachableException($"Loại quỹ {kind} không do FundKinds.From tạo ra."),
+    };
 }
 
 /// <summary>Loại hình thức thanh toán như API gửi và nhận (từ vựng, phần "Giá trị enum").</summary>

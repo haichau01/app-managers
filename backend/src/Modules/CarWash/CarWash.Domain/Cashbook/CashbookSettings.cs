@@ -14,6 +14,13 @@ public sealed class CashbookSettings(IReadOnlyList<Fund> funds, IReadOnlyList<Pa
     public Fund GetBankAccount(long fundId) =>
         funds.SingleOrDefault(fund => fund.Id == fundId && fund.IsBankAccount) ?? throw CashbookErrors.FundNotFound();
 
+    /// <summary>Quỹ tiền mặt hoặc tài khoản.</summary>
+    public Fund GetFund(long fundId) => funds.SingleOrDefault(fund => fund.Id == fundId) ?? throw CashbookErrors.FundNotFound();
+
+    /// <inheritdoc cref="Fund.SetOpening"/>
+    public void SetOpening(long fundId, long openingBalance, DateOnly startDate, DateOnly today, DateOnly? firstEntryDate, DateTimeOffset now) =>
+        GetFund(fundId).SetOpening(openingBalance, startDate, today, firstEntryDate, now);
+
     public PaymentMethod GetPaymentMethod(long paymentMethodId) =>
         paymentMethods.SingleOrDefault(method => method.Id == paymentMethodId) ?? throw CashbookErrors.PaymentMethodNotFound();
 

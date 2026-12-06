@@ -15,6 +15,8 @@ public static class CashbookErrors
     public const string PaymentMethodKindLockedCode = "PAYMENT_METHOD_KIND_LOCKED";
     public const string LastPaymentMethodCode = "LAST_PAYMENT_METHOD";
     public const string InvalidDefaultFundCode = "INVALID_DEFAULT_FUND";
+    public const string InvalidFundStartDateCode = "INVALID_FUND_START_DATE";
+    public const string InvalidOpeningBalanceCode = "INVALID_OPENING_BALANCE";
 
     /// <summary>Tên trường kèm lỗi <see cref="FundUsedByPaymentMethodCode"/>: tên hình thức đang dùng tài khoản.</summary>
     public const string PaymentMethodNameDetail = "paymentMethodName";
@@ -55,6 +57,15 @@ public static class CashbookErrors
 
     public static BusinessRuleException LastPaymentMethod() =>
         new(BusinessRuleKind.Conflict, LastPaymentMethodCode, "Phải còn ít nhất một hình thức thanh toán đang dùng.");
+
+    public static BusinessRuleException InvalidStartDate() =>
+        new(
+            BusinessRuleKind.Invalid,
+            InvalidFundStartDateCode,
+            "Ngày bắt đầu không được ở tương lai hoặc sau giao dịch đầu tiên của quỹ.");
+
+    public static BusinessRuleException InvalidOpeningBalance() =>
+        new(BusinessRuleKind.Invalid, InvalidOpeningBalanceCode, "Số dư ban đầu quá lớn.");
 
     public static BusinessRuleException InvalidDefaultFund() =>
         new(BusinessRuleKind.Invalid, InvalidDefaultFundCode, "Chọn một tài khoản đang dùng để nhận tiền.");

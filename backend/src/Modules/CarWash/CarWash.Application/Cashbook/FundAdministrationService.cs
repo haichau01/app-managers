@@ -72,6 +72,32 @@ public sealed class FundAdministrationService(
             },
             cancellationToken);
 
+    /// <summary>
+    /// Số dư ban đầu và ngày bắt đầu của quỹ tiền mặt hoặc tài khoản (M13, F28). Mọi số dư sau ngày bắt đầu đổi theo, nên
+    /// ghi nhật ký. Lấy khoá cài đặt quỹ như các việc sửa quỹ khác.
+    /// </summary>
+    public Task SetOpeningAsync(long fundId, long openingBalance, DateOnly startDate, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
+                var fund = settings.GetFund(fundId);
+                var before = AuditSnapshot.Of(fund);
+                var firstEntryTime = await cashbookQueries.FirstEntryTimeAsync(fundId, transactionToken);
+                var now = timeProvider.GetUtcNow();
+
+                settings.SetOpening(
+                    fundId,
+                    openingBalance,
+                    startDate,
+                    VietnamClock.DateOf(now),
+                    firstEntryTime is { } time ? VietnamClock.DateOf(time) : null,
+                    now);
+
+                LogIfChanged(fund.Id, before, AuditSnapshot.Of(fund));
+            },
+            cancellationToken);
+
     public Task DeactivateAsync(long fundId, CancellationToken cancellationToken) =>
         ChangeAsync(fundId, (settings, now) => settings.DeactivateAccount(fundId, now), cancellationToken);
 
@@ -113,8 +139,16 @@ public sealed class FundAdministrationService(
         }
     }
 
-    private sealed record AuditSnapshot(string Name, string? BankName, string? AccountNumber, bool IsDefault, bool IsActive)
+    private sealed record AuditSnapshot(
+        string Name,
+        string? BankName,
+        string? AccountNumber,
+        bool IsDefault,
+        bool IsActive,
+        long OpeningBalance,
+        DateOnly StartDate)
     {
-        public static AuditSnapshot Of(Fund fund) => new(fund.Name, fund.BankName, fund.AccountNumber, fund.IsDefault, fund.IsActive);
+        public static AuditSnapshot Of(Fund fund) =>
+            new(fund.Name, fund.BankName, fund.AccountNumber, fund.IsDefault, fund.IsActive, fund.OpeningBalance, fund.StartDate);
     }
 }

@@ -190,6 +190,30 @@ public sealed class CashbookSettingsTests
         Assert.False(settings.DeactivatePaymentMethod(TransferMethodId, Now));
     }
 
+    // M13: không có giao dịch nào nằm trước ngày bắt đầu của quỹ (6.1 quy tắc 16)
+    [Fact]
+    public void StartDateAfterTheFirstEntryIsRejected()
+    {
+        var firstEntryDate = Today.AddDays(-3);
+
+        var error = Assert.Throws<BusinessRuleException>(() =>
+            Sample().SetOpening(CashFundId, 2_000_000, firstEntryDate.AddDays(1), Today, firstEntryDate, Now));
+
+        Assert.Equal(CashbookErrors.InvalidFundStartDateCode, error.Code);
+    }
+
+    [Fact]
+    public void OpeningCanStartOnTheDayOfTheFirstEntry()
+    {
+        var settings = Sample();
+        var firstEntryDate = Today.AddDays(-3);
+
+        settings.SetOpening(CashFundId, -500_000, firstEntryDate, Today, firstEntryDate, Now);
+
+        Assert.Equal(-500_000, settings.CashFund.OpeningBalance);
+        Assert.Equal(firstEntryDate, settings.CashFund.StartDate);
+    }
+
     private static TEntity WithId<TEntity>(TEntity entity, long id)
     {
         typeof(TEntity).GetProperty("Id", BindingFlags.Instance | BindingFlags.Public)!.SetValue(entity, id);

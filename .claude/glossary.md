@@ -157,6 +157,8 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Đổi loại hình thức đã dùng để thu tiền (M20) | `PAYMENT_METHOD_KIND_LOCKED` | `Conflict` |
 | Ngừng dùng hình thức thanh toán cuối cùng (M20) | `LAST_PAYMENT_METHOD` | `Conflict` |
 | Tài khoản nhận tiền không phải tài khoản đang dùng (M20, M13) | `INVALID_DEFAULT_FUND` | `Invalid` |
+| Ngày bắt đầu của quỹ ở tương lai hoặc sau giao dịch đầu tiên của quỹ (M13) | `INVALID_FUND_START_DATE` | `Invalid` |
+| Số dư ban đầu ngoài khoảng ±999.999.999.999đ (M13) | `INVALID_OPENING_BALANCE` | `Invalid` |
 | Khách hàng không có (M21) | `CUSTOMER_NOT_FOUND` | `NotFound` |
 | Cho phép nợ khách không có số điện thoại và biển số, hoặc xoá trống cả hai khi đang được phép nợ (M21) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
 | Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
@@ -211,7 +213,7 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa sản phẩm, ngừng bán, bán lại (M11) | `UPDATE_PRODUCT` |
 | Xoá sản phẩm (M11) | `DELETE_PRODUCT` |
 | Thêm tài khoản nhận tiền (M13) | `CREATE_FUND` |
-| Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản (M13) | `UPDATE_FUND` |
+| Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản; sửa số dư ban đầu, ngày bắt đầu của quỹ (M13, F28) | `UPDATE_FUND` |
 | Thêm hình thức thanh toán (M20) | `CREATE_PAYMENT_METHOD` |
 | Sửa, ngừng dùng, dùng lại hình thức thanh toán (M20) | `UPDATE_PAYMENT_METHOD` |
 | Thêm khách hàng (M21, M06) | `CREATE_CUSTOMER` |

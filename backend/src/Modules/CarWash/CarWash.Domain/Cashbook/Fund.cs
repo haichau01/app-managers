@@ -10,6 +10,9 @@ public sealed class Fund
     public const int MaxBankNameLength = 100;
     public const int MaxAccountNumberLength = 30;
 
+    // Giới hạn kỹ thuật, không phải quy tắc của tiệm: tiền gửi qua JSON phải nằm trong số nguyên an toàn của JavaScript
+    public const long MaxOpeningBalanceMagnitude = 999_999_999_999;
+
     private Fund()
     {
     }
@@ -101,6 +104,28 @@ public sealed class Fund
     internal void Activate(DateTimeOffset now)
     {
         IsActive = true;
+        UpdatedAt = now;
+    }
+
+    /// <summary>
+    /// Số dư ban đầu và ngày bắt đầu (M13, F28). Số dư là số nguyên, cho phép âm. Ngày bắt đầu không ở tương lai và không sau
+    /// giao dịch đầu tiên, để không giao dịch nào nằm trước ngày bắt đầu (6.1 quy tắc 16).
+    /// </summary>
+    /// <param name="firstEntryDate">Ngày theo giờ Việt Nam của giao dịch đầu tiên của quỹ; trống nếu chưa có.</param>
+    internal void SetOpening(long openingBalance, DateOnly startDate, DateOnly today, DateOnly? firstEntryDate, DateTimeOffset now)
+    {
+        if (openingBalance is > MaxOpeningBalanceMagnitude or < -MaxOpeningBalanceMagnitude)
+        {
+            throw CashbookErrors.InvalidOpeningBalance();
+        }
+
+        if (startDate > today || startDate > firstEntryDate)
+        {
+            throw CashbookErrors.InvalidStartDate();
+        }
+
+        OpeningBalance = openingBalance;
+        StartDate = startDate;
         UpdatedAt = now;
     }
 
