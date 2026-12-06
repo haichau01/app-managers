@@ -4,6 +4,7 @@ using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
 using CarWash.Application.Inventory;
 using CarWash.Application.Receivables;
+using CarWash.Application.Reports;
 using CarWash.Application.Sales;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
@@ -50,6 +51,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<IStockMovementRepository, StockMovementRepository>();
         services.AddScoped<IStockDocumentRepository, StockDocumentRepository>();
         services.AddScoped<ISalesQueries, SalesQueries>();
+        services.AddScoped<IReportQueries, ReportQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         return services;
     }

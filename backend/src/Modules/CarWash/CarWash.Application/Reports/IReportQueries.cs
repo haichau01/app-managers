@@ -1,0 +1,37 @@
+using CarWash.Domain.Common;
+
+namespace CarWash.Application.Reports;
+
+/// <summary>
+/// Phần đọc của báo cáo doanh thu (M15–M17). Chỉ tính hoá đơn hoàn tất trong [periodStart, periodEnd) theo lúc hoàn tất; đơn lưu tạm và
+/// đã huỷ không tính (6.1 quy tắc 8).
+/// </summary>
+public interface IReportQueries
+{
+    Task<IReadOnlyList<CategorySalesGroup>> ListCategorySalesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        CancellationToken cancellationToken);
+
+    /// <param name="categoryId">Thư mục lúc bán; thư mục cha gồm các con. Trống là mọi thư mục.</param>
+    Task<IReadOnlyList<ProductSalesGroup>> ListProductSalesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        long? categoryId,
+        CancellationToken cancellationToken);
+
+    Task<(ProductInvoiceTotals Totals, IReadOnlyList<ProductInvoiceRow> Items)> ListProductInvoicesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        ProductInvoiceFilter filter,
+        CancellationToken cancellationToken);
+
+    /// <summary>Tên thư mục ở lần bán cuối trước <paramref name="before"/>; chưa bán lần nào thì tên hiện tại; không có thì trống.</summary>
+    Task<string?> FindCategoryNameAsync(BusinessLine businessLine, long categoryId, DateTimeOffset before, CancellationToken cancellationToken);
+
+    /// <summary>Mã, tên hàng ở lần bán cuối trước <paramref name="before"/>; chưa bán lần nào thì hiện tại; không có thì trống.</summary>
+    Task<(string Code, string Name)?> FindProductLabelAsync(BusinessLine businessLine, long productId, DateTimeOffset before, CancellationToken cancellationToken);
+}

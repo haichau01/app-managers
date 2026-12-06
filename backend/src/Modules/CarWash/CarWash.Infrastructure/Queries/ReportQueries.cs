@@ -1,0 +1,216 @@
+using AppManagers.Infrastructure.Persistence;
+using CarWash.Application.Reports;
+using CarWash.Domain.Catalog;
+using CarWash.Domain.Common;
+using CarWash.Domain.Inventory;
+using CarWash.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarWash.Infrastructure.Queries;
+
+internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
+{
+    public async Task<IReadOnlyList<CategorySalesGroup>> ListCategorySalesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        CancellationToken cancellationToken)
+    {
+        var groups = await SoldLines(businessLine, periodStart, periodEnd)
+            .GroupBy(sold => new { sold.Line.CategoryId, sold.Line.ParentCategoryId })
+            .Select(group => new
+            {
+                group.Key.CategoryId,
+                group.Key.ParentCategoryId,
+                CategoryName = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.CategoryName).First(),
+                ParentCategoryName = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.ParentCategoryName).First(),
+                LastSoldAt = group.Max(sold => sold.SoldAt),
+                Quantity = group.Sum(sold => sold.Line.Quantity),
+                NetRevenue = group.Sum(sold => sold.Line.NetRevenue),
+                CostAmount = group.Sum(sold => sold.Line.CostAmount),
+                HasMissingCost = group.Any(sold => sold.IsMissingCost),
+            })
+            .ToListAsync(cancellationToken);
+        return
+        [
+            .. groups.Select(group => new CategorySalesGroup(
+                group.CategoryId,
+                group.CategoryName,
+                group.ParentCategoryId,
+                group.ParentCategoryName,
+                group.LastSoldAt,
+                new SoldAmounts(group.Quantity, group.NetRevenue, group.CostAmount, group.HasMissingCost))),
+        ];
+    }
+
+    public async Task<IReadOnlyList<ProductSalesGroup>> ListProductSalesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        long? categoryId,
+        CancellationToken cancellationToken)
+    {
+        var groups = await InCategory(SoldLines(businessLine, periodStart, periodEnd), categoryId)
+            .GroupBy(sold => sold.Line.ProductId)
+            .Select(group => new
+            {
+                ProductId = group.Key,
+                ProductCode = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.ProductCode).First(),
+                ProductName = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.ProductName).First(),
+                Unit = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.Unit).First(),
+                Quantity = group.Sum(sold => sold.Line.Quantity),
+                NetRevenue = group.Sum(sold => sold.Line.NetRevenue),
+                CostAmount = group.Sum(sold => sold.Line.CostAmount),
+                HasMissingCost = group.Any(sold => sold.IsMissingCost),
+            })
+            .ToListAsync(cancellationToken);
+        return
+        [
+            .. groups.Select(group => new ProductSalesGroup(
+                group.ProductId,
+                group.ProductCode,
+                group.ProductName,
+                group.Unit,
+                new SoldAmounts(group.Quantity, group.NetRevenue, group.CostAmount, group.HasMissingCost))),
+        ];
+    }
+
+    public async Task<(ProductInvoiceTotals Totals, IReadOnlyList<ProductInvoiceRow> Items)> ListProductInvoicesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        ProductInvoiceFilter filter,
+        CancellationToken cancellationToken)
+    {
+        // M17: một hoá đơn có nhiều dòng của cùng hàng hoá thì cộng thành một dòng
+        var invoices = InCategory(SoldLines(businessLine, periodStart, periodEnd), filter.CategoryId)
+            .Where(sold => sold.Line.ProductId == filter.ProductId)
+            .GroupBy(sold => new { sold.Line.OrderId, sold.InvoiceCode, sold.SoldAt })
+            .Select(group => new
+            {
+                group.Key.OrderId,
+                group.Key.InvoiceCode,
+                group.Key.SoldAt,
+                Quantity = group.Sum(sold => sold.Line.Quantity),
+                ListAmount = group.Sum(sold => sold.Line.ListAmount),
+                NetRevenue = group.Sum(sold => sold.Line.NetRevenue),
+                Difference = group.Sum(sold => sold.Line.ListAmount - sold.Line.NetRevenue),
+                CostAmount = group.Sum(sold => sold.Line.CostAmount),
+                GrossProfit = group.Sum(sold => sold.Line.NetRevenue - sold.Line.CostAmount),
+                HasMissingCost = group.Any(sold => sold.IsMissingCost),
+            });
+
+        var totals = await invoices
+            .GroupBy(_ => 1)
+            .Select(all => new ProductInvoiceTotals(
+                all.Count(),
+                all.Sum(invoice => invoice.Quantity),
+                all.Sum(invoice => invoice.ListAmount),
+                all.Sum(invoice => invoice.NetRevenue),
+                all.Sum(invoice => invoice.Difference),
+                all.Sum(invoice => invoice.CostAmount),
+                all.Sum(invoice => invoice.GrossProfit),
+                all.Any(invoice => invoice.HasMissingCost)))
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? new ProductInvoiceTotals(0, 0, 0, 0, 0, 0, 0, false);
+
+        var isAscending = filter.Direction == SortDirections.Ascending;
+        var sorted = filter.Sort switch
+        {
+            ProductInvoiceSorts.Quantity => isAscending ? invoices.OrderBy(invoice => invoice.Quantity) : invoices.OrderByDescending(invoice => invoice.Quantity),
+            ProductInvoiceSorts.ListAmount => isAscending ? invoices.OrderBy(invoice => invoice.ListAmount) : invoices.OrderByDescending(invoice => invoice.ListAmount),
+            ProductInvoiceSorts.NetRevenue => isAscending ? invoices.OrderBy(invoice => invoice.NetRevenue) : invoices.OrderByDescending(invoice => invoice.NetRevenue),
+            ProductInvoiceSorts.Difference => isAscending ? invoices.OrderBy(invoice => invoice.Difference) : invoices.OrderByDescending(invoice => invoice.Difference),
+            ProductInvoiceSorts.CostAmount => isAscending ? invoices.OrderBy(invoice => invoice.CostAmount) : invoices.OrderByDescending(invoice => invoice.CostAmount),
+            ProductInvoiceSorts.GrossProfit => isAscending ? invoices.OrderBy(invoice => invoice.GrossProfit) : invoices.OrderByDescending(invoice => invoice.GrossProfit),
+            _ => isAscending ? invoices.OrderBy(invoice => invoice.SoldAt) : invoices.OrderByDescending(invoice => invoice.SoldAt),
+        };
+        // Cùng giá trị thì mới nhất trước, để chia trang không lặp hay sót dòng
+        var page = await sorted
+            .ThenByDescending(invoice => invoice.SoldAt)
+            .ThenByDescending(invoice => invoice.OrderId)
+            .Skip(filter.Page.Skip)
+            .Take(filter.Page.Size)
+            .ToListAsync(cancellationToken);
+        return (totals, [.. page.Select(invoice => new ProductInvoiceRow(
+            invoice.OrderId,
+            invoice.InvoiceCode,
+            invoice.SoldAt,
+            invoice.Quantity,
+            invoice.ListAmount,
+            invoice.NetRevenue,
+            invoice.Difference,
+            invoice.CostAmount,
+            invoice.GrossProfit,
+            invoice.HasMissingCost))]);
+    }
+
+    public async Task<string?> FindCategoryNameAsync(BusinessLine businessLine, long categoryId, DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        var lastSold = await SoldLines(businessLine, start: null, before)
+            .Where(sold => sold.Line.CategoryId == categoryId || sold.Line.ParentCategoryId == categoryId)
+            .OrderByDescending(sold => sold.SoldAt)
+            .ThenByDescending(sold => sold.Line.Id)
+            .Select(sold => sold.Line.CategoryId == categoryId ? sold.Line.CategoryName : sold.Line.ParentCategoryName)
+            .FirstOrDefaultAsync(cancellationToken);
+        return lastSold ?? await dbContext.Set<Category>()
+            .Where(category => category.Id == categoryId && category.BusinessLine == businessLine)
+            .Select(category => category.Name)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<(string Code, string Name)?> FindProductLabelAsync(BusinessLine businessLine, long productId, DateTimeOffset before, CancellationToken cancellationToken)
+    {
+        var lastSold = await SoldLines(businessLine, start: null, before)
+            .Where(sold => sold.Line.ProductId == productId)
+            .OrderByDescending(sold => sold.SoldAt)
+            .ThenByDescending(sold => sold.Line.Id)
+            .Select(sold => new { sold.Line.ProductCode, sold.Line.ProductName })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (lastSold is not null)
+        {
+            return (lastSold.ProductCode, lastSold.ProductName);
+        }
+
+        var current = await dbContext.Set<Product>()
+            .Where(product => product.Id == productId)
+            .Select(product => new { product.Code, product.Name })
+            .SingleOrDefaultAsync(cancellationToken);
+        return current is null ? null : (current.Code, current.Name);
+    }
+
+    // Thư mục cha gồm các con: lọc theo thư mục và thư mục cha lưu lúc bán (4.5), nên tổng khớp dù sản phẩm đã chuyển thư mục
+    private static IQueryable<SoldLine> InCategory(IQueryable<SoldLine> lines, long? categoryId) =>
+        categoryId is { } id
+            ? lines.Where(sold => sold.Line.CategoryId == id || sold.Line.ParentCategoryId == id)
+            : lines;
+
+    // 6.1 quy tắc 8: hoá đơn hoàn tất, theo lúc hoàn tất. 6.6 quy tắc 3: hàng theo dõi kho lúc bán (có biến động SALE của đơn)
+    // mà giá vốn bằng 0 thì "Chưa có giá vốn"
+    private IQueryable<SoldLine> SoldLines(BusinessLine businessLine, DateTimeOffset? start, DateTimeOffset end) =>
+        from order in dbContext.Set<Order>().AsNoTracking()
+        where order.BusinessLine == businessLine
+            && order.Status == OrderStatus.Completed
+            && (start == null || order.CompletedAt >= start)
+            && order.CompletedAt < end
+        join line in dbContext.Set<OrderLine>().AsNoTracking() on order.Id equals line.OrderId
+        select new SoldLine
+        {
+            Line = line,
+            InvoiceCode = order.InvoiceCode!,
+            SoldAt = order.CompletedAt!.Value,
+            IsMissingCost = line.CostAmount == 0 && dbContext.Set<StockMovement>().Any(movement =>
+                movement.OrderId == order.Id && movement.ProductId == line.ProductId && movement.Kind == StockMovementKind.Sale),
+        };
+
+    private sealed class SoldLine
+    {
+        public required OrderLine Line { get; init; }
+
+        public required string InvoiceCode { get; init; }
+
+        public required DateTimeOffset SoldAt { get; init; }
+
+        public required bool IsMissingCost { get; init; }
+    }
+}

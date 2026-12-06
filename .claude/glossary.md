@@ -45,6 +45,10 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Khách phải trả | `AmountDue` | |
 | Ghi nợ | `DebtAmount` | |
 | Giá vốn | `CostPrice` | Không gửi cho thu ngân |
+| Giá vốn của dòng, lợi nhuận gộp | `CostAmount`, `GrossProfit` | 6.6 quy tắc 2, 3; chỉ chủ tiệm |
+| Chênh lệch (niêm yết − doanh thu thuần) | `Difference` | 6.1 quy tắc 7, M17 |
+| Chưa có giá vốn | `HasMissingCost` | 6.6 quy tắc 3 |
+| Bán trực tiếp ở thư mục cha | `IsDirect` | Dòng "Trực tiếp" ở M15 |
 | Tồn kho | `StockQuantity` | |
 | Mảng kinh doanh | `BusinessLine` | |
 | Hoá đơn | `Invoice` | Đơn đã hoàn tất, không có entity riêng |
@@ -96,6 +100,9 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Lịch sử nhập xuất (F44) | `ListStockMovements` | `GET /stock/{productId}/movements?page` | Chỉ chủ tiệm; mới nhất trước |
 | Danh sách khách (M21) | `ListCustomers` | `GET /customers?search&filter=ALL|OWING&page` | Cả hai vai trò; tổng nợ chỉ chủ tiệm |
 | Cảnh báo trùng số điện thoại (M21) | `ListPhoneMatches` | `GET /customers/phone-matches?phone&exceptCustomerId` | Cả hai vai trò |
+| Báo cáo theo thư mục (M15) | `GetCategoryReport` | `GET /reports/categories?from&to` | Chỉ chủ tiệm; có giá vốn, lợi nhuận |
+| Báo cáo theo hàng hoá (M16) | `GetProductReport` | `GET /reports/products?from&to&categoryId&search` | Chỉ chủ tiệm; thư mục lúc bán, thư mục cha gồm con |
+| Hoá đơn chứa một hàng hoá (M17) | `ListProductInvoices` | `GET /reports/products/{productId}/invoices?from&to&categoryId&sort&direction&page` | Chỉ chủ tiệm; tổng của mọi trang |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
 | Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
 

@@ -3,6 +3,7 @@ using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
 using CarWash.Application.Inventory;
 using CarWash.Application.Receivables;
+using CarWash.Application.Reports;
 using CarWash.Application.Sales;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -43,6 +44,7 @@ public static class CarWashModule
         services.AddScoped<CancelDraftHandler>();
         services.AddScoped<OrderViewService>();
         services.AddScoped<OrderListService>();
+        services.AddScoped<SalesReportService>();
         return services;
     }
 }
