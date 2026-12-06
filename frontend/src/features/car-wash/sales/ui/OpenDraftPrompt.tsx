@@ -1,4 +1,4 @@
-import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { errorMessageForCode, errorMessageOf } from '../../../../shared/api/errorMessages'
 import type { useOpenDraft } from './useOpenDraft'
 
 /** Hỏi trước khi thay đơn đang nhập trên máy bằng đơn lưu tạm khác, và báo lỗi khi mở (M08, M09). */
@@ -19,6 +19,11 @@ export function OpenDraftPrompt({ openDraft }: { openDraft: ReturnType<typeof us
         </div>
       )}
       {openDraft.error && <p className="form-error">{errorMessageOf(openDraft.error)}</p>}
+      {openDraft.isNoLongerDraft && (
+        <p className="form-error" role="alert">
+          {errorMessageForCode('ORDER_NOT_DRAFT')}
+        </p>
+      )}
     </>
   )
 }

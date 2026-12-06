@@ -141,6 +141,19 @@ describe('danh sách đơn', () => {
   })
 })
 
+describe('đơn đang chờ vừa được thu ở máy khác', () => {
+  it('không mở vào giỏ mà báo đơn không còn lưu tạm', async () => {
+    const router = renderAppWithDrafts(
+      orderDetail({ id: 8, status: 'COMPLETED', invoiceCode: 'HD000008' }),
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: /DH000008/ }))
+
+    expect(await screen.findByText(/Đơn không còn lưu tạm/)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/orders')
+  })
+})
+
 function renderAppWithDrafts(draft: ReturnType<typeof orderDetail>) {
   fakeApi({
     [optionsPath]: () => jsonResponse(200, paymentOptions),

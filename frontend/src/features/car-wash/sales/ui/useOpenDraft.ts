@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { draftFromOrder } from '../domain/draftOrder'
 import { salesApi } from '../salesApi'
 import { cartPath } from '../salesPaths'
+import { useRefreshSales } from './salesQueries'
 import { useDraftOrder } from './useDraftOrder'
 
 /**
@@ -13,15 +14,23 @@ import { useDraftOrder } from './useDraftOrder'
 export function useOpenDraft() {
   const { draft, replaceDraft } = useDraftOrder()
   const navigate = useNavigate()
+  const refreshSales = useRefreshSales()
   const [orderIdToConfirm, setOrderIdToConfirm] = useState<number | null>(null)
+  const [isNoLongerDraft, setIsNoLongerDraft] = useState(false)
   const open = useMutation({
     mutationFn: (orderId: number) => salesApi.get(orderId),
     onSuccess: async (order) => {
       if (draft === null) {
         return
       }
-      replaceDraft(draftFromOrder(draft.userId, order))
       setOrderIdToConfirm(null)
+      // Danh sách cũ: máy khác vừa thu tiền hay huỷ đơn này. Không nạp vào giỏ như đơn đang nhập (4.3, N32)
+      if (order.status !== 'DRAFT') {
+        setIsNoLongerDraft(true)
+        await refreshSales()
+        return
+      }
+      replaceDraft(draftFromOrder(draft.userId, order))
       await navigate(cartPath)
     },
   })
@@ -32,9 +41,12 @@ export function useOpenDraft() {
 
   return {
     error: open.error,
+    /** Đơn vừa bấm không còn lưu tạm. */
+    isNoLongerDraft,
     isPending: open.isPending,
     orderIdToConfirm,
     request: (orderId: number) => {
+      setIsNoLongerDraft(false)
       // Đơn này đang mở trên máy: giữ bản trên máy, có thể có sửa đổi chưa lưu
       if (draft?.saved?.orderId === orderId) {
         void navigate(cartPath)
