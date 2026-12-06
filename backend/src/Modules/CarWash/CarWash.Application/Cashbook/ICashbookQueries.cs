@@ -38,7 +38,7 @@ public interface ICashbookQueries
     /// <summary>Một phiếu quỹ của mảng; trống nếu không có.</summary>
     Task<FundEntryDetail?> FindFundEntryAsync(BusinessLine businessLine, long fundEntryId, CancellationToken cancellationToken);
 
-    /// <summary>Theo thứ tự rồi theo id; kèm hình thức đã dùng để thu tiền chưa.</summary>
+    /// <summary>Theo thứ tự rồi theo id; kèm hình thức đã dùng để thu tiền hay thu nợ chưa.</summary>
     Task<IReadOnlyList<PaymentMethodSummary>> ListPaymentMethodsAsync(CancellationToken cancellationToken);
 
     Task<bool> PaymentMethodHasPaymentsAsync(long paymentMethodId, CancellationToken cancellationToken);

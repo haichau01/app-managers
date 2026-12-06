@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Cashbook;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
+using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -169,7 +170,8 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             .Select(method => new
             {
                 Method = method,
-                HasPayments = dbContext.Set<Payment>().Any(payment => payment.PaymentMethodId == method.Id),
+                HasPayments = dbContext.Set<Payment>().Any(payment => payment.PaymentMethodId == method.Id)
+                    || dbContext.Set<DebtReceipt>().Any(receipt => receipt.PaymentMethodId == method.Id),
             })
             .ToListAsync(cancellationToken);
         return [.. methods.Select(row => new PaymentMethodSummary(
@@ -182,8 +184,10 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             row.HasPayments))];
     }
 
-    public Task<bool> PaymentMethodHasPaymentsAsync(long paymentMethodId, CancellationToken cancellationToken) =>
-        dbContext.Set<Payment>().AnyAsync(payment => payment.PaymentMethodId == paymentMethodId, cancellationToken);
+    // Thu nợ cũng tính là đã dùng: phiếu thu nợ tiền mặt có tiền khách đưa, tiền thối (M20, không đổi loại sau khi dùng)
+    public async Task<bool> PaymentMethodHasPaymentsAsync(long paymentMethodId, CancellationToken cancellationToken) =>
+        await dbContext.Set<Payment>().AnyAsync(payment => payment.PaymentMethodId == paymentMethodId, cancellationToken)
+        || await dbContext.Set<DebtReceipt>().AnyAsync(receipt => receipt.PaymentMethodId == paymentMethodId, cancellationToken);
 
     // Chuyển quỹ: quỹ bên kia là dòng cùng mã CQ, khác chiều (mục 9.3). Phiếu của đơn: mã hoá đơn để mở M09
     private IQueryable<FundEntryRow> WithLinks(IQueryable<FundEntry> entries) =>

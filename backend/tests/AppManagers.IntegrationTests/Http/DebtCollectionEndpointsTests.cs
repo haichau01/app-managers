@@ -178,6 +178,33 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
         Assert.Equal("DEBT_EXCEEDED", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // M20: hình thức đã dùng thì không đổi loại; thu nợ cũng là một lần dùng (phiếu có tiền khách đưa, tiền thối của tiền mặt)
+    [Fact]
+    public async Task PaymentMethodUsedOnlyForDebtCollectionCannotChangeKind()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var (customerId, _) = await SellOnDebtAsync(owner, setup);
+        var methodName = $"Ví {Guid.NewGuid():N}"[..20];
+        var walletId = await ReadIdAsync(await owner.SendAsync(HttpMethod.Post, "/api/car-wash/payment-methods", new { name = methodName, kind = "CASH" }));
+        await CollectAsync(owner, new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(),
+            customerId,
+            paymentMethodId = walletId,
+            received = 100_000,
+            allocationMode = "OLDEST_FIRST",
+        });
+
+        var response = await owner.SendAsync(
+            HttpMethod.Put,
+            $"/api/car-wash/payment-methods/{walletId}",
+            new { name = methodName, kind = "BANK_TRANSFER", defaultFundId = setup.AccountId });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("PAYMENT_METHOD_KIND_LOCKED", await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+
     // M22: trừ vào một hoá đơn phải là hoá đơn còn nợ của chính khách đó
     [Fact]
     public async Task InvoiceOfAnotherCustomerCannotBeChosen()
