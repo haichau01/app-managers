@@ -29,11 +29,7 @@ const builtPagesWithChildren = new Map<string, RouteObject[]>([
   [appPages.categories.path, categoriesRoutes],
   [appPages.products.path, productsRoutes],
   [appPages.newOrder.path, newOrderRoutes],
-  // Danh sách M08 làm ở bước sau của giai đoạn 2; M07 đã có
-  [
-    appPages.orders.path,
-    [{ index: true, element: <ComingSoonPage page={appPages.orders} /> }, ...ordersRoutes],
-  ],
+  [appPages.orders.path, ordersRoutes],
 ])
 
 /** Mọi đường dẫn của app theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */

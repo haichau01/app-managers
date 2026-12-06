@@ -1,0 +1,220 @@
+/* M08 */
+.orders-page,
+.order-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 48rem;
+}
+
+.order-detail-page {
+  max-width: 72rem;
+}
+
+.orders-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+}
+
+.orders-header h1 {
+  margin: 0;
+}
+
+.orders-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.orders-fixed-period {
+  margin: 0;
+  font-weight: 600;
+}
+
+.orders-method-filter {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.orders-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+
+.orders-summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.orders-summary dt,
+.orders-summary dd {
+  margin: 0;
+}
+
+.orders-summary > div:first-child {
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
+
+.order-days {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.order-day-heading {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-weight: 700;
+}
+
+.order-rows,
+.order-lines,
+.order-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cả dòng bấm được, cao từ 48 px (8.3) */
+.order-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.order-row-code {
+  font-weight: 600;
+}
+
+.order-row-amount {
+  font-weight: 600;
+}
+
+.order-row-meta {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+/* M09 */
+.order-status {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+
+.order-status-completed {
+  background: #e8f5e9;
+  color: var(--color-success);
+}
+
+/* Đã huỷ: dải đỏ trên cùng (M09) */
+.order-status-cancelled {
+  background: var(--color-danger);
+  color: #ffffff;
+}
+
+.order-detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* Máy tính: hàng hoá bên trái, tiền và lịch sử bên phải (M09) */
+@media (min-width: 75rem) {
+  .order-detail-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.order-detail-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.order-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.order-section p {
+  margin: 0;
+}
+
+.order-section-title {
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+
+.order-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.order-line:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.order-line .note {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.order-line-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Tiền vào xanh lá có dấu +, tiền ra đỏ có dấu − (mục 8.1, M12) */
+.fund-entry-in {
+  color: var(--color-success);
+}
+
+.fund-entry-out {
+  color: var(--color-danger);
+}
+
+.order-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}

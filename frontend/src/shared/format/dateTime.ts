@@ -23,3 +23,21 @@ export function formatDateTime(isoInstant: string): string {
     parts.find((candidate) => candidate.type === type)?.value ?? ''
   return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`
 }
+
+const isoDateFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: vietnamTimeZone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** Ngày theo giờ Việt Nam dạng "2026-12-01", như API nhận (mục 16.2: chia ngày theo Asia/Ho_Chi_Minh). */
+export function vietnamDateOf(instant: Date): string {
+  return isoDateFormat.format(instant)
+}
+
+/** "2026-12-01" thành "01/12/2026" (mục 8). */
+export function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-')
+  return `${day ?? ''}/${month ?? ''}/${year ?? ''}`
+}

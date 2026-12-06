@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import './Sheet.css'
 
 interface SheetProps {
   title: string

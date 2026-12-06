@@ -16,7 +16,7 @@ import {
   type LineEditorErrors,
   type LineEditorValues,
 } from './lineEditorValues'
-import { Sheet } from './Sheet'
+import { Sheet } from '../../../../shared/sheet/Sheet'
 
 interface LineEditorSheetProps {
   line: DraftOrderLine

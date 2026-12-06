@@ -1,0 +1,208 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeApi, jsonResponse, noContentResponse, sentBody } from '../../../test/fakeApi'
+import { renderApp, signedInUserId } from '../../../test/renderApp'
+import { vietnamDateOf } from '../../../shared/format/dateTime'
+import { presetPeriod } from '../../../shared/period/period'
+import { draftOrderStore } from './infrastructure/draftOrderStore'
+import type { OrderLineDetail, OrderListItem, OrderListPage, OrderListTab } from './salesApi'
+import { orderDetail, paymentOptions } from './salesTestData'
+
+const today = vietnamDateOf(new Date())
+const optionsPath = 'GET /api/car-wash/sales/payment-options'
+
+function listPath(tab: OrderListTab, from = today, to = today): string {
+  return `GET /api/car-wash/orders?tab=${tab}&from=${from}&to=${to}&page=1`
+}
+
+function listPage(items: OrderListItem[], amount = 0): OrderListPage {
+  return {
+    items,
+    summary: { count: items.length, amount, paymentMethodAmount: null, isFiltered: false },
+    page: 1,
+    pageSize: 50,
+  }
+}
+
+const invoiceItem: OrderListItem = {
+  id: 7,
+  orderCode: 'DH000007',
+  invoiceCode: 'HD000007',
+  status: 'COMPLETED',
+  licensePlate: '51A-000.00',
+  customerName: null,
+  amountDue: 1_500_000,
+  createdAt: new Date().toISOString(),
+  completedAt: new Date().toISOString(),
+  cancelledAt: null,
+  cancelReason: null,
+  paymentMethodNames: ['Tiền mặt', 'Chuyển khoản'],
+}
+
+const draftItem: OrderListItem = {
+  ...invoiceItem,
+  id: 8,
+  orderCode: 'DH000008',
+  invoiceCode: null,
+  status: 'DRAFT',
+  completedAt: null,
+  paymentMethodNames: [],
+}
+
+const savedLine: OrderLineDetail = {
+  id: 81,
+  productId: 1,
+  productCode: 'SP000001',
+  productName: 'Rửa xe máy',
+  unit: null,
+  categoryName: 'Rửa xe',
+  quantity: '2',
+  unitPrice: 50_000,
+  discountType: null,
+  discountAmount: null,
+  discountPercent: null,
+  discountedPrice: 50_000,
+  listAmount: 100_000,
+  lineAmount: 100_000,
+  allocatedOrderDiscount: 0,
+  netRevenue: 100_000,
+  note: null,
+  allowsFractionalQuantity: false,
+  requiresPriceAtSale: false,
+}
+
+const paidInvoice = orderDetail({
+  status: 'COMPLETED',
+  invoiceCode: 'HD000007',
+  completedAt: new Date().toISOString(),
+  lines: [savedLine],
+  payments: [
+    { id: 1, paymentMethodName: 'Tiền mặt', fundId: 10, fundName: 'Tiền mặt', amount: 100_000 },
+  ],
+})
+
+beforeEach(async () => {
+  await draftOrderStore.clear(signedInUserId)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+// M08 (F21, F22, NT08)
+describe('danh sách đơn', () => {
+  it('thu ngân xem hôm nay: tổng doanh thu, dòng theo ngày và hình thức kết hợp', async () => {
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [listPath('INVOICES')]: () => jsonResponse(200, listPage([invoiceItem], 1_500_000)),
+      [listPath('DRAFTS')]: () => jsonResponse(200, listPage([draftItem])),
+    })
+    renderApp('CASHIER', '/orders')
+
+    expect(await screen.findByText('HD000007')).toBeInTheDocument()
+    expect(screen.getByText(/^HÔM NAY,/)).toBeInTheDocument()
+    expect(screen.getByText('Tiền mặt + Chuyển khoản')).toBeInTheDocument()
+    expect(screen.getByText('Doanh thu').nextSibling).toHaveTextContent('1.500.000đ')
+    expect(screen.getByRole('button', { name: 'Đang chờ (1)' })).toBeInTheDocument()
+    // Thu ngân không chọn được ngày khác (bảng 2.2)
+    expect(screen.queryByRole('button', { name: /Hôm nay .* ▾/ })).not.toBeInTheDocument()
+  })
+
+  it('chủ tiệm chọn Hôm qua thì tải đơn hôm qua', async () => {
+    const yesterday = presetPeriod('YESTERDAY', today).from
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [listPath('INVOICES')]: () => jsonResponse(200, listPage([])),
+      [listPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
+      [listPath('INVOICES', yesterday, yesterday)]: () =>
+        jsonResponse(200, listPage([invoiceItem], 1_500_000)),
+      [listPath('DRAFTS', yesterday, yesterday)]: () => jsonResponse(200, listPage([])),
+    })
+    renderApp('OWNER', '/orders')
+
+    expect(await screen.findByText('Không có hoá đơn trong thời gian này')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Hôm nay .* ▾$/ }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Hôm qua/ }))
+
+    expect(await screen.findByText('HD000007')).toBeInTheDocument()
+  })
+
+  it('bấm đơn đang chờ thì mở vào giỏ hàng', async () => {
+    const draft = orderDetail({ id: 8, orderCode: 'DH000008', lines: [savedLine] })
+    const router = renderAppWithDrafts(draft)
+
+    fireEvent.click(await screen.findByRole('button', { name: /DH000008/ }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/orders/new/cart')
+    })
+    expect(await screen.findByRole('heading', { name: 'Đơn DH000008' })).toBeInTheDocument()
+  })
+})
+
+function renderAppWithDrafts(draft: ReturnType<typeof orderDetail>) {
+  fakeApi({
+    [optionsPath]: () => jsonResponse(200, paymentOptions),
+    [listPath('DRAFTS')]: () => jsonResponse(200, listPage([draftItem])),
+    [`GET /api/car-wash/orders/${String(draft.id)}`]: () => jsonResponse(200, draft),
+  })
+  return renderApp('CASHIER', '/orders?tab=DRAFTS')
+}
+
+// M09 (F23, F24, NT09, NT13)
+describe('chi tiết và huỷ hoá đơn', () => {
+  it('thu ngân xem hoá đơn không có nút huỷ', async () => {
+    fakeApi({ 'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice) })
+    renderApp('CASHIER', '/orders/7')
+
+    expect(await screen.findByRole('heading', { name: 'HD000007' })).toBeInTheDocument()
+    expect(screen.getByText('Đã thanh toán')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Huỷ đơn' })).not.toBeInTheDocument()
+  })
+
+  it('chủ tiệm huỷ hoá đơn: lý do từ 3 ký tự, hiện số hoàn theo quỹ rồi gửi', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+      'POST /api/car-wash/orders/7/cancel-invoice': () => noContentResponse(),
+    })
+    renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ đơn' }))
+    const sheet = screen.getByRole('dialog', { name: 'Huỷ hoá đơn' })
+    expect(within(sheet).getByText('Hoàn từ Tiền mặt').nextSibling).toHaveTextContent('100.000đ')
+    fireEvent.change(within(sheet).getByLabelText(/Lý do/), { target: { value: 'ab' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' }))
+    expect(within(sheet).getByText('Lý do huỷ hoá đơn từ 3 đến 200 ký tự')).toBeInTheDocument()
+
+    fireEvent.change(within(sheet).getByLabelText(/Lý do/), { target: { value: 'Nhập sai' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/orders/7/cancel-invoice')).toEqual({
+      reason: 'Nhập sai',
+    })
+  })
+
+  it('Huỷ và tạo lại mở đơn lưu tạm mới ở giỏ hàng', async () => {
+    const recreated = orderDetail({ id: 9, orderCode: 'DH000009', lines: [savedLine] })
+    fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+      'POST /api/car-wash/orders/7/cancel-and-recreate': () => jsonResponse(200, recreated),
+    })
+    const router = renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ và tạo lại' }))
+    const sheet = screen.getByRole('dialog', { name: 'Huỷ và tạo lại' })
+    fireEvent.change(within(sheet).getByLabelText(/Lý do/), { target: { value: 'Sai giá' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/orders/new/cart')
+    })
+    expect(await screen.findByRole('heading', { name: 'Đơn DH000009' })).toBeInTheDocument()
+  })
+})

@@ -4,7 +4,7 @@ import { FieldLayout } from '../../../../shared/form/FieldLayout'
 import { selectAllOnFocus } from '../../../../shared/form/selectAllOnFocus'
 import { formatDecimal } from '../../../../shared/format/money'
 import type { DraftOrderDiscount } from '../domain/draftOrder'
-import { Sheet } from './Sheet'
+import { Sheet } from '../../../../shared/sheet/Sheet'
 
 const percentPattern = /^\d{1,3}([.,]\d{1,2})?$/
 

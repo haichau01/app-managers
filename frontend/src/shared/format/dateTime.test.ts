@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDateTime, formatTime } from './dateTime'
+import { formatDate, formatDateTime, formatTime, vietnamDateOf } from './dateTime'
 
 // Mục 8 và 16.2: giờ Việt Nam, giờ 24
 describe('formatDateTime', () => {
@@ -15,5 +15,17 @@ describe('formatDateTime', () => {
 describe('formatTime', () => {
   it('chỉ lấy giờ phút theo giờ Việt Nam', () => {
     expect(formatTime('2026-12-02T06:46:00Z')).toBe('13:46')
+  })
+})
+
+describe('vietnamDateOf', () => {
+  it('17:00 UTC đã sang ngày hôm sau ở Việt Nam', () => {
+    expect(vietnamDateOf(new Date('2026-12-04T17:00:00Z'))).toBe('2026-12-05')
+  })
+})
+
+describe('formatDate', () => {
+  it('đổi ngày API sang ngày người Việt đọc', () => {
+    expect(formatDate('2026-12-01')).toBe('01/12/2026')
   })
 })

@@ -1,0 +1,43 @@
+.period-presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mục nhanh: cả hàng bấm được, cao từ 48 px; đang chọn có viền đậm và nền, không chỉ đổi màu (8.1) */
+.period-preset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.period-preset[aria-pressed='true'] {
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.period-custom-title {
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+
+.period-custom-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--touch-gap);
+}

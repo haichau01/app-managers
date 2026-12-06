@@ -255,6 +255,12 @@ select.text-input {
   justify-content: flex-end;
 }
 
+/* Nút chỉ có ký hiệu (✕, ⚙): vuông 48 px, cần aria-label */
+.icon-button {
+  padding: 0;
+  font-size: 1.25rem;
+}
+
 /* Số căn phải (8.2) */
 .number-input {
   text-align: right;

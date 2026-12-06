@@ -271,7 +271,8 @@ function fromSavedOrder(
   }
 }
 
-function orderDiscountOf(order: OrderDetail): DraftOrderDiscount | null {
+/** Giảm giá cả đơn của đơn máy chủ trả, theo kiểu của đơn đang nhập (M04, M09). */
+export function orderDiscountOf(order: OrderDetail): DraftOrderDiscount | null {
   if (order.orderDiscountType === 'AMOUNT') {
     return { type: 'AMOUNT', amount: order.orderDiscountAmount }
   }
@@ -281,7 +282,7 @@ function orderDiscountOf(order: OrderDetail): DraftOrderDiscount | null {
   return null
 }
 
-function lineDiscountOf(line: OrderDetail['lines'][number]): DraftLineDiscount | null {
+export function lineDiscountOf(line: OrderDetail['lines'][number]): DraftLineDiscount | null {
   switch (line.discountType) {
     case 'AMOUNT':
       return { type: 'AMOUNT', amount: line.discountAmount ?? 0 }
