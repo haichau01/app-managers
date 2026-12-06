@@ -3,9 +3,9 @@ export type DebtCollectionPreview =
   | {
       readonly ok: true
       /** Số trừ vào nợ, cũng là số ghi vào quỹ. */
-      readonly collected: number
-      readonly changeAmount: number
-      readonly remainingAfter: number
+      readonly collected: bigint
+      readonly changeAmount: bigint
+      readonly remainingAfter: bigint
     }
   | { readonly ok: false; readonly reason: string }
 
@@ -16,21 +16,21 @@ export type DebtCollectionPreview =
  * @param customerDebt Nợ của khách trước khi thu, để tính còn nợ sau khi thu.
  */
 export function previewDebtCollection(
-  received: number,
+  received: bigint,
   isCash: boolean,
-  debtLimit: number,
-  customerDebt: number,
+  debtLimit: bigint,
+  customerDebt: bigint,
 ): DebtCollectionPreview {
-  if (debtLimit <= 0) {
+  if (debtLimit <= 0n) {
     return { ok: false, reason: 'Không còn nợ để thu' }
   }
-  if (received <= 0) {
+  if (received <= 0n) {
     return { ok: false, reason: 'Nhập số tiền lớn hơn 0' }
   }
   if (!isCash && received > debtLimit) {
     return { ok: false, reason: 'Chuyển khoản không được vượt số còn nợ' }
   }
-  const collected = Math.min(received, debtLimit)
+  const collected = received < debtLimit ? received : debtLimit
   return {
     ok: true,
     collected,

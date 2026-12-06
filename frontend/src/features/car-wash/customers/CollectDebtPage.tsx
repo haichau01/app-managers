@@ -24,7 +24,7 @@ import {
   type DebtCollectionRequest,
 } from './customersApi'
 import { customerDetailPath } from './customersPaths'
-import { previewDebtCollection } from './debtCollection'
+import { previewDebtCollection } from '../../../calculations/debtCollection'
 import { useCustomer, useRefreshCustomers } from './useCustomers'
 import './customers.css'
 
@@ -141,10 +141,10 @@ function CollectDebtForm({
   const isCash = method.kind === 'CASH'
   const received = Number(amountDigits === '' ? '0' : amountDigits)
   const preview = previewDebtCollection(
-    received,
+    BigInt(received),
     isCash,
-    debtLimitOf(mode, orderId),
-    customer.remainingDebt,
+    BigInt(debtLimitOf(mode, orderId)),
+    BigInt(customer.remainingDebt),
   )
   const needsAccount = !isCash && fundId === null
 

@@ -325,10 +325,10 @@ function EntryWarnings({
   values: FormValues
   fund: FundBalanceSummary | undefined
 }) {
-  const amount = Number(values.amountDigits === '' ? '0' : values.amountDigits)
+  const amount = BigInt(values.amountDigits === '' ? '0' : values.amountDigits)
   const isMoneyOut = values.kind !== 'OTHER_IN'
   const makesFundNegative =
-    isMoneyOut && fund !== undefined && amount > 0 && fund.balance.closing - amount < 0
+    isMoneyOut && fund !== undefined && amount > 0n && BigInt(fund.balance.closing) - amount < 0n
   const isBackdated =
     values.occurredAt !== '' && values.occurredAt.slice(0, 10) < vietnamDateOf(new Date())
   return (
