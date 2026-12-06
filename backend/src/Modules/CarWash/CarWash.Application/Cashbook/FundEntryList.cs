@@ -1,3 +1,5 @@
+using CarWash.Application.Common;
+
 namespace CarWash.Application.Cashbook;
 
 /// <summary>Tab ở M12 như API nhận.</summary>
@@ -14,7 +16,7 @@ public static class FundScopes
 /// Bộ lọc giao dịch M12 (F25). <see cref="From"/>, <see cref="To"/> là ngày theo giờ Việt Nam, gồm trọn ngày cuối.
 /// <see cref="FundId"/> lọc một quỹ trong tab; <see cref="Kind"/> lọc loại giao dịch. <see cref="Page"/> bắt đầu từ 1.
 /// </summary>
-public sealed record FundEntryListFilter(string Scope, DateOnly From, DateOnly To, long? FundId, string? Kind, int Page);
+public sealed record FundEntryListFilter(string Scope, DateOnly From, DateOnly To, long? FundId, string? Kind, PageRequest Page);
 
 /// <summary>
 /// Một giao dịch ở M12. Phiếu đã huỷ vẫn có, app gạch ngang (F27). <see cref="IsInternalTransfer"/>: chuyển quỹ mà quỹ bên kia

@@ -1,3 +1,4 @@
+using CarWash.Application.Common;
 using CarWash.Domain.Common;
 
 namespace CarWash.Application.Receivables;
@@ -9,7 +10,7 @@ public interface ICustomerQueries
     /// Khách của mảng theo tên, theo trang (từ 1). <paramref name="search"/> tìm trong tên không dấu, số điện thoại và biển số
     /// (F40); trống thì lấy tất cả. <paramref name="filter"/> là <see cref="CustomerFilters"/>. Chưa có tổng nợ.
     /// </summary>
-    Task<CustomerListPage> ListAsync(BusinessLine businessLine, string? search, string filter, int page, CancellationToken cancellationToken);
+    Task<CustomerListPage> ListAsync(BusinessLine businessLine, string? search, string filter, PageRequest page, CancellationToken cancellationToken);
 
     /// <summary>Tổng nợ của mọi khách trong mảng (M21).</summary>
     Task<long> TotalDebtAsync(BusinessLine businessLine, CancellationToken cancellationToken);

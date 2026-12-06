@@ -81,10 +81,16 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Equal(1_500_000, forOwner[earlier.GetProperty("id").GetInt64()].GetProperty("amountDue").GetInt64());
     }
 
-    // Số trang quá lớn hay từ khoá quá dài là lỗi nhập, không làm máy chủ lỗi 500 hay quét bảng vô ích
+    // Số trang quá lớn, trang quá nhiều dòng hay từ khoá quá dài là lỗi nhập, không làm máy chủ lỗi 500 hay quét bảng vô ích
     [Theory]
     [InlineData("/api/car-wash/customers?page=2147483647")]
     [InlineData("/api/car-wash/customers?search=LONG")]
+    [InlineData("/api/car-wash/customers?pageSize=0")]
+    [InlineData("/api/car-wash/customers?pageSize=101")]
+    [InlineData("/api/car-wash/stock?pageSize=101")]
+    [InlineData("/api/car-wash/stock/1/movements?pageSize=101")]
+    [InlineData("/api/car-wash/fund-entries?scope=TOTAL&from=2026-01-01&to=2026-01-01&pageSize=101")]
+    [InlineData("/api/car-wash/orders?tab=INVOICES&from=2026-01-01&to=2026-01-01&pageSize=101")]
     [InlineData("/api/car-wash/stock?page=2147483647")]
     [InlineData("/api/car-wash/stock?search=LONG")]
     [InlineData("/api/car-wash/stock/1/movements?page=2147483647")]
@@ -173,6 +179,24 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
 
         Assert.Equal(PageSize + 1, first.GetProperty("totalCount").GetInt32());
         Assert.Equal(PageSize, first.GetProperty("items").GetArrayLength());
+        Assert.Equal(1, second.GetProperty("items").GetArrayLength());
+    }
+
+    // 8.4: máy tính gửi số dòng vừa một màn
+    [Fact]
+    public async Task ListUsesTheRequestedPageSize()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var prefix = UniqueName();
+        for (var index = 0; index < 3; index++)
+        {
+            await CreateCustomerAsync(owner, $"{prefix} {index}");
+        }
+
+        var second = await owner.GetJsonAsync($"{CustomersPath}?search={Uri.EscapeDataString(prefix)}&page=2&pageSize=2");
+
+        Assert.Equal(3, second.GetProperty("totalCount").GetInt32());
+        Assert.Equal(2, second.GetProperty("pageSize").GetInt32());
         Assert.Equal(1, second.GetProperty("items").GetArrayLength());
     }
 

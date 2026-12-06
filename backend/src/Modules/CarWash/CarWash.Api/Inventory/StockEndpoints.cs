@@ -23,31 +23,34 @@ internal static class StockEndpoints
     /// <param name="categoryId">Thư mục; thư mục cha gồm cả thư mục con.</param>
     /// <param name="filter">ALL (mặc định) hoặc OUT_OF_STOCK (Hết hoặc âm).</param>
     /// <param name="page">Trang, từ 1.</param>
+    /// <param name="pageSize">Số dòng mỗi trang, mặc định 50; máy tính gửi số dòng vừa một màn.</param>
     private static async Task<IResult> ListStockAsync(
         string? search,
         long? categoryId,
         string? filter,
         int? page,
+        int? pageSize,
         StockViewService service,
         CancellationToken cancellationToken)
     {
         var selectedFilter = filter ?? StockFilters.All;
-        if (!StockFilters.IsKnown(selectedFilter) || !ListQuery.IsValidPage(page) || !ListQuery.IsValidSearch(search))
+        if (!StockFilters.IsKnown(selectedFilter) || !ListQuery.IsValidPage(page, pageSize) || !ListQuery.IsValidSearch(search))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"Bộ lọc là ALL hoặc OUT_OF_STOCK; trang từ 1 đến {ListQuery.MaxPage}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"Bộ lọc là ALL hoặc OUT_OF_STOCK; {ListQuery.PageRule}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
         }
 
-        return Results.Ok(await service.ListStockAsync(new StockListFilter(search, categoryId, selectedFilter, page ?? 1), cancellationToken));
+        return Results.Ok(await service.ListStockAsync(new StockListFilter(search, categoryId, selectedFilter, ListQuery.PageOf(page, pageSize)), cancellationToken));
     }
 
     /// <param name="page">Trang, từ 1.</param>
-    private static async Task<IResult> ListMovementsAsync(long productId, int? page, StockViewService service, CancellationToken cancellationToken)
+    /// <param name="pageSize">Số dòng mỗi trang, mặc định 50; máy tính gửi số dòng vừa một màn.</param>
+    private static async Task<IResult> ListMovementsAsync(long productId, int? page, int? pageSize, StockViewService service, CancellationToken cancellationToken)
     {
-        if (!ListQuery.IsValidPage(page))
+        if (!ListQuery.IsValidPage(page, pageSize))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["page"] = [$"Trang từ 1 đến {ListQuery.MaxPage}."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["page"] = [$"Cần {ListQuery.PageRule}."] });
         }
 
-        return Results.Ok(await service.ListMovementsAsync(productId, page ?? 1, cancellationToken));
+        return Results.Ok(await service.ListMovementsAsync(productId, ListQuery.PageOf(page, pageSize), cancellationToken));
     }
 }

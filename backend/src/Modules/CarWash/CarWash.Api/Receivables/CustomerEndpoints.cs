@@ -33,24 +33,26 @@ internal static class CustomerEndpoints
 
     /// <param name="filter">ALL (mặc định) hoặc OWING (Đang nợ).</param>
     /// <param name="page">Trang, từ 1.</param>
+    /// <param name="pageSize">Số dòng mỗi trang, mặc định 50; máy tính gửi số dòng vừa một màn.</param>
     private static async Task<IResult> ListAsync(
         string? search,
         string? filter,
         int? page,
+        int? pageSize,
         ClaimsPrincipal user,
         CustomerService service,
         CancellationToken cancellationToken)
     {
         var selectedFilter = filter ?? CustomerFilters.All;
-        if (!CustomerFilters.IsKnown(selectedFilter) || !ListQuery.IsValidPage(page) || !ListQuery.IsValidSearch(search))
+        if (!CustomerFilters.IsKnown(selectedFilter) || !ListQuery.IsValidPage(page, pageSize) || !ListQuery.IsValidSearch(search))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"Bộ lọc là ALL hoặc OWING; trang từ 1 đến {ListQuery.MaxPage}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"Bộ lọc là ALL hoặc OWING; {ListQuery.PageRule}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
         }
 
         // M21: tổng nợ chỉ chủ tiệm thấy
         var list = user.IsInRole(AuthorizationPolicies.OwnerRole)
-            ? await service.ListWithTotalDebtAsync(search, selectedFilter, page ?? 1, cancellationToken)
-            : await service.ListAsync(search, selectedFilter, page ?? 1, cancellationToken);
+            ? await service.ListWithTotalDebtAsync(search, selectedFilter, ListQuery.PageOf(page, pageSize), cancellationToken)
+            : await service.ListAsync(search, selectedFilter, ListQuery.PageOf(page, pageSize), cancellationToken);
         return Results.Ok(list);
     }
 

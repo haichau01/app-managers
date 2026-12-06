@@ -1,3 +1,4 @@
+using CarWash.Application.Common;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
 
@@ -23,7 +24,7 @@ public interface ICashbookQueries
     Task<DateTimeOffset?> FirstEntryTimeAsync(long fundId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Giao dịch của <paramref name="fundIds"/> trong kỳ, kể cả phiếu đã huỷ, mới nhất trước, theo trang (từ 1).
+    /// Giao dịch của <paramref name="fundIds"/> trong kỳ, kể cả phiếu đã huỷ, mới nhất trước, theo trang.
     /// <paramref name="scopeFundIds"/> là các quỹ của tab, để biết chuyển quỹ nào nằm trọn trong tab (6.1 quy tắc 17).
     /// </summary>
     Task<FundEntryListPage> ListFundEntriesAsync(
@@ -32,7 +33,7 @@ public interface ICashbookQueries
         DateTimeOffset periodStart,
         DateTimeOffset periodEnd,
         FundEntryKind? kind,
-        int page,
+        PageRequest page,
         CancellationToken cancellationToken);
 
     /// <summary>Một phiếu quỹ của mảng; trống nếu không có.</summary>

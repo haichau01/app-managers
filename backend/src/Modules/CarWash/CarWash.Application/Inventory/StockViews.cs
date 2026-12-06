@@ -1,3 +1,5 @@
+using CarWash.Application.Common;
+
 namespace CarWash.Application.Inventory;
 
 /// <summary>Lọc ở M23: Tất cả, hoặc Hết hoặc âm (tồn từ 0 trở xuống).</summary>
@@ -13,7 +15,7 @@ public static class StockFilters
 /// Bộ lọc M23. <see cref="Search"/>: tên không dấu hoặc mã. <see cref="CategoryId"/>: thư mục cha gồm cả thư mục con.
 /// <see cref="Filter"/> là <see cref="StockFilters"/>. <see cref="Page"/> bắt đầu từ 1.
 /// </summary>
-public sealed record StockListFilter(string? Search, long? CategoryId, string Filter, int Page);
+public sealed record StockListFilter(string? Search, long? CategoryId, string Filter, PageRequest Page);
 
 /// <summary>
 /// Một trang M23: hàng đang theo dõi kho theo mã, kể cả hàng ngừng bán vì vẫn còn tồn; mỗi lần 50 hàng như M08.

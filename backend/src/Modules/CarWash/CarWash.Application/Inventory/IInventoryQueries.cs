@@ -1,3 +1,4 @@
+using CarWash.Application.Common;
 using CarWash.Domain.Common;
 
 namespace CarWash.Application.Inventory;
@@ -10,7 +11,7 @@ public interface IInventoryQueries
     Task<bool> ProductExistsAsync(BusinessLine businessLine, long productId, CancellationToken cancellationToken);
 
     /// <summary>Biến động của một hàng, mới nhất trước, theo trang (từ 1).</summary>
-    Task<StockMovementPage> ListMovementsAsync(long productId, int page, CancellationToken cancellationToken);
+    Task<StockMovementPage> ListMovementsAsync(long productId, PageRequest page, CancellationToken cancellationToken);
 
     /// <summary>Một phiếu kho; trống nếu không có.</summary>
     Task<StockDocumentDetail?> FindStockDocumentAsync(long stockDocumentId, CancellationToken cancellationToken);

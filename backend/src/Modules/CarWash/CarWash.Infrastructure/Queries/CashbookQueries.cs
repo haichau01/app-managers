@@ -1,5 +1,6 @@
 using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Cashbook;
+using CarWash.Application.Common;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
 using CarWash.Domain.Receivables;
@@ -11,7 +12,6 @@ namespace CarWash.Infrastructure.Queries;
 internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
 {
     // Như M08: mỗi lần 50 dòng, nút Xem thêm
-    private const int FundEntryPageSize = 50;
 
     public async Task<IReadOnlyList<FundSummary>> ListFundsAsync(BusinessLine businessLine, CancellationToken cancellationToken)
     {
@@ -84,7 +84,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
         DateTimeOffset periodStart,
         DateTimeOffset periodEnd,
         FundEntryKind? kind,
-        int page,
+        PageRequest page,
         CancellationToken cancellationToken)
     {
         var ids = fundIds.ToList();
@@ -98,8 +98,8 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
 
         var totalCount = await entries.CountAsync(cancellationToken);
         var rows = await WithLinks(entries.OrderByDescending(entry => entry.OccurredAt).ThenByDescending(entry => entry.Id))
-            .Skip((page - 1) * FundEntryPageSize)
-            .Take(FundEntryPageSize)
+            .Skip(page.Skip)
+            .Take(page.Size)
             .ToListAsync(cancellationToken);
         var fundNames = await FundNamesAsync(cancellationToken);
         var userNames = await UserNames.LoadAsync(dbContext, rows.Select(row => (long?)row.Entry.CreatedById), cancellationToken);
@@ -120,7 +120,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             userNames[row.Entry.CreatedById],
             EnumDatabaseValues.From(row.Entry.Status),
             row.CounterpartFundId is { } otherId && scopeFundIds.Contains(otherId))).ToList();
-        return new FundEntryListPage(items, totalCount, page, FundEntryPageSize);
+        return new FundEntryListPage(items, totalCount, page.Page, page.Size);
     }
 
     public async Task<FundEntryDetail?> FindFundEntryAsync(BusinessLine businessLine, long fundEntryId, CancellationToken cancellationToken)

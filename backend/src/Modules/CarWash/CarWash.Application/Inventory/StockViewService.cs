@@ -1,3 +1,4 @@
+using CarWash.Application.Common;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
 using CarWash.Domain.Inventory;
@@ -13,7 +14,7 @@ public sealed class StockViewService(IInventoryQueries queries)
         queries.ListStockAsync(CurrentBusinessLine, filter, cancellationToken);
 
     /// <summary>Hàng đã tắt theo dõi kho vẫn xem được lịch sử cũ.</summary>
-    public async Task<StockMovementPage> ListMovementsAsync(long productId, int page, CancellationToken cancellationToken)
+    public async Task<StockMovementPage> ListMovementsAsync(long productId, PageRequest page, CancellationToken cancellationToken)
     {
         if (!await queries.ProductExistsAsync(CurrentBusinessLine, productId, cancellationToken))
         {

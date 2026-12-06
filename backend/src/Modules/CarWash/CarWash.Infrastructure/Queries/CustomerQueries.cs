@@ -1,5 +1,6 @@
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Common;
+using CarWash.Application.Common;
 using CarWash.Application.Receivables;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
@@ -13,13 +14,12 @@ namespace CarWash.Infrastructure.Queries;
 internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
 {
     // Q2 rà giai đoạn 2: như M08, mỗi lần 50 khách, nút Xem thêm
-    private const int PageSize = 50;
 
     public async Task<CustomerListPage> ListAsync(
         BusinessLine businessLine,
         string? search,
         string filter,
-        int page,
+        PageRequest page,
         CancellationToken cancellationToken)
     {
         var customers = Searched(dbContext.Set<Customer>().AsNoTracking().Where(customer => customer.BusinessLine == businessLine), search);
@@ -33,11 +33,11 @@ internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
         var rows = await customers
             .OrderBy(customer => customer.UnaccentedName)
             .ThenBy(customer => customer.Id)
-            .Skip((page - 1) * PageSize)
-            .Take(PageSize)
+            .Skip(page.Skip)
+            .Take(page.Size)
             .ToListAsync(cancellationToken);
         var debts = await DebtsByCustomerAsync(businessLine, [.. rows.Select(customer => customer.Id)], cancellationToken);
-        return new CustomerListPage([.. rows.Select(customer => Summary(customer, debts))], totalCount, page, PageSize, TotalDebt: null);
+        return new CustomerListPage([.. rows.Select(customer => Summary(customer, debts))], totalCount, page.Page, page.Size, TotalDebt: null);
     }
 
     public async Task<long> TotalDebtAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>

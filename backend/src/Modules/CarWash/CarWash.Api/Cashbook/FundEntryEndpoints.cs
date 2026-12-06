@@ -27,6 +27,7 @@ internal static class FundEntryEndpoints
     /// <param name="fundId">Lọc một quỹ trong tab.</param>
     /// <param name="kind">Lọc loại giao dịch, như SALE, OTHER_OUT.</param>
     /// <param name="page">Trang, từ 1.</param>
+    /// <param name="pageSize">Số dòng mỗi trang, mặc định 50; máy tính gửi số dòng vừa một màn.</param>
     private static async Task<IResult> ListAsync(
         string? scope,
         DateOnly? from,
@@ -34,6 +35,7 @@ internal static class FundEntryEndpoints
         long? fundId,
         string? kind,
         int? page,
+        int? pageSize,
         FundEntryViewService service,
         CancellationToken cancellationToken)
     {
@@ -53,9 +55,9 @@ internal static class FundEntryEndpoints
             errors["kind"] = ["Loại giao dịch không có."];
         }
 
-        if (!ListQuery.IsValidPage(page))
+        if (!ListQuery.IsValidPage(page, pageSize))
         {
-            errors["page"] = [$"Trang từ 1 đến {ListQuery.MaxPage}."];
+            errors["page"] = [$"Cần {ListQuery.PageRule}."];
         }
 
         if (errors.Count > 0)
@@ -63,7 +65,7 @@ internal static class FundEntryEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        var filter = new FundEntryListFilter(scope!, from!.Value, to!.Value, fundId, kind, page ?? 1);
+        var filter = new FundEntryListFilter(scope!, from!.Value, to!.Value, fundId, kind, ListQuery.PageOf(page, pageSize));
         return Results.Ok(await service.ListAsync(filter, cancellationToken));
     }
 

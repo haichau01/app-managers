@@ -1,6 +1,7 @@
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Common;
 using CarWash.Application.Abstractions;
+using CarWash.Application.Common;
 using CarWash.Domain.Common;
 using CarWash.Domain.Receivables;
 
@@ -22,11 +23,11 @@ public sealed class CustomerService(
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
     /// <summary>Danh sách cho thu ngân: không có tổng nợ (M21).</summary>
-    public Task<CustomerListPage> ListAsync(string? search, string filter, int page, CancellationToken cancellationToken) =>
+    public Task<CustomerListPage> ListAsync(string? search, string filter, PageRequest page, CancellationToken cancellationToken) =>
         customerQueries.ListAsync(CurrentBusinessLine, search, filter, page, cancellationToken);
 
     /// <summary>Danh sách cho chủ tiệm, kèm tổng nợ mọi khách (M21).</summary>
-    public async Task<CustomerListPage> ListWithTotalDebtAsync(string? search, string filter, int page, CancellationToken cancellationToken)
+    public async Task<CustomerListPage> ListWithTotalDebtAsync(string? search, string filter, PageRequest page, CancellationToken cancellationToken)
     {
         var list = await customerQueries.ListAsync(CurrentBusinessLine, search, filter, page, cancellationToken);
         return list with { TotalDebt = await customerQueries.TotalDebtAsync(CurrentBusinessLine, cancellationToken) };

@@ -1,5 +1,6 @@
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Common;
+using CarWash.Application.Common;
 using CarWash.Application.Inventory;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
@@ -13,7 +14,6 @@ namespace CarWash.Infrastructure.Queries;
 internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueries
 {
     // Như M08: mỗi lần 50 dòng, nút Xem thêm
-    private const int PageSize = 50;
 
     public async Task<StockListPage> ListStockAsync(BusinessLine businessLine, StockListFilter filter, CancellationToken cancellationToken)
     {
@@ -27,8 +27,8 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
         var totalCount = await products.CountAsync(cancellationToken);
         var rows = await products
             .OrderBy(product => product.Code)
-            .Skip((filter.Page - 1) * PageSize)
-            .Take(PageSize)
+            .Skip(filter.Page.Skip)
+            .Take(filter.Page.Size)
             .ToListAsync(cancellationToken);
         var items = rows
             .Select(product => new StockItem(
@@ -41,20 +41,20 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 product.CostPrice,
                 StockLedger.StockValue(product.StockQuantity, product.CostPrice)))
             .ToList();
-        return new StockListPage(items, totalCount, filter.Page, PageSize, totalStockValue);
+        return new StockListPage(items, totalCount, filter.Page.Page, filter.Page.Size, totalStockValue);
     }
 
     public Task<bool> ProductExistsAsync(BusinessLine businessLine, long productId, CancellationToken cancellationToken) =>
         ProductsOf(businessLine).AnyAsync(product => product.Id == productId, cancellationToken);
 
-    public async Task<StockMovementPage> ListMovementsAsync(long productId, int page, CancellationToken cancellationToken)
+    public async Task<StockMovementPage> ListMovementsAsync(long productId, PageRequest page, CancellationToken cancellationToken)
     {
         var movements = dbContext.Set<StockMovement>().AsNoTracking().Where(movement => movement.ProductId == productId);
         var totalCount = await movements.CountAsync(cancellationToken);
         var rows = await movements
             .OrderByDescending(movement => movement.Id)
-            .Skip((page - 1) * PageSize)
-            .Take(PageSize)
+            .Skip(page.Skip)
+            .Take(page.Size)
             .Select(movement => new
             {
                 Movement = movement,
@@ -76,7 +76,7 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 row.DocumentCode,
                 row.Movement.CreatedAt))
             .ToList();
-        return new StockMovementPage(items, totalCount, page, PageSize);
+        return new StockMovementPage(items, totalCount, page.Page, page.Size);
     }
 
     public async Task<StockDocumentDetail?> FindStockDocumentAsync(long stockDocumentId, CancellationToken cancellationToken)

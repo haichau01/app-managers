@@ -1,6 +1,7 @@
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Common;
 using CarWash.Application.Catalog;
+using CarWash.Application.Common;
 using CarWash.Application.Sales;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
@@ -15,7 +16,6 @@ namespace CarWash.Infrastructure.Queries;
 internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
 {
     // M08: máy tính 50 dòng mỗi trang; điện thoại cuộn để tải thêm từng 50 dòng
-    private const int PageSize = 50;
 
     public async Task<OrderListPage> ListOrdersAsync(OrderListFilter filter, DateOnly? cashierToday, CancellationToken cancellationToken)
     {
@@ -30,8 +30,8 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
         var isFiltered = !string.IsNullOrWhiteSpace(filter.Search) || filter.PaymentMethodId is not null;
 
         var page = await Sorted(orders, filter.Tab)
-            .Skip((filter.Page - 1) * PageSize)
-            .Take(PageSize)
+            .Skip(filter.Page.Skip)
+            .Take(filter.Page.Size)
             .ToListAsync(cancellationToken);
         var pageIds = page.Select(order => order.Id).ToList();
         var methodNames = (await dbContext.Set<Payment>()
@@ -56,7 +56,7 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             order.CancelledAt,
             order.CancelReason,
             methodNames.GetValueOrDefault(order.Id) ?? [])).ToList();
-        return new OrderListPage(items, new OrderListSummary(count, amount, paymentMethodAmount, isFiltered), filter.Page, PageSize);
+        return new OrderListPage(items, new OrderListSummary(count, amount, paymentMethodAmount, isFiltered), filter.Page.Page, filter.Page.Size);
     }
 
     public async Task<OrderDetail?> FindOrderAsync(long orderId, CancellationToken cancellationToken)

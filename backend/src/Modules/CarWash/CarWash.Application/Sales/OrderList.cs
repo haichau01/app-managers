@@ -1,3 +1,5 @@
+using CarWash.Application.Common;
+
 namespace CarWash.Application.Sales;
 
 /// <summary>Tab ở M08 như API nhận.</summary>
@@ -12,7 +14,7 @@ public static class OrderListTabs
 
 /// <summary>
 /// Bộ lọc M08. <see cref="From"/>, <see cref="To"/> là ngày theo giờ Việt Nam, gồm trọn ngày cuối; tab Đang chờ không lọc
-/// theo ngày. <see cref="Page"/> bắt đầu từ 1.
+/// theo ngày.
 /// </summary>
 public sealed record OrderListFilter(
     string Tab,
@@ -20,7 +22,7 @@ public sealed record OrderListFilter(
     DateOnly To,
     string? Search,
     long? PaymentMethodId,
-    int Page);
+    PageRequest Page);
 
 /// <summary>Một dòng ở M08. Hình thức theo thứ tự khoản, app ghép "Tiền mặt + Chuyển khoản".</summary>
 public sealed record OrderListItem(

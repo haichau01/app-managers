@@ -82,20 +82,21 @@ internal static class OrderEndpoints
         string? search,
         long? paymentMethodId,
         int? page,
+        int? pageSize,
         ClaimsPrincipal user,
         OrderListService service,
         CancellationToken cancellationToken)
     {
         var selectedTab = tab ?? OrderListTabs.Invoices;
-        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || !ListQuery.IsValidPage(page) || !ListQuery.IsValidSearch(search))
+        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || !ListQuery.IsValidPage(page, pageSize) || !ListQuery.IsValidSearch(search))
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; trang từ 1 đến {ListQuery.MaxPage}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."],
+                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; {ListQuery.PageRule}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."],
             });
         }
 
-        var filter = new OrderListFilter(selectedTab, from.Value, to.Value, search, paymentMethodId, page ?? 1);
+        var filter = new OrderListFilter(selectedTab, from.Value, to.Value, search, paymentMethodId, ListQuery.PageOf(page, pageSize));
         return Results.Ok(await service.ListAsync(filter, SalesActors.From(user), cancellationToken));
     }
 
