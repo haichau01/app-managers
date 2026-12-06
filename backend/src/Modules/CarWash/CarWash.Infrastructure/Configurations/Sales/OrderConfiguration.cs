@@ -91,5 +91,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         // Danh sách hoá đơn, báo cáo lọc theo giờ hoàn tất; tab Đã huỷ lọc theo giờ huỷ (M08, mục 11.1)
         builder.HasIndex(order => order.CompletedAt);
         builder.HasIndex(order => order.CancelledAt).HasFilter("cancelled_at IS NOT NULL");
+        // Tab Đang chờ: đơn lưu tạm, chờ lâu nhất trước (M08); chỉ mục nhỏ vì đơn lưu tạm ít
+        builder.HasIndex(order => new { order.CreatedAt, order.Id }, "ix_orders_drafts_created_at").HasFilter("status = 'DRAFT'");
     }
 }

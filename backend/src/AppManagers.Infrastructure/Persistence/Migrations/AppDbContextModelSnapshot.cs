@@ -664,6 +664,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("payment_methods", null, t =>
                         {
+                            t.HasCheckConstraint("ck_payment_methods_cash_has_fund", "kind <> 'CASH' OR default_fund_id IS NOT NULL");
+
                             t.HasCheckConstraint("ck_payment_methods_kind", "kind IN ('CASH', 'BANK_TRANSFER')");
                         });
                 });
@@ -1547,6 +1549,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_orders_recreated_from_order_id");
 
+                    b.HasIndex(new[] { "CreatedAt", "Id" }, "ix_orders_drafts_created_at")
+                        .HasFilter("status = 'DRAFT'");
+
                     b.ToTable("orders", null, t =>
                         {
                             t.HasCheckConstraint("ck_orders_amount_due_matches_lines", "invoice_code IS NULL OR amount_due = total_line_amount - order_discount_amount");
@@ -2223,7 +2228,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_payments_fund_id");
 
                     b.HasOne("CarWash.Domain.Sales.Order", null)
-                        .WithMany()
+                        .WithMany("Payments")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -2276,6 +2281,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("CarWash.Domain.Sales.Order", b =>
                 {
                     b.Navigation("Lines");
+
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }

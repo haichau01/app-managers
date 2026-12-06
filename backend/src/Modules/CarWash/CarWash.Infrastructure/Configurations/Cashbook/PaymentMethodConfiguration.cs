@@ -9,7 +9,10 @@ internal sealed class PaymentMethodConfiguration : IEntityTypeConfiguration<Paym
 {
     public void Configure(EntityTypeBuilder<PaymentMethod> builder)
     {
-        builder.ToTable("payment_methods");
+        // 9.3: tiền mặt luôn vào quỹ tiền mặt, nên hình thức tiền mặt phải có quỹ
+        builder.ToTable(
+            "payment_methods",
+            table => table.HasCheckConstraint("ck_payment_methods_cash_has_fund", "kind <> 'CASH' OR default_fund_id IS NOT NULL"));
 
         builder.Property(method => method.Name).HasMaxLength(PaymentMethod.MaxNameLength);
 
