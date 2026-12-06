@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
@@ -17,10 +18,18 @@ interface ReportToolbarProps {
   context: ReportContext
   today: string
   changeParams: (change: (params: URLSearchParams) => void) => void
+  /** Nút Xuất của màn (M19). */
+  children?: ReactNode
 }
 
 /** Chuyển Theo thư mục / Theo hàng hoá → thời gian → Hiện lợi nhuận (M15, M16). Không cần mạng để chọn (M18). */
-export function ReportToolbar({ view, context, today, changeParams }: ReportToolbarProps) {
+export function ReportToolbar({
+  view,
+  context,
+  today,
+  changeParams,
+  children,
+}: ReportToolbarProps) {
   return (
     <div className="report-toolbar">
       <nav className="filter-buttons" aria-label="Loại báo cáo">
@@ -39,7 +48,9 @@ export function ReportToolbar({ view, context, today, changeParams }: ReportTool
           Theo hàng hoá
         </Link>
       </nav>
-      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams} />
+      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams}>
+        {children}
+      </ReportPeriodAndProfit>
     </div>
   )
 }
@@ -49,6 +60,7 @@ export function ReportPeriodAndProfit({
   context,
   today,
   changeParams,
+  children,
 }: Omit<ReportToolbarProps, 'view'>) {
   return (
     <div className="report-period">
@@ -77,6 +89,7 @@ export function ReportPeriodAndProfit({
       >
         Hiện lợi nhuận
       </button>
+      {children}
     </div>
   )
 }

@@ -293,3 +293,11 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+/* M12, M13: thời gian và nút Xuất cùng một hàng, hẹp thì xuống dòng */
+.cashbook-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap);
+}

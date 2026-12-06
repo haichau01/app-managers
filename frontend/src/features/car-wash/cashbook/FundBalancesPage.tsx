@@ -19,6 +19,7 @@ import { cashbookParams, cashbookPath, fundsSettingsPath } from './cashbookPaths
 import { BalanceView } from './BalanceView'
 import { OpeningBalanceSheet } from './OpeningBalanceSheet'
 import { useBalances } from './useCashbook'
+import { FundReportExportButton } from './FundReportExportButton'
 import './cashbook.css'
 
 /**
@@ -35,20 +36,23 @@ export function FundBalancesPage() {
     <div className="cashbook-page">
       <BackLink to={`${cashbookPath}?${periodSearch(period)}`} label="Sổ quỹ" />
       <PageHeading title="Chi tiết quỹ" />
-      <PeriodPicker
-        period={period}
-        today={today}
-        onChange={(next: Period) => {
-          setSearchParams(
-            (current) => {
-              const params = new URLSearchParams(current)
-              writePeriodParams(params, next)
-              return params
-            },
-            { replace: true },
-          )
-        }}
-      />
+      <div className="cashbook-toolbar">
+        <PeriodPicker
+          period={period}
+          today={today}
+          onChange={(next: Period) => {
+            setSearchParams(
+              (current) => {
+                const params = new URLSearchParams(current)
+                writePeriodParams(params, next)
+                return params
+              },
+              { replace: true },
+            )
+          }}
+        />
+        <FundReportExportButton period={period} />
+      </div>
       <ScreenStateView
         state={queryScreenState(balancesQuery)}
         emptyMessage=""

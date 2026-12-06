@@ -24,6 +24,8 @@ import {
 import { useProductInvoices } from './useReports'
 import { useReportContext } from './useReportContext'
 import { readSort, writeSort } from './reportSort'
+import { ExportButton } from '../exports/ExportButton'
+import { reportExportParams, reportFilterLines } from './reportExports'
 import './reports.css'
 
 const sortKeys: readonly ProductInvoiceSort[] = [
@@ -66,7 +68,16 @@ export function ProductInvoicesPage() {
     <div className="report-page list-page">
       <PageHeading title={header?.productName ?? 'Hoá đơn chứa hàng hoá'} />
       {header && <Breadcrumb header={header} context={context} />}
-      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams} />
+      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams}>
+        <ExportButton
+          title="Hoá đơn chứa một hàng hoá"
+          target={{
+            report: `report-products/${String(productId)}/invoices`,
+            params: invoiceExportParams(context, sort),
+          }}
+          filterLines={reportFilterLines(context, invoiceFilterLines(header))}
+        />
+      </ReportPeriodAndProfit>
       {header && (
         <TotalsView
           totals={header.totals}
@@ -273,4 +284,25 @@ function InvoiceCards({
       ))}
     </ul>
   )
+}
+
+function invoiceExportParams(context: ReportContext, sort: Sort): Record<string, string> {
+  const params = reportExportParams(context)
+  params.sort = sort.key
+  params.direction = sort.direction
+  if (context.categoryId !== null) {
+    params.categoryId = String(context.categoryId)
+  }
+  return params
+}
+
+function invoiceFilterLines(header: ProductInvoicePage | undefined): string[] {
+  if (!header) {
+    return []
+  }
+  const lines = [`Hàng hoá: ${header.productName}`]
+  if (header.categoryName) {
+    lines.push(`Thư mục: ${header.categoryName}`)
+  }
+  return lines
 }

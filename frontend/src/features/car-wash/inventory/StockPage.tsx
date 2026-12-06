@@ -13,6 +13,7 @@ import { formatStockQuantity, isOutOfStock } from '../common/stockQuantity'
 import type { StockFilter, StockItem, StockListFilter } from './inventoryApi'
 import { newStockDocumentPath, stockMovementsPath } from './inventoryPaths'
 import { useStockList } from './useInventory'
+import { ExportButton } from '../exports/ExportButton'
 import './inventory.css'
 import { maxSearchLength } from '../common/listSearch'
 
@@ -121,6 +122,11 @@ function StockList({ filter }: { filter: StockListFilter }) {
           </div>
         </dl>
       )}
+      <ExportButton
+        title="Tồn kho"
+        target={{ report: 'stock', params: {} }}
+        filterLines={['Mọi hàng theo dõi kho, tại lúc xuất']}
+      />
       <ScreenStateView
         state={list.state}
         emptyMessage={emptyMessageOf(filter)}

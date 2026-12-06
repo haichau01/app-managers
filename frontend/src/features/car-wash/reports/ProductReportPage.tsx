@@ -25,6 +25,8 @@ import {
 import { useProductReport } from './useReports'
 import { useReportContext } from './useReportContext'
 import { readSort, sortedBy, writeSort, type FigureSortKey } from './reportSort'
+import { ExportButton } from '../exports/ExportButton'
+import { reportExportParams, reportFilterLines } from './reportExports'
 import './reports.css'
 
 // Gõ xong mới tìm, không gọi máy chủ sau mỗi chữ
@@ -53,7 +55,19 @@ export function ProductReportPage() {
   return (
     <div className="report-page list-page">
       <PageHeading title="Báo cáo theo hàng hoá" className="visually-hidden-on-desktop" />
-      <ReportToolbar view="PRODUCTS" context={context} today={today} changeParams={changeParams} />
+      <ReportToolbar view="PRODUCTS" context={context} today={today} changeParams={changeParams}>
+        <ExportButton
+          title="Doanh thu theo hàng hoá"
+          target={{
+            report: 'report-products',
+            params: productExportParams(context, debouncedSearch),
+          }}
+          filterLines={reportFilterLines(
+            context,
+            productFilterLines(categoryName, debouncedSearch),
+          )}
+        />
+      </ReportToolbar>
       <div className="report-filters">
         <CategorySelect
           selectedId={context.categoryId}
@@ -212,4 +226,26 @@ function ProductTable({ report, context, sort, onSort }: ProductTableProps) {
       </table>
     </div>
   )
+}
+
+function productExportParams(context: ReportContext, search: string): Record<string, string> {
+  const params = reportExportParams(context)
+  if (context.categoryId !== null) {
+    params.categoryId = String(context.categoryId)
+  }
+  if (search.trim() !== '') {
+    params.search = search.trim()
+  }
+  return params
+}
+
+function productFilterLines(categoryName: string | null | undefined, search: string): string[] {
+  const lines: string[] = []
+  if (categoryName) {
+    lines.push(`Thư mục: ${categoryName}`)
+  }
+  if (search.trim() !== '') {
+    lines.push(`Tìm: ${search.trim()}`)
+  }
+  return lines
 }

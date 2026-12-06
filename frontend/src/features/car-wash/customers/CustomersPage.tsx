@@ -12,6 +12,7 @@ import type { CustomerFilter, CustomerListFilter, CustomerSummary } from './cust
 import { CustomerSheet } from './CustomerSheet'
 import { CustomerLabels } from './CustomerLabels'
 import { useCustomerList } from './useCustomers'
+import { ExportButton } from '../exports/ExportButton'
 import './customers.css'
 import { maxSearchLength } from '../common/listSearch'
 
@@ -111,6 +112,13 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
             <dd className="amount">{formatMoney(totalDebt)}</dd>
           </div>
         </dl>
+      )}
+      {user.role === 'OWNER' && (
+        <ExportButton
+          title="Công nợ"
+          target={{ report: 'debts', params: {} }}
+          filterLines={['Mọi khách còn nợ, tại lúc xuất']}
+        />
       )}
       <ScreenStateView
         state={list.state}

@@ -15,6 +15,8 @@ import {
 import { useCategoryReport } from './useReports'
 import { useReportContext } from './useReportContext'
 import { readSort, sortedBy, writeSort, type FigureSortKey } from './reportSort'
+import { ExportButton } from '../exports/ExportButton'
+import { reportExportParams, reportFilterLines } from './reportExports'
 import './reports.css'
 
 type CategorySortKey = FigureSortKey | 'name'
@@ -37,12 +39,13 @@ export function CategoryReportPage() {
   return (
     <div className="report-page list-page">
       <PageHeading title="Báo cáo theo thư mục" className="visually-hidden-on-desktop" />
-      <ReportToolbar
-        view="CATEGORIES"
-        context={context}
-        today={today}
-        changeParams={changeParams}
-      />
+      <ReportToolbar view="CATEGORIES" context={context} today={today} changeParams={changeParams}>
+        <ExportButton
+          title="Doanh thu theo thư mục"
+          target={{ report: 'report-categories', params: reportExportParams(context) }}
+          filterLines={reportFilterLines(context, [])}
+        />
+      </ReportToolbar>
       <ReportBreadcrumb crumbs={[{ label: 'Báo cáo' }, { label: 'Theo thư mục' }]} />
       <ScreenStateView
         state={queryScreenState(query, (report) => report.rows.length === 0)}

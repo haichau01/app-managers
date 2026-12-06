@@ -27,6 +27,39 @@ export const httpClient = {
   delete<TResponse>(path: string): Promise<TResponse> {
     return send<TResponse>('DELETE', path)
   },
+  /** Tải file (Excel của M19). Tên file lấy từ Content-Disposition máy chủ gửi. */
+  getFile(path: string): Promise<DownloadedFile> {
+    return receiveFile(path)
+  },
+}
+
+export interface DownloadedFile {
+  readonly blob: Blob
+  readonly fileName: string
+}
+
+// ASP.NET ghi: attachment; filename=BaoCaoQuy_2026-12-01_2026-12-01.xlsx; filename*=UTF-8''...
+const fileNamePattern = /filename=([^;]+)/
+
+async function receiveFile(path: string): Promise<DownloadedFile> {
+  assertApiPath(path)
+  const response = await fetchOrThrowNetworkError(path, { method: 'GET' })
+  if (response.status === unauthorizedStatus) {
+    notifySessionExpired()
+  }
+
+  if (!response.ok) {
+    throw await toApiError(response)
+  }
+
+  const fileName = fileNamePattern.exec(response.headers.get('Content-Disposition') ?? '')?.[1]
+  return { blob: await response.blob(), fileName: fileName?.replaceAll('"', '') ?? 'bao-cao' }
+}
+
+function assertApiPath(path: string): void {
+  if (!isApiPath(path)) {
+    throw new Error(`Đường dẫn API phải bắt đầu bằng ${apiPrefix}: ${path}`)
+  }
 }
 
 async function send<TResponse>(
@@ -35,10 +68,7 @@ async function send<TResponse>(
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<TResponse> {
-  if (!isApiPath(path)) {
-    throw new Error(`Đường dẫn API phải bắt đầu bằng ${apiPrefix}: ${path}`)
-  }
-
+  assertApiPath(path)
   const response = await fetchOrThrowNetworkError(path, {
     method,
     headers: buildHeaders(body),

@@ -31,6 +31,7 @@ import {
   newFundEntryPath,
 } from './cashbookPaths'
 import { BalanceView } from './BalanceView'
+import { FundReportExportButton } from './FundReportExportButton'
 import { useBalances, useFundEntryList } from './useCashbook'
 import './cashbook.css'
 
@@ -42,7 +43,7 @@ const scopes: readonly { scope: FundScope; label: string }[] = [
 
 /**
  * M12: tiền vào, ra và còn lại theo kỳ (F25), chỉ chủ tiệm. Bốn số tổng lấy từ số dư, nên lọc loại hay quỹ chỉ đổi
- * danh sách giao dịch. Xuất file làm ở giai đoạn 4 (T41).
+ * danh sách giao dịch. Xuất mở M19 với cùng thời gian (F29).
  */
 export function CashbookPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -79,15 +80,18 @@ export function CashbookPage() {
       <p className="form-success" role="status">
         {notice}
       </p>
-      <PeriodPicker
-        period={period}
-        today={today}
-        onChange={(next: Period) => {
-          changeParams((params) => {
-            writePeriodParams(params, next)
-          })
-        }}
-      />
+      <div className="cashbook-toolbar">
+        <PeriodPicker
+          period={period}
+          today={today}
+          onChange={(next: Period) => {
+            changeParams((params) => {
+              writePeriodParams(params, next)
+            })
+          }}
+        />
+        <FundReportExportButton period={period} />
+      </div>
       <div className="filter-buttons" role="group" aria-label="Quỹ">
         {scopes.map((candidate) => (
           <button
