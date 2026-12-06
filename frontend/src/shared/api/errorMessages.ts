@@ -43,6 +43,23 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_PRICE: 'Giá bán từ 0 đến 999.999.999đ; giá vốn từ 0, tối đa 4 số lẻ',
   INVALID_DISCOUNT: 'Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ',
   INVALID_UNIT: 'Đơn vị tối đa 20 ký tự',
+  INVALID_NAME: 'Tên không được trống và không vượt số ký tự cho phép',
+  // Hình thức thanh toán, tài khoản (M20, M13)
+  FUND_NOT_FOUND: 'Không tìm thấy tài khoản này',
+  FUND_NAME_TAKEN: 'Đã có quỹ hoặc tài khoản cùng tên',
+  INVALID_BANK_DETAILS: 'Tên ngân hàng tối đa 100 ký tự, số tài khoản tối đa 30 ký tự',
+  INVALID_DEFAULT_FUND: 'Chọn một tài khoản đang dùng để nhận tiền',
+  DEFAULT_FUND_CANNOT_BE_DEACTIVATED:
+    'Đây là tài khoản mặc định. Đặt tài khoản khác làm mặc định trước khi ngừng dùng',
+  FUND_USED_BY_PAYMENT_METHOD:
+    'Có hình thức thanh toán đang nhận tiền vào tài khoản này. Đổi tài khoản của hình thức đó trước',
+  PAYMENT_METHOD_NOT_FOUND: 'Không tìm thấy hình thức thanh toán này',
+  PAYMENT_METHOD_NAME_TAKEN: 'Đã có hình thức thanh toán cùng tên',
+  PAYMENT_METHOD_KIND_LOCKED: 'Hình thức đã dùng để thu tiền nên không đổi loại được',
+  LAST_PAYMENT_METHOD: 'Phải còn ít nhất một hình thức thanh toán đang dùng',
+  // Khách hàng (M21)
+  CUSTOMER_NOT_FOUND: 'Không tìm thấy khách hàng này',
+  DEBTOR_NOT_IDENTIFIABLE: 'Khách được phép nợ phải có số điện thoại hoặc biển số, để tìm lại được',
   // Bán hàng (M03–M09): câu theo màn hình và mục 4.3
   INVALID_QUANTITY: 'Số lượng phải lớn hơn 0, tối đa 9.999,999 và tối đa 3 chữ số sau dấu phẩy',
   FRACTIONAL_QUANTITY_NOT_ALLOWED: 'Sản phẩm này chỉ bán số lượng nguyên',

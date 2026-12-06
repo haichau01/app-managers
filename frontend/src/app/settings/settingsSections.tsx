@@ -3,6 +3,8 @@ import type { RouteObject } from 'react-router'
 import { ShopSettingsPage } from '../../features/settings/ShopSettingsPage'
 import { AuditLogsPage } from '../../features/settings/audit-logs/AuditLogsPage'
 import { usersRoutes } from '../../features/settings/users/usersRoutes'
+import { FundsPage } from '../../features/car-wash/cashbook/FundsPage'
+import { PaymentMethodsPage } from '../../features/car-wash/cashbook/PaymentMethodsPage'
 import type { AppPage } from '../pages'
 
 export interface SettingsSection {
@@ -51,7 +53,12 @@ export const settingsSections: readonly SettingsSection[] = [
     element: <ShopSettingsPage />,
   }),
   section({ path: 'users', title: 'Người dùng', readyInPhase: 1, children: usersRoutes }),
-  section({ path: 'payment-methods', title: 'Hình thức thanh toán', readyInPhase: 2 }),
-  section({ path: 'funds', title: 'Tài khoản và quỹ', readyInPhase: 2 }),
+  section({
+    path: 'payment-methods',
+    title: 'Hình thức thanh toán',
+    readyInPhase: 2,
+    element: <PaymentMethodsPage />,
+  }),
+  section({ path: 'funds', title: 'Tài khoản và quỹ', readyInPhase: 2, element: <FundsPage /> }),
   section({ path: 'audit-logs', title: 'Nhật ký', readyInPhase: 1, element: <AuditLogsPage /> }),
 ]

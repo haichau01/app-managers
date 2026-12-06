@@ -166,24 +166,6 @@
   margin: 0;
 }
 
-/* Công tắc: cả dòng bấm được, cao 48 px */
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: var(--touch-target);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.switch input {
-  flex-shrink: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-  margin: 0;
-}
-
 .product-discounted-price {
   display: flex;
   flex-wrap: wrap;

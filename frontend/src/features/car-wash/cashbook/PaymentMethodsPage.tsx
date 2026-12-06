@@ -1,0 +1,126 @@
+import { useState } from 'react'
+import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { PageHeading } from '../../../shared/PageHeading'
+import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
+import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { cashbookApi, type FundSummary, type PaymentMethodSummary } from './cashbookApi'
+import { paymentMethodKindLabel } from './cashbookLabels'
+import { PaymentMethodSheet } from './PaymentMethodSheet'
+import { useCashbookAction, useFunds, usePaymentMethods } from './useCashbook'
+import './cashbook.css'
+
+/** M20, mục Hình thức thanh toán: tên, loại, tài khoản nhận tiền, thứ tự; thêm, sửa, ngừng dùng (F16). */
+export function PaymentMethodsPage() {
+  const methodsQuery = usePaymentMethods()
+  const fundsQuery = useFunds()
+  const state = combineScreenStates(
+    queryScreenState(methodsQuery),
+    queryScreenState(fundsQuery),
+    (methods, funds) => ({ methods, funds }),
+  )
+
+  return (
+    <div className="cashbook-settings">
+      <PageHeading title="Hình thức thanh toán" />
+      <ScreenStateView
+        state={state}
+        emptyMessage=""
+        onRetry={() => {
+          void methodsQuery.refetch()
+          void fundsQuery.refetch()
+        }}
+      >
+        {({ methods, funds }) => <PaymentMethodList methods={methods} funds={funds} />}
+      </ScreenStateView>
+    </div>
+  )
+}
+
+type EditingMethod =
+  { readonly kind: 'new' } | { readonly kind: 'edit'; readonly method: PaymentMethodSummary }
+
+function PaymentMethodList({
+  methods,
+  funds,
+}: {
+  methods: readonly PaymentMethodSummary[]
+  funds: readonly FundSummary[]
+}) {
+  const [editing, setEditing] = useState<EditingMethod | null>(null)
+  const action = useCashbookAction(
+    (input: { method: PaymentMethodSummary; action: 'deactivate' | 'activate' }) =>
+      cashbookApi.paymentMethodAction(input.method.id, input.action),
+  )
+
+  return (
+    <>
+      {action.error && (
+        <p className="form-error" role="alert">
+          {errorMessageOf(action.error)}
+        </p>
+      )}
+      <ul className="settings-rows">
+        {methods.map((method) => (
+          <li key={method.id} className="settings-row">
+            <div className="settings-row-text">
+              <span className="settings-row-name">{method.name}</span>
+              <span className="note">
+                {paymentMethodKindLabel(method.kind)} · {receivingFundLabel(method, funds)}
+              </span>
+              {!method.isActive && <span className="settings-label">Ngừng dùng</span>}
+            </div>
+            <div className="settings-row-actions">
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setEditing({ kind: 'edit', method })
+                }}
+              >
+                Sửa
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={action.isPending}
+                onClick={() => {
+                  action.mutate({ method, action: method.isActive ? 'deactivate' : 'activate' })
+                }}
+              >
+                {method.isActive ? 'Ngừng dùng' : 'Dùng lại'}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="button-primary full-width"
+        onClick={() => {
+          setEditing({ kind: 'new' })
+        }}
+      >
+        + Thêm hình thức
+      </button>
+      {editing !== null && (
+        <PaymentMethodSheet
+          method={editing.kind === 'edit' ? editing.method : null}
+          funds={funds}
+          onClose={() => {
+            setEditing(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+// 9.3: tiền mặt vào quỹ tiền mặt; chuyển khoản vào tài khoản đã chọn, trống là tài khoản mặc định lúc thu
+function receivingFundLabel(method: PaymentMethodSummary, funds: readonly FundSummary[]): string {
+  if (method.kind === 'CASH') {
+    return 'Vào quỹ tiền mặt'
+  }
+  const fund = funds.find((candidate) => candidate.id === method.defaultFundId)
+  return fund ? `Vào ${fund.name}` : 'Vào tài khoản mặc định lúc thu'
+}

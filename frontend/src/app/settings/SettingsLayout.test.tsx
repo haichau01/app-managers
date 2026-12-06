@@ -26,11 +26,11 @@ describe('SettingsLayout', () => {
     ])
   })
 
-  it('mục của giai đoạn sau báo giai đoạn sẽ có', () => {
+  it('mục Hình thức thanh toán mở màn của mục', () => {
     fakeApi({})
     renderApp('OWNER', '/settings/payment-methods')
 
-    expect(screen.getByText(/sẽ có ở giai đoạn 2/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hình thức thanh toán' })).toBeInTheDocument()
   })
 
   it('trang mục có nút quay lại danh sách cho điện thoại', async () => {
