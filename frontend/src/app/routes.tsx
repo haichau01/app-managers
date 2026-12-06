@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Outlet, type RouteObject } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
+import { OverviewPage } from '../features/car-wash/overview/OverviewPage'
 import { cashbookRoutes } from '../features/car-wash/cashbook/cashbookRoutes'
 import { categoriesRoutes } from '../features/car-wash/catalog/categories/categoriesRoutes'
 import { productsRoutes } from '../features/car-wash/catalog/products/productsRoutes'
@@ -26,6 +27,7 @@ import { settingsSections } from './settings/settingsSections'
 // Màn đã làm; trang còn lại hiện câu báo giai đoạn sẽ có
 const builtPages = new Map<string, ReactNode>([
   [appPages.changePassword.path, <ChangePasswordPage />],
+  [appPages.overview.path, <OverviewPage />],
 ])
 
 // Màn đã làm có trang con (thêm, chi tiết...); gắn cả cây đường dẫn dưới trang

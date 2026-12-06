@@ -153,13 +153,6 @@ describe('menu', () => {
 })
 
 describe('trang', () => {
-  it('trang chưa làm báo giai đoạn sẽ có', () => {
-    openApp('OWNER', '/')
-
-    expect(screen.getByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument()
-    expect(screen.getByText(/sẽ có ở giai đoạn 4/)).toBeInTheDocument()
-  })
-
   it.each(['/cashbook', '/more', '/settings', '/reports', '/products', '/inventory'])(
     'thu ngân mở %s thì báo không có quyền',
     (path) => {
