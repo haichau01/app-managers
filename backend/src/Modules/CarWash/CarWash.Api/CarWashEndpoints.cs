@@ -27,6 +27,7 @@ public static class CarWashEndpoints
         carWash.MapSalesCatalogEndpoints();
         carWash.MapOrderEndpoints();
         carWash.MapReportEndpoints();
+        carWash.MapOverviewEndpoints();
         return endpoints;
     }
 }

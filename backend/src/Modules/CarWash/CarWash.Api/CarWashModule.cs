@@ -45,6 +45,7 @@ public static class CarWashModule
         services.AddScoped<OrderViewService>();
         services.AddScoped<OrderListService>();
         services.AddScoped<SalesReportService>();
+        services.AddScoped<OverviewService>();
         return services;
     }
 }

@@ -102,6 +102,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Cảnh báo trùng số điện thoại (M21) | `ListPhoneMatches` | `GET /customers/phone-matches?phone&exceptCustomerId` | Cả hai vai trò |
 | Báo cáo theo thư mục (M15) | `GetCategoryReport` | `GET /reports/categories?from&to` | Chỉ chủ tiệm; có giá vốn, lợi nhuận |
 | Báo cáo theo hàng hoá (M16) | `GetProductReport` | `GET /reports/products?from&to&categoryId&search` | Chỉ chủ tiệm; thư mục lúc bán, thư mục cha gồm con |
+| Tổng quan (M02) | `GetOverview` | `GET /overview?from&to` | Cả hai vai trò; thu ngân chỉ hôm nay; cùng truy vấn với M08 |
 | Hoá đơn chứa một hàng hoá (M17) | `ListProductInvoices` | `GET /reports/products/{productId}/invoices?from&to&categoryId&sort&direction&page` | Chỉ chủ tiệm; tổng của mọi trang |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
 | Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
