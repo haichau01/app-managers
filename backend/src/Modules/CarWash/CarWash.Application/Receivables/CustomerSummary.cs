@@ -57,3 +57,6 @@ public sealed record DebtReceiptSummary(
 
 /// <summary>Khách khác có cùng số điện thoại, để M21 cảnh báo trùng (không chặn).</summary>
 public sealed record PhoneMatch(long Id, string Name);
+
+/// <summary>Một khách còn nợ ở báo cáo công nợ (mục 10.6): số hoá đơn còn nợ, tổng còn nợ, ngày của hoá đơn nợ cũ nhất.</summary>
+public sealed record Debtor(string Name, string? Phone, string? LicensePlate, int OwedInvoiceCount, long RemainingDebt, DateTimeOffset OldestDebtAt);

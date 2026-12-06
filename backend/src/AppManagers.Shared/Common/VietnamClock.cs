@@ -15,6 +15,9 @@ public static class VietnamClock
     public static DateOnly DateOf(DateTimeOffset instant) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, VietnamTimeZone).DateTime);
 
+    /// <summary>Giờ Việt Nam của một thời điểm, để ghi lên file xuất và bản in (mục 10.1).</summary>
+    public static DateTime LocalTimeOf(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, VietnamTimeZone).DateTime;
+
     /// <summary>
     /// Thời điểm 00:00 giờ Việt Nam của ngày, theo UTC. Lọc một ngày là từ đầu ngày đó đến trước đầu ngày sau.
     /// </summary>

@@ -12,6 +12,9 @@ public interface ICustomerQueries
     /// </summary>
     Task<CustomerListPage> ListAsync(BusinessLine businessLine, string? search, string filter, PageRequest page, CancellationToken cancellationToken);
 
+    /// <summary>Khách còn nợ của mảng theo tên như M21, tại lúc gọi (mục 10.6).</summary>
+    Task<IReadOnlyList<Debtor>> ListDebtorsAsync(BusinessLine businessLine, CancellationToken cancellationToken);
+
     /// <summary>Tổng nợ của mọi khách trong mảng (M21).</summary>
     Task<long> TotalDebtAsync(BusinessLine businessLine, CancellationToken cancellationToken);
 

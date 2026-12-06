@@ -36,6 +36,15 @@ public interface ICashbookQueries
         PageRequest page,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Giao dịch còn hiệu lực của mọi quỹ trong mảng, trong kỳ, cũ nhất trước: báo cáo quỹ không có phiếu đã huỷ (mục 10.2).
+    /// </summary>
+    Task<IReadOnlyList<FundEntryListItem>> ListActiveFundEntriesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        CancellationToken cancellationToken);
+
     /// <summary>Một phiếu quỹ của mảng; trống nếu không có.</summary>
     Task<FundEntryDetail?> FindFundEntryAsync(BusinessLine businessLine, long fundEntryId, CancellationToken cancellationToken);
 

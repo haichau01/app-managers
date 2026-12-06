@@ -72,3 +72,10 @@ public static class FundEntryKinds
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Api phải kiểm tra loại bằng IsKnown trước."),
     };
 }
+
+/// <summary>Chiều tiền của giao dịch quỹ như API gửi (từ vựng, phần "Giá trị enum").</summary>
+public static class FundDirections
+{
+    public const string In = "IN";
+    public const string Out = "OUT";
+}

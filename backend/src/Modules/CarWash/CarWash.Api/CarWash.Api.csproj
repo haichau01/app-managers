@@ -8,6 +8,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- File Excel của M19 (mục 10) -->
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
     <ProjectReference Include="../CarWash.Application/CarWash.Application.csproj" />
   </ItemGroup>

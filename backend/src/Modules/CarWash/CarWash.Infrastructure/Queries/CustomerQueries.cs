@@ -40,6 +40,34 @@ internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
         return new CustomerListPage([.. rows.Select(customer => Summary(customer, debts))], totalCount, page.Page, page.Size, TotalDebt: null);
     }
 
+    public async Task<IReadOnlyList<Debtor>> ListDebtorsAsync(BusinessLine businessLine, CancellationToken cancellationToken)
+    {
+        var debts = await InvoiceDebts.All(dbContext, businessLine)
+            .GroupBy(debt => debt.CustomerId)
+            .Select(group => new
+            {
+                CustomerId = group.Key,
+                OwedInvoiceCount = group.Count(),
+                RemainingDebt = group.Sum(debt => debt.Remaining),
+                OldestDebtAt = group.Min(debt => debt.CompletedAt),
+            })
+            .Join(
+                dbContext.Set<Customer>(),
+                debt => debt.CustomerId,
+                customer => customer.Id,
+                (debt, customer) => new { Customer = customer, debt.OwedInvoiceCount, debt.RemainingDebt, debt.OldestDebtAt })
+            .OrderBy(row => row.Customer.UnaccentedName)
+            .ThenBy(row => row.Customer.Id)
+            .ToListAsync(cancellationToken);
+        return [.. debts.Select(row => new Debtor(
+            row.Customer.Name,
+            row.Customer.Phone,
+            row.Customer.LicensePlate,
+            row.OwedInvoiceCount,
+            row.RemainingDebt,
+            row.OldestDebtAt))];
+    }
+
     public async Task<long> TotalDebtAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
         await InvoiceDebts.All(dbContext, businessLine).SumAsync(debt => (long?)debt.Remaining, cancellationToken) ?? 0;
 

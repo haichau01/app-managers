@@ -66,4 +66,13 @@
     -->
     <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.15" />
   </ItemGroup>
+
+  <ItemGroup Label="Xuất file">
+    <!--
+      MIT, bản 0.105.x còn ra bản đều. Tạo file Excel cho M19 (F29, F33, F43; mục 10). Kéo theo SixLabors.Fonts
+      (Apache-2.0) để đo độ rộng cột. Đã loại PDFsharp/MigraDoc, iText (AGPL), QuestPDF (giấy phép có điều kiện):
+      PDF lấy từ bản in của app (thiết kế 1.26).
+    -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
 </Project>

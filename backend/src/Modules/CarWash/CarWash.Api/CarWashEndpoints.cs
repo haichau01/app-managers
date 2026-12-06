@@ -1,5 +1,6 @@
 using CarWash.Api.Cashbook;
 using CarWash.Api.Catalog;
+using CarWash.Api.Exports;
 using CarWash.Api.Inventory;
 using CarWash.Api.Receivables;
 using CarWash.Api.Reports;
@@ -28,6 +29,7 @@ public static class CarWashEndpoints
         carWash.MapOrderEndpoints();
         carWash.MapReportEndpoints();
         carWash.MapOverviewEndpoints();
+        carWash.MapExportEndpoints();
         return endpoints;
     }
 }

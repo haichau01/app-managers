@@ -101,10 +101,38 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             .Skip(page.Skip)
             .Take(page.Size)
             .ToListAsync(cancellationToken);
+        var items = await ToListItemsAsync(rows, scopeFundIds, cancellationToken);
+        return new FundEntryListPage(items, totalCount, page.Page, page.Size);
+    }
+
+    public async Task<IReadOnlyList<FundEntryListItem>> ListActiveFundEntriesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        CancellationToken cancellationToken)
+    {
+        var fundIds = dbContext.Set<Fund>().Where(fund => fund.BusinessLine == businessLine).Select(fund => fund.Id);
+        var rows = await WithLinks(dbContext.Set<FundEntry>()
+                .AsNoTracking()
+                .Where(entry => fundIds.Contains(entry.FundId)
+                    && entry.Status == DocumentStatus.Active
+                    && entry.OccurredAt >= periodStart
+                    && entry.OccurredAt < periodEnd)
+                .OrderBy(entry => entry.OccurredAt)
+                .ThenBy(entry => entry.Id))
+            .ToListAsync(cancellationToken);
+        return await ToListItemsAsync(rows, [.. await fundIds.ToListAsync(cancellationToken)], cancellationToken);
+    }
+
+    private async Task<List<FundEntryListItem>> ToListItemsAsync(
+        List<FundEntryRow> rows,
+        IReadOnlyCollection<long> scopeFundIds,
+        CancellationToken cancellationToken)
+    {
         var fundNames = await FundNamesAsync(cancellationToken);
         var userNames = await UserNames.LoadAsync(dbContext, rows.Select(row => (long?)row.Entry.CreatedById), cancellationToken);
 
-        var items = rows.Select(row => new FundEntryListItem(
+        return [.. rows.Select(row => new FundEntryListItem(
             row.Entry.Id,
             row.Entry.Code,
             EnumDatabaseValues.From(row.Entry.Kind),
@@ -119,8 +147,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             row.InvoiceCode,
             userNames[row.Entry.CreatedById],
             EnumDatabaseValues.From(row.Entry.Status),
-            row.CounterpartFundId is { } otherId && scopeFundIds.Contains(otherId))).ToList();
-        return new FundEntryListPage(items, totalCount, page.Page, page.Size);
+            row.CounterpartFundId is { } otherId && scopeFundIds.Contains(otherId)))];
     }
 
     public async Task<FundEntryDetail?> FindFundEntryAsync(BusinessLine businessLine, long fundEntryId, CancellationToken cancellationToken)

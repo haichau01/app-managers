@@ -49,6 +49,8 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Chênh lệch (niêm yết − doanh thu thuần) | `Difference` | 6.1 quy tắc 7, M17 |
 | Chưa có giá vốn | `HasMissingCost` | 6.6 quy tắc 3 |
 | Bán trực tiếp ở thư mục cha | `IsDirect` | Dòng "Trực tiếp" ở M15 |
+| Xuất báo cáo, file xuất | `Export`, `ExportDocument` | M19; một mô hình cho cả Excel và bản in. Phần (sheet) là `ExportSection` |
+| Khách còn nợ ở báo cáo công nợ | `Debtor` | Mục 10.6 |
 | Tồn kho | `StockQuantity` | |
 | Mảng kinh doanh | `BusinessLine` | |
 | Hoá đơn | `Invoice` | Đơn đã hoàn tất, không có entity riêng |
@@ -104,6 +106,9 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Báo cáo theo hàng hoá (M16) | `GetProductReport` | `GET /reports/products?from&to&categoryId&search` | Chỉ chủ tiệm; thư mục lúc bán, thư mục cha gồm con |
 | Tổng quan (M02) | `GetOverview` | `GET /overview?from&to` | Cả hai vai trò; thu ngân chỉ hôm nay; cùng truy vấn với M08 |
 | Hoá đơn chứa một hàng hoá (M17) | `ListProductInvoices` | `GET /reports/products/{productId}/invoices?from&to&categoryId&sort&direction&page` | Chỉ chủ tiệm; tổng của mọi trang |
+| Xuất báo cáo quỹ (M19) | `ExportFunds` | `GET /exports/funds?from&to&parts=CASH,BANK_ACCOUNTS,TOTAL&format=XLSX|JSON` | Chỉ chủ tiệm; JSON cho bản in |
+| Xuất doanh thu 3 cấp (M19) | `ExportCategories`, `ExportProducts`, `ExportProductInvoices` | `GET /exports/report-categories`, `/exports/report-products`, `/exports/report-products/{productId}/invoices`; cùng tham số với `/reports/...` và `profit`, `format` | Chỉ chủ tiệm; mọi dòng, không chia trang |
+| Xuất công nợ, tồn kho (M19) | `ExportDebts`, `ExportStock` | `GET /exports/debts?format`, `/exports/stock?format` | Chỉ chủ tiệm; tại lúc xuất |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
 | Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
 

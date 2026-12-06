@@ -8,5 +8,8 @@ public sealed record PageRequest(int Page, int Size)
 {
     public const int DefaultSize = 50;
 
+    /// <summary>Mọi dòng trong một trang: file xuất luôn có toàn bộ dữ liệu theo bộ lọc (mục 10.1).</summary>
+    public static readonly PageRequest All = new(1, int.MaxValue);
+
     public int Skip => (Page - 1) * Size;
 }
