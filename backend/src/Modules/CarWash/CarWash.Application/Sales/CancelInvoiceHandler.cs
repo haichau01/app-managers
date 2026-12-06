@@ -21,9 +21,6 @@ public sealed class CancelInvoiceHandler(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    public const string CancelInvoiceAction = "CANCEL_INVOICE";
-    public const string RecreateInvoiceAction = "RECREATE_INVOICE";
-
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
     public Task CancelAsync(long orderId, string reason, SalesActor actor, CancellationToken cancellationToken) =>
@@ -64,8 +61,8 @@ public sealed class CancelInvoiceHandler(
                 orders.Add(recreated);
                 await unitOfWork.SaveChangesAsync(transactionToken);
                 auditLogger.Log(
-                    RecreateInvoiceAction,
-                    CancelDraftHandler.OrdersTable,
+                    SalesAudit.RecreateInvoiceAction,
+                    SalesAudit.OrdersTable,
                     invoice.Id,
                     null,
                     new { invoice.InvoiceCode, NewOrderId = recreated.Id, NewOrderCode = recreated.OrderCode });
@@ -107,8 +104,8 @@ public sealed class CancelInvoiceHandler(
         }
 
         auditLogger.Log(
-            CancelInvoiceAction,
-            CancelDraftHandler.OrdersTable,
+            SalesAudit.CancelInvoiceAction,
+            SalesAudit.OrdersTable,
             invoice.Id,
             new { Status = OrderStatuses.Completed },
             new { invoice.InvoiceCode, Status = OrderStatuses.Cancelled, invoice.CancelReason, RefundAmount = invoice.Payments.Sum(payment => payment.Amount) });

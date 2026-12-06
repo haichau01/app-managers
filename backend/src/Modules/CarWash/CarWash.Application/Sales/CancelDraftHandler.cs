@@ -15,9 +15,6 @@ public sealed class CancelDraftHandler(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    public const string CancelDraftAction = "CANCEL_DRAFT_ORDER";
-    public const string OrdersTable = "orders";
-
     public Task HandleAsync(long orderId, string? reason, SalesActor actor, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
@@ -35,7 +32,7 @@ public sealed class CancelDraftHandler(
                 }
 
                 order.CancelDraft(actor.UserId, reason, timeProvider.GetUtcNow());
-                auditLogger.Log(CancelDraftAction, OrdersTable, order.Id, null, new { order.OrderCode, order.CancelReason });
+                auditLogger.Log(SalesAudit.CancelDraftAction, SalesAudit.OrdersTable, order.Id, null, new { order.OrderCode, order.CancelReason });
             },
             cancellationToken);
 }

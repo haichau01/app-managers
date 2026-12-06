@@ -178,7 +178,8 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
 
         if (cashierToday is { } today && filter.Tab == OrderListTabs.Cancelled)
         {
-            // Bảng 2.2: thu ngân chỉ thấy hoá đơn bán và huỷ trong hôm nay, và đơn lưu tạm huỷ hôm nay
+            // Bảng 2.2: thu ngân chỉ thấy hoá đơn bán và huỷ trong hôm nay, và đơn lưu tạm huỷ hôm nay.
+            // Cùng quy tắc với OrderVisibility (mở đơn theo id): sửa ở đây thì sửa cả ở đó
             var todayStart = VietnamClock.StartOf(today);
             orders = orders.Where(order => order.CompletedAt == null || order.CompletedAt >= todayStart);
         }
