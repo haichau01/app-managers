@@ -17,5 +17,8 @@ public interface IFundEntryRepository
     /// <summary>Id phiếu thu quỹ của một phiếu thu nợ; trống nếu không có.</summary>
     Task<long?> FindIdByDebtReceiptAsync(long debtReceiptId, CancellationToken cancellationToken);
 
+    /// <summary>Phiếu chi tiền hàng của một phiếu nhập; trống nếu phiếu nhập không trả từ quỹ.</summary>
+    Task<long?> FindIdByStockDocumentAsync(long stockDocumentId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<FundEntry>> ListForChangeAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken);
 }

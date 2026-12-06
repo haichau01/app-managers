@@ -30,6 +30,8 @@ internal sealed class StockDocumentConfiguration : IEntityTypeConfiguration<Stoc
         builder.HasOne<Fund>().WithMany().HasForeignKey(document => document.FundId);
         builder.HasOne<User>().WithMany().HasForeignKey(document => document.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(document => document.CancelledById);
+        builder.HasMany(document => document.Lines).WithOne().HasForeignKey(line => line.StockDocumentId);
+        builder.Navigation(document => document.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasIndex(document => document.Code).IsUnique();
         builder.HasIndex(document => document.IdempotencyKey).IsUnique();

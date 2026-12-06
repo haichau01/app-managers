@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Catalog;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
+using CarWash.Domain.Inventory;
 using CarWash.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -37,10 +38,12 @@ internal sealed class CatalogQueries(AppDbContext dbContext) : ICatalogQueries
         (await dbContext.Set<Product>()
             .Where(product => dbContext.Set<Category>()
                 .Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine))
-            .Where(product => dbContext.Set<OrderLine>().Any(line => line.ProductId == product.Id))
+            .Where(product => dbContext.Set<OrderLine>().Any(line => line.ProductId == product.Id)
+                || dbContext.Set<StockMovement>().Any(movement => movement.ProductId == product.Id))
             .Select(product => product.Id)
             .ToListAsync(cancellationToken)).ToHashSet();
 
-    public Task<bool> ProductHasSalesAsync(long productId, CancellationToken cancellationToken) =>
-        dbContext.Set<OrderLine>().AnyAsync(line => line.ProductId == productId, cancellationToken);
+    public async Task<bool> ProductHasSalesAsync(long productId, CancellationToken cancellationToken) =>
+        await dbContext.Set<OrderLine>().AnyAsync(line => line.ProductId == productId, cancellationToken)
+        || await dbContext.Set<StockMovement>().AnyAsync(movement => movement.ProductId == productId, cancellationToken);
 }

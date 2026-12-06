@@ -89,6 +89,8 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
 | Thu nợ (M22) | `CollectDebt` | `POST /debt-receipts` | Cả hai vai trò; mã chống trùng `idempotencyKey` |
 | Huỷ phiếu thu nợ (M22) | `CancelDebtReceipt` | `POST /debt-receipts/{id}/cancel` | Chỉ chủ tiệm |
+| Lưu phiếu kho (M24) | `CreateStockDocument` | `POST /stock-documents` | Chỉ chủ tiệm; loại `PURCHASE`, `STOCKTAKE`, `OPENING`; mã chống trùng `idempotencyKey` |
+| Huỷ phiếu nhập (M24) | `CancelStockDocument` | `POST /stock-documents/{id}/cancel` | Chỉ chủ tiệm; kiểm kho, tồn ban đầu không huỷ |
 | Danh sách khách (M21) | `ListCustomers` | `GET /customers?search&filter=ALL|OWING&page` | Cả hai vai trò; tổng nợ chỉ chủ tiệm |
 | Cảnh báo trùng số điện thoại (M21) | `ListPhoneMatches` | `GET /customers/phone-matches?phone&exceptCustomerId` | Cả hai vai trò |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
@@ -194,6 +196,15 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Phiếu thu nợ không có | `DEBT_RECEIPT_NOT_FOUND` | `NotFound` |
 | Huỷ phiếu thu nợ đã huỷ (N33) | `DEBT_RECEIPT_ALREADY_CANCELLED` | `Conflict` |
 | Huỷ phiếu thu nợ đã trừ vào hoá đơn đã huỷ (6.5 quy tắc 4) | `DEBT_RECEIPT_ON_CANCELLED_INVOICE` | `Conflict` |
+| Phiếu kho không có dòng (M24) | `EMPTY_STOCK_DOCUMENT` | `Invalid` |
+| Kiểm kho, tồn ban đầu có hai dòng cùng hàng | `DUPLICATE_STOCK_LINE` | `Invalid` |
+| Giá một đơn vị ngoài 0 đến 999.999.999 (M24) | `INVALID_STOCK_UNIT_PRICE` | `Invalid` |
+| Phiếu kho cho hàng chưa theo dõi tồn kho | `STOCK_NOT_TRACKED` | `Conflict` |
+| Tồn đổi trong lúc kiểm (M24); kèm `productId`, `stockQuantity` | `STOCK_CHANGED` | `Conflict` |
+| Tồn ban đầu lần hai trong một lần bật theo dõi (6.6 quy tắc 8) | `OPENING_STOCK_NOT_ALLOWED` | `Conflict` |
+| Không có phiếu kho | `STOCK_DOCUMENT_NOT_FOUND` | `NotFound` |
+| Huỷ phiếu kiểm kho hoặc tồn ban đầu | `STOCK_DOCUMENT_NOT_PURCHASE` | `Conflict` |
+| Huỷ phiếu nhập đã huỷ | `STOCK_DOCUMENT_ALREADY_CANCELLED` | `Conflict` |
 | Ngừng dùng khách còn nợ (M21); kèm `remainingDebt` | `CUSTOMER_HAS_DEBT` | `Conflict` |
 | Lưu tạm hoặc thanh toán đơn không có dòng nào (M04) | `ORDER_EMPTY` | `Invalid` |
 | Ghi chú dòng quá 200 ký tự (M05) | `INVALID_NOTE` | `Invalid` |
@@ -251,6 +262,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Ghi nợ khi thanh toán: ghi trên hoá đơn, kèm khách và số nợ (M06, mục 11.5) | `RECORD_DEBT` |
 | Thu nợ (M22, mục 11.5) | `CREATE_DEBT_RECEIPT` |
 | Huỷ phiếu thu nợ (M22, mục 11.5) | `CANCEL_DEBT_RECEIPT` |
+| Lưu phiếu kho (M24, mục 11.5) | `CREATE_STOCK_DOCUMENT` |
+| Huỷ phiếu nhập (M24, mục 11.5) | `CANCEL_STOCK_DOCUMENT` |
 
 ## Giá trị enum
 

@@ -39,7 +39,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   CATEGORY_HAS_SALES: 'Thư mục đã có hàng bán nên không xoá được, chỉ ẩn được',
   // Sản phẩm (M11): câu theo mục 5.2
   PRODUCT_NOT_FOUND: 'Không tìm thấy sản phẩm này. Có thể máy khác vừa xoá',
-  PRODUCT_HAS_SALES: 'Sản phẩm đã có trong đơn nên không xoá được, chỉ ngừng bán được',
+  PRODUCT_HAS_SALES:
+    'Sản phẩm đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được',
   INVALID_PRICE: 'Giá bán từ 0 đến 999.999.999đ; giá vốn từ 0, tối đa 4 số lẻ',
   INVALID_DISCOUNT: 'Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ',
   INVALID_UNIT: 'Đơn vị tối đa 20 ký tự',

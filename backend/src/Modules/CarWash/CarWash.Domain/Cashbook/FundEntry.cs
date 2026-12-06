@@ -68,6 +68,33 @@ public sealed class FundEntry
     public const string PaymentVoucherCodePrefix = "PC";
 
     /// <summary>
+    /// F45: phiếu chi tiền hàng khi phiếu nhập chọn "Trả tiền từ quỹ" và tổng lớn hơn 0 (M24). Quỹ phải còn dùng, như phiếu tay (T43).
+    /// </summary>
+    public static FundEntry ForStockPurchase(string code, Fund fund, long stockDocumentId, long amount, string stockDocumentCode, long createdById, DateTimeOffset occurredAt)
+    {
+        if (!fund.IsActive)
+        {
+            throw CashbookErrors.FundInactive();
+        }
+
+        return new FundEntry
+        {
+            Code = code,
+            FundId = fund.Id,
+            Direction = FundDirection.Out,
+            Kind = FundEntryKind.StockPurchase,
+            Amount = amount,
+            OccurredAt = occurredAt,
+            Description = $"Nhập hàng {stockDocumentCode}",
+            StockDocumentId = stockDocumentId,
+            Status = DocumentStatus.Active,
+            CreatedById = createdById,
+            CreatedAt = occurredAt,
+            UpdatedAt = occurredAt,
+        };
+    }
+
+    /// <summary>
     /// Phiếu chi hoàn tiền khi huỷ hoá đơn (6.1 quy tắc 12): ngày huỷ, đúng quỹ đã nhận, một phiếu cho mỗi khoản thanh toán.
     /// Phiếu thu cũ giữ nguyên.
     /// </summary>
@@ -186,6 +213,17 @@ public sealed class FundEntry
         if (Kind != FundEntryKind.DebtCollection)
         {
             throw new InvalidOperationException("Chỉ phiếu thu nợ mới huỷ theo phiếu thu nợ.");
+        }
+
+        MarkCancelled(cancelledById, reason, now);
+    }
+
+    /// <summary>Huỷ phiếu chi cùng phiếu nhập (6.6 quy tắc 7): loại khỏi quỹ ở ngày của phiếu, như quy tắc 18.</summary>
+    public void CancelWithStockPurchase(long cancelledById, string reason, DateTimeOffset now)
+    {
+        if (Kind != FundEntryKind.StockPurchase)
+        {
+            throw new InvalidOperationException("Chỉ phiếu chi nhập hàng mới huỷ theo phiếu nhập.");
         }
 
         MarkCancelled(cancelledById, reason, now);

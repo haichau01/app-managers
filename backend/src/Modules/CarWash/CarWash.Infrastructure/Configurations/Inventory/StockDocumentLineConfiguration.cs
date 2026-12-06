@@ -17,7 +17,6 @@ internal sealed class StockDocumentLineConfiguration : IEntityTypeConfiguration<
         builder.Property(line => line.Quantity).HasPrecision(10, 3);
         builder.Property(line => line.BookQuantity).HasPrecision(13, 3);
 
-        builder.HasOne<StockDocument>().WithMany().HasForeignKey(line => line.StockDocumentId);
         builder.HasOne<Product>().WithMany().HasForeignKey(line => line.ProductId);
     }
 }

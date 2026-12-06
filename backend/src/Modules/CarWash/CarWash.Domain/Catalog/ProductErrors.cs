@@ -37,5 +37,5 @@ public static class ProductErrors
         new(BusinessRuleKind.Invalid, InvalidUnitCode, $"Đơn vị tối đa {maxLength} ký tự.");
 
     public static BusinessRuleException HasSales() =>
-        new(BusinessRuleKind.Conflict, HasSalesCode, "Sản phẩm đã có trong đơn nên không xoá được, chỉ ngừng bán được.");
+        new(BusinessRuleKind.Conflict, HasSalesCode, "Sản phẩm đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được.");
 }

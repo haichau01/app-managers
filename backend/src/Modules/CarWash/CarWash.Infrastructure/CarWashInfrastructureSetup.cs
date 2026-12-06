@@ -47,6 +47,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IFundEntryRepository, FundEntryRepository>();
         services.AddScoped<IStockMovementRepository, StockMovementRepository>();
+        services.AddScoped<IStockDocumentRepository, StockDocumentRepository>();
         services.AddScoped<ISalesQueries, SalesQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         return services;

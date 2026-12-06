@@ -17,9 +17,9 @@ public interface ICatalogQueries
     /// </summary>
     Task<bool> CategoryHasSalesAsync(long categoryId, CancellationToken cancellationToken);
 
-    /// <summary>Id các sản phẩm của mảng đã có trong đơn, ở mọi trạng thái đơn (M11: Xoá chỉ hiện khi chưa có).</summary>
+    /// <summary>Id các sản phẩm của mảng đã có trong đơn (mọi trạng thái) hoặc có biến động kho (M11: Xoá chỉ hiện khi chưa có).</summary>
     Task<IReadOnlySet<long>> ListProductIdsWithSalesAsync(BusinessLine businessLine, CancellationToken cancellationToken);
 
-    /// <summary>Có dòng đơn nào dùng sản phẩm này, ở mọi trạng thái đơn (F06).</summary>
+    /// <summary>Có dòng đơn nào (mọi trạng thái, F06) hoặc biến động kho nào dùng sản phẩm này; có thì không xoá để giữ lịch sử.</summary>
     Task<bool> ProductHasSalesAsync(long productId, CancellationToken cancellationToken);
 }

@@ -46,6 +46,12 @@ internal sealed class FundEntryRepository(AppDbContext dbContext) : IFundEntryRe
             .Select(entry => (long?)entry.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
+    public Task<long?> FindIdByStockDocumentAsync(long stockDocumentId, CancellationToken cancellationToken) =>
+        dbContext.Set<FundEntry>()
+            .Where(entry => entry.StockDocumentId == stockDocumentId)
+            .Select(entry => (long?)entry.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<FundEntry>> ListForChangeAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken) =>
         await dbContext.Set<FundEntry>()
             .Where(entry => fundEntryIds.Contains(entry.Id))

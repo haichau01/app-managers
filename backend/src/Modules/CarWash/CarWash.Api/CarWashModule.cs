@@ -1,6 +1,7 @@
 using AppManagers.Shared.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
+using CarWash.Application.Inventory;
 using CarWash.Application.Receivables;
 using CarWash.Application.Sales;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +31,7 @@ public static class CarWashModule
         services.AddScoped<SalesCatalogService>();
         services.AddScoped<SoldProducts>();
         services.AddScoped<OrderStock>();
+        services.AddScoped<StockDocumentService>();
         services.AddScoped<OrderLocks>();
         services.AddScoped<DraftContentBuilder>();
         services.AddScoped<ReceivingFunds>();
