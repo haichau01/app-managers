@@ -154,13 +154,13 @@ describe('menu', () => {
 
 describe('trang', () => {
   it('trang chưa làm báo giai đoạn sẽ có', () => {
-    openApp('OWNER', '/inventory')
+    openApp('OWNER', '/reports')
 
-    expect(screen.getByRole('heading', { name: 'Tồn kho' })).toBeInTheDocument()
-    expect(screen.getByText(/sẽ có ở giai đoạn 3/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Báo cáo' })).toBeInTheDocument()
+    expect(screen.getByText(/sẽ có ở giai đoạn 4/)).toBeInTheDocument()
   })
 
-  it.each(['/cashbook', '/more', '/settings', '/reports', '/products'])(
+  it.each(['/cashbook', '/more', '/settings', '/reports', '/products', '/inventory'])(
     'thu ngân mở %s thì báo không có quyền',
     (path) => {
       openApp('CASHIER', path)
