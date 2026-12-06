@@ -12,6 +12,13 @@
   max-width: 72rem;
 }
 
+/* Máy tính: danh sách đơn rộng bằng menu ngang như các trang danh sách khác (.list-page) */
+@media (min-width: 1200px) {
+  .orders-page {
+    max-width: none;
+  }
+}
+
 .orders-filters {
   display: flex;
   flex-wrap: wrap;

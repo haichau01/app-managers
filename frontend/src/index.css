@@ -356,6 +356,11 @@ select.text-input {
 /* Trang danh sách trên máy tính: không có thanh nút dưới màn, nên nút chính (.list-page-action)
    lên cùng hàng đầu với ô tìm hoặc nút chọn kỳ, bên phải; các phần khác chiếm cả hàng */
 @media (min-width: 1200px) {
+  /* Rộng bằng menu ngang, không để nửa phải màn trống. Thêm .app-content để thắng max-width riêng của từng trang */
+  .app-content .list-page {
+    max-width: none;
+  }
+
   .list-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
