@@ -81,6 +81,24 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Equal(1_500_000, forOwner[earlier.GetProperty("id").GetInt64()].GetProperty("amountDue").GetInt64());
     }
 
+    // Số trang quá lớn hay từ khoá quá dài là lỗi nhập, không làm máy chủ lỗi 500 hay quét bảng vô ích
+    [Theory]
+    [InlineData("/api/car-wash/customers?page=2147483647")]
+    [InlineData("/api/car-wash/customers?search=LONG")]
+    [InlineData("/api/car-wash/stock?page=2147483647")]
+    [InlineData("/api/car-wash/stock?search=LONG")]
+    [InlineData("/api/car-wash/stock/1/movements?page=2147483647")]
+    [InlineData("/api/car-wash/fund-entries?scope=TOTAL&from=2026-01-01&to=2026-01-01&page=2147483647")]
+    public async Task ListsRejectAPageTooLargeOrASearchTooLong(string path)
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+
+        var response = await owner.GetAsync(path.Replace("LONG", new string('a', 101), StringComparison.Ordinal));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("VALIDATION_FAILED", await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+
     // M21: lọc Đang nợ, kèm còn nợ và ngày nợ cũ nhất; tổng nợ chỉ chủ tiệm nhận
     [Fact]
     public async Task OwingFilterListsOnlyCustomersInDebtAndOnlyTheOwnerSeesTheTotal()

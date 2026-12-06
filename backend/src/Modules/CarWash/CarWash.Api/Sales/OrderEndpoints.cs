@@ -20,9 +20,6 @@ internal static class OrderEndpoints
     // M06 chia vài khoản; giới hạn để một yêu cầu không ghi hàng nghìn phiếu thu trong một transaction
     private const int MaxPayments = 20;
 
-    // Số trang lớn hơn thì phép tính vị trí bắt đầu tràn số; 100.000 trang × 50 dòng đủ cho mọi kỳ xem
-    private const int MaxPage = 100_000;
-
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var orders = endpoints.MapGroup("/orders");
@@ -90,11 +87,11 @@ internal static class OrderEndpoints
         CancellationToken cancellationToken)
     {
         var selectedTab = tab ?? OrderListTabs.Invoices;
-        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || page is < 1 or > MaxPage)
+        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || !ListQuery.IsValidPage(page) || !ListQuery.IsValidSearch(search))
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; trang từ 1 đến {MaxPage}."],
+                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; trang từ 1 đến {ListQuery.MaxPage}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."],
             });
         }
 

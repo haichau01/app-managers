@@ -23,6 +23,7 @@ import { useOrderList, usePaymentOptions } from './salesQueries'
 import { OpenDraftPrompt } from './OpenDraftPrompt'
 import { useOpenDraft } from './useOpenDraft'
 import './orders.css'
+import { maxSearchLength } from '../../common/listSearch'
 
 const tabs: readonly { tab: OrderListTab; label: string; emptyMessage: string }[] = [
   { tab: 'INVOICES', label: 'Hoá đơn', emptyMessage: 'Không có hoá đơn trong thời gian này' },
@@ -147,6 +148,7 @@ function SearchField({
         id="orders-search"
         className="text-input"
         type="search"
+        maxLength={maxSearchLength}
         value={text}
         placeholder="Tìm mã, biển số, tên, số điện thoại..."
         autoComplete="off"

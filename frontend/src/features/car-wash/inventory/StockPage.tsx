@@ -13,6 +13,7 @@ import type { StockFilter, StockItem, StockListFilter } from './inventoryApi'
 import { newStockDocumentPath, stockMovementsPath } from './inventoryPaths'
 import { useStockList } from './useInventory'
 import './inventory.css'
+import { maxSearchLength } from '../common/listSearch'
 
 // Gõ xong mới tìm, không gọi máy chủ sau mỗi chữ
 const searchDelayMs = 400
@@ -52,6 +53,7 @@ export function StockPage() {
           id="stock-search"
           className="text-input"
           type="search"
+          maxLength={maxSearchLength}
           value={search}
           placeholder="Tên hoặc mã, gõ không dấu cũng được"
           autoComplete="off"

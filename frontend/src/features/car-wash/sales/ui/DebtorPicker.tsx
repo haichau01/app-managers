@@ -5,6 +5,7 @@ import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
 import { customersApi, type CustomerSummary } from '../../customers/customersApi'
 import { CustomerSheet } from '../../customers/CustomerSheet'
 import { useCustomerList } from '../../customers/useCustomers'
+import { maxSearchLength } from '../../common/listSearch'
 
 // Gõ xong mới tìm, không gọi máy chủ sau mỗi chữ
 const searchDelayMs = 400
@@ -120,6 +121,7 @@ function DebtorSearch({
         id="debtor-search"
         className="text-input"
         type="search"
+        maxLength={maxSearchLength}
         value={search}
         placeholder="Tìm tên, số điện thoại, biển số..."
         autoComplete="off"

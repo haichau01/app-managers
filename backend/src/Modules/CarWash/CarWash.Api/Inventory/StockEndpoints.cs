@@ -32,9 +32,9 @@ internal static class StockEndpoints
         CancellationToken cancellationToken)
     {
         var selectedFilter = filter ?? StockFilters.All;
-        if (!StockFilters.IsKnown(selectedFilter) || page is < 1)
+        if (!StockFilters.IsKnown(selectedFilter) || !ListQuery.IsValidPage(page) || !ListQuery.IsValidSearch(search))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Bộ lọc là ALL hoặc OUT_OF_STOCK; trang bắt đầu từ 1."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"Bộ lọc là ALL hoặc OUT_OF_STOCK; trang từ 1 đến {ListQuery.MaxPage}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
         }
 
         return Results.Ok(await service.ListStockAsync(new StockListFilter(search, categoryId, selectedFilter, page ?? 1), cancellationToken));
@@ -43,9 +43,9 @@ internal static class StockEndpoints
     /// <param name="page">Trang, từ 1.</param>
     private static async Task<IResult> ListMovementsAsync(long productId, int? page, StockViewService service, CancellationToken cancellationToken)
     {
-        if (page is < 1)
+        if (!ListQuery.IsValidPage(page))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["page"] = ["Trang bắt đầu từ 1."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["page"] = [$"Trang từ 1 đến {ListQuery.MaxPage}."] });
         }
 
         return Results.Ok(await service.ListMovementsAsync(productId, page ?? 1, cancellationToken));

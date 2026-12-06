@@ -53,9 +53,9 @@ internal static class FundEntryEndpoints
             errors["kind"] = ["Loại giao dịch không có."];
         }
 
-        if (page is < 1)
+        if (!ListQuery.IsValidPage(page))
         {
-            errors["page"] = ["Trang bắt đầu từ 1."];
+            errors["page"] = [$"Trang từ 1 đến {ListQuery.MaxPage}."];
         }
 
         if (errors.Count > 0)

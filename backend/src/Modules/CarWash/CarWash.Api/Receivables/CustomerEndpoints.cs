@@ -42,9 +42,9 @@ internal static class CustomerEndpoints
         CancellationToken cancellationToken)
     {
         var selectedFilter = filter ?? CustomerFilters.All;
-        if (!CustomerFilters.IsKnown(selectedFilter) || page is < 1)
+        if (!CustomerFilters.IsKnown(selectedFilter) || !ListQuery.IsValidPage(page) || !ListQuery.IsValidSearch(search))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Bộ lọc là ALL hoặc OWING; trang bắt đầu từ 1."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"Bộ lọc là ALL hoặc OWING; trang từ 1 đến {ListQuery.MaxPage}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
         }
 
         // M21: tổng nợ chỉ chủ tiệm thấy
