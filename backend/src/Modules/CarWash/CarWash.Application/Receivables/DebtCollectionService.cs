@@ -54,6 +54,7 @@ public sealed class DebtCollectionService(
                     throw CustomerErrors.NotFound();
                 }
 
+                await EnsureNoNewOwedInvoiceAsync(customer.Id, sent, orderIds, transactionToken);
                 var debts = await debtReceipts.ListInvoiceDebtsAsync(customer.Id, orderIds, transactionToken);
                 var fund = (await receivingFunds.ResolveAsync([new ReceivingFundRequest(input.PaymentMethodId, input.FundId)], transactionToken))[0];
 
@@ -103,6 +104,22 @@ public sealed class DebtCollectionService(
         mode == AllocationMode.SingleInvoice
             ? input.OrderId ?? throw new ArgumentException("Api phải kiểm tra MOT_HOA_DON có hoá đơn.", nameof(input))
             : null;
+
+    // Danh sách hoá đơn còn nợ đọc trước khi khoá: huỷ phiếu thu nợ hay bán ghi nợ xong giữa chừng thì có thêm hoá đơn còn
+    // nợ chưa khoá. Không khoá thêm đơn sau khi đã khoá khách (ngược thứ tự mục 5), mà báo số nợ đã đổi để M22 tải lại
+    private async Task EnsureNoNewOwedInvoiceAsync(long customerId, SentContent sent, IReadOnlyList<long> lockedOrderIds, CancellationToken cancellationToken)
+    {
+        if (sent.SelectedOrderId is not null)
+        {
+            return;
+        }
+
+        var owedNow = await debtReceipts.ListOwedOrderIdsAsync(customerId, cancellationToken);
+        if (owedNow.Except(lockedOrderIds).Any())
+        {
+            throw DebtErrors.DebtExceeded(await debtReceipts.RemainingDebtAsync(customerId, cancellationToken));
+        }
+    }
 
     private static DebtReceiptResult Replay(SentContent sent, DebtReceipt recorded)
     {

@@ -6,6 +6,7 @@ using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Common;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 using static AppManagers.IntegrationTests.Http.SalesTestClient;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -21,11 +22,13 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
 
     private readonly WebApplicationFactory<Program> _app;
     private readonly SalesTestClient _sales;
+    private readonly string _ownerConnectionString;
 
     public DebtCollectionEndpointsTests(MigratedDatabaseFixture database)
     {
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
         _sales = new SalesTestClient(_app, new AuthTestServices(database), database.ConnectionString);
+        _ownerConnectionString = database.ConnectionString;
     }
 
     private static DateOnly Today => VietnamClock.DateOf(DateTimeOffset.UtcNow);
@@ -119,6 +122,60 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
             var rejected = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
             Assert.Equal("DEBT_EXCEEDED", await ApiTestClient.ReadErrorCodeAsync(rejected));
         }
+    }
+
+    // 6.5 quy tắc 3, mục 5 thiết kế source base: phiếu thu nợ của hoá đơn cũ bị huỷ đúng lúc đang thu nợ thì không được bỏ
+    // qua hoá đơn cũ đó; máy chủ báo số nợ đã đổi để M22 tải lại
+    [Fact]
+    public async Task DebtReopenedWhileCollectingIsNotSkipped()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var (customerId, _) = await SellOnDebtAsync(owner, setup);
+        var paidOff = await CollectAsync(owner, TransferCollection(setup, customerId, 1_000_000));
+        await CheckoutAsync(owner, new
+        {
+            order = SampleOrder(Guid.NewGuid().ToString(), setup),
+            paymentAttemptId = Guid.NewGuid().ToString(),
+            expectedAmountDue = 1_500_000,
+            payments = new[] { Cash(setup, 500_000) },
+            debtCustomerId = customerId,
+        });
+
+        // Giả một lần huỷ phiếu thu nợ đang chạy: giữ khoá khách như DebtReceiptCancellationService rồi huỷ phiếu
+        await using var connection = new NpgsqlConnection(_ownerConnectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var cancelling = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var command = new NpgsqlCommand(
+            """
+            SELECT id FROM customers WHERE id = @customerId FOR UPDATE;
+            UPDATE debt_receipts SET status = 'CANCELLED', cancel_reason = 'Thu nhầm', cancelled_at = now(), cancelled_by_id = created_by_id
+            WHERE id = @receiptId;
+            """,
+            connection,
+            cancelling))
+        {
+            command.Parameters.AddWithValue("customerId", customerId);
+            command.Parameters.AddWithValue("receiptId", paidOff.GetProperty("id").GetInt64());
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        // Tiền mặt dư thì thối, nên nếu bỏ qua hoá đơn cũ máy chủ vẫn nhận và thối nhầm 500.000đ
+        var collecting = owner.SendAsync(HttpMethod.Post, DebtReceiptsPath, new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(),
+            customerId,
+            paymentMethodId = setup.CashMethodId,
+            received = 1_500_000,
+            allocationMode = "OLDEST_FIRST",
+        });
+        await WaitUntilALockIsAwaitedAsync();
+        await cancelling.CommitAsync(cancellationToken);
+        var response = await collecting;
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("DEBT_EXCEEDED", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
     // M22: trừ vào một hoá đơn phải là hoá đơn còn nợ của chính khách đó
@@ -221,6 +278,22 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
     }
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    // Chờ tới khi PostgreSQL thấy một khoá đang đợi; không đoán bằng thời gian
+    private async Task WaitUntilALockIsAwaitedAsync()
+    {
+        using var giveUp = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        giveUp.CancelAfter(TimeSpan.FromSeconds(10));
+        await using var connection = new NpgsqlConnection(_ownerConnectionString);
+        await connection.OpenAsync(giveUp.Token);
+        await using var command = new NpgsqlCommand(
+            "SELECT count(*)::int FROM pg_locks WHERE NOT granted AND pid IN (SELECT pid FROM pg_stat_activity WHERE datname = current_database())",
+            connection);
+        while ((int)(await command.ExecuteScalarAsync(giveUp.Token))! == 0)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(20), giveUp.Token);
+        }
+    }
 
     // Đơn mẫu 1.500.000đ, trả trước 500.000đ tiền mặt, ghi nợ 1.000.000đ (ví dụ 6.5)
     private static async Task<(long CustomerId, JsonElement Invoice)> SellOnDebtAsync(ApiTestClient owner, Setup setup)
