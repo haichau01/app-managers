@@ -26,4 +26,27 @@ public sealed class StockMovement
     public long? StockDocumentId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
+
+    internal static StockMovement Create(
+        long productId,
+        StockMovementKind kind,
+        decimal quantity,
+        decimal unitCostPrice,
+        decimal stockQuantityAfter,
+        decimal costPriceAfter,
+        long? orderId,
+        long? stockDocumentId,
+        DateTimeOffset now) =>
+        new()
+        {
+            ProductId = productId,
+            Kind = kind,
+            Quantity = quantity,
+            UnitCostPrice = unitCostPrice,
+            StockQuantityAfter = stockQuantityAfter,
+            CostPriceAfter = costPriceAfter,
+            OrderId = orderId,
+            StockDocumentId = stockDocumentId,
+            CreatedAt = now,
+        };
 }

@@ -85,6 +85,22 @@ public sealed class Product
 
     public void Resume(DateTimeOffset now) => ChangeStatus(ProductStatus.OnSale, now);
 
+    /// <summary>Bật theo dõi kho (F44). Mốc bật dùng để kiểm tra tồn ban đầu (mục 6.6 quy tắc 8).</summary>
+    public void StartStockTracking(DateTimeOffset now)
+    {
+        IsStockTracked = true;
+        StockTrackedSince = now;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Chỉ Inventory.StockLedger gọi, kèm một biến động kho.</summary>
+    internal void ApplyStock(decimal stockQuantity, decimal costPrice, DateTimeOffset now)
+    {
+        StockQuantity = stockQuantity;
+        CostPrice = costPrice;
+        UpdatedAt = now;
+    }
+
     private void Apply(ProductDetails details, DateTimeOffset now)
     {
         CategoryId = details.CategoryId;

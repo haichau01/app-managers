@@ -9,4 +9,7 @@ public static class MoneyRounding
 {
     // Math.Round mặc định làm tròn 0,5 về số chẵn (2,5 thành 2), trái mục 6.1; nên luôn ghi rõ AwayFromZero
     public static long ToWholeDong(decimal amount) => (long)decimal.Round(amount, 0, MidpointRounding.AwayFromZero);
+
+    /// <summary>Giá vốn một đơn vị giữ 4 số lẻ (mục 6.6 quy tắc 1, gia_von decimal(15,4)).</summary>
+    public static decimal ToCostPrice(decimal costPrice) => decimal.Round(costPrice, 4, MidpointRounding.AwayFromZero);
 }
