@@ -21,7 +21,7 @@ public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository
 
     /// <summary>
     /// Quy tắc 4: chỉ cộng lại biến động bán của hoá đơn này; dòng bán lúc chưa theo dõi kho không có biến động nên không đổi kho
-    /// (NT26). Hàng đang tắt theo dõi thì không cộng. Khoá sản phẩm ở đây (bậc 6, sau khi đã khoá đơn).
+    /// (NT26). Hàng đang tắt theo dõi, hoặc bán từ lần theo dõi trước, thì không cộng. Khoá sản phẩm ở đây (bậc 6, sau khi đã khoá đơn).
     /// </summary>
     public async Task PutBackAsync(long orderId, DateTimeOffset now, CancellationToken transactionToken)
     {
@@ -29,7 +29,7 @@ public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository
         var productIds = sales.Select(sale => sale.ProductId).Distinct().ToList();
         await carWashLocks.LockProductsAsync(productIds, transactionToken);
         var productsById = await LoadAsync(productIds, transactionToken);
-        foreach (var sale in sales.Where(sale => productsById[sale.ProductId].IsStockTracked))
+        foreach (var sale in sales.Where(sale => productsById[sale.ProductId].TracksStockSince(sale.CreatedAt)))
         {
             movements.Add(StockLedger.CancelSale(productsById[sale.ProductId], -sale.Quantity, sale.UnitCostPrice, orderId, now));
         }

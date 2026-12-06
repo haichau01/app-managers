@@ -128,7 +128,7 @@ public sealed class StockDocument
     ];
 
     /// <summary>
-    /// 6.6 quy tắc 7: chỉ huỷ phiếu nhập; trừ số đã nhập, bỏ khỏi giá vốn bình quân. Hàng đã tắt theo dõi thì không đổi kho,
+    /// 6.6 quy tắc 7: chỉ huỷ phiếu nhập; trừ số đã nhập, bỏ khỏi giá vốn bình quân. Hàng đã tắt theo dõi, hoặc phiếu của lần theo dõi trước, thì không đổi kho,
     /// như huỷ hoá đơn (quy tắc 4). Phiếu chi đi kèm do use case huỷ.
     /// </summary>
     public IReadOnlyList<StockMovement> CancelPurchase(long cancelledById, string reason, IReadOnlyDictionary<long, Product> products, DateTimeOffset now)
@@ -151,7 +151,7 @@ public sealed class StockDocument
         return
         [
             .. _lines
-                .Where(line => products[line.ProductId].IsStockTracked)
+                .Where(line => products[line.ProductId].TracksStockSince(CreatedAt))
                 .Select(line => StockLedger.CancelPurchase(products[line.ProductId], line.Quantity, line.UnitPrice, Id, now)),
         ];
     }

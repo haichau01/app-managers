@@ -69,6 +69,61 @@ public sealed class StockDocumentEndpointsTests : IClassFixture<MigratedDatabase
         Assert.Equal((10m, 200_000m), await StockAsync(owner, setup.OilId));
     }
 
+    // 6.6 quy tắc 4 (1.24): tồn 10, bán 2, kiểm kho về 0, tắt, bật, tồn ban đầu 5, huỷ hoá đơn cũ: tồn vẫn 5
+    [Fact]
+    public async Task CancellingASaleFromAnEarlierTrackingPeriodKeepsTheNewOpeningStock()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        await CreateAsync(owner, Opening(setup.OilId, "10", 200_000, book: "0"));
+        var invoiceId = await SellOilAsync(owner, setup, "2");
+        await CreateAsync(owner, Stocktake(setup.OilId, "0", book: "8"));
+        await StopTrackingAsync(owner, setup.OilId);
+        await StartTrackingAsync(owner, setup.OilId);
+        await CreateAsync(owner, Opening(setup.OilId, "5", 220_000, book: "0"));
+
+        await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/{invoiceId}/cancel-invoice", new { reason = "Nhập sai giá" });
+
+        Assert.Equal((5m, 220_000m), await StockAsync(owner, setup.OilId));
+    }
+
+    // 6.6 quy tắc 7 (1.24): huỷ phiếu nhập của lần theo dõi trước không trừ vào tồn mới, vẫn huỷ phiếu chi đi kèm
+    [Fact]
+    public async Task CancellingAPurchaseFromAnEarlierTrackingPeriodKeepsTheNewOpeningStock()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        var purchase = await CreateAsync(owner, Purchase(setup.OilId, "5", 200_000, setup.AccountId));
+        await CreateAsync(owner, Stocktake(setup.OilId, "0", book: "5"));
+        await StopTrackingAsync(owner, setup.OilId);
+        await StartTrackingAsync(owner, setup.OilId);
+        await CreateAsync(owner, Opening(setup.OilId, "5", 220_000, book: "0"));
+
+        await CancelAsync(owner, purchase);
+
+        Assert.Equal((5m, 220_000m), await StockAsync(owner, setup.OilId));
+        Assert.Equal("CANCELLED", (await PurchaseVouchersAsync(owner, setup.AccountId)).Single().GetProperty("status").GetString());
+    }
+
+    // 6.6 quy tắc 7 (1.24): hàng đang tắt theo dõi thì huỷ phiếu nhập không đổi kho, vẫn huỷ phiếu chi đi kèm
+    [Fact]
+    public async Task CancellingAPurchaseWhileTrackingIsOffLeavesStockAndCancelsTheVoucher()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        var purchase = await CreateAsync(owner, Purchase(setup.OilId, "5", 200_000, setup.AccountId));
+        await CreateAsync(owner, Stocktake(setup.OilId, "0", book: "5"));
+        await StopTrackingAsync(owner, setup.OilId);
+
+        await CancelAsync(owner, purchase);
+
+        Assert.Equal(0m, (await StockAsync(owner, setup.OilId)).Stock);
+        Assert.Equal("CANCELLED", (await PurchaseVouchersAsync(owner, setup.AccountId)).Single().GetProperty("status").GetString());
+    }
+
     // 6.6 quy tắc 8 (N29): bật theo dõi, bán 2 lít (tồn −2), đếm còn 10 lít: tồn 10. Chỉ một lần mỗi lần bật theo dõi
     [Fact]
     public async Task OpeningStockIsTheCountAfterSellingFirstAndOnlyOnce()
@@ -305,6 +360,12 @@ public sealed class StockDocumentEndpointsTests : IClassFixture<MigratedDatabase
     private static async Task StartTrackingAsync(ApiTestClient owner, long productId)
     {
         var response = await owner.SendAsync(HttpMethod.Post, $"{ProductsPath}/{productId}/start-stock-tracking");
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    private static async Task StopTrackingAsync(ApiTestClient owner, long productId)
+    {
+        var response = await owner.SendAsync(HttpMethod.Post, $"{ProductsPath}/{productId}/stop-stock-tracking");
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 

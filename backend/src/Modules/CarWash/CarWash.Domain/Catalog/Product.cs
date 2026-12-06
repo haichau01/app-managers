@@ -117,6 +117,12 @@ public sealed class Product
         UpdatedAt = now;
     }
 
+    /// <summary>
+    /// Đang theo dõi kho liên tục từ lúc <paramref name="moment"/>. Huỷ hoá đơn, phiếu nhập của lần theo dõi trước không đổi tồn
+    /// của lần theo dõi mới (mục 6.6 quy tắc 4, 7).
+    /// </summary>
+    public bool TracksStockSince(DateTimeOffset moment) => IsStockTracked && StockTrackedSince <= moment;
+
     /// <summary>Chỉ Inventory.StockLedger gọi, kèm một biến động kho.</summary>
     internal void ApplyStock(decimal stockQuantity, decimal costPrice, DateTimeOffset now)
     {
