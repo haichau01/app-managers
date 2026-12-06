@@ -211,3 +211,12 @@
 .order-actions .button-danger {
   margin-top: 1.5rem;
 }
+
+/* Phiếu quỹ của đơn mở chi tiết phiếu (M09 → M14); mỗi dòng nằm riêng một mục nên bỏ đường kẻ */
+.order-fund-entry {
+  min-height: var(--touch-target);
+  padding: 0.5rem 0;
+  border-bottom: none;
+  color: inherit;
+  text-decoration: none;
+}

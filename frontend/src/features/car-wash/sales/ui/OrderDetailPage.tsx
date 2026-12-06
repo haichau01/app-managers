@@ -7,6 +7,9 @@ import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
+import { fundEntryDetailPath } from '../../cashbook/cashbookPaths'
+import { collectDebtPath } from '../../customers/customersPaths'
 import { lineDiscountOf, orderDiscountOf } from '../domain/draftOrder'
 import type { OrderDetail, OrderFundEntry } from '../salesApi'
 import { orderDetailPath, ordersPath } from '../salesPaths'
@@ -21,10 +24,15 @@ import './orders.css'
 export function OrderDetailPage() {
   const orderId = Number(useParams().orderId)
   const orderQuery = useOrder(orderId)
+  // M22 thu nợ xong thì về đây kèm câu báo
+  const [notice] = useNoticeFromPreviousPage()
 
   return (
     <div className="order-detail-page">
       <BackLink to={ordersPath} label="Đơn hàng" />
+      <p className="form-success" role="status">
+        {notice}
+      </p>
       <ScreenStateView
         state={queryScreenState(orderQuery)}
         emptyMessage=""
@@ -57,6 +65,7 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
           <PaymentsSection order={order} />
           {isOwner && order.status !== 'DRAFT' && <FundEntriesSection orderId={order.id} />}
           <HistorySection order={order} />
+          <DebtCollectionLink order={order} />
           <OrderActions order={order} isOwner={isOwner} onCancel={setCancelMode} />
         </div>
       </div>
@@ -172,7 +181,7 @@ function TotalsSection({ order }: { order: OrderDetail }) {
 }
 
 function PaymentsSection({ order }: { order: OrderDetail }) {
-  if (order.payments.length === 0) {
+  if (order.payments.length === 0 && order.debtAmount === 0) {
     return null
   }
   return (
@@ -187,6 +196,12 @@ function PaymentsSection({ order }: { order: OrderDetail }) {
             <dd className="amount">{formatMoney(payment.amount)}</dd>
           </div>
         ))}
+        {order.debtAmount > 0 && (
+          <div>
+            <dt>Ghi nợ{order.customerName && ` (${order.customerName})`}</dt>
+            <dd className="amount">{formatMoney(order.debtAmount)}</dd>
+          </div>
+        )}
       </dl>
     </section>
   )
@@ -220,18 +235,20 @@ function FundEntriesSection({ orderId }: { orderId: number }) {
 function FundEntryRow({ entry }: { entry: OrderFundEntry }) {
   const sign = entry.direction === 'IN' ? '+' : '−'
   return (
-    <li className="order-line">
-      <span className="order-line-name">
-        {entry.code} · {entry.kind === 'SALE' ? 'Thu bán hàng' : 'Chi hoàn tiền'}
-      </span>
-      <span className={`amount fund-entry-${entry.direction.toLowerCase()}`}>
-        {sign}
-        {formatMoney(entry.amount)}
-      </span>
-      <span className="note">
-        {entry.fundName} · {formatDateTime(entry.occurredAt)}
-        {entry.status === 'CANCELLED' && ' · Đã huỷ'}
-      </span>
+    <li>
+      <Link className="order-line order-fund-entry" to={fundEntryDetailPath(entry.id)}>
+        <span className="order-line-name">
+          {entry.code} · {entry.kind === 'SALE' ? 'Thu bán hàng' : 'Chi hoàn tiền'}
+        </span>
+        <span className={`amount fund-entry-${entry.direction.toLowerCase()}`}>
+          {sign}
+          {formatMoney(entry.amount)}
+        </span>
+        <span className="note">
+          {entry.fundName} · {formatDateTime(entry.occurredAt)}
+          {entry.status === 'CANCELLED' && ' · Đã huỷ'}
+        </span>
+      </Link>
     </li>
   )
 }
@@ -326,4 +343,19 @@ function OrderActions({ order, isOwner, onCancel }: OrderActionsProps) {
     )
   }
   return null
+}
+
+/**
+ * M09: Thu nợ khi hoá đơn có ghi nợ, cả hai vai trò. Đơn không có số còn nợ, nên hoá đơn đã thu hết nợ vẫn hiện nút; M22
+ * báo "Hoá đơn này đã hết nợ".
+ */
+function DebtCollectionLink({ order }: { order: OrderDetail }) {
+  if (order.status !== 'COMPLETED' || order.debtAmount === 0 || order.customerId === null) {
+    return null
+  }
+  return (
+    <Link className="button-primary full-width" to={collectDebtPath(order.customerId, order.id)}>
+      Thu nợ
+    </Link>
+  )
 }

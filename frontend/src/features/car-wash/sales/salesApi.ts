@@ -105,6 +105,10 @@ export interface OrderDetail {
   readonly amountDue: number
   readonly cashReceived: number
   readonly changeAmount: number
+  /** Khách ghi nợ (F41); trống nếu thu đủ. */
+  readonly customerId: number | null
+  /** Phần ghi nợ lúc hoàn tất (9.3, ghi_no). */
+  readonly debtAmount: number
   readonly createdAt: string
   readonly createdByName: string
   readonly completedAt: string | null

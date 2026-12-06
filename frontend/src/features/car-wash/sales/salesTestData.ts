@@ -63,6 +63,8 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     amountDue: 100_000,
     cashReceived: 0,
     changeAmount: 0,
+    customerId: null,
+    debtAmount: 0,
     createdAt: '2026-12-06T03:00:00Z',
     createdByName: 'Lan',
     completedAt: null,
