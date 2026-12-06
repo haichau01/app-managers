@@ -53,13 +53,11 @@ html {
   color: var(--color-text-muted);
 }
 
-/* Mục đang mở: màu chính trên nền nhạt (8.1), kèm gạch chân để không chỉ dựa vào màu */
+/* Mục đang mở: màu chính trên nền nhạt (8.1), kèm chữ đậm để không chỉ dựa vào màu */
 .menu-link.active {
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* Tạo đơn là nút chính của menu (8.3) */
@@ -137,7 +135,7 @@ html {
     max-width: var(--layout-max-width);
     min-height: 4rem;
     margin: 0 auto;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 1.5rem;
     gap: var(--touch-gap);
   }
 
@@ -148,7 +146,9 @@ html {
     align-items: center;
     gap: var(--touch-gap);
     /* Chừa chỗ cho viền focus, vì vùng cuộn cắt mọi thứ tràn ra ngoài */
-    padding: 4px;
+    padding: 5px;
+    /* Kéo sang trái bằng lề trong của hàng và của mục, để chữ "Tổng quan" thẳng mép với nội dung trang */
+    margin-left: calc(-5px - 0.75rem);
     overflow-x: auto;
     scrollbar-width: thin;
   }
@@ -180,7 +180,9 @@ html {
     display: none;
   }
 
+  /* Lề hai bên bằng lề của menu ngang để mép trái nội dung thẳng với chữ "Tổng quan" */
   .app-content {
+    padding-inline: 1.5rem;
     padding-bottom: 1rem;
   }
 

@@ -382,6 +382,21 @@ select.text-input {
     width: auto;
     max-width: none;
   }
+
+  /* Nút trong ô hành động giữ đủ chữ trên một dòng ("Nhập hàng" không bị gãy đôi) */
+  .list-page > .list-page-action > * {
+    white-space: nowrap;
+  }
+
+  /* Nút chọn kỳ chỉ rộng vừa chữ, không kéo dài hết hàng khi trang không có ô tìm (M12) */
+  .list-page > .period-button {
+    justify-self: start;
+  }
+
+  /* Màn rộng đủ chỗ: thư mục xuống hàng, không cuộn ngang (chuột khó cuộn ngang) */
+  .filter-scroll {
+    flex-wrap: wrap;
+  }
 }
 
 .filter-button {
