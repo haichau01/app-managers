@@ -22,6 +22,7 @@ public sealed class CheckoutHandler(
     PaymentParts paymentParts,
     IOrderRepository orders,
     IFundEntryRepository fundEntries,
+    OrderStock orderStock,
     ICodeGenerator codeGenerator,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
@@ -122,8 +123,9 @@ public sealed class CheckoutHandler(
             orders.RemoveLines(order.CompleteDraft(codes[0], command.PaymentAttemptId, content, command.ExpectedAmountDue, parts, debtor, actor.UserId, now));
         }
 
-        // Lưu để có id khoản thanh toán cho phiếu thu (9.3: phiếu BAN_HANG trỏ tới khoản thanh toán)
+        // Lưu để có id khoản thanh toán cho phiếu thu (9.3: phiếu BAN_HANG trỏ tới khoản thanh toán) và id hoá đơn cho biến động kho
         await unitOfWork.SaveChangesAsync(transactionToken);
+        await orderStock.TakeOutAsync(order, transactionToken);
         for (var index = 0; index < order.Payments.Count; index++)
         {
             var payment = order.Payments[index];

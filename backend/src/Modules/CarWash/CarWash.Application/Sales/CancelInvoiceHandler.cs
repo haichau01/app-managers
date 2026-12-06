@@ -10,7 +10,7 @@ namespace CarWash.Application.Sales;
 
 /// <summary>
 /// Huỷ hoá đơn và Huỷ và tạo lại (F24, mục 4.4; chỉ chủ tiệm, Api kiểm tra vai trò). Loại khỏi doanh thu ngày bán, tạo phiếu
-/// chi hoàn tiền ngày huỷ ở đúng quỹ đã nhận, kể cả tiền thu nợ (6.5 quy tắc 5), giữ đơn và phiếu thu cũ. Hai máy cùng huỷ: chỉ huỷ một lần (N33).
+/// chi hoàn tiền ngày huỷ ở đúng quỹ đã nhận, kể cả tiền thu nợ (6.5 quy tắc 5), giữ đơn và phiếu thu cũ. Hai máy cùng huỷ: chỉ huỷ một lần (N33). Hàng đã trừ kho thì cộng lại (6.6 quy tắc 4).
 /// </summary>
 public sealed class CancelInvoiceHandler(
     IUnitOfWork unitOfWork,
@@ -19,6 +19,7 @@ public sealed class CancelInvoiceHandler(
     SoldProducts soldProducts,
     IFundEntryRepository fundEntries,
     IDebtReceiptRepository debtReceipts,
+    OrderStock orderStock,
     ICodeGenerator codeGenerator,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
@@ -31,8 +32,10 @@ public sealed class CancelInvoiceHandler(
             {
                 var invoice = await LockInvoiceAsync(orderId, transactionToken);
                 var collected = await debtReceipts.ListCollectedDebtsAsync(invoice.Id, transactionToken);
+                var now = timeProvider.GetUtcNow();
+                await orderStock.PutBackAsync(invoice.Id, now, transactionToken);
                 var codes = await codeGenerator.IssueAsync(RefundPrefixes(invoice, collected), transactionToken);
-                CancelWithRefunds(invoice, collected, reason, codes, actor, timeProvider.GetUtcNow());
+                CancelWithRefunds(invoice, collected, reason, codes, actor, now);
             },
             cancellationToken);
 
@@ -49,10 +52,11 @@ public sealed class CancelInvoiceHandler(
                 var productIds = invoice.Lines.Select(line => line.ProductId).Distinct().ToList();
                 await carWashLocks.LockProductsAsync(productIds, transactionToken);
                 var products = await soldProducts.LoadAsync(CurrentBusinessLine, productIds, transactionToken);
+                var now = timeProvider.GetUtcNow();
+                await orderStock.PutBackAsync(invoice.Id, now, transactionToken);
 
                 // Bậc 8: mọi mã cấp một lần
                 var codes = await codeGenerator.IssueAsync([Order.OrderCodePrefix, .. RefundPrefixes(invoice, collected)], transactionToken);
-                var now = timeProvider.GetUtcNow();
                 CancelWithRefunds(invoice, collected, reason, [.. codes.Skip(1)], actor, now);
 
                 var recreated = Order.RecreateFrom(

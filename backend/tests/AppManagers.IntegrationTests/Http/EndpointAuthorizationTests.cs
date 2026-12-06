@@ -82,6 +82,8 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "PUT /api/car-wash/products/{productId:long}",
         "POST /api/car-wash/products/{productId:long}/discontinue",
         "POST /api/car-wash/products/{productId:long}/resume",
+        "POST /api/car-wash/products/{productId:long}/start-stock-tracking",
+        "POST /api/car-wash/products/{productId:long}/stop-stock-tracking",
         "DELETE /api/car-wash/products/{productId:long}",
         "GET /api/settings/shop",
         "PUT /api/settings/shop",

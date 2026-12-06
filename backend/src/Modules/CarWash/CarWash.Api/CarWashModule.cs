@@ -29,6 +29,7 @@ public static class CarWashModule
         services.AddScoped<DebtReceiptCancellationService>();
         services.AddScoped<SalesCatalogService>();
         services.AddScoped<SoldProducts>();
+        services.AddScoped<OrderStock>();
         services.AddScoped<OrderLocks>();
         services.AddScoped<DraftContentBuilder>();
         services.AddScoped<ReceivingFunds>();

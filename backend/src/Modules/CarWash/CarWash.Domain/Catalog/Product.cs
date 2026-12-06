@@ -86,10 +86,34 @@ public sealed class Product
     public void Resume(DateTimeOffset now) => ChangeStatus(ProductStatus.OnSale, now);
 
     /// <summary>Bật theo dõi kho (F44). Mốc bật dùng để kiểm tra tồn ban đầu (mục 6.6 quy tắc 8).</summary>
+    /// <remarks>Đang theo dõi thì không đổi gì, để bấm lại không dời mốc bật.</remarks>
     public void StartStockTracking(DateTimeOffset now)
     {
+        if (IsStockTracked)
+        {
+            return;
+        }
+
         IsStockTracked = true;
         StockTrackedSince = now;
+        UpdatedAt = now;
+    }
+
+    /// <summary>M11: chỉ tắt được khi tồn bằng 0. Sau khi tắt, giá vốn lại do chủ tiệm tự nhập.</summary>
+    public void StopStockTracking(DateTimeOffset now)
+    {
+        if (!IsStockTracked)
+        {
+            return;
+        }
+
+        if (StockQuantity != 0)
+        {
+            throw ProductErrors.StockNotEmpty();
+        }
+
+        IsStockTracked = false;
+        StockTrackedSince = null;
         UpdatedAt = now;
     }
 

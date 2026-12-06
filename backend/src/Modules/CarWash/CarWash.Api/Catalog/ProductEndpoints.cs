@@ -19,6 +19,8 @@ internal static class ProductEndpoints
         products.MapPut("/{productId:long}", UpdateAsync);
         products.MapPost("/{productId:long}/discontinue", DiscontinueAsync);
         products.MapPost("/{productId:long}/resume", ResumeAsync);
+        products.MapPost("/{productId:long}/start-stock-tracking", StartStockTrackingAsync);
+        products.MapPost("/{productId:long}/stop-stock-tracking", StopStockTrackingAsync);
         products.MapDelete("/{productId:long}", DeleteAsync);
 
         return endpoints;
@@ -67,6 +69,18 @@ internal static class ProductEndpoints
     private static async Task<IResult> ResumeAsync(long productId, ProductAdministrationService service, CancellationToken cancellationToken)
     {
         await service.ResumeAsync(productId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> StartStockTrackingAsync(long productId, ProductAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.StartStockTrackingAsync(productId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> StopStockTrackingAsync(long productId, ProductAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.StopStockTrackingAsync(productId, cancellationToken);
         return Results.NoContent();
     }
 

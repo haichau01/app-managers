@@ -77,6 +77,14 @@ public sealed class ProductAdministrationService(
     public Task ResumeAsync(long productId, CancellationToken cancellationToken) =>
         ChangeStatusAsync(productId, (product, now) => product.Resume(now), cancellationToken);
 
+    /// <summary>M11: bật theo dõi kho; tồn ban đầu nhập ở M24 (mục 6.6 quy tắc 8).</summary>
+    public Task StartStockTrackingAsync(long productId, CancellationToken cancellationToken) =>
+        ChangeStockTrackingAsync(productId, (product, now) => product.StartStockTracking(now), cancellationToken);
+
+    /// <summary>M11: chỉ tắt được khi tồn bằng 0.</summary>
+    public Task StopStockTrackingAsync(long productId, CancellationToken cancellationToken) =>
+        ChangeStockTrackingAsync(productId, (product, now) => product.StopStockTracking(now), cancellationToken);
+
     /// <summary>
     /// F06: sản phẩm đã có trong đơn thì chỉ ngừng bán. Khoá dòng rồi mới kiểm tra, để không xoá mất sản phẩm vừa được
     /// thêm vào đơn (giai đoạn 2: thêm dòng đơn cũng khoá sản phẩm).
@@ -109,6 +117,27 @@ public sealed class ProductAdministrationService(
                 if (product.Status != oldStatus)
                 {
                     auditLogger.Log(ProductAudit.UpdateAction, ProductAudit.ProductsTable, product.Id, new { Status = oldStatus }, new { product.Status });
+                }
+            },
+            cancellationToken);
+
+    private Task ChangeStockTrackingAsync(long productId, Action<Product, DateTimeOffset> change, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var product = await LockProductAsync(productId, transactionToken);
+                var wasTracked = product.IsStockTracked;
+
+                change(product, timeProvider.GetUtcNow());
+
+                if (product.IsStockTracked != wasTracked)
+                {
+                    auditLogger.Log(
+                        ProductAudit.UpdateAction,
+                        ProductAudit.ProductsTable,
+                        product.Id,
+                        new { IsStockTracked = wasTracked },
+                        new { product.IsStockTracked });
                 }
             },
             cancellationToken);

@@ -21,6 +21,8 @@ public sealed record ProductSummary(
     bool AllowsFractionalQuantity,
     bool RequiresPriceAtSale,
     decimal CostPrice,
+    bool IsStockTracked,
+    decimal StockQuantity,
     string Status,
     bool HasSales)
 {
@@ -39,6 +41,8 @@ public sealed record ProductSummary(
         product.AllowsFractionalQuantity,
         product.RequiresPriceAtSale,
         product.CostPrice,
+        product.IsStockTracked,
+        product.StockQuantity,
         ProductStatuses.From(product.Status),
         hasSales);
 }

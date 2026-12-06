@@ -79,6 +79,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
 | Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
+| Bật, tắt theo dõi kho | `StartStockTracking`, `StopStockTracking` | `/start-stock-tracking`, `/stop-stock-tracking` | M11; chỉ tắt được khi tồn bằng 0 |
 | Lưu tạm, huỷ đơn lưu tạm | `SaveDraft`, `CancelDraft` | `POST /orders/drafts`, `/cancel-draft` | Cả hai vai trò |
 | Thanh toán | `Checkout` | `POST /orders/checkout` | Cả hai vai trò; trả hoá đơn |
 | Danh sách đơn (M08) | `ListOrders` | `GET /orders?tab=INVOICES|DRAFTS|CANCELLED` | Thu ngân chỉ hôm nay |
@@ -153,6 +154,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Giảm VNĐ âm hoặc lớn hơn giá bán; giảm % ngoài 0–100 hoặc quá 2 số lẻ (mục 5.2) | `INVALID_DISCOUNT` | `Invalid` |
 | Đơn vị quá 20 ký tự (mục 5.2) | `INVALID_UNIT` | `Invalid` |
 | Xoá sản phẩm đã có trong đơn, chỉ ngừng bán được (F06) | `PRODUCT_HAS_SALES` | `Conflict` |
+| Tắt theo dõi kho khi tồn khác 0 (M11) | `STOCK_NOT_EMPTY` | `Conflict` |
 | Quỹ, tài khoản không có (M13) | `FUND_NOT_FOUND` | `NotFound` |
 | Tên quỹ, tài khoản trùng, không phân biệt hoa thường (M13) | `FUND_NAME_TAKEN` | `Conflict` |
 | Tên ngân hàng quá 100 ký tự, số tài khoản quá 30 ký tự (M13) | `INVALID_BANK_DETAILS` | `Invalid` |

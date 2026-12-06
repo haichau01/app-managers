@@ -10,6 +10,10 @@ public static class ProductErrors
     public const string InvalidDiscountCode = "INVALID_DISCOUNT";
     public const string InvalidUnitCode = "INVALID_UNIT";
     public const string HasSalesCode = "PRODUCT_HAS_SALES";
+    public const string StockNotEmptyCode = "STOCK_NOT_EMPTY";
+
+    public static BusinessRuleException StockNotEmpty() =>
+        new(BusinessRuleKind.Conflict, StockNotEmptyCode, "Chỉ tắt theo dõi kho khi tồn bằng 0. Hãy kiểm kho trước.");
 
     public static BusinessRuleException NotFound() =>
         new(BusinessRuleKind.NotFound, NotFoundCode, "Không có sản phẩm này. Có thể máy khác vừa xoá.");
