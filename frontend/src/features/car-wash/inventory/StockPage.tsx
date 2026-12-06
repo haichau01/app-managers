@@ -170,7 +170,10 @@ function StockRow({ item }: { item: StockItem }) {
       </span>
       {isNegative && <span className="inventory-out-of-stock">Hãy nhập hàng hoặc kiểm kho</span>}
       <span className="note">
-        Giá vốn {formatDecimal(item.costPrice)}đ · Giá trị tồn {formatMoney(item.stockValue)}
+        Giá vốn {formatDecimal(item.costPrice)}đ · Giá trị tồn{' '}
+        <span className={isNegative ? 'danger-amount' : undefined}>
+          {formatMoney(item.stockValue)}
+        </span>
       </span>
     </Link>
   )

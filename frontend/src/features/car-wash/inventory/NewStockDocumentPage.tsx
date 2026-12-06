@@ -302,7 +302,11 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
         />
       )}
       <SaveError error={save.error} />
-      <button type="submit" className="button-primary full-width" disabled={save.isPending}>
+      <button
+        type="submit"
+        className="button-primary full-width sticky-action"
+        disabled={save.isPending}
+      >
         {savingLabel(save.isPending, isChecking)}
       </button>
     </form>

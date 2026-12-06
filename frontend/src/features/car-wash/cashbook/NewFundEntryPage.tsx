@@ -218,7 +218,11 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
       </OptionalField>
       <EntryWarnings values={values} fund={fund} />
       <SaveError error={save.error} />
-      <button type="submit" className="button-primary full-width" disabled={save.isPending}>
+      <button
+        type="submit"
+        className="button-primary full-width sticky-action"
+        disabled={save.isPending}
+      >
         {savingLabel(save.isPending, isChecking)}
       </button>
     </form>

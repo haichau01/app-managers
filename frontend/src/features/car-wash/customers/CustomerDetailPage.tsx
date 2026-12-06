@@ -213,7 +213,7 @@ function DebtReceipts({
             {canCancel && receipt.status === 'ACTIVE' && (
               <button
                 type="button"
-                className="button"
+                className="button button-danger"
                 onClick={() => {
                   setCancelling(receipt)
                 }}

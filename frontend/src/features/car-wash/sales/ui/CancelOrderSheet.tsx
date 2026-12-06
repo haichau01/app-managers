@@ -37,9 +37,15 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
   const [reasonError, setReasonError] = useState('')
   const cancel = useCancelOrder(order, mode, onClose)
   const isDraft = mode === 'CANCEL_DRAFT'
+  // Đang gửi thì không đóng: đóng rồi máy chủ báo lỗi thì không ai thấy câu lỗi
+  const closeUnlessSending = () => {
+    if (!cancel.isPending) {
+      onClose()
+    }
+  }
 
   return (
-    <Sheet title={titles[mode]} onClose={onClose}>
+    <Sheet title={titles[mode]} onClose={closeUnlessSending}>
       <form
         className="form"
         noValidate
@@ -86,7 +92,7 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
           </p>
         )}
         <div className="sheet-actions">
-          <button type="button" className="button" onClick={onClose}>
+          <button type="button" className="button" disabled={cancel.isPending} onClick={onClose}>
             Ở lại
           </button>
           <button type="submit" className="button button-danger" disabled={cancel.isPending}>

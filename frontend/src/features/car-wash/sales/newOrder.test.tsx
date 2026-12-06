@@ -78,7 +78,7 @@ describe('tạo đơn hàng', () => {
     renderApp('CASHIER', '/orders/new')
 
     expect(await screen.findByText('Còn 24,5 lít')).toBeInTheDocument()
-    expect(screen.getByText('Hết hàng. Còn −2 chai')).toBeInTheDocument()
+    expect(screen.getByText('Hết hàng (tồn −2 chai)')).toBeInTheDocument()
     expect(screen.getAllByText(/^Còn /)).toHaveLength(1)
 
     fireEvent.click(screen.getByRole('button', { name: 'Thêm Nước kính' }))

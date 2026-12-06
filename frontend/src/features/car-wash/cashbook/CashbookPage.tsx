@@ -131,7 +131,7 @@ export function CashbookPage() {
         )}
       </ScreenStateView>
       <FundEntryList filter={filter} today={today} />
-      <Link className="button-primary cashbook-add-button" to={newFundEntryPath}>
+      <Link className="button-primary full-width sticky-action" to={newFundEntryPath}>
         <span aria-hidden="true">+ </span>Tạo phiếu
       </Link>
     </div>

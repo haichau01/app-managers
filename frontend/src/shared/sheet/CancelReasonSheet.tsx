@@ -26,9 +26,15 @@ export function CancelReasonSheet({
 }: CancelReasonSheetProps) {
   const [reason, setReason] = useState('')
   const [reasonError, setReasonError] = useState('')
+  // Đang gửi thì không đóng: đóng rồi máy chủ báo lỗi thì không ai thấy câu lỗi
+  const closeUnlessSending = () => {
+    if (!isPending) {
+      onClose()
+    }
+  }
 
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={title} onClose={closeUnlessSending}>
       <form
         className="form"
         noValidate
@@ -72,7 +78,7 @@ export function CancelReasonSheet({
           </p>
         )}
         <div className="sheet-actions">
-          <button type="button" className="button" onClick={onClose}>
+          <button type="button" className="button" disabled={isPending} onClick={onClose}>
             Ở lại
           </button>
           <button type="submit" className="button button-danger" disabled={isPending}>

@@ -48,7 +48,7 @@ export function StockTrackingControl({
             start.mutate()
           }}
         >
-          Bật theo dõi tồn kho
+          {start.isPending ? 'Đang bật...' : 'Bật theo dõi tồn kho'}
         </button>
         <p className="note">Bật xong thì nhập số đếm thực tế làm tồn ban đầu.</p>
         <p className="form-error" role="alert">
@@ -74,7 +74,7 @@ export function StockTrackingControl({
           stop.mutate()
         }}
       >
-        Tắt theo dõi tồn kho
+        {stop.isPending ? 'Đang tắt...' : 'Tắt theo dõi tồn kho'}
       </button>
       {!canStop && <p className="note">Chỉ tắt được khi tồn bằng 0. Hãy kiểm kho về 0 trước.</p>}
       <p className="form-error" role="alert">

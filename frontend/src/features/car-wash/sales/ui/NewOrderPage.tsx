@@ -385,7 +385,11 @@ function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProd
 function StockQuantity({ stockQuantity, unit }: { stockQuantity: string; unit: string | null }) {
   const text = `Còn ${formatStockQuantity(stockQuantity, unit)}`
   if (isOutOfStock(stockQuantity)) {
-    return <span className="sales-product-out-of-stock">Hết hàng. {text}</span>
+    return (
+      <span className="sales-product-out-of-stock">
+        Hết hàng (tồn {formatStockQuantity(stockQuantity, unit)})
+      </span>
+    )
   }
   return <span className="note">{text}</span>
 }
