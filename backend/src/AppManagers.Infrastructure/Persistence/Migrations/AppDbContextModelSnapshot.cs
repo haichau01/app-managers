@@ -1086,11 +1086,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("OrderId")
                         .HasDatabaseName("ix_stock_movements_order_id");
 
-                    b.HasIndex("ProductId")
-                        .HasDatabaseName("ix_stock_movements_product_id");
-
                     b.HasIndex("StockDocumentId")
                         .HasDatabaseName("ix_stock_movements_stock_document_id");
+
+                    b.HasIndex("ProductId", "Id")
+                        .HasDatabaseName("ix_stock_movements_product_id_id");
 
                     b.ToTable("stock_movements", null, t =>
                         {
@@ -1331,7 +1331,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_debt_receipts_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status <> 'CANCELLED' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
 
-                            t.HasCheckConstraint("ck_debt_receipts_change", "change_amount <= cash_received AND (change_amount = 0 OR amount = cash_received - change_amount)");
+                            t.HasCheckConstraint("ck_debt_receipts_change", "change_amount <= cash_received AND (cash_received = 0 OR amount = cash_received - change_amount)");
 
                             t.HasCheckConstraint("ck_debt_receipts_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
@@ -2065,7 +2065,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_stock_document_lines_product_id");
 
                     b.HasOne("CarWash.Domain.Inventory.StockDocument", null)
-                        .WithMany()
+                        .WithMany("Lines")
                         .HasForeignKey("StockDocumentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -2097,7 +2097,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("CarWash.Domain.Receivables.DebtAllocation", b =>
                 {
                     b.HasOne("CarWash.Domain.Receivables.DebtReceipt", null)
-                        .WithMany()
+                        .WithMany("Allocations")
                         .HasForeignKey("DebtReceiptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
@@ -2276,6 +2276,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pending_orders_sender_id");
+                });
+
+            modelBuilder.Entity("CarWash.Domain.Inventory.StockDocument", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("CarWash.Domain.Receivables.DebtReceipt", b =>
+                {
+                    b.Navigation("Allocations");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Sales.Order", b =>

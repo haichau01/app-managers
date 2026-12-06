@@ -35,6 +35,9 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         builder.Property(movement => movement.StockQuantityAfter).HasPrecision(13, 3);
         builder.Property(movement => movement.CostPriceAfter).HasPrecision(15, 4);
 
+        // Lịch sử nhập xuất (F44): lọc theo hàng, mới nhất trước, theo trang
+        builder.HasIndex(movement => new { movement.ProductId, movement.Id });
+
         builder.HasOne<Product>().WithMany().HasForeignKey(movement => movement.ProductId);
         builder.HasOne<Order>().WithMany().HasForeignKey(movement => movement.OrderId);
         builder.HasOne<StockDocument>().WithMany().HasForeignKey(movement => movement.StockDocumentId);

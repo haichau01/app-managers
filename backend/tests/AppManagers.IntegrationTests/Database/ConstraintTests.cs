@@ -434,6 +434,19 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
     }
 
     [Fact]
+    public async Task CashDebtReceiptWithoutChangeMustKeepWhatWasReceived()
+    {
+        // Tiền mặt không thối thì số thực giữ bằng tiền khách đưa (mục 6.5, quy tắc 3)
+        const string wrongAmountKept = """
+            INSERT INTO debt_receipts (code, customer_id, payment_method_id, fund_id, amount, cash_received, change_amount,
+                occurred_at, created_by_id, status, idempotency_key, allocation_mode, created_at, updated_at)
+            VALUES ('TN000001', 1, 1, 1, 10000, 20000, 0, now(), 1, 'ACTIVE', 'key-1', 'OLDEST_FIRST', now(), now())
+            """;
+
+        await AssertRejectedAsync(wrongAmountKept, CheckViolation, "ck_debt_receipts_change");
+    }
+
+    [Fact]
     public async Task DeletingAProductUsedByAMovementIsRejected()
     {
         var movementThenDelete = $"""
