@@ -22,7 +22,8 @@ export const appPages = {
   overview: { path: homePath, title: 'Tổng quan', allowedRoles: everyone, readyInPhase: 4 },
   orders: { path: '/orders', title: 'Đơn hàng', allowedRoles: everyone, readyInPhase: 2 },
   newOrder: { path: '/orders/new', title: 'Tạo đơn hàng', allowedRoles: everyone, readyInPhase: 2 },
-  customers: { path: '/customers', title: 'Khách hàng', allowedRoles: everyone, readyInPhase: 3 },
+  // Giai đoạn 2 có phần không nợ của M21 (F40); nợ có ở giai đoạn 3
+  customers: { path: '/customers', title: 'Khách hàng', allowedRoles: everyone, readyInPhase: 2 },
   cashbook: { path: '/cashbook', title: 'Sổ quỹ', allowedRoles: ownerOnly, readyInPhase: 3 },
   categories: { path: '/categories', title: 'Thư mục', allowedRoles: ownerOnly, readyInPhase: 1 },
   products: { path: '/products', title: 'Sản phẩm', allowedRoles: ownerOnly, readyInPhase: 1 },

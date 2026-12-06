@@ -1,0 +1,79 @@
+.customers-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.customer-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cả dòng bấm được, cao từ 48 px (8.3) */
+.customer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-height: var(--touch-target);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.customer-row-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.customer-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* Nhãn có chữ, không chỉ dựa vào màu (8.1) */
+.customer-label {
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-weight: 600;
+}
+
+.customer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.customer-details > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.customer-details dt {
+  color: var(--color-text-muted);
+}
+
+.customer-details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.customer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}

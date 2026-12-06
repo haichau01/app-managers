@@ -1,0 +1,96 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeApi, jsonResponse, problemResponse, sentBody } from '../../../test/fakeApi'
+import { renderApp } from '../../../test/renderApp'
+import type { CustomerSummary } from './customersApi'
+
+const lan: CustomerSummary = {
+  id: 5,
+  name: 'Chị Lan',
+  phone: '0901234567',
+  licensePlate: '51A-123.45',
+  canOweDebt: true,
+  isActive: true,
+}
+const walkIn: CustomerSummary = {
+  id: 6,
+  name: 'Anh Minh',
+  phone: null,
+  licensePlate: null,
+  canOweDebt: false,
+  isActive: true,
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+// M21 phần không nợ (F40)
+describe('khách hàng', () => {
+  it('danh sách hiện số điện thoại, biển số và nhãn Được nợ', async () => {
+    fakeApi({ 'GET /api/car-wash/customers': () => jsonResponse(200, [lan, walkIn]) })
+    renderApp('CASHIER', '/customers')
+
+    expect(await screen.findByText('Chị Lan')).toBeInTheDocument()
+    expect(screen.getByText('0901234567 · 51A-123.45')).toBeInTheDocument()
+    expect(screen.getByText('Được nợ')).toBeInTheDocument()
+  })
+
+  it('thêm khách: kiểm tra số điện thoại, gửi số đã bỏ dấu và biển số viết hoa', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/car-wash/customers': () => jsonResponse(200, []),
+      'POST /api/car-wash/customers': () => jsonResponse(201, { id: 7 }),
+      'GET /api/car-wash/customers/7': () =>
+        jsonResponse(200, { ...walkIn, id: 7, name: 'Chị Hoa' }),
+    })
+    const router = renderApp('CASHIER', '/customers')
+
+    fireEvent.click(await screen.findByRole('button', { name: '+ Thêm khách' }))
+    const sheet = screen.getByRole('dialog', { name: 'Thêm khách' })
+    fireEvent.change(within(sheet).getByLabelText(/Tên khách/), { target: { value: 'Chị Hoa' } })
+    fireEvent.change(within(sheet).getByLabelText('Số điện thoại'), { target: { value: '0901' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Lưu' }))
+    expect(within(sheet).getByText('Số điện thoại gồm 9–11 chữ số')).toBeInTheDocument()
+
+    fireEvent.change(within(sheet).getByLabelText('Số điện thoại'), {
+      target: { value: '090 123.45-67' },
+    })
+    fireEvent.change(within(sheet).getByLabelText('Biển số'), { target: { value: '51a-999.99' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Lưu' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/customers/7')
+    })
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/customers')).toEqual({
+      name: 'Chị Hoa',
+      phone: '0901234567',
+      licensePlate: '51A-999.99',
+    })
+  })
+
+  it('thu ngân sửa được khách nhưng không có nút cho phép nợ, ngừng dùng', async () => {
+    fakeApi({ 'GET /api/car-wash/customers/5': () => jsonResponse(200, lan) })
+    renderApp('CASHIER', '/customers/5')
+
+    expect(await screen.findByRole('button', { name: 'Sửa' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Không cho nợ nữa' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ngừng dùng' })).not.toBeInTheDocument()
+  })
+
+  it('cho phép nợ khách chưa có số điện thoại, biển số thì báo lỗi máy chủ', async () => {
+    fakeApi({
+      'GET /api/car-wash/customers/6': () => jsonResponse(200, walkIn),
+      'POST /api/car-wash/customers/6/allow-debt': () =>
+        problemResponse(400, 'DEBTOR_NOT_IDENTIFIABLE'),
+    })
+    renderApp('OWNER', '/customers/6')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cho phép nợ' }))
+
+    expect(
+      await screen.findByText(
+        'Khách được phép nợ phải có số điện thoại hoặc biển số, để tìm lại được',
+      ),
+    ).toBeInTheDocument()
+  })
+})

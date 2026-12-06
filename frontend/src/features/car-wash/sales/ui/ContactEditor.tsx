@@ -1,16 +1,14 @@
 import { useState } from 'react'
 import { FieldLayout } from '../../../../shared/form/FieldLayout'
 import type { DraftOrder } from '../domain/draftOrder'
+import {
+  contactErrorsOf,
+  maxCustomerNameLength,
+  normalizedLicensePlate,
+  phoneDigitsOf,
+  type ContactErrors,
+} from '../../common/contactRules'
 import { useDraftOrder } from './useDraftOrder'
-
-const maxLicensePlateLength = 15
-const maxCustomerNameLength = 100
-const phoneDigitsPattern = /^\d{9,11}$/
-
-interface ContactErrors {
-  licensePlate?: string
-  customerPhone?: string
-}
 
 /** Khách và biển số ở đầu M04: không bắt buộc; để trống tên thì hiện "Khách lẻ" (F13). */
 export function ContactSummary({ draft, onEdit }: { draft: DraftOrder; onEdit: () => void }) {
@@ -34,23 +32,16 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
   const [errors, setErrors] = useState<ContactErrors>({})
 
   function save() {
-    const phoneDigits = customerPhone.replace(/[\s.-]/g, '')
-    const nextErrors: ContactErrors = {}
-    if (licensePlate.trim().length > maxLicensePlateLength) {
-      nextErrors.licensePlate = `Biển số tối đa ${String(maxLicensePlateLength)} ký tự`
-    }
-    if (phoneDigits !== '' && !phoneDigitsPattern.test(phoneDigits)) {
-      nextErrors.customerPhone = 'Số điện thoại gồm 9–11 chữ số'
-    }
+    const nextErrors = contactErrorsOf(licensePlate, customerPhone)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
       return
     }
     dispatch({
       type: 'setContact',
-      licensePlate: licensePlate.trim().toUpperCase(),
+      licensePlate: normalizedLicensePlate(licensePlate),
       customerName: customerName.trim(),
-      customerPhone: phoneDigits,
+      customerPhone: phoneDigitsOf(customerPhone),
     })
     onDone()
   }
@@ -96,7 +87,7 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
           />
         )}
       </FieldLayout>
-      <FieldLayout id="order-customer-phone" label="Số điện thoại" error={errors.customerPhone}>
+      <FieldLayout id="order-customer-phone" label="Số điện thoại" error={errors.phone}>
         {(describedBy) => (
           <input
             id="order-customer-phone"
@@ -106,7 +97,7 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
             value={customerPhone}
             autoComplete="off"
             aria-describedby={describedBy}
-            aria-invalid={errors.customerPhone !== undefined}
+            aria-invalid={errors.phone !== undefined}
             onChange={(event) => {
               setCustomerPhone(event.target.value)
             }}
