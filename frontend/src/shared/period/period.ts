@@ -100,3 +100,21 @@ function addDays(isoDate: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
 }
+
+/** Tiêu đề nhóm ngày ở danh sách: "HÔM NAY, 01/12/2026", "HÔM QUA, ..." hoặc chỉ ngày (M08, M12). */
+export function dayHeading(date: string, today: string): string {
+  if (date === today) {
+    return `HÔM NAY, ${formatDate(date)}`
+  }
+  if (date === presetPeriod('YESTERDAY', today).from) {
+    return `HÔM QUA, ${formatDate(date)}`
+  }
+  return formatDate(date)
+}
+
+/** Kỳ thành chuỗi tham số địa chỉ trang, để mở màn khác cùng kỳ (M12 ↔ M13). */
+export function periodSearch(period: Period): string {
+  const params = new URLSearchParams()
+  writePeriodParams(params, period)
+  return params.toString()
+}

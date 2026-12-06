@@ -71,3 +71,199 @@
   padding: 0;
   border: none;
 }
+
+/* M12, M13 */
+.cashbook-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 48rem;
+  /* Chừa chỗ cho nút Tạo phiếu nổi dưới cùng */
+  padding-bottom: 4rem;
+}
+
+.cashbook-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.cashbook-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+}
+
+.cashbook-fund .cashbook-balance {
+  flex-basis: 100%;
+}
+
+.cashbook-balance-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.cashbook-balance-rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cashbook-balance-rows dt,
+.cashbook-balance-rows dd {
+  margin: 0;
+}
+
+.cashbook-closing {
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
+
+.cashbook-balance .note,
+.cashbook-balance .field-error {
+  margin: 0;
+}
+
+/* Màu kèm dấu + hoặc −, không chỉ dựa vào màu (8.1) */
+.positive-amount {
+  color: var(--color-success);
+}
+
+.negative-amount {
+  color: var(--color-danger);
+}
+
+.cashbook-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.cashbook-filters .field {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.cashbook-days {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cashbook-day-heading {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-weight: 700;
+}
+
+.cashbook-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cả dòng bấm được, cao từ 48 px (8.3) */
+.cashbook-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+  min-height: var(--touch-target);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.cashbook-row-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cashbook-row-amount {
+  font-weight: 600;
+}
+
+.cashbook-row-meta {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+/* Chuyển quỹ trong tab: xám, có chữ "không tính thu/chi" (M12) */
+.cashbook-row-muted,
+.cashbook-row-muted .cashbook-row-amount {
+  color: var(--color-text-muted);
+}
+
+/* Phiếu đã huỷ: gạch ngang, có chữ "Đã huỷ" (F27) */
+.cashbook-row-cancelled .cashbook-row-text,
+.cashbook-row-cancelled .cashbook-row-amount {
+  text-decoration: line-through;
+}
+
+.cashbook-add-button {
+  position: sticky;
+  bottom: 1rem;
+  align-self: flex-end;
+  text-decoration: none;
+}
+
+.cashbook-warning {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+/* M14, chi tiết phiếu */
+.cashbook-form-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 40rem;
+}
+
+.cashbook-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.cashbook-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.cashbook-detail > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cashbook-detail dt {
+  color: var(--color-text-muted);
+}
+
+.cashbook-detail dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

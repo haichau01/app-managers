@@ -1,0 +1,480 @@
+import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { ApiError } from '../../../shared/api/ApiError'
+import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
+import { BackLink } from '../../../shared/BackLink'
+import {
+  formatDate,
+  instantOfVietnamDateTimeInput,
+  vietnamDateOf,
+  vietnamDateTimeInputOf,
+} from '../../../shared/format/dateTime'
+import { formatMoney } from '../../../shared/format/money'
+import { MoneyInput } from '../../../shared/form/MoneyInput'
+import { OptionalField } from '../../../shared/form/OptionalField'
+import { RequiredField } from '../../../shared/form/RequiredField'
+import { PageHeading } from '../../../shared/PageHeading'
+import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import {
+  cashbookApi,
+  type CashbookBalances,
+  type FundBalanceSummary,
+  type FundEntryRequest,
+  type ManualFundEntryKind,
+} from './cashbookApi'
+import { fundEntryKindLabel } from './cashbookLabels'
+import { maxCashbookAmount } from './cashbookLimits'
+import { cashbookPath, fundEntryDetailPath } from './cashbookPaths'
+import { useBalances, useRefreshFundEntries } from './useCashbook'
+import './cashbook.css'
+
+const manualKinds: readonly ManualFundEntryKind[] = ['OTHER_IN', 'OTHER_OUT', 'FUND_TRANSFER']
+
+// M14: gợi ý lý do chi
+const paymentReasonSuggestions = ['Tiền điện', 'Tiền nước', 'Trả lương', 'Mua hàng', 'Chi khác']
+
+// FundEntry.MaxDescriptionLength ở máy chủ
+const maxDescriptionLength = 200
+
+// IdempotencyCheck.DocumentIdDetail ở máy chủ: phiếu đã ghi bằng mã chống trùng này
+const keyReusedCode = 'IDEMPOTENCY_KEY_REUSED'
+const recordedDocumentIdField = 'documentId'
+
+/** M14: phiếu thu, chi, chuyển quỹ làm tay (F27, F28), chỉ chủ tiệm. Quỹ, số dư lấy theo hôm nay. */
+export function NewFundEntryPage() {
+  const today = vietnamDateOf(new Date())
+  const balancesQuery = useBalances(today, today)
+  return (
+    <div className="cashbook-form-page">
+      <BackLink to={cashbookPath} label="Sổ quỹ" />
+      <PageHeading title="Tạo phiếu" />
+      <ScreenStateView
+        state={queryScreenState(balancesQuery)}
+        emptyMessage=""
+        onRetry={() => {
+          void balancesQuery.refetch()
+        }}
+      >
+        {(balances) => <FundEntryForm balances={balances} />}
+      </ScreenStateView>
+    </div>
+  )
+}
+
+interface FormValues {
+  readonly kind: ManualFundEntryKind
+  readonly amountDigits: string
+  readonly fundId: number | null
+  readonly toFundId: number | null
+  readonly description: string
+  /** Trống là bây giờ; có là ghi lùi ngày, giờ Việt Nam dạng "2026-12-01T13:46". */
+  readonly occurredAt: string
+}
+
+type FieldName = 'amount' | 'fund' | 'toFund' | 'description' | 'occurredAt'
+type FormErrors = Partial<Record<FieldName, string>>
+
+function FundEntryForm({ balances }: { balances: CashbookBalances }) {
+  // Chỉ chọn quỹ đang dùng (T43)
+  const activeFunds = balances.funds.filter((item) => item.fund.isActive)
+  const cashFund = activeFunds.find((item) => item.fund.kind === 'CASH')
+  // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu (M14)
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const [values, setValues] = useState<FormValues>({
+    kind: 'OTHER_OUT',
+    amountDigits: '',
+    fundId: cashFund?.fund.id ?? activeFunds[0]?.fund.id ?? null,
+    toFundId: null,
+    description: '',
+    occurredAt: '',
+  })
+  const [errors, setErrors] = useState<FormErrors>({})
+  const [isChecking, setIsChecking] = useState(false)
+  const navigate = useNavigate()
+  const refresh = useRefreshFundEntries()
+  const save = useMutation({
+    mutationFn: (request: FundEntryRequest) =>
+      sendUntilKnown(
+        () => cashbookApi.createFundEntry(request),
+        () => {
+          setIsChecking(true)
+        },
+      ),
+    onSettled: () => {
+      setIsChecking(false)
+    },
+  })
+  const isTransfer = values.kind === 'FUND_TRANSFER'
+  const fund = activeFunds.find((item) => item.fund.id === values.fundId)
+  const toFund = activeFunds.find((item) => item.fund.id === values.toFundId)
+
+  function change(next: Partial<FormValues>) {
+    setValues((current) => ({ ...current, ...next }))
+  }
+
+  return (
+    <form
+      className="form"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        const nextErrors = validate(values, fund, toFund, new Date())
+        setErrors(nextErrors)
+        if (Object.keys(nextErrors).length > 0 || fund === undefined) {
+          return
+        }
+        save.mutate(toRequest(values, idempotencyKey, fund.fund.id, toFund?.fund.id ?? null), {
+          onSuccess: (created) => {
+            void refresh().then(() =>
+              navigate(cashbookPath, { state: { notice: `Đã lưu phiếu ${created.code}` } }),
+            )
+          },
+        })
+      }}
+    >
+      <div className="filter-buttons" role="group" aria-label="Loại phiếu">
+        {manualKinds.map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="filter-button"
+            aria-pressed={kind === values.kind}
+            onClick={() => {
+              change({ kind })
+            }}
+          >
+            {kindButtonLabel(kind)}
+          </button>
+        ))}
+      </div>
+      <RequiredField id="entry-amount" label="Số tiền" error={errors.amount}>
+        {(describedBy) => (
+          <MoneyInput
+            id="entry-amount"
+            value={values.amountDigits}
+            describedBy={describedBy}
+            isRequired
+            isInvalid={errors.amount !== undefined}
+            onChange={(amountDigits) => {
+              change({ amountDigits })
+            }}
+          />
+        )}
+      </RequiredField>
+      <FundSelect
+        id="entry-fund"
+        label={isTransfer ? 'Từ quỹ' : 'Quỹ'}
+        funds={activeFunds}
+        value={values.fundId}
+        error={errors.fund}
+        onChange={(fundId) => {
+          change({ fundId })
+        }}
+      />
+      {isTransfer && (
+        <FundSelect
+          id="entry-to-fund"
+          label="Đến quỹ"
+          funds={activeFunds}
+          value={values.toFundId}
+          error={errors.toFund}
+          onChange={(toFundId) => {
+            change({ toFundId })
+          }}
+        />
+      )}
+      <DescriptionField
+        isRequired={!isTransfer}
+        showSuggestions={values.kind === 'OTHER_OUT'}
+        value={values.description}
+        error={errors.description}
+        onChange={(description) => {
+          change({ description })
+        }}
+      />
+      <OptionalField
+        id="entry-occurred-at"
+        label="Thời gian"
+        hint="Để trống là bây giờ. Chọn ngày trước để ghi lùi ngày."
+        error={errors.occurredAt}
+      >
+        {(describedBy) => (
+          <input
+            id="entry-occurred-at"
+            className="text-input"
+            type="datetime-local"
+            max={vietnamDateTimeInputOf(new Date())}
+            value={values.occurredAt}
+            aria-describedby={describedBy}
+            aria-invalid={errors.occurredAt !== undefined}
+            onChange={(event) => {
+              change({ occurredAt: event.target.value })
+            }}
+          />
+        )}
+      </OptionalField>
+      <EntryWarnings values={values} fund={fund} />
+      <SaveError error={save.error} />
+      <button type="submit" className="button-primary full-width" disabled={save.isPending}>
+        {savingLabel(save.isPending, isChecking)}
+      </button>
+    </form>
+  )
+}
+
+interface FundSelectProps {
+  id: string
+  label: string
+  funds: readonly FundBalanceSummary[]
+  value: number | null
+  error: string | undefined
+  onChange: (fundId: number | null) => void
+}
+
+function FundSelect({ id, label, funds, value, error, onChange }: FundSelectProps) {
+  return (
+    <RequiredField id={id} label={label} error={error}>
+      {(describedBy) => (
+        <select
+          id={id}
+          className="text-input"
+          value={value ?? ''}
+          aria-describedby={describedBy}
+          aria-required
+          aria-invalid={error !== undefined}
+          onChange={(event) => {
+            onChange(event.target.value === '' ? null : Number(event.target.value))
+          }}
+        >
+          <option value="">Chọn quỹ</option>
+          {funds.map((item) => (
+            <option key={item.fund.id} value={item.fund.id}>
+              {item.fund.name}
+            </option>
+          ))}
+        </select>
+      )}
+    </RequiredField>
+  )
+}
+
+interface DescriptionFieldProps {
+  isRequired: boolean
+  showSuggestions: boolean
+  value: string
+  error: string | undefined
+  onChange: (description: string) => void
+}
+
+/** Lý do 1–200 ký tự; chuyển quỹ không bắt buộc (máy chủ tự ghi "Chuyển từ ... sang ..."). */
+function DescriptionField({
+  isRequired,
+  showSuggestions,
+  value,
+  error,
+  onChange,
+}: DescriptionFieldProps) {
+  const Field = isRequired ? RequiredField : OptionalField
+  return (
+    <>
+      <Field id="entry-description" label="Lý do" error={error}>
+        {(describedBy) => (
+          <input
+            id="entry-description"
+            className="text-input"
+            type="text"
+            maxLength={maxDescriptionLength}
+            value={value}
+            aria-describedby={describedBy}
+            aria-required={isRequired}
+            aria-invalid={error !== undefined}
+            onChange={(event) => {
+              onChange(event.target.value)
+            }}
+          />
+        )}
+      </Field>
+      {showSuggestions && (
+        <div className="cashbook-suggestions" role="group" aria-label="Gợi ý lý do chi">
+          {paymentReasonSuggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              className="button"
+              onClick={() => {
+                onChange(suggestion)
+              }}
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+/** M14: chi làm quỹ âm thì cảnh báo, vẫn cho lưu; ghi lùi ngày thì báo số dư sau đó sẽ đổi. */
+function EntryWarnings({
+  values,
+  fund,
+}: {
+  values: FormValues
+  fund: FundBalanceSummary | undefined
+}) {
+  const amount = Number(values.amountDigits === '' ? '0' : values.amountDigits)
+  const isMoneyOut = values.kind !== 'OTHER_IN'
+  const makesFundNegative =
+    isMoneyOut && fund !== undefined && amount > 0 && fund.balance.closing - amount < 0
+  const isBackdated =
+    values.occurredAt !== '' && values.occurredAt.slice(0, 10) < vietnamDateOf(new Date())
+  return (
+    <>
+      {makesFundNegative && (
+        <p className="cashbook-warning">
+          {fund.fund.name} đang còn {formatMoney(fund.balance.closing)}. Sau phiếu này quỹ sẽ âm.
+          Vẫn lưu được.
+        </p>
+      )}
+      {isBackdated && <p className="cashbook-warning">Số dư từ ngày này trở đi sẽ thay đổi.</p>}
+    </>
+  )
+}
+
+/**
+ * Lỗi khi lưu. Chưa rõ kết quả: bấm lại an toàn vì cùng mã chống trùng. Mã đã ghi phiếu với nội dung khác (vì đã sửa
+ * form sau lần gửi chưa rõ): mở phiếu đã ghi (N31).
+ */
+function SaveError({ error }: { error: Error | null }) {
+  if (error === null) {
+    return null
+  }
+  if (error instanceof ResultUnknownError) {
+    return (
+      <p className="form-error" role="alert">
+        Chưa rõ phiếu đã lưu chưa. Kiểm tra mạng rồi bấm Lưu phiếu lần nữa, phiếu chỉ ghi một lần.
+      </p>
+    )
+  }
+  const recordedId = recordedDocumentIdOf(error)
+  if (recordedId !== null) {
+    return (
+      <p className="form-error" role="alert">
+        Phiếu đã được lưu trước đó với nội dung khác.{' '}
+        <Link to={fundEntryDetailPath(recordedId)}>Xem phiếu đã lưu</Link>
+      </p>
+    )
+  }
+  return (
+    <p className="form-error" role="alert">
+      {errorMessageOf(error)}
+    </p>
+  )
+}
+
+function recordedDocumentIdOf(error: Error): number | null {
+  if (!(error instanceof ApiError) || error.code !== keyReusedCode) {
+    return null
+  }
+  const documentId = error.problem[recordedDocumentIdField]
+  return typeof documentId === 'number' ? documentId : null
+}
+
+function validate(
+  values: FormValues,
+  fund: FundBalanceSummary | undefined,
+  toFund: FundBalanceSummary | undefined,
+  now: Date,
+): FormErrors {
+  const errors: FormErrors = {}
+  const amount = Number(values.amountDigits === '' ? '0' : values.amountDigits)
+  if (amount <= 0 || amount > maxCashbookAmount) {
+    errors.amount = 'Số tiền lớn hơn 0, tối đa 999.999.999.999đ'
+  }
+  if (fund === undefined) {
+    errors.fund = 'Chọn quỹ'
+  }
+  if (values.kind === 'FUND_TRANSFER') {
+    const toFundError = toFundErrorOf(fund, toFund)
+    if (toFundError !== '') {
+      errors.toFund = toFundError
+    }
+  }
+  if (values.kind !== 'FUND_TRANSFER' && values.description.trim() === '') {
+    errors.description = 'Nhập lý do'
+  }
+  const occurredAtError = occurredAtErrorOf(values.occurredAt, [fund, toFund], now)
+  if (occurredAtError !== '') {
+    errors.occurredAt = occurredAtError
+  }
+  return errors
+}
+
+function toFundErrorOf(
+  fund: FundBalanceSummary | undefined,
+  toFund: FundBalanceSummary | undefined,
+): string {
+  if (toFund === undefined) {
+    return 'Chọn quỹ nhận'
+  }
+  return toFund.fund.id === fund?.fund.id ? 'Hai quỹ phải khác nhau' : ''
+}
+
+// Không ở tương lai, không trước ngày bắt đầu của quỹ (M14)
+function occurredAtErrorOf(
+  occurredAt: string,
+  funds: readonly (FundBalanceSummary | undefined)[],
+  now: Date,
+): string {
+  if (occurredAt === '') {
+    return ''
+  }
+  if (occurredAt > vietnamDateTimeInputOf(now)) {
+    return 'Thời gian không được ở tương lai'
+  }
+  const date = occurredAt.slice(0, 10)
+  const startedLater = funds.find((item) => item !== undefined && date < item.fund.startDate)
+  return startedLater === undefined
+    ? ''
+    : `Không ghi trước ngày bắt đầu của ${startedLater.fund.name} (${formatDate(startedLater.fund.startDate)})`
+}
+
+function toRequest(
+  values: FormValues,
+  idempotencyKey: string,
+  fundId: number,
+  toFundId: number | null,
+): FundEntryRequest {
+  const description = values.description.trim()
+  return {
+    idempotencyKey,
+    kind: values.kind,
+    amount: Number(values.amountDigits),
+    fundId,
+    toFundId: values.kind === 'FUND_TRANSFER' ? toFundId : null,
+    description: description === '' ? null : description,
+    occurredAt: values.occurredAt === '' ? null : instantOfVietnamDateTimeInput(values.occurredAt),
+  }
+}
+
+// Nút loại phiếu ngắn gọn theo M14: Thu / Chi / Chuyển quỹ
+function kindButtonLabel(kind: ManualFundEntryKind): string {
+  switch (kind) {
+    case 'OTHER_IN':
+      return 'Thu'
+    case 'OTHER_OUT':
+      return 'Chi'
+    case 'FUND_TRANSFER':
+      return fundEntryKindLabel(kind)
+  }
+}
+
+function savingLabel(isPending: boolean, isChecking: boolean): string {
+  if (!isPending) {
+    return 'Lưu phiếu'
+  }
+  return isChecking ? 'Đang kiểm tra kết quả...' : 'Đang lưu...'
+}

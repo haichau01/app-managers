@@ -58,6 +58,18 @@ const messageByCode: Readonly<Record<string, string>> = {
   PAYMENT_METHOD_NAME_TAKEN: 'Đã có hình thức thanh toán cùng tên',
   PAYMENT_METHOD_KIND_LOCKED: 'Hình thức đã dùng để thu tiền nên không đổi loại được',
   LAST_PAYMENT_METHOD: 'Phải còn ít nhất một hình thức thanh toán đang dùng',
+  // Sổ quỹ (M12–M14)
+  INVALID_FUND_START_DATE:
+    'Ngày bắt đầu không được ở tương lai hoặc sau giao dịch đầu tiên của quỹ',
+  INVALID_OPENING_BALANCE: 'Số dư ban đầu tối đa ±999.999.999.999đ',
+  INVALID_FUND_ENTRY_AMOUNT: 'Số tiền lớn hơn 0, tối đa 999.999.999.999đ',
+  INVALID_FUND_ENTRY_TIME: 'Thời gian không được ở tương lai hoặc trước ngày bắt đầu của quỹ',
+  SAME_FUND_TRANSFER: 'Hai quỹ phải khác nhau',
+  FUND_INACTIVE: 'Quỹ này đã ngừng dùng. Hãy chọn quỹ đang dùng',
+  FUND_ENTRY_NOT_FOUND: 'Không tìm thấy phiếu này',
+  FUND_ENTRY_NOT_MANUAL: 'Phiếu tự tạo từ chứng từ khác. Muốn huỷ, hãy huỷ chứng từ đó',
+  FUND_ENTRY_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
+  IDEMPOTENCY_KEY_REUSED: 'Phiếu đã được lưu trước đó với nội dung khác',
   // Khách hàng (M21)
   CUSTOMER_NOT_FOUND: 'Không tìm thấy khách hàng này',
   DEBTOR_NOT_IDENTIFIABLE: 'Khách được phép nợ phải có số điện thoại hoặc biển số, để tìm lại được',

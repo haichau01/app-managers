@@ -1,4 +1,5 @@
-import type { PaymentMethodKind } from './cashbookApi'
+import { formatMoney } from '../../../shared/format/money'
+import type { FundDirection, FundEntryKind, PaymentMethodKind } from './cashbookApi'
 
 const paymentMethodKindLabels: Record<PaymentMethodKind, string> = {
   CASH: 'Tiền mặt',
@@ -17,4 +18,33 @@ export function maskedAccountNumber(accountNumber: string | null): string | null
     return null
   }
   return `•••${accountNumber.slice(-3)}`
+}
+
+const fundEntryKindLabels: Record<FundEntryKind, string> = {
+  SALE: 'Bán hàng',
+  DEBT_COLLECTION: 'Thu nợ',
+  REFUND: 'Hoàn tiền',
+  STOCK_PURCHASE: 'Nhập hàng',
+  OTHER_IN: 'Thu khác',
+  OTHER_OUT: 'Chi khác',
+  FUND_TRANSFER: 'Chuyển quỹ',
+}
+
+export function fundEntryKindLabel(kind: FundEntryKind): string {
+  return fundEntryKindLabels[kind]
+}
+
+export const fundEntryKinds: readonly FundEntryKind[] = [
+  'SALE',
+  'DEBT_COLLECTION',
+  'REFUND',
+  'STOCK_PURCHASE',
+  'OTHER_IN',
+  'OTHER_OUT',
+  'FUND_TRANSFER',
+]
+
+/** Số tiền có dấu: + thu, − chi (M12). */
+export function signedAmount(direction: FundDirection, amount: number): string {
+  return `${direction === 'IN' ? '+' : '−'}${formatMoney(amount)}`
 }

@@ -154,9 +154,9 @@ describe('menu', () => {
 
 describe('trang', () => {
   it('trang chưa làm báo giai đoạn sẽ có', () => {
-    openApp('OWNER', '/cashbook')
+    openApp('OWNER', '/inventory')
 
-    expect(screen.getByRole('heading', { name: 'Sổ quỹ' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Tồn kho' })).toBeInTheDocument()
     expect(screen.getByText(/sẽ có ở giai đoạn 3/)).toBeInTheDocument()
   })
 

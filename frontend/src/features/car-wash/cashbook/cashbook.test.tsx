@@ -18,6 +18,8 @@ const cashFund: FundSummary = {
   accountNumber: null,
   isDefault: false,
   isActive: true,
+  openingBalance: 0,
+  startDate: '2026-12-01',
 }
 const accountA: FundSummary = {
   id: 20,
@@ -27,6 +29,8 @@ const accountA: FundSummary = {
   accountNumber: '0123456789',
   isDefault: true,
   isActive: true,
+  openingBalance: 0,
+  startDate: '2026-12-01',
 }
 const accountB: FundSummary = { ...accountA, id: 30, name: 'Tài khoản B', isDefault: false }
 

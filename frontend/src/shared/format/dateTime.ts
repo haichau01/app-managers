@@ -41,3 +41,15 @@ export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-')
   return `${day ?? ''}/${month ?? ''}/${year ?? ''}`
 }
+
+/** Giờ Việt Nam dạng "2026-12-01T13:46" cho ô `datetime-local` (M14 ghi lùi ngày). */
+export function vietnamDateTimeInputOf(instant: Date): string {
+  const [date = '', time = ''] = formatDateTime(instant.toISOString()).split(' ')
+  const [day, month, year] = date.split('/')
+  return `${year ?? ''}-${month ?? ''}-${day ?? ''}T${time}`
+}
+
+/** Ô `datetime-local` theo giờ Việt Nam thành thời điểm có múi giờ cho API; Việt Nam không đổi giờ theo mùa. */
+export function instantOfVietnamDateTimeInput(value: string): string {
+  return `${value}:00+07:00`
+}

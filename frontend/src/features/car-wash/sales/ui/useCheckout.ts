@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../../../../shared/api/ApiError'
+import { isResultUncertain } from '../../../../shared/api/sendUntilKnown'
 import { orderQueryKey, salesApi, type CheckoutRequest, type OrderDetail } from '../salesApi'
 import { paymentSuccessPath } from '../salesPaths'
 import { useRefreshSales } from './salesQueries'
@@ -89,12 +90,4 @@ export function useCheckout() {
       void send(request, null)
     },
   }
-}
-
-// Không tới được máy chủ, hoặc máy chủ, Caddy lỗi giữa chừng: có thể hoá đơn đã ghi
-function isResultUncertain(error: unknown): boolean {
-  if (!(error instanceof ApiError)) {
-    return false
-  }
-  return error.status === null || error.status >= 500
 }

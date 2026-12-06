@@ -7,6 +7,7 @@ import { PageHeading } from '../../../../shared/PageHeading'
 import { PeriodPicker } from '../../../../shared/period/PeriodPicker'
 import {
   periodFromParams,
+  dayHeading,
   presetPeriod,
   writePeriodParams,
   type Period,
@@ -353,16 +354,6 @@ function OrderRow({ item, tab, onOpenDraft }: OrderRowProps) {
       {content}
     </Link>
   )
-}
-
-function dayHeading(date: string, today: string): string {
-  if (date === today) {
-    return `HÔM NAY, ${formatDate(date)}`
-  }
-  if (date === presetPeriod('YESTERDAY', today).from) {
-    return `HÔM QUA, ${formatDate(date)}`
-  }
-  return formatDate(date)
 }
 
 function numberParam(text: string | null): number | null {

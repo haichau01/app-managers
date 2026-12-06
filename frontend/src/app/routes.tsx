@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Outlet, type RouteObject } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
+import { cashbookRoutes } from '../features/car-wash/cashbook/cashbookRoutes'
 import { categoriesRoutes } from '../features/car-wash/catalog/categories/categoriesRoutes'
 import { productsRoutes } from '../features/car-wash/catalog/products/productsRoutes'
 import { customersRoutes } from '../features/car-wash/customers/customersRoutes'
@@ -32,6 +33,7 @@ const builtPagesWithChildren = new Map<string, RouteObject[]>([
   [appPages.newOrder.path, newOrderRoutes],
   [appPages.orders.path, ordersRoutes],
   [appPages.customers.path, customersRoutes],
+  [appPages.cashbook.path, cashbookRoutes],
 ])
 
 /** Mọi đường dẫn của app theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */
