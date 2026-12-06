@@ -128,6 +128,22 @@ describe('danh sách đơn', () => {
     expect(await screen.findByText('HD000007')).toBeInTheDocument()
   })
 
+  it('gõ xong thì tìm trong khoảng thời gian đang chọn', async () => {
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [listPath('INVOICES')]: () => jsonResponse(200, listPage([])),
+      [listPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
+      [`${listPath('INVOICES')}&search=51A`]: () =>
+        jsonResponse(200, listPage([invoiceItem], 1_500_000)),
+    })
+    const router = renderApp('CASHIER', '/orders')
+
+    fireEvent.change(await screen.findByLabelText('Tìm đơn'), { target: { value: '51A' } })
+
+    expect(await screen.findByText('HD000007')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?q=51A')
+  })
+
   it('bấm đơn đang chờ thì mở vào giỏ hàng', async () => {
     const draft = orderDetail({ id: 8, orderCode: 'DH000008', lines: [savedLine] })
     const router = renderAppWithDrafts(draft)

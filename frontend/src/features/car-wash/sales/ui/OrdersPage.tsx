@@ -13,6 +13,7 @@ import {
 } from '../../../../shared/period/period'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { groupByDay, listTimeOf } from '../domain/orderListGroups'
 import type { OrderListFilter, OrderListItem, OrderListPage, OrderListTab } from '../salesApi'
@@ -127,20 +128,14 @@ function SearchField({
   onSearch: (text: string) => void
 }) {
   const [text, setText] = useState(initialText)
-  const [lastSent, setLastSent] = useState(initialText)
+  const debouncedText = useDebouncedValue(text, searchDelayMs)
 
+  // Chỉ gửi khi chữ đã gõ khác chữ đang tìm trên địa chỉ trang, để ghi địa chỉ không gọi lại chính nó
   useEffect(() => {
-    if (text === lastSent) {
-      return
+    if (debouncedText.trim() !== initialText) {
+      onSearch(debouncedText)
     }
-    const timer = window.setTimeout(() => {
-      setLastSent(text)
-      onSearch(text)
-    }, searchDelayMs)
-    return () => {
-      window.clearTimeout(timer)
-    }
-  }, [text, lastSent, onSearch])
+  }, [debouncedText, initialText, onSearch])
 
   return (
     <div className="field">

@@ -75,7 +75,6 @@ export type DraftOrderAction =
   | { readonly type: 'setOrderDiscount'; readonly discount: DraftOrderDiscount | null }
   | { readonly type: 'startPayment'; readonly paymentAttemptId: string }
   | { readonly type: 'renewPaymentAttempt'; readonly paymentAttemptId: string }
-  | { readonly type: 'savedOnServer'; readonly order: OrderDetail }
 
 export function createDraftOrder(userId: number, clientOrderId: string): DraftOrder {
   return {
@@ -126,8 +125,6 @@ export function draftOrderReducer(draft: DraftOrder, action: DraftOrderAction): 
     case 'renewPaymentAttempt':
       // Máy chủ báo mã đã dùng cho đơn khác (PAYMENT_ATTEMPT_REUSED): lần cũ chắc chắn không thuộc đơn này
       return { ...draft, paymentAttemptId: action.paymentAttemptId }
-    case 'savedOnServer':
-      return fromSavedOrder(draft.userId, action.order, draft.lines)
   }
 }
 
@@ -150,7 +147,29 @@ export function newLineOf(product: SalesProduct, key: string): DraftOrderLine {
 
 /** Mở đơn lưu tạm từ máy chủ (M08 → M04, Huỷ và tạo lại). */
 export function draftFromOrder(userId: number, order: OrderDetail): DraftOrder {
-  return fromSavedOrder(userId, order, [])
+  return {
+    userId,
+    clientOrderId: order.clientOrderId,
+    saved: { orderId: order.id, orderCode: order.orderCode, version: order.version },
+    licensePlate: order.licensePlate ?? '',
+    customerName: order.customerName ?? '',
+    customerPhone: order.customerPhone ?? '',
+    orderDiscount: orderDiscountOf(order),
+    lines: order.lines.map((line) => ({
+      key: `line-${String(line.id)}`,
+      lineId: line.id,
+      productId: line.productId,
+      productName: line.productName,
+      unit: line.unit,
+      allowsFractionalQuantity: line.allowsFractionalQuantity,
+      requiresPriceAtSale: line.requiresPriceAtSale,
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      discount: lineDiscountOf(line),
+      note: line.note ?? '',
+    })),
+    paymentAttemptId: null,
+  }
 }
 
 /** Tiền xem trước theo 6.1; máy chủ tính lại khi lưu và thanh toán. */
@@ -238,37 +257,6 @@ function defaultDiscountOf(product: SalesProduct): DraftLineDiscount | null {
     return { type: 'PERCENT', percent: product.discountPercent }
   }
   return null
-}
-
-// Sau khi Lưu tạm: thay nội dung bằng bản máy chủ trả về, giữ khoá dòng trên máy theo thứ tự để màn không nhảy
-function fromSavedOrder(
-  userId: number,
-  order: OrderDetail,
-  previousLines: readonly DraftOrderLine[],
-): DraftOrder {
-  return {
-    userId,
-    clientOrderId: order.clientOrderId,
-    saved: { orderId: order.id, orderCode: order.orderCode, version: order.version },
-    licensePlate: order.licensePlate ?? '',
-    customerName: order.customerName ?? '',
-    customerPhone: order.customerPhone ?? '',
-    orderDiscount: orderDiscountOf(order),
-    lines: order.lines.map((line, index) => ({
-      key: previousLines[index]?.key ?? `line-${String(line.id)}`,
-      lineId: line.id,
-      productId: line.productId,
-      productName: line.productName,
-      unit: line.unit,
-      allowsFractionalQuantity: line.allowsFractionalQuantity,
-      requiresPriceAtSale: line.requiresPriceAtSale,
-      quantity: line.quantity,
-      unitPrice: line.unitPrice,
-      discount: lineDiscountOf(line),
-      note: line.note ?? '',
-    })),
-    paymentAttemptId: null,
-  }
 }
 
 /** Giảm giá cả đơn của đơn máy chủ trả, theo kiểu của đơn đang nhập (M04, M09). */
