@@ -77,6 +77,8 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 **Sửa giao diện sau khi chủ tiệm thử**
 
+- [x] M11 trên máy tính: danh sách sản phẩm vừa một màn, không cuộn. Số dòng mỗi trang tự tính theo chiều cao cửa sổ (`shared/useRowsThatFitScreen`), đổi cỡ cửa sổ thì tính lại; không vừa thì sang trang sau. Tên và mã dài cắt bớt bằng dấu "…" để mọi dòng cao bằng nhau. Điện thoại giữ 50 dòng mỗi trang và cuộn như cũ. Chưa thử bằng trình duyệt thật
+
 - [x] M11 trên máy tính: nút **Thêm mới sản phẩm** lên góc phải trên cùng (trước đây nằm cuối danh sách dài, không thấy). Danh sách chia 50 sản phẩm mỗi trang, như M15, M21; trang giữ trên đường dẫn, đổi lọc thì về trang 1. Thanh chuyển trang dùng chung `shared/Pagination`
 - [x] M11 trên máy tính: ô tìm và nút **Thêm mới sản phẩm** chung một hàng; ẩn chữ tiêu đề "Sản phẩm" vì menu trên đã tô đậm trang đang mở (trình đọc màn hình vẫn đọc, điện thoại vẫn hiện). Lớp `visually-hidden-on-desktop` dùng chung. Ô tìm bỏ nhãn chữ, có kính lúp bên trái (`search-field`). Hàng thư mục cuộn ngang (`filter-scroll`) thẳng mép với các hàng khác
 - [x] Làm giống cho các màn khác: kính lúp (`shared/SearchIcon`) ở mọi ô tìm (M03, M08, M21, M23, chọn khách nợ). Máy tính: ẩn chữ tiêu đề M08, M12, M21, M23, M20 (menu trên đã tô đậm); nút chính lên cùng hàng ô tìm hoặc nút chọn kỳ (`list-page`, `list-page-action`) ở M11, M12, M21, M23

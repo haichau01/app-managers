@@ -93,6 +93,14 @@
     grid-row: 1;
   }
 
+  /* Mọi dòng cao bằng nhau để tính số dòng vừa một màn; tên đủ ở trang sản phẩm */
+  .product-name,
+  .product-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .product-label {
     grid-column: 3;
     grid-row: 1;

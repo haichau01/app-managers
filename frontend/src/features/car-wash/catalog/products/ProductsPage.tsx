@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { Pagination } from '../../../../shared/Pagination'
@@ -6,6 +6,7 @@ import { formatMoney } from '../../../../shared/format/money'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
+import { useRowsThatFitScreen } from '../../../../shared/useRowsThatFitScreen'
 import type { CategorySummary } from '../categories/categoriesApi'
 import { CategoryTabs } from '../categories/CategoryTabs'
 import { categoryIdParam, categorySearchParam, filterProducts } from './productFilters'
@@ -16,8 +17,8 @@ import './products.css'
 
 const statusSearchParam = 'status'
 const pageSearchParam = 'page'
-// Như các danh sách khác trên máy tính (M15, M21): 50 dòng mỗi trang
-const productsPerPage = 50
+// Điện thoại: 50 dòng mỗi trang như M15, M21. Máy tính: vừa một màn, không cuộn
+const productsPerPageOnMobile = 50
 
 /** M11: tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → Thêm mới sản phẩm. */
 export function ProductsPage() {
@@ -42,6 +43,7 @@ export function ProductsPage() {
 function ProductCatalog({ catalog }: { catalog: Catalog }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
+  const listRef = useRef<HTMLUListElement>(null)
   // Thư mục, trạng thái trên đường dẫn: M10 mở M11 lọc sẵn, quay lại từ trang sản phẩm vẫn giữ lọc
   const categoryId = categoryIdParam(searchParams, catalog.categories)
   const status: ProductStatus =
@@ -51,6 +53,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
     categoryId,
     status,
   })
+  const productsPerPage = useRowsThatFitScreen(listRef, productsPerPageOnMobile, visible.length)
   const totalPages = Math.max(1, Math.ceil(visible.length / productsPerPage))
   // Trang trên đường dẫn để quay lại từ trang sản phẩm vẫn đúng trang; số lạ thì về trang gần nhất
   const page = Math.min(Math.max(1, Number(searchParams.get(pageSearchParam)) || 1), totalPages)
@@ -119,6 +122,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
         </div>
       </div>
       <ProductList
+        listRef={listRef}
         products={pageProducts}
         categories={catalog.categories}
         emptyMessage={emptyMessageOf({
@@ -164,13 +168,14 @@ function emptyMessageOf({
 }
 
 interface ProductListProps {
+  listRef: RefObject<HTMLUListElement | null>
   products: readonly ProductSummary[]
   categories: readonly CategorySummary[]
   emptyMessage: string
 }
 
 /** Điện thoại: thẻ; máy tính: các cột thẳng hàng như bảng (M11). */
-function ProductList({ products, categories, emptyMessage }: ProductListProps) {
+function ProductList({ listRef, products, categories, emptyMessage }: ProductListProps) {
   if (products.length === 0) {
     return <p className="screen-state">{emptyMessage}</p>
   }
@@ -178,7 +183,7 @@ function ProductList({ products, categories, emptyMessage }: ProductListProps) {
   const nameById = new Map(categories.map((category) => [category.id, category.name]))
 
   return (
-    <ul className="product-list" aria-label="Danh sách sản phẩm">
+    <ul ref={listRef} className="product-list" aria-label="Danh sách sản phẩm">
       {products.map((product) => (
         <li key={product.id}>
           <Link className="product-item" to={String(product.id)}>
