@@ -414,7 +414,9 @@ function validate(
   if (values.kind !== 'FUND_TRANSFER' && values.description.trim() === '') {
     errors.description = 'Nhập lý do'
   }
-  const occurredAtError = occurredAtErrorOf(values.occurredAt, [fund, toFund], now)
+  // Quỹ đến chọn từ lúc còn là Chuyển quỹ vẫn giữ trong form; phiếu khác không đụng tới quỹ đó
+  const entryFunds = values.kind === 'FUND_TRANSFER' ? [fund, toFund] : [fund]
+  const occurredAtError = occurredAtErrorOf(values.occurredAt, entryFunds, now)
   if (occurredAtError !== '') {
     errors.occurredAt = occurredAtError
   }

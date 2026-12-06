@@ -278,6 +278,39 @@ describe('tạo phiếu', () => {
     expect(screen.getByRole('button', { name: 'Lưu phiếu' })).toBeEnabled()
   })
 
+  it('đổi từ Chuyển quỹ sang Chi thì không kiểm ngày bắt đầu của quỹ nhận cũ', async () => {
+    const today = vietnamDateOf(new Date())
+    const newAccount = { ...accountA, startDate: today }
+    const fetchMock = fakeApi({
+      [todayBalancesPath()]: () =>
+        jsonResponse(200, {
+          ...balancesOf(today, today),
+          funds: [
+            { fund: cashFund, balance: balance(2_000_000, 0, 0) },
+            { fund: newAccount, balance: balance(0, 0, 0) },
+          ],
+        }),
+      'POST /api/car-wash/fund-entries': () => jsonResponse(200, { id: 9, code: 'PC000002' }),
+    })
+    renderApp('OWNER', '/cashbook/new')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Chuyển quỹ' }))
+    fireEvent.change(screen.getByLabelText(/Đến quỹ/), { target: { value: '20' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Chi' }))
+    fireEvent.change(screen.getByLabelText(/Số tiền/), { target: { value: '300000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Tiền điện' }))
+    fireEvent.change(screen.getByLabelText(/Thời gian/), { target: { value: '2026-11-15T08:00' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phiếu' }))
+
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'POST', '/api/car-wash/fund-entries')).toMatchObject({
+        kind: 'OTHER_OUT',
+        fundId: 10,
+        toFundId: null,
+      })
+    })
+  })
+
   it('chuyển quỹ vào chính quỹ đó thì báo hai quỹ phải khác nhau', async () => {
     const fetchMock = fakeApi({ [todayBalancesPath()]: todayBalances })
     renderApp('OWNER', '/cashbook/new')
