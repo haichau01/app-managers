@@ -9,7 +9,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.22, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) đã chốt, đang làm |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code (bước 1–11); còn rà giai đoạn (bước 12) |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -49,7 +49,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28); 401 giữa chừng cũng xoá dữ liệu bán hàng trừ đơn chờ
 - [x] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng); cách làm ghi ở [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md#1-quyết-định-của-người-dùng-06122026)
 - [ ] Mục 11.5: lưu tạm và thanh toán chưa ghi nhật ký (thiếu từ giai đoạn 2), chờ người dùng quyết làm lúc nào
-- [ ] Giai đoạn 3: các bước 1–12 ở [kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md#3-các-bước)
+- [ ] Giai đoạn 3: bước 12 (rà giai đoạn bằng agent) ở [kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md#3-các-bước)
 - [ ] Giai đoạn 2: thử M03–M09, M20, M21 trên bộ thử bằng phiên thật ở 360 px và 1.200 px, chữ 130%; chạy migration `AddCashMethodFundCheckAndDraftsIndex` trên bộ thử (kiểm tra trước không có hình thức tiền mặt thiếu quỹ)
 - [ ] Bảng trượt: lỗi nhập đưa focus về ô lỗi đầu tiên (`useFieldErrors`); M04 dùng chung bảng huỷ đơn lưu tạm với M09
 - [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
@@ -92,6 +92,10 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 10a: React M21 phần nợ và M22 (F42, F43). M21: lọc Tất cả / Đang nợ, còn nợ và ngày nợ cũ nhất ở mỗi dòng, tổng nợ (chủ tiệm), Xem thêm theo trang; chi tiết có còn nợ, hoá đơn còn nợ (mở M09), lịch sử thu nợ, nút Thu nợ; chủ tiệm Huỷ phiếu thu nợ kèm lý do; số điện thoại trùng khách khác thì cảnh báo vàng. M22 `/customers/:id/collect`: trừ hoá đơn cũ nhất trước hoặc một hoá đơn, điền sẵn số nợ (mở từ M09 thì nợ của hoá đơn đó, xong về lại M09), tiền mặt dư thì hiện tiền thối, chuyển khoản không vượt nợ, còn nợ sau khi thu; tự gửi lại 15 giây bằng mã chống trùng; nợ vừa đổi thì báo và tải lại. Bảng huỷ kèm lý do dùng chung `shared/sheet/CancelReasonSheet` cho phiếu quỹ và phiếu thu nợ
 - [x] Bước 10b: M09 hiện phần ghi nợ (kèm tên khách) và nút Thu nợ mở M22 kèm hoá đơn, cả hai vai trò; thu nợ xong về lại M09 kèm câu báo. Phiếu quỹ của đơn (chủ tiệm) mở chi tiết phiếu. Đơn không có số còn nợ nên hoá đơn đã thu hết nợ vẫn hiện nút; M22 báo "Hoá đơn này đã hết nợ"
 - [x] Bước 10c: M06 Ghi nợ phần còn thiếu (F41, NT17): chỉ hiện khi có mạng và còn thiếu; bật thì bắt buộc chọn khách, hiện nợ cũ và nợ sau đơn này; thu ngân chỉ thấy khách "Cho phép nợ", chủ tiệm thêm được khách mới ngay đó (khách thu ngân thêm chưa được nợ nên thu ngân không có nút này). Nợ toàn bộ: xoá số tiền về 0, khoản 0đ không gửi. Đơn ghi nợ chưa rõ kết quả: "đơn đang chờ xác nhận, đừng thu tiền lần nữa" (chuyển vào M25 làm ở giai đoạn 4). 394 test React qua; lint, kiểu, định dạng, build qua. Chưa mở trên trình duyệt hay điện thoại thật
+- [x] Bước 11a: M03 hiện số tồn của hàng theo dõi kho ("Còn 24,5 lít"), hết hoặc âm thì chữ đỏ nhưng vẫn thêm được, cả hai vai trò
+- [x] Bước 11b: M23 `/inventory` (chỉ chủ tiệm): tìm, thư mục, lọc Hết hoặc âm, tổng giá trị tồn, Xem thêm theo trang; tồn âm chữ đỏ kèm "Hãy nhập hàng hoặc kiểm kho"; chưa có hàng theo dõi thì có nút mở M11. Lịch sử nhập xuất `/inventory/products/:id` mở hoá đơn hoặc phiếu kho. Tab thư mục của M11 tách thành `CategoryTabs` dùng chung
+- [x] Bước 11c: M24 `/inventory/documents/new` (nhập hàng, kiểm kho, tồn ban đầu): chỉ chọn hàng đang theo dõi kho, mỗi hàng một dòng; số đếm cho phép 0; hàng không bán số lẻ thì báo; thành tiền, tổng xem trước bằng `calculations/quantity`; "Trả tiền từ quỹ" chỉ quỹ đang dùng, cảnh báo quỹ âm; tồn đổi giữa chừng (`STOCK_CHANGED`) thì hiện tồn mới, lần lưu sau dùng lại mã chống trùng; chưa rõ kết quả thì tự gửi lại 15 giây. Chi tiết phiếu `/inventory/documents/:id`: dòng hàng, phiếu chi đi kèm, Huỷ phiếu nhập kèm lý do; kiểm kho, tồn ban đầu không huỷ
+- [x] Bước 11d: M11 trang sản phẩm có Bật theo dõi tồn kho (bật xong mở M24 tồn ban đầu của hàng đó), Tắt chỉ khi tồn bằng 0, Lịch sử nhập xuất; đang theo dõi thì ô giá vốn ở form sửa chỉ xem. Lệch so với tài liệu: công tắc đặt ở trang sản phẩm, không nằm trong form (bật, tắt gọi máy chủ ngay và mở M24, không chờ bấm Lưu). 421 test React qua; lint, kiểu, định dạng, build qua. Chưa mở trên trình duyệt hay điện thoại thật
 
 **Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
 

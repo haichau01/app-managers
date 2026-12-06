@@ -1,6 +1,6 @@
 # Kế hoạch: giai đoạn 3, quỹ, nợ, kho
 
-Ngày: 06/12/2026. Trạng thái: **đã chốt, xong bước 1–8, đang làm bước 9**.
+Ngày: 06/12/2026. Trạng thái: **đã chốt, xong bước 1–11, còn bước 12 (rà giai đoạn)**.
 
 Yêu cầu (mục 13.1, bản 1.21): F25, F27, F28, F34; F41, F42, phần xem của F43; F44–F46. Xong khi: NT07 phần số trên màn hình, NT09, NT12, NT16, NT17, NT19, NT26; phần tồn và giá vốn của NT18; và mọi TC của F trong giai đoạn.
 
@@ -52,3 +52,7 @@ Mỗi bước app vẫn chạy được, commit riêng. Máy chủ trước, Rea
 - Huỷ phiếu nhập: khoá phiếu kho → phiếu chi đi kèm → sản phẩm.
 - Doanh thu khác tổng thu quỹ: thu nợ, số dư ban đầu, chuyển quỹ không phải doanh thu.
 - Thu ngân: thu nợ được, không thấy số dư quỹ, tổng nợ, giá vốn.
+
+## 5. Lệch so với tài liệu khi làm
+
+- Bước 11 (M11): công tắc Theo dõi tồn kho đặt ở trang sản phẩm, không nằm trong form thêm/sửa như bố cục M11. Lý do: bật, tắt gọi máy chủ ngay (bật xong mở M24 tồn ban đầu, tắt chỉ khi tồn bằng 0), không đi cùng nút Lưu của form. Form sửa vẫn có ô Giá vốn, chỉ xem khi đang theo dõi.
