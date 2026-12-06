@@ -127,13 +127,52 @@ export function removePart(form: PaymentForm, key: string): PaymentForm {
   return { parts, selectedKey }
 }
 
-/** Kiểm tra theo M06 và quy tắc 13–15. Giai đoạn 2 chưa có ghi nợ nên còn thiếu thì chưa hoàn tất được. */
+/** Kiểm tra theo M06 và quy tắc 13–15 khi thu đủ: còn thiếu thì Hoàn tất mờ. */
 export function checkPaymentForm(form: PaymentForm, amountDue: bigint): PaymentFormCheck {
-  if (form.parts.some((part) => part.kind === 'BANK_TRANSFER' && part.fundId === null)) {
+  const result = settleParts(form.parts, amountDue)
+  if (!result.ok) {
+    return result
+  }
+  if (result.settlement.shortfall > 0n) {
+    return { ok: false, reason: 'Khách trả chưa đủ.' }
+  }
+  return result
+}
+
+/**
+ * Kiểm tra khi bật Ghi nợ phần còn thiếu (M06, F41). Khoản 0đ không được lưu nên bỏ qua: nợ toàn bộ là xoá số tiền về 0
+ * rồi bật Ghi nợ. Đã trả đủ thì máy chủ từ chối ghi nợ, nên báo trước.
+ */
+export function checkPaymentFormWithDebt(form: PaymentForm, amountDue: bigint): PaymentFormCheck {
+  const result = settleParts(paidParts(form), amountDue)
+  if (!result.ok) {
+    return result
+  }
+  if (result.settlement.shortfall === 0n) {
+    return { ok: false, reason: 'Khách đã trả đủ, hãy tắt Ghi nợ.' }
+  }
+  return result
+}
+
+/** Khoản gửi máy chủ; khoản 0đ (chỉ có khi ghi nợ) không lưu. */
+export function toPaymentRequests(form: PaymentForm): PaymentRequest[] {
+  return paidParts(form).map((part) => ({
+    paymentMethodId: part.methodId,
+    fundId: part.fundId,
+    amount: Number(amountOf(part)),
+  }))
+}
+
+function paidParts(form: PaymentForm): PaymentFormPart[] {
+  return form.parts.filter((part) => amountOf(part) > 0n)
+}
+
+function settleParts(parts: readonly PaymentFormPart[], amountDue: bigint): PaymentFormCheck {
+  if (parts.some((part) => part.kind === 'BANK_TRANSFER' && part.fundId === null)) {
     return { ok: false, reason: 'Chưa có tài khoản nhận tiền.' }
   }
-  const cashPart = form.parts.find((part) => part.kind === 'CASH')
-  const nonCashAmounts = form.parts.filter((part) => part.kind !== 'CASH').map(amountOf)
+  const cashPart = parts.find((part) => part.kind === 'CASH')
+  const nonCashAmounts = parts.filter((part) => part.kind !== 'CASH').map(amountOf)
   const result = settlePayment(
     amountDue,
     cashPart === undefined ? null : amountOf(cashPart),
@@ -142,18 +181,7 @@ export function checkPaymentForm(form: PaymentForm, amountDue: bigint): PaymentF
   if (!result.ok) {
     return { ok: false, reason: result.reason }
   }
-  if (result.settlement.shortfall > 0n) {
-    return { ok: false, reason: 'Khách trả chưa đủ.' }
-  }
   return { ok: true, settlement: result.settlement }
-}
-
-export function toPaymentRequests(form: PaymentForm): PaymentRequest[] {
-  return form.parts.map((part) => ({
-    paymentMethodId: part.methodId,
-    fundId: part.fundId,
-    amount: Number(amountOf(part)),
-  }))
 }
 
 export function amountOf(part: PaymentFormPart): bigint {

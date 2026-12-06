@@ -171,3 +171,66 @@ describe('thanh toán', () => {
     expect(await screen.findByText(/Chưa rõ kết quả, đừng thu tiền lần nữa/)).toBeInTheDocument()
   })
 })
+
+// M06 Ghi nợ phần còn thiếu (F41, NT17)
+describe('ghi nợ khi thanh toán', () => {
+  const allowedDebtor = {
+    id: 5,
+    name: 'Chị Lan',
+    phone: '0901234567',
+    licensePlate: null,
+    canOweDebt: true,
+    isActive: true,
+    remainingDebt: 100_000,
+    oldestDebtAt: '2026-12-01T06:46:00Z',
+  }
+  const notAllowed = { ...allowedDebtor, id: 6, name: 'Anh Minh', canOweDebt: false }
+  const customersPath = 'GET /api/car-wash/customers'
+
+  function customerPage() {
+    return {
+      items: [allowedDebtor, notAllowed],
+      totalCount: 2,
+      page: 1,
+      pageSize: 50,
+      totalDebt: null,
+    }
+  }
+
+  it('đã trả đủ thì không có Ghi nợ', async () => {
+    fakeApi({ [optionsPath]: () => jsonResponse(200, paymentOptions) })
+    renderApp('CASHIER', '/orders/new/checkout')
+
+    await screen.findByLabelText('Khách đưa')
+
+    expect(screen.queryByLabelText(/Ghi nợ phần còn thiếu/)).not.toBeInTheDocument()
+  })
+
+  it('thu ngân nợ toàn bộ cho khách được phép nợ: không gửi khoản 0đ', async () => {
+    const fetchMock = fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [customersPath]: () => jsonResponse(200, customerPage()),
+      [checkoutPath]: () => jsonResponse(200, paidOrder),
+    })
+    const router = renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.change(await screen.findByLabelText('Khách đưa'), { target: { value: '' } })
+    expect(screen.getByRole('button', { name: 'Hoàn tất' })).toBeDisabled()
+    fireEvent.click(screen.getByLabelText(/Ghi nợ phần còn thiếu/))
+    expect(screen.getByText('Chọn khách nợ.')).toBeInTheDocument()
+
+    // Thu ngân chỉ chọn được khách "Cho phép nợ"
+    fireEvent.click(await screen.findByRole('button', { name: /Chị Lan/ }))
+    expect(screen.queryByRole('button', { name: /Anh Minh/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Nợ sau đơn này').nextSibling).toHaveTextContent('150.000đ')
+    fireEvent.click(await completeButton())
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/orders/7/paid')
+    })
+    expect(sentBody(fetchMock, 'POST', checkoutUrl)).toMatchObject({
+      payments: [],
+      debtCustomerId: 5,
+    })
+  })
+})

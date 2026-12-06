@@ -1,10 +1,10 @@
 /**
  * Thanh toán kết hợp để xem trước ở M06 (mục 6.1 quy tắc 13–15), giống PaymentSettlement của máy chủ.
- * Giai đoạn 2 chưa có ghi nợ: còn thiếu thì chưa hoàn tất được.
+ * Còn thiếu thì phải thu đủ hoặc ghi nợ phần còn thiếu (M06, F41).
  */
 
 export interface PaymentSettlement {
-  /** Còn thiếu; lớn hơn 0 thì Hoàn tất mờ. */
+  /** Còn thiếu; lớn hơn 0 thì Hoàn tất mờ, trừ khi bật Ghi nợ. */
   shortfall: bigint
   changeAmount: bigint
   /** Tiền mặt ghi vào quỹ = tiền khách đưa − tiền thối. */

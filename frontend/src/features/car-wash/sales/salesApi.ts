@@ -159,6 +159,8 @@ export interface CheckoutRequest {
   readonly paymentAttemptId: string
   readonly expectedAmountDue: number
   readonly payments: readonly PaymentRequest[]
+  /** Có khi bật Ghi nợ phần còn thiếu (F41, M06). */
+  readonly debtCustomerId?: number
 }
 
 export interface OrderListItem {

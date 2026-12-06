@@ -5,6 +5,7 @@ import {
   canAddPart,
   canChooseMethod,
   checkPaymentForm,
+  checkPaymentFormWithDebt,
   chooseMethod,
   exactAmountFor,
   removePart,
@@ -126,7 +127,7 @@ describe('kiểm tra trước Hoàn tất', () => {
     })
   })
 
-  it('thiếu tiền thì chưa hoàn tất được (chưa có ghi nợ)', () => {
+  it('thiếu tiền và chưa bật Ghi nợ thì chưa hoàn tất được', () => {
     expect(checkPaymentForm(setAmount(started(150_000n), 'p1', '100000'), 150_000n)).toEqual({
       ok: false,
       reason: 'Khách trả chưa đủ.',
@@ -152,5 +153,31 @@ describe('kiểm tra trước Hoàn tất', () => {
       { paymentMethodId: 1, fundId: null, amount: 500_000 },
       { paymentMethodId: 2, fundId: 20, amount: 1_000_000 },
     ])
+  })
+})
+
+// M06 Ghi nợ phần còn thiếu (F41)
+describe('ghi nợ phần còn thiếu', () => {
+  it('trả trước một phần thì phần còn lại là nợ (ví dụ 6.5)', () => {
+    const form = setAmount(started(1_500_000n), 'p1', '500000')
+
+    expect(checkPaymentFormWithDebt(form, 1_500_000n)).toEqual({
+      ok: true,
+      settlement: { shortfall: 1_000_000n, changeAmount: 0n, cashKept: 500_000n },
+    })
+  })
+
+  it('nợ toàn bộ: xoá số tiền về 0, khoản 0đ không gửi', () => {
+    const form = setAmount(started(150_000n), 'p1', '')
+
+    expect(checkPaymentFormWithDebt(form, 150_000n).ok).toBe(true)
+    expect(toPaymentRequests(form)).toEqual([])
+  })
+
+  it('đã trả đủ mà vẫn bật Ghi nợ thì báo tắt Ghi nợ', () => {
+    expect(checkPaymentFormWithDebt(started(150_000n), 150_000n)).toEqual({
+      ok: false,
+      reason: 'Khách đã trả đủ, hãy tắt Ghi nợ.',
+    })
   })
 })

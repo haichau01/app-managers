@@ -18,6 +18,7 @@ import {
   canAddPart,
   canChooseMethod,
   checkPaymentForm,
+  checkPaymentFormWithDebt,
   chooseMethod,
   exactAmountFor,
   remainingAmount,
@@ -30,10 +31,12 @@ import {
   type PaymentForm,
   type PaymentFormPart,
 } from '../domain/paymentForm'
+import type { CustomerSummary } from '../../customers/customersApi'
 import type { PaymentOptions } from '../salesApi'
 import { cartPath, newOrderPath, orderDetailPath } from '../salesPaths'
 import { usePaymentOptions } from './salesQueries'
 import { useCheckout, type CheckoutState } from './useCheckout'
+import { DebtorPicker } from './DebtorPicker'
 import { useDraftOrder } from './useDraftOrder'
 import './sales.css'
 
@@ -114,6 +117,8 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
   const [form, setForm] = useState<PaymentForm | null>(() =>
     startPaymentForm(amountDue, options, crypto.randomUUID()),
   )
+  const [isDebtOn, setIsDebtOn] = useState(false)
+  const [debtor, setDebtor] = useState<CustomerSummary | null>(null)
   const isZeroOrder = amountDue === 0n
   const isBusy = isSending(checkout.state)
 
@@ -123,7 +128,7 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
   // Chưa có mã lần thanh toán thì chưa gửi được: gửi không mã là mất chống trùng (4.3)
   const canSend = isOnline && !isBusy && draft.paymentAttemptId !== null
 
-  function complete(payments: ReturnType<typeof toPaymentRequests>) {
+  function complete(payments: ReturnType<typeof toPaymentRequests>, debtCustomerId: number | null) {
     if (draft.paymentAttemptId === null) {
       return
     }
@@ -132,6 +137,7 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
       paymentAttemptId: draft.paymentAttemptId,
       expectedAmountDue: Number(amountDue),
       payments,
+      ...(debtCustomerId === null ? {} : { debtCustomerId }),
     })
   }
 
@@ -139,14 +145,14 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
   if (isZeroOrder) {
     return (
       <>
-        <CheckoutStatus state={checkout.state} draft={draft} />
+        <CheckoutStatus state={checkout.state} draft={draft} hasDebt={false} />
         <OfflineNote isOnline={isOnline} />
         <button
           type="button"
           className="button-primary full-width sticky-action"
           disabled={!canSend}
           onClick={() => {
-            complete([])
+            complete([], null)
           }}
         >
           {isBusy ? 'Đang gửi...' : 'Hoàn tất đơn 0đ'}
@@ -158,7 +164,14 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
     return <p className="form-error">Chưa có hình thức thanh toán nào đang dùng.</p>
   }
 
-  const check = checkPaymentForm(form, amountDue)
+  const shortfall = remainingAmount(form, amountDue)
+  // M06: ngoại tuyến thì ẩn Ghi nợ, phải thu đủ; không còn thiếu thì ẩn
+  const canRecordDebt = isOnline && shortfall > 0n
+  const isDebt = canRecordDebt && isDebtOn
+  const check = isDebt
+    ? checkPaymentFormWithDebt(form, amountDue)
+    : checkPaymentForm(form, amountDue)
+  const blockReason = blockReasonOf(check, isDebt, debtor)
   const entered = form.parts.reduce((total, part) => total + amountOf(part), 0n)
   const selectedPart = form.parts.find((part) => part.key === form.selectedKey)
 
@@ -196,6 +209,15 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
           ))}
         </ol>
         <AddPartButton form={form} amountDue={amountDue} options={options} onChange={setForm} />
+        {canRecordDebt && (
+          <DebtSection
+            isOn={isDebtOn}
+            shortfall={shortfall}
+            debtor={debtor}
+            onToggle={setIsDebtOn}
+            onChooseDebtor={setDebtor}
+          />
+        )}
       </fieldset>
       <dl className="cart-totals">
         <div>
@@ -204,7 +226,7 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
         </div>
         <div>
           <dt>Còn thiếu</dt>
-          <dd className="amount">{formatMoney(remainingAmount(form, amountDue))}</dd>
+          <dd className="amount">{formatMoney(shortfall)}</dd>
         </div>
         <div className="cart-amount-due">
           <dt>Tiền thối</dt>
@@ -212,16 +234,16 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
         </div>
       </dl>
       <p className="form-error" aria-live="polite">
-        {check.ok ? '' : check.reason}
+        {blockReason}
       </p>
-      <CheckoutStatus state={checkout.state} draft={draft} />
+      <CheckoutStatus state={checkout.state} draft={draft} hasDebt={isDebt} />
       <OfflineNote isOnline={isOnline} />
       <button
         type="button"
         className="button-primary full-width sticky-action"
-        disabled={!check.ok || !canSend}
+        disabled={blockReason !== '' || !canSend}
         onClick={() => {
-          complete(toPaymentRequests(form))
+          complete(toPaymentRequests(form), isDebt ? (debtor?.id ?? null) : null)
         }}
       >
         {isBusy ? 'Đang gửi...' : 'Hoàn tất'}
@@ -413,8 +435,54 @@ function OfflineNote({ isOnline }: { isOnline: boolean }) {
   return <p className="note">Mất mạng: chưa thu tiền được. Có mạng lại thì bấm Hoàn tất.</p>
 }
 
+interface DebtSectionProps {
+  isOn: boolean
+  shortfall: bigint
+  debtor: CustomerSummary | null
+  onToggle: (isOn: boolean) => void
+  onChooseDebtor: (debtor: CustomerSummary | null) => void
+}
+
+/** Ghi nợ phần còn thiếu (M06, F41): bật thì bắt buộc chọn khách. */
+function DebtSection({ isOn, shortfall, debtor, onToggle, onChooseDebtor }: DebtSectionProps) {
+  return (
+    <div className="debt-section">
+      <label className="switch">
+        <input
+          type="checkbox"
+          checked={isOn}
+          onChange={(event) => {
+            onToggle(event.target.checked)
+          }}
+        />
+        Ghi nợ phần còn thiếu ({formatMoney(shortfall)})
+      </label>
+      {isOn && <DebtorPicker shortfall={shortfall} debtor={debtor} onChange={onChooseDebtor} />}
+    </div>
+  )
+}
+
+/** Lý do Hoàn tất mờ; trống là gửi được. */
+function blockReasonOf(
+  check: ReturnType<typeof checkPaymentForm>,
+  isDebt: boolean,
+  debtor: CustomerSummary | null,
+): string {
+  if (!check.ok) {
+    return check.reason
+  }
+  return isDebt && debtor === null ? 'Chọn khách nợ.' : ''
+}
+
+interface CheckoutStatusProps {
+  state: CheckoutState
+  draft: DraftOrder
+  /** Đơn có ghi nợ chưa rõ kết quả thì chờ xác nhận, không tự lưu chờ đồng bộ (4.3, M06). */
+  hasDebt: boolean
+}
+
 /** Câu báo sau khi gửi: chưa rõ kết quả, máy khác đã thu, lỗi khác (M06, 4.3). */
-function CheckoutStatus({ state, draft }: { state: CheckoutState; draft: DraftOrder }) {
+function CheckoutStatus({ state, draft, hasDebt }: CheckoutStatusProps) {
   switch (state.kind) {
     case 'idle':
     case 'sending':
@@ -426,6 +494,14 @@ function CheckoutStatus({ state, draft }: { state: CheckoutState; draft: DraftOr
         </p>
       )
     case 'unknown':
+      if (hasDebt) {
+        return (
+          <p className="checkout-warning" role="alert">
+            Chưa rõ kết quả, đơn đang chờ xác nhận. Đừng thu tiền lần nữa. Có mạng lại thì bấm Hoàn
+            tất để kiểm tra; đơn sẽ không bị ghi hai lần.
+          </p>
+        )
+      }
       return (
         <p className="checkout-warning" role="alert">
           Chưa rõ kết quả, đừng thu tiền lần nữa. Có mạng lại thì bấm Hoàn tất để kiểm tra; đơn đã
