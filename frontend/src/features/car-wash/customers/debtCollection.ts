@@ -21,6 +21,9 @@ export function previewDebtCollection(
   debtLimit: number,
   customerDebt: number,
 ): DebtCollectionPreview {
+  if (debtLimit <= 0) {
+    return { ok: false, reason: 'Không còn nợ để thu' }
+  }
   if (received <= 0) {
     return { ok: false, reason: 'Nhập số tiền lớn hơn 0' }
   }

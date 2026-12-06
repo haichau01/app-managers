@@ -95,9 +95,13 @@ function CollectDebtForm({
   const [mode, setMode] = useState<AllocationMode>(
     fromInvoice === undefined ? 'OLDEST_FIRST' : 'SINGLE_INVOICE',
   )
-  const [orderId, setOrderId] = useState<number | null>(
+  const [chosenOrderId, setOrderId] = useState<number | null>(
     fromInvoice?.orderId ?? customer.owedInvoices[0]?.orderId ?? null,
   )
+  // Nợ tải lại sau DEBT_EXCEEDED có thể không còn hoá đơn đã chọn: dùng hoá đơn đầu tiên, khớp với ô chọn đang hiện
+  const orderId = customer.owedInvoices.some((invoice) => invoice.orderId === chosenOrderId)
+    ? chosenOrderId
+    : (customer.owedInvoices[0]?.orderId ?? null)
   const [method, setMethod] = useState<PaymentOption | undefined>(firstMethod)
   const [fundId, setFundId] = useState(
     firstMethod === undefined ? null : receivingFundFor(firstMethod, options),

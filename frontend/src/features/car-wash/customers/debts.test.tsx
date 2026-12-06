@@ -253,4 +253,30 @@ describe('thu nợ', () => {
       expect(detailCalls).toBe(2)
     })
   })
+
+  it('hoá đơn đang chọn vừa hết nợ thì chuyển sang hoá đơn còn lại, không thu 0đ', async () => {
+    let detailCalls = 0
+    const afterOtherDevice: CustomerDetail = {
+      ...lanDetail,
+      remainingDebt: 200_000,
+      owedInvoices: lanDetail.owedInvoices.slice(1),
+    }
+    fakeApi({
+      [detailPath]: () => {
+        detailCalls += 1
+        return jsonResponse(200, detailCalls === 1 ? lanDetail : afterOtherDevice)
+      },
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      'POST /api/car-wash/debt-receipts': () => problemResponse(409, 'DEBT_EXCEEDED'),
+    })
+    renderApp('CASHIER', '/customers/5/collect?orderId=7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Thu nợ' }))
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('Hoá đơn')).toHaveValue('9')
+    })
+    // Tiền mặt 1.000.000đ khách đưa chỉ trừ đúng 200.000đ của hoá đơn còn lại, không phải 0đ của hoá đơn đã hết nợ
+    expect(screen.getByText('Trừ nợ').nextSibling).toHaveTextContent('200.000đ')
+  })
 })

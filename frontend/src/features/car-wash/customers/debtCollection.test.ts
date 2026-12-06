@@ -25,6 +25,13 @@ describe('previewDebtCollection', () => {
     })
   })
 
+  it('hoá đơn đã hết nợ thì không cho thu, kể cả tiền mặt', () => {
+    expect(previewDebtCollection(100_000, true, 0, 200_000)).toEqual({
+      ok: false,
+      reason: 'Không còn nợ để thu',
+    })
+  })
+
   it('số tiền 0 thì không cho thu', () => {
     expect(previewDebtCollection(0, true, 400_000, 400_000)).toMatchObject({ ok: false })
   })
