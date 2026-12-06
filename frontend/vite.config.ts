@@ -15,6 +15,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
+    // Đơn đang nhập lưu ở IndexedDB (F38); jsdom không có nên dùng bản giả trong bộ nhớ
+    setupFiles: ['fake-indexeddb/auto', './src/test/setup.ts'],
   },
 })

@@ -24,7 +24,10 @@ export function useNoticeFromPreviousPage(): [string, (notice: string) => void] 
     // Câu báo đến từ lịch sử trình duyệt, nằm ngoài React: chép vào state rồi xoá khỏi lịch sử
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setNotice(received)
-    void navigate(location.pathname, { replace: true, state: null })
+    void navigate(
+      { pathname: location.pathname, search: location.search },
+      { replace: true, state: null },
+    )
   }, [location, navigate])
 
   return [notice, setNotice]

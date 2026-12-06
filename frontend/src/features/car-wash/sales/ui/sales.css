@@ -1,0 +1,409 @@
+/* M03: điện thoại một cột chọn hàng, giỏ hàng là trang riêng; máy tính chọn hàng bên trái, giỏ hàng bên phải (mục 7.0) */
+.new-order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.new-order-picker,
+.cart-page,
+.resume-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* Không để hàng tab thư mục cuộn ngang đẩy cả trang rộng hơn màn hình */
+  min-width: 0;
+}
+
+.cart-page,
+.resume-choice {
+  max-width: 40rem;
+}
+
+.new-order-cart {
+  display: none;
+}
+
+@media (min-width: 75rem) {
+  .new-order-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(22rem, 2fr);
+    align-items: start;
+  }
+
+  .new-order-cart {
+    display: block;
+    position: sticky;
+    top: 1rem;
+  }
+
+  /* Máy tính đã thấy giỏ hàng bên phải: không cần thanh Xem đơn */
+  .cart-bar {
+    display: none;
+  }
+}
+
+.new-order-header {
+  display: flex;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.new-order-header h1 {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.icon-button {
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+/* Danh sách sản phẩm của M03: cả hàng cao từ 48 px, nút + 48 × 48 px (8.3) */
+.sales-products,
+.cart-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sales-product {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.sales-product-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  min-height: var(--touch-target);
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+}
+
+button.sales-product-details {
+  cursor: pointer;
+}
+
+.sales-product-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.add-button {
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+/* Thanh giỏ hàng: số sản phẩm, tổng, Xem đơn (M03) */
+.cart-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.cart-bar .amount {
+  flex: 1;
+  font-weight: 700;
+}
+
+/* Số căn phải (8.2) */
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* M04 */
+.cart {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.new-order-cart .cart {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.cart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+}
+
+.cart-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+
+.cart-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+}
+
+.plate-input {
+  text-transform: uppercase;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.cart-line-name {
+  grid-column: 1 / -1;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.cart-line-note {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.cart-line-price {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+/* Ô giảm giá luôn hiện, bấm mở M05 (M04) */
+.discount-chip {
+  min-height: var(--touch-target);
+  padding: 0 0.75rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-page);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.cart-line-quantity,
+.quantity-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.cart-line-quantity > span {
+  min-width: 3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity-stepper .text-input {
+  max-width: 8rem;
+}
+
+.cart-line-amount {
+  align-self: center;
+  font-weight: 600;
+}
+
+.cart-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.cart-totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cart-totals dt,
+.cart-totals dd {
+  margin: 0;
+}
+
+.cart-amount-due {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
+
+/* Nút dạng chữ trong dòng tổng, vẫn đủ 48 px chiều cao (8.3) */
+.link-button {
+  min-height: var(--touch-target);
+  padding: 0 0.5rem;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cart-actions {
+  display: flex;
+  gap: var(--touch-gap);
+  background: var(--color-page);
+}
+
+.new-order-cart .cart-actions {
+  background: var(--color-card);
+}
+
+.cart-actions > * {
+  flex: 1;
+}
+
+/* Bảng trượt: điện thoại sát cạnh dưới, máy tính giữa màn (mục 7.0) */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(0 0 0 / 40%);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--color-card);
+}
+
+@media (min-width: 75rem) {
+  .sheet-backdrop {
+    align-items: center;
+  }
+
+  .sheet {
+    max-width: 32rem;
+    border-radius: var(--radius);
+  }
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  overflow-wrap: anywhere;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  justify-content: flex-end;
+}
+
+.sheet-actions .button-primary {
+  flex: 1;
+}
+
+.discount-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.line-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.line-editor-total {
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  font-weight: 700;
+}
+
+/* Vừa xoá dòng: Hoàn tác trong 5 giây (M04), nổi trên menu dưới */
+.undo-bar {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(var(--bottom-nav-space, 0px) + 1rem);
+  left: 1rem;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: #ffffff;
+}
+
+.undo-bar p {
+  margin: 0;
+}
+
+/* Khung luôn có trong trang để trình đọc màn hình đọc câu báo; chưa xoá dòng nào thì ẩn */
+.undo-bar:empty {
+  display: none;
+}

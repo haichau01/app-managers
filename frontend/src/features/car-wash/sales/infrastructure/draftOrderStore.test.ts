@@ -1,4 +1,3 @@
-import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it } from 'vitest'
 import { closeAppDatabaseForTests } from '../../../../storage/appDatabase'
 import { createDraftOrder } from '../domain/draftOrder'

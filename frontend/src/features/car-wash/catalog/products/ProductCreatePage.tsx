@@ -4,6 +4,7 @@ import { BackLink } from '../../../../shared/BackLink'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
+import { newOrderPath, returnToParam } from '../../sales/salesPaths'
 import { categoryIdParam } from './productFilters'
 import { emptyProductForm, toProductRequest, type ProductFormValues } from './productFormValues'
 import { ProductForm, type ProductSaveAction } from './ProductForm'
@@ -14,10 +15,15 @@ import { useCatalog, useRefreshProducts, type Catalog } from './useProducts'
 /** M11: Thêm mới sản phẩm (F05). Thư mục tự điền thư mục đang mở (5.2). */
 export function ProductCreatePage() {
   const { state, retry } = useCatalog()
+  const [searchParams] = useSearchParams()
 
   return (
     <>
-      <BackLink to=".." label="Sản phẩm" />
+      {opensFromOrder(searchParams) ? (
+        <BackLink to={newOrderPath} label="Đơn đang nhập" />
+      ) : (
+        <BackLink to=".." label="Sản phẩm" />
+      )}
       <PageHeading title="Thêm mới sản phẩm" />
       <ScreenStateView state={state} emptyMessage="" onRetry={retry}>
         {(catalog) => <ProductCreateForm catalog={catalog} />}
@@ -46,10 +52,16 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
       isPrimary: true,
       save: async (values) => {
         const added = await create(values)
+        const notice = { notice: `Đã thêm ${added}.` } satisfies NoticeState
+        // F09: mở từ M03 thì quay về đơn đang nhập; M03 đọc lại danh mục nên sản phẩm mới hiện ngay
+        if (opensFromOrder(searchParams)) {
+          await navigate(newOrderPath, { state: notice })
+          return null
+        }
         // Về danh sách, giữ thư mục đang lọc
         await navigate(
           { pathname: '..', search: searchParams.toString() },
-          { relative: 'path', state: { notice: `Đã thêm ${added}.` } satisfies NoticeState },
+          { relative: 'path', state: notice },
         )
         return null
       },
@@ -83,4 +95,9 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
       />
     </>
   )
+}
+
+// Chỉ nhận đúng đường dẫn đã biết, không chuyển tới trang bất kỳ ghi trong địa chỉ
+function opensFromOrder(searchParams: URLSearchParams): boolean {
+  return searchParams.get(returnToParam) === newOrderPath
 }

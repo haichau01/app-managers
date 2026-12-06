@@ -1,0 +1,391 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useSession } from '../../../auth/session'
+import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { formatDecimal, formatMoney } from '../../../../shared/format/money'
+import { PageHeading } from '../../../../shared/PageHeading'
+import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import { priceDraft, type DraftOrder } from '../domain/draftOrder'
+import {
+  childCategories,
+  parentCategories,
+  visibleProducts,
+  type CategorySelection,
+} from '../domain/salesCatalogFilter'
+import type { SalesCatalog, SalesProduct } from '../salesApi'
+import { cartPath, newOrderPath, returnToParam } from '../salesPaths'
+import { CartPanel } from './CartPanel'
+import { useSalesCatalog } from './salesQueries'
+import { useDraftOrder } from './useDraftOrder'
+import { useLineEditing } from './useLineEditing'
+import { useSaveDraft } from './useSaveDraft'
+import './sales.css'
+
+// M03 → M11 rồi lưu: quay về đúng đơn đang nhập (F09, mục 3.3)
+const returnToOrderParam = `${returnToParam}=${encodeURIComponent(newOrderPath)}`
+
+/** M03: chọn hàng nhanh; máy tính có giỏ hàng M04 luôn hiện bên phải. */
+export function NewOrderPage() {
+  const { draft, isResumeChoicePending } = useDraftOrder()
+  const catalogQuery = useSalesCatalog()
+
+  if (draft === null) {
+    return <p className="screen-state">Đang mở đơn...</p>
+  }
+  if (isResumeChoicePending) {
+    return <ResumeChoice draft={draft} />
+  }
+
+  return (
+    <ScreenStateView
+      state={queryScreenState(catalogQuery)}
+      emptyMessage=""
+      onRetry={() => {
+        void catalogQuery.refetch()
+      }}
+    >
+      {(catalog) => <NewOrder draft={draft} catalog={catalog} />}
+    </ScreenStateView>
+  )
+}
+
+function NewOrder({ draft, catalog }: { draft: DraftOrder; catalog: SalesCatalog }) {
+  const { dispatch } = useDraftOrder()
+  const lineEditing = useLineEditing()
+  const [isClosing, setIsClosing] = useState(false)
+
+  function add(product: SalesProduct) {
+    // Nhập giá khi bán: mở M05 để nhập giá và nội dung công việc (4.2)
+    if (product.requiresPriceAtSale) {
+      lineEditing.openNewLine(product)
+      return
+    }
+    dispatch({ type: 'addProduct', product, key: crypto.randomUUID() })
+  }
+
+  return (
+    <div className="new-order-layout">
+      <div className="new-order-picker">
+        <NewOrderHeader
+          title={draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Tạo đơn hàng'}
+          onClose={() => {
+            setIsClosing(true)
+          }}
+          draft={draft}
+        />
+        {isClosing && (
+          <CloseOrderPrompt
+            draft={draft}
+            onStay={() => {
+              setIsClosing(false)
+            }}
+          />
+        )}
+        <ProductPicker
+          catalog={catalog}
+          draft={draft}
+          onAdd={add}
+          onOpenLine={(productId) => {
+            const line = draft.lines.find((candidate) => candidate.productId === productId)
+            if (line) {
+              lineEditing.openLine(line)
+            }
+          }}
+        />
+        <CartBar draft={draft} />
+      </div>
+      <aside className="new-order-cart">
+        <CartPanel draft={draft} onEditLine={lineEditing.openLine} showAddMore={false} />
+      </aside>
+      {lineEditing.sheets}
+    </div>
+  )
+}
+
+function NewOrderHeader({
+  title,
+  draft,
+  onClose,
+}: {
+  title: string
+  draft: DraftOrder
+  onClose: () => void
+}) {
+  const { user } = useSession()
+  const navigate = useNavigate()
+  return (
+    <div className="new-order-header">
+      <button
+        type="button"
+        className="button icon-button"
+        aria-label="Đóng đơn"
+        onClick={() => {
+          // Đơn trống: thoát ngay (M03)
+          if (draft.lines.length === 0) {
+            void navigate('/')
+            return
+          }
+          onClose()
+        }}
+      >
+        ✕
+      </button>
+      <PageHeading title={title} />
+      {user.role === 'OWNER' && (
+        <Link className="button icon-button" to="/categories" aria-label="Quản lý thư mục">
+          ⚙
+        </Link>
+      )}
+    </div>
+  )
+}
+
+/** ✕ khi đơn có hàng: Lưu tạm / Bỏ đơn / Ở lại (M03). */
+function CloseOrderPrompt({ draft, onStay }: { draft: DraftOrder; onStay: () => void }) {
+  const { startNewOrder } = useDraftOrder()
+  const saveDraft = useSaveDraft()
+  const navigate = useNavigate()
+  const canSave = priceDraft(draft).ok
+  return (
+    <div className="confirm-panel" role="alertdialog" aria-label="Đóng đơn đang nhập">
+      <p>Đơn đang có hàng. Bạn muốn làm gì?</p>
+      {saveDraft.error && <p className="form-error">{errorMessageOf(saveDraft.error)}</p>}
+      <div className="confirm-actions">
+        <button
+          type="button"
+          className="button"
+          disabled={!canSave || saveDraft.isPending}
+          onClick={() => {
+            saveDraft.mutate()
+          }}
+        >
+          {saveDraft.isPending ? 'Đang lưu...' : 'Lưu tạm'}
+        </button>
+        <button
+          type="button"
+          className="button button-danger"
+          onClick={() => {
+            startNewOrder()
+            void navigate('/')
+          }}
+        >
+          Bỏ đơn
+        </button>
+        <button type="button" className="button" onClick={onStay}>
+          Ở lại
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Có đơn đang nhập từ lần trước: Tiếp tục hoặc Bỏ và tạo đơn mới (mục 3.3). */
+function ResumeChoice({ draft }: { draft: DraftOrder }) {
+  const { resume, startNewOrder } = useDraftOrder()
+  return (
+    <div className="resume-choice">
+      <PageHeading title="Đơn đang nhập" />
+      <p>
+        Bạn đang có đơn {draft.saved ? draft.saved.orderCode : 'chưa lưu'} với {draft.lines.length}{' '}
+        dòng hàng.
+        {draft.saved && ' Bỏ đơn trên máy này thì đơn lưu tạm vẫn còn ở Đơn hàng, tab Đang chờ.'}
+      </p>
+      <div className="confirm-actions">
+        <button type="button" className="button" onClick={startNewOrder}>
+          Bỏ và tạo đơn mới
+        </button>
+        <button type="button" className="button-primary" onClick={resume}>
+          Tiếp tục đơn đang nhập
+        </button>
+      </div>
+    </div>
+  )
+}
+
+interface ProductPickerProps {
+  catalog: SalesCatalog
+  draft: DraftOrder
+  onAdd: (product: SalesProduct) => void
+  onOpenLine: (productId: number) => void
+}
+
+/** Tìm kiếm → tab thư mục cha → nút thư mục con → danh sách sản phẩm (M03). */
+function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps) {
+  const { user } = useSession()
+  const [search, setSearch] = useState('')
+  const [selection, setSelection] = useState<CategorySelection>({ parentId: null, childId: null })
+  const products = visibleProducts(catalog, selection, search)
+  const children = childCategories(catalog, selection.parentId)
+  const quantityByProduct = selectedQuantities(draft)
+  const isOwner = user.role === 'OWNER'
+  const addProductLink = `/products/new?${returnToOrderParam}${
+    (selection.childId ?? selection.parentId)
+      ? `&categoryId=${String(selection.childId ?? selection.parentId)}`
+      : ''
+  }`
+
+  return (
+    <>
+      <div className="field">
+        <label className="visually-hidden" htmlFor="sales-search">
+          Tìm sản phẩm
+        </label>
+        <input
+          id="sales-search"
+          className="text-input"
+          type="search"
+          value={search}
+          placeholder="Tìm tên hoặc mã..."
+          autoComplete="off"
+          onChange={(event) => {
+            setSearch(event.target.value)
+          }}
+        />
+      </div>
+      <div className="filter-buttons filter-scroll" role="group" aria-label="Thư mục">
+        <CategoryButton
+          label="Tất cả"
+          isPressed={selection.parentId === null}
+          onClick={() => {
+            setSelection({ parentId: null, childId: null })
+          }}
+        />
+        {parentCategories(catalog).map((category) => (
+          <CategoryButton
+            key={category.id}
+            label={category.name}
+            isPressed={selection.parentId === category.id}
+            onClick={() => {
+              setSelection({ parentId: category.id, childId: null })
+            }}
+          />
+        ))}
+      </div>
+      {children.length > 0 && (
+        <div className="filter-buttons filter-scroll" role="group" aria-label="Thư mục con">
+          <CategoryButton
+            label="Tất cả"
+            isPressed={selection.childId === null}
+            onClick={() => {
+              setSelection({ ...selection, childId: null })
+            }}
+          />
+          {children.map((child) => (
+            <CategoryButton
+              key={child.id}
+              label={child.name}
+              isPressed={selection.childId === child.id}
+              onClick={() => {
+                setSelection({ ...selection, childId: child.id })
+              }}
+            />
+          ))}
+        </div>
+      )}
+      {products.length === 0 ? (
+        <div className="screen-state">
+          <p>{search.trim() === '' ? 'Chưa có sản phẩm' : `Không tìm thấy "${search.trim()}"`}</p>
+        </div>
+      ) : (
+        <ul className="sales-products" aria-label="Sản phẩm">
+          {products.map((product) => (
+            <SalesProductRow
+              key={product.id}
+              product={product}
+              selectedQuantity={quantityByProduct.get(product.id)}
+              onAdd={() => {
+                onAdd(product)
+              }}
+              onOpen={() => {
+                onOpenLine(product.id)
+              }}
+            />
+          ))}
+        </ul>
+      )}
+      {isOwner && (
+        <Link className="button full-width" to={addProductLink}>
+          + Thêm mới sản phẩm
+        </Link>
+      )}
+    </>
+  )
+}
+
+function CategoryButton({
+  label,
+  isPressed,
+  onClick,
+}: {
+  label: string
+  isPressed: boolean
+  onClick: () => void
+}) {
+  return (
+    <button type="button" className="filter-button" aria-pressed={isPressed} onClick={onClick}>
+      {label}
+    </button>
+  )
+}
+
+interface SalesProductRowProps {
+  product: SalesProduct
+  selectedQuantity: string | undefined
+  onAdd: () => void
+  onOpen: () => void
+}
+
+/** Tên, giá (có giảm thì kèm giá gốc), đơn vị, số lượng đã chọn, nút + (M03). Dòng đã chọn mở M05. */
+function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProductRowProps) {
+  const hasDiscount = product.discountedPrice !== product.salePrice
+  const isSelected = selectedQuantity !== undefined && !product.requiresPriceAtSale
+  const details = (
+    <>
+      <span className="sales-product-name">{product.name}</span>
+      <span className="sales-product-price">
+        {formatMoney(product.discountedPrice)}
+        {product.unit && ` / ${product.unit}`}
+        {hasDiscount && <span className="note"> (gốc {formatMoney(product.salePrice)})</span>}
+      </span>
+      {isSelected && <span className="note">SL {formatDecimal(selectedQuantity)}</span>}
+    </>
+  )
+  return (
+    <li className="sales-product">
+      {isSelected ? (
+        <button type="button" className="sales-product-details" onClick={onOpen}>
+          {details}
+        </button>
+      ) : (
+        <span className="sales-product-details">{details}</span>
+      )}
+      <button
+        type="button"
+        className="button add-button"
+        aria-label={`Thêm ${product.name}`}
+        onClick={onAdd}
+      >
+        +
+      </button>
+    </li>
+  )
+}
+
+/** Thanh giỏ hàng cố định dưới (M03, điện thoại): số sản phẩm, tổng, Xem đơn. */
+function CartBar({ draft }: { draft: DraftOrder }) {
+  const pricing = priceDraft(draft)
+  return (
+    <div className="cart-bar sticky-action">
+      <span>{draft.lines.length} sản phẩm</span>
+      <span className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</span>
+      <Link className="button-primary" to={cartPath}>
+        Xem đơn ›
+      </Link>
+    </div>
+  )
+}
+
+function selectedQuantities(draft: DraftOrder): Map<number, string> {
+  return new Map(draft.lines.map((line) => [line.productId, line.quantity]))
+}

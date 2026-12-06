@@ -1,24 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { SessionContext } from '../features/auth/session'
 import type { UserRole } from '../features/auth/userRole'
 import { accountMenuItems, bottomMenus, moreMenuItems, topMenus, type MenuItem } from './menus'
 import { appPages, canOpen, menuPages } from './pages'
-import { createAppRoutes } from './routes'
+import { renderApp } from '../test/renderApp'
 
+// Mở app đã đăng nhập; trang nào gọi máy chủ thì chỉ hiện trạng thái lỗi, test chỉ xem menu và khung trang
 function openApp(role: UserRole, path = '/') {
-  const router = createMemoryRouter(createAppRoutes(role), { initialEntries: [path] })
-  const session = {
-    user: { userId: 1, firstName: 'Lan', fullName: 'Nguyễn Thị Lan', role },
-    endAfterPasswordChange: () => undefined,
-    refreshUser: () => Promise.resolve(),
-  }
-  render(
-    <SessionContext value={session}>
-      <RouterProvider router={router} />
-    </SessionContext>,
-  )
+  renderApp(role, path)
 }
 
 function menuLabels(name: string): string[] {

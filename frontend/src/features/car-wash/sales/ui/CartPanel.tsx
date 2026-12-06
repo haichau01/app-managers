@@ -1,0 +1,340 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { stepQuantity } from '../../../../calculations/quantity'
+import { ApiError } from '../../../../shared/api/ApiError'
+import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { formatDecimal, formatMoney } from '../../../../shared/format/money'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
+import {
+  draftFromOrder,
+  priceDraft,
+  type DraftOrder,
+  type DraftOrderLine,
+} from '../domain/draftOrder'
+import { salesApi, salesCatalogQueryKey } from '../salesApi'
+import { checkoutPath, draftsListPath, newOrderPath } from '../salesPaths'
+import { ContactEditor, ContactSummary } from './ContactEditor'
+import { lineDiscountLabel, orderDiscountLabel } from './discountLabels'
+import { OrderDiscountSheet } from './OrderDiscountSheet'
+import { useRefreshSales } from './salesQueries'
+import { useDraftOrder } from './useDraftOrder'
+import { useSaveDraft } from './useSaveDraft'
+
+interface CartPanelProps {
+  draft: DraftOrder
+  onEditLine: (line: DraftOrderLine) => void
+  /** Trang giỏ hàng riêng (điện thoại) có nút Thêm hàng về M03; cột phải của M03 (máy tính) thì không cần. */
+  showAddMore: boolean
+}
+
+/** M04: kiểm tra đơn trước khi lưu hoặc thu tiền. Tiền xem trước theo 6.1; máy chủ tính lại. */
+export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
+  const { dispatch } = useDraftOrder()
+  const [isEditingContact, setIsEditingContact] = useState(false)
+  const [isEditingDiscount, setIsEditingDiscount] = useState(false)
+  const saveDraft = useSaveDraft()
+  const isOnline = useOnlineStatus()
+  const pricing = priceDraft(draft)
+  const hasLines = draft.lines.length > 0
+  const canPay = hasLines && pricing.ok
+
+  return (
+    <section className="cart" aria-label="Giỏ hàng">
+      <div className="cart-header">
+        <h2 className="cart-title">{draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Đơn mới'}</h2>
+        {draft.saved && <CancelDraftButton orderId={draft.saved.orderId} />}
+      </div>
+      {isEditingContact ? (
+        <ContactEditor
+          draft={draft}
+          onDone={() => {
+            setIsEditingContact(false)
+          }}
+        />
+      ) : (
+        <ContactSummary
+          draft={draft}
+          onEdit={() => {
+            setIsEditingContact(true)
+          }}
+        />
+      )}
+      {hasLines ? (
+        <ul className="cart-lines" aria-label="Các dòng hàng">
+          {draft.lines.map((line, index) => (
+            <CartLine
+              key={line.key}
+              line={line}
+              lineAmount={pricing.ok ? (pricing.price.lines[index]?.lineAmount ?? null) : null}
+              onEdit={() => {
+                onEditLine(line)
+              }}
+              onQuantityChange={(quantity) => {
+                dispatch({ type: 'updateLine', line: { ...line, quantity } })
+              }}
+            />
+          ))}
+        </ul>
+      ) : (
+        <p className="screen-state">Chưa chọn sản phẩm/dịch vụ</p>
+      )}
+      {showAddMore && (
+        <Link className="button full-width" to={newOrderPath}>
+          + Thêm hàng
+        </Link>
+      )}
+      <dl className="cart-totals">
+        <div>
+          <dt>Tổng thành tiền</dt>
+          <dd className="amount">
+            {pricing.ok ? formatMoney(pricing.price.totalLineAmount) : '–'}
+          </dd>
+        </div>
+        <div>
+          <dt>
+            Giảm giá cả đơn {orderDiscountLabel(draft.orderDiscount)}{' '}
+            <button
+              type="button"
+              className="link-button"
+              disabled={!hasLines}
+              onClick={() => {
+                setIsEditingDiscount(true)
+              }}
+            >
+              Sửa
+            </button>
+          </dt>
+          <dd className="amount">
+            {pricing.ok ? formatMoney(pricing.price.orderDiscountAmount) : '–'}
+          </dd>
+        </div>
+        <div className="cart-amount-due">
+          <dt>KHÁCH PHẢI TRẢ</dt>
+          <dd className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</dd>
+        </div>
+      </dl>
+      {!pricing.ok && hasLines && (
+        <p className="form-error" role="alert">
+          {errorMessageOf(new ApiError(null, pricing.error))}
+        </p>
+      )}
+      <SaveDraftError error={saveDraft.error} draft={draft} />
+      <div className="cart-actions sticky-action">
+        {/* Lưu tạm cần máy chủ: mất mạng thì mờ (M04) */}
+        <button
+          type="button"
+          className="button"
+          disabled={!canPay || !isOnline || saveDraft.isPending}
+          onClick={() => {
+            saveDraft.mutate()
+          }}
+        >
+          {saveDraft.isPending ? 'Đang lưu...' : 'Lưu tạm'}
+        </button>
+        {canPay ? (
+          <Link className="button-primary" to={checkoutPath}>
+            Thanh toán
+          </Link>
+        ) : (
+          <button type="button" className="button-primary" disabled>
+            Thanh toán
+          </button>
+        )}
+      </div>
+      {isEditingDiscount && (
+        <OrderDiscountSheet
+          discount={draft.orderDiscount}
+          onClose={() => {
+            setIsEditingDiscount(false)
+          }}
+          onApply={(discount) => {
+            dispatch({ type: 'setOrderDiscount', discount })
+            setIsEditingDiscount(false)
+          }}
+        />
+      )}
+    </section>
+  )
+}
+
+interface CartLineProps {
+  line: DraftOrderLine
+  lineAmount: bigint | null
+  onEdit: () => void
+  onQuantityChange: (quantity: string) => void
+}
+
+/** Mỗi dòng: tên, ghi chú, đơn giá, ô giảm giá luôn hiện, −/+ số lượng, thành tiền (M04). */
+function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps) {
+  const decreased = stepQuantity(line.quantity, -1)
+  const increased = stepQuantity(line.quantity, 1)
+  return (
+    <li className="cart-line">
+      <button type="button" className="cart-line-name" onClick={onEdit}>
+        {line.productName}
+      </button>
+      {line.note && <span className="note cart-line-note">{line.note}</span>}
+      <span className="cart-line-price">
+        {formatMoney(line.unitPrice)}{' '}
+        <button type="button" className="discount-chip" onClick={onEdit}>
+          Giảm: {lineDiscountLabel(line.discount)}
+        </button>
+      </span>
+      <span className="cart-line-quantity">
+        <button
+          type="button"
+          className="button"
+          aria-label={`Bớt 1 ${line.productName}`}
+          disabled={decreased === null}
+          onClick={() => {
+            if (decreased !== null) {
+              onQuantityChange(decreased)
+            }
+          }}
+        >
+          −
+        </button>
+        <span aria-label="Số lượng">{formatDecimal(line.quantity)}</span>
+        <button
+          type="button"
+          className="button"
+          aria-label={`Thêm 1 ${line.productName}`}
+          disabled={increased === null}
+          onClick={() => {
+            if (increased !== null) {
+              onQuantityChange(increased)
+            }
+          }}
+        >
+          +
+        </button>
+      </span>
+      <span className="amount cart-line-amount">
+        {lineAmount === null ? '–' : formatMoney(lineAmount)}
+      </span>
+    </li>
+  )
+}
+
+/** Lỗi Lưu tạm, kèm cách làm tiếp: tải lại đơn khi máy khác vừa sửa, tải lại sản phẩm khi giá vừa đổi (M04). */
+function SaveDraftError({ error, draft }: { error: Error | null; draft: DraftOrder }) {
+  const { replaceDraft, startNewOrder } = useDraftOrder()
+  const queryClient = useQueryClient()
+  const reload = useMutation({
+    mutationFn: async () => {
+      if (draft.saved === null) {
+        return
+      }
+      replaceDraft(draftFromOrder(draft.userId, await salesApi.get(draft.saved.orderId)))
+    },
+  })
+  if (error === null) {
+    return null
+  }
+  const code = error instanceof ApiError ? error.code : ''
+  return (
+    <div className="form-error" role="alert">
+      <p>{errorMessageOf(error)}</p>
+      {code === 'ORDER_VERSION_CONFLICT' && (
+        <button
+          type="button"
+          className="button"
+          disabled={reload.isPending}
+          onClick={() => {
+            reload.mutate()
+          }}
+        >
+          Tải lại
+        </button>
+      )}
+      {code === 'PRICE_CHANGED' && (
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            void queryClient.invalidateQueries({ queryKey: salesCatalogQueryKey })
+          }}
+        >
+          Tải lại sản phẩm
+        </button>
+      )}
+      {code === 'ORDER_NOT_DRAFT' && (
+        <button type="button" className="button" onClick={startNewOrder}>
+          Bỏ đơn này trên máy
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** ⋯ → Huỷ đơn: đơn lưu tạm, lý do không bắt buộc, không ảnh hưởng quỹ và doanh thu (4.4). */
+function CancelDraftButton({ orderId }: { orderId: number }) {
+  const { startNewOrder } = useDraftOrder()
+  const refreshSales = useRefreshSales()
+  const navigate = useNavigate()
+  const [isConfirming, setIsConfirming] = useState(false)
+  const [reason, setReason] = useState('')
+  const cancel = useMutation({
+    mutationFn: () => salesApi.cancelDraft(orderId, reason.trim()),
+    onSuccess: async () => {
+      startNewOrder()
+      await refreshSales()
+      await navigate(draftsListPath, { state: { notice: 'Đã huỷ đơn lưu tạm' } })
+    },
+  })
+
+  if (!isConfirming) {
+    return (
+      <button
+        type="button"
+        className="button button-danger"
+        onClick={() => {
+          setIsConfirming(true)
+        }}
+      >
+        Huỷ đơn
+      </button>
+    )
+  }
+  return (
+    <div className="confirm-panel">
+      <p>Huỷ đơn lưu tạm này? Đơn không tính doanh thu và quỹ.</p>
+      <label className="field-label" htmlFor="cancel-draft-reason">
+        Lý do (không bắt buộc)
+      </label>
+      <input
+        id="cancel-draft-reason"
+        className="text-input"
+        type="text"
+        maxLength={200}
+        value={reason}
+        onChange={(event) => {
+          setReason(event.target.value)
+        }}
+      />
+      {cancel.error && <p className="form-error">{errorMessageOf(cancel.error)}</p>}
+      <div className="confirm-actions">
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setIsConfirming(false)
+          }}
+        >
+          Ở lại
+        </button>
+        <button
+          type="button"
+          className="button button-danger"
+          disabled={cancel.isPending}
+          onClick={() => {
+            cancel.mutate()
+          }}
+        >
+          {cancel.isPending ? 'Đang huỷ...' : 'Xác nhận huỷ'}
+        </button>
+      </div>
+    </div>
+  )
+}

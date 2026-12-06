@@ -254,3 +254,43 @@ select.text-input {
   gap: var(--touch-gap);
   justify-content: flex-end;
 }
+
+/* Số căn phải (8.2) */
+.number-input {
+  text-align: right;
+}
+
+/* Nút lọc (thư mục, trạng thái): cao 48 px (8.3); đang chọn có nền và viền đậm, không chỉ đổi màu chữ (8.1) */
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+/* Nhiều thư mục thì cuộn ngang, không đẩy danh sách xuống quá xa trên điện thoại */
+.filter-scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  /* overflow cắt cả chiều dọc: chừa đủ chỗ cho viền focus 3 px cách 2 px */
+  padding: 5px;
+}
+
+.filter-button {
+  flex-shrink: 0;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-button[aria-pressed='true'] {
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}

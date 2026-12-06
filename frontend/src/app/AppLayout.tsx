@@ -1,5 +1,6 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import type { UserRole } from '../features/auth/userRole'
+import { DraftOrderProvider } from '../features/car-wash/sales/ui/DraftOrderContext'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
 import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
@@ -17,7 +18,10 @@ export function AppLayout({ role }: { role: UserRole }) {
         </div>
       </nav>
       <main className="app-content">
-        <Outlet />
+        {/* Đơn đang nhập sống qua mọi trang, để đi M10, M11 rồi quay lại vẫn còn (F09, mục 3.3) */}
+        <DraftOrderProvider>
+          <Outlet />
+        </DraftOrderProvider>
       </main>
       {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
       <ScrollRestoration />

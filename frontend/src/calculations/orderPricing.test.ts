@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import examples from './moneyExamples.json'
 import {
+  approximateDiscountPercent,
   lineDiscountedPrice,
   priceOrder,
   type LineDiscount,
@@ -150,5 +151,16 @@ describe('settlePayment', () => {
         cashKept: BigInt(expected.cashKept),
       },
     })
+  })
+})
+
+describe('approximateDiscountPercent', () => {
+  // 6.1 quy tắc 1: 100.000đ còn 66.667đ hiện "≈33,33%"
+  it('làm tròn 2 số lẻ', () => {
+    expect(approximateDiscountPercent(100_000n, 66_667n)).toBe('33.33')
+  })
+
+  it('bỏ số 0 thừa', () => {
+    expect(approximateDiscountPercent(100_000n, 90_000n)).toBe('10')
   })
 })

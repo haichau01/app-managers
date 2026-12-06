@@ -43,6 +43,34 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_PRICE: 'Giá bán từ 0 đến 999.999.999đ; giá vốn từ 0, tối đa 4 số lẻ',
   INVALID_DISCOUNT: 'Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ',
   INVALID_UNIT: 'Đơn vị tối đa 20 ký tự',
+  // Bán hàng (M03–M09): câu theo màn hình và mục 4.3
+  INVALID_QUANTITY: 'Số lượng phải lớn hơn 0, tối đa 9.999,999 và tối đa 3 chữ số sau dấu phẩy',
+  FRACTIONAL_QUANTITY_NOT_ALLOWED: 'Sản phẩm này chỉ bán số lượng nguyên',
+  INVALID_LINE_DISCOUNT:
+    'Giá mới không được cao hơn đơn giá. Cần thu thêm, hãy chọn Công việc phát sinh',
+  INVALID_UNIT_PRICE: 'Nhập đơn giá lớn hơn 0',
+  INVALID_NOTE: 'Ghi chú tối đa 200 ký tự',
+  ORDER_DISCOUNT_TOO_LARGE: 'Giảm giá cả đơn không được vượt tổng thành tiền',
+  INVALID_ORDER_DISCOUNT: 'Giảm giá cả đơn: số đồng từ 0, hoặc 0–100% tối đa 2 số lẻ',
+  INVALID_LICENSE_PLATE: 'Biển số tối đa 15 ký tự',
+  INVALID_PHONE: 'Số điện thoại gồm 9–11 chữ số',
+  ORDER_EMPTY: 'Chưa chọn sản phẩm/dịch vụ',
+  ORDER_NOT_FOUND: 'Không tìm thấy đơn này',
+  ORDER_NOT_DRAFT: 'Đơn không còn lưu tạm: đã được thu tiền hoặc đã huỷ trên máy khác',
+  ORDER_VERSION_CONFLICT: 'Đơn đã thay đổi trên máy khác. Tải lại đơn',
+  PRICE_CHANGED: 'Giá sản phẩm vừa đổi. Tải lại danh sách sản phẩm rồi kiểm tra đơn',
+  ORDER_NOT_VISIBLE: 'Bạn không có quyền xem đơn này',
+  ALREADY_PAID: 'Đơn đã được thu tiền trên máy khác. Đừng thu thêm tiền',
+  ORDER_CANCELLED: 'Đơn đã bị huỷ, không thu tiền được',
+  AMOUNT_MISMATCH: 'Số phải trả đã thay đổi. Tải lại đơn rồi kiểm tra trước khi thu tiền',
+  INVALID_PAYMENT: 'Khoản thanh toán chưa đúng. Kiểm tra số tiền từng khoản',
+  PAYMENT_SHORT: 'Khách trả chưa đủ. Thu đủ trước khi hoàn tất',
+  PAYMENT_METHOD_UNAVAILABLE:
+    'Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán',
+  NO_RECEIVING_ACCOUNT: 'Chưa có tài khoản nhận tiền',
+  INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
+  ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',
+  ORDER_NOT_COMPLETED: 'Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

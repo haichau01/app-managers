@@ -221,3 +221,17 @@ function validPercent(percent: string, error: OrderPricingError): bigint {
 function sum(values: bigint[]): bigint {
   return values.reduce((total, value) => total + value, 0n)
 }
+
+/**
+ * Phần trăm giảm hiện cạnh giá mới người dùng nhập, làm tròn 2 số lẻ (6.1 quy tắc 1): 100.000đ còn 66.667đ là "33.33".
+ * Trả về chuỗi số lẻ dấu chấm như JSON; đơn giá 0 thì "0".
+ */
+export function approximateDiscountPercent(unitPrice: bigint, newPrice: bigint): string {
+  if (unitPrice <= 0n) {
+    return '0'
+  }
+  const scaled = roundedDivision((unitPrice - newPrice) * wholePercentScaled, unitPrice)
+  const whole = scaled / 100n
+  const fraction = (scaled % 100n).toString().padStart(2, '0').replace(/0+$/, '')
+  return fraction === '' ? whole.toString() : `${whole.toString()}.${fraction}`
+}
