@@ -9,6 +9,11 @@ public interface ICarWashRowLocks
     /// <summary>Bậc 3: khoá một đơn (FOR UPDATE, 16.2). Id không có thì bỏ qua; use case tự báo không tìm thấy khi nạp.</summary>
     Task LockOrderAsync(long orderId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Bậc 4: khoá các dòng của một phiếu quỹ (hai đầu chuyển quỹ) trong một câu lệnh, theo id, rồi mới đọc trạng thái.
+    /// </summary>
+    Task LockFundEntriesAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken);
+
     /// <summary>Bậc 5: khoá một khách. Id không có thì bỏ qua; use case tự báo không tìm thấy khi nạp.</summary>
     Task LockCustomerAsync(long customerId, CancellationToken cancellationToken);
 

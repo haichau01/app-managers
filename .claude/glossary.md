@@ -159,6 +159,14 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Tài khoản nhận tiền không phải tài khoản đang dùng (M20, M13) | `INVALID_DEFAULT_FUND` | `Invalid` |
 | Ngày bắt đầu của quỹ ở tương lai hoặc sau giao dịch đầu tiên của quỹ (M13) | `INVALID_FUND_START_DATE` | `Invalid` |
 | Số dư ban đầu ngoài khoảng ±999.999.999.999đ (M13) | `INVALID_OPENING_BALANCE` | `Invalid` |
+| Số tiền phiếu quỹ không lớn hơn 0 hoặc quá 999.999.999.999đ (M14) | `INVALID_FUND_ENTRY_AMOUNT` | `Invalid` |
+| Thời gian phiếu quỹ ở tương lai hoặc trước ngày bắt đầu của quỹ (M14) | `INVALID_FUND_ENTRY_TIME` | `Invalid` |
+| Chuyển quỹ vào chính quỹ đó (M14) | `SAME_FUND_TRANSFER` | `Invalid` |
+| Phiếu quỹ không có | `FUND_ENTRY_NOT_FOUND` | `NotFound` |
+| Huỷ tay phiếu tự tạo từ hoá đơn, thu nợ, phiếu nhập (M14) | `FUND_ENTRY_NOT_MANUAL` | `Conflict` |
+| Huỷ phiếu quỹ đã huỷ (N33) | `FUND_ENTRY_ALREADY_CANCELLED` | `Conflict` |
+| Mã chống trùng của thu nợ, phiếu kho, phiếu quỹ không phải UUID | `INVALID_IDEMPOTENCY_KEY` | `Invalid` |
+| Gửi lại cùng mã chống trùng nhưng khác nội dung (N31); kèm `documentId`, `documentCode` | `IDEMPOTENCY_KEY_REUSED` | `Conflict` |
 | Khách hàng không có (M21) | `CUSTOMER_NOT_FOUND` | `NotFound` |
 | Cho phép nợ khách không có số điện thoại và biển số, hoặc xoá trống cả hai khi đang được phép nợ (M21) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
 | Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
@@ -172,7 +180,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Khách trả chưa đủ mà chưa có ghi nợ (giai đoạn 2) | `PAYMENT_SHORT` | `Invalid` |
 | Lưu tạm hoặc thanh toán đơn không có dòng nào (M04) | `ORDER_EMPTY` | `Invalid` |
 | Ghi chú dòng quá 200 ký tự (M05) | `INVALID_NOTE` | `Invalid` |
-| Lý do huỷ quá 200 ký tự, hoặc lý do huỷ hoá đơn dưới 3 ký tự (M09) | `INVALID_CANCEL_REASON` | `Invalid` |
+| Lý do huỷ trống hoặc quá 200 ký tự, hoặc lý do huỷ hoá đơn dưới 3 ký tự (M09, M14) | `INVALID_CANCEL_REASON` | `Invalid` |
 | Đơn không có | `ORDER_NOT_FOUND` | `NotFound` |
 | Lưu tạm, huỷ đơn lưu tạm khi đơn đã hoàn tất hoặc đã huỷ (N32); kèm `status` | `ORDER_NOT_DRAFT` | `Conflict` |
 | Lưu tạm với phiên bản cũ, máy khác vừa sửa (4.3 bước 5, N32) | `ORDER_VERSION_CONFLICT` | `Conflict` |
@@ -216,6 +224,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản; sửa số dư ban đầu, ngày bắt đầu của quỹ (M13, F28) | `UPDATE_FUND` |
 | Thêm hình thức thanh toán (M20) | `CREATE_PAYMENT_METHOD` |
 | Sửa, ngừng dùng, dùng lại hình thức thanh toán (M20) | `UPDATE_PAYMENT_METHOD` |
+| Tạo phiếu thu, chi, chuyển quỹ tay (M14, F27) | `CREATE_FUND_ENTRY` |
+| Huỷ phiếu quỹ tay; chuyển quỹ huỷ cả hai đầu (M14, F27) | `CANCEL_FUND_ENTRY` |
 | Thêm khách hàng (M21, M06) | `CREATE_CUSTOMER` |
 | Sửa khách, cho phép nợ, bỏ cho phép nợ, ngừng dùng, dùng lại (M21) | `UPDATE_CUSTOMER` |
 | Huỷ đơn lưu tạm (4.4) | `CANCEL_DRAFT_ORDER` |

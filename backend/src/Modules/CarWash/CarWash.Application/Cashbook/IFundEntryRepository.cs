@@ -2,8 +2,17 @@ using CarWash.Domain.Cashbook;
 
 namespace CarWash.Application.Cashbook;
 
-/// <summary>Ghi phiếu quỹ trong cùng transaction với hoá đơn (CLAUDE.md, "Ghi dữ liệu").</summary>
+/// <summary>Ghi phiếu quỹ trong cùng transaction với hoá đơn (CLAUDE.md, "Ghi dữ liệu"); nạp phiếu tay để huỷ.</summary>
 public interface IFundEntryRepository
 {
     void Add(FundEntry entry);
+
+    /// <summary>Phiếu đã ghi bằng mã chống trùng này: một dòng, hoặc hai dòng nếu là chuyển quỹ. Gọi sau khi khoá mã.</summary>
+    Task<IReadOnlyList<FundEntry>> ListByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken);
+
+    /// <summary>Id các dòng của cùng một phiếu: hai đầu nếu là chuyển quỹ, không thì chính dòng đó; trống nếu không có.</summary>
+    Task<IReadOnlyList<long>> ListDocumentEntryIdsAsync(long fundEntryId, CancellationToken cancellationToken);
+
+    /// <summary>Nạp để sửa, xếp theo id. Gọi sau khi khoá các dòng.</summary>
+    Task<IReadOnlyList<FundEntry>> ListForChangeAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken);
 }

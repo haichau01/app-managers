@@ -17,6 +17,15 @@ public static class CashbookErrors
     public const string InvalidDefaultFundCode = "INVALID_DEFAULT_FUND";
     public const string InvalidFundStartDateCode = "INVALID_FUND_START_DATE";
     public const string InvalidOpeningBalanceCode = "INVALID_OPENING_BALANCE";
+    public const string InvalidFundEntryAmountCode = "INVALID_FUND_ENTRY_AMOUNT";
+    public const string InvalidFundEntryTimeCode = "INVALID_FUND_ENTRY_TIME";
+    public const string SameFundTransferCode = "SAME_FUND_TRANSFER";
+    public const string FundEntryNotFoundCode = "FUND_ENTRY_NOT_FOUND";
+    public const string FundEntryNotManualCode = "FUND_ENTRY_NOT_MANUAL";
+    public const string FundEntryAlreadyCancelledCode = "FUND_ENTRY_ALREADY_CANCELLED";
+
+    // Cùng mã với lý do huỷ hoá đơn để app báo một kiểu; phiếu quỹ không đòi tối thiểu 3 ký tự
+    public const string InvalidCancelReasonCode = "INVALID_CANCEL_REASON";
 
     /// <summary>Tên trường kèm lỗi <see cref="FundUsedByPaymentMethodCode"/>: tên hình thức đang dùng tài khoản.</summary>
     public const string PaymentMethodNameDetail = "paymentMethodName";
@@ -66,6 +75,33 @@ public static class CashbookErrors
 
     public static BusinessRuleException InvalidOpeningBalance() =>
         new(BusinessRuleKind.Invalid, InvalidOpeningBalanceCode, "Số dư ban đầu quá lớn.");
+
+    public static BusinessRuleException InvalidFundEntryAmount() =>
+        new(BusinessRuleKind.Invalid, InvalidFundEntryAmountCode, "Số tiền phải là số nguyên lớn hơn 0.");
+
+    public static BusinessRuleException InvalidFundEntryTime(DateOnly fundStartDate) =>
+        new(
+            BusinessRuleKind.Invalid,
+            InvalidFundEntryTimeCode,
+            $"Thời gian không được ở tương lai hoặc trước ngày bắt đầu của quỹ ({fundStartDate:dd/MM/yyyy}).");
+
+    public static BusinessRuleException SameFundTransfer() =>
+        new(BusinessRuleKind.Invalid, SameFundTransferCode, "Hai quỹ phải khác nhau.");
+
+    public static BusinessRuleException FundEntryNotFound() =>
+        new(BusinessRuleKind.NotFound, FundEntryNotFoundCode, "Không có phiếu này.");
+
+    public static BusinessRuleException FundEntryNotManual() =>
+        new(
+            BusinessRuleKind.Conflict,
+            FundEntryNotManualCode,
+            "Phiếu tự tạo từ hoá đơn, thu nợ hoặc phiếu nhập. Muốn huỷ, hãy huỷ chứng từ đó.");
+
+    public static BusinessRuleException FundEntryAlreadyCancelled() =>
+        new(BusinessRuleKind.Conflict, FundEntryAlreadyCancelledCode, "Phiếu này đã được huỷ.");
+
+    public static BusinessRuleException InvalidCancelReason() =>
+        new(BusinessRuleKind.Invalid, InvalidCancelReasonCode, $"Lý do huỷ từ 1 đến {FundEntry.MaxCancelReasonLength} ký tự.");
 
     public static BusinessRuleException InvalidDefaultFund() =>
         new(BusinessRuleKind.Invalid, InvalidDefaultFundCode, "Chọn một tài khoản đang dùng để nhận tiền.");

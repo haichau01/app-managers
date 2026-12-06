@@ -1,10 +1,48 @@
 using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Cashbook;
 using CarWash.Domain.Cashbook;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Repositories.Cashbook;
 
 internal sealed class FundEntryRepository(AppDbContext dbContext) : IFundEntryRepository
 {
     public void Add(FundEntry entry) => dbContext.Set<FundEntry>().Add(entry);
+
+    public async Task<IReadOnlyList<FundEntry>> ListByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken) =>
+        await dbContext.Set<FundEntry>()
+            .Where(entry => entry.IdempotencyKey == idempotencyKey)
+            .OrderBy(entry => entry.Id)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<long>> ListDocumentEntryIdsAsync(long fundEntryId, CancellationToken cancellationToken)
+    {
+        var entry = await dbContext.Set<FundEntry>()
+            .AsNoTracking()
+            .Where(candidate => candidate.Id == fundEntryId)
+            .Select(candidate => new { candidate.Code, candidate.Kind })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (entry is null)
+        {
+            return [];
+        }
+
+        if (entry.Kind != FundEntryKind.FundTransfer)
+        {
+            return [fundEntryId];
+        }
+
+        // Hai đầu của một lần chuyển quỹ cùng mã CQ (mục 9.3)
+        return await dbContext.Set<FundEntry>()
+            .Where(candidate => candidate.Kind == FundEntryKind.FundTransfer && candidate.Code == entry.Code)
+            .OrderBy(candidate => candidate.Id)
+            .Select(candidate => candidate.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<FundEntry>> ListForChangeAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken) =>
+        await dbContext.Set<FundEntry>()
+            .Where(entry => fundEntryIds.Contains(entry.Id))
+            .OrderBy(entry => entry.Id)
+            .ToListAsync(cancellationToken);
 }

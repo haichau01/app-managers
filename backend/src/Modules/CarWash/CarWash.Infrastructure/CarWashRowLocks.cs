@@ -18,6 +18,15 @@ internal sealed class CarWashRowLocks(AppDbContext dbContext) : ICarWashRowLocks
             .ToListAsync(cancellationToken);
     }
 
+    public async Task LockFundEntriesAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken)
+    {
+        EnsureInTransaction();
+        var ids = fundEntryIds.Distinct().ToArray();
+        await dbContext.Database
+            .SqlQuery<long>($"SELECT id AS \"Value\" FROM fund_entries WHERE id = ANY({ids}) ORDER BY id FOR NO KEY UPDATE")
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task LockCustomerAsync(long customerId, CancellationToken cancellationToken)
     {
         EnsureInTransaction();

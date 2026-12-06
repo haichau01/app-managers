@@ -1,3 +1,4 @@
+using AppManagers.Shared.Common;
 using CarWash.Domain.Common;
 
 namespace CarWash.Domain.Cashbook;
@@ -70,6 +71,144 @@ public sealed class FundEntry
         CreatedAt = occurredAt,
         UpdatedAt = occurredAt,
     };
+
+    public const string TransferCodePrefix = "CQ";
+    public const int MaxDescriptionLength = 200;
+    public const int MaxCancelReasonLength = 200;
+
+    // Cùng giới hạn kỹ thuật với số dư ban đầu: số tiền gửi qua JSON phải nằm trong số nguyên an toàn của JavaScript
+    public const long MaxManualAmount = Fund.MaxOpeningBalanceMagnitude;
+
+    /// <summary>Phiếu thu tay ở M14 (F27), loại thu khác, không gắn đơn. Mã PT và mã chống trùng do use case cấp.</summary>
+    public static FundEntry ManualReceipt(
+        string code,
+        Fund fund,
+        long amount,
+        string description,
+        string idempotencyKey,
+        long createdById,
+        DateTimeOffset occurredAt,
+        DateTimeOffset now) =>
+        Manual(code, fund, FundDirection.In, FundEntryKind.OtherIn, amount, RequireDescription(description), idempotencyKey, createdById, occurredAt, now);
+
+    /// <summary>Phiếu chi tay ở M14 (F27), loại chi khác.</summary>
+    public static FundEntry ManualPayment(
+        string code,
+        Fund fund,
+        long amount,
+        string description,
+        string idempotencyKey,
+        long createdById,
+        DateTimeOffset occurredAt,
+        DateTimeOffset now) =>
+        Manual(code, fund, FundDirection.Out, FundEntryKind.OtherOut, amount, RequireDescription(description), idempotencyKey, createdById, occurredAt, now);
+
+    /// <summary>
+    /// Chuyển quỹ ở M14 (F28): hai dòng cùng mã CQ và mã chống trùng, chi ở quỹ đi, thu ở quỹ đến (mục 9.3). Lý do không bắt
+    /// buộc; để trống thì ghi tên hai quỹ, vì cột nội dung bắt buộc.
+    /// </summary>
+    public static IReadOnlyList<FundEntry> ManualTransfer(
+        string code,
+        Fund fromFund,
+        Fund toFund,
+        long amount,
+        string? description,
+        string idempotencyKey,
+        long createdById,
+        DateTimeOffset occurredAt,
+        DateTimeOffset now)
+    {
+        if (fromFund.Id == toFund.Id)
+        {
+            throw CashbookErrors.SameFundTransfer();
+        }
+
+        var text = TransferDescription(fromFund, toFund, description);
+        return
+        [
+            Manual(code, fromFund, FundDirection.Out, FundEntryKind.FundTransfer, amount, text, idempotencyKey, createdById, occurredAt, now),
+            Manual(code, toFund, FundDirection.In, FundEntryKind.FundTransfer, amount, text, idempotencyKey, createdById, occurredAt, now),
+        ];
+    }
+
+    /// <summary>Nội dung sẽ ghi cho một lần chuyển quỹ; dùng cả khi so lần gửi lại với phiếu đã ghi.</summary>
+    public static string TransferDescription(Fund fromFund, Fund toFund, string? description) =>
+        NameRules.OptionalName(description, MaxDescriptionLength, "Lý do") is { } text ? text : $"Chuyển từ {fromFund.Name} sang {toFund.Name}";
+
+    /// <summary>Nội dung sẽ ghi cho phiếu thu, chi tay: lý do 1–200 ký tự (M14).</summary>
+    public static string RequireDescription(string description) => NameRules.RequireName(description, MaxDescriptionLength, "Lý do");
+
+    /// <summary>Phiếu tạo tay ở M14. Phiếu tự tạo từ hoá đơn, thu nợ, phiếu nhập chỉ huỷ theo chứng từ gốc.</summary>
+    public bool IsManual => Kind is FundEntryKind.OtherOut or FundEntryKind.FundTransfer || (Kind == FundEntryKind.OtherIn && OrderId is null);
+
+    /// <summary>
+    /// Huỷ phiếu tay kèm lý do (F27). Phiếu giữ lại, bị loại khỏi quỹ ở ngày của phiếu (6.1 quy tắc 18). Use case khoá phiếu
+    /// rồi mới gọi; chuyển quỹ thì gọi cho cả hai đầu.
+    /// </summary>
+    public void Cancel(long cancelledById, string reason, DateTimeOffset now)
+    {
+        if (!IsManual)
+        {
+            throw CashbookErrors.FundEntryNotManual();
+        }
+
+        if (Status == DocumentStatus.Cancelled)
+        {
+            throw CashbookErrors.FundEntryAlreadyCancelled();
+        }
+
+        var validReason = NameRules.Normalize(reason);
+        if (validReason.Length == 0 || validReason.Length > MaxCancelReasonLength)
+        {
+            throw CashbookErrors.InvalidCancelReason();
+        }
+
+        Status = DocumentStatus.Cancelled;
+        CancelReason = validReason;
+        CancelledById = cancelledById;
+        CancelledAt = now;
+        UpdatedAt = now;
+    }
+
+    // M14: số tiền nguyên lớn hơn 0; thời gian không ở tương lai, không trước ngày bắt đầu của quỹ (6.1 quy tắc 16)
+    private static FundEntry Manual(
+        string code,
+        Fund fund,
+        FundDirection direction,
+        FundEntryKind kind,
+        long amount,
+        string description,
+        string idempotencyKey,
+        long createdById,
+        DateTimeOffset occurredAt,
+        DateTimeOffset now)
+    {
+        if (amount is <= 0 or > MaxManualAmount)
+        {
+            throw CashbookErrors.InvalidFundEntryAmount();
+        }
+
+        if (occurredAt > now || VietnamClock.DateOf(occurredAt) < fund.StartDate)
+        {
+            throw CashbookErrors.InvalidFundEntryTime(fund.StartDate);
+        }
+
+        return new FundEntry
+        {
+            Code = code,
+            FundId = fund.Id,
+            Direction = direction,
+            Kind = kind,
+            Amount = amount,
+            OccurredAt = occurredAt,
+            Description = description,
+            IdempotencyKey = idempotencyKey,
+            Status = DocumentStatus.Active,
+            CreatedById = createdById,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+    }
 
     public long Id { get; private set; }
 
