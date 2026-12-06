@@ -74,6 +74,7 @@ export type DraftOrderAction =
     }
   | { readonly type: 'setOrderDiscount'; readonly discount: DraftOrderDiscount | null }
   | { readonly type: 'startPayment'; readonly paymentAttemptId: string }
+  | { readonly type: 'renewPaymentAttempt'; readonly paymentAttemptId: string }
   | { readonly type: 'savedOnServer'; readonly order: OrderDetail }
 
 export function createDraftOrder(userId: number, clientOrderId: string): DraftOrder {
@@ -122,6 +123,9 @@ export function draftOrderReducer(draft: DraftOrder, action: DraftOrderAction): 
       return draft.paymentAttemptId === null
         ? { ...draft, paymentAttemptId: action.paymentAttemptId }
         : draft
+    case 'renewPaymentAttempt':
+      // Máy chủ báo mã đã dùng cho đơn khác (PAYMENT_ATTEMPT_REUSED): lần cũ chắc chắn không thuộc đơn này
+      return { ...draft, paymentAttemptId: action.paymentAttemptId }
     case 'savedOnServer':
       return fromSavedOrder(draft.userId, action.order, draft.lines)
   }

@@ -8,3 +8,12 @@ export const draftsListPath = `${ordersPath}?tab=DRAFTS`
 
 /** Tham số M11 nhận để lưu xong quay về đơn đang nhập (F09). */
 export const returnToParam = 'returnTo'
+
+export function orderDetailPath(orderId: number): string {
+  return `${ordersPath}/${String(orderId)}`
+}
+
+/** M07: chỉ mở sau khi máy chủ xác nhận đã lưu hoá đơn. */
+export function paymentSuccessPath(orderId: number): string {
+  return `${orderDetailPath(orderId)}/paid`
+}

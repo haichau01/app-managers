@@ -1,0 +1,173 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fakeApi, jsonResponse, sentBody } from '../../../test/fakeApi'
+import { renderApp, signedInUserId } from '../../../test/renderApp'
+import { createDraftOrder, newLineOf } from './domain/draftOrder'
+import { draftOrderStore } from './infrastructure/draftOrderStore'
+import type { CheckoutRequest } from './salesApi'
+import { carWash, orderDetail, paymentOptions } from './salesTestData'
+
+const optionsPath = 'GET /api/car-wash/sales/payment-options'
+const checkoutPath = 'POST /api/car-wash/orders/checkout'
+const checkoutUrl = '/api/car-wash/orders/checkout'
+
+const paidOrder = orderDetail({
+  status: 'COMPLETED',
+  invoiceCode: 'HD000007',
+  amountDue: 50_000,
+  cashReceived: 100_000,
+  changeAmount: 50_000,
+  completedAt: '2026-12-06T06:46:00Z',
+  payments: [
+    { id: 1, paymentMethodName: 'Tiền mặt', fundId: 10, fundName: 'Tiền mặt', amount: 50_000 },
+  ],
+})
+
+// Đơn đang nhập có một dòng Rửa xe máy 50.000đ
+async function storeDraftWithOneLine() {
+  await draftOrderStore.save({
+    ...createDraftOrder(signedInUserId, 'client-1'),
+    lines: [newLineOf(carWash, 'line-1')],
+  })
+}
+
+// Nút Hoàn tất bấm được khi đã có mã lần thanh toán
+async function completeButton(name = 'Hoàn tất') {
+  const button = await screen.findByRole('button', { name })
+  await waitFor(() => {
+    expect(button).toBeEnabled()
+  })
+  return button
+}
+
+function hasSentCheckout(fetchMock: ReturnType<typeof fakeApi>): number {
+  return fetchMock.mock.calls.filter(([input]) => input === checkoutUrl).length
+}
+
+beforeEach(async () => {
+  await storeDraftWithOneLine()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+// M06, M07 (F16–F20, NT04)
+describe('thanh toán', () => {
+  it('mở màn là điền sẵn tiền mặt bằng số phải trả', async () => {
+    fakeApi({ [optionsPath]: () => jsonResponse(200, paymentOptions) })
+    renderApp('CASHIER', '/orders/new/checkout')
+
+    expect(await screen.findByLabelText('Khách đưa')).toHaveValue('50.000')
+  })
+
+  it('khách đưa 100.000đ: hiện tiền thối, hoàn tất thì mở M07 với hoá đơn máy chủ trả', async () => {
+    const fetchMock = fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [checkoutPath]: () => jsonResponse(200, paidOrder),
+    })
+    const router = renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.click(await screen.findByRole('button', { name: '100.000đ' }))
+    expect(screen.getByText('Tiền thối').nextSibling).toHaveTextContent('50.000đ')
+    fireEvent.click(await completeButton())
+
+    expect(
+      await screen.findByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('HD000007')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/orders/7/paid')
+    expect(sentBody(fetchMock, 'POST', checkoutUrl)).toMatchObject({
+      expectedAmountDue: 50_000,
+      payments: [{ paymentMethodId: 1, fundId: null, amount: 100_000 }],
+    })
+    // Đơn đã thu: máy nhường chỗ cho đơn mới
+    await waitFor(async () => {
+      expect((await draftOrderStore.load(signedInUserId))?.lines).toEqual([])
+    })
+  })
+
+  it('khách chuyển khoản toàn bộ chỉ cần chạm Chuyển khoản', async () => {
+    fakeApi({ [optionsPath]: () => jsonResponse(200, paymentOptions) })
+    renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Chuyển khoản' }))
+
+    expect(screen.getByLabelText('Số tiền')).toHaveValue('50.000')
+    expect(screen.getByLabelText('Vào tài khoản')).toHaveValue('20')
+  })
+
+  it('máy khác đã thu thì báo giờ thu và có nút Xem hoá đơn', async () => {
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [checkoutPath]: () =>
+        jsonResponse(409, {
+          status: 409,
+          code: 'ALREADY_PAID',
+          orderId: 7,
+          completedAt: '2026-12-06T06:46:00Z',
+        }),
+    })
+    renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.click(await completeButton())
+
+    expect(
+      await screen.findByText('Đơn đã được thu tiền trên máy khác lúc 13:46. Đừng thu thêm tiền.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xem hoá đơn' })).toBeInTheDocument()
+  })
+
+  // 4.3: gửi lại bằng cùng mã lần thanh toán, máy chủ không ghi hai lần (T40)
+  it('mất kết nối khi gửi thì tự hỏi lại bằng cùng mã và mở M07 khi có kết quả', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    let calls = 0
+    const fetchMock = fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [checkoutPath]: () => {
+        calls += 1
+        if (calls === 1) {
+          throw new TypeError('Failed to fetch')
+        }
+        return jsonResponse(200, paidOrder)
+      },
+    })
+    renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.click(await completeButton())
+    await vi.advanceTimersByTimeAsync(3_000)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Thanh toán thành công' }),
+    ).toBeInTheDocument()
+    expect(hasSentCheckout(fetchMock)).toBe(2)
+    const attemptIds = fetchMock.mock.calls
+      .filter(([input]) => input === checkoutUrl)
+      .map(([, init]) =>
+        typeof init?.body === 'string'
+          ? (JSON.parse(init.body) as CheckoutRequest).paymentAttemptId
+          : null,
+      )
+    expect(new Set(attemptIds).size).toBe(1)
+  })
+
+  it('mất kết nối thì dặn đừng thu lần nữa; 15 giây vẫn chưa rõ thì báo chưa rõ kết quả', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [checkoutPath]: () => {
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.click(await completeButton())
+
+    expect(
+      await screen.findByText('Đang kiểm tra kết quả, đừng thu tiền lần nữa.'),
+    ).toBeInTheDocument()
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(await screen.findByText(/Chưa rõ kết quả, đừng thu tiền lần nữa/)).toBeInTheDocument()
+  })
+})

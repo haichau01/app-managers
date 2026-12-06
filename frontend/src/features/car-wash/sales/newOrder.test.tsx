@@ -3,74 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, jsonResponse, problemResponse, sentBody } from '../../../test/fakeApi'
 import { renderApp, signedInUserId } from '../../../test/renderApp'
 import { draftOrderStore } from './infrastructure/draftOrderStore'
-import type { OrderDetail, SalesCatalog, SalesProduct } from './salesApi'
-
-function product(overrides: Partial<SalesProduct> & Pick<SalesProduct, 'id' | 'name'>) {
-  return {
-    code: `SP${String(overrides.id).padStart(6, '0')}`,
-    categoryId: 1,
-    unaccentedName: overrides.name.toLowerCase(),
-    salePrice: 50_000,
-    discountType: null,
-    discountAmount: null,
-    discountPercent: null,
-    discountedPrice: 50_000,
-    unit: null,
-    allowsFractionalQuantity: false,
-    requiresPriceAtSale: false,
-    ...overrides,
-  } satisfies SalesProduct
-}
-
-const carWash = product({ id: 1, name: 'Rửa xe máy', unaccentedName: 'rua xe may' })
-const repair = product({
-  id: 2,
-  name: 'Sửa chữa',
-  unaccentedName: 'sua chua',
-  salePrice: 0,
-  discountedPrice: 0,
-  requiresPriceAtSale: true,
-})
-const catalog: SalesCatalog = {
-  categories: [{ id: 1, parentId: null, name: 'Rửa xe', sortOrder: 1 }],
-  products: [carWash, repair],
-}
+import { orderDetail, salesCatalog as catalog } from './salesTestData'
 
 const catalogPath = 'GET /api/car-wash/sales/catalog'
 const draftsPath = 'POST /api/car-wash/orders/drafts'
-
-function savedDraft(): OrderDetail {
-  return {
-    id: 7,
-    orderCode: 'DH000007',
-    invoiceCode: null,
-    clientOrderId: 'client-1',
-    status: 'DRAFT',
-    version: 1,
-    licensePlate: null,
-    customerName: null,
-    customerPhone: null,
-    totalListAmount: 100_000,
-    totalLineAmount: 100_000,
-    orderDiscountType: null,
-    orderDiscountPercent: null,
-    orderDiscountAmount: 0,
-    amountDue: 100_000,
-    cashReceived: 0,
-    changeAmount: 0,
-    createdAt: '2026-12-06T03:00:00Z',
-    createdByName: 'Lan',
-    completedAt: null,
-    collectedById: null,
-    collectedByName: null,
-    cancelledAt: null,
-    cancelledByName: null,
-    cancelReason: null,
-    recreatedFromOrderId: null,
-    lines: [],
-    payments: [],
-  }
-}
 
 beforeEach(async () => {
   await draftOrderStore.clear(signedInUserId)
@@ -160,7 +96,7 @@ describe('lưu tạm', () => {
   it('gửi đơn lên máy chủ rồi về danh sách Đang chờ', async () => {
     const fetchMock = fakeApi({
       [catalogPath]: () => jsonResponse(200, catalog),
-      [draftsPath]: () => jsonResponse(200, savedDraft()),
+      [draftsPath]: () => jsonResponse(200, orderDetail()),
     })
     const router = renderApp('CASHIER', '/orders/new')
     await addCarWashTwice()

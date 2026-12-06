@@ -68,6 +68,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   PAYMENT_METHOD_UNAVAILABLE:
     'Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán',
   NO_RECEIVING_ACCOUNT: 'Chưa có tài khoản nhận tiền',
+  PAYMENT_ATTEMPT_REUSED: 'Lần thanh toán này không dùng được. Bấm Hoàn tất lần nữa',
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',
   ORDER_NOT_COMPLETED: 'Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm',

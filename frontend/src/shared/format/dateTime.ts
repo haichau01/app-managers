@@ -11,6 +11,11 @@ const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
+/** "13:46", giờ Việt Nam, cho câu như "đã thu tiền lúc 13:46" (M06). */
+export function formatTime(isoInstant: string): string {
+  return formatDateTime(isoInstant).slice(-5)
+}
+
 /** Mục 8: "02/12/2026 13:46", giờ 24. */
 export function formatDateTime(isoInstant: string): string {
   const parts = dateTimeFormat.formatToParts(new Date(isoInstant))
