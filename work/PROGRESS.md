@@ -82,6 +82,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Làm giống cho các màn khác: kính lúp (`shared/SearchIcon`) ở mọi ô tìm (M03, M08, M21, M23, chọn khách nợ). Máy tính: ẩn chữ tiêu đề M08, M12, M21, M23, M20 (menu trên đã tô đậm); nút chính lên cùng hàng ô tìm hoặc nút chọn kỳ (`list-page`, `list-page-action`) ở M11, M12, M21, M23
 - [x] Máy tính: trang danh sách M08, M12, M21, M23 rộng bằng menu trên như M11 (trước đây chỉ 40–48rem, nửa phải màn trống). Trang form, chi tiết vẫn hẹp 40rem, thẳng mép trái với menu
 - [x] Máy tính: chữ "Tổng quan" thẳng mép với nội dung trang, lề hai bên 1.5rem; mục menu đang mở bỏ gạch chân (còn nền nhạt, chữ đậm). Nút hành động không gãy dòng, nút chọn kỳ M12 rộng vừa chữ, hàng thư mục xuống hàng thay vì cuộn ngang
+- [x] Máy tính M11: nút Đang bán, Ngừng bán cùng hàng thư mục, bên phải, có vạch ngăn như phần tài khoản trên menu
 - [x] Nút quay lại (`BackLink`): dấu ‹ to hơn, cách chữ, chữ đậm, có nền khi rê chuột
 
 **Giai đoạn 3: rà giai đoạn (bước 12)**
