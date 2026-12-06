@@ -4,6 +4,7 @@ using AppManagers.IntegrationTests.Auth;
 using AppManagers.IntegrationTests.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 using static AppManagers.IntegrationTests.Http.SalesTestClient;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -20,11 +21,13 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
 
     private readonly WebApplicationFactory<Program> _app;
     private readonly SalesTestClient _sales;
+    private readonly string _ownerConnectionString;
 
     public CustomerDebtEndpointsTests(MigratedDatabaseFixture database)
     {
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
         _sales = new SalesTestClient(_app, new AuthTestServices(database), database.ConnectionString);
+        _ownerConnectionString = database.ConnectionString;
     }
 
     // M21 chi tiết: còn nợ, hoá đơn còn nợ, lịch sử thu nợ. Hai hoá đơn nợ 1.000.000đ, thu 1.200.000đ: hoá đơn cũ hết nợ
@@ -47,6 +50,35 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
         var receipt = detail.GetProperty("debtReceipts").EnumerateArray().Single();
         Assert.Equal(1_200_000, receipt.GetProperty("amount").GetInt64());
         Assert.Equal("ACTIVE", receipt.GetProperty("status").GetString());
+    }
+
+    // Bảng 2.2: ở hoá đơn nợ ngày trước thu ngân chỉ thấy mã, ngày, số còn nợ; hoá đơn hôm nay và chủ tiệm thấy đủ
+    [Fact]
+    public async Task CashierSeesOnlyRemainingDebtOfEarlierInvoices()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        using var cashier = await _sales.SignInCashierAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var customerId = await CreateCustomerAsync(owner, UniqueName());
+        var earlier = await SellOnDebtAsync(owner, setup, customerId);
+        var today = await SellOnDebtAsync(owner, setup, customerId);
+        await using (var connection = new NpgsqlConnection(_ownerConnectionString))
+        {
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
+            await using var command = new NpgsqlCommand("UPDATE orders SET completed_at = completed_at - interval '2 days' WHERE id = @id", connection);
+            command.Parameters.AddWithValue("id", earlier.GetProperty("id").GetInt64());
+            await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        }
+
+        var forCashier = OwedById(await cashier.GetJsonAsync($"{CustomersPath}/{customerId}"));
+        var forOwner = OwedById(await owner.GetJsonAsync($"{CustomersPath}/{customerId}"));
+
+        var earlierForCashier = forCashier[earlier.GetProperty("id").GetInt64()];
+        Assert.Equal(1_000_000, earlierForCashier.GetProperty("remaining").GetInt64());
+        Assert.Equal(JsonValueKind.Null, earlierForCashier.GetProperty("amountDue").ValueKind);
+        Assert.Equal(JsonValueKind.Null, earlierForCashier.GetProperty("debtAmount").ValueKind);
+        Assert.Equal(1_500_000, forCashier[today.GetProperty("id").GetInt64()].GetProperty("amountDue").GetInt64());
+        Assert.Equal(1_500_000, forOwner[earlier.GetProperty("id").GetInt64()].GetProperty("amountDue").GetInt64());
     }
 
     // M21: lọc Đang nợ, kèm còn nợ và ngày nợ cũ nhất; tổng nợ chỉ chủ tiệm nhận
@@ -127,6 +159,9 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
     }
 
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
+
+    private static Dictionary<long, JsonElement> OwedById(JsonElement detail) =>
+        detail.GetProperty("owedInvoices").EnumerateArray().ToDictionary(invoice => invoice.GetProperty("orderId").GetInt64());
 
     private static string UniqueName() => $"Khách {Guid.NewGuid():N}"[..16];
 

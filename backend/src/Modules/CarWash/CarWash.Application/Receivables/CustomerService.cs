@@ -1,4 +1,5 @@
 using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Common;
 using CarWash.Application.Abstractions;
 using CarWash.Domain.Common;
 using CarWash.Domain.Receivables;
@@ -37,8 +38,24 @@ public sealed class CustomerService(
             ? await customerQueries.ListPhoneMatchesAsync(CurrentBusinessLine, normalized, exceptCustomerId, cancellationToken)
             : [];
 
+    /// <summary>Chi tiết cho chủ tiệm: đủ số của mọi hoá đơn còn nợ.</summary>
     public async Task<CustomerDetail> GetAsync(long customerId, CancellationToken cancellationToken) =>
         await customerQueries.FindAsync(customerId, cancellationToken) ?? throw CustomerErrors.NotFound();
+
+    /// <summary>
+    /// Chi tiết cho thu ngân: hoá đơn nợ ngày trước chỉ có mã, ngày, số còn nợ (bảng 2.2), vì thu ngân không xem hoá đơn các ngày khác.
+    /// </summary>
+    public async Task<CustomerDetail> GetForCashierAsync(long customerId, CancellationToken cancellationToken)
+    {
+        var detail = await GetAsync(customerId, cancellationToken);
+        var today = VietnamClock.DateOf(timeProvider.GetUtcNow());
+        return detail with
+        {
+            OwedInvoices = [.. detail.OwedInvoices.Select(invoice => VietnamClock.DateOf(invoice.CompletedAt) == today
+                ? invoice
+                : invoice with { AmountDue = null, DebtAmount = null })],
+        };
+    }
 
     /// <returns>Id của khách mới.</returns>
     public Task<long> CreateAsync(CustomerInput input, CancellationToken cancellationToken) =>

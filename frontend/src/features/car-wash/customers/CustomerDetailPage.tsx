@@ -152,19 +152,34 @@ function OwedInvoices({ invoices }: { invoices: readonly OwedInvoice[] }) {
       <ul className="customer-rows">
         {invoices.map((invoice) => (
           <li key={invoice.orderId}>
-            <Link className="customer-row" to={orderDetailPath(invoice.orderId)}>
-              <span className="customer-row-name">
-                {invoice.invoiceCode} · {formatDate(vietnamDateOf(new Date(invoice.completedAt)))}
-              </span>
-              <span className="customer-debt">Còn nợ {formatMoney(invoice.remaining)}</span>
-              <span className="note">
-                Phải trả {formatMoney(invoice.amountDue)}, ghi nợ {formatMoney(invoice.debtAmount)}
-              </span>
-            </Link>
+            <OwedInvoiceRow invoice={invoice} />
           </li>
         ))}
       </ul>
     </section>
+  )
+}
+
+// Bảng 2.2: thu ngân không mở được hoá đơn ngày trước, máy chủ không gửi phải trả, ghi nợ của hoá đơn đó
+function OwedInvoiceRow({ invoice }: { invoice: OwedInvoice }) {
+  const heading = (
+    <>
+      <span className="customer-row-name">
+        {invoice.invoiceCode} · {formatDate(vietnamDateOf(new Date(invoice.completedAt)))}
+      </span>
+      <span className="customer-debt">Còn nợ {formatMoney(invoice.remaining)}</span>
+    </>
+  )
+  if (invoice.amountDue === null || invoice.debtAmount === null) {
+    return <div className="customer-row">{heading}</div>
+  }
+  return (
+    <Link className="customer-row" to={orderDetailPath(invoice.orderId)}>
+      {heading}
+      <span className="note">
+        Phải trả {formatMoney(invoice.amountDue)}, ghi nợ {formatMoney(invoice.debtAmount)}
+      </span>
+    </Link>
   )
 }
 

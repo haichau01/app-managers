@@ -41,8 +41,8 @@ public sealed record CustomerDetail(
     IReadOnlyList<OwedInvoice> OwedInvoices,
     IReadOnlyList<DebtReceiptSummary> DebtReceipts);
 
-/// <summary>Một hoá đơn còn nợ: phải trả, ghi nợ lúc bán, còn nợ.</summary>
-public sealed record OwedInvoice(long OrderId, string InvoiceCode, DateTimeOffset CompletedAt, long AmountDue, long DebtAmount, long Remaining);
+/// <summary>Một hoá đơn còn nợ: phải trả, ghi nợ lúc bán, còn nợ. Thu ngân không nhận phải trả, ghi nợ của hoá đơn ngày trước.</summary>
+public sealed record OwedInvoice(long OrderId, string InvoiceCode, DateTimeOffset CompletedAt, long? AmountDue, long? DebtAmount, long Remaining);
 
 /// <summary>Một phiếu thu nợ trong lịch sử, kể cả phiếu đã huỷ. Trạng thái là <c>DocumentStatuses</c>.</summary>
 public sealed record DebtReceiptSummary(

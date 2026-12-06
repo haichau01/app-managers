@@ -29,13 +29,13 @@ export interface CustomerListFilter {
   readonly filter: CustomerFilter
 }
 
-/** Một hoá đơn còn nợ: phải trả, ghi nợ lúc bán, còn nợ. */
+/** Một hoá đơn còn nợ: phải trả, ghi nợ lúc bán, còn nợ. Thu ngân không nhận phải trả, ghi nợ của hoá đơn ngày trước (bảng 2.2). */
 export interface OwedInvoice {
   readonly orderId: number
   readonly invoiceCode: string
   readonly completedAt: string
-  readonly amountDue: number
-  readonly debtAmount: number
+  readonly amountDue: number | null
+  readonly debtAmount: number | null
   readonly remaining: number
 }
 

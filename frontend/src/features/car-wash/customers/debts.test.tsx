@@ -121,6 +121,24 @@ describe('nợ của khách', () => {
     expect(screen.queryByRole('button', { name: 'Huỷ phiếu' })).not.toBeInTheDocument()
   })
 
+  it('hoá đơn nợ ngày trước của thu ngân chỉ có mã, ngày, còn nợ và không mở được', async () => {
+    const earlierInvoice = {
+      ...lanDetail.owedInvoices[0],
+      amountDue: null,
+      debtAmount: null,
+    }
+    fakeApi({
+      [detailPath]: () => jsonResponse(200, { ...lanDetail, owedInvoices: [earlierInvoice] }),
+    })
+    renderApp('CASHIER', '/customers/5')
+
+    const invoices = await screen.findByRole('region', { name: 'Hoá đơn còn nợ' })
+    expect(invoices).toHaveTextContent('HD000001 · 01/12/2026')
+    expect(invoices).toHaveTextContent('Còn nợ 1.000.000đ')
+    expect(invoices).not.toHaveTextContent('Phải trả')
+    expect(within(invoices).queryByRole('link')).not.toBeInTheDocument()
+  })
+
   it('chủ tiệm huỷ phiếu thu nợ kèm lý do', async () => {
     const fetchMock = fakeApi({
       [detailPath]: () => jsonResponse(200, lanDetail),

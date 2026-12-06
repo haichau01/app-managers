@@ -63,8 +63,11 @@ internal static class CustomerEndpoints
         CancellationToken cancellationToken) =>
         service.ListPhoneMatchesAsync(phone ?? "", exceptCustomerId, cancellationToken);
 
-    private static Task<CustomerDetail> GetAsync(long customerId, CustomerService service, CancellationToken cancellationToken) =>
-        service.GetAsync(customerId, cancellationToken);
+    // Bảng 2.2: thu ngân chỉ thấy mã, ngày, số còn nợ ở hoá đơn nợ ngày trước
+    private static Task<CustomerDetail> GetAsync(long customerId, ClaimsPrincipal user, CustomerService service, CancellationToken cancellationToken) =>
+        user.IsInRole(AuthorizationPolicies.OwnerRole)
+            ? service.GetAsync(customerId, cancellationToken)
+            : service.GetForCashierAsync(customerId, cancellationToken);
 
     private static async Task<IResult> CreateAsync(CustomerBody body, CustomerService service, CancellationToken cancellationToken)
     {
