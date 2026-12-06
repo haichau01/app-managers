@@ -16,6 +16,7 @@ export function salesProduct(
     unit: null,
     allowsFractionalQuantity: false,
     requiresPriceAtSale: false,
+    stockQuantity: null,
     ...overrides,
   }
 }

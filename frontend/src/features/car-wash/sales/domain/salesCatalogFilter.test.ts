@@ -22,6 +22,7 @@ function product(
     unit: null,
     allowsFractionalQuantity: false,
     requiresPriceAtSale: false,
+    stockQuantity: null,
   }
 }
 

@@ -29,6 +29,8 @@ export interface SalesProduct {
   readonly unit: string | null
   readonly allowsFractionalQuantity: boolean
   readonly requiresPriceAtSale: boolean
+  /** Tồn kho dạng chuỗi (K5); trống là hàng không theo dõi kho. */
+  readonly stockQuantity: string | null
 }
 
 export interface SalesCatalog {

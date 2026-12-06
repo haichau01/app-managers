@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
+import { formatStockQuantity, isOutOfStock } from '../../common/stockQuantity'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
@@ -353,6 +354,9 @@ function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProd
         {product.unit && ` / ${product.unit}`}
         {hasDiscount && <span className="note"> (gốc {formatMoney(product.salePrice)})</span>}
       </span>
+      {product.stockQuantity !== null && (
+        <StockQuantity stockQuantity={product.stockQuantity} unit={product.unit} />
+      )}
       {isSelected && <span className="note">SL {formatDecimal(selectedQuantity)}</span>}
     </>
   )
@@ -375,6 +379,15 @@ function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProd
       </button>
     </li>
   )
+}
+
+/** Hàng theo dõi kho: "Còn 24,5 lít"; hết hàng chữ đỏ nhưng vẫn chọn được (M03). */
+function StockQuantity({ stockQuantity, unit }: { stockQuantity: string; unit: string | null }) {
+  const text = `Còn ${formatStockQuantity(stockQuantity, unit)}`
+  if (isOutOfStock(stockQuantity)) {
+    return <span className="sales-product-out-of-stock">Hết hàng. {text}</span>
+  }
+  return <span className="note">{text}</span>
 }
 
 /** Thanh giỏ hàng cố định dưới (M03, điện thoại): số sản phẩm, tổng, Xem đơn. */

@@ -22,6 +22,7 @@ const package7: SalesProduct = {
   unit: 'lần',
   allowsFractionalQuantity: false,
   requiresPriceAtSale: false,
+  stockQuantity: null,
 }
 
 const oil: SalesProduct = {

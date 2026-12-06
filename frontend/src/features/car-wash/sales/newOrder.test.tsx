@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, jsonResponse, problemResponse, sentBody } from '../../../test/fakeApi'
 import { renderApp, signedInUserId } from '../../../test/renderApp'
 import { draftOrderStore } from './infrastructure/draftOrderStore'
-import { orderDetail, salesCatalog as catalog } from './salesTestData'
+import { orderDetail, salesCatalog as catalog, salesProduct } from './salesTestData'
 
 const catalogPath = 'GET /api/car-wash/sales/catalog'
 const draftsPath = 'POST /api/car-wash/orders/drafts'
@@ -66,6 +66,23 @@ describe('tạo đơn hàng', () => {
       'href',
       '/products/new?returnTo=%2Forders%2Fnew',
     )
+  })
+
+  it('hàng theo dõi kho hiện số tồn; hết hàng vẫn thêm được', async () => {
+    const oil = salesProduct({ id: 3, name: 'Nhớt', unit: 'lít', stockQuantity: '24.5' })
+    const glassWater = salesProduct({ id: 4, name: 'Nước kính', unit: 'chai', stockQuantity: '-2' })
+    fakeApi({
+      [catalogPath]: () =>
+        jsonResponse(200, { ...catalog, products: [...catalog.products, oil, glassWater] }),
+    })
+    renderApp('CASHIER', '/orders/new')
+
+    expect(await screen.findByText('Còn 24,5 lít')).toBeInTheDocument()
+    expect(screen.getByText('Hết hàng. Còn −2 chai')).toBeInTheDocument()
+    expect(screen.getAllByText(/^Còn /)).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm Nước kính' }))
+    expect(within(cart()).getByRole('listitem')).toHaveTextContent('Nước kính')
   })
 })
 

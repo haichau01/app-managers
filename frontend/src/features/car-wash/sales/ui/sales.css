@@ -99,6 +99,10 @@ button.sales-product-details {
   overflow-wrap: anywhere;
 }
 
+.sales-product-out-of-stock {
+  color: var(--color-danger);
+}
+
 .add-button {
   flex-shrink: 0;
   padding: 0;
