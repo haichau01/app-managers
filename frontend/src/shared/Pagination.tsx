@@ -34,26 +34,28 @@ export function Pagination({ page, pageSize, totalItems, itemName, onChange }: P
         trong <strong>{totalItems}</strong> {itemName}
       </p>
       <div className="pagination-controls">
-        <button
-          type="button"
-          className="button pagination-button"
-          disabled={isFirstPage}
-          onClick={() => {
-            onChange(1)
-          }}
-        >
-          <span aria-hidden="true">«</span> Đầu
-        </button>
-        <button
-          type="button"
-          className="button pagination-button"
-          disabled={isFirstPage}
-          onClick={() => {
-            onChange(page - 1)
-          }}
-        >
-          <span aria-hidden="true">‹</span> Trước
-        </button>
+        <div className="pagination-group">
+          <button
+            type="button"
+            className="button pagination-button"
+            disabled={isFirstPage}
+            onClick={() => {
+              onChange(1)
+            }}
+          >
+            <span aria-hidden="true">«</span> Đầu
+          </button>
+          <button
+            type="button"
+            className="button pagination-button"
+            disabled={isFirstPage}
+            onClick={() => {
+              onChange(page - 1)
+            }}
+          >
+            <span aria-hidden="true">‹</span> Trước
+          </button>
+        </div>
         {/* Chọn số để nhảy thẳng tới trang cần xem */}
         <label className="pagination-page">
           Trang
@@ -72,26 +74,28 @@ export function Pagination({ page, pageSize, totalItems, itemName, onChange }: P
           </select>
           / {totalPages}
         </label>
-        <button
-          type="button"
-          className="button pagination-button"
-          disabled={isLastPage}
-          onClick={() => {
-            onChange(page + 1)
-          }}
-        >
-          Sau <span aria-hidden="true">›</span>
-        </button>
-        <button
-          type="button"
-          className="button pagination-button"
-          disabled={isLastPage}
-          onClick={() => {
-            onChange(totalPages)
-          }}
-        >
-          Cuối <span aria-hidden="true">»</span>
-        </button>
+        <div className="pagination-group">
+          <button
+            type="button"
+            className="button pagination-button"
+            disabled={isLastPage}
+            onClick={() => {
+              onChange(page + 1)
+            }}
+          >
+            Sau <span aria-hidden="true">›</span>
+          </button>
+          <button
+            type="button"
+            className="button pagination-button"
+            disabled={isLastPage}
+            onClick={() => {
+              onChange(totalPages)
+            }}
+          >
+            Cuối <span aria-hidden="true">»</span>
+          </button>
+        </div>
       </div>
     </nav>
   )
