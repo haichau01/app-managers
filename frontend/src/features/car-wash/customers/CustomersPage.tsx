@@ -4,6 +4,7 @@ import { useSession } from '../../auth/session'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
+import { SearchIcon } from '../../../shared/SearchIcon'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
@@ -34,9 +35,11 @@ export function CustomersPage() {
   }
 
   return (
-    <div className="customers-page">
-      <PageHeading title="Khách hàng" />
-      <div className="field">
+    <div className="customers-page list-page">
+      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
+      <PageHeading title="Khách hàng" className="visually-hidden-on-desktop" />
+      <div className="search-field">
+        <SearchIcon />
         <label className="visually-hidden" htmlFor="customers-search">
           Tìm khách
         </label>
@@ -71,7 +74,7 @@ export function CustomersPage() {
       <CustomerList filter={listFilter} />
       <button
         type="button"
-        className="button-primary full-width sticky-action"
+        className="button-primary full-width sticky-action list-page-action"
         onClick={() => {
           setIsAdding(true)
         }}

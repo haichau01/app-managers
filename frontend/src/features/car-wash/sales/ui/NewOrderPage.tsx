@@ -6,6 +6,7 @@ import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { formatStockQuantity, isOutOfStock } from '../../common/stockQuantity'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
+import { SearchIcon } from '../../../../shared/SearchIcon'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { priceDraft, type DraftOrder } from '../domain/draftOrder'
@@ -233,7 +234,8 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
 
   return (
     <>
-      <div className="field">
+      <div className="search-field">
+        <SearchIcon />
         <label className="visually-hidden" htmlFor="sales-search">
           Tìm sản phẩm
         </label>

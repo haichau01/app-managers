@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSession } from '../../../auth/session'
 import { formatMoney } from '../../../../shared/format/money'
+import { SearchIcon } from '../../../../shared/SearchIcon'
 import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
 import { customersApi, type CustomerSummary } from '../../customers/customersApi'
 import { CustomerSheet } from '../../customers/CustomerSheet'
@@ -132,18 +133,21 @@ function DebtorSearch({
       <label className="field-label" htmlFor="debtor-search">
         Khách nợ <span className="required-mark">*</span>
       </label>
-      <input
-        id="debtor-search"
-        className="text-input"
-        type="search"
-        maxLength={maxSearchLength}
-        value={search}
-        placeholder="Tìm tên, số điện thoại, biển số..."
-        autoComplete="off"
-        onChange={(event) => {
-          setSearch(event.target.value)
-        }}
-      />
+      <div className="search-field">
+        <SearchIcon />
+        <input
+          id="debtor-search"
+          className="text-input"
+          type="search"
+          maxLength={maxSearchLength}
+          value={search}
+          placeholder="Tìm tên, số điện thoại, biển số..."
+          autoComplete="off"
+          onChange={(event) => {
+            setSearch(event.target.value)
+          }}
+        />
+      </div>
       {!isOwner && <p className="note">Chỉ chọn được khách đã được phép nợ.</p>}
       {listQuery.isError && (
         <p className="form-error" role="alert">

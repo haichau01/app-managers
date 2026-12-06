@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
+import { SearchIcon } from '../../../shared/SearchIcon'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
@@ -39,13 +40,15 @@ export function StockPage() {
   }
 
   return (
-    <div className="inventory-page">
-      <PageHeading title="Tồn kho" />
+    <div className="inventory-page list-page">
+      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
+      <PageHeading title="Tồn kho" className="visually-hidden-on-desktop" />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
       </p>
-      <div className="field">
+      <div className="search-field">
+        <SearchIcon />
         <label className="visually-hidden" htmlFor="stock-search">
           Tìm hàng
         </label>
@@ -86,7 +89,7 @@ export function StockPage() {
       </div>
       <StockList filter={listFilter} />
       {/* Nhập hàng là nút chính; Kiểm kho nút phụ (8.3: mỗi màn một nút chính) */}
-      <div className="inventory-actions sticky-action">
+      <div className="inventory-actions sticky-action list-page-action">
         <Link className="button" to={newStockDocumentPath('STOCKTAKE')}>
           Kiểm kho
         </Link>

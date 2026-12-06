@@ -15,7 +15,8 @@ export function SettingsLayout() {
 
   return (
     <div className="settings-layout" data-view={isIndex ? 'index' : 'section'}>
-      {isIndex && <PageHeading title="Cài đặt" />}
+      {/* Máy tính: menu trên đã tô đậm "Cài đặt", bỏ chữ tiêu đề cho gọn */}
+      {isIndex && <PageHeading title="Cài đặt" className="visually-hidden-on-desktop" />}
       <div className="settings-columns">
         <nav className="settings-nav" aria-label="Mục cài đặt">
           <ul className="menu-list">

@@ -4,6 +4,7 @@ import { useSession } from '../../../auth/session'
 import { formatDate, formatTime, vietnamDateOf } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
 import { PageHeading } from '../../../../shared/PageHeading'
+import { SearchIcon } from '../../../../shared/SearchIcon'
 import { PeriodPicker } from '../../../../shared/period/PeriodPicker'
 import {
   periodFromParams,
@@ -65,7 +66,8 @@ export function OrdersPage() {
   return (
     <div className="orders-page">
       {/* Tạo đơn đã có ở menu (nút + giữa menu dưới); wireframe M08 không có nút này ở đầu trang */}
-      <PageHeading title="Đơn hàng" />
+      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
+      <PageHeading title="Đơn hàng" className="visually-hidden-on-desktop" />
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -140,7 +142,8 @@ function SearchField({
   }, [debouncedText, initialText, onSearch])
 
   return (
-    <div className="field">
+    <div className="search-field">
+      <SearchIcon />
       <label className="visually-hidden" htmlFor="orders-search">
         Tìm đơn
       </label>

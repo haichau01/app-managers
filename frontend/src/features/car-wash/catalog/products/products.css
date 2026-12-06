@@ -206,28 +206,3 @@
 .product-status-control .form-error:empty {
   margin: 0;
 }
-
-/* Máy tính: không có thanh nút dưới màn, đưa nút Thêm lên cùng hàng ô tìm, bên phải */
-@media (min-width: 75rem) {
-  .product-catalog {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .product-catalog > * {
-    grid-column: 1 / -1;
-  }
-
-  .product-catalog > .search-field {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .product-catalog > .products-add {
-    grid-column: 2;
-    grid-row: 1;
-    width: auto;
-    max-width: none;
-  }
-}

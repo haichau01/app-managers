@@ -72,8 +72,9 @@ export function CashbookPage() {
   }
 
   return (
-    <div className="cashbook-page">
-      <PageHeading title="Sổ quỹ" />
+    <div className="cashbook-page list-page">
+      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
+      <PageHeading title="Sổ quỹ" className="visually-hidden-on-desktop" />
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -131,7 +132,10 @@ export function CashbookPage() {
         )}
       </ScreenStateView>
       <FundEntryList filter={filter} today={today} />
-      <Link className="button-primary full-width sticky-action" to={newFundEntryPath}>
+      <Link
+        className="button-primary full-width sticky-action list-page-action"
+        to={newFundEntryPath}
+      >
         <span aria-hidden="true">+ </span>Tạo phiếu
       </Link>
     </div>

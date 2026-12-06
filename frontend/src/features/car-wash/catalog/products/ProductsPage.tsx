@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { Pagination } from '../../../../shared/Pagination'
 import { formatMoney } from '../../../../shared/format/money'
+import { SearchIcon } from '../../../../shared/SearchIcon'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import type { CategorySummary } from '../categories/categoriesApi'
@@ -74,7 +75,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
   }
 
   return (
-    <div className="product-catalog">
+    <div className="product-catalog list-page">
       {/* Kính lúp thay nhãn chữ cho gọn; trình đọc màn hình đọc aria-label */}
       <div className="search-field">
         <SearchIcon />
@@ -125,7 +126,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
       <Pagination page={page} totalPages={totalPages} onChange={changePage} />
       {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), cùng hàng ô tìm trên máy tính; tự điền thư mục đang mở (5.2) */}
       <Link
-        className="button-primary full-width sticky-action products-add"
+        className="button-primary full-width sticky-action products-add list-page-action"
         to={{
           pathname: 'new',
           search: categoryId === null ? '' : `${categorySearchParam}=${String(categoryId)}`,
@@ -204,15 +205,5 @@ function PriceText({ product }: { product: ProductSummary }) {
       {formatMoney(product.discountedPrice)}{' '}
       <span className="note">(gốc {formatMoney(product.salePrice)})</span>
     </>
-  )
-}
-
-/** SVG viết thẳng vì chính sách bảo mật chỉ cho ảnh từ máy chủ, chặn ảnh data: */
-function SearchIcon() {
-  return (
-    <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="11" cy="11" r="7" />
-      <line x1="16.5" y1="16.5" x2="21" y2="21" />
-    </svg>
   )
 }
