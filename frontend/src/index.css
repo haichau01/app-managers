@@ -212,8 +212,27 @@ select.text-input {
   line-height: 1;
 }
 
-/* Thanh chuyển trang: nút ở giữa, màn hẹp thì xuống hàng */
+/* Thanh chuyển trang: điện thoại câu "Đang xem" ở trên, nút ở dưới; máy tính câu bên trái, nút bên phải */
 .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.pagination-summary {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pagination-summary strong {
+  color: var(--color-text);
+}
+
+.pagination-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -221,22 +240,44 @@ select.text-input {
   gap: var(--touch-gap);
 }
 
-.pagination .button {
+.pagination-button {
   padding: 0 0.875rem;
   white-space: nowrap;
 }
 
-.pagination-status {
+/* Mũi tên to hơn chữ cho dễ thấy hướng */
+.pagination-button [aria-hidden='true'] {
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+/* Nút đang mờ: bỏ viền màu và nền để rõ là không bấm được */
+.pagination-button:disabled {
+  background: transparent;
+}
+
+.pagination-page {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0 0.5rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* Ô chọn số trang chỉ rộng vừa số, không kéo dài hết hàng */
+/* Ô chọn số trang chỉ rộng vừa số, chữ số đậm màu chính như trang đang chọn */
 .pagination-select {
   width: auto;
+  min-width: 4.5rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 1200px) {
+  .pagination {
+    justify-content: space-between;
+  }
 }
 
 /* Nút chính cố định dưới màn trên điện thoại, ngay trên menu dưới (8.3). Form ngắn không dùng (T24) */

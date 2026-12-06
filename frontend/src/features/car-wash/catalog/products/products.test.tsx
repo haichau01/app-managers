@@ -134,6 +134,7 @@ describe('danh sách sản phẩm', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sau' }))
 
     expect(productNames()).toEqual(['Sản phẩm 51'])
+    expect(screen.getByText(/Đang xem/)).toHaveTextContent('Đang xem 51–51 trong 51 sản phẩm')
     expect(screen.getByRole('button', { name: 'Sau' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Cuối' })).toBeDisabled()
   })

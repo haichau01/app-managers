@@ -131,7 +131,13 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
           hasAnyProduct: catalog.products.length > 0,
         })}
       />
-      <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+      <Pagination
+        page={page}
+        pageSize={productsPerPage}
+        totalItems={visible.length}
+        itemName="sản phẩm"
+        onChange={changePage}
+      />
       {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), cùng hàng ô tìm trên máy tính; tự điền thư mục đang mở (5.2) */}
       <Link
         className="button-primary full-width sticky-action products-add list-page-action"

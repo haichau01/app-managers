@@ -31,6 +31,7 @@ export function rowsThatFit({
  * Máy tính: số dòng mỗi trang để danh sách nằm gọn một màn, không phải cuộn.
  * Điện thoại cuộn bình thường nên giữ `mobileRows`.
  * Dòng nên cao bằng nhau (chữ dài cắt bớt), vì chỉ đo dòng đầu.
+ * Máy tính: đặt luôn chiều cao tối thiểu cho danh sách để phần bên dưới không nhảy lên khi trang ít dòng.
  * `itemCount`: số dòng sau lọc; đổi thì đo lại (danh sách trống có dòng, thanh chuyển trang hiện, ẩn).
  */
 export function useRowsThatFitScreen(
@@ -54,22 +55,31 @@ export function useRowsThatFitScreen(
   // Đo trước khi hiện lên màn để không thấy danh sách nhảy. Có cả `rows`: đổi số dòng thì thanh
   // chuyển trang có thể hiện ra, đo lại một lần; số không đổi thì React dừng
   useLayoutEffect(() => {
-    const next = measureRows(listRef.current, mobileRows)
-    if (next !== null) {
-      setRows(next)
+    const list = listRef.current
+    const size = measureList(list, mobileRows)
+    // Danh sách trống: chưa đo được, giữ số cũ
+    if (!list || size === null) {
+      return
     }
+    list.style.minHeight = size.minHeight
+    setRows(size.rows)
   }, [listRef, mobileRows, itemCount, resizeCount, rows])
 
   return rows
 }
 
-function measureRows(list: HTMLElement | null, mobileRows: number): number | null {
+interface ListSize {
+  rows: number
+  /** Trống là để danh sách cao theo nội dung. */
+  minHeight: string
+}
+
+function measureList(list: HTMLElement | null, mobileRows: number): ListSize | null {
   if (window.innerWidth < desktopMinWidth) {
-    return mobileRows
+    return { rows: mobileRows, minHeight: '' }
   }
   const firstRow = list?.firstElementChild
   const parent = list?.parentElement
-  // Danh sách trống: chưa đo được, giữ số cũ
   if (!list || !firstRow || !parent) {
     return null
   }
@@ -82,11 +92,13 @@ function measureRows(list: HTMLElement | null, mobileRows: number): number | nul
   const content = list.closest('.app-content')
   const contentPadding = content ? parseFloat(getComputedStyle(content).paddingBottom) || 0 : 0
 
-  return rowsThatFit({
+  const rows = rowsThatFit({
     viewportHeight: window.innerHeight,
     listTop: list.getBoundingClientRect().top + window.scrollY,
     reservedBelow: parentGap + paginationHeight + contentPadding,
     rowStep,
     rowGap,
   })
+  // Danh sách luôn cao đủ một trang, để thanh chuyển trang đứng yên cả ở trang cuối ít dòng
+  return { rows, minHeight: `${String(rows * rowStep - rowGap)}px` }
 }
