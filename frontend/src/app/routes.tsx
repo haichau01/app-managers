@@ -6,6 +6,7 @@ import { categoriesRoutes } from '../features/car-wash/catalog/categories/catego
 import { productsRoutes } from '../features/car-wash/catalog/products/productsRoutes'
 import { customersRoutes } from '../features/car-wash/customers/customersRoutes'
 import { inventoryRoutes } from '../features/car-wash/inventory/inventoryRoutes'
+import { reportsRoutes } from '../features/car-wash/reports/reportsRoutes'
 import { newOrderRoutes } from '../features/car-wash/sales/newOrderRoutes'
 import { ordersRoutes } from '../features/car-wash/sales/ordersRoutes'
 import type { UserRole } from '../features/auth/userRole'
@@ -36,6 +37,7 @@ const builtPagesWithChildren = new Map<string, RouteObject[]>([
   [appPages.customers.path, customersRoutes],
   [appPages.cashbook.path, cashbookRoutes],
   [appPages.inventory.path, inventoryRoutes],
+  [appPages.reports.path, reportsRoutes],
 ])
 
 /** Mọi đường dẫn của app theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */

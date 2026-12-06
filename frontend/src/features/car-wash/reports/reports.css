@@ -1,0 +1,193 @@
+.report-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.report-toolbar,
+.report-period,
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap) 1rem;
+}
+
+.report-filters > * {
+  flex: 1 1 14rem;
+}
+
+/* Chuyển loại báo cáo là liên kết nhưng trông như nút lọc; trang đang mở tô như nút đang chọn */
+.report-toolbar .filter-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.report-toolbar .filter-button[aria-current='page'] {
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.report-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-breadcrumb li + li::before {
+  content: '›';
+  margin-right: 0.25rem;
+  color: var(--color-text-muted);
+}
+
+.report-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+/* Bảng rộng hơn màn điện thoại khi bật lợi nhuận thì cuộn ngang, không vỡ trang (8.6) */
+.report-table-scroll {
+  overflow-x: auto;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-card);
+}
+
+.report-table th,
+.report-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-weight: 400;
+}
+
+.report-table thead th {
+  font-weight: 600;
+}
+
+/* Số căn phải (8.2) */
+.report-table .report-number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Dòng tổng ngay dưới tiêu đề cột, cố định khi cuộn (10.1) */
+.report-total th,
+.report-total td {
+  position: sticky;
+  top: 0;
+  background: var(--color-primary-soft);
+  font-weight: 700;
+}
+
+.report-sort {
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-table tbody a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.report-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.report-expand {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.report-indent {
+  padding-left: 2.5rem;
+}
+
+.report-child th,
+.report-child td {
+  color: var(--color-text-muted);
+}
+
+.report-table .report-product {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.report-missing-cost {
+  display: block;
+  color: var(--color-warning-text);
+  font-size: var(--font-size-note);
+}
+
+.report-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.report-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.report-totals dd {
+  margin: 0;
+}
+
+.report-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-height: var(--touch-target);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.report-card-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
