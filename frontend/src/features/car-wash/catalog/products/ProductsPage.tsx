@@ -92,8 +92,8 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
           }}
         />
       </div>
-      <div className="product-filters">
-        <div className="product-category-filters">
+      <div className="filter-row">
+        <div className="filter-row-main">
           <CategoryTabs
             categories={catalog.categories}
             selectedId={categoryId}
@@ -102,7 +102,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
             }}
           />
         </div>
-        <div className="filter-buttons product-status-filters" role="group" aria-label="Trạng thái">
+        <div className="filter-buttons filter-row-side" role="group" aria-label="Trạng thái">
           {productStatuses.map((filter) => (
             <button
               key={filter}

@@ -339,6 +339,34 @@ select.text-input {
   scrollbar-color: var(--color-text-muted) transparent;
 }
 
+/* Hàng lọc: thư mục (.filter-row-main) và lọc phụ (.filter-row-side). Điện thoại mỗi nhóm một hàng */
+.filter-row,
+.filter-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* Máy tính: lọc phụ cùng hàng thư mục, bên phải; vạch ngăn như phần tài khoản trên menu ngang */
+@media (min-width: 1200px) {
+  .filter-row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .filter-row-main {
+    flex: 1;
+  }
+
+  .filter-row-side {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-border);
+  }
+}
+
 /* Ô tìm có kính lúp bên trái thay cho nhãn chữ */
 .search-field {
   position: relative;

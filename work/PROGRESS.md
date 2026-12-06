@@ -85,6 +85,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Máy tính M11: nút Đang bán, Ngừng bán cùng hàng thư mục, bên phải, có vạch ngăn như phần tài khoản trên menu
 - [x] Máy tính M11, M23: hàng thư mục cuộn ngang lại (không xuống hàng), thanh cuộn mảnh cùng màu viền, đậm hơn khi rê chuột
 - [x] M03, M11, M23: lăn bánh xe chuột thì hàng thư mục cuộn ngang; hết hàng thì trang cuộn như thường (`scrollHorizontallyWithWheel`)
+- [x] Máy tính M23: nút lọc tồn cùng hàng thư mục, có vạch ngăn như M11; bố cục chung `.filter-row` ở `index.css`
 - [x] Nút quay lại (`BackLink`): dấu ‹ to hơn, cách chữ, chữ đậm, có nền khi rê chuột
 
 **Giai đoạn 3: rà giai đoạn (bước 12)**

@@ -65,27 +65,31 @@ export function StockPage() {
           }}
         />
       </div>
-      {categoriesQuery.data && (
-        <CategoryTabs
-          categories={categoriesQuery.data}
-          selectedId={categoryId}
-          onSelect={setCategoryId}
-        />
-      )}
-      <div className="filter-buttons" role="group" aria-label="Lọc tồn">
-        {filters.map((candidate) => (
-          <button
-            key={candidate.filter}
-            type="button"
-            className="filter-button"
-            aria-pressed={candidate.filter === filter}
-            onClick={() => {
-              setFilter(candidate.filter)
-            }}
-          >
-            {candidate.label}
-          </button>
-        ))}
+      <div className="filter-row">
+        <div className="filter-row-main">
+          {categoriesQuery.data && (
+            <CategoryTabs
+              categories={categoriesQuery.data}
+              selectedId={categoryId}
+              onSelect={setCategoryId}
+            />
+          )}
+        </div>
+        <div className="filter-buttons filter-row-side" role="group" aria-label="Lọc tồn">
+          {filters.map((candidate) => (
+            <button
+              key={candidate.filter}
+              type="button"
+              className="filter-button"
+              aria-pressed={candidate.filter === filter}
+              onClick={() => {
+                setFilter(candidate.filter)
+              }}
+            >
+              {candidate.label}
+            </button>
+          ))}
+        </div>
       </div>
       <StockList filter={listFilter} />
       {/* Nhập hàng là nút chính; Kiểm kho nút phụ (8.3: mỗi màn một nút chính) */}
