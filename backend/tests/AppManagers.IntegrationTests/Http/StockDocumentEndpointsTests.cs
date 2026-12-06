@@ -194,16 +194,24 @@ public sealed class StockDocumentEndpointsTests : IClassFixture<MigratedDatabase
         await CreateAsync(owner, Opening(setup.OilId, "10", 200_000, book: "0"));
         await SellOilAsync(owner, setup, "12");
 
-        var stock = await owner.GetJsonAsync("/api/car-wash/stock");
+        var oilCode = (await owner.GetJsonAsync($"{ProductsPath}/{setup.OilId}")).GetProperty("code").GetString();
+
+        var all = await owner.GetJsonAsync("/api/car-wash/stock");
+        var filtered = await owner.GetJsonAsync($"/api/car-wash/stock?search={oilCode}&categoryId={setup.CategoryId}&filter=OUT_OF_STOCK&page=1");
+        var notFound = await owner.GetJsonAsync($"/api/car-wash/stock?search={oilCode}&categoryId={setup.CategoryId}&filter=ALL&page=2");
+        var badFilter = await owner.SendAsync(HttpMethod.Get, "/api/car-wash/stock?filter=EMPTY");
         var history = await owner.GetJsonAsync($"/api/car-wash/stock/{setup.OilId}/movements");
         var unknown = await owner.SendAsync(HttpMethod.Get, "/api/car-wash/stock/999999999/movements");
 
-        var items = stock.GetProperty("items").EnumerateArray().ToList();
-        var oil = items.Single(item => item.GetProperty("productId").GetInt64() == setup.OilId);
+        var oil = filtered.GetProperty("items").EnumerateArray().Single();
+        Assert.Equal(setup.OilId, oil.GetProperty("productId").GetInt64());
         Assert.Equal(-2m, Decimal(oil, "stockQuantity"));
         Assert.Equal(-400_000, oil.GetProperty("stockValue").GetInt64());
-        Assert.Equal(items.Sum(item => item.GetProperty("stockValue").GetInt64()), stock.GetProperty("totalStockValue").GetInt64());
-        Assert.DoesNotContain(items, item => item.GetProperty("productId").GetInt64() == setup.PackageId);
+        Assert.Equal(1, filtered.GetProperty("totalCount").GetInt32());
+        Assert.Equal(all.GetProperty("totalStockValue").GetInt64(), filtered.GetProperty("totalStockValue").GetInt64());
+        Assert.Empty(notFound.GetProperty("items").EnumerateArray());
+        Assert.DoesNotContain(all.GetProperty("items").EnumerateArray(), item => item.GetProperty("productId").GetInt64() == setup.PackageId);
+        Assert.Equal(HttpStatusCode.BadRequest, badFilter.StatusCode);
         var movements = history.GetProperty("items").EnumerateArray().ToList();
         Assert.Equal(["SALE", "OPENING"], movements.Select(movement => movement.GetProperty("kind").GetString()));
         Assert.Equal(-12m, Decimal(movements[0], "quantity"));

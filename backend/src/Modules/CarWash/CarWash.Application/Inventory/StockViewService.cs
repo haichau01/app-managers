@@ -9,8 +9,8 @@ public sealed class StockViewService(IInventoryQueries queries)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
-    public Task<StockOverview> GetStockAsync(CancellationToken cancellationToken) =>
-        queries.GetStockAsync(CurrentBusinessLine, cancellationToken);
+    public Task<StockListPage> ListStockAsync(StockListFilter filter, CancellationToken cancellationToken) =>
+        queries.ListStockAsync(CurrentBusinessLine, filter, cancellationToken);
 
     /// <summary>Hàng đã tắt theo dõi kho vẫn xem được lịch sử cũ.</summary>
     public async Task<StockMovementPage> ListMovementsAsync(long productId, int page, CancellationToken cancellationToken)

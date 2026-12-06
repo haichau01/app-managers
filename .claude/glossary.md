@@ -92,7 +92,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Lưu phiếu kho (M24) | `CreateStockDocument` | `POST /stock-documents` | Chỉ chủ tiệm; loại `PURCHASE`, `STOCKTAKE`, `OPENING`; mã chống trùng `idempotencyKey` |
 | Huỷ phiếu nhập (M24) | `CancelStockDocument` | `POST /stock-documents/{id}/cancel` | Chỉ chủ tiệm; kiểm kho, tồn ban đầu không huỷ |
 | Chi tiết phiếu kho (M24) | `GetStockDocument` | `GET /stock-documents/{id}` | Chỉ chủ tiệm; có phiếu chi đi kèm |
-| Tồn kho (M23) | `GetStock` | `GET /stock` | Chỉ chủ tiệm; mọi hàng theo dõi kho và tổng giá trị tồn; app tự tìm, lọc |
+| Tồn kho (M23) | `ListStock` | `GET /stock?search&categoryId&filter=ALL|OUT_OF_STOCK&page` | Chỉ chủ tiệm; hàng theo dõi kho theo trang 50; tổng giá trị tồn không đổi theo bộ lọc |
 | Lịch sử nhập xuất (F44) | `ListStockMovements` | `GET /stock/{productId}/movements?page` | Chỉ chủ tiệm; mới nhất trước |
 | Danh sách khách (M21) | `ListCustomers` | `GET /customers?search&filter=ALL|OWING&page` | Cả hai vai trò; tổng nợ chỉ chủ tiệm |
 | Cảnh báo trùng số điện thoại (M21) | `ListPhoneMatches` | `GET /customers/phone-matches?phone&exceptCustomerId` | Cả hai vai trò |

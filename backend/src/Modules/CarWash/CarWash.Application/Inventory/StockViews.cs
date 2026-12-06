@@ -1,10 +1,25 @@
 namespace CarWash.Application.Inventory;
 
+/// <summary>Lọc ở M23: Tất cả, hoặc Hết hoặc âm (tồn từ 0 trở xuống).</summary>
+public static class StockFilters
+{
+    public const string All = "ALL";
+    public const string OutOfStock = "OUT_OF_STOCK";
+
+    public static bool IsKnown(string filter) => filter is All or OutOfStock;
+}
+
 /// <summary>
-/// M23: mọi hàng đang theo dõi kho, kể cả hàng ngừng bán vì vẫn còn tồn. Hàng theo dõi kho ít nên trả cả danh sách;
-/// app tự tìm, lọc thư mục và lọc Hết hoặc âm. Tổng giá trị là tổng giá trị tồn đã làm tròn của từng hàng.
+/// Bộ lọc M23. <see cref="Search"/>: tên không dấu hoặc mã. <see cref="CategoryId"/>: thư mục cha gồm cả thư mục con.
+/// <see cref="Filter"/> là <see cref="StockFilters"/>. <see cref="Page"/> bắt đầu từ 1.
 /// </summary>
-public sealed record StockOverview(long TotalStockValue, IReadOnlyList<StockItem> Items);
+public sealed record StockListFilter(string? Search, long? CategoryId, string Filter, int Page);
+
+/// <summary>
+/// Một trang M23: hàng đang theo dõi kho theo mã, kể cả hàng ngừng bán vì vẫn còn tồn; mỗi lần 50 hàng như M08.
+/// <see cref="TotalStockValue"/> là tổng giá trị tồn của mọi hàng theo dõi kho, không đổi theo bộ lọc (như tổng nợ ở M21).
+/// </summary>
+public sealed record StockListPage(IReadOnlyList<StockItem> Items, int TotalCount, int Page, int PageSize, long TotalStockValue);
 
 /// <summary>Một hàng ở M23. Giá trị tồn = làm tròn(tồn × giá vốn), âm khi tồn âm.</summary>
 public sealed record StockItem(
@@ -12,7 +27,6 @@ public sealed record StockItem(
     string Code,
     long CategoryId,
     string Name,
-    string UnaccentedName,
     string? Unit,
     decimal StockQuantity,
     decimal CostPrice,

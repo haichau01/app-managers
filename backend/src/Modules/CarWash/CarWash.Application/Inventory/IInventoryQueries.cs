@@ -5,8 +5,7 @@ namespace CarWash.Application.Inventory;
 /// <summary>Phần đọc của kho (M23, lịch sử nhập xuất, chi tiết phiếu kho). Không theo dõi để sửa.</summary>
 public interface IInventoryQueries
 {
-    /// <summary>Hàng đang theo dõi kho của mảng, theo mã.</summary>
-    Task<StockOverview> GetStockAsync(BusinessLine businessLine, CancellationToken cancellationToken);
+    Task<StockListPage> ListStockAsync(BusinessLine businessLine, StockListFilter filter, CancellationToken cancellationToken);
 
     Task<bool> ProductExistsAsync(BusinessLine businessLine, long productId, CancellationToken cancellationToken);
 

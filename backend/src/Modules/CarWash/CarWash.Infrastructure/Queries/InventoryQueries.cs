@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Common;
 using CarWash.Application.Inventory;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
@@ -12,27 +13,35 @@ namespace CarWash.Infrastructure.Queries;
 internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueries
 {
     // Như M08: mỗi lần 50 dòng, nút Xem thêm
-    private const int MovementPageSize = 50;
+    private const int PageSize = 50;
 
-    public async Task<StockOverview> GetStockAsync(BusinessLine businessLine, CancellationToken cancellationToken)
+    public async Task<StockListPage> ListStockAsync(BusinessLine businessLine, StockListFilter filter, CancellationToken cancellationToken)
     {
-        var products = await ProductsOf(businessLine)
-            .Where(product => product.IsStockTracked)
+        var tracked = ProductsOf(businessLine).Where(product => product.IsStockTracked);
+
+        // Tổng giá trị tồn cộng giá trị đã làm tròn của từng hàng; chỉ nạp hai cột
+        var allStock = await tracked.Select(product => new { product.StockQuantity, product.CostPrice }).ToListAsync(cancellationToken);
+        var totalStockValue = allStock.Sum(stock => StockLedger.StockValue(stock.StockQuantity, stock.CostPrice));
+
+        var products = Filtered(tracked, filter);
+        var totalCount = await products.CountAsync(cancellationToken);
+        var rows = await products
             .OrderBy(product => product.Code)
+            .Skip((filter.Page - 1) * PageSize)
+            .Take(PageSize)
             .ToListAsync(cancellationToken);
-        var items = products
+        var items = rows
             .Select(product => new StockItem(
                 product.Id,
                 product.Code,
                 product.CategoryId,
                 product.Name,
-                product.UnaccentedName,
                 product.Unit,
                 product.StockQuantity,
                 product.CostPrice,
-                StockLedger.StockValue(product)))
+                StockLedger.StockValue(product.StockQuantity, product.CostPrice)))
             .ToList();
-        return new StockOverview(items.Sum(item => item.StockValue), items);
+        return new StockListPage(items, totalCount, filter.Page, PageSize, totalStockValue);
     }
 
     public Task<bool> ProductExistsAsync(BusinessLine businessLine, long productId, CancellationToken cancellationToken) =>
@@ -44,8 +53,8 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
         var totalCount = await movements.CountAsync(cancellationToken);
         var rows = await movements
             .OrderByDescending(movement => movement.Id)
-            .Skip((page - 1) * MovementPageSize)
-            .Take(MovementPageSize)
+            .Skip((page - 1) * PageSize)
+            .Take(PageSize)
             .Select(movement => new
             {
                 Movement = movement,
@@ -67,7 +76,7 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 row.DocumentCode,
                 row.Movement.CreatedAt))
             .ToList();
-        return new StockMovementPage(items, totalCount, page, MovementPageSize);
+        return new StockMovementPage(items, totalCount, page, PageSize);
     }
 
     public async Task<StockDocumentDetail?> FindStockDocumentAsync(long stockDocumentId, CancellationToken cancellationToken)
@@ -122,6 +131,26 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 line.BookQuantity,
                 line.UnitPrice,
                 line.LineAmount))]);
+    }
+
+    // M23: tìm tên không dấu hoặc mã như M03 (F10); thư mục cha gồm cả thư mục con như tab ở M03
+    private IQueryable<Product> Filtered(IQueryable<Product> products, StockListFilter filter)
+    {
+        var text = NameRules.Normalize(filter.Search);
+        if (text.Length > 0)
+        {
+            var unaccented = DiacriticsRemover.ToUnaccentedLowercase(text);
+            var upper = text.ToUpperInvariant();
+            products = products.Where(product => product.UnaccentedName.Contains(unaccented) || product.Code.Contains(upper));
+        }
+
+        if (filter.CategoryId is { } categoryId)
+        {
+            products = products.Where(product => product.CategoryId == categoryId
+                || dbContext.Set<Category>().Any(category => category.Id == product.CategoryId && category.ParentId == categoryId));
+        }
+
+        return filter.Filter == StockFilters.OutOfStock ? products.Where(product => product.StockQuantity <= 0) : products;
     }
 
     private IQueryable<Product> ProductsOf(BusinessLine businessLine) =>
