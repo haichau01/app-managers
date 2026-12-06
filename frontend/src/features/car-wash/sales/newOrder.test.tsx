@@ -13,6 +13,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -88,6 +89,18 @@ describe('đơn đang nhập trên máy', () => {
     expect(
       within(within(cart()).getByRole('listitem')).getByLabelText('Số lượng'),
     ).toHaveTextContent('2')
+  })
+})
+
+describe('máy không lưu được đơn', () => {
+  it('vẫn bán được với đơn mới và báo đơn chưa được giữ trên máy', async () => {
+    vi.spyOn(draftOrderStore, 'load').mockRejectedValue(new Error('IndexedDB bị chặn'))
+    vi.spyOn(draftOrderStore, 'save').mockRejectedValue(new Error('IndexedDB bị chặn'))
+    fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
+    renderApp('CASHIER', '/orders/new')
+
+    expect(await screen.findByText(/Không lưu được đơn trên máy này/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Thêm Rửa xe máy' })).toBeInTheDocument()
   })
 })
 

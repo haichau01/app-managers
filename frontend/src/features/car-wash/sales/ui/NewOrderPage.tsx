@@ -16,6 +16,7 @@ import {
 import type { SalesCatalog, SalesProduct } from '../salesApi'
 import { cartPath, newOrderPath, returnToParam } from '../salesPaths'
 import { CartPanel } from './CartPanel'
+import { DeviceSaveWarning } from './DeviceSaveWarning'
 import { useSalesCatalog } from './salesQueries'
 import { useDraftOrder } from './useDraftOrder'
 import { useLineEditing } from './useLineEditing'
@@ -67,6 +68,7 @@ function NewOrder({ draft, catalog }: { draft: DraftOrder; catalog: SalesCatalog
   return (
     <div className="new-order-layout">
       <div className="new-order-picker">
+        <DeviceSaveWarning />
         <NewOrderHeader
           title={draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Tạo đơn hàng'}
           onClose={() => {

@@ -42,23 +42,38 @@ export function DraftOrderProvider({ children }: { children: ReactNode }) {
   const { user } = useSession()
   const [draft, dispatchToProvider] = useReducer(providerReducer, null)
   const [isResumeChoicePending, setIsResumeChoicePending] = useState(false)
+  const [isDeviceSaveFailing, setIsDeviceSaveFailing] = useState(false)
   const loadedFromDevice = useRef(false)
   const { pathname } = useLocation()
   const previousPathname = useRef(pathname)
 
   useEffect(() => {
     let isCurrent = true
-    void draftOrderStore.load(user.userId).then((stored) => {
-      if (!isCurrent) {
-        return
-      }
-      loadedFromDevice.current = true
-      setIsResumeChoicePending(stored !== null && stored.lines.length > 0)
-      dispatchToProvider({
-        type: 'loaded',
-        draft: stored ?? createDraftOrder(user.userId, crypto.randomUUID()),
-      })
-    })
+    draftOrderStore.load(user.userId).then(
+      (stored) => {
+        if (!isCurrent) {
+          return
+        }
+        loadedFromDevice.current = true
+        setIsResumeChoicePending(stored !== null && stored.lines.length > 0)
+        dispatchToProvider({
+          type: 'loaded',
+          draft: stored ?? createDraftOrder(user.userId, crypto.randomUUID()),
+        })
+      },
+      () => {
+        if (!isCurrent) {
+          return
+        }
+        // Không đọc được máy: vẫn bán được với đơn mới trong bộ nhớ, và báo để người bán biết đơn chưa được giữ
+        loadedFromDevice.current = true
+        setIsDeviceSaveFailing(true)
+        dispatchToProvider({
+          type: 'loaded',
+          draft: createDraftOrder(user.userId, crypto.randomUUID()),
+        })
+      },
+    )
     return () => {
       isCurrent = false
     }
@@ -67,7 +82,14 @@ export function DraftOrderProvider({ children }: { children: ReactNode }) {
   // Tự lưu: mọi thay đổi xuống máy ngay, không cần bấm nút
   useEffect(() => {
     if (draft !== null && loadedFromDevice.current) {
-      void draftOrderStore.save(draft)
+      draftOrderStore.save(draft).then(
+        () => {
+          setIsDeviceSaveFailing(false)
+        },
+        () => {
+          setIsDeviceSaveFailing(true)
+        },
+      )
     }
   }, [draft])
 
@@ -100,11 +122,12 @@ export function DraftOrderProvider({ children }: { children: ReactNode }) {
         dispatchToProvider({ type: 'loaded', draft: next })
       },
       isResumeChoicePending,
+      isDeviceSaveFailing,
       resume: () => {
         setIsResumeChoicePending(false)
       },
     }),
-    [draft, dispatch, isResumeChoicePending, user.userId],
+    [draft, dispatch, isResumeChoicePending, isDeviceSaveFailing, user.userId],
   )
 
   return <DraftOrderContext value={value}>{children}</DraftOrderContext>

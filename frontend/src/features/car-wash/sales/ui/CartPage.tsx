@@ -1,6 +1,7 @@
 import { BackLink } from '../../../../shared/BackLink'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { CartPanel } from './CartPanel'
+import { DeviceSaveWarning } from './DeviceSaveWarning'
 import { useDraftOrder } from './useDraftOrder'
 import { useLineEditing } from './useLineEditing'
 import './sales.css'
@@ -17,6 +18,7 @@ export function CartPage() {
     <div className="cart-page">
       <BackLink to=".." label="Thêm hàng" />
       <PageHeading title="Giỏ hàng" />
+      <DeviceSaveWarning />
       <CartPanel draft={draft} onEditLine={lineEditing.openLine} showAddMore />
       {lineEditing.sheets}
     </div>

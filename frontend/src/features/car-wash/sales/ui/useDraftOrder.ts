@@ -12,6 +12,8 @@ export interface DraftOrderContextValue {
   /** Có đơn đang nhập từ lần trước: M03 hỏi Tiếp tục hay Bỏ và tạo đơn mới (mục 3.3). */
   readonly isResumeChoicePending: boolean
   readonly resume: () => void
+  /** Không đọc hay ghi được đơn xuống máy (trình duyệt chặn, đầy bộ nhớ): đơn vẫn dùng được nhưng mất khi đóng app (F38). */
+  readonly isDeviceSaveFailing: boolean
 }
 
 export const DraftOrderContext = createContext<DraftOrderContextValue | null>(null)
