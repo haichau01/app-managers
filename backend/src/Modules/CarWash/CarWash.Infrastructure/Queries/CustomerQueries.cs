@@ -1,5 +1,4 @@
 using AppManagers.Infrastructure.Persistence;
-using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Common;
 using CarWash.Application.Receivables;
 using CarWash.Domain.Cashbook;
@@ -72,7 +71,7 @@ internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
                 method => method.Id,
                 (receipt, method) => new { Receipt = receipt, PaymentMethodName = method.Name })
             .ToListAsync(cancellationToken);
-        var userNames = await UserNamesAsync(receipts.Select(row => row.Receipt.CreatedById), cancellationToken);
+        var userNames = await UserNames.LoadAsync(dbContext, receipts.Select(row => (long?)row.Receipt.CreatedById), cancellationToken);
 
         return new CustomerDetail(
             customer.Id,
@@ -151,17 +150,5 @@ internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
         return rows
             .GroupBy(row => row.CustomerId)
             .ToDictionary(group => group.Key, group => (group.Sum(row => row.Remaining), group.Min(row => row.CompletedAt)));
-    }
-
-    // Mục 3.2: mọi chỗ ghi người dùng họ tên đầy đủ
-    private async Task<Dictionary<long, string>> UserNamesAsync(IEnumerable<long> userIds, CancellationToken cancellationToken)
-    {
-        var ids = userIds.Distinct().ToList();
-        var users = await dbContext.Set<User>()
-            .AsNoTracking()
-            .Where(user => ids.Contains(user.Id))
-            .Select(user => new { user.Id, user.LastName, user.FirstName })
-            .ToListAsync(cancellationToken);
-        return users.ToDictionary(user => user.Id, user => User.ComposeFullName(user.LastName, user.FirstName));
     }
 }

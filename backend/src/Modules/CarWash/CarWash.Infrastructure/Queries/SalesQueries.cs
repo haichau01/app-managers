@@ -1,5 +1,4 @@
 using AppManagers.Infrastructure.Persistence;
-using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Common;
 using CarWash.Application.Catalog;
 using CarWash.Application.Sales;
@@ -83,7 +82,7 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             .Join(dbContext.Set<Fund>(), payment => payment.FundId, fund => fund.Id, (payment, fund) =>
                 new PaymentDetail(payment.Id, payment.PaymentMethodName, fund.Id, fund.Name, payment.Amount))
             .ToListAsync(cancellationToken);
-        var names = await UserNamesAsync([order.CreatedById, order.CollectedById, order.CancelledById], cancellationToken);
+        var names = await UserNames.LoadAsync(dbContext, [order.CreatedById, order.CollectedById, order.CancelledById], cancellationToken);
 
         return new OrderDetail(
             order.Id,
@@ -214,16 +213,4 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
     }
 
     private static string? NameOf(Dictionary<long, string> names, long? userId) => userId is { } id ? names[id] : null;
-
-    // Mục 3.2: mọi chỗ ghi người dùng họ tên đầy đủ
-    private async Task<Dictionary<long, string>> UserNamesAsync(IEnumerable<long?> userIds, CancellationToken cancellationToken)
-    {
-        var ids = userIds.OfType<long>().Distinct().ToList();
-        var users = await dbContext.Set<User>()
-            .AsNoTracking()
-            .Where(user => ids.Contains(user.Id))
-            .Select(user => new { user.Id, user.LastName, user.FirstName })
-            .ToListAsync(cancellationToken);
-        return users.ToDictionary(user => user.Id, user => User.ComposeFullName(user.LastName, user.FirstName));
-    }
 }

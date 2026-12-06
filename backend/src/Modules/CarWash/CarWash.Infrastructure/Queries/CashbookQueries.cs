@@ -1,5 +1,4 @@
 using AppManagers.Infrastructure.Persistence;
-using AppManagers.Shared.Auth.Domain;
 using CarWash.Application.Cashbook;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
@@ -102,7 +101,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             .Take(FundEntryPageSize)
             .ToListAsync(cancellationToken);
         var fundNames = await FundNamesAsync(cancellationToken);
-        var userNames = await UserNamesAsync(rows.Select(row => (long?)row.Entry.CreatedById), cancellationToken);
+        var userNames = await UserNames.LoadAsync(dbContext, rows.Select(row => (long?)row.Entry.CreatedById), cancellationToken);
 
         var items = rows.Select(row => new FundEntryListItem(
             row.Entry.Id,
@@ -137,7 +136,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
 
         var entry = row.Entry;
         var fundNames = await FundNamesAsync(cancellationToken);
-        var userNames = await UserNamesAsync([entry.CreatedById, entry.CancelledById], cancellationToken);
+        var userNames = await UserNames.LoadAsync(dbContext, [entry.CreatedById, entry.CancelledById], cancellationToken);
         return new FundEntryDetail(
             entry.Id,
             entry.Code,
@@ -203,18 +202,6 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
     // Quỹ của mảng chỉ vài dòng: nạp hết để ghép tên
     private Task<Dictionary<long, string>> FundNamesAsync(CancellationToken cancellationToken) =>
         dbContext.Set<Fund>().AsNoTracking().ToDictionaryAsync(fund => fund.Id, fund => fund.Name, cancellationToken);
-
-    // Mục 3.2: mọi chỗ ghi người dùng họ tên đầy đủ
-    private async Task<Dictionary<long, string>> UserNamesAsync(IEnumerable<long?> userIds, CancellationToken cancellationToken)
-    {
-        var ids = userIds.OfType<long>().Distinct().ToList();
-        var users = await dbContext.Set<User>()
-            .AsNoTracking()
-            .Where(user => ids.Contains(user.Id))
-            .Select(user => new { user.Id, user.LastName, user.FirstName })
-            .ToListAsync(cancellationToken);
-        return users.ToDictionary(user => user.Id, user => User.ComposeFullName(user.LastName, user.FirstName));
-    }
 
     private sealed class FundEntryRow
     {
