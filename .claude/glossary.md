@@ -171,7 +171,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Mã chống trùng của thu nợ, phiếu kho, phiếu quỹ không phải UUID | `INVALID_IDEMPOTENCY_KEY` | `Invalid` |
 | Gửi lại cùng mã chống trùng nhưng khác nội dung (N31); kèm `documentId`, `documentCode` | `IDEMPOTENCY_KEY_REUSED` | `Conflict` |
 | Khách hàng không có (M21) | `CUSTOMER_NOT_FOUND` | `NotFound` |
-| Cho phép nợ khách không có số điện thoại và biển số, hoặc xoá trống cả hai khi đang được phép nợ (M21) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
+| Cho phép nợ khách không có số điện thoại và biển số, xoá trống cả hai khi đang được phép nợ (M21), hoặc ghi nợ cho khách như vậy (M06, mục 4.8) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
 | Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
 | Số lượng không lớn hơn 0, quá 9.999,999 hoặc quá 3 số lẻ (mục 5.3) | `INVALID_QUANTITY` | `Invalid` |
 | Số lượng lẻ cho sản phẩm tắt "Cho phép số lượng lẻ" (F07) | `FRACTIONAL_QUANTITY_NOT_ALLOWED` | `Invalid` |
@@ -180,7 +180,9 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Giảm giá cả đơn vượt tổng thành tiền (quy tắc 4) | `ORDER_DISCOUNT_TOO_LARGE` | `Invalid` |
 | Giảm giá cả đơn âm, hoặc % ngoài 0–100, quá 2 số lẻ | `INVALID_ORDER_DISCOUNT` | `Invalid` |
 | Khoản thanh toán trái quy tắc 13–15 (M06) | `INVALID_PAYMENT` | `Invalid` |
-| Khách trả chưa đủ mà chưa có ghi nợ (giai đoạn 2) | `PAYMENT_SHORT` | `Invalid` |
+| Khách trả chưa đủ mà không bật Ghi nợ (quy tắc 14); kèm `shortfall` | `PAYMENT_SHORT` | `Invalid` |
+| Thu ngân ghi nợ cho khách chưa bật "Cho phép nợ" (4.3 bước 6, NT17) | `DEBT_NOT_ALLOWED` | `Forbidden` |
+| Ghi nợ cho khách đã ngừng dùng (M06) | `DEBTOR_INACTIVE` | `Conflict` |
 | Lưu tạm hoặc thanh toán đơn không có dòng nào (M04) | `ORDER_EMPTY` | `Invalid` |
 | Ghi chú dòng quá 200 ký tự (M05) | `INVALID_NOTE` | `Invalid` |
 | Lý do huỷ trống hoặc quá 200 ký tự, hoặc lý do huỷ hoá đơn dưới 3 ký tự (M09, M14) | `INVALID_CANCEL_REASON` | `Invalid` |

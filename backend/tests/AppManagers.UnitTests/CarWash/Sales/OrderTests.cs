@@ -1,4 +1,6 @@
+using System.Reflection;
 using AppManagers.Shared.Common;
+using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
 
 namespace AppManagers.UnitTests.CarWash.Sales;
@@ -84,6 +86,61 @@ public sealed class OrderTests
 
         Assert.Null(order.CancelReason);
         Assert.Throws<InvalidOperationException>(() => order.CancelDraft(5, null, Now));
+    }
+
+    // Ví dụ 6.5: đơn 100.000đ, trả 40.000đ tiền mặt, ghi nợ 60.000đ cho khách; quỹ chỉ ghi phần đã trả
+    [Fact]
+    public void ShortfallIsRecordedAsDebtOfTheChosenCustomer()
+    {
+        var debtor = WithId(Customer.Create(CustomerContact.Create("Anh Ba", "0909111222", null), Now), 7);
+
+        var order = Order.CreateCompleted("DH000001", "HD000001", Guid.NewGuid().ToString(), Guid.NewGuid().ToString(), Content(quantity: 1), 100_000, [CashPart(40_000)], debtor, 5, Now);
+
+        Assert.Equal(7, order.CustomerId);
+        Assert.Equal(60_000, order.DebtAmount);
+        Assert.Equal(40_000, order.Payments.Single().Amount);
+        Assert.Equal(0, order.ChangeAmount);
+    }
+
+    // Quy tắc 14: trả thiếu mà không ghi nợ thì không hoàn tất được
+    [Fact]
+    public void ShortfallWithoutDebtIsRejected()
+    {
+        var error = Assert.Throws<BusinessRuleException>(() =>
+            Order.CreateCompleted("DH000001", "HD000001", Guid.NewGuid().ToString(), Guid.NewGuid().ToString(), Content(quantity: 1), 100_000, [CashPart(40_000)], null, 5, Now));
+
+        Assert.Equal(SalesErrors.PaymentShortCode, error.Code);
+    }
+
+    [Fact]
+    public void DebtWhenFullyPaidIsRejected()
+    {
+        var debtor = WithId(Customer.Create(CustomerContact.Create("Anh Ba", "0909111222", null), Now), 7);
+
+        var error = Assert.Throws<BusinessRuleException>(() =>
+            Order.CreateCompleted("DH000001", "HD000001", Guid.NewGuid().ToString(), Guid.NewGuid().ToString(), Content(quantity: 1), 100_000, [CashPart(100_000)], debtor, 5, Now));
+
+        Assert.Equal(SalesErrors.InvalidPaymentCode, error.Code);
+    }
+
+    // M06: nợ toàn bộ, không có khoản thanh toán nào
+    [Fact]
+    public void WholeOrderCanBeOwed()
+    {
+        var debtor = WithId(Customer.Create(CustomerContact.Create("Anh Ba", "0909111222", null), Now), 7);
+
+        var order = Order.CreateCompleted("DH000001", "HD000001", Guid.NewGuid().ToString(), Guid.NewGuid().ToString(), Content(quantity: 1), 100_000, [], debtor, 5, Now);
+
+        Assert.Equal(100_000, order.DebtAmount);
+        Assert.Empty(order.Payments);
+    }
+
+    private static PaymentPart CashPart(long amount) => new(1, "Tiền mặt", 1, IsCash: true, amount);
+
+    private static TEntity WithId<TEntity>(TEntity entity, long id)
+    {
+        typeof(TEntity).GetProperty("Id", BindingFlags.Instance | BindingFlags.Public)!.SetValue(entity, id);
+        return entity;
     }
 
     private static DraftContent Content(decimal quantity) => new(

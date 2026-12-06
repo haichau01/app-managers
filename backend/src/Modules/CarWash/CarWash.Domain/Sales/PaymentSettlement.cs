@@ -2,11 +2,12 @@ namespace CarWash.Domain.Sales;
 
 /// <summary>Kết quả thanh toán của đơn (mục 6.1 quy tắc 13–15).</summary>
 /// <param name="CashKept">Tiền mặt ghi vào quỹ = tiền khách đưa − tiền thối.</param>
-public sealed record PaymentSettlementResult(long CashReceived, long ChangeAmount, long CashKept, long NonCashTotal);
+/// <param name="Shortfall">Phần khách trả thiếu; lớn hơn 0 thì phải ghi nợ mới hoàn tất được (quy tắc 14).</param>
+public sealed record PaymentSettlementResult(long CashReceived, long ChangeAmount, long CashKept, long NonCashTotal, long Shortfall);
 
 /// <summary>
 /// Thanh toán kết hợp theo mục 6.1 quy tắc 13–15 (F18, F19). Hàm thuần, test bằng ví dụ dùng chung với React.
-/// Giai đoạn 2 chưa có ghi nợ (F41): trả thiếu thì từ chối.
+/// Trả thiếu không phải lỗi ở đây: đơn quyết định ghi nợ hay từ chối.
 /// </summary>
 public static class PaymentSettlement
 {
@@ -37,15 +38,11 @@ public static class PaymentSettlement
             throw SalesErrors.InvalidPayment("Các khoản khác đã đủ, không nhập thêm tiền mặt.");
         }
 
-        // Quy tắc 14: thừa thì thối; thiếu thì phải ghi nợ, giai đoạn 2 chưa có
+        // Quy tắc 14: thừa thì thối; thiếu thì tiền thối bằng 0, phần thiếu phải ghi nợ
         var cash = cashReceived ?? 0;
         var paid = cash + nonCashTotal;
-        if (paid < amountDue)
-        {
-            throw SalesErrors.PaymentShort(amountDue - paid);
-        }
-
-        var change = paid - amountDue;
-        return new PaymentSettlementResult(cash, change, cash - change, nonCashTotal);
+        var change = Math.Max(paid - amountDue, 0);
+        var shortfall = Math.Max(amountDue - paid, 0);
+        return new PaymentSettlementResult(cash, change, cash - change, nonCashTotal, shortfall);
     }
 }

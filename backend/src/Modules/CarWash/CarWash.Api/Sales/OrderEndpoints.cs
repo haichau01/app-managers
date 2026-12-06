@@ -260,15 +260,24 @@ internal static class OrderEndpoints
 
     internal sealed record PaymentBody(long? PaymentMethodId, long? FundId, long? Amount);
 
-    /// <summary>Thanh toán: nội dung đơn app đang giữ, mã lần thanh toán, số phải trả app đang hiện, các khoản.</summary>
-    internal sealed record CheckoutBody(SaveDraftBody? Order, string? PaymentAttemptId, long? ExpectedAmountDue, IReadOnlyList<PaymentBody>? Payments)
+    /// <summary>
+    /// Thanh toán: nội dung đơn app đang giữ, mã lần thanh toán, số phải trả app đang hiện, các khoản; khách ghi nợ phần còn
+    /// thiếu nếu bật Ghi nợ.
+    /// </summary>
+    internal sealed record CheckoutBody(
+        SaveDraftBody? Order,
+        string? PaymentAttemptId,
+        long? ExpectedAmountDue,
+        IReadOnlyList<PaymentBody>? Payments,
+        long? DebtCustomerId)
     {
         // Chỉ gọi sau Validate
         public CheckoutCommand ToCommand() => new(
             Order!.ToInput(),
             PaymentAttemptId!.Trim(),
             ExpectedAmountDue!.Value,
-            [.. Payments!.Select(payment => new PaymentInput(payment.PaymentMethodId!.Value, payment.FundId, payment.Amount!.Value))]);
+            [.. Payments!.Select(payment => new PaymentInput(payment.PaymentMethodId!.Value, payment.FundId, payment.Amount!.Value))],
+            DebtCustomerId);
     }
 
     internal sealed record CancelDraftBody(string? Reason);

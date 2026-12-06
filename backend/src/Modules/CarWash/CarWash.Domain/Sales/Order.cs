@@ -1,5 +1,6 @@
 using AppManagers.Shared.Common;
 using CarWash.Domain.Common;
+using CarWash.Domain.Receivables;
 
 namespace CarWash.Domain.Sales;
 
@@ -135,6 +136,7 @@ public sealed class Order
 
     /// <summary>Thu tiền ngay, không qua lưu tạm (4.1). Mã DH, HD đã cấp sẵn.</summary>
     /// <param name="expectedAmountDue">Số phải trả app đang hiện; máy chủ tính lại, khác thì từ chối (6.1).</param>
+    /// <param name="debtor">Khách ghi nợ phần còn thiếu (F41), đã qua bước 6 của <see cref="CheckoutPolicy"/>; trống nếu thu đủ.</param>
     public static Order CreateCompleted(
         string orderCode,
         string invoiceCode,
@@ -143,6 +145,7 @@ public sealed class Order
         DraftContent content,
         long expectedAmountDue,
         IReadOnlyList<PaymentPart> payments,
+        Customer? debtor,
         long collectedById,
         DateTimeOffset now)
     {
@@ -156,7 +159,7 @@ public sealed class Order
             BusinessLine = BusinessLine.CarWash,
             CreatedAt = now,
         };
-        order.Complete(invoiceCode, paymentAttemptId, content, expectedAmountDue, payments, collectedById, now);
+        order.Complete(invoiceCode, paymentAttemptId, content, expectedAmountDue, payments, debtor, collectedById, now);
         return order;
     }
 
@@ -168,12 +171,13 @@ public sealed class Order
         DraftContent content,
         long expectedAmountDue,
         IReadOnlyList<PaymentPart> payments,
+        Customer? debtor,
         long collectedById,
         DateTimeOffset now)
     {
         EnsureStatus(OrderStatus.Draft);
         var oldLines = _lines.ToList();
-        Complete(invoiceCode, paymentAttemptId, content, expectedAmountDue, payments, collectedById, now);
+        Complete(invoiceCode, paymentAttemptId, content, expectedAmountDue, payments, debtor, collectedById, now);
         Version++;
         return oldLines;
     }
@@ -289,6 +293,7 @@ public sealed class Order
         DraftContent content,
         long expectedAmountDue,
         IReadOnlyList<PaymentPart> parts,
+        Customer? debtor,
         long collectedById,
         DateTimeOffset now)
     {
@@ -309,6 +314,17 @@ public sealed class Order
             cashParts.FirstOrDefault()?.Amount,
             [.. parts.Where(part => !part.IsCash).Select(part => part.Amount)]);
 
+        // Quy tắc 14: trả thiếu thì phần thiếu phải ghi nợ cho một khách (F41); đã đủ thì không ghi nợ
+        if (debtor is null && settlement.Shortfall > 0)
+        {
+            throw SalesErrors.PaymentShort(settlement.Shortfall);
+        }
+
+        if (debtor is not null && settlement.Shortfall == 0)
+        {
+            throw SalesErrors.InvalidPayment("Khách đã trả đủ, hãy tắt Ghi nợ.");
+        }
+
         MoveTo(OrderStatus.Completed);
         InvoiceCode = invoiceCode;
         PaymentAttemptId = paymentAttemptId;
@@ -316,6 +332,8 @@ public sealed class Order
         CompletedAt = now;
         CashReceived = settlement.CashReceived;
         ChangeAmount = settlement.ChangeAmount;
+        CustomerId = debtor?.Id;
+        DebtAmount = settlement.Shortfall;
         foreach (var part in parts)
         {
             // Quỹ chỉ ghi số thực giữ (F19): khoản tiền mặt trừ tiền thối

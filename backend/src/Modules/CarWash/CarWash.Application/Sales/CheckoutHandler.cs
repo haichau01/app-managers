@@ -1,17 +1,23 @@
 using AppManagers.Shared.Abstractions;
+using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
+using CarWash.Application.Receivables;
 using CarWash.Domain.Cashbook;
+using CarWash.Domain.Common;
+using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
 
 namespace CarWash.Application.Sales;
 
 /// <summary>
-/// Thanh toán theo mục 4.3: khoá mã chống trùng của đơn, khoá đơn, kiểm tra bước 2–5 (<see cref="CheckoutPolicy"/>), rồi
-/// tính lại tiền, ghi hoá đơn và phiếu thu trong một transaction (F20, F26). Bấm nhiều lần chỉ ghi một hoá đơn.
+/// Thanh toán theo mục 4.3: khoá mã chống trùng của đơn, khoá đơn, kiểm tra bước 2–6 (<see cref="CheckoutPolicy"/>), rồi
+/// tính lại tiền, ghi hoá đơn, phiếu thu và số nợ trong một transaction (F20, F26, F41). Bấm nhiều lần chỉ ghi một hoá đơn.
 /// </summary>
 public sealed class CheckoutHandler(
     IUnitOfWork unitOfWork,
     OrderLocks orderLocks,
+    ICarWashRowLocks carWashLocks,
+    ICustomerRepository customers,
     DraftContentBuilder contentBuilder,
     PaymentParts paymentParts,
     IOrderRepository orders,
@@ -41,13 +47,29 @@ public sealed class CheckoutHandler(
                         throw reject.Error;
                 }
 
-                // Mục 4.3 bước 7: tính lại tiền, ghi hoá đơn, phiếu thu trong một thao tác
+                // Mục 4.3 bước 6; khoá khách (bậc 5) trước khi khoá sản phẩm (bậc 6)
+                var debtor = command.DebtCustomerId is { } customerId ? await LockDebtorAsync(customerId, actor, transactionToken) : null;
+
+                // Mục 4.3 bước 7: tính lại tiền, ghi hoá đơn, phiếu thu, số nợ trong một thao tác
                 var content = await contentBuilder.BuildAsync(command.Order, order, transactionToken);
                 var parts = await paymentParts.ResolveAsync(command.Payments, transactionToken);
-                var completed = await CompleteAsync(command, order, content, parts, actor, transactionToken);
+                var completed = await CompleteAsync(command, order, content, parts, debtor, actor, transactionToken);
                 return new CheckoutResult(completed.Id, IsReplay: false);
             },
             cancellationToken);
+    }
+
+    private async Task<Customer> LockDebtorAsync(long customerId, SalesActor actor, CancellationToken transactionToken)
+    {
+        await carWashLocks.LockCustomerAsync(customerId, transactionToken);
+        var debtor = await customers.FindForChangeAsync(customerId, transactionToken);
+        if (debtor is null || debtor.BusinessLine != BusinessLine.CarWash)
+        {
+            throw CustomerErrors.NotFound();
+        }
+
+        CheckoutPolicy.EnsureMayOweDebt(debtor, actor.IsOwner);
+        return debtor;
     }
 
     private async Task<Order> CompleteAsync(
@@ -55,6 +77,7 @@ public sealed class CheckoutHandler(
         Order? draft,
         DraftContent content,
         IReadOnlyList<PaymentPart> parts,
+        Customer? debtor,
         SalesActor actor,
         CancellationToken transactionToken)
     {
@@ -76,6 +99,7 @@ public sealed class CheckoutHandler(
                 content,
                 command.ExpectedAmountDue,
                 parts,
+                debtor,
                 actor.UserId,
                 now);
             orders.Add(order);
@@ -83,7 +107,7 @@ public sealed class CheckoutHandler(
         else
         {
             order = draft;
-            orders.RemoveLines(order.CompleteDraft(codes[0], command.PaymentAttemptId, content, command.ExpectedAmountDue, parts, actor.UserId, now));
+            orders.RemoveLines(order.CompleteDraft(codes[0], command.PaymentAttemptId, content, command.ExpectedAmountDue, parts, debtor, actor.UserId, now));
         }
 
         // Lưu để có id khoản thanh toán cho phiếu thu (9.3: phiếu BAN_HANG trỏ tới khoản thanh toán)

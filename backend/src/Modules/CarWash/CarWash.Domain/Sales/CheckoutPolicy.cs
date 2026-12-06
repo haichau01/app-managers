@@ -1,8 +1,10 @@
+using CarWash.Domain.Receivables;
+
 namespace CarWash.Domain.Sales;
 
 /// <summary>
 /// Các bước kiểm tra khi nhận yêu cầu thanh toán, theo đúng thứ tự mục 4.3. Gọi sau khi đã khoá đơn.
-/// Bước 1 (đơn chờ xử lý) có ở giai đoạn 4; bước 6 (ghi nợ) có ở giai đoạn 3 — giai đoạn 2 chưa nhận ghi nợ.
+/// Bước 1 (đơn chờ xử lý) có ở giai đoạn 4.
 /// </summary>
 public static class CheckoutPolicy
 {
@@ -37,5 +39,27 @@ public static class CheckoutPolicy
         return order.Version == expectedVersion
             ? CheckoutDecision.Proceed
             : CheckoutDecision.Reject(SalesErrors.OrderVersionConflict(order.Id));
+    }
+
+    /// <summary>
+    /// Bước 6: có ghi nợ mà khách chưa được phép nợ, và người thu là thu ngân: từ chối (NT17, mục 4.8). Khách nợ phải còn dùng
+    /// và có số điện thoại hoặc biển số để tìm lại được, kể cả khi chủ tiệm ghi nợ. Gọi sau khi đã khoá khách.
+    /// </summary>
+    public static void EnsureMayOweDebt(Customer debtor, bool collectorIsOwner)
+    {
+        if (!debtor.IsActive)
+        {
+            throw SalesErrors.DebtorInactive();
+        }
+
+        if (debtor.Phone is null && debtor.LicensePlate is null)
+        {
+            throw CustomerErrors.DebtorNotIdentifiable();
+        }
+
+        if (!collectorIsOwner && !debtor.CanOweDebt)
+        {
+            throw SalesErrors.DebtNotAllowed();
+        }
     }
 }

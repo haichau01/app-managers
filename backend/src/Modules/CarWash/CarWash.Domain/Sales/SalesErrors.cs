@@ -13,6 +13,8 @@ public static class SalesErrors
     public const string InvalidOrderDiscountCode = "INVALID_ORDER_DISCOUNT";
     public const string InvalidPaymentCode = "INVALID_PAYMENT";
     public const string PaymentShortCode = "PAYMENT_SHORT";
+    public const string DebtNotAllowedCode = "DEBT_NOT_ALLOWED";
+    public const string DebtorInactiveCode = "DEBTOR_INACTIVE";
     public const string OrderEmptyCode = "ORDER_EMPTY";
     public const string InvalidCancelReasonCode = "INVALID_CANCEL_REASON";
     public const string OrderNotFoundCode = "ORDER_NOT_FOUND";
@@ -80,8 +82,17 @@ public static class SalesErrors
         new(
             BusinessRuleKind.Invalid,
             PaymentShortCode,
-            "Khách trả chưa đủ. Thu đủ trước khi hoàn tất.",
+            "Khách trả chưa đủ. Thu đủ hoặc ghi nợ phần còn thiếu.",
             new Dictionary<string, object?> { [ShortfallDetail] = shortfall });
+
+    public static BusinessRuleException DebtNotAllowed() =>
+        new(
+            BusinessRuleKind.Forbidden,
+            DebtNotAllowedCode,
+            "Khách này chưa được phép nợ. Thu đủ tiền hoặc nhờ chủ tiệm.");
+
+    public static BusinessRuleException DebtorInactive() =>
+        new(BusinessRuleKind.Conflict, DebtorInactiveCode, "Khách này đã ngừng dùng, không ghi nợ được.");
 
     public static BusinessRuleException OrderEmpty() =>
         new(BusinessRuleKind.Invalid, OrderEmptyCode, "Chưa chọn sản phẩm/dịch vụ.");

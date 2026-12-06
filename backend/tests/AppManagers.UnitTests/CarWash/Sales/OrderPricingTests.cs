@@ -83,6 +83,13 @@ public sealed class OrderPricingTests
     [MemberData(nameof(MoneyExamples.PaymentSettlement), MemberType = typeof(MoneyExamples))]
     public void SharedPaymentExampleMatches(PaymentSettlementExample example)
     {
+        // Trả thiếu không phải lỗi của phép tính: còn thiếu thì đơn phải ghi nợ (quy tắc 14), giống React
+        if (example.ExpectedError == SalesErrors.PaymentShortCode)
+        {
+            Assert.True(PaymentSettlement.Settle(example.AmountDue, example.CashReceived, example.NonCashAmounts).Shortfall > 0);
+            return;
+        }
+
         if (example.ExpectedError is { } expectedError)
         {
             var error = Assert.Throws<BusinessRuleException>(() =>

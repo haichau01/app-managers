@@ -1,6 +1,6 @@
 # Kế hoạch: giai đoạn 3, quỹ, nợ, kho
 
-Ngày: 06/12/2026. Trạng thái: **đã chốt, xong bước 1–3, đang làm bước 4**.
+Ngày: 06/12/2026. Trạng thái: **đã chốt, xong bước 1–4, đang làm bước 5**.
 
 Yêu cầu (mục 13.1, bản 1.21): F25, F27, F28, F34; F41, F42, phần xem của F43; F44–F46. Xong khi: NT07 phần số trên màn hình, NT09, NT12, NT16, NT17, NT19, NT26; phần tồn và giá vốn của NT18; và mọi TC của F trong giai đoạn.
 
@@ -35,8 +35,8 @@ Mỗi bước app vẫn chạy được, commit riêng. Máy chủ trước, Rea
 | 1 | Số dư quỹ theo kỳ (`ICashbookQueries`): đầu kỳ, thu, chi, cuối kỳ cho từng quỹ, tiền mặt, ngân hàng, tổng; chia ngày theo giờ Việt Nam. Sửa số dư ban đầu, ngày bắt đầu (M13), có nhật ký | NT07 phần số; chuyển quỹ không đổi tổng; chủ tiệm mới xem được |
 | 2 | Phiếu thu, chi, chuyển quỹ tay: mã chống trùng qua `IdempotencyCheck`, mã PT/PC/CQ từ `counters`, ghi lùi ngày không trước ngày bắt đầu quỹ; huỷ phiếu kèm lý do; phiếu tự tạo từ đơn không huỷ tay | NT12, NT19, F27; PostgreSQL thật, gửi song song |
 | 3 | Danh sách giao dịch M12 (lọc loại, quỹ; lọc không đổi 4 số), chi tiết phiếu | F25 |
-| 4 | Ghi nợ khi thanh toán: bước 6 mục 4.3 trong `CheckoutPolicy`, khoá khách; thu ngân chỉ ghi nợ khách "Cho phép nợ". Huỷ hoá đơn hoàn cả tiền thu nợ theo từng quỹ | NT16 (dòng 01/12, 04/12), NT17, NT09 |
-| 5 | Thu nợ: cũ nhất trước hoặc một hoá đơn, không vượt số nợ, tiền thối; huỷ phiếu thu nợ (chủ tiệm), khoá theo mục 5 thiết kế source base. Nợ của khách, lọc Đang nợ, tổng nợ (chủ tiệm), cảnh báo trùng số điện thoại | NT16 đủ, NT19, 6.5 quy tắc 4 |
+| 4 | Ghi nợ khi thanh toán: bước 6 mục 4.3 trong `CheckoutPolicy`, khoá khách; thu ngân chỉ ghi nợ khách "Cho phép nợ". Phần hoàn tiền thu nợ khi huỷ hoá đơn dời sang bước 5, vì cần phiếu thu nợ | NT16 (dòng 01/12, 04/12), NT17, NT09 |
+| 5 | Huỷ hoá đơn hoàn cả tiền thu nợ theo từng quỹ (6.5 quy tắc 5). Thu nợ: cũ nhất trước hoặc một hoá đơn, không vượt số nợ, tiền thối; huỷ phiếu thu nợ (chủ tiệm), khoá theo mục 5 thiết kế source base. Nợ của khách, lọc Đang nợ, tổng nợ (chủ tiệm), cảnh báo trùng số điện thoại | NT16 đủ, NT19, 6.5 quy tắc 4 |
 | 6 | Kho, phần tính: `StockLedger` (bình quân 4 số lẻ, tồn âm, tồn ban đầu theo N29, kiểm kho, huỷ phiếu nhập) | Ví dụ 6.6, NT26 bằng unit test |
 | 7 | Kho, phần ghi: bật/tắt theo dõi (tắt khi tồn bằng 0), phiếu nhập có phiếu chi tuỳ chọn, kiểm kho, tồn ban đầu; thanh toán trừ kho và lấy giá vốn bình quân; huỷ hoá đơn cộng lại đúng biến động `BAN` của hoá đơn | NT18 phần tồn, giá vốn; NT26; NT19 phiếu kho |
 | 8 | Truy vấn kho: M23 (giá trị tồn, lọc hết hoặc âm), lịch sử nhập xuất; số tồn ở M03 cho cả hai vai trò, không giá vốn | Thu ngân không nhận giá vốn |

@@ -103,6 +103,8 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             order.AmountDue,
             order.CashReceived,
             order.ChangeAmount,
+            order.CustomerId,
+            order.DebtAmount,
             order.CreatedAt,
             names[order.CreatedById],
             order.CompletedAt,
