@@ -278,22 +278,28 @@ select.text-input {
   color: var(--color-text-muted);
 }
 
-.pagination-page {
+.pagination-page,
+.pagination-page-label {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0 0.5rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* Ô chọn số trang chỉ rộng vừa số, chữ số đậm màu chính như trang đang chọn */
-.pagination-select {
-  width: auto;
-  min-width: 4.5rem;
+.pagination-page {
+  margin: 0;
+  padding: 0 0.5rem;
+}
+
+/* Ô số trang vừa 4 chữ số, căn giữa, đậm màu chính như trang đang chọn; vẫn rộng từ 48 px (8.3) */
+.pagination-input {
+  width: calc(4ch + 1.5rem);
+  min-width: var(--touch-target);
+  padding-inline: 0.5rem;
   color: var(--color-primary);
   font-weight: 600;
-  cursor: pointer;
+  text-align: center;
 }
 
 @media (min-width: 1200px) {

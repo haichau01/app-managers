@@ -93,6 +93,19 @@ function catalogApi(extra: Readonly<Record<string, () => Response>> = {}) {
   })
 }
 
+function pageInput(): HTMLElement {
+  return screen.getByRole('textbox', { name: 'Trang' })
+}
+
+function typePageAndPressEnter(text: string) {
+  fireEvent.change(pageInput(), { target: { value: text } })
+  const form = pageInput().closest('form')
+  if (!form) {
+    throw new Error('Ô số trang phải nằm trong form để Enter chuyển trang')
+  }
+  fireEvent.submit(form)
+}
+
 function productNames(): (string | null | undefined)[] {
   const list = screen.getByRole('list', { name: 'Danh sách sản phẩm' })
   return within(list)
@@ -129,7 +142,7 @@ describe('danh sách sản phẩm', () => {
 
     await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
     expect(productNames()).toHaveLength(50)
-    expect(screen.getByRole('combobox', { name: /Trang/ })).toHaveValue('1')
+    expect(pageInput()).toHaveValue('1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Sau' }))
 
@@ -150,7 +163,7 @@ describe('danh sách sản phẩm', () => {
     renderApp('OWNER', '/products')
     await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
 
-    fireEvent.change(screen.getByRole('combobox', { name: /Trang/ }), { target: { value: '3' } })
+    typePageAndPressEnter('3')
     expect(productNames()[0]).toBe('Sản phẩm 101')
 
     fireEvent.click(screen.getByRole('button', { name: 'Đầu' }))
@@ -159,6 +172,26 @@ describe('danh sách sản phẩm', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cuối' }))
     expect(productNames()).toEqual(['Sản phẩm 151'])
+  })
+
+  it('gõ số trang quá lớn thì tới trang cuối, gõ chữ thì giữ trang đang xem', async () => {
+    const many = Array.from({ length: 151 }, (_, index) =>
+      product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
+    )
+    fakeApi({
+      [`GET ${productsPath}`]: () => jsonResponse(200, many),
+      [`GET ${categoriesPath}`]: () => jsonResponse(200, [carWash]),
+    })
+    renderApp('OWNER', '/products')
+    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+
+    typePageAndPressEnter('99')
+    expect(productNames()).toEqual(['Sản phẩm 151'])
+    expect(pageInput()).toHaveValue('4')
+
+    typePageAndPressEnter('abc')
+    expect(productNames()).toEqual(['Sản phẩm 151'])
+    expect(pageInput()).toHaveValue('4')
   })
 
   it('M10 mở M11 lọc thư mục cha: gồm cả thư mục con, nút Thêm tự điền thư mục', async () => {

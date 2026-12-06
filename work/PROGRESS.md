@@ -77,6 +77,8 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 **Sửa giao diện sau khi chủ tiệm thử**
 
+- [x] Thanh chuyển trang: ô chọn số trang thành ô gõ số (vừa 4 chữ số, căn giữa). Enter hoặc bấm ra ngoài thì chuyển; gõ quá số trang thì về trang cuối, gõ chữ hoặc để trống thì giữ trang đang xem
+
 - [x] Thanh chuyển trang: mũi tên cách chữ; Đầu + Trước, Sau + Cuối ghép thành hai cụm liền viền; nút mờ chữ xám nền trang
 
 - [x] Thanh chuyển trang M11: trên máy tính đứng yên một chỗ, trang cuối ít sản phẩm cũng không nhảy lên (danh sách luôn cao đủ một trang). Thêm câu "Đang xem 51–100 trong 151 sản phẩm"; máy tính câu bên trái, nút bên phải; điện thoại câu trên, nút dưới. Nút đang mờ bỏ nền cho rõ là không bấm được
