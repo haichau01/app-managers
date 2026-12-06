@@ -1,6 +1,6 @@
 import { httpClient } from '../../../shared/api/httpClient'
 
-/** Một khách ở M21, đúng `CustomerSummary`. Chưa có số nợ (giai đoạn 3). */
+/** Một khách ở M21, đúng `CustomerSummary`. */
 export interface CustomerSummary {
   readonly id: number
   readonly name: string
@@ -8,6 +8,17 @@ export interface CustomerSummary {
   readonly licensePlate: string | null
   readonly canOweDebt: boolean
   readonly isActive: boolean
+  readonly remainingDebt: number
+  readonly oldestDebtAt: string | null
+}
+
+/** Một trang danh sách khách, đúng `CustomerListPage`. Tổng nợ chỉ chủ tiệm nhận. */
+interface CustomerListPage {
+  readonly items: readonly CustomerSummary[]
+  readonly totalCount: number
+  readonly page: number
+  readonly pageSize: number
+  readonly totalDebt: number | null
 }
 
 export interface CustomerRequest {
@@ -32,10 +43,12 @@ const customersPath = '/api/car-wash/customers'
 
 /** API khách hàng (F40): cả hai vai trò tìm, thêm, sửa; cho phép nợ và ngừng dùng chỉ chủ tiệm (bảng 2.2). */
 export const customersApi = {
-  list(search: string, signal?: AbortSignal): Promise<readonly CustomerSummary[]> {
+  // shortcut: chỉ trang đầu 50 khách; bước 10 thêm Xem thêm, lọc Đang nợ và tổng nợ ở M21
+  async list(search: string, signal?: AbortSignal): Promise<readonly CustomerSummary[]> {
     const query =
       search.trim() === '' ? '' : `?${new URLSearchParams({ search: search.trim() }).toString()}`
-    return httpClient.get<readonly CustomerSummary[]>(`${customersPath}${query}`, signal)
+    const page = await httpClient.get<CustomerListPage>(`${customersPath}${query}`, signal)
+    return page.items
   },
 
   get(customerId: number, signal?: AbortSignal): Promise<CustomerSummary> {

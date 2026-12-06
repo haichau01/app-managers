@@ -6,7 +6,7 @@ using CarWash.Domain.Receivables;
 namespace CarWash.Application.Receivables;
 
 /// <summary>
-/// Danh sách khách hàng (F40, M21 phần chưa có nợ). Cả hai vai trò thêm và sửa tên, số điện thoại, biển số;
+/// Khách hàng và công nợ (F40, F43 phần xem; M21). Cả hai vai trò thêm và sửa tên, số điện thoại, biển số;
 /// cho phép nợ, ngừng dùng chỉ chủ tiệm (bảng 2.2, Api kiểm tra vai trò).
 /// </summary>
 public sealed class CustomerService(
@@ -14,15 +14,30 @@ public sealed class CustomerService(
     ICarWashRowLocks carWashLocks,
     ICustomerRepository customers,
     ICustomerQueries customerQueries,
+    IDebtReceiptRepository debtReceipts,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
-    public Task<IReadOnlyList<CustomerSummary>> ListAsync(string? search, CancellationToken cancellationToken) =>
-        customerQueries.ListAsync(CurrentBusinessLine, search, cancellationToken);
+    /// <summary>Danh sách cho thu ngân: không có tổng nợ (M21).</summary>
+    public Task<CustomerListPage> ListAsync(string? search, string filter, int page, CancellationToken cancellationToken) =>
+        customerQueries.ListAsync(CurrentBusinessLine, search, filter, page, cancellationToken);
 
-    public async Task<CustomerSummary> GetAsync(long customerId, CancellationToken cancellationToken) =>
+    /// <summary>Danh sách cho chủ tiệm, kèm tổng nợ mọi khách (M21).</summary>
+    public async Task<CustomerListPage> ListWithTotalDebtAsync(string? search, string filter, int page, CancellationToken cancellationToken)
+    {
+        var list = await customerQueries.ListAsync(CurrentBusinessLine, search, filter, page, cancellationToken);
+        return list with { TotalDebt = await customerQueries.TotalDebtAsync(CurrentBusinessLine, cancellationToken) };
+    }
+
+    /// <summary>M21: số điện thoại trùng chỉ cảnh báo, không chặn (hai người trong nhà dùng chung số).</summary>
+    public async Task<IReadOnlyList<PhoneMatch>> ListPhoneMatchesAsync(string phone, long? exceptCustomerId, CancellationToken cancellationToken) =>
+        ContactRules.OptionalPhone(phone) is { } normalized
+            ? await customerQueries.ListPhoneMatchesAsync(CurrentBusinessLine, normalized, exceptCustomerId, cancellationToken)
+            : [];
+
+    public async Task<CustomerDetail> GetAsync(long customerId, CancellationToken cancellationToken) =>
         await customerQueries.FindAsync(customerId, cancellationToken) ?? throw CustomerErrors.NotFound();
 
     /// <returns>Id của khách mới.</returns>
@@ -44,35 +59,36 @@ public sealed class CustomerService(
     public Task UpdateContactAsync(long customerId, CustomerInput input, CancellationToken cancellationToken) =>
         ChangeAsync(
             customerId,
-            (customer, now) =>
+            (customer, remainingDebt, now) =>
             {
-                customer.UpdateContact(input.ToContact(), now);
+                customer.UpdateContact(input.ToContact(), remainingDebt, now);
                 return true;
             },
             cancellationToken);
 
     public Task AllowDebtAsync(long customerId, CancellationToken cancellationToken) =>
-        ChangeAsync(customerId, (customer, now) => customer.AllowDebt(now), cancellationToken);
+        ChangeAsync(customerId, (customer, _, now) => customer.AllowDebt(now), cancellationToken);
 
     public Task DisallowDebtAsync(long customerId, CancellationToken cancellationToken) =>
-        ChangeAsync(customerId, (customer, now) => customer.DisallowDebt(now), cancellationToken);
+        ChangeAsync(customerId, (customer, _, now) => customer.DisallowDebt(now), cancellationToken);
 
     public Task DeactivateAsync(long customerId, CancellationToken cancellationToken) =>
-        ChangeAsync(customerId, (customer, now) => customer.Deactivate(now), cancellationToken);
+        ChangeAsync(customerId, (customer, remainingDebt, now) => customer.Deactivate(remainingDebt, now), cancellationToken);
 
     public Task ActivateAsync(long customerId, CancellationToken cancellationToken) =>
-        ChangeAsync(customerId, (customer, now) => customer.Activate(now), cancellationToken);
+        ChangeAsync(customerId, (customer, _, now) => customer.Activate(now), cancellationToken);
 
-    private Task ChangeAsync(long customerId, Func<Customer, DateTimeOffset, bool> change, CancellationToken cancellationToken) =>
+    private Task ChangeAsync(long customerId, Func<Customer, long, DateTimeOffset, bool> change, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                // Bậc 5: khoá khách, để không chạy đua với ghi nợ và thu nợ ở giai đoạn 3
+                // Bậc 5: khoá khách rồi mới đọc nợ; ghi nợ khi thanh toán cũng khoá khách, nên nợ không tăng giữa chừng
                 await carWashLocks.LockCustomerAsync(customerId, transactionToken);
                 var customer = await customers.FindForChangeAsync(customerId, transactionToken) ?? throw CustomerErrors.NotFound();
+                var remainingDebt = await debtReceipts.RemainingDebtAsync(customer.Id, transactionToken);
                 var before = AuditSnapshot.Of(customer);
 
-                change(customer, timeProvider.GetUtcNow());
+                change(customer, remainingDebt, timeProvider.GetUtcNow());
 
                 // Bấm lại khi máy khác đã đổi trước: không có gì đổi thì không ghi nhật ký
                 var after = AuditSnapshot.Of(customer);

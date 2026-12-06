@@ -88,6 +88,8 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
 | Thu nợ (M22) | `CollectDebt` | `POST /debt-receipts` | Cả hai vai trò; mã chống trùng `idempotencyKey` |
 | Huỷ phiếu thu nợ (M22) | `CancelDebtReceipt` | `POST /debt-receipts/{id}/cancel` | Chỉ chủ tiệm |
+| Danh sách khách (M21) | `ListCustomers` | `GET /customers?search&filter=ALL|OWING&page` | Cả hai vai trò; tổng nợ chỉ chủ tiệm |
+| Cảnh báo trùng số điện thoại (M21) | `ListPhoneMatches` | `GET /customers/phone-matches?phone&exceptCustomerId` | Cả hai vai trò |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
 | Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
 
@@ -173,7 +175,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Mã chống trùng của thu nợ, phiếu kho, phiếu quỹ không phải UUID | `INVALID_IDEMPOTENCY_KEY` | `Invalid` |
 | Gửi lại cùng mã chống trùng nhưng khác nội dung (N31); kèm `documentId`, `documentCode` | `IDEMPOTENCY_KEY_REUSED` | `Conflict` |
 | Khách hàng không có (M21) | `CUSTOMER_NOT_FOUND` | `NotFound` |
-| Cho phép nợ khách không có số điện thoại và biển số, xoá trống cả hai khi đang được phép nợ (M21), hoặc ghi nợ cho khách như vậy (M06, mục 4.8) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
+| Cho phép nợ khách không có số điện thoại và biển số, xoá trống cả hai khi đang được phép nợ hoặc còn nợ (M21), hoặc ghi nợ cho khách như vậy (M06, mục 4.8) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
 | Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
 | Số lượng không lớn hơn 0, quá 9.999,999 hoặc quá 3 số lẻ (mục 5.3) | `INVALID_QUANTITY` | `Invalid` |
 | Số lượng lẻ cho sản phẩm tắt "Cho phép số lượng lẻ" (F07) | `FRACTIONAL_QUANTITY_NOT_ALLOWED` | `Invalid` |
@@ -190,6 +192,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Phiếu thu nợ không có | `DEBT_RECEIPT_NOT_FOUND` | `NotFound` |
 | Huỷ phiếu thu nợ đã huỷ (N33) | `DEBT_RECEIPT_ALREADY_CANCELLED` | `Conflict` |
 | Huỷ phiếu thu nợ đã trừ vào hoá đơn đã huỷ (6.5 quy tắc 4) | `DEBT_RECEIPT_ON_CANCELLED_INVOICE` | `Conflict` |
+| Ngừng dùng khách còn nợ (M21); kèm `remainingDebt` | `CUSTOMER_HAS_DEBT` | `Conflict` |
 | Lưu tạm hoặc thanh toán đơn không có dòng nào (M04) | `ORDER_EMPTY` | `Invalid` |
 | Ghi chú dòng quá 200 ký tự (M05) | `INVALID_NOTE` | `Invalid` |
 | Lý do huỷ trống hoặc quá 200 ký tự, hoặc lý do huỷ hoá đơn dưới 3 ký tự (M09, M14, M22) | `INVALID_CANCEL_REASON` | `Invalid` |

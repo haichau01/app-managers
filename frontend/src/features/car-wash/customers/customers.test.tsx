@@ -11,6 +11,8 @@ const lan: CustomerSummary = {
   licensePlate: '51A-123.45',
   canOweDebt: true,
   isActive: true,
+  remainingDebt: 0,
+  oldestDebtAt: null,
 }
 const walkIn: CustomerSummary = {
   id: 6,
@@ -19,6 +21,12 @@ const walkIn: CustomerSummary = {
   licensePlate: null,
   canOweDebt: false,
   isActive: true,
+  remainingDebt: 0,
+  oldestDebtAt: null,
+}
+
+function customerPage(items: readonly CustomerSummary[]) {
+  return { items, totalCount: items.length, page: 1, pageSize: 50, totalDebt: null }
 }
 
 afterEach(() => {
@@ -28,7 +36,7 @@ afterEach(() => {
 // M21 phần không nợ (F40)
 describe('khách hàng', () => {
   it('danh sách hiện số điện thoại, biển số và nhãn Được nợ', async () => {
-    fakeApi({ 'GET /api/car-wash/customers': () => jsonResponse(200, [lan, walkIn]) })
+    fakeApi({ 'GET /api/car-wash/customers': () => jsonResponse(200, customerPage([lan, walkIn])) })
     renderApp('CASHIER', '/customers')
 
     expect(await screen.findByText('Chị Lan')).toBeInTheDocument()
@@ -38,7 +46,7 @@ describe('khách hàng', () => {
 
   it('thêm khách: kiểm tra số điện thoại, gửi số đã bỏ dấu và biển số viết hoa', async () => {
     const fetchMock = fakeApi({
-      'GET /api/car-wash/customers': () => jsonResponse(200, []),
+      'GET /api/car-wash/customers': () => jsonResponse(200, customerPage([])),
       'POST /api/car-wash/customers': () => jsonResponse(201, { id: 7 }),
       'GET /api/car-wash/customers/7': () =>
         jsonResponse(200, { ...walkIn, id: 7, name: 'Chị Hoa' }),

@@ -16,6 +16,9 @@ public interface IDebtReceiptRepository
     /// <summary>Số còn nợ (6.5 quy tắc 1) của các hoá đơn trong <paramref name="orderIds"/> thuộc khách, chỉ hoá đơn còn nợ.</summary>
     Task<IReadOnlyList<InvoiceDebt>> ListInvoiceDebtsAsync(long customerId, IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken);
 
+    /// <summary>Tổng còn nợ của khách (6.5 quy tắc 2). Gọi sau khi khoá khách.</summary>
+    Task<long> RemainingDebtAsync(long customerId, CancellationToken cancellationToken);
+
     /// <summary>Id các hoá đơn phiếu này trừ vào; trống nếu không có phiếu. Phân bổ không đổi nên đọc được trước khi khoá.</summary>
     Task<IReadOnlyList<long>?> ListAllocatedOrderIdsAsync(long debtReceiptId, CancellationToken cancellationToken);
 

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using AppManagers.Shared.Auth;
 using CarWash.Application.Receivables;
 using Microsoft.AspNetCore.Builder;
@@ -16,6 +17,7 @@ internal static class CustomerEndpoints
         var customers = endpoints.MapGroup("/customers");
 
         customers.MapGet("", ListAsync);
+        customers.MapGet("/phone-matches", ListPhoneMatchesAsync);
         customers.MapGet("/{customerId:long}", GetAsync);
         customers.MapPost("", CreateAsync);
         customers.MapPut("/{customerId:long}", UpdateAsync);
@@ -29,10 +31,39 @@ internal static class CustomerEndpoints
         return endpoints;
     }
 
-    private static Task<IReadOnlyList<CustomerSummary>> ListAsync(string? search, CustomerService service, CancellationToken cancellationToken) =>
-        service.ListAsync(search, cancellationToken);
+    /// <param name="filter">ALL (mặc định) hoặc OWING (Đang nợ).</param>
+    /// <param name="page">Trang, từ 1.</param>
+    private static async Task<IResult> ListAsync(
+        string? search,
+        string? filter,
+        int? page,
+        ClaimsPrincipal user,
+        CustomerService service,
+        CancellationToken cancellationToken)
+    {
+        var selectedFilter = filter ?? CustomerFilters.All;
+        if (!CustomerFilters.IsKnown(selectedFilter) || page is < 1)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Bộ lọc là ALL hoặc OWING; trang bắt đầu từ 1."] });
+        }
 
-    private static Task<CustomerSummary> GetAsync(long customerId, CustomerService service, CancellationToken cancellationToken) =>
+        // M21: tổng nợ chỉ chủ tiệm thấy
+        var list = user.IsInRole(AuthorizationPolicies.OwnerRole)
+            ? await service.ListWithTotalDebtAsync(search, selectedFilter, page ?? 1, cancellationToken)
+            : await service.ListAsync(search, selectedFilter, page ?? 1, cancellationToken);
+        return Results.Ok(list);
+    }
+
+    /// <param name="phone">Số điện thoại đang nhập.</param>
+    /// <param name="exceptCustomerId">Khách đang sửa, không tính là trùng.</param>
+    private static Task<IReadOnlyList<PhoneMatch>> ListPhoneMatchesAsync(
+        string? phone,
+        long? exceptCustomerId,
+        CustomerService service,
+        CancellationToken cancellationToken) =>
+        service.ListPhoneMatchesAsync(phone ?? "", exceptCustomerId, cancellationToken);
+
+    private static Task<CustomerDetail> GetAsync(long customerId, CustomerService service, CancellationToken cancellationToken) =>
         service.GetAsync(customerId, cancellationToken);
 
     private static async Task<IResult> CreateAsync(CustomerBody body, CustomerService service, CancellationToken cancellationToken)

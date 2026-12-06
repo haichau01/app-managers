@@ -52,7 +52,7 @@ public sealed class CheckoutPolicyDebtTests
     public void InactiveCustomerCannotOwe()
     {
         var debtor = Debtor(canOweDebt: true);
-        debtor.Deactivate(Now);
+        debtor.Deactivate(remainingDebt: 0, Now);
 
         var error = Assert.Throws<BusinessRuleException>(() => CheckoutPolicy.EnsureMayOweDebt(debtor, collectorIsOwner: true));
 

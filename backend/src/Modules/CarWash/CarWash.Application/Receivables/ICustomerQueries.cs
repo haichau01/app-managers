@@ -2,14 +2,24 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Receivables;
 
-/// <summary>Phần đọc của khách hàng. Không theo dõi để sửa.</summary>
+/// <summary>Phần đọc của khách hàng và công nợ. Không theo dõi để sửa.</summary>
 public interface ICustomerQueries
 {
     /// <summary>
-    /// Khách của mảng, theo tên. <paramref name="search"/> tìm trong tên không dấu, số điện thoại và biển số (F40);
-    /// trống thì lấy tất cả.
+    /// Khách của mảng theo tên, theo trang (từ 1). <paramref name="search"/> tìm trong tên không dấu, số điện thoại và biển số
+    /// (F40); trống thì lấy tất cả. <paramref name="filter"/> là <see cref="CustomerFilters"/>. Chưa có tổng nợ.
     /// </summary>
-    Task<IReadOnlyList<CustomerSummary>> ListAsync(BusinessLine businessLine, string? search, CancellationToken cancellationToken);
+    Task<CustomerListPage> ListAsync(BusinessLine businessLine, string? search, string filter, int page, CancellationToken cancellationToken);
 
-    Task<CustomerSummary?> FindAsync(long customerId, CancellationToken cancellationToken);
+    /// <summary>Tổng nợ của mọi khách trong mảng (M21).</summary>
+    Task<long> TotalDebtAsync(BusinessLine businessLine, CancellationToken cancellationToken);
+
+    Task<CustomerDetail?> FindAsync(long customerId, CancellationToken cancellationToken);
+
+    /// <summary>Khách của mảng có đúng số điện thoại này, trừ <paramref name="exceptCustomerId"/>.</summary>
+    Task<IReadOnlyList<PhoneMatch>> ListPhoneMatchesAsync(
+        BusinessLine businessLine,
+        string phone,
+        long? exceptCustomerId,
+        CancellationToken cancellationToken);
 }

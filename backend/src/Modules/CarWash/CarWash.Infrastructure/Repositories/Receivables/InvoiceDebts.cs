@@ -11,11 +11,20 @@ namespace CarWash.Infrastructure.Repositories.Receivables;
 /// </summary>
 internal static class InvoiceDebts
 {
+    /// <summary>Hoá đơn còn nợ của một khách.</summary>
     public static IQueryable<InvoiceDebtRow> Of(AppDbContext dbContext, long customerId) =>
-        dbContext.Set<Order>()
-            .Where(order => order.CustomerId == customerId && order.Status == OrderStatus.Completed && order.DebtAmount > 0)
+        Owed(dbContext, dbContext.Set<Order>().Where(order => order.CustomerId == customerId));
+
+    /// <summary>Hoá đơn còn nợ của mọi khách trong mảng.</summary>
+    public static IQueryable<InvoiceDebtRow> All(AppDbContext dbContext, BusinessLine businessLine) =>
+        Owed(dbContext, dbContext.Set<Order>().Where(order => order.CustomerId != null && order.BusinessLine == businessLine));
+
+    private static IQueryable<InvoiceDebtRow> Owed(AppDbContext dbContext, IQueryable<Order> orders) =>
+        orders
+            .Where(order => order.Status == OrderStatus.Completed && order.DebtAmount > 0)
             .Select(order => new InvoiceDebtRow
             {
+                CustomerId = order.CustomerId!.Value,
                 OrderId = order.Id,
                 CompletedAt = order.CompletedAt!.Value,
                 Remaining = order.DebtAmount - (dbContext.Set<DebtAllocation>()
@@ -27,6 +36,8 @@ internal static class InvoiceDebts
 
     internal sealed class InvoiceDebtRow
     {
+        public long CustomerId { get; init; }
+
         public long OrderId { get; init; }
 
         public DateTimeOffset CompletedAt { get; init; }

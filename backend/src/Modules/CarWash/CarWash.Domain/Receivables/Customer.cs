@@ -42,10 +42,10 @@ public sealed class Customer
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    /// <summary>M21: khách đang được phép nợ thì không xoá trống cả số điện thoại lẫn biển số.</summary>
-    public void UpdateContact(CustomerContact contact, DateTimeOffset now)
+    /// <summary>M21: khách đang được phép nợ hoặc còn nợ thì không xoá trống cả số điện thoại lẫn biển số.</summary>
+    public void UpdateContact(CustomerContact contact, long remainingDebt, DateTimeOffset now)
     {
-        if (CanOweDebt && !contact.IsIdentifiable)
+        if ((CanOweDebt || remainingDebt > 0) && !contact.IsIdentifiable)
         {
             throw CustomerErrors.DebtorNotIdentifiable();
         }
@@ -89,13 +89,18 @@ public sealed class Customer
         return true;
     }
 
-    /// <summary>Giai đoạn 3 thêm điều kiện "hết nợ" (M21).</summary>
+    /// <summary>M21: chỉ ngừng dùng khi hết nợ.</summary>
     /// <returns>Có đổi hay không.</returns>
-    public bool Deactivate(DateTimeOffset now)
+    public bool Deactivate(long remainingDebt, DateTimeOffset now)
     {
         if (!IsActive)
         {
             return false;
+        }
+
+        if (remainingDebt > 0)
+        {
+            throw CustomerErrors.HasDebt(remainingDebt);
         }
 
         IsActive = false;

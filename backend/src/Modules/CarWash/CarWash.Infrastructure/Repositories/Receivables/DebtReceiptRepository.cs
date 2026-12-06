@@ -29,6 +29,9 @@ internal sealed class DebtReceiptRepository(AppDbContext dbContext) : IDebtRecei
         return [.. rows.Select(row => new InvoiceDebt(row.OrderId, row.CompletedAt, row.Remaining))];
     }
 
+    public async Task<long> RemainingDebtAsync(long customerId, CancellationToken cancellationToken) =>
+        await InvoiceDebts.Of(dbContext, customerId).SumAsync(debt => (long?)debt.Remaining, cancellationToken) ?? 0;
+
     public async Task<IReadOnlyList<long>?> ListAllocatedOrderIdsAsync(long debtReceiptId, CancellationToken cancellationToken)
     {
         if (!await dbContext.Set<DebtReceipt>().AnyAsync(receipt => receipt.Id == debtReceiptId, cancellationToken))

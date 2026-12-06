@@ -127,6 +127,7 @@ public sealed class CustomerEndpointsTests : IClassFixture<MigratedDatabaseFixtu
 
     private static async Task<List<long>> SearchIdsAsync(ApiTestClient client, string search) =>
         [.. (await client.GetJsonAsync($"{CustomersPath}?search={Uri.EscapeDataString(search)}"))
+            .GetProperty("items")
             .EnumerateArray()
             .Select(customer => customer.GetProperty("id").GetInt64())];
 
