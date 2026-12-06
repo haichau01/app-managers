@@ -254,7 +254,7 @@ Sản phẩm nhập giá khi bán:
 | Nút | **Thời gian** → M18. **Lọc** → hình thức thanh toán. **Dòng** → M09; đơn đang chờ → M04. **Tạo đơn** → M03 |
 | Kiểm tra | Tìm theo mã, biển số, tên, số điện thoại **trong khoảng thời gian đang chọn** |
 | Trạng thái riêng | Không có: "Không có hoá đơn trong thời gian này". Đang tìm hoặc lọc: tổng ghi "Tổng theo bộ lọc"; lọc hình thức thì hiện thêm tổng phần tiền của hình thức đó. Thu ngân: thời gian cố định "Hôm nay" |
-| Máy tính | Bảng có cột; bộ lọc bên trái; 50 dòng mỗi trang. Điện thoại cuộn để tải thêm |
+| Máy tính | Bảng có cột; bộ lọc bên trái; mỗi trang vừa một màn (8.4). Điện thoại cuộn để tải thêm *(Sửa ở 1.25)* |
 
 Cách lấy thời gian của từng tab:
 
@@ -442,7 +442,7 @@ Máy tính:
 | Nút | **Hoá đơn** → M09. **Đường dẫn** → cấp trên. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Chỉ có bộ lọc thời gian |
 | Trạng thái riêng | Mặc định mới nhất trước. Hoá đơn đã huỷ không hiện |
-| Máy tính | Bảng 6 cột, 50 dòng mỗi trang; tổng là của mọi trang. Điện thoại: mỗi hoá đơn là một thẻ |
+| Máy tính | Bảng 6 cột, mỗi trang vừa một màn (8.4); tổng là của mọi trang *(Sửa ở 1.25)*. Điện thoại: mỗi hoá đơn là một thẻ |
 
 ```text
 +------------------+--------------------------------------------------------------+
@@ -623,6 +623,7 @@ Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OF
 - Dòng tổng ở **đầu bảng**, nền `#FFF8E1`, chữ đậm.
 - Chỗ bấm được có màu xanh; cả dòng đều bấm được.
 - Cột đang sắp xếp có mũi tên lên hoặc xuống.
+- Danh sách dài trên máy tính: mỗi trang **vừa một màn, không cuộn**; số dòng tự tính theo chiều cao cửa sổ. Thanh chuyển trang ở dưới, đứng yên cả khi trang cuối ít dòng: câu "Đang xem 51–100 trong 151 ...", nút **Đầu**, **Trước**, ô gõ số trang, **Sau**, **Cuối**. Danh sách theo ngày (M08, M12) thay tiêu đề ngày bằng cột ngày giờ trong dòng. Điện thoại cuộn và bấm **Xem thêm**. Nhật ký (M20) giữ **Xem thêm** *(Sửa ở 1.25)*
 
 ### 8.5 Định dạng
 

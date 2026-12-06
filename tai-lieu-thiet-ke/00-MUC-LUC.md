@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.24 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.25 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,12 @@ Phiên bản 1.24 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.25** (06/12/2026): danh sách dài trên máy tính chia trang vừa một màn. Người dùng chốt ngày 06/12/2026 khi thử M11. Chỗ sửa có ghi chú *(Sửa ở 1.25)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T49 | Máy tính: danh sách dài (M08, M11, M12, M17, M21, M23, lịch sử nhập xuất) mỗi trang vừa một màn, không cuộn, thay cho 50 dòng mỗi trang; thanh chuyển trang có Đầu, Trước, ô gõ số trang, Sau, Cuối. M08, M12 thay tiêu đề ngày bằng cột ngày giờ. Điện thoại và nhật ký M20 giữ Xem thêm | Chủ tiệm muốn thấy cả trang và thanh chuyển trang cùng lúc, không phải cuộn; gõ số trang nhanh hơn khi có nhiều trang | Mục 8.4, M08, M17 |
 
 **Thay đổi ở phiên bản 1.24** (06/12/2026): huỷ hoá đơn, phiếu nhập của lần theo dõi kho trước. Người dùng chốt ngày 06/12/2026, khi rà giai đoạn 3 ([rà soát](../work/2026-12-06-ra-soat-giai-doan-3.md)). Chỗ sửa có ghi chú *(Thêm ở 1.24)*.
 
