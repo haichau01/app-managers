@@ -238,6 +238,12 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
         var (customerId, invoice) = await SellOnDebtAsync(owner, setup);
         await CollectAsync(owner, TransferCollection(setup, customerId, 600_000));
 
+        // M09 báo trước đủ số hoàn: phần thu nợ trừ vào hoá đơn, theo quỹ đã nhận
+        var detail = await owner.GetJsonAsync($"{OrdersPath}/{invoice.GetProperty("id").GetInt64()}");
+        var collection = detail.GetProperty("debtCollections").EnumerateArray().Single();
+        Assert.Equal(setup.AccountId, collection.GetProperty("fundId").GetInt64());
+        Assert.Equal(600_000, collection.GetProperty("amount").GetInt64());
+
         var cancelled = await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/{invoice.GetProperty("id").GetInt64()}/cancel-invoice", new { reason = "Nhập sai giá" });
 
         Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);

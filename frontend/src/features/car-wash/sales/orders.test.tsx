@@ -233,6 +233,32 @@ describe('chi tiết và huỷ hoá đơn', () => {
     })
   })
 
+  // Ví dụ 6.5, ngày 04/12: trả trước 500.000đ tiền mặt, thu nợ 600.000đ vào tài khoản; huỷ hoàn cả hai (6.5 quy tắc 5)
+  it('huỷ hoá đơn đã thu nợ hiện cả tiền thu nợ sẽ hoàn ở quỹ đã nhận', async () => {
+    const collectedInvoice = {
+      ...paidInvoice,
+      customerId: 5,
+      customerName: 'Chị Lan',
+      amountDue: 1_500_000,
+      debtAmount: 1_000_000,
+      payments: [
+        { id: 1, paymentMethodName: 'Tiền mặt', fundId: 10, fundName: 'Tiền mặt', amount: 500_000 },
+      ],
+      debtCollections: [{ fundId: 20, fundName: 'Tài khoản A', amount: 600_000 }],
+    }
+    fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, collectedInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+    })
+    renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ đơn' }))
+
+    const sheet = screen.getByRole('dialog', { name: 'Huỷ hoá đơn' })
+    expect(within(sheet).getByText('Hoàn từ Tiền mặt').nextSibling).toHaveTextContent('500.000đ')
+    expect(within(sheet).getByText('Hoàn từ Tài khoản A').nextSibling).toHaveTextContent('600.000đ')
+  })
+
   it('Huỷ và tạo lại mở đơn lưu tạm mới ở giỏ hàng', async () => {
     const recreated = orderDetail({ id: 9, orderCode: 'DH000009', lines: [savedLine] })
     fakeApi({

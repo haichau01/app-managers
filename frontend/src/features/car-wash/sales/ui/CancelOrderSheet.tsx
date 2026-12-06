@@ -98,15 +98,18 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
   )
 }
 
-/** Hoàn đúng số đã thu vào từng quỹ: tiền mặt hoàn số thực giữ, không gồm tiền thối (4.4). */
+/**
+ * Hoàn đúng số đã thu vào từng quỹ: tiền mặt hoàn số thực giữ, không gồm tiền thối (4.4), cộng tiền thu nợ đã trừ vào
+ * hoá đơn ở quỹ đã nhận (6.5 quy tắc 5). Máy chủ tính lại khi huỷ; đây chỉ là số cộng để chủ tiệm xem trước.
+ */
 function RefundList({ order }: { order: OrderDetail }) {
   const refundByFund = new Map<number, { fundName: string; amount: number }>()
-  for (const payment of order.payments) {
-    const amount = (refundByFund.get(payment.fundId)?.amount ?? 0) + payment.amount
-    refundByFund.set(payment.fundId, { fundName: payment.fundName, amount })
+  for (const received of [...order.payments, ...order.debtCollections]) {
+    const amount = (refundByFund.get(received.fundId)?.amount ?? 0) + received.amount
+    refundByFund.set(received.fundId, { fundName: received.fundName, amount })
   }
   if (refundByFund.size === 0) {
-    return <p className="note">Đơn 0đ: không có tiền hoàn.</p>
+    return <p className="note">Không có tiền hoàn.</p>
   }
   return (
     <dl className="cart-totals">

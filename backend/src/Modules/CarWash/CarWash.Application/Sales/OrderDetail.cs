@@ -4,6 +4,7 @@ namespace CarWash.Application.Sales;
 /// Một đơn đủ để mở lại ở M04 và xem ở M09 (F23), cho cả hai vai trò. Mã chống trùng để app lưu tạm, thanh toán tiếp đơn đã mở. Không có giá vốn (mục 6 thiết kế source base).
 /// Trạng thái là <see cref="OrderStatuses"/>; kiểu giảm cả đơn là <c>DiscountTypes</c>.
 /// <see cref="DebtAmount"/> là phần ghi nợ lúc hoàn tất (9.3, ghi_no), cho khách <see cref="CustomerId"/>.
+/// <see cref="DebtCollections"/> là tiền thu nợ còn hiệu lực đã trừ vào hoá đơn, để M09 báo đủ số hoàn khi huỷ (4.4, 6.5 quy tắc 5).
 /// </summary>
 public sealed record OrderDetail(
     long Id,
@@ -35,7 +36,8 @@ public sealed record OrderDetail(
     string? CancelReason,
     long? RecreatedFromOrderId,
     IReadOnlyList<OrderLineDetail> Lines,
-    IReadOnlyList<PaymentDetail> Payments);
+    IReadOnlyList<PaymentDetail> Payments,
+    IReadOnlyList<DebtCollectionDetail> DebtCollections);
 
 /// <summary>
 /// Một dòng đơn. Kiểu giảm là <see cref="LineDiscountTypes"/>. Hai công tắc của sản phẩm (đọc lúc xem) để M05 sửa đúng cách:
@@ -64,3 +66,6 @@ public sealed record OrderLineDetail(
 
 /// <summary>Một khoản thanh toán: tên hình thức lúc bán, quỹ nhận tiền, số thực giữ.</summary>
 public sealed record PaymentDetail(long Id, string PaymentMethodName, long FundId, string FundName, long Amount);
+
+/// <summary>Một lần thu nợ còn hiệu lực đã trừ vào hoá đơn: quỹ đã nhận và số tiền trừ vào hoá đơn này.</summary>
+public sealed record DebtCollectionDetail(long FundId, string FundName, long Amount);

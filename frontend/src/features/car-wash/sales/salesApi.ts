@@ -88,6 +88,12 @@ export interface PaymentDetail {
   readonly amount: number
 }
 
+export interface DebtCollectionDetail {
+  readonly fundId: number
+  readonly fundName: string
+  readonly amount: number
+}
+
 /** Một đơn ở M04 mở lại, M07, M09; đúng `OrderDetail`. Không có giá vốn. */
 export interface OrderDetail {
   readonly id: number
@@ -122,6 +128,8 @@ export interface OrderDetail {
   readonly recreatedFromOrderId: number | null
   readonly lines: readonly OrderLineDetail[]
   readonly payments: readonly PaymentDetail[]
+  /** Tiền thu nợ còn hiệu lực đã trừ vào hoá đơn, theo quỹ đã nhận; huỷ hoá đơn hoàn cả phần này (6.5 quy tắc 5). */
+  readonly debtCollections: readonly DebtCollectionDetail[]
 }
 
 /** Nội dung đơn gửi khi Lưu tạm và khi thanh toán (`OrderInput`). */

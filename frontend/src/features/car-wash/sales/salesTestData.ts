@@ -77,6 +77,7 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     recreatedFromOrderId: null,
     lines: [],
     payments: [],
+    debtCollections: [],
     ...overrides,
   }
 }

@@ -5,6 +5,7 @@ using CarWash.Application.Sales;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
+using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -82,6 +83,18 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             .Join(dbContext.Set<Fund>(), payment => payment.FundId, fund => fund.Id, (payment, fund) =>
                 new PaymentDetail(payment.Id, payment.PaymentMethodName, fund.Id, fund.Name, payment.Amount))
             .ToListAsync(cancellationToken);
+        var debtCollections = await dbContext.Set<DebtAllocation>()
+            .AsNoTracking()
+            .Where(allocation => allocation.OrderId == orderId)
+            .OrderBy(allocation => allocation.Id)
+            .Join(
+                dbContext.Set<DebtReceipt>().Where(receipt => receipt.Status == DocumentStatus.Active),
+                allocation => allocation.DebtReceiptId,
+                receipt => receipt.Id,
+                (allocation, receipt) => new { receipt.FundId, allocation.Amount })
+            .Join(dbContext.Set<Fund>(), row => row.FundId, fund => fund.Id, (row, fund) =>
+                new DebtCollectionDetail(fund.Id, fund.Name, row.Amount))
+            .ToListAsync(cancellationToken);
         var names = await UserNames.LoadAsync(dbContext, [order.CreatedById, order.CollectedById, order.CancelledById], cancellationToken);
 
         return new OrderDetail(
@@ -133,7 +146,8 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
                 row.Line.Note,
                 row.AllowsFractionalQuantity,
                 row.RequiresPriceAtSale))],
-            payments);
+            payments,
+            debtCollections);
     }
 
     public async Task<IReadOnlyList<OrderFundEntry>> ListOrderFundEntriesAsync(long orderId, CancellationToken cancellationToken)
