@@ -43,6 +43,8 @@ Không có lỗi mức Nghiêm trọng. Agent đã tính lại và xác nhận �
 
 ## Câu hỏi cho người dùng
 
+Người dùng trả lời ngày 06/12/2026: (1) để giai đoạn 4; (2) giữ tồn 5, đã sửa theo tài liệu 1.24 (T47); (3) giữ, ghi vào tài liệu 1.24 (T48); (4) đúng ý, giữ như hiện tại.
+
 1. **M08 phần nợ**: wireframe M08 có dòng "Còn nợ" chữ đỏ, bộ lọc "Còn nợ" và tổng "Trong đó còn nợ". Kế hoạch giai đoạn 3 không ghi M08. Làm ngay hay để giai đoạn 4?
 2. **Kho, tắt rồi bật lại theo dõi**: huỷ hoá đơn hay phiếu nhập của lần theo dõi trước thì hiện vẫn cộng, trừ vào tồn của lần theo dõi mới. Ví dụ: tồn 10, bán 2, kiểm kho về 0, tắt, bật, tồn ban đầu 5, huỷ hoá đơn cũ thì tồn thành 7. Có chỉ tính biến động từ lần bật gần nhất (để tồn giữ 5, giống NT26) không?
 3. **Huỷ phiếu nhập khi hàng đang tắt theo dõi**: hiện bỏ qua kho, vẫn huỷ phiếu chi đi kèm (giống 6.6 quy tắc 4 với huỷ bán). Xác nhận cách này?
