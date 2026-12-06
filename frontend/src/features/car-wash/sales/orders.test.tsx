@@ -6,7 +6,8 @@ import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { presetPeriod } from '../../../shared/period/period'
 import { draftOrderStore } from './infrastructure/draftOrderStore'
 import type { OrderLineDetail, OrderListItem, OrderListPage, OrderListTab } from './salesApi'
-import { orderDetail, paymentOptions } from './salesTestData'
+import { createDraftOrder, newLineOf } from './domain/draftOrder'
+import { carWash, orderDetail, paymentOptions } from './salesTestData'
 
 const today = vietnamDateOf(new Date())
 const optionsPath = 'GET /api/car-wash/sales/payment-options'
@@ -204,5 +205,22 @@ describe('chi tiết và huỷ hoá đơn', () => {
       expect(router.state.location.pathname).toBe('/orders/new/cart')
     })
     expect(await screen.findByRole('heading', { name: 'Đơn DH000009' })).toBeInTheDocument()
+  })
+
+  it('Huỷ và tạo lại báo trước khi máy đang có đơn khác chưa xong', async () => {
+    await draftOrderStore.save({
+      ...createDraftOrder(signedInUserId, 'client-other'),
+      lines: [newLineOf(carWash, 'line-1')],
+    })
+    fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+    })
+    renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ và tạo lại' }))
+
+    const sheet = screen.getByRole('dialog', { name: 'Huỷ và tạo lại' })
+    expect(await within(sheet).findByText(/Đơn tạo lại sẽ thay đơn đó/)).toBeInTheDocument()
   })
 })

@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../../../../shared/api/ApiError'
-import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { errorMessageForCode, errorMessageOf } from '../../../../shared/api/errorMessages'
+import { formatDate, vietnamDateOf } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
 import { Sheet } from '../../../../shared/sheet/Sheet'
 import { draftFromOrder } from '../domain/draftOrder'
@@ -46,7 +47,7 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
           event.preventDefault()
           const trimmed = reason.trim()
           if (!isDraft && trimmed.length < minInvoiceReasonLength) {
-            setReasonError(errorMessageOf(new ApiError(null, 'INVALID_CANCEL_REASON')))
+            setReasonError(errorMessageForCode('INVALID_CANCEL_REASON'))
             return
           }
           setReasonError('')
@@ -55,6 +56,7 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
       >
         <p>{explanationOf(mode)}</p>
         {!isDraft && <RefundList order={order} />}
+        {mode === 'CANCEL_AND_RECREATE' && <RecreateNotes order={order} />}
         <div className="field">
           <label className="field-label" htmlFor="cancel-reason">
             {isDraft ? 'Lý do (không bắt buộc)' : 'Lý do'}
@@ -98,22 +100,50 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
 
 /** Hoàn đúng số đã thu vào từng quỹ: tiền mặt hoàn số thực giữ, không gồm tiền thối (4.4). */
 function RefundList({ order }: { order: OrderDetail }) {
-  const refundByFund = new Map<string, number>()
+  const refundByFund = new Map<number, { fundName: string; amount: number }>()
   for (const payment of order.payments) {
-    refundByFund.set(payment.fundName, (refundByFund.get(payment.fundName) ?? 0) + payment.amount)
+    const amount = (refundByFund.get(payment.fundId)?.amount ?? 0) + payment.amount
+    refundByFund.set(payment.fundId, { fundName: payment.fundName, amount })
   }
   if (refundByFund.size === 0) {
     return <p className="note">Đơn 0đ: không có tiền hoàn.</p>
   }
   return (
     <dl className="cart-totals">
-      {[...refundByFund].map(([fundName, amount]) => (
-        <div key={fundName}>
+      {[...refundByFund].map(([fundId, { fundName, amount }]) => (
+        <div key={fundId}>
           <dt>Hoàn từ {fundName}</dt>
           <dd className="amount">{formatMoney(amount)}</dd>
         </div>
       ))}
     </dl>
+  )
+}
+
+/**
+ * Huỷ và tạo lại (4.4): đơn mới thay đơn đang nhập trên máy, nên báo trước khi máy đang có đơn khác còn hàng (mục 3.3);
+ * hoá đơn bán ngày khác thì doanh thu chuyển sang ngày thanh toán lại (trường hợp 26).
+ */
+function RecreateNotes({ order }: { order: OrderDetail }) {
+  const { draft } = useDraftOrder()
+  const replacesOtherOrder =
+    draft !== null && draft.lines.length > 0 && draft.saved?.orderId !== order.id
+  const saleDate = order.completedAt === null ? null : vietnamDateOf(new Date(order.completedAt))
+  const movesRevenue = saleDate !== null && saleDate !== vietnamDateOf(new Date())
+  return (
+    <>
+      {movesRevenue && (
+        <p className="checkout-warning">
+          Doanh thu {formatMoney(order.amountDue)} sẽ chuyển từ ngày {formatDate(saleDate)} sang
+          ngày thanh toán lại.
+        </p>
+      )}
+      {replacesOtherOrder && (
+        <p className="checkout-warning">
+          Máy đang có đơn khác chưa xong. Đơn tạo lại sẽ thay đơn đó trên máy này.
+        </p>
+      )}
+    </>
   )
 }
 

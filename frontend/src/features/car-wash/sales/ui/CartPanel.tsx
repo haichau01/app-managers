@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { stepQuantity } from '../../../../calculations/quantity'
 import { ApiError } from '../../../../shared/api/ApiError'
-import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { errorMessageForCode, errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import {
@@ -116,7 +116,7 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
       </dl>
       {!pricing.ok && hasLines && (
         <p className="form-error" role="alert">
-          {errorMessageOf(new ApiError(null, pricing.error))}
+          {errorMessageForCode(pricing.error)}
         </p>
       )}
       <SaveDraftError
