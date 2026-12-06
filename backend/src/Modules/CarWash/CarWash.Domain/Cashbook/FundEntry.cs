@@ -41,6 +41,30 @@ public sealed class FundEntry
         UpdatedAt = occurredAt,
     };
 
+    /// <summary>Phiếu thu tự tạo cho một phiếu thu nợ (F42): đúng quỹ, đúng số thực giữ, giờ của phiếu thu nợ.</summary>
+    public static FundEntry ForDebtCollection(
+        string code,
+        long fundId,
+        long debtReceiptId,
+        long amount,
+        string debtReceiptCode,
+        long createdById,
+        DateTimeOffset occurredAt) => new()
+    {
+        Code = code,
+        FundId = fundId,
+        Direction = FundDirection.In,
+        Kind = FundEntryKind.DebtCollection,
+        Amount = amount,
+        OccurredAt = occurredAt,
+        Description = $"Thu nợ {debtReceiptCode}",
+        DebtReceiptId = debtReceiptId,
+        Status = DocumentStatus.Active,
+        CreatedById = createdById,
+        CreatedAt = occurredAt,
+        UpdatedAt = occurredAt,
+    };
+
     public const string PaymentVoucherCodePrefix = "PC";
 
     /// <summary>

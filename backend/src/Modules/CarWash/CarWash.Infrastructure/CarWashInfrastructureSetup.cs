@@ -40,6 +40,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<ICashbookQueries, CashbookQueries>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<ICustomerQueries, CustomerQueries>();
+        services.AddScoped<IDebtReceiptRepository, DebtReceiptRepository>();
         services.AddScoped<ISalesCatalogQueries, SalesCatalogQueries>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IFundEntryRepository, FundEntryRepository>();

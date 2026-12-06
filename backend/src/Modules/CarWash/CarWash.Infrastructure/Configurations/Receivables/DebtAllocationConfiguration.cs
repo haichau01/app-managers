@@ -11,7 +11,6 @@ internal sealed class DebtAllocationConfiguration : IEntityTypeConfiguration<Deb
     {
         builder.ToTable("debt_allocations", table => table.HasCheckConstraint("ck_debt_allocations_amount", "amount > 0"));
 
-        builder.HasOne<DebtReceipt>().WithMany().HasForeignKey(allocation => allocation.DebtReceiptId);
         builder.HasOne<Order>().WithMany().HasForeignKey(allocation => allocation.OrderId);
 
         builder.HasIndex(allocation => new { allocation.DebtReceiptId, allocation.OrderId }).IsUnique();

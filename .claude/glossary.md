@@ -86,6 +86,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
+| Thu nợ (M22) | `CollectDebt` | `POST /debt-receipts` | Cả hai vai trò; mã chống trùng `idempotencyKey` |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
 | Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
 
@@ -183,6 +184,8 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Khách trả chưa đủ mà không bật Ghi nợ (quy tắc 14); kèm `shortfall` | `PAYMENT_SHORT` | `Invalid` |
 | Thu ngân ghi nợ cho khách chưa bật "Cho phép nợ" (4.3 bước 6, NT17) | `DEBT_NOT_ALLOWED` | `Forbidden` |
 | Ghi nợ cho khách đã ngừng dùng (M06) | `DEBTOR_INACTIVE` | `Conflict` |
+| Số tiền thu nợ không lớn hơn 0 hoặc quá 999.999.999.999đ (M22) | `INVALID_DEBT_COLLECTION_AMOUNT` | `Invalid` |
+| Thu nợ vượt số còn nợ của khách hoặc của hoá đơn chọn, hoặc không còn nợ (6.5 quy tắc 3, M22); kèm `remainingDebt` | `DEBT_EXCEEDED` | `Conflict` |
 | Lưu tạm hoặc thanh toán đơn không có dòng nào (M04) | `ORDER_EMPTY` | `Invalid` |
 | Ghi chú dòng quá 200 ký tự (M05) | `INVALID_NOTE` | `Invalid` |
 | Lý do huỷ trống hoặc quá 200 ký tự, hoặc lý do huỷ hoá đơn dưới 3 ký tự (M09, M14) | `INVALID_CANCEL_REASON` | `Invalid` |
@@ -236,6 +239,9 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Huỷ đơn lưu tạm (4.4) | `CANCEL_DRAFT_ORDER` |
 | Huỷ hoá đơn (4.4, F36) | `CANCEL_INVOICE` |
 | Huỷ và tạo lại: ghi trên hoá đơn cũ, kèm id đơn mới (4.4) | `RECREATE_INVOICE` |
+| Ghi nợ khi thanh toán: ghi trên hoá đơn, kèm khách và số nợ (M06, mục 11.5) | `RECORD_DEBT` |
+| Thu nợ (M22, mục 11.5) | `CREATE_DEBT_RECEIPT` |
+| Huỷ phiếu thu nợ (M22, mục 11.5) | `CANCEL_DEBT_RECEIPT` |
 
 ## Giá trị enum
 

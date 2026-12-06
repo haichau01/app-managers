@@ -10,6 +10,12 @@ public interface ICarWashRowLocks
     Task LockOrderAsync(long orderId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Bậc 3: khoá nhiều đơn (FOR UPDATE) trong một câu lệnh, theo thứ tự id, như thu nợ trừ vào nhiều hoá đơn. Id không có
+    /// thì bỏ qua.
+    /// </summary>
+    Task LockOrdersAsync(IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Bậc 4: khoá các dòng của một phiếu quỹ (hai đầu chuyển quỹ) trong một câu lệnh, theo id, rồi mới đọc trạng thái.
     /// </summary>
     Task LockFundEntriesAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken);

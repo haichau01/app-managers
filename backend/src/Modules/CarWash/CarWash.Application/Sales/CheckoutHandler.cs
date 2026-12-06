@@ -23,6 +23,7 @@ public sealed class CheckoutHandler(
     IOrderRepository orders,
     IFundEntryRepository fundEntries,
     ICodeGenerator codeGenerator,
+    IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
     public Task<CheckoutResult> HandleAsync(CheckoutCommand command, SalesActor actor, CancellationToken cancellationToken)
@@ -54,6 +55,17 @@ public sealed class CheckoutHandler(
                 var content = await contentBuilder.BuildAsync(command.Order, order, transactionToken);
                 var parts = await paymentParts.ResolveAsync(command.Payments, transactionToken);
                 var completed = await CompleteAsync(command, order, content, parts, debtor, actor, transactionToken);
+                if (debtor is not null)
+                {
+                    // Mục 11.5: ghi nợ được ghi nhật ký
+                    auditLogger.Log(
+                        SalesAudit.RecordDebtAction,
+                        SalesAudit.OrdersTable,
+                        completed.Id,
+                        null,
+                        new { completed.InvoiceCode, completed.CustomerId, completed.DebtAmount });
+                }
+
                 return new CheckoutResult(completed.Id, IsReplay: false);
             },
             cancellationToken);

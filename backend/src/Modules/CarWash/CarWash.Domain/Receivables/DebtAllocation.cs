@@ -7,6 +7,13 @@ public sealed class DebtAllocation
     {
     }
 
+    internal static DebtAllocation Create(long orderId, long amount, DateTimeOffset now) => new()
+    {
+        OrderId = orderId,
+        Amount = amount,
+        CreatedAt = now,
+    };
+
     public long Id { get; private set; }
 
     public long DebtReceiptId { get; private set; }

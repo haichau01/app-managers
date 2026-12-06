@@ -31,6 +31,8 @@ internal sealed class DebtReceiptConfiguration : IEntityTypeConfiguration<DebtRe
         builder.HasOne<Fund>().WithMany().HasForeignKey(receipt => receipt.FundId);
         builder.HasOne<User>().WithMany().HasForeignKey(receipt => receipt.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(receipt => receipt.CancelledById);
+        builder.HasMany(receipt => receipt.Allocations).WithOne().HasForeignKey(allocation => allocation.DebtReceiptId);
+        builder.Navigation(receipt => receipt.Allocations).UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasIndex(receipt => receipt.Code).IsUnique();
         builder.HasIndex(receipt => receipt.IdempotencyKey).IsUnique();

@@ -1,3 +1,4 @@
+using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
 
 namespace CarWash.Domain.Receivables;
@@ -8,6 +9,68 @@ public sealed class DebtReceipt
     private DebtReceipt()
     {
     }
+
+    public const string CodePrefix = "TN";
+
+    private readonly List<DebtAllocation> _allocations = [];
+
+    /// <summary>
+    /// Thu nợ (F42; 6.5 quy tắc 3). Trừ vào hoá đơn cũ nhất trước, hoặc vào một hoá đơn. Tiền mặt khách đưa dư thì thối lại,
+    /// chỉ ghi số thực giữ; khoản khác không được vượt số nợ. Mã TN, quỹ đã chọn sẵn; <paramref name="debts"/> là các hoá đơn
+    /// còn nợ của khách, đã khoá.
+    /// </summary>
+    /// <param name="received">Tiền mặt khách đưa, hoặc số tiền chuyển.</param>
+    public static DebtReceipt Collect(
+        string code,
+        long customerId,
+        long paymentMethodId,
+        long fundId,
+        bool isCash,
+        long received,
+        AllocationMode allocationMode,
+        long? selectedOrderId,
+        IReadOnlyList<InvoiceDebt> debts,
+        string idempotencyKey,
+        long createdById,
+        DateTimeOffset now)
+    {
+        if (received is <= 0 or > FundEntry.MaxManualAmount)
+        {
+            throw DebtErrors.InvalidAmount();
+        }
+
+        var targets = allocationMode == AllocationMode.SingleInvoice
+            ? [.. debts.Where(debt => debt.OrderId == selectedOrderId)]
+            : debts.OrderBy(debt => debt.CompletedAt).ThenBy(debt => debt.OrderId).ToList();
+        var owed = targets.Sum(debt => debt.Remaining);
+        var amount = isCash ? Math.Min(received, owed) : received;
+        if (amount == 0 || amount > owed)
+        {
+            throw DebtErrors.DebtExceeded(owed);
+        }
+
+        var receipt = new DebtReceipt
+        {
+            Code = code,
+            CustomerId = customerId,
+            PaymentMethodId = paymentMethodId,
+            FundId = fundId,
+            Amount = amount,
+            CashReceived = isCash ? received : 0,
+            ChangeAmount = isCash ? received - amount : 0,
+            OccurredAt = now,
+            CreatedById = createdById,
+            Status = DocumentStatus.Active,
+            IdempotencyKey = idempotencyKey,
+            AllocationMode = allocationMode,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        receipt.Allocate(targets, now);
+        return receipt;
+    }
+
+    public IReadOnlyList<DebtAllocation> Allocations => _allocations;
 
     public long Id { get; private set; }
 
@@ -44,4 +107,18 @@ public sealed class DebtReceipt
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    private void Allocate(IReadOnlyList<InvoiceDebt> targets, DateTimeOffset now)
+    {
+        var left = Amount;
+        foreach (var target in targets)
+        {
+            var part = Math.Min(left, target.Remaining);
+            if (part > 0)
+            {
+                _allocations.Add(DebtAllocation.Create(target.OrderId, part, now));
+                left -= part;
+            }
+        }
+    }
 }

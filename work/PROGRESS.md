@@ -48,6 +48,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Giai đoạn 2: đăng xuất hỏi Lưu tạm / Bỏ đơn / Ở lại theo N28, xoá đơn đang nhập trên máy
 - [ ] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28); 401 giữa chừng cũng xoá dữ liệu bán hàng trừ đơn chờ
 - [x] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng); cách làm ghi ở [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md#1-quyết-định-của-người-dùng-06122026)
+- [ ] Mục 11.5: lưu tạm và thanh toán chưa ghi nhật ký (thiếu từ giai đoạn 2), chờ người dùng quyết làm lúc nào
 - [ ] Giai đoạn 3: các bước 1–12 ở [kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md#3-các-bước)
 - [ ] Giai đoạn 2: thử M03–M09, M20, M21 trên bộ thử bằng phiên thật ở 360 px và 1.200 px, chữ 130%; chạy migration `AddCashMethodFundCheckAndDraftsIndex` trên bộ thử (kiểm tra trước không có hình thức tiền mặt thiếu quỹ)
 - [ ] Bảng trượt: lỗi nhập đưa focus về ô lỗi đầu tiên (`useFieldErrors`); M04 dùng chung bảng huỷ đơn lưu tạm với M09
@@ -80,6 +81,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Tài liệu 1.22: người dùng đồng ý giới hạn số tiền (T42) và chặn phiếu vào quỹ ngừng dùng (T43, mã `FUND_INACTIVE`); phiếu đã ghi ở quỹ đó vẫn huỷ được
 - [x] Bước 3: giao dịch sổ quỹ M12 `GET /api/car-wash/fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL&from&to&fundId&kind&page` (mới nhất trước, 50 dòng mỗi trang, có phiếu đã huỷ, đánh dấu chuyển quỹ nằm trọn trong tab để hiện xám) và chi tiết phiếu `GET /fund-entries/{id}` (quỹ bên kia của chuyển quỹ, mã hoá đơn, người huỷ, phiếu tay hay tự tạo). Bốn số tổng vẫn lấy ở `/funds/balances`, nên lọc không đổi tổng
 - [x] Bước 4: ghi nợ khi thanh toán, `debtCustomerId` trong `POST /orders/checkout` (F41; mục 4.3 bước 6). Thu ngân chỉ ghi nợ cho khách "Cho phép nợ" (`DEBT_NOT_ALLOWED`, NT17); chủ tiệm ghi nợ được cho mọi khách. Khách nợ phải còn dùng và có số điện thoại hoặc biển số (mục 4.8). Trả đủ mà vẫn bật Ghi nợ thì từ chối. Khoá khách trước khi khoá sản phẩm. Chi tiết đơn có `customerId`, `debtAmount`. Phần tính thanh toán trả số còn thiếu thay vì báo lỗi, giống bản React. Huỷ hoá đơn có nợ chỉ hoàn phần đã trả (NT16 dòng 01/12, 04/12); hoàn tiền thu nợ làm ở bước 5
+- [x] Bước 5a: thu nợ `POST /api/car-wash/debt-receipts` (F42, M22, cả hai vai trò): trừ hoá đơn cũ nhất trước hoặc một hoá đơn, tiền mặt dư thì thối, chuyển khoản không vượt nợ; phiếu TN kèm phiếu thu quỹ PT trong một transaction; khoá các hoá đơn còn nợ rồi khoá khách; gửi lại cùng mã trả phiếu cũ. Chọn quỹ theo hình thức chuyển sang `Cashbook/ReceivingFunds` để thanh toán và thu nợ dùng chung. Thêm nhật ký `RECORD_DEBT` khi ghi nợ (mục 11.5, bước 4 còn thiếu)
 
 **Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
 
