@@ -86,7 +86,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Bật, tắt theo dõi kho | `StartStockTracking`, `StopStockTracking` | `/start-stock-tracking`, `/stop-stock-tracking` | M11; chỉ tắt được khi tồn bằng 0 |
 | Lưu tạm, huỷ đơn lưu tạm | `SaveDraft`, `CancelDraft` | `POST /orders/drafts`, `/cancel-draft` | Cả hai vai trò |
 | Thanh toán | `Checkout` | `POST /orders/checkout` | Cả hai vai trò; trả hoá đơn |
-| Danh sách đơn (M08) | `ListOrders` | `GET /orders?tab=INVOICES|DRAFTS|CANCELLED` | Thu ngân chỉ hôm nay |
+| Danh sách đơn (M08) | `ListOrders` | `GET /orders?tab=INVOICES|DRAFTS|CANCELLED&filter=ALL|OWING` | Thu ngân chỉ hôm nay; `OWING` chỉ hoá đơn còn nợ |
 | Huỷ hoá đơn, Huỷ và tạo lại | `CancelInvoice`, `CancelAndRecreate` | `/cancel-invoice`, `/cancel-and-recreate` | Chỉ chủ tiệm |
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |

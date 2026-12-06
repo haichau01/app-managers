@@ -75,12 +75,14 @@ internal static class OrderEndpoints
 
     /// <param name="from">Ngày bắt đầu, dạng 2026-12-01, theo giờ Việt Nam.</param>
     /// <param name="to">Ngày kết thúc, gồm trọn ngày đó.</param>
+    /// <param name="filter">Tab Hoá đơn: ALL (mặc định) hoặc OWING (chỉ hoá đơn còn nợ).</param>
     private static async Task<IResult> ListAsync(
         string? tab,
         DateOnly? from,
         DateOnly? to,
         string? search,
         long? paymentMethodId,
+        string? filter,
         int? page,
         int? pageSize,
         ClaimsPrincipal user,
@@ -88,16 +90,24 @@ internal static class OrderEndpoints
         CancellationToken cancellationToken)
     {
         var selectedTab = tab ?? OrderListTabs.Invoices;
-        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || !ListQuery.IsValidPage(page, pageSize) || !ListQuery.IsValidSearch(search))
+        var selectedFilter = filter ?? OrderListFilters.All;
+        if (!OrderListTabs.IsKnown(selectedTab) || !OrderListFilters.IsKnown(selectedFilter) || from is null || to is null || !ListQuery.IsValidPage(page, pageSize) || !ListQuery.IsValidSearch(search))
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; {ListQuery.PageRule}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."],
+                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; bộ lọc ALL hoặc OWING; ngày from, to; {ListQuery.PageRule}; từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."],
             });
         }
 
-        var filter = new OrderListFilter(selectedTab, from.Value, to.Value, search, paymentMethodId, ListQuery.PageOf(page, pageSize));
-        return Results.Ok(await service.ListAsync(filter, SalesActors.From(user), cancellationToken));
+        var listFilter = new OrderListFilter(
+            selectedTab,
+            from.Value,
+            to.Value,
+            search,
+            paymentMethodId,
+            ListQuery.PageOf(page, pageSize),
+            IsOwingOnly: selectedFilter == OrderListFilters.Owing);
+        return Results.Ok(await service.ListAsync(listFilter, SalesActors.From(user), cancellationToken));
     }
 
     private static Task<OrderDetail> GetAsync(long orderId, ClaimsPrincipal user, OrderViewService view, CancellationToken cancellationToken) =>

@@ -24,7 +24,13 @@ function countPath(tab: OrderListTab, from = today, to = today): string {
 function listPage(items: OrderListItem[], amount = 0): OrderListPage {
   return {
     items,
-    summary: { count: items.length, amount, paymentMethodAmount: null, isFiltered: false },
+    summary: {
+      count: items.length,
+      amount,
+      paymentMethodAmount: null,
+      isFiltered: false,
+      remainingDebtAmount: 0,
+    },
     page: 1,
     pageSize: 50,
   }
@@ -43,6 +49,7 @@ const invoiceItem: OrderListItem = {
   cancelledAt: null,
   cancelReason: null,
   paymentMethodNames: ['Tiền mặt', 'Chuyển khoản'],
+  remainingDebt: 0,
 }
 
 const draftItem: OrderListItem = {
@@ -53,6 +60,7 @@ const draftItem: OrderListItem = {
   status: 'DRAFT',
   completedAt: null,
   paymentMethodNames: [],
+  remainingDebt: 0,
 }
 
 const savedLine: OrderLineDetail = {
@@ -151,6 +159,33 @@ describe('danh sách đơn', () => {
 
     expect(await screen.findByText('HD000007')).toBeInTheDocument()
     expect(router.state.location.search).toBe('?q=51A')
+  })
+
+  it('hoá đơn còn nợ ghi chữ đỏ, tổng có "Trong đó còn nợ", lọc Còn nợ gửi lên máy chủ', async () => {
+    const owing = { ...invoiceItem, remainingDebt: 1_000_000 }
+    const withDebt = listPage([owing], 1_500_000)
+    const debtPage = {
+      ...withDebt,
+      summary: { ...withDebt.summary, remainingDebtAmount: 1_000_000 },
+    }
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [listPath('INVOICES')]: () => jsonResponse(200, debtPage),
+      [`${listPath('INVOICES')}&filter=OWING`]: () =>
+        jsonResponse(200, { ...debtPage, summary: { ...debtPage.summary, isFiltered: true } }),
+      [listPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
+      [countPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
+    })
+    const router = renderApp('CASHIER', '/orders')
+
+    expect(await screen.findByText('Còn nợ 1.000.000đ', { exact: false })).toHaveClass(
+      'danger-amount',
+    )
+    expect(screen.getByText('Trong đó còn nợ').nextSibling).toHaveTextContent('1.000.000đ')
+    fireEvent.click(screen.getByRole('button', { name: 'Còn nợ' }))
+
+    expect(await screen.findByText('Doanh thu (tổng theo bộ lọc)')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?owing=1')
   })
 
   it('bấm đơn đang chờ thì mở vào giỏ hàng', async () => {

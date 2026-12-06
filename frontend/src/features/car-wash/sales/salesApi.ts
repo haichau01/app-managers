@@ -189,6 +189,8 @@ export interface OrderListItem {
   readonly cancelledAt: string | null
   readonly cancelReason: string | null
   readonly paymentMethodNames: readonly string[]
+  /** Số còn nợ của hoá đơn (6.5 quy tắc 1); 0 là không nợ. */
+  readonly remainingDebt: number
 }
 
 export interface OrderListSummary {
@@ -196,6 +198,8 @@ export interface OrderListSummary {
   readonly amount: number
   readonly paymentMethodAmount: number | null
   readonly isFiltered: boolean
+  /** Tab Hoá đơn: tổng còn nợ của các hoá đơn theo bộ lọc ("Trong đó còn nợ"). */
+  readonly remainingDebtAmount: number
 }
 
 export interface OrderListPage {
@@ -212,6 +216,8 @@ export interface OrderListFilter {
   readonly to: string
   readonly search: string
   readonly paymentMethodId: number | null
+  /** Lọc "Còn nợ" của tab Hoá đơn. */
+  readonly isOwingOnly: boolean
 }
 
 /** Phiếu quỹ của đơn ở M09, chỉ chủ tiệm. */
@@ -286,6 +292,9 @@ export const salesApi = {
     }
     if (filter.paymentMethodId !== null) {
       query.set('paymentMethodId', String(filter.paymentMethodId))
+    }
+    if (filter.isOwingOnly) {
+      query.set('filter', 'OWING')
     }
     return httpClient.get<OrderListPage>(`${ordersPath}?${query.toString()}`, signal)
   },

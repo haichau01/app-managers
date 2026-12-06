@@ -34,6 +34,7 @@ const overview: Overview = {
       cancelledAt: null,
       cancelReason: null,
       paymentMethodNames: [],
+      remainingDebt: 0,
     },
   ],
 }

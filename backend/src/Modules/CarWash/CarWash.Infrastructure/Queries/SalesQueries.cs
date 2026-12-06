@@ -27,7 +27,11 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
                 .Where(payment => payment.PaymentMethodId == methodId && orders.Any(order => order.Id == payment.OrderId))
                 .SumAsync(payment => payment.Amount, cancellationToken)
             : null;
-        var isFiltered = !string.IsNullOrWhiteSpace(filter.Search) || filter.PaymentMethodId is not null;
+        var isFiltered = !string.IsNullOrWhiteSpace(filter.Search) || filter.PaymentMethodId is not null || filter.IsOwingOnly;
+        var owed = InvoiceDebts.All(dbContext, BusinessLine.CarWash);
+        var remainingDebtAmount = filter.Tab == OrderListTabs.Invoices
+            ? await owed.Where(debt => orders.Any(order => order.Id == debt.OrderId)).SumAsync(debt => (long?)debt.Remaining, cancellationToken) ?? 0
+            : 0;
 
         var page = await Sorted(orders, filter.Tab)
             .Skip(filter.Page.Skip)
@@ -42,6 +46,9 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
                 .ToListAsync(cancellationToken))
             .GroupBy(payment => payment.OrderId)
             .ToDictionary(group => group.Key, group => group.Select(payment => payment.PaymentMethodName).ToList());
+        var remainingDebts = await owed
+            .Where(debt => pageIds.Contains(debt.OrderId))
+            .ToDictionaryAsync(debt => debt.OrderId, debt => debt.Remaining, cancellationToken);
 
         var items = page.Select(order => new OrderListItem(
             order.Id,
@@ -55,8 +62,13 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             order.CompletedAt,
             order.CancelledAt,
             order.CancelReason,
-            methodNames.GetValueOrDefault(order.Id) ?? [])).ToList();
-        return new OrderListPage(items, new OrderListSummary(count, amount, paymentMethodAmount, isFiltered), filter.Page.Page, filter.Page.Size);
+            methodNames.GetValueOrDefault(order.Id) ?? [],
+            remainingDebts.GetValueOrDefault(order.Id))).ToList();
+        return new OrderListPage(
+            items,
+            new OrderListSummary(count, amount, paymentMethodAmount, isFiltered, remainingDebtAmount),
+            filter.Page.Page,
+            filter.Page.Size);
     }
 
     public async Task<OrderDetail?> FindOrderAsync(long orderId, CancellationToken cancellationToken)
@@ -210,6 +222,11 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
         if (filter.PaymentMethodId is { } methodId)
         {
             orders = orders.Where(order => dbContext.Set<Payment>().Any(payment => payment.OrderId == order.Id && payment.PaymentMethodId == methodId));
+        }
+
+        if (filter.IsOwingOnly)
+        {
+            orders = orders.Where(order => InvoiceDebts.All(dbContext, BusinessLine.CarWash).Any(debt => debt.OrderId == order.Id));
         }
 
         return Searched(orders, filter.Search);

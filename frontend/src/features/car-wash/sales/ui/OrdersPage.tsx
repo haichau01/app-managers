@@ -55,6 +55,7 @@ export function OrdersPage() {
     to: period.to,
     search: searchParams.get('q') ?? '',
     paymentMethodId: numberParam(searchParams.get('method')),
+    isOwingOnly: tab?.tab === 'INVOICES' && searchParams.get('owing') === '1',
   }
 
   function changeParams(change: (params: URLSearchParams) => void) {
@@ -106,6 +107,20 @@ export function OrdersPage() {
             })
           }}
         />
+        {filter.tab === 'INVOICES' && (
+          <button
+            type="button"
+            className="filter-button"
+            aria-pressed={filter.isOwingOnly}
+            onClick={() => {
+              changeParams((params) => {
+                setOrDelete(params, 'owing', filter.isOwingOnly ? '' : '1')
+              })
+            }}
+          >
+            Còn nợ
+          </button>
+        )}
       </div>
       <div className="filter-buttons" role="group" aria-label="Loại đơn">
         {tabs.map((candidate) => (
@@ -203,7 +218,13 @@ function PaymentMethodFilter({
 
 /** "Đang chờ (2)": số đơn lưu tạm, không theo thời gian (M08). */
 function DraftsTabLabel({ filter }: { filter: OrderListFilter }) {
-  const count = useOrderCount({ ...filter, tab: 'DRAFTS', search: '', paymentMethodId: null }).data
+  const count = useOrderCount({
+    ...filter,
+    tab: 'DRAFTS',
+    search: '',
+    paymentMethodId: null,
+    isOwingOnly: false,
+  }).data
   return <>{count === undefined || count === 0 ? 'Đang chờ' : `Đang chờ (${String(count)})`}</>
 }
 
@@ -286,6 +307,12 @@ function OrderListSummaryView({ page, tab }: { page: OrderListPage; tab: OrderLi
               <dd className="amount">{formatMoney(summary.paymentMethodAmount)}</dd>
             </div>
           )}
+          {summary.remainingDebtAmount > 0 && (
+            <div>
+              <dt>Trong đó còn nợ</dt>
+              <dd className="amount danger-amount">{formatMoney(summary.remainingDebtAmount)}</dd>
+            </div>
+          )}
         </dl>
       )
     case 'DRAFTS':
@@ -339,8 +366,16 @@ function OrderRow({ item, tab, timeText, onOpenDraft }: OrderRowProps) {
       <span className="note order-row-meta">
         {timeText} · {customer}
       </span>
-      {extras.length > 0 && (
-        <span className="note order-row-meta order-row-extra">{extras.join(' · ')}</span>
+      {(extras.length > 0 || item.remainingDebt > 0) && (
+        <span className="note order-row-meta order-row-extra">
+          {extras.join(' · ')}
+          {/* Còn nợ chữ đỏ, kèm chữ nói rõ ý nghĩa (M08; 8.1) */}
+          {item.remainingDebt > 0 && (
+            <span className="danger-amount">
+              {extras.length > 0 ? ' · ' : ''}Còn nợ {formatMoney(item.remainingDebt)}
+            </span>
+          )}
+        </span>
       )}
     </>
   )

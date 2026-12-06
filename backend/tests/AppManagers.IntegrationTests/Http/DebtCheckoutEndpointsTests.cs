@@ -54,6 +54,29 @@ public sealed class DebtCheckoutEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Equal(1_500_000, revenue.GetProperty("summary").GetProperty("amount").GetInt64());
     }
 
+    // M08: dòng ghi số còn nợ, lọc "Còn nợ" chỉ còn hoá đơn nợ, tổng có "Trong đó còn nợ"
+    [Fact]
+    public async Task InvoiceListShowsAndFiltersRemainingDebt()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var customerId = await CreateCustomerAsync(owner);
+        var plate = $"51D{Random.Shared.Next(10000, 99999)}";
+        var owing = await CheckoutAsync(owner, CheckoutWithDebt(SampleOrder(Guid.NewGuid().ToString(), setup, licensePlate: plate), 1_500_000, [Cash(setup, 500_000)], customerId));
+        await CheckoutAsync(owner, Checkout(SampleOrder(Guid.NewGuid().ToString(), setup, licensePlate: plate), 1_500_000, [Cash(setup, 1_500_000)]));
+        var listPath = $"{OrdersPath}?tab=INVOICES&from={Today:yyyy-MM-dd}&to={Today:yyyy-MM-dd}&search={plate}";
+
+        var all = await owner.GetJsonAsync(listPath);
+        var owingOnly = await owner.GetJsonAsync($"{listPath}&filter=OWING");
+
+        Assert.Equal(2, all.GetProperty("summary").GetProperty("count").GetInt32());
+        Assert.Equal(1_000_000, all.GetProperty("summary").GetProperty("remainingDebtAmount").GetInt64());
+        var item = Assert.Single(owingOnly.GetProperty("items").EnumerateArray());
+        Assert.Equal(owing.GetProperty("id").GetInt64(), item.GetProperty("id").GetInt64());
+        Assert.Equal(1_000_000, item.GetProperty("remainingDebt").GetInt64());
+        Assert.True(owingOnly.GetProperty("summary").GetProperty("isFiltered").GetBoolean());
+    }
+
     // NT17: kể cả gửi thẳng tới máy chủ, thu ngân không ghi nợ cho khách chưa bật "Cho phép nợ"
     [Fact]
     public async Task CashierCannotRecordDebtForACustomerNotAllowedToOwe()

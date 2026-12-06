@@ -16,6 +16,7 @@ function item(id: number, completedAt: string): OrderListItem {
     cancelledAt: null,
     cancelReason: null,
     paymentMethodNames: ['Tiền mặt'],
+    remainingDebt: 0,
   }
 }
 
