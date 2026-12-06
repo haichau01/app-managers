@@ -92,27 +92,31 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
           }}
         />
       </div>
-      <CategoryTabs
-        categories={catalog.categories}
-        selectedId={categoryId}
-        onSelect={(selectedId) => {
-          changeFilter(categorySearchParam, selectedId === null ? null : String(selectedId))
-        }}
-      />
-      <div className="filter-buttons" role="group" aria-label="Trạng thái">
-        {productStatuses.map((filter) => (
-          <button
-            key={filter}
-            type="button"
-            className="filter-button"
-            aria-pressed={status === filter}
-            onClick={() => {
-              changeFilter(statusSearchParam, filter === 'ON_SALE' ? null : filter)
+      <div className="product-filters">
+        <div className="product-category-filters">
+          <CategoryTabs
+            categories={catalog.categories}
+            selectedId={categoryId}
+            onSelect={(selectedId) => {
+              changeFilter(categorySearchParam, selectedId === null ? null : String(selectedId))
             }}
-          >
-            {productStatusLabel(filter)}
-          </button>
-        ))}
+          />
+        </div>
+        <div className="filter-buttons product-status-filters" role="group" aria-label="Trạng thái">
+          {productStatuses.map((filter) => (
+            <button
+              key={filter}
+              type="button"
+              className="filter-button"
+              aria-pressed={status === filter}
+              onClick={() => {
+                changeFilter(statusSearchParam, filter === 'ON_SALE' ? null : filter)
+              }}
+            >
+              {productStatusLabel(filter)}
+            </button>
+          ))}
+        </div>
       </div>
       <ProductList
         products={pageProducts}

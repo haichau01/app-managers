@@ -206,3 +206,31 @@
 .product-status-control .form-error:empty {
   margin: 0;
 }
+
+/* Điện thoại: thư mục và trạng thái mỗi thứ một hàng như cũ */
+.product-filters,
+.product-category-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* Máy tính: trạng thái cùng hàng thư mục, bên phải; vạch ngăn như phần tài khoản trên menu ngang */
+@media (min-width: 75rem) {
+  .product-filters {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .product-category-filters {
+    flex: 1;
+  }
+
+  .product-status-filters {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    padding-left: 1rem;
+    border-left: 1px solid var(--color-border);
+  }
+}
