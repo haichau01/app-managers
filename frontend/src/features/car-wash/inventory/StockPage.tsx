@@ -5,11 +5,12 @@ import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
+import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { CategoryTabs } from '../catalog/categories/CategoryTabs'
 import { useCategories } from '../catalog/categories/useCategories'
 import { formatStockQuantity, isOutOfStock } from '../common/stockQuantity'
 import type { StockFilter, StockItem, StockListFilter } from './inventoryApi'
-import { stockMovementsPath } from './inventoryPaths'
+import { newStockDocumentPath, stockMovementsPath } from './inventoryPaths'
 import { useStockList } from './useInventory'
 import './inventory.css'
 
@@ -29,6 +30,7 @@ export function StockPage() {
   const [categoryId, setCategoryId] = useState<number | null>(null)
   const [filter, setFilter] = useState<StockFilter>('ALL')
   const categoriesQuery = useCategories()
+  const [notice] = useNoticeFromPreviousPage()
   const listFilter: StockListFilter = {
     search: useDebouncedValue(search, searchDelayMs),
     categoryId,
@@ -38,6 +40,10 @@ export function StockPage() {
   return (
     <div className="inventory-page">
       <PageHeading title="Tồn kho" />
+      {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
+      <p className="form-success" role="status">
+        {notice}
+      </p>
       <div className="field">
         <label className="visually-hidden" htmlFor="stock-search">
           Tìm hàng
@@ -77,6 +83,15 @@ export function StockPage() {
         ))}
       </div>
       <StockList filter={listFilter} />
+      {/* Nhập hàng là nút chính; Kiểm kho nút phụ (8.3: mỗi màn một nút chính) */}
+      <div className="inventory-actions sticky-action">
+        <Link className="button" to={newStockDocumentPath('STOCKTAKE')}>
+          Kiểm kho
+        </Link>
+        <Link className="button-primary" to={newStockDocumentPath('PURCHASE')}>
+          Nhập hàng
+        </Link>
+      </div>
     </div>
   )
 }

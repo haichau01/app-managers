@@ -5,3 +5,19 @@ export const inventoryPath = '/inventory'
 export function stockMovementsPath(productId: number): string {
   return `${inventoryPath}/products/${String(productId)}`
 }
+
+/** M24. Bật theo dõi kho ở M11 mở thẳng phiếu tồn ban đầu của hàng đó. */
+export function newStockDocumentPath(
+  kind: 'PURCHASE' | 'STOCKTAKE' | 'OPENING',
+  productId?: number,
+): string {
+  const query = new URLSearchParams({ kind })
+  if (productId !== undefined) {
+    query.set('productId', String(productId))
+  }
+  return `${inventoryPath}/documents/new?${query.toString()}`
+}
+
+export function stockDocumentPath(stockDocumentId: number): string {
+  return `${inventoryPath}/documents/${String(stockDocumentId)}`
+}

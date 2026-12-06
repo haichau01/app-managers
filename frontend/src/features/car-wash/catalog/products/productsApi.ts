@@ -24,6 +24,10 @@ export interface ProductSummary {
   readonly requiresPriceAtSale: boolean
   /** Giá vốn một đơn vị, dạng chuỗi (K5). */
   readonly costPrice: string
+  /** Đang theo dõi tồn kho: giá vốn tự tính, không sửa tay (mục 6.6). */
+  readonly isStockTracked: boolean
+  /** Tồn kho dạng chuỗi (K5); 0 khi không theo dõi. */
+  readonly stockQuantity: string
   readonly status: ProductStatus
   /** Đã có trong đơn nào chưa: có rồi thì chỉ ngừng bán, không xoá (F06). */
   readonly hasSales: boolean

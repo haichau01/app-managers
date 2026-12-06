@@ -38,6 +38,8 @@ function product(overrides: Partial<ProductSummary>): ProductSummary {
     allowsFractionalQuantity: false,
     requiresPriceAtSale: false,
     costPrice: '0',
+    isStockTracked: false,
+    stockQuantity: '0',
     status: 'ON_SALE',
     hasSales: false,
     ...overrides,

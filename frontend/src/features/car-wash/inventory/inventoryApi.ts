@@ -97,3 +97,88 @@ export const inventoryApi = {
     )
   },
 }
+
+export type StockDocumentKind = 'PURCHASE' | 'STOCKTAKE' | 'OPENING'
+
+/** Một dòng M24. Kiểm kho, tồn ban đầu: `quantity` là số đếm, `bookQuantity` là tồn sổ app đang thấy. */
+export interface StockDocumentLineRequest {
+  readonly productId: number
+  readonly quantity: string
+  /** Kiểm kho không có giá. */
+  readonly unitPrice: number | null
+  /** Chỉ kiểm kho, tồn ban đầu. */
+  readonly bookQuantity: string | null
+}
+
+/** Form M24. Nhà cung cấp, "Trả tiền từ quỹ" chỉ có ở phiếu nhập. */
+export interface StockDocumentRequest {
+  readonly idempotencyKey: string
+  readonly kind: StockDocumentKind
+  readonly supplierName: string | null
+  readonly note: string | null
+  readonly fundId: number | null
+  readonly lines: readonly StockDocumentLineRequest[]
+}
+
+export interface StockDocumentCreated {
+  readonly id: number
+  readonly code: string
+}
+
+export interface StockDocumentLine {
+  readonly productId: number
+  readonly productCode: string
+  readonly productName: string
+  readonly unit: string | null
+  readonly quantity: string
+  readonly bookQuantity: string | null
+  readonly unitPrice: number
+  readonly lineAmount: number
+}
+
+/** Chi tiết phiếu kho, đúng `StockDocumentDetail`. Chỉ phiếu nhập còn hiệu lực mới huỷ được. */
+export interface StockDocumentDetail {
+  readonly id: number
+  readonly code: string
+  readonly kind: StockDocumentKind
+  readonly supplierName: string | null
+  readonly note: string | null
+  readonly totalAmount: number
+  readonly fundId: number | null
+  readonly fundName: string | null
+  readonly fundEntryId: number | null
+  readonly fundEntryCode: string | null
+  readonly createdByName: string
+  readonly createdAt: string
+  readonly status: 'ACTIVE' | 'CANCELLED'
+  readonly cancelReason: string | null
+  readonly cancelledByName: string | null
+  readonly cancelledAt: string | null
+  readonly lines: readonly StockDocumentLine[]
+}
+
+export function stockDocumentQueryKey(stockDocumentId: number) {
+  return [...inventoryQueryKey, 'documents', stockDocumentId] as const
+}
+
+const stockDocumentsPath = '/api/car-wash/stock-documents'
+
+/** Phiếu kho (F45, F46, M24): chỉ chủ tiệm. */
+export const stockDocumentsApi = {
+  get(stockDocumentId: number, signal?: AbortSignal): Promise<StockDocumentDetail> {
+    return httpClient.get<StockDocumentDetail>(
+      `${stockDocumentsPath}/${String(stockDocumentId)}`,
+      signal,
+    )
+  },
+
+  create(request: StockDocumentRequest): Promise<StockDocumentCreated> {
+    return httpClient.post<StockDocumentCreated>(stockDocumentsPath, request)
+  },
+
+  async cancel(stockDocumentId: number, reason: string): Promise<void> {
+    await httpClient.post<undefined>(`${stockDocumentsPath}/${String(stockDocumentId)}/cancel`, {
+      reason,
+    })
+  },
+}

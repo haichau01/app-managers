@@ -120,6 +120,8 @@ const oilProduct = {
   allowsFractionalQuantity: true,
   requiresPriceAtSale: false,
   costPrice: '105000',
+  isStockTracked: true,
+  stockQuantity: '18.5',
   status: 'ON_SALE',
   hasSales: true,
 } satisfies ProductSummary
@@ -179,6 +181,9 @@ describe('lịch sử nhập xuất', () => {
       '/orders/9',
     )
     expect(purchaseRow).toHaveTextContent('Nhập hàng +10 lít')
-    expect(purchaseRow).toHaveTextContent('Phiếu NK000001')
+    expect(screen.getByRole('link', { name: 'Phiếu NK000001' })).toHaveAttribute(
+      'href',
+      '/inventory/documents/3',
+    )
   })
 })

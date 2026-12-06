@@ -9,7 +9,7 @@ import { productNotFoundMessage, useProductFromRoute } from '../catalog/products
 import { formatStockQuantity } from '../common/stockQuantity'
 import { orderDetailPath } from '../sales/salesPaths'
 import type { StockMovement, StockMovementKind } from './inventoryApi'
-import { inventoryPath } from './inventoryPaths'
+import { inventoryPath, stockDocumentPath } from './inventoryPaths'
 import { useStockMovements } from './useInventory'
 import './inventory.css'
 
@@ -117,8 +117,12 @@ function MovementSource({ movement }: { movement: StockMovement }) {
       </Link>
     )
   }
-  if (movement.stockDocumentCode !== null) {
-    return <span>Phiếu {movement.stockDocumentCode}</span>
+  if (movement.stockDocumentId !== null) {
+    return (
+      <Link className="button" to={stockDocumentPath(movement.stockDocumentId)}>
+        Phiếu {movement.stockDocumentCode}
+      </Link>
+    )
   }
   return null
 }

@@ -29,6 +29,8 @@ const saved: ProductSummary = {
   allowsFractionalQuantity: false,
   requiresPriceAtSale: false,
   costPrice: '185000.5',
+  isStockTracked: false,
+  stockQuantity: '0',
   status: 'ON_SALE',
   hasSales: false,
 }

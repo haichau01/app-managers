@@ -112,6 +112,17 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',
   ORDER_NOT_COMPLETED: 'Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm',
+  // Kho (M11, M23, M24)
+  STOCK_NOT_EMPTY: 'Chỉ tắt theo dõi được khi tồn bằng 0. Hãy kiểm kho về 0 trước',
+  EMPTY_STOCK_DOCUMENT: 'Thêm ít nhất một hàng',
+  DUPLICATE_STOCK_LINE: 'Một hàng có hai dòng trong phiếu. Hãy gộp làm một',
+  INVALID_STOCK_UNIT_PRICE: 'Giá một đơn vị là số nguyên từ 0 đến 999.999.999đ',
+  STOCK_NOT_TRACKED: 'Có hàng vừa tắt theo dõi tồn kho. Tải lại rồi bỏ dòng đó',
+  OPENING_STOCK_NOT_ALLOWED:
+    'Hàng này đã có tồn ban đầu hoặc phiếu nhập từ lần bật theo dõi này. Hãy dùng Kiểm kho',
+  STOCK_DOCUMENT_NOT_FOUND: 'Không tìm thấy phiếu kho này',
+  STOCK_DOCUMENT_NOT_PURCHASE: 'Chỉ huỷ được phiếu nhập hàng. Kiểm kho sai thì lập phiếu mới',
+  STOCK_DOCUMENT_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

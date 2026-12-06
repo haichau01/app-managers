@@ -1,6 +1,11 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { productsQueryKey } from '../catalog/products/productsApi'
+import { useRefreshFundEntries } from '../cashbook/useCashbook'
 import {
   inventoryApi,
+  inventoryQueryKey,
+  stockDocumentQueryKey,
+  stockDocumentsApi,
   stockListQueryKey,
   stockMovementsQueryKey,
   type StockListFilter,
@@ -37,4 +42,23 @@ export function useStockMovements(productId: number) {
     getNextPageParam: nextPageOf,
     staleTime: 0,
   })
+}
+
+export function useStockDocument(stockDocumentId: number) {
+  return useQuery({
+    queryKey: stockDocumentQueryKey(stockDocumentId),
+    queryFn: ({ signal }) => stockDocumentsApi.get(stockDocumentId, signal),
+  })
+}
+
+/** Ghi hay huỷ phiếu kho thì tồn, giá vốn, sản phẩm và quỹ (phiếu chi đi kèm) đều đổi: tải lại cả ba. */
+export function useRefreshInventory() {
+  const queryClient = useQueryClient()
+  const refreshFundEntries = useRefreshFundEntries()
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: inventoryQueryKey }),
+      queryClient.invalidateQueries({ queryKey: productsQueryKey }),
+      refreshFundEntries(),
+    ])
 }

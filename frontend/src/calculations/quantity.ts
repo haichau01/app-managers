@@ -1,4 +1,4 @@
-import { parseScaledDecimal } from './money'
+import { parseScaledDecimal, roundedDivision } from './money'
 
 /** Ô số lượng theo bảng quy tắc ở mục 5.3. */
 
@@ -59,4 +59,37 @@ function scaledToText(scaled: bigint): string {
   const whole = scaled / 1_000n
   const fraction = (scaled % 1_000n).toString().padStart(3, '0').replace(/0+$/, '')
   return fraction === '' ? whole.toString() : `${whole.toString()}.${fraction}`
+}
+
+/** Số đếm ở kiểm kho, tồn ban đầu: như số lượng bán nhưng cho phép 0 (M24). */
+export function parseCountedQuantity(typed: string): QuantityParseResult {
+  const text = typed.trim().replace(',', '.')
+  if (parseScaledDecimal(text, quantityDecimalPlaces) === 0n) {
+    return { ok: true, quantity: '0' }
+  }
+  return parseQuantity(typed)
+}
+
+/** Chênh lệch số đếm − tồn sổ (M24); tồn sổ có thể âm. Trả về chuỗi có dấu như JSON của API. */
+export function quantityDifference(counted: string, book: string): string {
+  const difference = signedScaled(counted) - signedScaled(book)
+  const sign = difference < 0n ? '-' : ''
+  return sign + scaledToText(difference < 0n ? -difference : difference)
+}
+
+/** Thành tiền một dòng nhập hàng = làm tròn(số lượng × giá), như StockDocumentLine của máy chủ. */
+export function purchaseLineAmount(quantity: string, unitPrice: number): bigint {
+  return roundedDivision(signedScaled(quantity) * BigInt(unitPrice), 1_000n)
+}
+
+function signedScaled(quantity: string): bigint {
+  const isNegative = quantity.startsWith('-')
+  const scaled = parseScaledDecimal(
+    isNegative ? quantity.slice(1) : quantity,
+    quantityDecimalPlaces,
+  )
+  if (scaled === null) {
+    throw new RangeError(`Số lượng không hợp lệ: ${quantity}`)
+  }
+  return isNegative ? -scaled : scaled
 }
