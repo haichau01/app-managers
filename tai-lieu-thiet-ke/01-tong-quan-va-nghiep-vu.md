@@ -423,7 +423,8 @@ flowchart TD
     H --> I["Quỹ tăng, nợ giảm, doanh thu không đổi"]
 ```
 
-- Khách nợ phải có trong danh sách khách hàng: có tên, và có số điện thoại hoặc biển số.
+- Khách nợ phải có trong danh sách khách hàng: có tên, và có số điện thoại hoặc biển số. Khách đã ngừng dùng thì không ghi nợ được, kể cả chủ tiệm *(Thêm ở 1.23)*.
+- Tên, số điện thoại, biển số trên hoá đơn giữ như người bán nhập ở M04; máy chủ không tự chép từ khách nợ *(Thêm ở 1.23)*.
 - Thu nợ: chọn khách, nhập số tiền, hình thức và tài khoản. App trừ vào **hoá đơn cũ nhất trước**; có thể chọn một hoá đơn cụ thể.
 - Huỷ hoá đơn còn nợ: xoá phần nợ còn lại và hoàn đúng số tiền đã thu, kể cả tiền thu nợ, về đúng quỹ đã nhận.
 

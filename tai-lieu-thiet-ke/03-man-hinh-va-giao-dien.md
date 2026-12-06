@@ -191,7 +191,7 @@ Sản phẩm nhập giá khi bán:
 | Bố cục | Số phải trả → hình thức → các khoản đã nhập → còn thiếu hoặc tiền thối → nút Hoàn tất |
 | Dữ liệu | Hình thức đang dùng; tài khoản nhận tiền; mở màn là điền sẵn tiền mặt bằng số phải trả |
 | Nút | Xem bảng nút bên dưới |
-| Kiểm tra | Theo quy tắc 13–15. Mỗi khoản lớn hơn 0. Chuyển khoản phải có tài khoản. Chỉ một khoản tiền mặt mỗi đơn. Thiếu tiền và chưa bật Ghi nợ thì Hoàn tất mờ. Ghi nợ: bắt buộc chọn khách; thu ngân chỉ chọn được khách "Cho phép nợ". Nợ toàn bộ: xoá số tiền về 0 rồi bật Ghi nợ; khoản 0đ không được lưu |
+| Kiểm tra | Theo quy tắc 13–15. Mỗi khoản lớn hơn 0. Chuyển khoản phải có tài khoản. Chỉ một khoản tiền mặt mỗi đơn. Thiếu tiền và chưa bật Ghi nợ thì Hoàn tất mờ. Ghi nợ: bắt buộc chọn khách; thu ngân chỉ chọn được khách "Cho phép nợ". Nợ toàn bộ: xoá số tiền về 0 rồi bật Ghi nợ; khoản 0đ không được lưu. Đã trả đủ mà vẫn bật Ghi nợ: máy chủ từ chối, báo "Khách đã trả đủ, hãy tắt Ghi nợ" *(Thêm ở 1.23)* |
 | Trạng thái riêng | Đơn 0đ: ẩn phần nhập, nút "Hoàn tất đơn 0đ". Chưa có tài khoản: "Chưa có tài khoản nhận tiền" (chủ tiệm có nút Thêm). Mất kết nối khi đang gửi: "Đang kiểm tra kết quả, đừng thu tiền lần nữa" rồi tự hỏi lại máy chủ bằng mã lần thanh toán; sau 15 giây vẫn mất kết nối thì lưu chờ đồng bộ với cùng mã. Riêng đơn có ghi nợ: "Chưa rõ kết quả, đơn đang chờ xác nhận. Đừng thu tiền lần nữa", chuyển vào M25 theo mục 4.3, không mở M07. Ngoại tuyến: ẩn Ghi nợ, phải thu đủ. Máy khác đã thu: "Đơn đã được thu tiền trên máy khác lúc 13:46. Đừng thu thêm tiền" và nút **Xem hoá đơn**, không mở M07 |
 | Máy tính | Hộp thoại hai cột: tóm tắt đơn và khoản thanh toán |
 

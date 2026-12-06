@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.22 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.23 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,14 @@ Phiên bản 1.22 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.23** (06/12/2026): ba điểm của ghi nợ khi thanh toán. Người dùng chốt ngày 06/12/2026, khi làm giai đoạn 3, bước 4. Chỗ sửa có ghi chú *(Thêm ở 1.23)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T44 | Khách đã ngừng dùng thì không ghi nợ được, kể cả chủ tiệm | Khách ngừng dùng không còn hiện để chọn; nợ mới phải thuộc khách đang theo dõi | Mục 4.8 |
+| T45 | Đã trả đủ mà vẫn bật Ghi nợ: máy chủ từ chối | Không gắn khách nợ vào hoá đơn không có nợ | M06 |
+| T46 | Tên, số điện thoại, biển số trên hoá đơn giữ như người bán nhập; không tự chép từ khách nợ | Hoá đơn ghi đúng điều người bán thấy lúc bán | Mục 4.8 |
 
 **Thay đổi ở phiên bản 1.22** (06/12/2026): giới hạn số tiền ở M13, M14 và chặn phiếu vào quỹ ngừng dùng. Người dùng chốt ngày 06/12/2026, khi làm giai đoạn 3, bước 1–2. Chỗ sửa có ghi chú *(Thêm ở 1.22)*.
 
