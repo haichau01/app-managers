@@ -86,6 +86,8 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
+| Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
+| Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
 
 ## Mã lỗi API chung
 

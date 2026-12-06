@@ -6,18 +6,69 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CarWash.Api.Cashbook;
 
-/// <summary>Phiếu thu, chi, chuyển quỹ tạo tay và huỷ phiếu (M14; F27, F28): chỉ chủ tiệm (bảng 2.2).</summary>
+/// <summary>Giao dịch sổ quỹ (M12), chi tiết phiếu, phiếu tạo tay và huỷ phiếu (M14; F25, F27, F28): chỉ chủ tiệm (bảng 2.2).</summary>
 internal static class FundEntryEndpoints
 {
     public static IEndpointRouteBuilder MapFundEntryEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var fundEntries = endpoints.MapGroup("/fund-entries").RequireAuthorization(AuthorizationPolicies.Owner);
 
+        fundEntries.MapGet("", ListAsync);
+        fundEntries.MapGet("/{fundEntryId:long}", GetAsync);
         fundEntries.MapPost("", CreateAsync);
         fundEntries.MapPost("/{fundEntryId:long}/cancel", CancelAsync);
 
         return endpoints;
     }
+
+    /// <param name="scope">Tab: CASH, BANK_ACCOUNTS hoặc TOTAL.</param>
+    /// <param name="from">Ngày bắt đầu, dạng 2026-12-01, theo giờ Việt Nam.</param>
+    /// <param name="to">Ngày kết thúc, gồm trọn ngày đó.</param>
+    /// <param name="fundId">Lọc một quỹ trong tab.</param>
+    /// <param name="kind">Lọc loại giao dịch, như SALE, OTHER_OUT.</param>
+    /// <param name="page">Trang, từ 1.</param>
+    private static async Task<IResult> ListAsync(
+        string? scope,
+        DateOnly? from,
+        DateOnly? to,
+        long? fundId,
+        string? kind,
+        int? page,
+        FundEntryViewService service,
+        CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (scope is null || !FundScopes.IsKnown(scope))
+        {
+            errors["scope"] = ["Tab là CASH, BANK_ACCOUNTS hoặc TOTAL."];
+        }
+
+        if (from is null || to is null)
+        {
+            errors["query"] = ["Cần ngày from, to."];
+        }
+
+        if (kind is not null && !FundEntryKinds.IsKnown(kind))
+        {
+            errors["kind"] = ["Loại giao dịch không có."];
+        }
+
+        if (page is < 1)
+        {
+            errors["page"] = ["Trang bắt đầu từ 1."];
+        }
+
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var filter = new FundEntryListFilter(scope!, from!.Value, to!.Value, fundId, kind, page ?? 1);
+        return Results.Ok(await service.ListAsync(filter, cancellationToken));
+    }
+
+    private static Task<FundEntryDetail> GetAsync(long fundEntryId, FundEntryViewService service, CancellationToken cancellationToken) =>
+        service.GetAsync(fundEntryId, cancellationToken);
 
     /// <summary>Gửi lại cùng mã chống trùng và cùng nội dung trả phiếu đã ghi, không ghi lần hai (NT19).</summary>
     private static async Task<IResult> CreateAsync(CreateBody body, ManualFundEntryService service, CancellationToken cancellationToken)

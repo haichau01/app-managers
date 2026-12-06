@@ -27,7 +27,7 @@ public sealed class ManualFundEntryService(
     public Task<ManualFundEntryResult> CreateAsync(ManualFundEntryInput input, CancellationToken cancellationToken)
     {
         IdempotencyCheck.EnsureValidKey(input.IdempotencyKey);
-        var kind = ManualFundEntryKinds.ToDomain(input.Kind);
+        var kind = FundEntryKinds.ToDomain(input.Kind);
 
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>

@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Auth.Domain;
 using CarWash.Application.Cashbook;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
@@ -9,6 +10,9 @@ namespace CarWash.Infrastructure.Queries;
 
 internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
 {
+    // Như M08: mỗi lần 50 dòng, nút Xem thêm
+    private const int FundEntryPageSize = 50;
+
     public async Task<IReadOnlyList<FundSummary>> ListFundsAsync(BusinessLine businessLine, CancellationToken cancellationToken)
     {
         var funds = await dbContext.Set<Fund>()
@@ -74,6 +78,89 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             .Where(entry => entry.FundId == fundId)
             .MinAsync(entry => (DateTimeOffset?)entry.OccurredAt, cancellationToken);
 
+    public async Task<FundEntryListPage> ListFundEntriesAsync(
+        IReadOnlyCollection<long> scopeFundIds,
+        IReadOnlyCollection<long> fundIds,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        FundEntryKind? kind,
+        int page,
+        CancellationToken cancellationToken)
+    {
+        var ids = fundIds.ToList();
+        var entries = dbContext.Set<FundEntry>()
+            .AsNoTracking()
+            .Where(entry => ids.Contains(entry.FundId) && entry.OccurredAt >= periodStart && entry.OccurredAt < periodEnd);
+        if (kind is { } selectedKind)
+        {
+            entries = entries.Where(entry => entry.Kind == selectedKind);
+        }
+
+        var totalCount = await entries.CountAsync(cancellationToken);
+        var rows = await WithLinks(entries.OrderByDescending(entry => entry.OccurredAt).ThenByDescending(entry => entry.Id))
+            .Skip((page - 1) * FundEntryPageSize)
+            .Take(FundEntryPageSize)
+            .ToListAsync(cancellationToken);
+        var fundNames = await FundNamesAsync(cancellationToken);
+        var userNames = await UserNamesAsync(rows.Select(row => (long?)row.Entry.CreatedById), cancellationToken);
+
+        var items = rows.Select(row => new FundEntryListItem(
+            row.Entry.Id,
+            row.Entry.Code,
+            EnumDatabaseValues.From(row.Entry.Kind),
+            EnumDatabaseValues.From(row.Entry.Direction),
+            row.Entry.FundId,
+            fundNames[row.Entry.FundId],
+            row.CounterpartFundId is { } counterpartId ? fundNames[counterpartId] : null,
+            row.Entry.Amount,
+            row.Entry.OccurredAt,
+            row.Entry.Description,
+            row.Entry.OrderId,
+            row.InvoiceCode,
+            userNames[row.Entry.CreatedById],
+            EnumDatabaseValues.From(row.Entry.Status),
+            row.CounterpartFundId is { } otherId && scopeFundIds.Contains(otherId))).ToList();
+        return new FundEntryListPage(items, totalCount, page, FundEntryPageSize);
+    }
+
+    public async Task<FundEntryDetail?> FindFundEntryAsync(BusinessLine businessLine, long fundEntryId, CancellationToken cancellationToken)
+    {
+        var row = await WithLinks(dbContext.Set<FundEntry>()
+                .AsNoTracking()
+                .Where(entry => entry.Id == fundEntryId
+                    && dbContext.Set<Fund>().Any(fund => fund.Id == entry.FundId && fund.BusinessLine == businessLine)))
+            .SingleOrDefaultAsync(cancellationToken);
+        if (row is null)
+        {
+            return null;
+        }
+
+        var entry = row.Entry;
+        var fundNames = await FundNamesAsync(cancellationToken);
+        var userNames = await UserNamesAsync([entry.CreatedById, entry.CancelledById], cancellationToken);
+        return new FundEntryDetail(
+            entry.Id,
+            entry.Code,
+            EnumDatabaseValues.From(entry.Kind),
+            EnumDatabaseValues.From(entry.Direction),
+            entry.FundId,
+            fundNames[entry.FundId],
+            row.CounterpartFundId,
+            row.CounterpartFundId is { } counterpartId ? fundNames[counterpartId] : null,
+            entry.Amount,
+            entry.OccurredAt,
+            entry.Description,
+            entry.OrderId,
+            row.InvoiceCode,
+            userNames[entry.CreatedById],
+            entry.CreatedAt,
+            EnumDatabaseValues.From(entry.Status),
+            entry.CancelReason,
+            entry.CancelledById is { } cancelledById ? userNames[cancelledById] : null,
+            entry.CancelledAt,
+            entry.IsManual);
+    }
+
     public async Task<IReadOnlyList<PaymentMethodSummary>> ListPaymentMethodsAsync(CancellationToken cancellationToken)
     {
         var methods = await dbContext.Set<PaymentMethod>()
@@ -98,6 +185,45 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
 
     public Task<bool> PaymentMethodHasPaymentsAsync(long paymentMethodId, CancellationToken cancellationToken) =>
         dbContext.Set<Payment>().AnyAsync(payment => payment.PaymentMethodId == paymentMethodId, cancellationToken);
+
+    // Chuyển quỹ: quỹ bên kia là dòng cùng mã CQ, khác chiều (mục 9.3). Phiếu của đơn: mã hoá đơn để mở M09
+    private IQueryable<FundEntryRow> WithLinks(IQueryable<FundEntry> entries) =>
+        entries.Select(entry => new FundEntryRow
+        {
+            Entry = entry,
+            CounterpartFundId = entry.Kind == FundEntryKind.FundTransfer
+                ? dbContext.Set<FundEntry>()
+                    .Where(other => other.Kind == FundEntryKind.FundTransfer && other.Code == entry.Code && other.Direction != entry.Direction)
+                    .Select(other => (long?)other.FundId)
+                    .FirstOrDefault()
+                : null,
+            InvoiceCode = dbContext.Set<Order>().Where(order => order.Id == entry.OrderId).Select(order => order.InvoiceCode).FirstOrDefault(),
+        });
+
+    // Quỹ của mảng chỉ vài dòng: nạp hết để ghép tên
+    private Task<Dictionary<long, string>> FundNamesAsync(CancellationToken cancellationToken) =>
+        dbContext.Set<Fund>().AsNoTracking().ToDictionaryAsync(fund => fund.Id, fund => fund.Name, cancellationToken);
+
+    // Mục 3.2: mọi chỗ ghi người dùng họ tên đầy đủ
+    private async Task<Dictionary<long, string>> UserNamesAsync(IEnumerable<long?> userIds, CancellationToken cancellationToken)
+    {
+        var ids = userIds.OfType<long>().Distinct().ToList();
+        var users = await dbContext.Set<User>()
+            .AsNoTracking()
+            .Where(user => ids.Contains(user.Id))
+            .Select(user => new { user.Id, user.LastName, user.FirstName })
+            .ToListAsync(cancellationToken);
+        return users.ToDictionary(user => user.Id, user => User.ComposeFullName(user.LastName, user.FirstName));
+    }
+
+    private sealed class FundEntryRow
+    {
+        public FundEntry Entry { get; init; } = null!;
+
+        public long? CounterpartFundId { get; init; }
+
+        public string? InvoiceCode { get; init; }
+    }
 
     private sealed class FundMovementRow
     {

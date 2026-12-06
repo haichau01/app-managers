@@ -78,6 +78,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 1: số dư quỹ theo kỳ `GET /api/car-wash/funds/balances` (ba tab và từng quỹ, `FundBalances` theo 6.1 quy tắc 9, 16, 17; ví dụ 6.3 bằng unit test), sửa số dư ban đầu và ngày bắt đầu `PUT /funds/{id}/opening` có nhật ký; khoảng ngày M18 dùng chung `ReportPeriod`. Số dư ban đầu giới hạn ±999.999.999.999đ (giới hạn kỹ thuật của số JavaScript, tài liệu chưa ghi)
 - [x] Bước 2: phiếu thu, chi, chuyển quỹ làm tay `POST /api/car-wash/fund-entries`, huỷ phiếu `POST /fund-entries/{id}/cancel` (chỉ chủ tiệm, có nhật ký). Chống ghi trùng dùng chung `IdempotencyCheck`: gửi lại cùng nội dung trả phiếu cũ, khác nội dung báo `IDEMPOTENCY_KEY_REUSED` kèm phiếu đã ghi (N31). Ghi phiếu lấy khoá cài đặt quỹ, nên không chạy đua với đổi ngày bắt đầu. Huỷ chuyển quỹ huỷ cả hai đầu; phiếu tự tạo từ đơn không huỷ tay. Số tiền tối đa 999.999.999.999đ như số dư ban đầu (T42)
 - [x] Tài liệu 1.22: người dùng đồng ý giới hạn số tiền (T42) và chặn phiếu vào quỹ ngừng dùng (T43, mã `FUND_INACTIVE`); phiếu đã ghi ở quỹ đó vẫn huỷ được
+- [x] Bước 3: giao dịch sổ quỹ M12 `GET /api/car-wash/fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL&from&to&fundId&kind&page` (mới nhất trước, 50 dòng mỗi trang, có phiếu đã huỷ, đánh dấu chuyển quỹ nằm trọn trong tab để hiện xám) và chi tiết phiếu `GET /fund-entries/{id}` (quỹ bên kia của chuyển quỹ, mã hoá đơn, người huỷ, phiếu tay hay tự tạo). Bốn số tổng vẫn lấy ở `/funds/balances`, nên lọc không đổi tổng
 
 **Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
 

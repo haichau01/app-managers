@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using CarWash.Domain.Cashbook;
 
 namespace CarWash.Application.Cashbook;
 
@@ -22,17 +20,9 @@ public sealed record ManualFundEntryResult(long Id, string Code);
 /// <summary>Loại phiếu tạo tay ở M14, như API nhận (từ vựng, phần "Giá trị enum").</summary>
 public static class ManualFundEntryKinds
 {
-    public const string OtherIn = "OTHER_IN";
-    public const string OtherOut = "OTHER_OUT";
-    public const string FundTransfer = "FUND_TRANSFER";
+    public const string OtherIn = FundEntryKinds.OtherIn;
+    public const string OtherOut = FundEntryKinds.OtherOut;
+    public const string FundTransfer = FundEntryKinds.FundTransfer;
 
     public static bool IsKnown(string kind) => kind is OtherIn or OtherOut or FundTransfer;
-
-    internal static FundEntryKind ToDomain(string kind) => kind switch
-    {
-        OtherIn => FundEntryKind.OtherIn,
-        OtherOut => FundEntryKind.OtherOut,
-        FundTransfer => FundEntryKind.FundTransfer,
-        _ => throw new UnreachableException($"Api phải kiểm tra loại phiếu {kind} bằng IsKnown trước."),
-    };
 }

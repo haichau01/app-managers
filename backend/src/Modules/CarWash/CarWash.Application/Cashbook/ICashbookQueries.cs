@@ -22,6 +22,22 @@ public interface ICashbookQueries
     /// <summary>Giờ của giao dịch sớm nhất của quỹ, kể cả phiếu đã huỷ; trống nếu chưa có.</summary>
     Task<DateTimeOffset?> FirstEntryTimeAsync(long fundId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Giao dịch của <paramref name="fundIds"/> trong kỳ, kể cả phiếu đã huỷ, mới nhất trước, theo trang (từ 1).
+    /// <paramref name="scopeFundIds"/> là các quỹ của tab, để biết chuyển quỹ nào nằm trọn trong tab (6.1 quy tắc 17).
+    /// </summary>
+    Task<FundEntryListPage> ListFundEntriesAsync(
+        IReadOnlyCollection<long> scopeFundIds,
+        IReadOnlyCollection<long> fundIds,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        FundEntryKind? kind,
+        int page,
+        CancellationToken cancellationToken);
+
+    /// <summary>Một phiếu quỹ của mảng; trống nếu không có.</summary>
+    Task<FundEntryDetail?> FindFundEntryAsync(BusinessLine businessLine, long fundEntryId, CancellationToken cancellationToken);
+
     /// <summary>Theo thứ tự rồi theo id; kèm hình thức đã dùng để thu tiền chưa.</summary>
     Task<IReadOnlyList<PaymentMethodSummary>> ListPaymentMethodsAsync(CancellationToken cancellationToken);
 

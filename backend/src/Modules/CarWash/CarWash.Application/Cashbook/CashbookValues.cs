@@ -46,3 +46,29 @@ public static class PaymentMethodKinds
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Api phải kiểm tra loại bằng IsKnown trước."),
     };
 }
+
+/// <summary>Loại giao dịch quỹ như API gửi và nhận (từ vựng, phần "Giá trị enum"), để lọc ở M12.</summary>
+public static class FundEntryKinds
+{
+    public const string Sale = "SALE";
+    public const string DebtCollection = "DEBT_COLLECTION";
+    public const string Refund = "REFUND";
+    public const string StockPurchase = "STOCK_PURCHASE";
+    public const string OtherIn = "OTHER_IN";
+    public const string OtherOut = "OTHER_OUT";
+    public const string FundTransfer = "FUND_TRANSFER";
+
+    public static bool IsKnown(string kind) => kind is Sale or DebtCollection or Refund or StockPurchase or OtherIn or OtherOut or FundTransfer;
+
+    internal static FundEntryKind ToDomain(string kind) => kind switch
+    {
+        Sale => FundEntryKind.Sale,
+        DebtCollection => FundEntryKind.DebtCollection,
+        Refund => FundEntryKind.Refund,
+        StockPurchase => FundEntryKind.StockPurchase,
+        OtherIn => FundEntryKind.OtherIn,
+        OtherOut => FundEntryKind.OtherOut,
+        FundTransfer => FundEntryKind.FundTransfer,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Api phải kiểm tra loại bằng IsKnown trước."),
+    };
+}

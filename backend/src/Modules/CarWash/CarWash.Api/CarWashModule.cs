@@ -22,6 +22,7 @@ public static class CarWashModule
         services.AddScoped<FundAdministrationService>();
         services.AddScoped<CashbookBalanceService>();
         services.AddScoped<ManualFundEntryService>();
+        services.AddScoped<FundEntryViewService>();
         services.AddScoped<PaymentMethodAdministrationService>();
         services.AddScoped<CustomerService>();
         services.AddScoped<SalesCatalogService>();
