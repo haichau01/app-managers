@@ -119,7 +119,13 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
           {errorMessageOf(new ApiError(null, pricing.error))}
         </p>
       )}
-      <SaveDraftError error={saveDraft.error} draft={draft} />
+      <SaveDraftError
+        error={saveDraft.error}
+        draft={draft}
+        onReloaded={() => {
+          saveDraft.reset()
+        }}
+      />
       <div className="cart-actions sticky-action">
         {/* Lưu tạm cần máy chủ: mất mạng thì mờ (M04) */}
         <button
@@ -218,15 +224,22 @@ function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps)
 }
 
 /** Lỗi Lưu tạm, kèm cách làm tiếp: tải lại đơn khi máy khác vừa sửa, tải lại sản phẩm khi giá vừa đổi (M04). */
-function SaveDraftError({ error, draft }: { error: Error | null; draft: DraftOrder }) {
+interface SaveDraftErrorProps {
+  error: Error | null
+  draft: DraftOrder
+  /** Đã tải lại đơn: bỏ câu lỗi cũ. */
+  onReloaded: () => void
+}
+
+function SaveDraftError({ error, draft, onReloaded }: SaveDraftErrorProps) {
   const { replaceDraft, startNewOrder } = useDraftOrder()
   const queryClient = useQueryClient()
+  const orderId = draft.saved?.orderId ?? orderIdOf(error)
   const reload = useMutation({
-    mutationFn: async () => {
-      if (draft.saved === null) {
-        return
-      }
-      replaceDraft(draftFromOrder(draft.userId, await salesApi.get(draft.saved.orderId)))
+    mutationFn: (id: number) => salesApi.get(id),
+    onSuccess: (order) => {
+      replaceDraft(draftFromOrder(draft.userId, order))
+      onReloaded()
     },
   })
   if (error === null) {
@@ -236,13 +249,14 @@ function SaveDraftError({ error, draft }: { error: Error | null; draft: DraftOrd
   return (
     <div className="form-error" role="alert">
       <p>{errorMessageOf(error)}</p>
-      {code === 'ORDER_VERSION_CONFLICT' && (
+      {reload.error && <p>{errorMessageOf(reload.error)}</p>}
+      {code === 'ORDER_VERSION_CONFLICT' && orderId !== null && (
         <button
           type="button"
           className="button"
           disabled={reload.isPending}
           onClick={() => {
-            reload.mutate()
+            reload.mutate(orderId)
           }}
         >
           Tải lại
@@ -266,6 +280,15 @@ function SaveDraftError({ error, draft }: { error: Error | null; draft: DraftOrd
       )}
     </div>
   )
+}
+
+// Lần lưu đầu đã ghi mà máy không nhận phản hồi: đơn trên máy chưa có id, máy chủ gửi kèm id trong lỗi (4.3 trường hợp 5)
+function orderIdOf(error: Error | null): number | null {
+  if (!(error instanceof ApiError)) {
+    return null
+  }
+  const orderId = error.problem.orderId
+  return typeof orderId === 'number' ? orderId : null
 }
 
 /** ⋯ → Huỷ đơn: đơn lưu tạm, lý do không bắt buộc, không ảnh hưởng quỹ và doanh thu (4.4). */

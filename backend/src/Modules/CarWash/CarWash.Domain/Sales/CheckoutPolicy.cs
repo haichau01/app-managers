@@ -36,6 +36,6 @@ public static class CheckoutPolicy
         // Bước 5: đơn lưu tạm có phiên bản khác bản trên máy
         return order.Version == expectedVersion
             ? CheckoutDecision.Proceed
-            : CheckoutDecision.Reject(SalesErrors.OrderVersionConflict());
+            : CheckoutDecision.Reject(SalesErrors.OrderVersionConflict(order.Id));
     }
 }

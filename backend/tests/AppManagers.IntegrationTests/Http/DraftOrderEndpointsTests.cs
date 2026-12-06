@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Auth;
 using AppManagers.IntegrationTests.Database;
@@ -157,6 +158,23 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         Assert.Equal(80_000, edited.GetProperty("lines")[0].GetProperty("unitPrice").GetInt64());
         Assert.Equal(80_000, edited.GetProperty("amountDue").GetInt64());
         Assert.Equal(2, edited.GetProperty("version").GetInt32());
+    }
+
+    // 4.3 trường hợp 5: lần lưu đầu đã ghi mà app không nhận phản hồi, sửa rồi lưu lại thì báo xung đột kèm id để tải lại
+    [Fact]
+    public async Task VersionConflictCarriesTheOrderIdToReload()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var (package, _) = await SampleProductsAsync(owner);
+        var clientOrderId = Guid.NewGuid().ToString();
+        var orderId = (await SaveDraftAsync(owner, Draft(clientOrderId, [Line(package, "1", 100_000)]))).GetProperty("id").GetInt64();
+
+        var response = await owner.SendAsync(HttpMethod.Post, DraftsPath, Draft(clientOrderId, [Line(package, "2", 100_000)]));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal("ORDER_VERSION_CONFLICT", problem.GetProperty("code").GetString());
+        Assert.Equal(orderId, problem.GetProperty("orderId").GetInt64());
     }
 
     // NT03: chỉnh giảm giá trong đơn không đổi giá gốc của sản phẩm

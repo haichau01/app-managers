@@ -30,7 +30,10 @@ public static class SalesErrors
     public const string OrderAlreadyCancelledCode = "ORDER_ALREADY_CANCELLED";
     public const string OrderNotCompletedCode = "ORDER_NOT_COMPLETED";
 
-    /// <summary>Dữ liệu kèm lỗi <see cref="AlreadyPaidCode"/>: hoá đơn để mở và giờ thu, cho câu "lúc 13:46" (4.3 bước 3).</summary>
+    /// <summary>
+    /// Dữ liệu kèm lỗi <see cref="AlreadyPaidCode"/>: hoá đơn để mở và giờ thu, cho câu "lúc 13:46" (4.3 bước 3).
+    /// Lỗi <see cref="OrderVersionConflictCode"/> cũng kèm id đơn để tải lại.
+    /// </summary>
     public const string OrderIdDetail = "orderId";
     public const string CompletedAtDetail = "completedAt";
 
@@ -99,6 +102,17 @@ public static class SalesErrors
 
     public static BusinessRuleException OrderVersionConflict() =>
         new(BusinessRuleKind.Conflict, OrderVersionConflictCode, "Đơn đã thay đổi trên máy khác. Tải lại đơn.");
+
+    /// <summary>
+    /// Đơn đã có trên máy chủ: kèm id để app tải lại được, kể cả khi lần lưu đầu đã ghi mà app không nhận được phản hồi
+    /// (4.3 trường hợp 5, N32).
+    /// </summary>
+    public static BusinessRuleException OrderVersionConflict(long orderId) =>
+        new(
+            BusinessRuleKind.Conflict,
+            OrderVersionConflictCode,
+            "Đơn đã thay đổi trên máy khác. Tải lại đơn.",
+            new Dictionary<string, object?> { [OrderIdDetail] = orderId });
 
     public static BusinessRuleException PriceChanged(long productId) =>
         new(

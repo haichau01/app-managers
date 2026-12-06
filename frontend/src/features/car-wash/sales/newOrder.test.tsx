@@ -125,4 +125,22 @@ describe('lưu tạm', () => {
     expect(await within(cart()).findByText(/Giá sản phẩm vừa đổi/)).toBeInTheDocument()
     expect(within(cart()).getByRole('button', { name: 'Tải lại sản phẩm' })).toBeInTheDocument()
   })
+
+  // 4.3 trường hợp 5: lần lưu đầu đã ghi mà không nhận phản hồi; Tải lại dùng id máy chủ gửi kèm
+  it('xung đột phiên bản khi đơn chưa có trên máy thì tải lại theo id trong lỗi', async () => {
+    fakeApi({
+      [catalogPath]: () => jsonResponse(200, catalog),
+      [draftsPath]: () =>
+        jsonResponse(409, { status: 409, code: 'ORDER_VERSION_CONFLICT', orderId: 7 }),
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, orderDetail()),
+    })
+    renderApp('CASHIER', '/orders/new')
+    await addCarWashTwice()
+
+    fireEvent.click(within(cart()).getByRole('button', { name: 'Lưu tạm' }))
+    fireEvent.click(await within(cart()).findByRole('button', { name: 'Tải lại' }))
+
+    expect(await within(cart()).findByRole('heading', { name: 'Đơn DH000007' })).toBeInTheDocument()
+    expect(within(cart()).queryByText(/Đơn đã thay đổi/)).not.toBeInTheDocument()
+  })
 })

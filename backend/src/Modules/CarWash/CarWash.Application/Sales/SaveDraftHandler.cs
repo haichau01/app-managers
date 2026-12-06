@@ -41,7 +41,7 @@ public sealed class SaveDraftHandler(
 
                 if (input.ExpectedVersion != order.Version)
                 {
-                    throw SalesErrors.OrderVersionConflict();
+                    throw SalesErrors.OrderVersionConflict(order.Id);
                 }
 
                 orders.RemoveLines(order.ReplaceDraft(content, now));
