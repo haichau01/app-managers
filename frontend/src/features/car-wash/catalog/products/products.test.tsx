@@ -117,7 +117,7 @@ describe('danh sách sản phẩm', () => {
     expect(item).toHaveTextContent('90.000đ (gốc 100.000đ)')
   })
 
-  it('chia 50 sản phẩm mỗi trang, bấm Trang sau để xem phần còn lại', async () => {
+  it('chia 50 sản phẩm mỗi trang, bấm Sau để xem phần còn lại', async () => {
     const many = Array.from({ length: 51 }, (_, index) =>
       product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
     )
@@ -129,12 +129,35 @@ describe('danh sách sản phẩm', () => {
 
     await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
     expect(productNames()).toHaveLength(50)
-    expect(screen.getByText('Trang 1/2')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /Trang/ })).toHaveValue('1')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Trang sau ›' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }))
 
     expect(productNames()).toEqual(['Sản phẩm 51'])
-    expect(screen.getByRole('button', { name: 'Trang sau ›' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Sau' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cuối' })).toBeDisabled()
+  })
+
+  it('nhảy tới trang đã chọn, về trang đầu, tới trang cuối', async () => {
+    const many = Array.from({ length: 151 }, (_, index) =>
+      product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
+    )
+    fakeApi({
+      [`GET ${productsPath}`]: () => jsonResponse(200, many),
+      [`GET ${categoriesPath}`]: () => jsonResponse(200, [carWash]),
+    })
+    renderApp('OWNER', '/products')
+    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+
+    fireEvent.change(screen.getByRole('combobox', { name: /Trang/ }), { target: { value: '3' } })
+    expect(productNames()[0]).toBe('Sản phẩm 101')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đầu' }))
+    expect(productNames()[0]).toBe('Sản phẩm 1')
+    expect(screen.getByRole('button', { name: 'Trước' })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cuối' }))
+    expect(productNames()).toEqual(['Sản phẩm 151'])
   })
 
   it('M10 mở M11 lọc thư mục cha: gồm cả thư mục con, nút Thêm tự điền thư mục', async () => {

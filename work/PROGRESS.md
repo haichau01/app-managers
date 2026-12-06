@@ -77,6 +77,8 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 **Sửa giao diện sau khi chủ tiệm thử**
 
+- [x] Thanh chuyển trang (`shared/Pagination`, hiện chỉ M11 dùng): thêm nút **Đầu**, **Cuối** và ô chọn số trang để nhảy thẳng tới trang cần xem. Nút ở giữa, màn hẹp thì xuống hàng
+
 - [x] M11 trên máy tính: danh sách sản phẩm vừa một màn, không cuộn. Số dòng mỗi trang tự tính theo chiều cao cửa sổ (`shared/useRowsThatFitScreen`), đổi cỡ cửa sổ thì tính lại; không vừa thì sang trang sau. Tên và mã dài cắt bớt bằng dấu "…" để mọi dòng cao bằng nhau. Điện thoại giữ 50 dòng mỗi trang và cuộn như cũ. Chưa thử bằng trình duyệt thật
 
 - [x] M11 trên máy tính: nút **Thêm mới sản phẩm** lên góc phải trên cùng (trước đây nằm cuối danh sách dài, không thấy). Danh sách chia 50 sản phẩm mỗi trang, như M15, M21; trang giữ trên đường dẫn, đổi lọc thì về trang 1. Thanh chuyển trang dùng chung `shared/Pagination`

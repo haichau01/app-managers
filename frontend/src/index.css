@@ -212,17 +212,31 @@ select.text-input {
   line-height: 1;
 }
 
-/* Thanh chuyển trang: nút hai bên, số trang ở giữa */
+/* Thanh chuyển trang: nút ở giữa, màn hẹp thì xuống hàng */
 .pagination {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--touch-gap);
 }
 
+.pagination .button {
+  padding: 0 0.875rem;
+  white-space: nowrap;
+}
+
 .pagination-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Ô chọn số trang chỉ rộng vừa số, không kéo dài hết hàng */
+.pagination-select {
+  width: auto;
 }
 
 /* Nút chính cố định dưới màn trên điện thoại, ngay trên menu dưới (8.3). Form ngắn không dùng (T24) */
