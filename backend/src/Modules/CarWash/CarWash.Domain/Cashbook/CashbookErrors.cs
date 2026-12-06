@@ -21,6 +21,8 @@ public static class CashbookErrors
     public const string InvalidFundEntryTimeCode = "INVALID_FUND_ENTRY_TIME";
     public const string SameFundTransferCode = "SAME_FUND_TRANSFER";
     public const string FundInactiveCode = "FUND_INACTIVE";
+    public const string PaymentMethodUnavailableCode = "PAYMENT_METHOD_UNAVAILABLE";
+    public const string NoReceivingAccountCode = "NO_RECEIVING_ACCOUNT";
     public const string FundEntryNotFoundCode = "FUND_ENTRY_NOT_FOUND";
     public const string FundEntryNotManualCode = "FUND_ENTRY_NOT_MANUAL";
     public const string FundEntryAlreadyCancelledCode = "FUND_ENTRY_ALREADY_CANCELLED";
@@ -88,6 +90,12 @@ public static class CashbookErrors
 
     public static BusinessRuleException SameFundTransfer() =>
         new(BusinessRuleKind.Invalid, SameFundTransferCode, "Hai quỹ phải khác nhau.");
+
+    public static BusinessRuleException PaymentMethodUnavailable() =>
+        new(BusinessRuleKind.Conflict, PaymentMethodUnavailableCode, "Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán.");
+
+    public static BusinessRuleException NoReceivingAccount() =>
+        new(BusinessRuleKind.Invalid, NoReceivingAccountCode, "Chưa có tài khoản nhận tiền. Chọn tài khoản hoặc nhờ chủ tiệm thêm.");
 
     public static BusinessRuleException FundInactive() =>
         new(BusinessRuleKind.Conflict, FundInactiveCode, "Quỹ này đã ngừng dùng. Hãy chọn quỹ đang dùng.");

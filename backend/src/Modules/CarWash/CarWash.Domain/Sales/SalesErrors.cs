@@ -27,8 +27,6 @@ public static class SalesErrors
     public const string AmountMismatchCode = "AMOUNT_MISMATCH";
     public const string InvalidPaymentAttemptIdCode = "INVALID_PAYMENT_ATTEMPT_ID";
     public const string PaymentAttemptReusedCode = "PAYMENT_ATTEMPT_REUSED";
-    public const string PaymentMethodUnavailableCode = "PAYMENT_METHOD_UNAVAILABLE";
-    public const string NoReceivingAccountCode = "NO_RECEIVING_ACCOUNT";
     public const string OrderAlreadyCancelledCode = "ORDER_ALREADY_CANCELLED";
     public const string OrderNotCompletedCode = "ORDER_NOT_COMPLETED";
 
@@ -157,12 +155,6 @@ public static class SalesErrors
 
     public static BusinessRuleException PaymentAttemptReused() =>
         new(BusinessRuleKind.Conflict, PaymentAttemptReusedCode, "Mã lần thanh toán đã dùng cho đơn khác. Mở lại màn thanh toán.");
-
-    public static BusinessRuleException PaymentMethodUnavailable() =>
-        new(BusinessRuleKind.Conflict, PaymentMethodUnavailableCode, "Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán.");
-
-    public static BusinessRuleException NoReceivingAccount() =>
-        new(BusinessRuleKind.Invalid, NoReceivingAccountCode, "Chưa có tài khoản nhận tiền. Chọn tài khoản hoặc nhờ chủ tiệm thêm.");
 
     public static BusinessRuleException OrderAlreadyCancelled() =>
         new(BusinessRuleKind.Conflict, OrderAlreadyCancelledCode, "Đơn đã được huỷ trước đó.");
