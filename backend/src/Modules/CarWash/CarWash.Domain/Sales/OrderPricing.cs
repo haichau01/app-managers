@@ -27,11 +27,9 @@ public sealed record OrderPrice(
 /// </summary>
 public static class OrderPricing
 {
-    public const decimal MaxQuantity = 9_999.999m;
     public const decimal MaxPercent = 100m;
 
-    // Số lượng tối đa 3 số lẻ (5.3), phần trăm tối đa 2 số lẻ (5.2): nhân với số này mà còn phần lẻ là quá
-    private const decimal ThreeDecimalPlacesScale = 1_000m;
+    // Phần trăm tối đa 2 số lẻ (5.2): nhân với số này mà còn phần lẻ là quá
     private const decimal TwoDecimalPlacesScale = 100m;
 
     public static OrderPrice Calculate(IReadOnlyList<LinePriceInput> lines, OrderDiscount? orderDiscount)
@@ -50,20 +48,6 @@ public static class OrderPricing
             allocations[index],
             lineAmounts[index] - allocations[index])).ToList();
         return new OrderPrice(linePrices, listAmounts.Sum(), totalLineAmount, orderDiscountAmount, totalLineAmount - orderDiscountAmount);
-    }
-
-    /// <summary>Số lượng lớn hơn 0, tối đa 9.999,999, tối đa 3 số lẻ (5.3); sản phẩm tắt số lượng lẻ thì phải nguyên (F07).</summary>
-    public static void RequireValidQuantity(decimal quantity, bool allowsFractionalQuantity, string productName)
-    {
-        if (quantity <= 0 || quantity > MaxQuantity || quantity * ThreeDecimalPlacesScale % 1 != 0)
-        {
-            throw SalesErrors.InvalidQuantity();
-        }
-
-        if (!allowsFractionalQuantity && quantity % 1 != 0)
-        {
-            throw SalesErrors.FractionalQuantityNotAllowed(productName);
-        }
     }
 
     /// <summary>

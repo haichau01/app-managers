@@ -5,8 +5,6 @@ namespace CarWash.Domain.Sales;
 /// <summary>Mã lỗi khi tính tiền và thanh toán đơn (.claude/glossary.md), câu báo theo M04–M06.</summary>
 public static class SalesErrors
 {
-    public const string InvalidQuantityCode = "INVALID_QUANTITY";
-    public const string FractionalQuantityNotAllowedCode = "FRACTIONAL_QUANTITY_NOT_ALLOWED";
     public const string InvalidLineDiscountCode = "INVALID_LINE_DISCOUNT";
     public const string InvalidUnitPriceCode = "INVALID_UNIT_PRICE";
     public const string OrderDiscountTooLargeCode = "ORDER_DISCOUNT_TOO_LARGE";
@@ -48,15 +46,6 @@ public static class SalesErrors
 
     /// <summary>Tên trường kèm lỗi <see cref="PaymentShortCode"/>: số tiền còn thiếu.</summary>
     public const string ShortfallDetail = "shortfall";
-
-    public static BusinessRuleException InvalidQuantity() =>
-        new(
-            BusinessRuleKind.Invalid,
-            InvalidQuantityCode,
-            $"Số lượng phải lớn hơn 0, tối đa {OrderPricing.MaxQuantity:0.###} và tối đa 3 chữ số sau dấu phẩy.");
-
-    public static BusinessRuleException FractionalQuantityNotAllowed(string productName) =>
-        new(BusinessRuleKind.Invalid, FractionalQuantityNotAllowedCode, $"\"{productName}\" chỉ bán số lượng nguyên.");
 
     public static BusinessRuleException InvalidLineDiscount() =>
         new(

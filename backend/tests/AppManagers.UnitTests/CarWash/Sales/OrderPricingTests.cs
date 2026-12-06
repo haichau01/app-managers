@@ -1,6 +1,7 @@
 using System.Globalization;
 using AppManagers.Shared.Common;
 using AppManagers.UnitTests.Common;
+using CarWash.Domain.Common;
 using CarWash.Domain.Sales;
 
 namespace AppManagers.UnitTests.CarWash.Sales;
@@ -45,7 +46,7 @@ public sealed class OrderPricingTests
     [InlineData("0.001")]
     [InlineData("9999.999")]
     public void FractionalQuantityIsAcceptedWhenTheProductAllowsIt(string quantity) =>
-        OrderPricing.RequireValidQuantity(decimal.Parse(quantity, CultureInfo.InvariantCulture), allowsFractionalQuantity: true, "Nhớt (lít)");
+        QuantityRules.RequireValid(decimal.Parse(quantity, CultureInfo.InvariantCulture), allowsFractionalQuantity: true, "Nhớt (lít)");
 
     // Mục 5.3: lớn hơn 0, tối đa 9.999,999, tối đa 3 chữ số sau dấu phẩy
     [Theory]
@@ -56,9 +57,9 @@ public sealed class OrderPricingTests
     public void QuantityOutsideTheRulesIsRejected(string quantity)
     {
         var error = Assert.Throws<BusinessRuleException>(() =>
-            OrderPricing.RequireValidQuantity(decimal.Parse(quantity, CultureInfo.InvariantCulture), allowsFractionalQuantity: true, "Nhớt"));
+            QuantityRules.RequireValid(decimal.Parse(quantity, CultureInfo.InvariantCulture), allowsFractionalQuantity: true, "Nhớt"));
 
-        Assert.Equal(SalesErrors.InvalidQuantityCode, error.Code);
+        Assert.Equal(QuantityRules.InvalidQuantityCode, error.Code);
     }
 
     // TC F07: sản phẩm tắt số lượng lẻ, nhập 1,5 bị báo lỗi
@@ -66,9 +67,9 @@ public sealed class OrderPricingTests
     public void FractionalQuantityIsRejectedWhenTheProductDoesNotAllowIt()
     {
         var error = Assert.Throws<BusinessRuleException>(() =>
-            OrderPricing.RequireValidQuantity(1.5m, allowsFractionalQuantity: false, "Trọn gói 7"));
+            QuantityRules.RequireValid(1.5m, allowsFractionalQuantity: false, "Trọn gói 7"));
 
-        Assert.Equal(SalesErrors.FractionalQuantityNotAllowedCode, error.Code);
+        Assert.Equal(QuantityRules.FractionalQuantityNotAllowedCode, error.Code);
     }
 
     [Fact]

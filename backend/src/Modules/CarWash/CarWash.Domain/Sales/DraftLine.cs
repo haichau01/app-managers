@@ -1,4 +1,5 @@
 using AppManagers.Shared.Common;
+using CarWash.Domain.Common;
 
 namespace CarWash.Domain.Sales;
 
@@ -36,7 +37,7 @@ public sealed record DraftLine
         LineDiscount? discount,
         string? note)
     {
-        OrderPricing.RequireValidQuantity(quantity, allowsFractionalQuantity, product.ProductName);
+        QuantityRules.RequireValid(quantity, allowsFractionalQuantity, product.ProductName);
         var validNote = NameRules.Normalize(note);
         if (validNote.Length > MaxNoteLength)
         {
