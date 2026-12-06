@@ -236,6 +236,28 @@ describe('chi tiết và huỷ hoá đơn', () => {
     expect(await screen.findByRole('heading', { name: 'Đơn DH000009' })).toBeInTheDocument()
   })
 
+  it('Huỷ và tạo lại bắt sửa số lượng lẻ khi sản phẩm nay chỉ bán số nguyên', async () => {
+    const fractionalLine = { ...savedLine, quantity: '5.5', allowsFractionalQuantity: false }
+    const recreated = orderDetail({ id: 9, orderCode: 'DH000009', lines: [fractionalLine] })
+    fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+      'POST /api/car-wash/orders/7/cancel-and-recreate': () => jsonResponse(200, recreated),
+    })
+    renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ và tạo lại' }))
+    const sheet = screen.getByRole('dialog', { name: 'Huỷ và tạo lại' })
+    fireEvent.change(within(sheet).getByLabelText(/Lý do/), { target: { value: 'Sai giá' } })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' }))
+
+    expect(
+      await screen.findByText('Sản phẩm này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thanh toán' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Lưu tạm' })).toBeDisabled()
+  })
+
   it('Huỷ và tạo lại báo trước khi máy đang có đơn khác chưa xong', async () => {
     await draftOrderStore.save({
       ...createDraftOrder(signedInUserId, 'client-other'),

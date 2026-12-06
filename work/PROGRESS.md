@@ -74,6 +74,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 **Giai đoạn 3: kế hoạch**
 
 - [x] Lập [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md), 12 bước; người dùng chốt 4 câu hỏi của rà giai đoạn 2 và dời xuất file quỹ, công nợ sang giai đoạn 4 (tài liệu 1.21, T41)
+- [x] Q3 rà giai đoạn 2: giỏ hàng báo dòng có số lượng lẻ ở sản phẩm nay chỉ bán số nguyên, làm mờ Lưu tạm và Thanh toán đến khi sửa
 
 **Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
 

@@ -8,6 +8,7 @@ import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import {
   draftFromOrder,
+  needsWholeQuantity,
   priceDraft,
   type DraftOrder,
   type DraftOrderLine,
@@ -37,7 +38,8 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
   const isOnline = useOnlineStatus()
   const pricing = priceDraft(draft)
   const hasLines = draft.lines.length > 0
-  const canPay = hasLines && pricing.ok
+  const hasWholeQuantityError = draft.lines.some(needsWholeQuantity)
+  const canPay = hasLines && pricing.ok && !hasWholeQuantityError
 
   return (
     <section className="cart" aria-label="Giỏ hàng">
@@ -181,6 +183,11 @@ function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps)
         {line.productName}
       </button>
       {line.note && <span className="note cart-line-note">{line.note}</span>}
+      {needsWholeQuantity(line) && (
+        <span className="form-error cart-line-error">
+          Sản phẩm này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.
+        </span>
+      )}
       <span className="cart-line-price">
         {formatMoney(line.unitPrice)}{' '}
         <button type="button" className="discount-chip" onClick={onEdit}>

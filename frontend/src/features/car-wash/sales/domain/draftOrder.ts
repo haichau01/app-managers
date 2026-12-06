@@ -4,7 +4,7 @@ import {
   type OrderDiscount,
   type OrderPricingResult,
 } from '../../../../calculations/orderPricing'
-import { stepQuantity } from '../../../../calculations/quantity'
+import { isWholeQuantity, stepQuantity } from '../../../../calculations/quantity'
 import type { OrderDetail, OrderRequest, SalesProduct } from '../salesApi'
 
 /**
@@ -286,4 +286,12 @@ export function lineDiscountOf(line: OrderDetail['lines'][number]): DraftLineDis
 function emptyToNull(text: string): string | null {
   const trimmed = text.trim()
   return trimmed === '' ? null : trimmed
+}
+
+/**
+ * Dòng có số lượng lẻ mà sản phẩm nay chỉ bán số nguyên, ví dụ đơn Huỷ và tạo lại chép 5,5 lít sau khi chủ tiệm tắt số lượng
+ * lẻ. Người bán phải sửa trước khi lưu hay thu tiền, vì máy chủ sẽ từ chối (mục 5.3).
+ */
+export function needsWholeQuantity(line: DraftOrderLine): boolean {
+  return !line.allowsFractionalQuantity && !isWholeQuantity(line.quantity)
 }
