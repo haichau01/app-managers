@@ -15,4 +15,19 @@ public interface IDebtReceiptRepository
 
     /// <summary>Số còn nợ (6.5 quy tắc 1) của các hoá đơn trong <paramref name="orderIds"/> thuộc khách, chỉ hoá đơn còn nợ.</summary>
     Task<IReadOnlyList<InvoiceDebt>> ListInvoiceDebtsAsync(long customerId, IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken);
+
+    /// <summary>Id các hoá đơn phiếu này trừ vào; trống nếu không có phiếu. Phân bổ không đổi nên đọc được trước khi khoá.</summary>
+    Task<IReadOnlyList<long>?> ListAllocatedOrderIdsAsync(long debtReceiptId, CancellationToken cancellationToken);
+
+    /// <summary>Có theo dõi để sửa, kèm phân bổ. Gọi sau khi khoá phiếu.</summary>
+    Task<DebtReceipt?> FindForChangeAsync(long debtReceiptId, CancellationToken cancellationToken);
+
+    /// <summary>Các hoá đơn đã huỷ trong <paramref name="orderIds"/>. Gọi sau khi khoá các hoá đơn.</summary>
+    Task<IReadOnlyList<long>> ListCancelledOrderIdsAsync(IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Phần tiền thu nợ đã trừ vào hoá đơn ở phiếu còn hiệu lực, để hoàn khi huỷ hoá đơn (6.5 quy tắc 5). Gọi sau khi khoá
+    /// hoá đơn: thu nợ và huỷ phiếu thu nợ đều khoá hoá đơn trước, nên không đổi giữa chừng.
+    /// </summary>
+    Task<IReadOnlyList<CollectedDebt>> ListCollectedDebtsAsync(long orderId, CancellationToken cancellationToken);
 }

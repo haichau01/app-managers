@@ -1,4 +1,5 @@
 using AppManagers.Shared.Common;
+using CarWash.Domain.Common;
 using CarWash.Domain.Receivables;
 
 namespace AppManagers.UnitTests.CarWash.Receivables;
@@ -81,6 +82,28 @@ public sealed class DebtReceiptTests
             DebtReceipt.Collect("TN000001", CustomerId, MethodId, FundId, isCash: true, 100_000, AllocationMode.OldestFirst, null, [], Key, 5, Now));
 
         Assert.Equal(DebtErrors.DebtExceededCode, error.Code);
+    }
+
+    // 6.5 quy tắc 4
+    [Fact]
+    public void ReceiptOnACancelledInvoiceCannotBeCancelled()
+    {
+        var receipt = Collect(isCash: false, 1_200_000);
+
+        var error = Assert.Throws<BusinessRuleException>(() => receipt.Cancel(5, "Thu nhầm", [NewerOrderId], Now));
+
+        Assert.Equal(DebtErrors.ReceiptOnCancelledInvoiceCode, error.Code);
+    }
+
+    [Fact]
+    public void CancellingKeepsTheReceiptWithTheReason()
+    {
+        var receipt = Collect(isCash: false, 1_200_000);
+
+        receipt.Cancel(5, " Thu nhầm ", [], Now);
+
+        Assert.Equal(DocumentStatus.Cancelled, receipt.Status);
+        Assert.Equal("Thu nhầm", receipt.CancelReason);
     }
 
     [Theory]

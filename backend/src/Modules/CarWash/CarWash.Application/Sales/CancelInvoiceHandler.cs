@@ -1,6 +1,7 @@
 using AppManagers.Shared.Abstractions;
 using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
+using CarWash.Application.Receivables;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
 using CarWash.Domain.Sales;
@@ -9,7 +10,7 @@ namespace CarWash.Application.Sales;
 
 /// <summary>
 /// Huỷ hoá đơn và Huỷ và tạo lại (F24, mục 4.4; chỉ chủ tiệm, Api kiểm tra vai trò). Loại khỏi doanh thu ngày bán, tạo phiếu
-/// chi hoàn tiền ngày huỷ ở đúng quỹ đã nhận, giữ đơn và phiếu thu cũ. Hai máy cùng huỷ: chỉ huỷ một lần (N33).
+/// chi hoàn tiền ngày huỷ ở đúng quỹ đã nhận, kể cả tiền thu nợ (6.5 quy tắc 5), giữ đơn và phiếu thu cũ. Hai máy cùng huỷ: chỉ huỷ một lần (N33).
 /// </summary>
 public sealed class CancelInvoiceHandler(
     IUnitOfWork unitOfWork,
@@ -17,6 +18,7 @@ public sealed class CancelInvoiceHandler(
     IOrderRepository orders,
     SoldProducts soldProducts,
     IFundEntryRepository fundEntries,
+    IDebtReceiptRepository debtReceipts,
     ICodeGenerator codeGenerator,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
@@ -28,8 +30,9 @@ public sealed class CancelInvoiceHandler(
             async transactionToken =>
             {
                 var invoice = await LockInvoiceAsync(orderId, transactionToken);
-                var codes = await codeGenerator.IssueAsync(RefundPrefixes(invoice), transactionToken);
-                CancelWithRefunds(invoice, reason, codes, actor, timeProvider.GetUtcNow());
+                var collected = await debtReceipts.ListCollectedDebtsAsync(invoice.Id, transactionToken);
+                var codes = await codeGenerator.IssueAsync(RefundPrefixes(invoice, collected), transactionToken);
+                CancelWithRefunds(invoice, collected, reason, codes, actor, timeProvider.GetUtcNow());
             },
             cancellationToken);
 
@@ -40,6 +43,7 @@ public sealed class CancelInvoiceHandler(
             async transactionToken =>
             {
                 var invoice = await LockInvoiceAsync(orderId, transactionToken);
+                var collected = await debtReceipts.ListCollectedDebtsAsync(invoice.Id, transactionToken);
 
                 // Bậc 6: khoá sản phẩm của các dòng sẽ chép, rồi mới nạp
                 var productIds = invoice.Lines.Select(line => line.ProductId).Distinct().ToList();
@@ -47,9 +51,9 @@ public sealed class CancelInvoiceHandler(
                 var products = await soldProducts.LoadAsync(CurrentBusinessLine, productIds, transactionToken);
 
                 // Bậc 8: mọi mã cấp một lần
-                var codes = await codeGenerator.IssueAsync([Order.OrderCodePrefix, .. RefundPrefixes(invoice)], transactionToken);
+                var codes = await codeGenerator.IssueAsync([Order.OrderCodePrefix, .. RefundPrefixes(invoice, collected)], transactionToken);
                 var now = timeProvider.GetUtcNow();
-                CancelWithRefunds(invoice, reason, [.. codes.Skip(1)], actor, now);
+                CancelWithRefunds(invoice, collected, reason, [.. codes.Skip(1)], actor, now);
 
                 var recreated = Order.RecreateFrom(
                     invoice,
@@ -70,8 +74,9 @@ public sealed class CancelInvoiceHandler(
             },
             cancellationToken);
 
-    private static string[] RefundPrefixes(Order invoice) =>
-        [.. Enumerable.Repeat(FundEntry.PaymentVoucherCodePrefix, invoice.Payments.Count)];
+    // Một phiếu chi cho mỗi khoản thanh toán và mỗi phần thu nợ đã trừ vào hoá đơn (6.5 quy tắc 5)
+    private static string[] RefundPrefixes(Order invoice, IReadOnlyList<CollectedDebt> collected) =>
+        [.. Enumerable.Repeat(FundEntry.PaymentVoucherCodePrefix, invoice.Payments.Count + collected.Count)];
 
     private async Task<Order> LockInvoiceAsync(long orderId, CancellationToken transactionToken)
     {
@@ -86,7 +91,13 @@ public sealed class CancelInvoiceHandler(
         };
     }
 
-    private void CancelWithRefunds(Order invoice, string reason, IReadOnlyList<string> refundCodes, SalesActor actor, DateTimeOffset now)
+    private void CancelWithRefunds(
+        Order invoice,
+        IReadOnlyList<CollectedDebt> collected,
+        string reason,
+        IReadOnlyList<string> refundCodes,
+        SalesActor actor,
+        DateTimeOffset now)
     {
         invoice.CancelInvoice(actor.UserId, reason, now);
         for (var index = 0; index < invoice.Payments.Count; index++)
@@ -103,11 +114,25 @@ public sealed class CancelInvoiceHandler(
                 now));
         }
 
+        for (var index = 0; index < collected.Count; index++)
+        {
+            var debt = collected[index];
+            fundEntries.Add(FundEntry.ForDebtRefund(
+                refundCodes[invoice.Payments.Count + index],
+                debt.FundId,
+                invoice.Id,
+                debt.AllocationId,
+                debt.Amount,
+                invoice.InvoiceCode!,
+                actor.UserId,
+                now));
+        }
+
         auditLogger.Log(
             SalesAudit.CancelInvoiceAction,
             SalesAudit.OrdersTable,
             invoice.Id,
             new { Status = OrderStatuses.Completed },
-            new { invoice.InvoiceCode, Status = OrderStatuses.Cancelled, invoice.CancelReason, RefundAmount = invoice.Payments.Sum(payment => payment.Amount) });
+            new { invoice.InvoiceCode, Status = OrderStatuses.Cancelled, invoice.CancelReason, RefundAmount = invoice.Payments.Sum(payment => payment.Amount) + collected.Sum(debt => debt.Amount) });
     }
 }

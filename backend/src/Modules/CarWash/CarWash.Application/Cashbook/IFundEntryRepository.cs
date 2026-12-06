@@ -14,5 +14,8 @@ public interface IFundEntryRepository
     Task<IReadOnlyList<long>> ListDocumentEntryIdsAsync(long fundEntryId, CancellationToken cancellationToken);
 
     /// <summary>Nạp để sửa, xếp theo id. Gọi sau khi khoá các dòng.</summary>
+    /// <summary>Id phiếu thu quỹ của một phiếu thu nợ; trống nếu không có.</summary>
+    Task<long?> FindIdByDebtReceiptAsync(long debtReceiptId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<FundEntry>> ListForChangeAsync(IReadOnlyCollection<long> fundEntryIds, CancellationToken cancellationToken);
 }

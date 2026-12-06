@@ -144,6 +144,82 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
         Assert.Equal("DEBT_EXCEEDED", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // NT16 đủ ví dụ 6.5: bán ghi nợ 1.000.000đ (trả 500.000đ tiền mặt), thu nợ 600.000đ chuyển khoản, rồi huỷ hoá đơn. Hoàn
+    // 500.000đ tiền mặt và 600.000đ tài khoản ngày huỷ; còn nợ về 0
+    [Fact]
+    public async Task CancellingAnInvoiceRefundsDebtCollectedIntoEachFund()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var (customerId, invoice) = await SellOnDebtAsync(owner, setup);
+        await CollectAsync(owner, TransferCollection(setup, customerId, 600_000));
+
+        var cancelled = await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/{invoice.GetProperty("id").GetInt64()}/cancel-invoice", new { reason = "Nhập sai giá" });
+
+        Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
+        var refunds = (await owner.GetJsonAsync($"{OrdersPath}/{invoice.GetProperty("id").GetInt64()}/fund-entries")).EnumerateArray()
+            .Where(entry => entry.GetProperty("kind").GetString() == "REFUND")
+            .Select(entry => entry.GetProperty("amount").GetInt64())
+            .Order();
+        Assert.Equal([500_000L, 600_000L], refunds);
+        var account = await AccountBalanceAsync(owner, setup.AccountId);
+        Assert.Equal(600_000, account.GetProperty("totalOut").GetInt64());
+        Assert.Equal(0, account.GetProperty("closing").GetInt64());
+        var nothingLeft = await owner.SendAsync(HttpMethod.Post, DebtReceiptsPath, TransferCollection(setup, customerId, 1));
+        Assert.Equal("DEBT_EXCEEDED", await ApiTestClient.ReadErrorCodeAsync(nothingLeft));
+    }
+
+    // 6.5 quy tắc 4: huỷ phiếu thu nợ thì tiền ra khỏi quỹ ở ngày của phiếu và nợ tăng lại; huỷ lần hai bị từ chối (N33)
+    [Fact]
+    public async Task CancellingADebtReceiptRestoresTheDebt()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var (customerId, _) = await SellOnDebtAsync(owner, setup);
+        var receipt = await CollectAsync(owner, TransferCollection(setup, customerId, 600_000));
+        var path = $"{DebtReceiptsPath}/{receipt.GetProperty("id").GetInt64()}/cancel";
+
+        var cancelled = await owner.SendAsync(HttpMethod.Post, path, new { reason = "Thu nhầm khách" });
+        var again = await owner.SendAsync(HttpMethod.Post, path, new { reason = "Thu nhầm khách" });
+
+        Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
+        Assert.Equal(0, (await AccountBalanceAsync(owner, setup.AccountId)).GetProperty("closing").GetInt64());
+        Assert.Equal("DEBT_RECEIPT_ALREADY_CANCELLED", await ApiTestClient.ReadErrorCodeAsync(again));
+        var wholeDebt = await CollectAsync(owner, TransferCollection(setup, customerId, 1_000_000));
+        Assert.Equal(1_000_000, wholeDebt.GetProperty("amount").GetInt64());
+    }
+
+    // 6.5 quy tắc 4: phiếu đã trừ vào hoá đơn đã huỷ thì không huỷ được, vì tiền đã hoàn khi huỷ hoá đơn
+    [Fact]
+    public async Task DebtReceiptOnACancelledInvoiceCannotBeCancelled()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var (customerId, invoice) = await SellOnDebtAsync(owner, setup);
+        var receipt = await CollectAsync(owner, TransferCollection(setup, customerId, 600_000));
+        await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/{invoice.GetProperty("id").GetInt64()}/cancel-invoice", new { reason = "Nhập sai giá" });
+
+        var response = await owner.SendAsync(HttpMethod.Post, $"{DebtReceiptsPath}/{receipt.GetProperty("id").GetInt64()}/cancel", new { reason = "Thu nhầm" });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("DEBT_RECEIPT_ON_CANCELLED_INVOICE", await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+
+    // Bảng 2.2, M22: thu ngân thu nợ được nhưng không huỷ phiếu thu nợ
+    [Fact]
+    public async Task CashierCannotCancelADebtReceipt()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        using var cashier = await _sales.SignInCashierAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var (customerId, _) = await SellOnDebtAsync(owner, setup);
+        var receipt = await CollectAsync(cashier, TransferCollection(setup, customerId, 100_000));
+
+        var response = await cashier.SendAsync(HttpMethod.Post, $"{DebtReceiptsPath}/{receipt.GetProperty("id").GetInt64()}/cancel", new { reason = "Thu nhầm" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
     // Đơn mẫu 1.500.000đ, trả trước 500.000đ tiền mặt, ghi nợ 1.000.000đ (ví dụ 6.5)

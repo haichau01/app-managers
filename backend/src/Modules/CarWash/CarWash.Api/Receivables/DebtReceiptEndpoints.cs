@@ -1,3 +1,4 @@
+using AppManagers.Shared.Auth;
 using CarWash.Application.Receivables;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -5,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CarWash.Api.Receivables;
 
-/// <summary>Thu nợ (F42, M22): cả hai vai trò (bảng 2.2).</summary>
+/// <summary>Thu nợ (F42, M22): cả hai vai trò; huỷ phiếu thu nợ chỉ chủ tiệm (bảng 2.2).</summary>
 internal static class DebtReceiptEndpoints
 {
     public static IEndpointRouteBuilder MapDebtReceiptEndpoints(this IEndpointRouteBuilder endpoints)
@@ -13,6 +14,7 @@ internal static class DebtReceiptEndpoints
         var debtReceipts = endpoints.MapGroup("/debt-receipts");
 
         debtReceipts.MapPost("", CollectAsync);
+        debtReceipts.MapPost("/{debtReceiptId:long}/cancel", CancelAsync).RequireAuthorization(AuthorizationPolicies.Owner);
 
         return endpoints;
     }
@@ -65,6 +67,19 @@ internal static class DebtReceiptEndpoints
             body.AllocationMode == AllocationModes.SingleInvoice ? body.OrderId : null);
         return Results.Ok(await service.CollectAsync(input, cancellationToken));
     }
+
+    /// <summary>Chỉ chủ tiệm (M22).</summary>
+    private static async Task<IResult> CancelAsync(
+        long debtReceiptId,
+        CancelBody? body,
+        DebtReceiptCancellationService service,
+        CancellationToken cancellationToken)
+    {
+        await service.CancelAsync(debtReceiptId, body?.Reason ?? "", cancellationToken);
+        return Results.NoContent();
+    }
+
+    internal sealed record CancelBody(string? Reason);
 
     /// <summary>Form M22. <c>received</c>: tiền mặt khách đưa hoặc số tiền chuyển.</summary>
     internal sealed record CollectBody(

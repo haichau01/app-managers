@@ -72,6 +72,30 @@ public sealed class DebtReceipt
 
     public IReadOnlyList<DebtAllocation> Allocations => _allocations;
 
+    /// <summary>
+    /// Huỷ phiếu thu nợ nhập sai (6.5 quy tắc 4; chỉ chủ tiệm): nợ tăng lại. Không huỷ được nếu phiếu đã trừ vào một hoá đơn đã
+    /// huỷ, vì tiền đó đã hoàn khi huỷ hoá đơn. Use case khoá các hoá đơn và phiếu rồi mới gọi.
+    /// </summary>
+    /// <param name="cancelledOrderIds">Các hoá đơn đã huỷ trong số hoá đơn phiếu này trừ vào.</param>
+    public void Cancel(long cancelledById, string reason, IReadOnlyCollection<long> cancelledOrderIds, DateTimeOffset now)
+    {
+        if (Status == DocumentStatus.Cancelled)
+        {
+            throw DebtErrors.ReceiptAlreadyCancelled();
+        }
+
+        if (_allocations.Any(allocation => cancelledOrderIds.Contains(allocation.OrderId)))
+        {
+            throw DebtErrors.ReceiptOnCancelledInvoice();
+        }
+
+        CancelReason = CancelReasons.RequireForDocument(reason);
+        Status = DocumentStatus.Cancelled;
+        CancelledById = cancelledById;
+        CancelledAt = now;
+        UpdatedAt = now;
+    }
+
     public long Id { get; private set; }
 
     public string Code { get; private set; } = null!;

@@ -15,6 +15,9 @@ public interface ICarWashRowLocks
     /// </summary>
     Task LockOrdersAsync(IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken);
 
+    /// <summary>Bậc 4: khoá một phiếu thu nợ (FOR NO KEY UPDATE), sau các hoá đơn nó trừ vào. Id không có thì bỏ qua.</summary>
+    Task LockDebtReceiptAsync(long debtReceiptId, CancellationToken cancellationToken);
+
     /// <summary>
     /// Bậc 4: khoá các dòng của một phiếu quỹ (hai đầu chuyển quỹ) trong một câu lệnh, theo id, rồi mới đọc trạng thái.
     /// </summary>

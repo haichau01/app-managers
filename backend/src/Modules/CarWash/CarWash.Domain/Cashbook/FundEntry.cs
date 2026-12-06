@@ -98,8 +98,6 @@ public sealed class FundEntry
 
     public const string TransferCodePrefix = "CQ";
     public const int MaxDescriptionLength = 200;
-    public const int MaxCancelReasonLength = 200;
-
     // T42: cùng giới hạn với số dư ban đầu
     public const long MaxManualAmount = Fund.MaxOpeningBalanceMagnitude;
 
@@ -176,19 +174,32 @@ public sealed class FundEntry
             throw CashbookErrors.FundEntryNotManual();
         }
 
+        MarkCancelled(cancelledById, reason, now);
+    }
+
+    /// <summary>
+    /// Huỷ phiếu thu quỹ cùng phiếu thu nợ (6.5 quy tắc 4): loại khỏi quỹ ở ngày của phiếu, như quy tắc 18. Use case huỷ phiếu
+    /// thu nợ khoá phiếu này rồi mới gọi.
+    /// </summary>
+    public void CancelWithDebtReceipt(long cancelledById, string reason, DateTimeOffset now)
+    {
+        if (Kind != FundEntryKind.DebtCollection)
+        {
+            throw new InvalidOperationException("Chỉ phiếu thu nợ mới huỷ theo phiếu thu nợ.");
+        }
+
+        MarkCancelled(cancelledById, reason, now);
+    }
+
+    private void MarkCancelled(long cancelledById, string reason, DateTimeOffset now)
+    {
         if (Status == DocumentStatus.Cancelled)
         {
             throw CashbookErrors.FundEntryAlreadyCancelled();
         }
 
-        var validReason = NameRules.Normalize(reason);
-        if (validReason.Length == 0 || validReason.Length > MaxCancelReasonLength)
-        {
-            throw CashbookErrors.InvalidCancelReason();
-        }
-
+        CancelReason = CancelReasons.RequireForDocument(reason);
         Status = DocumentStatus.Cancelled;
-        CancelReason = validReason;
         CancelledById = cancelledById;
         CancelledAt = now;
         UpdatedAt = now;
@@ -239,6 +250,35 @@ public sealed class FundEntry
             UpdatedAt = now,
         };
     }
+
+    /// <summary>
+    /// Phiếu chi hoàn phần tiền thu nợ đã trừ vào hoá đơn bị huỷ (6.5 quy tắc 5): ngày huỷ, đúng quỹ của phiếu thu nợ, một
+    /// phiếu cho mỗi phân bổ. Phiếu thu nợ giữ nguyên.
+    /// </summary>
+    public static FundEntry ForDebtRefund(
+        string code,
+        long fundId,
+        long orderId,
+        long debtAllocationId,
+        long amount,
+        string invoiceCode,
+        long createdById,
+        DateTimeOffset occurredAt) => new()
+    {
+        Code = code,
+        FundId = fundId,
+        Direction = FundDirection.Out,
+        Kind = FundEntryKind.Refund,
+        Amount = amount,
+        OccurredAt = occurredAt,
+        Description = $"Hoàn tiền thu nợ huỷ {invoiceCode}",
+        OrderId = orderId,
+        DebtAllocationId = debtAllocationId,
+        Status = DocumentStatus.Active,
+        CreatedById = createdById,
+        CreatedAt = occurredAt,
+        UpdatedAt = occurredAt,
+    };
 
     public long Id { get; private set; }
 

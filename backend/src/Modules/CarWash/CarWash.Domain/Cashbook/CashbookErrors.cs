@@ -27,8 +27,6 @@ public static class CashbookErrors
     public const string FundEntryNotManualCode = "FUND_ENTRY_NOT_MANUAL";
     public const string FundEntryAlreadyCancelledCode = "FUND_ENTRY_ALREADY_CANCELLED";
 
-    // Cùng mã với lý do huỷ hoá đơn để app báo một kiểu; phiếu quỹ không đòi tối thiểu 3 ký tự
-    public const string InvalidCancelReasonCode = "INVALID_CANCEL_REASON";
 
     /// <summary>Tên trường kèm lỗi <see cref="FundUsedByPaymentMethodCode"/>: tên hình thức đang dùng tài khoản.</summary>
     public const string PaymentMethodNameDetail = "paymentMethodName";
@@ -111,9 +109,6 @@ public static class CashbookErrors
 
     public static BusinessRuleException FundEntryAlreadyCancelled() =>
         new(BusinessRuleKind.Conflict, FundEntryAlreadyCancelledCode, "Phiếu này đã được huỷ.");
-
-    public static BusinessRuleException InvalidCancelReason() =>
-        new(BusinessRuleKind.Invalid, InvalidCancelReasonCode, $"Lý do huỷ từ 1 đến {FundEntry.MaxCancelReasonLength} ký tự.");
 
     public static BusinessRuleException InvalidDefaultFund() =>
         new(BusinessRuleKind.Invalid, InvalidDefaultFundCode, "Chọn một tài khoản đang dùng để nhận tiền.");

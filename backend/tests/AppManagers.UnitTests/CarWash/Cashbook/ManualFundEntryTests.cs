@@ -131,7 +131,7 @@ public sealed class ManualFundEntryTests
 
         var error = Assert.Throws<BusinessRuleException>(() => entry.Cancel(UserId, " ", Now));
 
-        Assert.Equal(CashbookErrors.InvalidCancelReasonCode, error.Code);
+        Assert.Equal(CancelReasons.InvalidCode, error.Code);
     }
 
     // N33: huỷ lần hai không ghi thêm
