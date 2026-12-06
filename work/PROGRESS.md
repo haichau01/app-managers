@@ -78,7 +78,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 **Sửa giao diện sau khi chủ tiệm thử**
 
 - [x] M11 trên máy tính: nút **Thêm mới sản phẩm** lên góc phải trên cùng (trước đây nằm cuối danh sách dài, không thấy). Danh sách chia 50 sản phẩm mỗi trang, như M15, M21; trang giữ trên đường dẫn, đổi lọc thì về trang 1. Thanh chuyển trang dùng chung `shared/Pagination`
-- [x] M11 trên máy tính: ô tìm và nút **Thêm mới sản phẩm** chung một hàng; ẩn chữ tiêu đề "Sản phẩm" vì menu trên đã tô đậm trang đang mở (trình đọc màn hình vẫn đọc, điện thoại vẫn hiện). Lớp `visually-hidden-on-desktop` dùng chung
+- [x] M11 trên máy tính: ô tìm và nút **Thêm mới sản phẩm** chung một hàng; ẩn chữ tiêu đề "Sản phẩm" vì menu trên đã tô đậm trang đang mở (trình đọc màn hình vẫn đọc, điện thoại vẫn hiện). Lớp `visually-hidden-on-desktop` dùng chung. Ô tìm bỏ nhãn chữ, có kính lúp bên trái (`search-field`). Hàng thư mục cuộn ngang (`filter-scroll`) thẳng mép với các hàng khác
 - [x] Nút quay lại (`BackLink`): dấu ‹ to hơn, cách chữ, chữ đậm, có nền khi rê chuột
 
 **Giai đoạn 3: rà giai đoạn (bước 12)**

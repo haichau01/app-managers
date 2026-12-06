@@ -75,14 +75,13 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
 
   return (
     <div className="product-catalog">
-      <div className="field">
-        <label className="field-label" htmlFor="product-search">
-          Tìm sản phẩm
-        </label>
+      {/* Kính lúp thay nhãn chữ cho gọn; trình đọc màn hình đọc aria-label */}
+      <div className="search-field">
+        <SearchIcon />
         <input
-          id="product-search"
           className="text-input"
           type="search"
+          aria-label="Tìm sản phẩm"
           value={search}
           placeholder="Tên hoặc mã, gõ không dấu cũng được"
           autoComplete="off"
@@ -205,5 +204,15 @@ function PriceText({ product }: { product: ProductSummary }) {
       {formatMoney(product.discountedPrice)}{' '}
       <span className="note">(gốc {formatMoney(product.salePrice)})</span>
     </>
+  )
+}
+
+/** SVG viết thẳng vì chính sách bảo mật chỉ cho ảnh từ máy chủ, chặn ảnh data: */
+function SearchIcon() {
+  return (
+    <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="11" cy="11" r="7" />
+      <line x1="16.5" y1="16.5" x2="21" y2="21" />
+    </svg>
   )
 }
