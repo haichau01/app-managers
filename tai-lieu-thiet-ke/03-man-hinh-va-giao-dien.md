@@ -496,9 +496,9 @@ Máy tính:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Tải file hoặc in; chủ tiệm |
-| Bố cục | Tên báo cáo → thời gian và bộ lọc đang dùng → Excel/PDF → với báo cáo quỹ: Tiền mặt / Tài khoản / Tổng hợp (mặc định chọn cả ba) → **Tải xuống** |
+| Bố cục | Tên báo cáo → thời gian và bộ lọc đang dùng → với báo cáo quỹ: Tiền mặt / Tài khoản / Tổng hợp (mặc định chọn cả ba) → **Tải Excel** → **In hoặc lưu PDF** *(Sửa ở 1.26)* |
 | Dữ liệu | Lấy đúng bộ lọc của màn trước, không chọn lại ở đây |
-| Nút | **Tải xuống** → lưu file. **In** (máy tính) → xem trước bản in |
+| Nút | **Tải Excel** → lưu file. **In hoặc lưu PDF** → mở bản in khổ A4 của báo cáo; trong hộp thoại in chọn máy in, hoặc chọn "Lưu thành PDF" để có file PDF *(Sửa ở 1.26, trước là nút chọn Excel/PDF rồi Tải xuống)* |
 | Kiểm tra | Chọn ít nhất một phần |
 | Trạng thái riêng | "Đang tạo file..."; không có dữ liệu vẫn xuất được file có dòng tổng bằng 0; lỗi thì có nút Thử lại |
 | Máy tính | Hộp thoại; điện thoại mở bảng chia sẻ của máy sau khi tải |

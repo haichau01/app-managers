@@ -19,7 +19,7 @@ Phần này dành cho lập trình viên và admin vận hành. **Admin** là ng
 | Cơ sở dữ liệu | PostgreSQL 17: miễn phí, chạy giống nhau ở máy cá nhân và VPS, hỗ trợ sao lưu liên tục | `[ĐX]` |
 | Đóng gói | Docker Compose, dùng container Linux ở cả hai giai đoạn | `[ĐX]` |
 | Đăng nhập | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`; phiên lưu ở bảng `phien_dang_nhap` | `[ĐX]` |
-| Xuất file | Thư viện Excel và PDF chọn khi làm giai đoạn 3; kiểm tra giấy phép thương mại trước khi dùng | `[ĐX]` |
+| Xuất file | Excel: ClosedXML (MIT). PDF: không dùng thư viện, lưu từ bản in của app qua hộp thoại in của trình duyệt *(Sửa ở 1.26)* | `[ĐX]` |
 
 Backend phục vụ luôn file React đã build, nên cả app chỉ có một địa chỉ và không cần cấu hình CORS.
 

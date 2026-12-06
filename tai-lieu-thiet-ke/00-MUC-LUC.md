@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.25 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.26 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,12 @@ Phiên bản 1.25 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.26** (07/12/2026): PDF lưu từ bản in của app, không dùng thư viện PDF. Người dùng cho tự chốt theo đề xuất ngày 07/12/2026 khi làm giai đoạn 4 ([kế hoạch](../work/2026-12-07-ke-hoach-giai-doan-4.md), D1); **cần người dùng xem lại**. Chỗ sửa có ghi chú *(Sửa ở 1.26)* hoặc *(Thêm ở 1.26)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T50 | M19 có hai nút: **Tải Excel** và **In hoặc lưu PDF**. PDF lưu bằng "Lưu thành PDF" trong hộp thoại in, từ bản in khổ A4 của app; số trang do trình duyệt in | Thư viện PDF miễn phí cho thương mại không còn: PDFsharp/MigraDoc từ bản 6.5 là AGPL, QuestPDF chỉ miễn phí khi doanh thu dưới mức, iText là AGPL. Bản in còn dùng chung cho nút In | M19, mục 10.1, 16.1 |
 
 **Thay đổi ở phiên bản 1.25** (06/12/2026): danh sách dài trên máy tính chia trang vừa một màn. Người dùng chốt ngày 06/12/2026 khi thử M11. Chỗ sửa có ghi chú *(Sửa ở 1.25)*.
 

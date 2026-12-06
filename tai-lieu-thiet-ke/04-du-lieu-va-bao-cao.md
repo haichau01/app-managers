@@ -484,6 +484,8 @@ Phần đầu mọi file: tên tiệm; tên báo cáo; "Từ ngày ... đến ng
 
 File luôn xuất **toàn bộ** dữ liệu theo bộ lọc, không chỉ trang đang xem. Phần doanh thu ghi chú "Đã phân bổ giảm giá cả đơn. Không gồm hoá đơn đã huỷ".
 
+PDF tạo từ bản in của app: người dùng chọn "Lưu thành PDF" trong hộp thoại in của trình duyệt. Số trang do trình duyệt in ở chân trang; tên file PDF gợi ý theo tên file Excel ở dưới *(Thêm ở 1.26)*.
+
 Tên file: `BaoCaoQuy_2026-12-01_2026-12-01.xlsx`, `DoanhThuThuMuc_...`, `DoanhThuHangHoa_...`, `HoaDonTheoHang_SP000014_...`.
 
 ### 10.2 Báo cáo quỹ
