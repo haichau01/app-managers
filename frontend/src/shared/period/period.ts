@@ -1,10 +1,18 @@
 import { formatDate } from '../format/dateTime'
 
 /**
- * Các mục nhanh của M18 có ở giai đoạn 2 (F34: Hôm nay, Tuỳ chỉnh, thêm vài mục dễ). Ngày dạng "2026-12-01" theo giờ
- * Việt Nam, như API nhận.
+ * Các mục nhanh của M18 theo thứ tự trên bảng chọn. Ngày dạng "2026-12-01" theo giờ Việt Nam, như API nhận.
  */
-export const periodPresets = ['TODAY', 'YESTERDAY', 'LAST_7_DAYS', 'THIS_MONTH', 'CUSTOM'] as const
+export const periodPresets = [
+  'TODAY',
+  'YESTERDAY',
+  'THIS_WEEK',
+  'LAST_7_DAYS',
+  'THIS_MONTH',
+  'LAST_MONTH',
+  'ALL_TIME',
+  'CUSTOM',
+] as const
 export type PeriodPreset = (typeof periodPresets)[number]
 
 export interface Period {
@@ -19,8 +27,11 @@ export type CustomPeriodResult =
 const presetNames: Record<PeriodPreset, string> = {
   TODAY: 'Hôm nay',
   YESTERDAY: 'Hôm qua',
+  THIS_WEEK: 'Tuần này',
   LAST_7_DAYS: '7 ngày qua',
   THIS_MONTH: 'Tháng này',
+  LAST_MONTH: 'Tháng trước',
+  ALL_TIME: 'Toàn thời gian',
   CUSTOM: 'Tuỳ chỉnh',
 }
 
@@ -38,12 +49,22 @@ export function presetPeriod(preset: PeriodPreset, today: string): Period {
       const yesterday = addDays(today, -1)
       return { preset, from: yesterday, to: yesterday }
     }
+    case 'THIS_WEEK':
+      // Từ thứ Hai đến hôm nay
+      return { preset, from: addDays(today, -daysSinceMonday(today)), to: today }
     case 'LAST_7_DAYS':
       // Hôm nay và 6 ngày trước đó
       return { preset, from: addDays(today, -6), to: today }
     case 'THIS_MONTH':
       // Từ ngày 1 đến hôm nay
-      return { preset, from: `${today.slice(0, 8)}01`, to: today }
+      return { preset, from: firstOfMonth(today), to: today }
+    case 'LAST_MONTH': {
+      // Trọn tháng trước: từ ngày 1 đến ngày trước ngày 1 tháng này
+      const lastDay = addDays(firstOfMonth(today), -1)
+      return { preset, from: firstOfMonth(lastDay), to: lastDay }
+    }
+    case 'ALL_TIME':
+      return { preset, from: allTimeStart, to: today }
   }
 }
 
@@ -63,6 +84,10 @@ export function customPeriod(from: string, to: string, today: string): CustomPer
 
 /** Chữ trên nút chọn thời gian: tên mục và ngày cụ thể bên cạnh (M18). */
 export function periodLabel(period: Period): string {
+  // Ngày bắt đầu của Toàn thời gian là ngày kỹ thuật, không có ý nghĩa với người dùng
+  if (period.preset === 'ALL_TIME') {
+    return presetName(period.preset)
+  }
   const dates =
     period.from === period.to
       ? formatDate(period.from)
@@ -92,6 +117,18 @@ export function writePeriodParams(params: URLSearchParams, period: Period): void
   }
   params.delete('from')
   params.delete('to')
+}
+
+// Máy chủ nhận từ ngày này; tiệm chưa có dữ liệu nào trước đó (ReportPeriod)
+const allTimeStart = '2000-01-01'
+
+function firstOfMonth(isoDate: string): string {
+  return `${isoDate.slice(0, 8)}01`
+}
+
+// Thứ Hai là 0, Chủ nhật là 6
+function daysSinceMonday(isoDate: string): number {
+  return (new Date(`${isoDate}T00:00:00Z`).getUTCDay() + 6) % 7
 }
 
 // Cộng ngày theo lịch, tính trên giờ UTC để không lệch vì múi giờ của máy

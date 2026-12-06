@@ -15,13 +15,32 @@ describe('mục nhanh', () => {
     ['TODAY', '2026-12-03', '2026-12-03'],
     ['YESTERDAY', '2026-12-02', '2026-12-02'],
     ['LAST_7_DAYS', '2026-11-27', '2026-12-03'],
+    ['THIS_WEEK', '2026-11-30', '2026-12-03'],
     ['THIS_MONTH', '2026-12-01', '2026-12-03'],
+    ['LAST_MONTH', '2026-11-01', '2026-11-30'],
+    ['ALL_TIME', '2000-01-01', '2026-12-03'],
   ] as const)('%s từ %s đến %s', (preset, from, to) => {
     expect(presetPeriod(preset, today)).toEqual({ preset, from, to })
   })
 
   it('hôm qua của ngày 1 là ngày cuối tháng trước', () => {
     expect(presetPeriod('YESTERDAY', '2026-03-01').from).toBe('2026-02-28')
+  })
+
+  it('tuần này vào Chủ nhật bắt đầu từ thứ Hai trước đó', () => {
+    expect(presetPeriod('THIS_WEEK', '2026-12-06').from).toBe('2026-11-30')
+  })
+
+  it('tháng trước của tháng 1 là tháng 12 năm trước', () => {
+    expect(presetPeriod('LAST_MONTH', '2027-01-15')).toEqual({
+      preset: 'LAST_MONTH',
+      from: '2026-12-01',
+      to: '2026-12-31',
+    })
+  })
+
+  it('toàn thời gian chỉ ghi tên, không ghi ngày', () => {
+    expect(periodLabel(presetPeriod('ALL_TIME', today))).toBe('Toàn thời gian')
   })
 })
 
