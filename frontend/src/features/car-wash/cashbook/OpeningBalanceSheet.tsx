@@ -8,6 +8,8 @@ import { Sheet } from '../../../shared/sheet/Sheet'
 import { cashbookApi, type FundSummary } from './cashbookApi'
 import { maxCashbookAmount } from './cashbookLimits'
 import { useRefreshFundEntries } from './useCashbook'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 interface OpeningBalanceSheetProps {
   fund: FundSummary
@@ -26,6 +28,7 @@ interface OpeningRequest {
 export function OpeningBalanceSheet({ fund, onClose }: OpeningBalanceSheetProps) {
   const today = vietnamDateOf(new Date())
   const [digits, setDigits] = useState(String(Math.abs(fund.openingBalance)))
+  const isOnline = useOnlineStatus()
   const [isNegative, setIsNegative] = useState(fund.openingBalance < 0)
   const [startDate, setStartDate] = useState(fund.startDate)
   const [amountError, setAmountError] = useState('')
@@ -105,11 +108,12 @@ export function OpeningBalanceSheet({ fund, onClose }: OpeningBalanceSheetProps)
             {errorMessageOf(save.error)}
           </p>
         )}
+        <OfflineSaveNote isOnline={isOnline} />
         <div className="sheet-actions">
           <button type="button" className="button" onClick={onClose}>
             Đóng
           </button>
-          <button type="submit" className="button-primary" disabled={save.isPending}>
+          <button type="submit" className="button-primary" disabled={!isOnline || save.isPending}>
             {save.isPending ? 'Đang lưu...' : 'Lưu'}
           </button>
         </div>

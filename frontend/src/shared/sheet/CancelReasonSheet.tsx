@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { errorMessageOf } from '../api/errorMessages'
 import { Sheet } from './Sheet'
+import { OfflineSaveNote } from '../network/OfflineSaveNote'
+import { useOnlineStatus } from '../network/useOnlineStatus'
 
 // CancelReasons.MaxLength ở máy chủ: lý do huỷ phiếu 1–200 ký tự (9.3, ly_do_huy)
 const maxReasonLength = 200
@@ -25,6 +27,7 @@ export function CancelReasonSheet({
   onClose,
 }: CancelReasonSheetProps) {
   const [reason, setReason] = useState('')
+  const isOnline = useOnlineStatus()
   const [reasonError, setReasonError] = useState('')
   // Đang gửi thì không đóng: đóng rồi máy chủ báo lỗi thì không ai thấy câu lỗi
   const closeUnlessSending = () => {
@@ -77,11 +80,12 @@ export function CancelReasonSheet({
             {errorMessageOf(error)}
           </p>
         )}
+        <OfflineSaveNote isOnline={isOnline} />
         <div className="sheet-actions">
           <button type="button" className="button" disabled={isPending} onClick={onClose}>
             Ở lại
           </button>
-          <button type="submit" className="button button-danger" disabled={isPending}>
+          <button type="submit" className="button button-danger" disabled={!isOnline || isPending}>
             {isPending ? 'Đang huỷ...' : 'Xác nhận huỷ'}
           </button>
         </div>

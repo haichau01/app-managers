@@ -43,6 +43,8 @@ import {
 } from './stockDocumentForm'
 import { useRefreshInventory } from './useInventory'
 import './inventory.css'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const kinds: readonly { kind: StockDocumentKind; label: string }[] = [
   { kind: 'PURCHASE', label: 'Nhập hàng' },
@@ -128,6 +130,7 @@ interface StockDocumentFormProps {
 function StockDocumentForm({ initialValues, products, funds }: StockDocumentFormProps) {
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu (NT19)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const isOnline = useOnlineStatus()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState<StockDocumentErrors>({ byProductId: {} })
   const [changedProductIds, setChangedProductIds] = useState<readonly number[]>([])
@@ -302,10 +305,11 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
         />
       )}
       <SaveError error={save.error} />
+      <OfflineSaveNote isOnline={isOnline} />
       <button
         type="submit"
         className="button-primary full-width sticky-action"
-        disabled={save.isPending}
+        disabled={!isOnline || save.isPending}
       >
         {savingLabel(save.isPending, isChecking)}
       </button>

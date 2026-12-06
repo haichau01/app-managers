@@ -30,6 +30,8 @@ import { maxCashbookAmount } from './cashbookLimits'
 import { cashbookPath, fundEntryDetailPath } from './cashbookPaths'
 import { useBalances, useRefreshFundEntries } from './useCashbook'
 import './cashbook.css'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const manualKinds: readonly ManualFundEntryKind[] = ['OTHER_IN', 'OTHER_OUT', 'FUND_TRANSFER']
 
@@ -83,6 +85,7 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
   const cashFund = activeFunds.find((item) => item.fund.kind === 'CASH')
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu (M14)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const isOnline = useOnlineStatus()
   const [values, setValues] = useState<FormValues>({
     kind: 'OTHER_OUT',
     amountDigits: '',
@@ -218,10 +221,11 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
       </OptionalField>
       <EntryWarnings values={values} fund={fund} />
       <SaveError error={save.error} />
+      <OfflineSaveNote isOnline={isOnline} />
       <button
         type="submit"
         className="button-primary full-width sticky-action"
-        disabled={save.isPending}
+        disabled={!isOnline || save.isPending}
       >
         {savingLabel(save.isPending, isChecking)}
       </button>

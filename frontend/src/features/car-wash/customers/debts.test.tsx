@@ -73,6 +73,7 @@ const optionsPath = 'GET /api/car-wash/sales/payment-options'
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 // M21 phần nợ (F43)
@@ -232,6 +233,19 @@ describe('thu nợ', () => {
 
     expect(screen.getByText('Chuyển khoản không được vượt số còn nợ')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thu nợ' })).toBeDisabled()
+  })
+
+  // Bảng 4.10: thu nợ chỉ làm khi có mạng; không gửi để khỏi báo nhầm "Chưa rõ đã thu nợ chưa"
+  it('mất mạng thì làm mờ Thu nợ và báo lý do', async () => {
+    fakeApi({
+      [detailPath]: () => jsonResponse(200, lanDetail),
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+    })
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    renderApp('CASHIER', '/customers/5/collect')
+
+    expect(await screen.findByRole('button', { name: 'Thu nợ' })).toBeDisabled()
+    expect(screen.getByText(/Mất mạng: chưa lưu được/)).toBeInTheDocument()
   })
 
   it('nợ vừa đổi trên máy khác thì báo và tải lại số nợ', async () => {

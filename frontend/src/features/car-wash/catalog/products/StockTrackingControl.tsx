@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { isOutOfStock } from '../../common/stockQuantity'
 import { newStockDocumentPath, stockMovementsPath } from '../../inventory/inventoryPaths'
 import { productsApi, type ProductSummary } from './productsApi'
@@ -20,6 +22,7 @@ export function StockTrackingControl({
   const navigate = useNavigate()
   const refreshProducts = useRefreshProducts()
 
+  const isOnline = useOnlineStatus()
   const start = useMutation({
     mutationFn: () => productsApi.startStockTracking(product.id),
     onSuccess: async () => {
@@ -42,7 +45,7 @@ export function StockTrackingControl({
         <button
           type="button"
           className="button full-width"
-          disabled={start.isPending}
+          disabled={!isOnline || start.isPending}
           onClick={() => {
             onNotice('')
             start.mutate()
@@ -51,6 +54,7 @@ export function StockTrackingControl({
           {start.isPending ? 'Đang bật...' : 'Bật theo dõi tồn kho'}
         </button>
         <p className="note">Bật xong thì nhập số đếm thực tế làm tồn ban đầu.</p>
+        <OfflineSaveNote isOnline={isOnline} />
         <p className="form-error" role="alert">
           {error ? errorMessageOf(error) : ''}
         </p>
@@ -68,7 +72,7 @@ export function StockTrackingControl({
       <button
         type="button"
         className="button full-width"
-        disabled={!canStop || stop.isPending}
+        disabled={!isOnline || !canStop || stop.isPending}
         onClick={() => {
           onNotice('')
           stop.mutate()
@@ -77,6 +81,7 @@ export function StockTrackingControl({
         {stop.isPending ? 'Đang tắt...' : 'Tắt theo dõi tồn kho'}
       </button>
       {!canStop && <p className="note">Chỉ tắt được khi tồn bằng 0. Hãy kiểm kho về 0 trước.</p>}
+      <OfflineSaveNote isOnline={isOnline} />
       <p className="form-error" role="alert">
         {error ? errorMessageOf(error) : ''}
       </p>

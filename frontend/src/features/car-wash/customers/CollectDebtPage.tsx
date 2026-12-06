@@ -27,6 +27,8 @@ import { customerDetailPath } from './customersPaths'
 import { previewDebtCollection } from '../../../calculations/debtCollection'
 import { useCustomer, useRefreshCustomers } from './useCustomers'
 import './customers.css'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const debtExceededCode = 'DEBT_EXCEEDED'
 
@@ -92,6 +94,7 @@ function CollectDebtForm({
     options.paymentMethods.find((method) => method.kind === 'CASH') ?? options.paymentMethods[0]
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ thu một lần (NT19)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const isOnline = useOnlineStatus()
   const [mode, setMode] = useState<AllocationMode>(
     fromInvoice === undefined ? 'OLDEST_FIRST' : 'SINGLE_INVOICE',
   )
@@ -306,10 +309,11 @@ function CollectDebtForm({
         </dl>
       )}
       <CollectError error={collect.error} />
+      <OfflineSaveNote isOnline={isOnline} />
       <button
         type="submit"
         className="button-primary full-width sticky-action"
-        disabled={!preview.ok || needsAccount || collect.isPending}
+        disabled={!isOnline || !preview.ok || needsAccount || collect.isPending}
       >
         {savingLabel(collect.isPending, isChecking)}
       </button>
