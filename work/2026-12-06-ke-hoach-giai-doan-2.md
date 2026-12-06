@@ -1,6 +1,6 @@
 # Kế hoạch: giai đoạn 2, bán hàng
 
-Ngày: 06/12/2026. Trạng thái: **đang làm**.
+Ngày: 06/12/2026. Trạng thái: **xong phần code, đã rà** ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật.
 
 Yêu cầu (mục 13.1): F09–F24, F26, F38, F40. Xong khi: NT01, NT02, NT03, NT04, NT08, NT11, NT13, NT14; TC F03, F06, F07, F09, F17; và mọi TC của F trong giai đoạn (T8).
 

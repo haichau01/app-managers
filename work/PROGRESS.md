@@ -9,7 +9,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.20, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)): bước 0–8 (máy chủ) xong; đang làm React (bước 9–13) |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật, chờ trả lời 4 câu hỏi |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -45,7 +45,11 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 6: bỏ `roleUntilLoginExists` ở `frontend/src/app/App.tsx`, lấy vai trò từ phiên; tạo lại router khi đổi người (đăng xuất thì nạp lại trang)
 - [x] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng (máy chủ xong); React đưa 401 về đăng nhập, 403 hiện không có quyền (6f)
 - [x] Bước 6: Đăng xuất là nút gọi POST, không phải trang `/logout`
-- [ ] Giai đoạn 2, 4: đăng xuất hỏi theo N28 (đơn đang nhập, đơn chờ đồng bộ); xoá dữ liệu bán hàng trên máy trừ đơn chờ đồng bộ
+- [x] Giai đoạn 2: đăng xuất hỏi Lưu tạm / Bỏ đơn / Ở lại theo N28, xoá đơn đang nhập trên máy
+- [ ] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28); 401 giữa chừng cũng xoá dữ liệu bán hàng trừ đơn chờ
+- [ ] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng): trùng số điện thoại, chia trang danh sách khách, số lượng lẻ khi tạo lại, tài khoản app chọn ở M06
+- [ ] Giai đoạn 2: thử M03–M09, M20, M21 trên bộ thử bằng phiên thật ở 360 px và 1.200 px, chữ 130%; chạy migration `AddCashMethodFundCheckAndDraftsIndex` trên bộ thử (kiểm tra trước không có hình thức tiền mặt thiếu quỹ)
+- [ ] Bảng trượt: lỗi nhập đưa focus về ô lỗi đầu tiên (`useFieldErrors`); M04 dùng chung bảng huỷ đơn lưu tạm với M09
 - [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
 - [ ] Bước 7: thử M20 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, khoá, đặt lại mật khẩu, nhật ký) ở 360 px và 1.200 px, chữ 130%
 - [ ] Bước 8: thử M10 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, đổi tên, chuyển, ẩn, lên/xuống, xoá) ở 360 px và 1.200 px, chữ 130%
@@ -65,6 +69,18 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 06/12/2026
+
+**Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
+
+- [x] Bước 9: M03, M04, M05; đơn đang nhập lưu IndexedDB qua `DraftOrderProvider` bọc mọi trang (F38); M11 mở từ M03 lưu xong quay về đơn (F09)
+- [x] Bước 10: M06 (các khoản theo quy tắc 13–15, tiền nhanh, đơn 0đ, mã lần thanh toán giữ trong đơn trên máy, mất kết nối thì tự hỏi lại 15 giây), M07
+- [x] Bước 11: M08 (ba tab, tổng, tìm, lọc hình thức, Xem thêm, thu ngân chỉ hôm nay), M18 rút gọn (Hôm nay, Hôm qua, 7 ngày qua, Tháng này, Tuỳ chỉnh), M09 (huỷ đơn lưu tạm, huỷ hoá đơn có số hoàn theo quỹ, Huỷ và tạo lại)
+- [x] Bước 12: M20 Hình thức thanh toán, Tài khoản (phần form của M13); M21 không nợ
+- [x] Bước 13: service worker lưu vỏ app bằng `vite-plugin-pwa` 2.0.0 (MIT); không lưu `/api`
+- [x] Bước 14: rà bằng 5 agent, sửa 13 việc ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)). Đáng kể nhất: sửa giá dòng nhập giá khi bán đã lưu bị giữ giá cũ; đổi loại hình thức chạy đua với thanh toán; đăng xuất để lại thông tin khách trên máy
+- [x] Migration `AddCashMethodFundCheckAndDraftsIndex`. Chưa chạy trên bộ thử
+- 605 test máy chủ, 358 test React qua; lint, kiểu, định dạng, build qua
+- Chưa kiểm tra: chưa mở giao diện trên trình duyệt hay điện thoại thật, chỉ có test jsdom
 
 **Giai đoạn 2, phần máy chủ (bước 0–8), [kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)**
 
