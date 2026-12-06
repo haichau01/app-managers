@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.23 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.24 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.23 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.24** (06/12/2026): huỷ hoá đơn, phiếu nhập của lần theo dõi kho trước. Người dùng chốt ngày 06/12/2026, khi rà giai đoạn 3 ([rà soát](../work/2026-12-06-ra-soat-giai-doan-3.md)). Chỗ sửa có ghi chú *(Thêm ở 1.24)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T47 | Huỷ hoá đơn hay phiếu nhập ghi trước lần bật theo dõi kho gần nhất: không đổi kho. Ví dụ: tồn 10, bán 2, kiểm kho về 0, tắt, bật, tồn ban đầu 5, huỷ hoá đơn cũ thì tồn vẫn 5 | Tồn ban đầu là số đếm thực tế; cộng, trừ biến động của lần theo dõi trước làm tồn sai so với kệ | Mục 6.6 quy tắc 4, 7 |
+| T48 | Huỷ phiếu nhập khi hàng đang tắt theo dõi: không đổi kho, vẫn huỷ phiếu chi đi kèm | Giống huỷ hoá đơn khi tắt theo dõi (quy tắc 4) | Mục 6.6 quy tắc 7 |
 
 **Thay đổi ở phiên bản 1.23** (06/12/2026): ba điểm của ghi nợ khi thanh toán. Người dùng chốt ngày 06/12/2026, khi làm giai đoạn 3, bước 4. Chỗ sửa có ghi chú *(Thêm ở 1.23)*.
 

@@ -309,9 +309,10 @@ Lưu ý: báo cáo doanh thu ngày 01/12 xuất trước khi huỷ sẽ khác b�
 4. Huỷ hoá đơn: cộng lại kho theo giá vốn đã lưu của dòng, tính bình quân như một lần nhập.
    - Chỉ cộng lại đúng số lượng trong biến động `BAN` **của chính hoá đơn đó**. Dòng bán lúc chưa theo dõi kho không có biến động này nên không đổi kho.
    - Hàng đang tắt theo dõi lúc huỷ: không cộng kho.
+   - Biến động bán ghi trước lần bật theo dõi gần nhất: không cộng kho, như NT26. Tồn của lần theo dõi mới bắt đầu từ phiếu tồn ban đầu. *(Thêm ở 1.24)*
 5. Không đủ tồn: cảnh báo, vẫn cho bán; tồn được phép âm. Giá vốn của phần bán âm là giá vốn hiện có, không tính lại về sau.
 6. Kiểm kho: chênh lệch = thực tế − sổ, không đổi giá vốn một đơn vị, không ảnh hưởng doanh thu và lợi nhuận gộp.
-7. Phiếu kho dùng giờ máy chủ, không ghi lùi ngày. Huỷ phiếu nhập: trừ số lượng đã nhập; giá vốn = (tồn × giá vốn − số lượng huỷ × giá nhập) ÷ tồn còn lại. Tồn còn lại không dương hoặc kết quả âm thì giữ giá vốn hiện tại. Phiếu chi đi kèm bị huỷ theo quy tắc 18.
+7. Phiếu kho dùng giờ máy chủ, không ghi lùi ngày. Huỷ phiếu nhập: trừ số lượng đã nhập; giá vốn = (tồn × giá vốn − số lượng huỷ × giá nhập) ÷ tồn còn lại. Tồn còn lại không dương hoặc kết quả âm thì giữ giá vốn hiện tại. Phiếu chi đi kèm bị huỷ theo quy tắc 18. Hàng đang tắt theo dõi, hoặc phiếu nhập ghi trước lần bật theo dõi gần nhất: không đổi kho, vẫn huỷ phiếu chi đi kèm. *(Thêm ở 1.24)*
 8. `[ĐX]` (N29) **Tồn ban đầu** là số đếm thực tế lúc nhập phiếu, kể cả khi đã lỡ bán trước đó. Biến động = số đếm − tồn sổ; giá vốn một đơn vị = giá nhập vào phiếu. Đơn đã bán giữ giá vốn cũ.
    - Mỗi lần bật theo dõi chỉ nhập một lần, và chỉ khi chưa có phiếu nhập hàng còn hiệu lực từ lúc bật. Sau đó dùng phiếu kiểm kho.
    - Ví dụ: bật theo dõi, bán 2 lít (tồn −2), đếm còn 10 lít, giá 200.000đ. Biến động +12, tồn 10, giá vốn 200.000đ.
