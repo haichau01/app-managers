@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
 import { SearchIcon } from '../../../shared/SearchIcon'
-import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
@@ -106,8 +106,8 @@ export function StockPage() {
 }
 
 function StockList({ filter }: { filter: StockListFilter }) {
-  const listQuery = useStockList(filter)
-  const totalStockValue = listQuery.data?.pages[0]?.totalStockValue
+  const list = useStockList(filter)
+  const totalStockValue = list.firstPage?.totalStockValue
   const isUnfiltered =
     filter.search.trim() === '' && filter.categoryId === null && filter.filter === 'ALL'
 
@@ -122,44 +122,27 @@ function StockList({ filter }: { filter: StockListFilter }) {
         </dl>
       )}
       <ScreenStateView
-        state={queryScreenState(listQuery, (data) =>
-          data.pages.every((page) => page.items.length === 0),
-        )}
+        state={list.state}
         emptyMessage={emptyMessageOf(filter)}
-        onRetry={() => {
-          void listQuery.refetch()
-        }}
+        onRetry={list.retry}
       >
-        {(data) => (
-          <ul className="inventory-rows">
-            {data.pages
-              .flatMap((page) => page.items)
-              .map((item) => (
-                <li key={item.productId}>
-                  <StockRow item={item} />
-                </li>
-              ))}
+        {(items) => (
+          <ul ref={list.listRef} className="inventory-rows">
+            {items.map((item) => (
+              <li key={item.productId}>
+                <StockRow item={item} />
+              </li>
+            ))}
           </ul>
         )}
       </ScreenStateView>
       {/* Chưa có hàng nào theo dõi: bật ở M11 (M23, trạng thái riêng) */}
-      {isUnfiltered && listQuery.data?.pages[0]?.totalCount === 0 && (
+      {isUnfiltered && list.firstPage?.totalCount === 0 && (
         <Link className="button full-width" to={productsPath}>
           Mở danh sách sản phẩm
         </Link>
       )}
-      {listQuery.hasNextPage && (
-        <button
-          type="button"
-          className="button full-width"
-          disabled={listQuery.isFetchingNextPage}
-          onClick={() => {
-            void listQuery.fetchNextPage()
-          }}
-        >
-          {listQuery.isFetchingNextPage ? 'Đang tải...' : 'Xem thêm'}
-        </button>
-      )}
+      <PagedListFooter list={list} itemName="hàng" />
     </>
   )
 }
@@ -172,11 +155,18 @@ function StockRow({ item }: { item: StockItem }) {
       <span className="inventory-row-name">
         {item.code} {item.name}
       </span>
-      <span className={isOutOfStock(item.stockQuantity) ? 'inventory-out-of-stock' : undefined}>
+      <span
+        className={
+          isOutOfStock(item.stockQuantity)
+            ? 'inventory-row-stock inventory-out-of-stock'
+            : 'inventory-row-stock'
+        }
+      >
         Tồn {formatStockQuantity(item.stockQuantity, item.unit)}
+        {/* Điện thoại xuống dòng riêng; máy tính cùng ô để mọi hàng cao bằng nhau (8.4) */}
+        {isNegative && <span className="inventory-row-warning">Hãy nhập hàng hoặc kiểm kho</span>}
       </span>
-      {isNegative && <span className="inventory-out-of-stock">Hãy nhập hàng hoặc kiểm kho</span>}
-      <span className="note">
+      <span className="note inventory-row-cost">
         Giá vốn {formatDecimal(item.costPrice)}đ · Giá trị tồn{' '}
         <span className={isNegative ? 'danger-amount' : undefined}>
           {formatMoney(item.stockValue)}

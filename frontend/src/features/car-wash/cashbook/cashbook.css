@@ -199,6 +199,41 @@
   overflow-wrap: anywhere;
 }
 
+/* Máy tính: mỗi giao dịch một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
+@media (min-width: 1200px) {
+  .cashbook-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 1.5fr) 10rem;
+    align-items: center;
+  }
+
+  .cashbook-row-text,
+  .cashbook-row-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cashbook-row-text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .cashbook-row-meta {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .cashbook-row-status {
+    grid-column: 3;
+  }
+
+  .cashbook-row-amount {
+    grid-column: 4;
+    grid-row: 1;
+    text-align: right;
+  }
+}
+
 /* Chuyển quỹ trong tab: xám, có chữ "không tính thu/chi" (M12) */
 .cashbook-row-muted,
 .cashbook-row-muted .cashbook-row-amount {

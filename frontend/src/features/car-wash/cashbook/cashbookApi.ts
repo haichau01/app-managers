@@ -1,4 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient'
+import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
 
 export type FundKind = 'CASH' | 'BANK_ACCOUNT'
 export type PaymentMethodKind = 'CASH' | 'BANK_TRANSFER'
@@ -201,15 +202,15 @@ export const cashbookApi = {
 
   fundEntries(
     filter: FundEntryListFilter,
-    page: number,
+    request: PageRequest,
     signal?: AbortSignal,
   ): Promise<FundEntryListPage> {
     const query = new URLSearchParams({
       scope: filter.scope,
       from: filter.from,
       to: filter.to,
-      page: String(page),
     })
+    setPageParams(query, request)
     if (filter.fundId !== null) {
       query.set('fundId', String(filter.fundId))
     }

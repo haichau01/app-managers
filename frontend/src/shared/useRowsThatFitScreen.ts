@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 // Cùng mốc máy tính với CSS (min-width: 1200px)
 const desktopMinWidth = 1200
@@ -27,45 +27,68 @@ export function rowsThatFit({
   return Math.max(1, Math.floor(available / rowStep))
 }
 
+export interface RowsThatFitScreen {
+  rows: number
+  isDesktop: boolean
+  /** Gắn vào thẻ danh sách (`ul`, `ol`) để đo. */
+  listRef: (list: HTMLElement | null) => void
+}
+
 /**
- * Máy tính: số dòng mỗi trang để danh sách nằm gọn một màn, không phải cuộn.
+ * Máy tính: số dòng mỗi trang để danh sách nằm gọn một màn, không phải cuộn (8.4).
  * Điện thoại cuộn bình thường nên giữ `mobileRows`.
  * Dòng nên cao bằng nhau (chữ dài cắt bớt), vì chỉ đo dòng đầu.
  * Máy tính: đặt luôn chiều cao tối thiểu cho danh sách để phần bên dưới không nhảy lên khi trang ít dòng.
- * `itemCount`: số dòng sau lọc; đổi thì đo lại (danh sách trống có dòng, thanh chuyển trang hiện, ẩn).
  */
-export function useRowsThatFitScreen(
-  listRef: RefObject<HTMLElement | null>,
-  mobileRows: number,
-  itemCount: number,
-): number {
+export function useRowsThatFitScreen(mobileRows: number): RowsThatFitScreen {
   const [rows, setRows] = useState(mobileRows)
-  const [resizeCount, setResizeCount] = useState(0)
+  const [isDesktop, setIsDesktop] = useState(isDesktopWidth)
+  const listElement = useRef<HTMLElement | null>(null)
+  // Danh sách hiện ra, mất đi (đang tải, trống) thì gắn lại theo dõi cỡ
+  const [listMountCount, setListMountCount] = useState(0)
+  // Đổi cỡ cửa sổ hay phần quanh danh sách đổi cao (thanh chuyển trang hiện, ẩn) thì vẽ lại để đo lại
+  const [layoutChangeCount, setLayoutChangeCount] = useState(0)
+  const listRef = useCallback((element: HTMLElement | null) => {
+    listElement.current = element
+    setListMountCount((count) => count + 1)
+  }, [])
 
   useEffect(() => {
     function remeasure() {
-      setResizeCount((count) => count + 1)
+      setIsDesktop(isDesktopWidth())
+      setLayoutChangeCount((count) => count + 1)
     }
     window.addEventListener('resize', remeasure)
+    const parent = listElement.current?.parentElement
+    // jsdom trong test không có ResizeObserver
+    const observer =
+      parent && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(remeasure) : null
+    if (parent) {
+      observer?.observe(parent)
+    }
     return () => {
       window.removeEventListener('resize', remeasure)
+      observer?.disconnect()
     }
-  }, [])
+  }, [listMountCount])
 
-  // Đo trước khi hiện lên màn để không thấy danh sách nhảy. Có cả `rows`: đổi số dòng thì thanh
-  // chuyển trang có thể hiện ra, đo lại một lần; số không đổi thì React dừng
+  // Đo trước khi hiện lên màn để không thấy danh sách nhảy; số không đổi thì React dừng
   useLayoutEffect(() => {
-    const list = listRef.current
+    const list = listElement.current
     const size = measureList(list, mobileRows)
-    // Danh sách trống: chưa đo được, giữ số cũ
+    // Danh sách chưa hiện (đang tải, trống): chưa đo được, giữ số cũ
     if (!list || size === null) {
       return
     }
     list.style.minHeight = size.minHeight
     setRows(size.rows)
-  }, [listRef, mobileRows, itemCount, resizeCount, rows])
+  }, [listMountCount, mobileRows, layoutChangeCount])
 
-  return rows
+  return { rows, isDesktop, listRef }
+}
+
+function isDesktopWidth(): boolean {
+  return window.innerWidth >= desktopMinWidth
 }
 
 interface ListSize {
@@ -75,7 +98,7 @@ interface ListSize {
 }
 
 function measureList(list: HTMLElement | null, mobileRows: number): ListSize | null {
-  if (window.innerWidth < desktopMinWidth) {
+  if (!isDesktopWidth()) {
     return { rows: mobileRows, minHeight: '' }
   }
   const firstRow = list?.firstElementChild
@@ -85,7 +108,11 @@ function measureList(list: HTMLElement | null, mobileRows: number): ListSize | n
   }
   const rowGap = parseFloat(getComputedStyle(list).rowGap) || 0
   const rowStep = firstRow.getBoundingClientRect().height + rowGap
-  const pagination = parent.querySelector('.pagination')
+  // Danh sách đang ẩn (hoặc trình duyệt chưa dàn trang) thì chưa đo được
+  if (rowStep <= 0) {
+    return null
+  }
+  const pagination = parent.querySelector(':scope > .pagination')
   // Chưa có thanh chuyển trang (một trang) thì chừa bằng một dòng
   const paginationHeight = pagination?.getBoundingClientRect().height ?? rowStep
   const parentGap = parseFloat(getComputedStyle(parent).rowGap) || 0

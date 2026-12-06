@@ -48,6 +48,26 @@ describe('khách hàng', () => {
     expect(screen.getByText('Được nợ')).toBeInTheDocument()
   })
 
+  it('máy tính: thanh chuyển trang thay cho Xem thêm, bấm Sau thì tải trang 2', async () => {
+    vi.stubGlobal('innerWidth', 1400)
+    fakeApi({
+      'GET /api/car-wash/customers': () =>
+        jsonResponse(200, { ...customerPage([lan]), totalCount: 120 }),
+      'GET /api/car-wash/customers?page=2': () =>
+        jsonResponse(200, { ...customerPage([walkIn]), totalCount: 120, page: 2 }),
+    })
+    renderApp('CASHIER', '/customers')
+
+    expect(await screen.findByText('Chị Lan')).toBeInTheDocument()
+    expect(screen.getByText(/Đang xem/)).toHaveTextContent('Đang xem 1–50 trong 120 khách')
+    expect(screen.queryByRole('button', { name: 'Xem thêm' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sau' }))
+
+    expect(await screen.findByText('Anh Minh')).toBeInTheDocument()
+    expect(screen.queryByText('Chị Lan')).not.toBeInTheDocument()
+  })
+
   it('thêm khách: kiểm tra số điện thoại, gửi số đã bỏ dấu và biển số viết hoa', async () => {
     const fetchMock = fakeApi({
       'GET /api/car-wash/customers': () => jsonResponse(200, customerPage([])),

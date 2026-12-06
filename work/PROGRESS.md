@@ -77,6 +77,8 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 **Sửa giao diện sau khi chủ tiệm thử**
 
+- [x] Danh sách theo trang ở máy tính (tài liệu 1.25, mục 8.4): M08 đơn hàng, M12 sổ quỹ, M21 khách, M23 tồn kho, lịch sử nhập xuất dùng thanh chuyển trang như M11, mỗi trang vừa một màn. API danh sách nhận `pageSize` (1–100, mặc định 50). M08, M12 trên máy tính bỏ tiêu đề ngày, thêm ngày giờ vào từng hàng. Mỗi hàng một dòng chữ, các cột thẳng. Điện thoại giữ Xem thêm; nhật ký M20 giữ Xem thêm. Chọn khách nợ ở M06 chỉ lấy trang đầu (`useCustomerSearch`). Chưa thử bằng trình duyệt thật
+
 - [x] Thanh chuyển trang: ô chọn số trang thành ô gõ số (vừa 4 chữ số, căn giữa). Enter hoặc bấm ra ngoài thì chuyển; gõ quá số trang thì về trang cuối, gõ chữ hoặc để trống thì giữ trang đang xem
 
 - [x] Thanh chuyển trang: mũi tên cách chữ; Đầu + Trước, Sau + Cuối ghép thành hai cụm liền viền; nút mờ chữ xám nền trang

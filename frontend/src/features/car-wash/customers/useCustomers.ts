@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { defaultPageSize, usePagedList } from '../../../shared/usePagedList'
 import { isValidPhoneDigits } from '../common/contactRules'
 import { ordersQueryKey } from '../sales/salesApi'
 import {
@@ -10,14 +11,21 @@ import {
   type CustomerListFilter,
 } from './customersApi'
 
-/** M21: từng trang 50 khách, bấm Xem thêm để tải trang sau (như M08). */
+/** M21 theo trang (8.4): máy tính vừa một màn, điện thoại Xem thêm. */
 export function useCustomerList(filter: CustomerListFilter) {
-  return useInfiniteQuery({
+  return usePagedList({
     queryKey: customerListQueryKey(filter),
-    queryFn: ({ pageParam, signal }) => customersApi.list(filter, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.totalCount ? lastPage.page + 1 : undefined,
+    fetchPage: (request, signal) => customersApi.list(filter, request, signal),
+    totalCountOf: (page) => page.totalCount,
+  })
+}
+
+/** Tìm khách để chọn (khách nợ ở M06): trang đầu là đủ, không thấy thì gõ thêm. */
+export function useCustomerSearch(filter: CustomerListFilter) {
+  return useQuery({
+    queryKey: [...customerListQueryKey(filter), 'search'],
+    queryFn: ({ signal }) =>
+      customersApi.list(filter, { page: 1, pageSize: defaultPageSize }, signal),
   })
 }
 

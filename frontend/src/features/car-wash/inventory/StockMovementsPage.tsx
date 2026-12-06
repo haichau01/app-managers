@@ -4,6 +4,7 @@ import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatDecimal } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { productNotFoundMessage, useProductFromRoute } from '../catalog/products/useProducts'
 import { formatStockQuantity } from '../common/stockQuantity'
@@ -49,43 +50,26 @@ export function StockMovementsPage() {
 }
 
 function MovementList({ productId, unit }: { productId: number; unit: string | null }) {
-  const listQuery = useStockMovements(productId)
+  const list = useStockMovements(productId)
 
   return (
     <>
       <ScreenStateView
-        state={queryScreenState(listQuery, (data) =>
-          data.pages.every((page) => page.items.length === 0),
-        )}
+        state={list.state}
         emptyMessage="Chưa có lần nhập xuất nào"
-        onRetry={() => {
-          void listQuery.refetch()
-        }}
+        onRetry={list.retry}
       >
-        {(data) => (
-          <ul className="inventory-rows" aria-label="Lịch sử nhập xuất">
-            {data.pages
-              .flatMap((page) => page.items)
-              .map((movement) => (
-                <li key={movement.id} className="inventory-movement">
-                  <MovementRow movement={movement} unit={unit} />
-                </li>
-              ))}
+        {(items) => (
+          <ul ref={list.listRef} className="inventory-rows" aria-label="Lịch sử nhập xuất">
+            {items.map((movement) => (
+              <li key={movement.id} className="inventory-movement">
+                <MovementRow movement={movement} unit={unit} />
+              </li>
+            ))}
           </ul>
         )}
       </ScreenStateView>
-      {listQuery.hasNextPage && (
-        <button
-          type="button"
-          className="button full-width"
-          disabled={listQuery.isFetchingNextPage}
-          onClick={() => {
-            void listQuery.fetchNextPage()
-          }}
-        >
-          {listQuery.isFetchingNextPage ? 'Đang tải...' : 'Xem thêm'}
-        </button>
-      )}
+      <PagedListFooter list={list} itemName="lần nhập xuất" />
     </>
   )
 }
@@ -99,8 +83,8 @@ function MovementRow({ movement, unit }: { movement: StockMovement; unit: string
         {movementKindLabels[movement.kind]} {isAdded ? '+' : ''}
         {formatStockQuantity(movement.quantity, unit)}
       </span>
-      <span className="note">{formatDateTime(movement.createdAt)}</span>
-      <span>
+      <span className="note inventory-movement-time">{formatDateTime(movement.createdAt)}</span>
+      <span className="inventory-movement-after">
         Tồn sau {formatStockQuantity(movement.stockQuantityAfter, unit)} · Giá vốn{' '}
         {formatDecimal(movement.costPriceAfter)}đ
       </span>

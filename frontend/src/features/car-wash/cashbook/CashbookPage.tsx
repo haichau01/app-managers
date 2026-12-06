@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
-import { formatTime, vietnamDateOf } from '../../../shared/format/dateTime'
+import { formatDateTime, formatTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { PageHeading } from '../../../shared/PageHeading'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
 import {
@@ -9,6 +9,7 @@ import {
   writePeriodParams,
   type Period,
 } from '../../../shared/period/period'
+import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
@@ -198,47 +199,43 @@ function EntryFilters({ filter, funds, onChange }: EntryFiltersProps) {
 }
 
 function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: string }) {
-  const listQuery = useFundEntryList(filter)
+  const list = useFundEntryList(filter)
   return (
     <>
       <ScreenStateView
-        state={queryScreenState(listQuery, (data) =>
-          data.pages.every((page) => page.items.length === 0),
-        )}
+        state={list.state}
         emptyMessage="Không có giao dịch trong thời gian này"
-        onRetry={() => {
-          void listQuery.refetch()
-        }}
+        onRetry={list.retry}
       >
-        {(data) => (
-          <div className="cashbook-days">
-            {groupByDay(data.pages.flatMap((page) => page.items)).map((group) => (
-              <section key={group.date} aria-label={dayHeading(group.date, today)}>
-                <h2 className="cashbook-day-heading">{dayHeading(group.date, today)}</h2>
-                <ul className="cashbook-rows">
-                  {group.items.map((entry) => (
-                    <li key={entry.id}>
-                      <FundEntryRow entry={entry} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        )}
+        {(entries) =>
+          list.isDesktop ? (
+            // Máy tính: mỗi giao dịch một hàng có ngày giờ, không có tiêu đề ngày, để vừa một màn (8.4)
+            <ul ref={list.listRef} className="cashbook-rows" aria-label="Giao dịch">
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <FundEntryRow entry={entry} timeText={formatDateTime(entry.occurredAt)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="cashbook-days">
+              {groupByDay(entries).map((group) => (
+                <section key={group.date} aria-label={dayHeading(group.date, today)}>
+                  <h2 className="cashbook-day-heading">{dayHeading(group.date, today)}</h2>
+                  <ul className="cashbook-rows">
+                    {group.items.map((entry) => (
+                      <li key={entry.id}>
+                        <FundEntryRow entry={entry} timeText={formatTime(entry.occurredAt)} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )
+        }
       </ScreenStateView>
-      {listQuery.hasNextPage && (
-        <button
-          type="button"
-          className="button full-width"
-          disabled={listQuery.isFetchingNextPage}
-          onClick={() => {
-            void listQuery.fetchNextPage()
-          }}
-        >
-          {listQuery.isFetchingNextPage ? 'Đang tải...' : 'Xem thêm'}
-        </button>
-      )}
+      <PagedListFooter list={list} itemName="giao dịch" />
     </>
   )
 }
@@ -247,7 +244,7 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
  * Nội dung, giờ, người tạo, mã phiếu, quỹ, số tiền (M12). Phiếu của hoá đơn mở M09, phiếu khác mở chi tiết phiếu.
  * Phiếu đã huỷ gạch ngang (F27); chuyển quỹ trong tab hiện xám, ghi "không tính thu/chi".
  */
-function FundEntryRow({ entry }: { entry: FundEntryListItem }) {
+function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText: string }) {
   const isCancelled = entry.status === 'CANCELLED'
   const amountClass = entry.direction === 'IN' ? 'positive-amount' : 'negative-amount'
   const rowClass = [
@@ -257,7 +254,11 @@ function FundEntryRow({ entry }: { entry: FundEntryListItem }) {
   ]
     .filter(Boolean)
     .join(' ')
-  const meta = [formatTime(entry.occurredAt), entry.createdByName, entry.code, entry.fundName]
+  const meta = [timeText, entry.createdByName, entry.code, entry.fundName]
+  const statusNotes = [
+    entry.isInternalTransfer && 'Chuyển quỹ, không tính thu/chi',
+    isCancelled && 'Đã huỷ',
+  ].filter(Boolean)
   return (
     <Link
       className={rowClass}
@@ -268,10 +269,11 @@ function FundEntryRow({ entry }: { entry: FundEntryListItem }) {
         {signedAmount(entry.direction, entry.amount)}
       </span>
       <span className="note cashbook-row-meta">{meta.join(' · ')}</span>
-      {entry.isInternalTransfer && (
-        <span className="note cashbook-row-meta">Chuyển quỹ, không tính thu/chi</span>
+      {statusNotes.length > 0 && (
+        <span className="note cashbook-row-meta cashbook-row-status">
+          {statusNotes.join(' · ')}
+        </span>
       )}
-      {isCancelled && <span className="note cashbook-row-meta">Đã huỷ</span>}
     </Link>
   )
 }

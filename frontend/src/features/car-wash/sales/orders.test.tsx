@@ -13,7 +13,12 @@ const today = vietnamDateOf(new Date())
 const optionsPath = 'GET /api/car-wash/sales/payment-options'
 
 function listPath(tab: OrderListTab, from = today, to = today): string {
-  return `GET /api/car-wash/orders?tab=${tab}&from=${from}&to=${to}&page=1`
+  return `GET /api/car-wash/orders?tab=${tab}&from=${from}&to=${to}`
+}
+
+// Nhãn "Đang chờ (2)" chỉ xin số đơn, trang một dòng
+function countPath(tab: OrderListTab, from = today, to = today): string {
+  return `${listPath(tab, from, to)}&pageSize=1`
 }
 
 function listPage(items: OrderListItem[], amount = 0): OrderListPage {
@@ -97,6 +102,7 @@ describe('danh sách đơn', () => {
       [optionsPath]: () => jsonResponse(200, paymentOptions),
       [listPath('INVOICES')]: () => jsonResponse(200, listPage([invoiceItem], 1_500_000)),
       [listPath('DRAFTS')]: () => jsonResponse(200, listPage([draftItem])),
+      [countPath('DRAFTS')]: () => jsonResponse(200, listPage([draftItem])),
     })
     renderApp('CASHIER', '/orders')
 
@@ -115,9 +121,11 @@ describe('danh sách đơn', () => {
       [optionsPath]: () => jsonResponse(200, paymentOptions),
       [listPath('INVOICES')]: () => jsonResponse(200, listPage([])),
       [listPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
+      [countPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
       [listPath('INVOICES', yesterday, yesterday)]: () =>
         jsonResponse(200, listPage([invoiceItem], 1_500_000)),
       [listPath('DRAFTS', yesterday, yesterday)]: () => jsonResponse(200, listPage([])),
+      [countPath('DRAFTS', yesterday, yesterday)]: () => jsonResponse(200, listPage([])),
     })
     renderApp('OWNER', '/orders')
 
@@ -133,6 +141,7 @@ describe('danh sách đơn', () => {
       [optionsPath]: () => jsonResponse(200, paymentOptions),
       [listPath('INVOICES')]: () => jsonResponse(200, listPage([])),
       [listPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
+      [countPath('DRAFTS')]: () => jsonResponse(200, listPage([])),
       [`${listPath('INVOICES')}&search=51A`]: () =>
         jsonResponse(200, listPage([invoiceItem], 1_500_000)),
     })
@@ -174,6 +183,7 @@ function renderAppWithDrafts(draft: ReturnType<typeof orderDetail>) {
   fakeApi({
     [optionsPath]: () => jsonResponse(200, paymentOptions),
     [listPath('DRAFTS')]: () => jsonResponse(200, listPage([draftItem])),
+    [countPath('DRAFTS')]: () => jsonResponse(200, listPage([draftItem])),
     [`GET /api/car-wash/orders/${String(draft.id)}`]: () => jsonResponse(200, draft),
   })
   return renderApp('CASHIER', '/orders?tab=DRAFTS')

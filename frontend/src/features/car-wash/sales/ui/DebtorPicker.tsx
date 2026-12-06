@@ -5,7 +5,7 @@ import { SearchIcon } from '../../../../shared/SearchIcon'
 import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
 import { customersApi, type CustomerSummary } from '../../customers/customersApi'
 import { CustomerSheet } from '../../customers/CustomerSheet'
-import { useCustomerList } from '../../customers/useCustomers'
+import { useCustomerSearch } from '../../customers/useCustomers'
 import { maxSearchLength } from '../../common/listSearch'
 
 // Gõ xong mới tìm, không gọi máy chủ sau mỗi chữ
@@ -119,12 +119,12 @@ function DebtorSearch({
   onChoose: (debtor: CustomerSummary) => void
 }) {
   const [search, setSearch] = useState('')
-  const listQuery = useCustomerList({
+  const listQuery = useCustomerSearch({
     search: useDebouncedValue(search, searchDelayMs),
     filter: 'ALL',
   })
   // Trang đầu đủ để chọn; không thấy thì gõ thêm để tìm. Khách nợ phải còn dùng và tìm lại được (4.8)
-  const choices = (listQuery.data?.pages[0]?.items ?? []).filter(
+  const choices = (listQuery.data?.items ?? []).filter(
     (customer) => customer.isActive && isIdentifiable(customer) && (isOwner || customer.canOweDebt),
   )
 

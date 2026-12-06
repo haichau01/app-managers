@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePagedList } from '../../../shared/usePagedList'
 import { paymentOptionsQueryKey } from '../sales/salesApi'
 import {
   balancesQueryKey,
@@ -24,14 +25,12 @@ export function useBalances(from: string, to: string) {
   })
 }
 
-/** M12: từng trang 50 dòng, bấm Xem thêm để tải trang sau (như M08). */
+/** M12 theo trang (8.4): máy tính vừa một màn, điện thoại Xem thêm. */
 export function useFundEntryList(filter: FundEntryListFilter) {
-  return useInfiniteQuery({
+  return usePagedList({
     queryKey: fundEntryListQueryKey(filter),
-    queryFn: ({ pageParam, signal }) => cashbookApi.fundEntries(filter, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.totalCount ? lastPage.page + 1 : undefined,
+    fetchPage: (request, signal) => cashbookApi.fundEntries(filter, request, signal),
+    totalCountOf: (page) => page.totalCount,
     staleTime: 0,
   })
 }

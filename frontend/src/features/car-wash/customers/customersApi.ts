@@ -1,3 +1,4 @@
+import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
 import { httpClient } from '../../../shared/api/httpClient'
 
 /** Một khách ở M21, đúng `CustomerSummary`. */
@@ -113,8 +114,12 @@ const debtReceiptsPath = '/api/car-wash/debt-receipts'
  * chỉ chủ tiệm (bảng 2.2).
  */
 export const customersApi = {
-  list(filter: CustomerListFilter, page: number, signal?: AbortSignal): Promise<CustomerListPage> {
-    // Chỉ gửi tham số khác mặc định (Tất cả, trang 1)
+  list(
+    filter: CustomerListFilter,
+    request: PageRequest,
+    signal?: AbortSignal,
+  ): Promise<CustomerListPage> {
+    // Chỉ gửi tham số khác mặc định (Tất cả, trang 1, 50 dòng)
     const query = new URLSearchParams()
     if (filter.search.trim() !== '') {
       query.set('search', filter.search.trim())
@@ -122,9 +127,7 @@ export const customersApi = {
     if (filter.filter === 'OWING') {
       query.set('filter', filter.filter)
     }
-    if (page > 1) {
-      query.set('page', String(page))
-    }
+    setPageParams(query, request)
     const text = query.toString()
     return httpClient.get<CustomerListPage>(
       text === '' ? customersPath : `${customersPath}?${text}`,

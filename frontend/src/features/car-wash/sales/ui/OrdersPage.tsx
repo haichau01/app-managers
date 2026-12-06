@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSession } from '../../../auth/session'
-import { formatDate, formatTime, vietnamDateOf } from '../../../../shared/format/dateTime'
+import {
+  formatDate,
+  formatDateTime,
+  formatTime,
+  vietnamDateOf,
+} from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { SearchIcon } from '../../../../shared/SearchIcon'
@@ -13,14 +18,14 @@ import {
   writePeriodParams,
   type Period,
 } from '../../../../shared/period/period'
-import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
+import { PagedListFooter } from '../../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { groupByDay, listTimeOf } from '../domain/orderListGroups'
 import type { OrderListFilter, OrderListItem, OrderListPage, OrderListTab } from '../salesApi'
 import { orderDetailPath } from '../salesPaths'
-import { useOrderList, usePaymentOptions } from './salesQueries'
+import { useOrderCount, useOrderList, usePaymentOptions } from './salesQueries'
 import { OpenDraftPrompt } from './OpenDraftPrompt'
 import { useOpenDraft } from './useOpenDraft'
 import './orders.css'
@@ -198,8 +203,7 @@ function PaymentMethodFilter({
 
 /** "Đang chờ (2)": số đơn lưu tạm, không theo thời gian (M08). */
 function DraftsTabLabel({ filter }: { filter: OrderListFilter }) {
-  const draftsQuery = useOrderList({ ...filter, tab: 'DRAFTS', search: '', paymentMethodId: null })
-  const count = draftsQuery.data?.pages[0]?.summary.count
+  const count = useOrderCount({ ...filter, tab: 'DRAFTS', search: '', paymentMethodId: null }).data
   return <>{count === undefined || count === 0 ? 'Đang chờ' : `Đang chờ (${String(count)})`}</>
 }
 
@@ -210,62 +214,52 @@ interface OrderListProps {
 }
 
 function OrderList({ filter, today, emptyMessage }: OrderListProps) {
-  const listQuery = useOrderList(filter)
+  const list = useOrderList(filter)
   const openDraft = useOpenDraft()
-  const pages = listQuery.data?.pages ?? []
-  const firstPage = pages[0]
+
+  function rowOf(item: OrderListItem, timeText: string) {
+    return (
+      <li key={item.id}>
+        <OrderRow
+          item={item}
+          tab={filter.tab}
+          timeText={timeText}
+          onOpenDraft={() => {
+            openDraft.request(item.id)
+          }}
+        />
+      </li>
+    )
+  }
 
   return (
     <>
-      {firstPage && <OrderListSummaryView page={firstPage} tab={filter.tab} />}
+      {list.firstPage && <OrderListSummaryView page={list.firstPage} tab={filter.tab} />}
       <OpenDraftPrompt openDraft={openDraft} />
-      <ScreenStateView
-        state={queryScreenState(listQuery, (data) =>
-          data.pages.every((page) => page.items.length === 0),
-        )}
-        emptyMessage={emptyMessage}
-        onRetry={() => {
-          void listQuery.refetch()
-        }}
-      >
-        {(data) => (
-          <div className="order-days">
-            {groupByDay(
-              data.pages.flatMap((page) => page.items),
-              filter.tab,
-            ).map((group) => (
-              <section key={group.date} aria-label={dayHeading(group.date, today)}>
-                <h2 className="order-day-heading">{dayHeading(group.date, today)}</h2>
-                <ul className="order-rows">
-                  {group.items.map((item) => (
-                    <li key={item.id}>
-                      <OrderRow
-                        item={item}
-                        tab={filter.tab}
-                        onOpenDraft={() => {
-                          openDraft.request(item.id)
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        )}
+      <ScreenStateView state={list.state} emptyMessage={emptyMessage} onRetry={list.retry}>
+        {(items) =>
+          list.isDesktop ? (
+            // Máy tính: mỗi đơn một hàng có ngày giờ, không có tiêu đề ngày, để vừa một màn (8.4)
+            <ul ref={list.listRef} className="order-rows" aria-label="Danh sách đơn">
+              {items.map((item) => rowOf(item, formatDateTime(listTimeOf(item, filter.tab))))}
+            </ul>
+          ) : (
+            <div className="order-days">
+              {groupByDay(items, filter.tab).map((group) => (
+                <section key={group.date} aria-label={dayHeading(group.date, today)}>
+                  <h2 className="order-day-heading">{dayHeading(group.date, today)}</h2>
+                  <ul className="order-rows">
+                    {group.items.map((item) =>
+                      rowOf(item, formatTime(listTimeOf(item, filter.tab))),
+                    )}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )
+        }
       </ScreenStateView>
-      {listQuery.hasNextPage && (
-        <button
-          type="button"
-          className="button full-width"
-          disabled={listQuery.isFetchingNextPage}
-          onClick={() => {
-            void listQuery.fetchNextPage()
-          }}
-        >
-          {listQuery.isFetchingNextPage ? 'Đang tải...' : 'Xem thêm'}
-        </button>
-      )}
+      <PagedListFooter list={list} itemName="đơn" />
     </>
   )
 }
@@ -322,28 +316,31 @@ function OrderListSummaryView({ page, tab }: { page: OrderListPage; tab: OrderLi
 interface OrderRowProps {
   item: OrderListItem
   tab: OrderListTab
+  /** Giờ (điện thoại, đã có tiêu đề ngày) hoặc ngày giờ (máy tính). */
+  timeText: string
   onOpenDraft: () => void
 }
 
 /** Mã, giờ, khách, biển số, số tiền, hình thức (M08). Đơn đang chờ mở vào giỏ hàng M04, đơn khác mở M09. */
-function OrderRow({ item, tab, onOpenDraft }: OrderRowProps) {
+function OrderRow({ item, tab, timeText, onOpenDraft }: OrderRowProps) {
   const customer = [item.customerName ?? 'Khách lẻ', item.licensePlate].filter(Boolean).join(' · ')
+  // Hình thức và thông tin huỷ chung một ô, để trên máy tính mọi hàng cao bằng nhau (8.4)
+  const extras = [
+    item.paymentMethodNames.join(' + '),
+    tab === 'CANCELLED' && item.completedAt
+      ? `Ngày bán ${formatDate(vietnamDateOf(new Date(item.completedAt)))}`
+      : '',
+    tab === 'CANCELLED' && item.cancelReason ? `Lý do: ${item.cancelReason}` : '',
+  ].filter((text) => text !== '')
   const content = (
     <>
       <span className="order-row-code">{item.invoiceCode ?? item.orderCode}</span>
       <span className="amount order-row-amount">{formatMoney(item.amountDue)}</span>
       <span className="note order-row-meta">
-        {formatTime(listTimeOf(item, tab))} · {customer}
+        {timeText} · {customer}
       </span>
-      {item.paymentMethodNames.length > 0 && (
-        <span className="note order-row-meta">{item.paymentMethodNames.join(' + ')}</span>
-      )}
-      {tab === 'CANCELLED' && (
-        <span className="note order-row-meta">
-          {item.completedAt &&
-            `Ngày bán ${formatDate(vietnamDateOf(new Date(item.completedAt)))}. `}
-          {item.cancelReason && `Lý do: ${item.cancelReason}`}
-        </span>
+      {extras.length > 0 && (
+        <span className="note order-row-meta order-row-extra">{extras.join(' · ')}</span>
       )}
     </>
   )

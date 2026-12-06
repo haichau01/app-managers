@@ -39,6 +39,40 @@
   gap: 0.25rem;
 }
 
+/* Máy tính: mỗi khách một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
+@media (min-width: 1200px) {
+  .customer-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.5fr) 16rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .customer-row > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .customer-row-name {
+    grid-column: 1;
+  }
+
+  .customer-row-contact {
+    grid-column: 2;
+  }
+
+  .customer-row .customer-labels {
+    grid-column: 3;
+    flex-wrap: nowrap;
+  }
+
+  .customer-row .customer-debt {
+    grid-column: 4;
+    text-align: right;
+  }
+}
+
 /* Nhãn có chữ, không chỉ dựa vào màu (8.1) */
 .customer-label {
   padding: 0 0.5rem;

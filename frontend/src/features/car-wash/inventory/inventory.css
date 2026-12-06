@@ -35,6 +35,50 @@
   overflow-wrap: anywhere;
 }
 
+.inventory-row-warning {
+  display: block;
+}
+
+/* Máy tính: mỗi hàng một dòng, các cột thẳng như bảng; mọi dòng cao bằng nhau để vừa một màn (8.4) */
+@media (min-width: 1200px) {
+  .inventory-row,
+  .inventory-movement {
+    display: grid;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .inventory-row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr);
+  }
+
+  /* Dòng có nút Hoá đơn, Phiếu cao 48 px: mọi dòng chừa bằng đó để cao bằng nhau */
+  .inventory-movement {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 2.5fr) 12rem;
+    min-height: calc(var(--touch-target) + 1.5rem + 2px);
+  }
+
+  .inventory-row > *,
+  .inventory-movement > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inventory-row-warning {
+    display: inline;
+  }
+
+  .inventory-row-warning::before {
+    content: ' · ';
+  }
+
+  .inventory-movement > .button {
+    grid-column: 4;
+    justify-self: end;
+  }
+}
+
 .inventory-out-of-stock {
   color: var(--color-danger);
   font-weight: 600;

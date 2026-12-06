@@ -117,7 +117,7 @@ const periodQuery = `period=CUSTOM&from=${day}&to=${day}`
 const balancesPath = `GET /api/car-wash/funds/balances?from=${day}&to=${day}`
 
 function entriesPath(scope: string, extra = '') {
-  return `GET /api/car-wash/fund-entries?scope=${scope}&from=${day}&to=${day}&page=1${extra}`
+  return `GET /api/car-wash/fund-entries?scope=${scope}&from=${day}&to=${day}${extra}`
 }
 
 afterEach(() => {

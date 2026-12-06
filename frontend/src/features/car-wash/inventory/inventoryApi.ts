@@ -1,4 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient'
+import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
 
 /** Một hàng ở M23, đúng `StockItem`. Số lượng, giá vốn là số lẻ dạng chuỗi (K5). */
 export interface StockItem {
@@ -70,8 +71,12 @@ const stockPath = '/api/car-wash/stock'
 
 /** API kho (F44–F46, M23, M24): chỉ chủ tiệm vì có giá vốn (bảng 2.2). */
 export const inventoryApi = {
-  listStock(filter: StockListFilter, page: number, signal?: AbortSignal): Promise<StockListPage> {
-    // Chỉ gửi tham số khác mặc định (Tất cả, trang 1)
+  listStock(
+    filter: StockListFilter,
+    request: PageRequest,
+    signal?: AbortSignal,
+  ): Promise<StockListPage> {
+    // Chỉ gửi tham số khác mặc định (Tất cả, trang 1, 50 dòng)
     const query = new URLSearchParams()
     if (filter.search.trim() !== '') {
       query.set('search', filter.search.trim())
@@ -82,19 +87,21 @@ export const inventoryApi = {
     if (filter.filter === 'OUT_OF_STOCK') {
       query.set('filter', filter.filter)
     }
-    if (page > 1) {
-      query.set('page', String(page))
-    }
+    setPageParams(query, request)
     const text = query.toString()
     return httpClient.get<StockListPage>(text === '' ? stockPath : `${stockPath}?${text}`, signal)
   },
 
-  listMovements(productId: number, page: number, signal?: AbortSignal): Promise<StockMovementPage> {
+  listMovements(
+    productId: number,
+    request: PageRequest,
+    signal?: AbortSignal,
+  ): Promise<StockMovementPage> {
     const path = `${stockPath}/${String(productId)}/movements`
-    return httpClient.get<StockMovementPage>(
-      page > 1 ? `${path}?page=${String(page)}` : path,
-      signal,
-    )
+    const query = new URLSearchParams()
+    setPageParams(query, request)
+    const text = query.toString()
+    return httpClient.get<StockMovementPage>(text === '' ? path : `${path}?${text}`, signal)
   },
 }
 

@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePagedList } from '../../../shared/usePagedList'
 import { productsQueryKey } from '../catalog/products/productsApi'
 import { useRefreshFundEntries } from '../cashbook/useCashbook'
 import {
@@ -11,35 +12,23 @@ import {
   type StockListFilter,
 } from './inventoryApi'
 
-interface Paged {
-  readonly page: number
-  readonly pageSize: number
-  readonly totalCount: number
-}
-
-function nextPageOf(lastPage: Paged): number | undefined {
-  return lastPage.page * lastPage.pageSize < lastPage.totalCount ? lastPage.page + 1 : undefined
-}
-
 // Tồn đổi theo đơn bán ở máy khác: đọc lại mỗi khi mở màn
-/** M23: từng trang 50 hàng, Xem thêm để tải trang sau (như M08). */
+/** M23 theo trang (8.4): máy tính vừa một màn, điện thoại Xem thêm. */
 export function useStockList(filter: StockListFilter) {
-  return useInfiniteQuery({
+  return usePagedList({
     queryKey: stockListQueryKey(filter),
-    queryFn: ({ pageParam, signal }) => inventoryApi.listStock(filter, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: nextPageOf,
+    fetchPage: (request, signal) => inventoryApi.listStock(filter, request, signal),
+    totalCountOf: (page) => page.totalCount,
     staleTime: 0,
   })
 }
 
-/** Lịch sử nhập xuất của một hàng, mới nhất trước (F44). */
+/** Lịch sử nhập xuất của một hàng, mới nhất trước (F44), theo trang như M23. */
 export function useStockMovements(productId: number) {
-  return useInfiniteQuery({
+  return usePagedList({
     queryKey: stockMovementsQueryKey(productId),
-    queryFn: ({ pageParam, signal }) => inventoryApi.listMovements(productId, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: nextPageOf,
+    fetchPage: (request, signal) => inventoryApi.listMovements(productId, request, signal),
+    totalCountOf: (page) => page.totalCount,
     staleTime: 0,
   })
 }

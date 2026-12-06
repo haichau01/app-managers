@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { Pagination } from '../../../../shared/Pagination'
@@ -43,7 +43,6 @@ export function ProductsPage() {
 function ProductCatalog({ catalog }: { catalog: Catalog }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
-  const listRef = useRef<HTMLUListElement>(null)
   // Thư mục, trạng thái trên đường dẫn: M10 mở M11 lọc sẵn, quay lại từ trang sản phẩm vẫn giữ lọc
   const categoryId = categoryIdParam(searchParams, catalog.categories)
   const status: ProductStatus =
@@ -53,7 +52,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
     categoryId,
     status,
   })
-  const productsPerPage = useRowsThatFitScreen(listRef, productsPerPageOnMobile, visible.length)
+  const { rows: productsPerPage, listRef } = useRowsThatFitScreen(productsPerPageOnMobile)
   const totalPages = Math.max(1, Math.ceil(visible.length / productsPerPage))
   // Trang trên đường dẫn để quay lại từ trang sản phẩm vẫn đúng trang; số lạ thì về trang gần nhất
   const page = Math.min(Math.max(1, Number(searchParams.get(pageSearchParam)) || 1), totalPages)
@@ -174,7 +173,7 @@ function emptyMessageOf({
 }
 
 interface ProductListProps {
-  listRef: RefObject<HTMLUListElement | null>
+  listRef: (list: HTMLElement | null) => void
   products: readonly ProductSummary[]
   categories: readonly CategorySummary[]
   emptyMessage: string

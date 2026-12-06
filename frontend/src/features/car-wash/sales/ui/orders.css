@@ -118,6 +118,32 @@
   overflow-wrap: anywhere;
 }
 
+/* Máy tính: mỗi đơn một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
+@media (min-width: 1200px) {
+  .order-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 2.5fr) 10rem;
+    align-items: center;
+  }
+
+  .order-row-meta {
+    grid-column: 2;
+    grid-row: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .order-row-extra {
+    grid-column: 3;
+  }
+
+  .order-row-amount {
+    grid-column: 4;
+    grid-row: 1;
+    text-align: right;
+  }
+}
+
 /* M09 */
 .order-status {
   padding: 0.75rem 1rem;

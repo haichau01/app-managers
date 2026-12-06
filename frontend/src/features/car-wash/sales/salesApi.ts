@@ -1,4 +1,5 @@
 import { httpClient } from '../../../shared/api/httpClient'
+import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
 
 export type DiscountType = 'AMOUNT' | 'PERCENT'
 export type LineDiscountType = 'AMOUNT' | 'PERCENT' | 'NEW_PRICE'
@@ -269,13 +270,17 @@ export const salesApi = {
     return httpClient.get<OrderDetail>(orderPath(orderId), signal)
   },
 
-  list(filter: OrderListFilter, page: number, signal?: AbortSignal): Promise<OrderListPage> {
+  list(
+    filter: OrderListFilter,
+    request: PageRequest,
+    signal?: AbortSignal,
+  ): Promise<OrderListPage> {
     const query = new URLSearchParams({
       tab: filter.tab,
       from: filter.from,
       to: filter.to,
-      page: String(page),
     })
+    setPageParams(query, request)
     if (filter.search.trim() !== '') {
       query.set('search', filter.search.trim())
     }

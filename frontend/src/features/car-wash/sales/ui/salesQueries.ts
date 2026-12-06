@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { usePagedList } from '../../../../shared/usePagedList'
 import {
   orderFundEntriesQueryKey,
   orderListQueryKey,
@@ -45,14 +46,21 @@ export function useOrderFundEntries(orderId: number, isEnabled: boolean) {
   })
 }
 
-/** M08: từng trang 50 dòng; điện thoại bấm Xem thêm để tải trang sau. */
+/** M08 theo trang (8.4): máy tính vừa một màn, điện thoại Xem thêm. */
 export function useOrderList(filter: OrderListFilter) {
-  return useInfiniteQuery({
+  return usePagedList({
     queryKey: orderListQueryKey(filter),
-    queryFn: ({ pageParam, signal }) => salesApi.list(filter, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) =>
-      lastPage.page * lastPage.pageSize < lastPage.summary.count ? lastPage.page + 1 : undefined,
+    fetchPage: (request, signal) => salesApi.list(filter, request, signal),
+    totalCountOf: (page) => page.summary.count,
+  })
+}
+
+/** Chỉ cần số đơn (nhãn "Đang chờ (2)"): xin trang một dòng cho nhẹ. */
+export function useOrderCount(filter: OrderListFilter) {
+  return useQuery({
+    queryKey: [...orderListQueryKey(filter), 'count'],
+    queryFn: ({ signal }) => salesApi.list(filter, { page: 1, pageSize: 1 }, signal),
+    select: (page) => page.summary.count,
   })
 }
 

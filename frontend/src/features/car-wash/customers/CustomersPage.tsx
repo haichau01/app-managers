@@ -5,7 +5,7 @@ import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
 import { SearchIcon } from '../../../shared/SearchIcon'
-import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
 import type { CustomerFilter, CustomerListFilter, CustomerSummary } from './customersApi'
@@ -98,8 +98,8 @@ export function CustomersPage() {
 
 function CustomerList({ filter }: { filter: CustomerListFilter }) {
   const { user } = useSession()
-  const listQuery = useCustomerList(filter)
-  const totalDebt = listQuery.data?.pages[0]?.totalDebt ?? null
+  const list = useCustomerList(filter)
+  const totalDebt = list.firstPage?.totalDebt ?? null
 
   return (
     <>
@@ -113,38 +113,21 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
         </dl>
       )}
       <ScreenStateView
-        state={queryScreenState(listQuery, (data) =>
-          data.pages.every((page) => page.items.length === 0),
-        )}
+        state={list.state}
         emptyMessage={emptyMessageOf(filter)}
-        onRetry={() => {
-          void listQuery.refetch()
-        }}
+        onRetry={list.retry}
       >
-        {(data) => (
-          <ul className="customer-rows">
-            {data.pages
-              .flatMap((page) => page.items)
-              .map((customer) => (
-                <li key={customer.id}>
-                  <CustomerRow customer={customer} />
-                </li>
-              ))}
+        {(customers) => (
+          <ul ref={list.listRef} className="customer-rows">
+            {customers.map((customer) => (
+              <li key={customer.id}>
+                <CustomerRow customer={customer} />
+              </li>
+            ))}
           </ul>
         )}
       </ScreenStateView>
-      {listQuery.hasNextPage && (
-        <button
-          type="button"
-          className="button full-width"
-          disabled={listQuery.isFetchingNextPage}
-          onClick={() => {
-            void listQuery.fetchNextPage()
-          }}
-        >
-          {listQuery.isFetchingNextPage ? 'Đang tải...' : 'Xem thêm'}
-        </button>
-      )}
+      <PagedListFooter list={list} itemName="khách" />
     </>
   )
 }
@@ -154,7 +137,7 @@ function CustomerRow({ customer }: { customer: CustomerSummary }) {
   return (
     <Link className="customer-row" to={String(customer.id)}>
       <span className="customer-row-name">{customer.name}</span>
-      <span className="note">
+      <span className="note customer-row-contact">
         {[customer.phone, customer.licensePlate].filter(Boolean).join(' · ')}
       </span>
       {customer.remainingDebt > 0 && (
