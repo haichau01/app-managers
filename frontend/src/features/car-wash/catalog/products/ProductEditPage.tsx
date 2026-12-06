@@ -76,6 +76,7 @@ function ProductEditForm({ product, catalog }: { product: ProductSummary; catalo
       categories={catalog.categories}
       products={catalog.products}
       productId={product.id}
+      isStockTracked={product.isStockTracked}
       actions={actions}
       renderNote={(values) =>
         changesSellingPrice(product, values) && (

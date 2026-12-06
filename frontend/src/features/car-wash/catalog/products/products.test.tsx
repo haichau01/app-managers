@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+﻿import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   fakeApi,
@@ -406,5 +406,73 @@ describe('sửa và trang sản phẩm', () => {
 
     expect(await screen.findByText('Đã xoá SP000004 Trọn gói 7.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/products')
+  })
+})
+
+// M11 công tắc theo dõi tồn kho (F44, T35)
+describe('theo dõi tồn kho', () => {
+  it('bật theo dõi thì mở phiếu tồn ban đầu của sản phẩm đó (M24)', async () => {
+    let isTracked = false
+    const fetchMock = catalogApi({
+      [`GET ${productsPath}/6`]: () => jsonResponse(200, { ...redOil, isStockTracked: isTracked }),
+      [`POST ${productsPath}/6/start-stock-tracking`]: () => {
+        isTracked = true
+        return noContentResponse()
+      },
+    })
+    const router = renderApp('OWNER', '/products/6')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Bật theo dõi tồn kho' }))
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe('?kind=OPENING&productId=6')
+    })
+    expect(router.state.location.pathname).toBe('/inventory/documents/new')
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${productsPath}/6/start-stock-tracking`,
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
+
+  it('còn tồn thì chưa tắt được', async () => {
+    catalogApi({
+      [`GET ${productsPath}/6`]: () =>
+        jsonResponse(200, { ...redOil, isStockTracked: true, stockQuantity: '2.5', unit: 'lít' }),
+    })
+    renderApp('OWNER', '/products/6')
+
+    expect(await screen.findByText(/Đang theo dõi, tồn 2,5 lít/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tắt theo dõi tồn kho' })).toBeDisabled()
+    expect(screen.getByText(/Chỉ tắt được khi tồn bằng 0/)).toBeInTheDocument()
+  })
+
+  it('tồn bằng 0 thì tắt được', async () => {
+    let isTracked = true
+    catalogApi({
+      [`GET ${productsPath}/6`]: () =>
+        jsonResponse(200, { ...redOil, isStockTracked: isTracked, stockQuantity: '0' }),
+      [`POST ${productsPath}/6/stop-stock-tracking`]: () => {
+        isTracked = false
+        return noContentResponse()
+      },
+    })
+    renderApp('OWNER', '/products/6')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Tắt theo dõi tồn kho' }))
+
+    expect(await screen.findByText('Đã tắt theo dõi tồn kho.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bật theo dõi tồn kho' })).toBeInTheDocument()
+  })
+
+  it('đang theo dõi thì giá vốn ở form sửa chỉ xem', async () => {
+    catalogApi({
+      [`GET ${productsPath}/6`]: () =>
+        jsonResponse(200, { ...redOil, isStockTracked: true, stockQuantity: '5' }),
+    })
+    renderApp('OWNER', '/products/6/edit')
+
+    const costPrice = await screen.findByLabelText(/Giá vốn một đơn vị/)
+    expect(costPrice).toHaveAttribute('readonly')
+    expect(screen.getByText(/giá vốn tự tính từ phiếu nhập/)).toBeInTheDocument()
   })
 })

@@ -90,6 +90,15 @@ export const productsApi = {
     await httpClient.post<undefined>(productPath(productId, '/resume'), {})
   },
 
+  async startStockTracking(productId: number): Promise<void> {
+    await httpClient.post<undefined>(productPath(productId, '/start-stock-tracking'), {})
+  },
+
+  /** Chỉ tắt được khi tồn bằng 0 (STOCK_NOT_EMPTY). */
+  async stopStockTracking(productId: number): Promise<void> {
+    await httpClient.post<undefined>(productPath(productId, '/stop-stock-tracking'), {})
+  },
+
   async remove(productId: number): Promise<void> {
     await httpClient.delete<undefined>(productPath(productId))
   },

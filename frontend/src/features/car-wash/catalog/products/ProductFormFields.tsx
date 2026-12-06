@@ -24,10 +24,12 @@ interface ProductFormFieldsProps {
   errors: Partial<Record<ProductField, string>>
   inputRef: (field: ProductField) => (element: HTMLElement | null) => void
   hasSameName: boolean
+  /** Hàng theo dõi kho: giá vốn tự tính từ phiếu nhập, chỉ xem (M11, mục 6.6). */
+  isStockTracked: boolean
   onChange: (values: ProductFormValues) => void
 }
 
-/** Các ô của form M11 theo thứ tự ở bố cục form; Ảnh (P3) và Theo dõi tồn kho (T35) chưa có. */
+/** Các ô của form M11 theo thứ tự ở bố cục form; Ảnh (P3) chưa có. Bật, tắt theo dõi tồn kho ở trang sản phẩm. */
 export function ProductFormFields({
   idPrefix,
   values,
@@ -35,6 +37,7 @@ export function ProductFormFields({
   errors,
   inputRef,
   hasSameName,
+  isStockTracked,
   onChange,
 }: ProductFormFieldsProps) {
   const id = (field: string) => `${idPrefix}-${field}`
@@ -164,7 +167,11 @@ export function ProductFormFields({
       <OptionalField
         id={id('cost-price')}
         label="Giá vốn một đơn vị (đ)"
-        hint="Để tính lợi nhuận trong báo cáo. Bỏ trống là 0"
+        hint={
+          isStockTracked
+            ? 'Đang theo dõi tồn kho: giá vốn tự tính từ phiếu nhập, không sửa tay'
+            : 'Để tính lợi nhuận trong báo cáo. Bỏ trống là 0'
+        }
         error={errors.costPrice}
       >
         {(describedBy) => (
@@ -176,6 +183,7 @@ export function ProductFormFields({
             inputMode="decimal"
             onFocus={selectAllOnFocus}
             value={values.costPrice}
+            readOnly={isStockTracked}
             autoComplete="off"
             aria-describedby={describedBy}
             aria-invalid={errors.costPrice !== undefined}

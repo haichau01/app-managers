@@ -11,9 +11,11 @@ import {
   useNoticeFromPreviousPage,
   type NoticeState,
 } from '../../../../shared/useNoticeFromPreviousPage'
+import { formatStockQuantity } from '../../common/stockQuantity'
 import { useCategories } from '../categories/useCategories'
 import { productsApi, type ProductSummary } from './productsApi'
 import { productStatusLabel } from './productLabels'
+import { StockTrackingControl } from './StockTrackingControl'
 import { productNotFoundMessage, useProductFromRoute, useRefreshProducts } from './useProducts'
 import './products.css'
 
@@ -76,6 +78,7 @@ function ProductDetail({ product }: { product: ProductSummary }) {
         />
       )}
       <StatusControl product={product} onNotice={setNotice} />
+      <StockTrackingControl product={product} onNotice={setNotice} />
       <Link className="button-primary full-width sticky-action" to="edit">
         Sửa
       </Link>
@@ -107,6 +110,12 @@ function ProductFacts({ product }: { product: ProductSummary }) {
       <dd>{product.unit ?? 'Không có'}</dd>
       <dt>Số lượng lẻ</dt>
       <dd>{product.allowsFractionalQuantity ? 'Cho phép' : 'Không'}</dd>
+      <dt>Theo dõi tồn kho</dt>
+      <dd>
+        {product.isStockTracked
+          ? `Đang theo dõi, tồn ${formatStockQuantity(product.stockQuantity, product.unit)}`
+          : 'Không'}
+      </dd>
       <dt>Giá vốn</dt>
       <dd>{formatDecimal(product.costPrice)}đ</dd>
       <dt>Trạng thái</dt>

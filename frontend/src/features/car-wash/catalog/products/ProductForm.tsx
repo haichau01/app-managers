@@ -26,6 +26,8 @@ interface ProductFormProps {
   products: readonly ProductSummary[]
   /** Sản phẩm đang sửa; trống khi thêm. */
   productId?: number
+  /** Hàng theo dõi kho: giá vốn chỉ xem. Thêm mới thì chưa theo dõi. */
+  isStockTracked?: boolean
   actions: readonly ProductSaveAction[]
   /** Ô thêm sau các ô chung, ví dụ Trạng thái khi thêm sản phẩm. */
   renderExtraFields?: (
@@ -43,6 +45,7 @@ export function ProductForm({
   categories,
   products,
   productId,
+  isStockTracked = false,
   actions,
   renderExtraFields,
   renderNote,
@@ -113,6 +116,7 @@ export function ProductForm({
         errors={fieldErrors}
         inputRef={inputRef}
         hasSameName={hasSameNameInCategory(products, { ...values, id: productId })}
+        isStockTracked={isStockTracked}
         onChange={setValues}
       />
       {renderExtraFields?.(values, setValues)}
