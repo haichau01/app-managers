@@ -34,16 +34,12 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
     }
 
     /// <summary>
+    /// Sản phẩm nhập giá khi bán dùng giá người bán nhập, kể cả khi sửa dòng đã lưu (6.1 quy tắc 1, M05). Sản phẩm khác theo
     /// 6.1 quy tắc 11: giá lấy lúc thêm vào đơn. Dòng đã lưu giữ đơn giá đã lưu. Dòng mới lấy giá hiện tại; app đang hiện giá
-    /// khác thì từ chối để người bán thấy giá mới trước khi lưu. Sản phẩm nhập giá khi bán dùng giá người bán nhập.
+    /// khác thì từ chối để người bán thấy giá mới trước khi lưu.
     /// </summary>
     private static long UnitPriceOf(DraftLineInput line, Product product, Dictionary<long, OrderLine> storedLines)
     {
-        if (line.LineId is { } lineId && storedLines.TryGetValue(lineId, out var stored) && stored.ProductId == line.ProductId)
-        {
-            return stored.UnitPrice;
-        }
-
         if (product.RequiresPriceAtSale)
         {
             // M05: đơn giá bắt buộc, lớn hơn 0, trong khoảng giá bán cho phép (5.2)
@@ -53,6 +49,11 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
             }
 
             return line.UnitPrice;
+        }
+
+        if (line.LineId is { } lineId && storedLines.TryGetValue(lineId, out var stored) && stored.ProductId == line.ProductId)
+        {
+            return stored.UnitPrice;
         }
 
         if (line.UnitPrice != product.SalePrice)

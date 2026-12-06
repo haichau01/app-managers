@@ -141,6 +141,24 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         Assert.Equal(10_000, product.GetProperty("salePrice").GetInt64());
     }
 
+    // 6.1 quy tắc 1, M05: sửa đơn giá của dòng nhập giá khi bán đã lưu tạm thì lưu giá mới, không giữ giá cũ
+    [Fact]
+    public async Task EditedPriceOfSavedExtraWorkLineIsKept()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var categoryId = await CreateCategoryAsync(owner);
+        var extraWork = await CreateProductAsync(owner, categoryId, "Công việc phát sinh", 10_000, requiresPriceAtSale: true);
+        var clientOrderId = Guid.NewGuid().ToString();
+        var saved = await SaveDraftAsync(owner, Draft(clientOrderId, [Line(extraWork, "1", 50_000)]));
+        var lineId = saved.GetProperty("lines")[0].GetProperty("id").GetInt64();
+
+        var edited = await SaveDraftAsync(owner, Draft(clientOrderId, [Line(extraWork, "1", 80_000, lineId: lineId)], version: 1));
+
+        Assert.Equal(80_000, edited.GetProperty("lines")[0].GetProperty("unitPrice").GetInt64());
+        Assert.Equal(80_000, edited.GetProperty("amountDue").GetInt64());
+        Assert.Equal(2, edited.GetProperty("version").GetInt32());
+    }
+
     // NT03: chỉnh giảm giá trong đơn không đổi giá gốc của sản phẩm
     [Fact]
     public async Task LineDiscountDoesNotChangeTheProduct()
