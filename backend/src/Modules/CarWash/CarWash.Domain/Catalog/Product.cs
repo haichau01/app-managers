@@ -141,7 +141,7 @@ public sealed class Product
         Unit = details.Unit;
         AllowsFractionalQuantity = details.AllowsFractionalQuantity;
         RequiresPriceAtSale = details.RequiresPriceAtSale;
-        // Hàng theo dõi kho tự tính giá vốn (mục 6.6); chưa có ở giai đoạn 1 nhưng không để form ghi đè
+        // Hàng theo dõi kho tự tính giá vốn từ phiếu nhập (mục 6.6), form không ghi đè
         if (!IsStockTracked)
         {
             CostPrice = details.CostPrice;

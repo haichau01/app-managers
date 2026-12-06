@@ -570,10 +570,8 @@ function stockChangeOf(error: Error): { productId: number; stockQuantity: string
   if (typeof productId !== 'number') {
     return null
   }
-  // Số lẻ là chuỗi (K5); nhận cả số phòng khi máy chủ ghi số
-  return typeof stockQuantity === 'string' || typeof stockQuantity === 'number'
-    ? { productId, stockQuantity: String(stockQuantity) }
-    : null
+  // Số lẻ là chuỗi (K5)
+  return typeof stockQuantity === 'string' ? { productId, stockQuantity } : null
 }
 
 function savingLabel(isPending: boolean, isChecking: boolean): string {

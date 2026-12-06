@@ -5,7 +5,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Cashbook;
 
-/// <summary>Chủ tiệm quản lý tài khoản nhận tiền ở M13, phần form, chưa có số dư (giai đoạn 2; F17).</summary>
+/// <summary>Chủ tiệm quản lý tài khoản nhận tiền (F17; form ở M20) và số dư ban đầu, ngày bắt đầu của quỹ (M13).</summary>
 public sealed class FundAdministrationService(
     IUnitOfWork unitOfWork,
     CashbookSettingsLock settingsLock,
