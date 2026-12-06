@@ -1,0 +1,131 @@
+using AppManagers.Infrastructure.Persistence;
+using CarWash.Application.Inventory;
+using CarWash.Domain.Cashbook;
+using CarWash.Domain.Catalog;
+using CarWash.Domain.Common;
+using CarWash.Domain.Inventory;
+using CarWash.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
+
+namespace CarWash.Infrastructure.Queries;
+
+internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueries
+{
+    // Như M08: mỗi lần 50 dòng, nút Xem thêm
+    private const int MovementPageSize = 50;
+
+    public async Task<StockOverview> GetStockAsync(BusinessLine businessLine, CancellationToken cancellationToken)
+    {
+        var products = await ProductsOf(businessLine)
+            .Where(product => product.IsStockTracked)
+            .OrderBy(product => product.Code)
+            .ToListAsync(cancellationToken);
+        var items = products
+            .Select(product => new StockItem(
+                product.Id,
+                product.Code,
+                product.CategoryId,
+                product.Name,
+                product.UnaccentedName,
+                product.Unit,
+                product.StockQuantity,
+                product.CostPrice,
+                StockLedger.StockValue(product)))
+            .ToList();
+        return new StockOverview(items.Sum(item => item.StockValue), items);
+    }
+
+    public Task<bool> ProductExistsAsync(BusinessLine businessLine, long productId, CancellationToken cancellationToken) =>
+        ProductsOf(businessLine).AnyAsync(product => product.Id == productId, cancellationToken);
+
+    public async Task<StockMovementPage> ListMovementsAsync(long productId, int page, CancellationToken cancellationToken)
+    {
+        var movements = dbContext.Set<StockMovement>().AsNoTracking().Where(movement => movement.ProductId == productId);
+        var totalCount = await movements.CountAsync(cancellationToken);
+        var rows = await movements
+            .OrderByDescending(movement => movement.Id)
+            .Skip((page - 1) * MovementPageSize)
+            .Take(MovementPageSize)
+            .Select(movement => new
+            {
+                Movement = movement,
+                InvoiceCode = dbContext.Set<Order>().Where(order => order.Id == movement.OrderId).Select(order => order.InvoiceCode).FirstOrDefault(),
+                DocumentCode = dbContext.Set<StockDocument>().Where(document => document.Id == movement.StockDocumentId).Select(document => document.Code).FirstOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+        var items = rows
+            .Select(row => new StockMovementListItem(
+                row.Movement.Id,
+                EnumDatabaseValues.From(row.Movement.Kind),
+                row.Movement.Quantity,
+                row.Movement.UnitCostPrice,
+                row.Movement.StockQuantityAfter,
+                row.Movement.CostPriceAfter,
+                row.Movement.OrderId,
+                row.InvoiceCode,
+                row.Movement.StockDocumentId,
+                row.DocumentCode,
+                row.Movement.CreatedAt))
+            .ToList();
+        return new StockMovementPage(items, totalCount, page, MovementPageSize);
+    }
+
+    public async Task<StockDocumentDetail?> FindStockDocumentAsync(long stockDocumentId, CancellationToken cancellationToken)
+    {
+        var document = await dbContext.Set<StockDocument>()
+            .AsNoTracking()
+            .Include(document => document.Lines)
+            .SingleOrDefaultAsync(document => document.Id == stockDocumentId, cancellationToken);
+        if (document is null)
+        {
+            return null;
+        }
+
+        var fundName = document.FundId is { } fundId
+            ? await dbContext.Set<Fund>().Where(fund => fund.Id == fundId).Select(fund => fund.Name).SingleAsync(cancellationToken)
+            : null;
+        var fundEntry = await dbContext.Set<FundEntry>()
+            .AsNoTracking()
+            .Where(entry => entry.StockDocumentId == stockDocumentId)
+            .Select(entry => new { entry.Id, entry.Code })
+            .SingleOrDefaultAsync(cancellationToken);
+        var productIds = document.Lines.Select(line => line.ProductId).Distinct().ToList();
+        var products = await dbContext.Set<Product>()
+            .AsNoTracking()
+            .Where(product => productIds.Contains(product.Id))
+            .ToDictionaryAsync(product => product.Id, cancellationToken);
+        var userNames = await UserNames.LoadAsync(dbContext, [document.CreatedById, document.CancelledById], cancellationToken);
+
+        return new StockDocumentDetail(
+            document.Id,
+            document.Code,
+            EnumDatabaseValues.From(document.Kind),
+            document.SupplierName,
+            document.Note,
+            document.TotalAmount,
+            document.FundId,
+            fundName,
+            fundEntry?.Id,
+            fundEntry?.Code,
+            userNames[document.CreatedById],
+            document.CreatedAt,
+            EnumDatabaseValues.From(document.Status),
+            document.CancelReason,
+            document.CancelledById is { } cancelledById ? userNames[cancelledById] : null,
+            document.CancelledAt,
+            [.. document.Lines.OrderBy(line => line.Id).Select(line => new StockDocumentLineDetail(
+                line.ProductId,
+                products[line.ProductId].Code,
+                products[line.ProductId].Name,
+                products[line.ProductId].Unit,
+                line.Quantity,
+                line.BookQuantity,
+                line.UnitPrice,
+                line.LineAmount))]);
+    }
+
+    private IQueryable<Product> ProductsOf(BusinessLine businessLine) =>
+        dbContext.Set<Product>()
+            .AsNoTracking()
+            .Where(product => dbContext.Set<Category>().Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine));
+}

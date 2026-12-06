@@ -48,7 +48,8 @@ internal sealed class SalesCatalogQueries(AppDbContext dbContext) : ISalesCatalo
                 ProductPricing.DiscountedPrice(product.SalePrice, product.Discount),
                 product.Unit,
                 product.AllowsFractionalQuantity,
-                product.RequiresPriceAtSale))]);
+                product.RequiresPriceAtSale,
+                product.IsStockTracked ? product.StockQuantity : null))]);
     }
 
     public async Task<PaymentOptions> GetPaymentOptionsAsync(BusinessLine businessLine, CancellationToken cancellationToken)

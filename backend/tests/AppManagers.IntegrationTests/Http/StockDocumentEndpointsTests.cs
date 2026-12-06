@@ -184,6 +184,78 @@ public sealed class StockDocumentEndpointsTests : IClassFixture<MigratedDatabase
         Assert.Equal("PRODUCT_HAS_SALES", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // M23: giá trị tồn = làm tròn(tồn × giá vốn), âm khi tồn âm. F44: lịch sử nhập xuất mới nhất trước, kèm mã hoá đơn, mã phiếu
+    [Fact]
+    public async Task StockListShowsValueAndHistoryShowsEachMovement()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        await CreateAsync(owner, Opening(setup.OilId, "10", 200_000, book: "0"));
+        await SellOilAsync(owner, setup, "12");
+
+        var stock = await owner.GetJsonAsync("/api/car-wash/stock");
+        var history = await owner.GetJsonAsync($"/api/car-wash/stock/{setup.OilId}/movements");
+        var unknown = await owner.SendAsync(HttpMethod.Get, "/api/car-wash/stock/999999999/movements");
+
+        var items = stock.GetProperty("items").EnumerateArray().ToList();
+        var oil = items.Single(item => item.GetProperty("productId").GetInt64() == setup.OilId);
+        Assert.Equal(-2m, Decimal(oil, "stockQuantity"));
+        Assert.Equal(-400_000, oil.GetProperty("stockValue").GetInt64());
+        Assert.Equal(items.Sum(item => item.GetProperty("stockValue").GetInt64()), stock.GetProperty("totalStockValue").GetInt64());
+        Assert.DoesNotContain(items, item => item.GetProperty("productId").GetInt64() == setup.PackageId);
+        var movements = history.GetProperty("items").EnumerateArray().ToList();
+        Assert.Equal(["SALE", "OPENING"], movements.Select(movement => movement.GetProperty("kind").GetString()));
+        Assert.Equal(-12m, Decimal(movements[0], "quantity"));
+        Assert.StartsWith("HD", movements[0].GetProperty("invoiceCode").GetString(), StringComparison.Ordinal);
+        Assert.StartsWith("TD", movements[1].GetProperty("stockDocumentCode").GetString(), StringComparison.Ordinal);
+        Assert.Equal("PRODUCT_NOT_FOUND", await ApiTestClient.ReadErrorCodeAsync(unknown));
+    }
+
+    // M24: chi tiết phiếu nhập có các dòng và phiếu chi tự tạo; sau khi huỷ có lý do
+    [Fact]
+    public async Task StockDocumentDetailShowsLinesVoucherAndCancellation()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        var purchase = await CreateAsync(owner, Purchase(setup.OilId, "20", 215_000, setup.AccountId));
+        await CancelAsync(owner, purchase);
+
+        var detail = await owner.GetJsonAsync($"{StockDocumentsPath}/{purchase}");
+        var missing = await owner.SendAsync(HttpMethod.Get, $"{StockDocumentsPath}/999999999");
+
+        Assert.Equal("PURCHASE", detail.GetProperty("kind").GetString());
+        Assert.Equal(4_300_000, detail.GetProperty("totalAmount").GetInt64());
+        Assert.StartsWith("PC", detail.GetProperty("fundEntryCode").GetString(), StringComparison.Ordinal);
+        Assert.Equal("CANCELLED", detail.GetProperty("status").GetString());
+        Assert.Equal("Nhập nhầm", detail.GetProperty("cancelReason").GetString());
+        var line = detail.GetProperty("lines").EnumerateArray().Single();
+        Assert.Equal(setup.OilId, line.GetProperty("productId").GetInt64());
+        Assert.Equal(4_300_000, line.GetProperty("lineAmount").GetInt64());
+        Assert.Equal("STOCK_DOCUMENT_NOT_FOUND", await ApiTestClient.ReadErrorCodeAsync(missing));
+    }
+
+    // M03: thu ngân thấy số tồn của hàng theo dõi kho, không thấy giá vốn (mục 2.2)
+    [Fact]
+    public async Task CashierSeesStockInTheSalesCatalogWithoutCost()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        await CreateAsync(owner, Opening(setup.OilId, "10", 200_000, book: "0"));
+        using var cashier = await _sales.SignInCashierAsync();
+
+        var catalog = await cashier.GetJsonAsync("/api/car-wash/sales/catalog");
+
+        var products = catalog.GetProperty("products").EnumerateArray().ToList();
+        var oil = products.Single(product => product.GetProperty("id").GetInt64() == setup.OilId);
+        var package = products.Single(product => product.GetProperty("id").GetInt64() == setup.PackageId);
+        Assert.Equal(10m, Decimal(oil, "stockQuantity"));
+        Assert.Equal(JsonValueKind.Null, package.GetProperty("stockQuantity").ValueKind);
+        Assert.False(oil.TryGetProperty("costPrice", out _));
+    }
+
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
 
     private static object Opening(long productId, string quantity, long unitPrice, string book) => new

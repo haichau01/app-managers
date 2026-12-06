@@ -10,7 +10,7 @@ public sealed record SalesCategory(long Id, long? ParentId, string Name, int Sor
 
 /// <summary>
 /// Sản phẩm đang bán trong thư mục đang hiện. Kiểu giảm là <c>DiscountTypes</c> hoặc trống; giá sau giảm do máy chủ tính
-/// (6.1 quy tắc 1) để M03 hiện "90.000đ (gốc 100.000đ)".
+/// (6.1 quy tắc 1) để M03 hiện "90.000đ (gốc 100.000đ)". Hàng theo dõi kho có số tồn (hàng khác để trống) để M03 ghi "Còn 24,5 lít", không có giá vốn.
 /// </summary>
 public sealed record SalesProduct(
     long Id,
@@ -25,7 +25,8 @@ public sealed record SalesProduct(
     long DiscountedPrice,
     string? Unit,
     bool AllowsFractionalQuantity,
-    bool RequiresPriceAtSale);
+    bool RequiresPriceAtSale,
+    decimal? StockQuantity);
 
 /// <summary>Hình thức và tài khoản đang dùng cho M06. Thu ngân chỉ thấy tên tài khoản, không thấy số dư (mục 2.2).</summary>
 public sealed record PaymentOptions(IReadOnlyList<PaymentOption> PaymentMethods, IReadOnlyList<ReceivingAccount> Accounts);

@@ -1,6 +1,6 @@
 # Kế hoạch: giai đoạn 3, quỹ, nợ, kho
 
-Ngày: 06/12/2026. Trạng thái: **đã chốt, xong bước 1–7, đang làm bước 8**.
+Ngày: 06/12/2026. Trạng thái: **đã chốt, xong bước 1–8, đang làm bước 9**.
 
 Yêu cầu (mục 13.1, bản 1.21): F25, F27, F28, F34; F41, F42, phần xem của F43; F44–F46. Xong khi: NT07 phần số trên màn hình, NT09, NT12, NT16, NT17, NT19, NT26; phần tồn và giá vốn của NT18; và mọi TC của F trong giai đoạn.
 

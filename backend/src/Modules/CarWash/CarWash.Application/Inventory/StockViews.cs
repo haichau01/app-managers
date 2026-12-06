@@ -1,0 +1,73 @@
+namespace CarWash.Application.Inventory;
+
+/// <summary>
+/// M23: mọi hàng đang theo dõi kho, kể cả hàng ngừng bán vì vẫn còn tồn. Hàng theo dõi kho ít nên trả cả danh sách;
+/// app tự tìm, lọc thư mục và lọc Hết hoặc âm. Tổng giá trị là tổng giá trị tồn đã làm tròn của từng hàng.
+/// </summary>
+public sealed record StockOverview(long TotalStockValue, IReadOnlyList<StockItem> Items);
+
+/// <summary>Một hàng ở M23. Giá trị tồn = làm tròn(tồn × giá vốn), âm khi tồn âm.</summary>
+public sealed record StockItem(
+    long ProductId,
+    string Code,
+    long CategoryId,
+    string Name,
+    string UnaccentedName,
+    string? Unit,
+    decimal StockQuantity,
+    decimal CostPrice,
+    long StockValue);
+
+/// <summary>
+/// Một biến động ở lịch sử nhập xuất (F44). Loại là giá trị enum của bảng biến động kho. Số lượng có dấu: cộng vào kho là dương.
+/// Biến động bán và huỷ bán có hoá đơn; biến động khác có phiếu kho.
+/// </summary>
+public sealed record StockMovementListItem(
+    long Id,
+    string Kind,
+    decimal Quantity,
+    decimal UnitCostPrice,
+    decimal StockQuantityAfter,
+    decimal CostPriceAfter,
+    long? OrderId,
+    string? InvoiceCode,
+    long? StockDocumentId,
+    string? StockDocumentCode,
+    DateTimeOffset CreatedAt);
+
+/// <summary>Mới nhất trước, mỗi lần một trang như M08.</summary>
+public sealed record StockMovementPage(IReadOnlyList<StockMovementListItem> Items, int TotalCount, int Page, int PageSize);
+
+/// <summary>
+/// Chi tiết phiếu kho (M24). Loại là <see cref="StockDocumentKinds"/>. <see cref="FundEntryId"/>: phiếu chi tự tạo khi nhập hàng
+/// trả từ quỹ. Chỉ phiếu nhập còn hiệu lực mới có nút Huỷ phiếu.
+/// </summary>
+public sealed record StockDocumentDetail(
+    long Id,
+    string Code,
+    string Kind,
+    string? SupplierName,
+    string? Note,
+    long TotalAmount,
+    long? FundId,
+    string? FundName,
+    long? FundEntryId,
+    string? FundEntryCode,
+    string CreatedByName,
+    DateTimeOffset CreatedAt,
+    string Status,
+    string? CancelReason,
+    string? CancelledByName,
+    DateTimeOffset? CancelledAt,
+    IReadOnlyList<StockDocumentLineDetail> Lines);
+
+/// <summary>Kiểm kho, tồn ban đầu: <see cref="Quantity"/> là số đếm, <see cref="BookQuantity"/> là tồn sổ lúc lưu.</summary>
+public sealed record StockDocumentLineDetail(
+    long ProductId,
+    string ProductCode,
+    string ProductName,
+    string? Unit,
+    decimal Quantity,
+    decimal? BookQuantity,
+    long UnitPrice,
+    long LineAmount);

@@ -13,11 +13,15 @@ internal static class StockDocumentEndpoints
     {
         var stockDocuments = endpoints.MapGroup("/stock-documents").RequireAuthorization(AuthorizationPolicies.Owner);
 
+        stockDocuments.MapGet("/{stockDocumentId:long}", GetAsync);
         stockDocuments.MapPost("", CreateAsync);
         stockDocuments.MapPost("/{stockDocumentId:long}/cancel", CancelAsync);
 
         return endpoints;
     }
+
+    private static Task<StockDocumentDetail> GetAsync(long stockDocumentId, StockViewService service, CancellationToken cancellationToken) =>
+        service.GetStockDocumentAsync(stockDocumentId, cancellationToken);
 
     /// <summary>Gửi lại cùng mã chống trùng và cùng nội dung trả phiếu đã ghi, không ghi kho lần hai (NT19).</summary>
     private static async Task<IResult> CreateAsync(CreateBody body, StockDocumentService service, CancellationToken cancellationToken)

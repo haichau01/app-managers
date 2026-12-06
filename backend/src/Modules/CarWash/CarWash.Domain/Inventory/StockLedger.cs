@@ -9,6 +9,9 @@ namespace CarWash.Domain.Inventory;
 /// </summary>
 public static class StockLedger
 {
+    /// <summary>M23: giá trị tồn = làm tròn(tồn × giá vốn); tồn âm thì giá trị âm.</summary>
+    public static long StockValue(Product product) => MoneyRounding.ToWholeDong(product.StockQuantity * product.CostPrice);
+
     /// <summary>Quy tắc 8 (N29): tồn ban đầu là số đếm thực tế, kể cả khi đã lỡ bán; giá vốn bằng giá nhập.</summary>
     public static StockMovement Open(Product product, decimal countedQuantity, long unitPrice, long stockDocumentId, DateTimeOffset now) =>
         Apply(product, StockMovementKind.Opening, countedQuantity - product.StockQuantity, unitPrice, unitPrice, null, stockDocumentId, now);
