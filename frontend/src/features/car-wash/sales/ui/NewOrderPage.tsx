@@ -1,3 +1,4 @@
+import { scrollHorizontallyWithWheel } from '../../../../shared/scrollHorizontallyWithWheel'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
@@ -251,7 +252,12 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
           }}
         />
       </div>
-      <div className="filter-buttons filter-scroll" role="group" aria-label="Thư mục">
+      <div
+        ref={scrollHorizontallyWithWheel}
+        className="filter-buttons filter-scroll"
+        role="group"
+        aria-label="Thư mục"
+      >
         <CategoryButton
           label="Tất cả"
           isPressed={selection.parentId === null}
@@ -271,7 +277,12 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
         ))}
       </div>
       {children.length > 0 && (
-        <div className="filter-buttons filter-scroll" role="group" aria-label="Thư mục con">
+        <div
+          ref={scrollHorizontallyWithWheel}
+          className="filter-buttons filter-scroll"
+          role="group"
+          aria-label="Thư mục con"
+        >
           <CategoryButton
             label="Tất cả"
             isPressed={selection.childId === null}

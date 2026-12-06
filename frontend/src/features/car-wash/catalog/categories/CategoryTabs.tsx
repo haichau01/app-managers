@@ -1,3 +1,4 @@
+import { scrollHorizontallyWithWheel } from '../../../../shared/scrollHorizontallyWithWheel'
 import type { CategorySummary } from './categoriesApi'
 import { toCategoryRows } from './categoryTree'
 
@@ -19,7 +20,12 @@ export function CategoryTabs({ categories, selectedId, onSelect }: CategoryTabsP
 
   return (
     <>
-      <div className="filter-buttons filter-scroll" role="group" aria-label="Thư mục">
+      <div
+        ref={scrollHorizontallyWithWheel}
+        className="filter-buttons filter-scroll"
+        role="group"
+        aria-label="Thư mục"
+      >
         <FilterButton
           label="Tất cả"
           isPressed={selectedId === null}
@@ -39,7 +45,12 @@ export function CategoryTabs({ categories, selectedId, onSelect }: CategoryTabsP
         ))}
       </div>
       {children.length > 0 && openParentId !== null && (
-        <div className="filter-buttons filter-scroll" role="group" aria-label="Thư mục con">
+        <div
+          ref={scrollHorizontallyWithWheel}
+          className="filter-buttons filter-scroll"
+          role="group"
+          aria-label="Thư mục con"
+        >
           <FilterButton
             label="Cả thư mục"
             isPressed={selectedId === openParentId}
