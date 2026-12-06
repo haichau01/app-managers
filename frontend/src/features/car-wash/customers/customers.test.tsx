@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, jsonResponse, problemResponse, sentBody } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
-import type { CustomerSummary } from './customersApi'
+import type { CustomerDetail, CustomerSummary } from './customersApi'
 
 const lan: CustomerSummary = {
   id: 5,
@@ -23,6 +23,10 @@ const walkIn: CustomerSummary = {
   isActive: true,
   remainingDebt: 0,
   oldestDebtAt: null,
+}
+
+function detailOf(customer: CustomerSummary): CustomerDetail {
+  return { ...customer, owedInvoices: [], debtReceipts: [] }
 }
 
 function customerPage(items: readonly CustomerSummary[]) {
@@ -49,7 +53,7 @@ describe('khách hàng', () => {
       'GET /api/car-wash/customers': () => jsonResponse(200, customerPage([])),
       'POST /api/car-wash/customers': () => jsonResponse(201, { id: 7 }),
       'GET /api/car-wash/customers/7': () =>
-        jsonResponse(200, { ...walkIn, id: 7, name: 'Chị Hoa' }),
+        jsonResponse(200, detailOf({ ...walkIn, id: 7, name: 'Chị Hoa' })),
     })
     const router = renderApp('CASHIER', '/customers')
 
@@ -77,7 +81,7 @@ describe('khách hàng', () => {
   })
 
   it('thu ngân sửa được khách nhưng không có nút cho phép nợ, ngừng dùng', async () => {
-    fakeApi({ 'GET /api/car-wash/customers/5': () => jsonResponse(200, lan) })
+    fakeApi({ 'GET /api/car-wash/customers/5': () => jsonResponse(200, detailOf(lan)) })
     renderApp('CASHIER', '/customers/5')
 
     expect(await screen.findByRole('button', { name: 'Sửa' })).toBeInTheDocument()
@@ -87,7 +91,7 @@ describe('khách hàng', () => {
 
   it('cho phép nợ khách chưa có số điện thoại, biển số thì báo lỗi máy chủ', async () => {
     fakeApi({
-      'GET /api/car-wash/customers/6': () => jsonResponse(200, walkIn),
+      'GET /api/car-wash/customers/6': () => jsonResponse(200, detailOf(walkIn)),
       'POST /api/car-wash/customers/6/allow-debt': () =>
         problemResponse(400, 'DEBTOR_NOT_IDENTIFIABLE'),
     })

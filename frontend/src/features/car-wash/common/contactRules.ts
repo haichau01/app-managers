@@ -14,6 +14,11 @@ export function phoneDigitsOf(text: string): string {
   return text.replace(/[\s.-]/g, '')
 }
 
+/** Số điện thoại đúng 9–11 chữ số (sau khi bỏ dấu). */
+export function isValidPhoneDigits(digits: string): boolean {
+  return phoneDigitsPattern.test(digits)
+}
+
 export function normalizedLicensePlate(text: string): string {
   return text.trim().toUpperCase()
 }
@@ -25,7 +30,7 @@ export function contactErrorsOf(licensePlate: string, phone: string): ContactErr
     errors.licensePlate = `Biển số tối đa ${String(maxLicensePlateLength)} ký tự`
   }
   const digits = phoneDigitsOf(phone)
-  if (digits !== '' && !phoneDigitsPattern.test(digits)) {
+  if (digits !== '' && !isValidPhoneDigits(digits)) {
     errors.phone = 'Số điện thoại gồm 9–11 chữ số'
   }
   return errors

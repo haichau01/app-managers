@@ -73,6 +73,16 @@ const messageByCode: Readonly<Record<string, string>> = {
   // Khách hàng (M21)
   CUSTOMER_NOT_FOUND: 'Không tìm thấy khách hàng này',
   DEBTOR_NOT_IDENTIFIABLE: 'Khách được phép nợ phải có số điện thoại hoặc biển số, để tìm lại được',
+  CUSTOMER_HAS_DEBT: 'Khách còn nợ. Thu hết nợ trước khi ngừng dùng',
+  // Ghi nợ, thu nợ (M06, M22)
+  DEBT_NOT_ALLOWED: 'Khách này chưa được phép nợ. Thu đủ tiền hoặc nhờ chủ tiệm',
+  DEBTOR_INACTIVE: 'Khách này đã ngừng dùng, không ghi nợ được',
+  INVALID_DEBT_COLLECTION_AMOUNT: 'Số tiền thu nợ phải lớn hơn 0',
+  DEBT_EXCEEDED: 'Số nợ đã thay đổi. Đã tải lại số nợ mới, kiểm tra rồi thu lại',
+  DEBT_RECEIPT_NOT_FOUND: 'Không tìm thấy phiếu thu nợ này',
+  DEBT_RECEIPT_ALREADY_CANCELLED: 'Phiếu thu nợ này đã được huỷ',
+  DEBT_RECEIPT_ON_CANCELLED_INVOICE:
+    'Phiếu đã trừ vào hoá đơn đã huỷ, tiền đã hoàn khi huỷ hoá đơn. Không huỷ phiếu này được',
   // Bán hàng (M03–M09): câu theo màn hình và mục 4.3
   INVALID_QUANTITY: 'Số lượng phải lớn hơn 0, tối đa 9.999,999 và tối đa 3 chữ số sau dấu phẩy',
   FRACTIONAL_QUANTITY_NOT_ALLOWED: 'Sản phẩm này chỉ bán số lượng nguyên',
@@ -94,7 +104,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   ORDER_CANCELLED: 'Đơn đã bị huỷ, không thu tiền được',
   AMOUNT_MISMATCH: 'Số phải trả đã thay đổi. Tải lại đơn rồi kiểm tra trước khi thu tiền',
   INVALID_PAYMENT: 'Khoản thanh toán chưa đúng. Kiểm tra số tiền từng khoản',
-  PAYMENT_SHORT: 'Khách trả chưa đủ. Thu đủ trước khi hoàn tất',
+  PAYMENT_SHORT: 'Khách trả chưa đủ. Thu đủ hoặc ghi nợ phần còn thiếu',
   PAYMENT_METHOD_UNAVAILABLE:
     'Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán',
   NO_RECEIVING_ACCOUNT: 'Chưa có tài khoản nhận tiền',

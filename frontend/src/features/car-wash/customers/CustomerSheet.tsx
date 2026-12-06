@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { FieldLayout } from '../../../shared/form/FieldLayout'
 import { Sheet } from '../../../shared/sheet/Sheet'
+import { useDebouncedValue } from '../../../shared/useDebouncedValue'
 import {
   contactErrorsOf,
   maxCustomerNameLength,
@@ -10,7 +11,7 @@ import {
   phoneDigitsOf,
 } from '../common/contactRules'
 import { customersApi, type CustomerRequest, type CustomerSummary } from './customersApi'
-import { useRefreshCustomers } from './useCustomers'
+import { usePhoneMatches, useRefreshCustomers } from './useCustomers'
 
 interface CustomerErrors {
   name?: string
@@ -93,6 +94,7 @@ export function CustomerSheet({ customer, onSaved, onClose }: CustomerSheetProps
           error={errors.phone}
           onChange={setPhone}
         />
+        <PhoneMatchWarning phone={phone} exceptCustomerId={customer?.id ?? null} />
         <TextField
           id="customer-plate"
           label="Biển số"
@@ -161,5 +163,29 @@ function TextField({
         />
       )}
     </FieldLayout>
+  )
+}
+
+// Gõ xong mới hỏi máy chủ
+const phoneCheckDelayMs = 400
+
+/** M21: số điện thoại trùng khách khác thì cảnh báo vàng, vẫn lưu được (Q1 rà giai đoạn 2). */
+function PhoneMatchWarning({
+  phone,
+  exceptCustomerId,
+}: {
+  phone: string
+  exceptCustomerId: number | null
+}) {
+  const digits = useDebouncedValue(phoneDigitsOf(phone), phoneCheckDelayMs)
+  const matchesQuery = usePhoneMatches(digits, exceptCustomerId)
+  const matches = matchesQuery.data ?? []
+  if (matches.length === 0) {
+    return null
+  }
+  return (
+    <p className="customer-warning" role="status">
+      Số này trùng với khách: {matches.map((match) => match.name).join(', ')}. Vẫn lưu được.
+    </p>
   )
 }

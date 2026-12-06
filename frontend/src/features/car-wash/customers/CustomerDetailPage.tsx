@@ -1,25 +1,44 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useSession } from '../../auth/session'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { BackLink } from '../../../shared/BackLink'
+import { formatDate, formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
+import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import { customersApi, type CustomerAction, type CustomerSummary } from './customersApi'
+import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
+import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
+import { orderDetailPath } from '../sales/salesPaths'
+import {
+  customersApi,
+  type CustomerAction,
+  type CustomerDetail,
+  type DebtReceiptSummary,
+  type OwedInvoice,
+} from './customersApi'
+import { collectDebtPath } from './customersPaths'
 import { CustomerLabels } from './CustomerLabels'
 import { CustomerSheet } from './CustomerSheet'
 import { useCustomer, useRefreshCustomers } from './useCustomers'
 import './customers.css'
 
-/** Chi tiết khách (M21): thông tin, Sửa (cả hai vai trò); Cho phép nợ, Ngừng dùng (chủ tiệm). */
+/**
+ * Chi tiết khách (M21): thông tin, còn nợ, hoá đơn còn nợ, lịch sử thu nợ. Sửa, Thu nợ (cả hai vai trò); Cho phép nợ,
+ * Ngừng dùng, Huỷ phiếu thu nợ (chủ tiệm).
+ */
 export function CustomerDetailPage() {
   const customerId = Number(useParams().customerId)
   const customerQuery = useCustomer(customerId)
+  const [notice] = useNoticeFromPreviousPage()
   return (
     <div className="customers-page">
       <BackLink to=".." label="Khách hàng" />
+      <p className="form-success" role="status">
+        {notice}
+      </p>
       <ScreenStateView
         state={queryScreenState(customerQuery)}
         emptyMessage=""
@@ -27,13 +46,13 @@ export function CustomerDetailPage() {
           void customerQuery.refetch()
         }}
       >
-        {(customer) => <CustomerDetail customer={customer} />}
+        {(customer) => <CustomerView customer={customer} />}
       </ScreenStateView>
     </div>
   )
 }
 
-function CustomerDetail({ customer }: { customer: CustomerSummary }) {
+function CustomerView({ customer }: { customer: CustomerDetail }) {
   const { user } = useSession()
   const [isEditing, setIsEditing] = useState(false)
   const refresh = useRefreshCustomers()
@@ -55,7 +74,16 @@ function CustomerDetail({ customer }: { customer: CustomerSummary }) {
           <dt>Biển số</dt>
           <dd>{customer.licensePlate ?? 'Chưa có'}</dd>
         </div>
+        <div>
+          <dt>Còn nợ</dt>
+          <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>
+        </div>
       </dl>
+      {customer.remainingDebt > 0 && (
+        <Link className="button-primary full-width" to={collectDebtPath(customer.id, null)}>
+          Thu nợ
+        </Link>
+      )}
       {action.error && (
         <p className="form-error" role="alert">
           {errorMessageOf(action.error)}
@@ -96,6 +124,8 @@ function CustomerDetail({ customer }: { customer: CustomerSummary }) {
           </>
         )}
       </div>
+      <OwedInvoices invoices={customer.owedInvoices} />
+      <DebtReceipts receipts={customer.debtReceipts} canCancel={user.role === 'OWNER'} />
       {isEditing && (
         <CustomerSheet
           customer={customer}
@@ -108,5 +138,121 @@ function CustomerDetail({ customer }: { customer: CustomerSummary }) {
         />
       )}
     </>
+  )
+}
+
+/** Hoá đơn còn nợ, cũ nhất trước; bấm mở M09 (thu ngân chỉ mở được hoá đơn hôm nay, máy chủ chặn). */
+function OwedInvoices({ invoices }: { invoices: readonly OwedInvoice[] }) {
+  if (invoices.length === 0) {
+    return null
+  }
+  return (
+    <section className="customer-section" aria-label="Hoá đơn còn nợ">
+      <h2 className="customer-section-title">Hoá đơn còn nợ</h2>
+      <ul className="customer-rows">
+        {invoices.map((invoice) => (
+          <li key={invoice.orderId}>
+            <Link className="customer-row" to={orderDetailPath(invoice.orderId)}>
+              <span className="customer-row-name">
+                {invoice.invoiceCode} · {formatDate(vietnamDateOf(new Date(invoice.completedAt)))}
+              </span>
+              <span className="customer-debt">Còn nợ {formatMoney(invoice.remaining)}</span>
+              <span className="note">
+                Phải trả {formatMoney(invoice.amountDue)}, ghi nợ {formatMoney(invoice.debtAmount)}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function DebtReceipts({
+  receipts,
+  canCancel,
+}: {
+  receipts: readonly DebtReceiptSummary[]
+  canCancel: boolean
+}) {
+  const [cancelling, setCancelling] = useState<DebtReceiptSummary | null>(null)
+  if (receipts.length === 0) {
+    return null
+  }
+  return (
+    <section className="customer-section" aria-label="Lịch sử thu nợ">
+      <h2 className="customer-section-title">Lịch sử thu nợ</h2>
+      <ul className="customer-rows">
+        {receipts.map((receipt) => (
+          <li key={receipt.id} className="customer-row">
+            <span className="customer-row-name">
+              {receipt.code} · {formatMoney(receipt.amount)}
+            </span>
+            <span className="note">
+              {formatDateTime(receipt.occurredAt)} · {receipt.paymentMethodName} ·{' '}
+              {receipt.createdByName}
+            </span>
+            {receipt.status === 'CANCELLED' && (
+              <span className="note">Đã huỷ. Lý do: {receipt.cancelReason}</span>
+            )}
+            {canCancel && receipt.status === 'ACTIVE' && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setCancelling(receipt)
+                }}
+              >
+                Huỷ phiếu
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {cancelling !== null && (
+        <CancelDebtReceiptSheet
+          receipt={cancelling}
+          onClose={() => {
+            setCancelling(null)
+          }}
+        />
+      )}
+    </section>
+  )
+}
+
+/** Huỷ phiếu thu nợ kèm lý do (chủ tiệm, 6.5 quy tắc 4): nợ tăng lại, phiếu thu quỹ đi kèm cũng bị huỷ. */
+function CancelDebtReceiptSheet({
+  receipt,
+  onClose,
+}: {
+  receipt: DebtReceiptSummary
+  onClose: () => void
+}) {
+  const refresh = useRefreshCustomers()
+  const cancel = useMutation({
+    mutationFn: (trimmedReason: string) =>
+      customersApi.cancelDebtReceipt(receipt.id, trimmedReason),
+    onSuccess: async () => {
+      await refresh()
+      onClose()
+    },
+  })
+
+  return (
+    <CancelReasonSheet
+      title="Huỷ phiếu thu nợ"
+      isPending={cancel.isPending}
+      error={cancel.error}
+      onConfirm={(reason) => {
+        cancel.mutate(reason)
+      }}
+      onClose={onClose}
+    >
+      <p>
+        Phiếu {receipt.code} ({formatMoney(receipt.amount)}) sẽ bị huỷ. Nợ của khách tăng lại và
+        phiếu thu quỹ đi kèm cũng bị huỷ.
+      </p>
+    </CancelReasonSheet>
   )
 }

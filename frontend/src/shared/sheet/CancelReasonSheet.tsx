@@ -1,0 +1,85 @@
+import { useState, type ReactNode } from 'react'
+import { errorMessageOf } from '../api/errorMessages'
+import { Sheet } from './Sheet'
+
+// CancelReasons.MaxLength ở máy chủ: lý do huỷ phiếu 1–200 ký tự (9.3, ly_do_huy)
+const maxReasonLength = 200
+
+interface CancelReasonSheetProps {
+  title: string
+  /** Huỷ thì điều gì xảy ra, để người dùng biết trước khi xác nhận. */
+  children: ReactNode
+  isPending: boolean
+  error: Error | null
+  onConfirm: (reason: string) => void
+  onClose: () => void
+}
+
+/** Bảng huỷ phiếu kèm lý do bắt buộc (phiếu quỹ M14, phiếu thu nợ M22). Hoá đơn có bảng riêng ở M09. */
+export function CancelReasonSheet({
+  title,
+  children,
+  isPending,
+  error,
+  onConfirm,
+  onClose,
+}: CancelReasonSheetProps) {
+  const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState('')
+
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <form
+        className="form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          const trimmed = reason.trim()
+          if (trimmed === '') {
+            setReasonError('Nhập lý do huỷ')
+            return
+          }
+          setReasonError('')
+          onConfirm(trimmed)
+        }}
+      >
+        {children}
+        <div className="field">
+          <label className="field-label" htmlFor="cancel-reason">
+            Lý do huỷ<span className="required-mark"> *</span>
+          </label>
+          <input
+            id="cancel-reason"
+            className="text-input"
+            type="text"
+            maxLength={maxReasonLength}
+            value={reason}
+            aria-invalid={reasonError !== ''}
+            aria-describedby={reasonError === '' ? undefined : 'cancel-reason-error'}
+            onChange={(event) => {
+              setReason(event.target.value)
+            }}
+          />
+          {reasonError && (
+            <p id="cancel-reason-error" className="field-error">
+              {reasonError}
+            </p>
+          )}
+        </div>
+        {error && (
+          <p className="form-error" role="alert">
+            {errorMessageOf(error)}
+          </p>
+        )}
+        <div className="sheet-actions">
+          <button type="button" className="button" onClick={onClose}>
+            Ở lại
+          </button>
+          <button type="submit" className="button button-danger" disabled={isPending}>
+            {isPending ? 'Đang huỷ...' : 'Xác nhận huỷ'}
+          </button>
+        </div>
+      </form>
+    </Sheet>
+  )
+}

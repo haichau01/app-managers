@@ -176,8 +176,8 @@ function newPart(
   }
 }
 
-// 9.3: chuyển khoản vào tài khoản riêng của hình thức, không có thì tài khoản mặc định
-function receivingFundFor(method: PaymentOption, options: PaymentOptions): number | null {
+/** 9.3: chuyển khoản vào tài khoản riêng của hình thức, không có thì tài khoản mặc định (M06, M22). */
+export function receivingFundFor(method: PaymentOption, options: PaymentOptions): number | null {
   if (method.kind === 'CASH') {
     return null
   }
