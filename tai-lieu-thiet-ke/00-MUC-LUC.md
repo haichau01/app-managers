@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.21 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.22 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.21 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.22** (06/12/2026): giới hạn số tiền ở M13, M14 và chặn phiếu vào quỹ ngừng dùng. Người dùng chốt ngày 06/12/2026, khi làm giai đoạn 3, bước 1–2. Chỗ sửa có ghi chú *(Thêm ở 1.22)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T42 | Số dư ban đầu và số tiền phiếu thu, chi, chuyển quỹ tối đa 999.999.999.999đ (số dư ban đầu tính cả chiều âm) | Số lớn hơn thì app trên điện thoại có thể đọc sai | M13, M14 |
+| T43 | Không tạo phiếu thu, chi, chuyển quỹ vào quỹ đã ngừng dùng. Phiếu đã ghi vẫn huỷ được | Tài khoản ngừng dùng không còn nhận hay trả tiền | M14 |
 
 **Thay đổi ở phiên bản 1.21** (06/12/2026): dời xuất file báo cáo quỹ và công nợ sang giai đoạn 4. Người dùng chốt ngày 06/12/2026, khi lên kế hoạch giai đoạn 3 ([kế hoạch](../work/2026-12-06-ke-hoach-giai-doan-3.md)). Chỗ sửa có ghi chú *(Sửa ở 1.21)*.
 

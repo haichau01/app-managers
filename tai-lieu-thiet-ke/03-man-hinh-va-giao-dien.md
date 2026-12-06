@@ -364,7 +364,7 @@ Cách lấy thời gian của từng tab:
 | Bố cục | Thời gian → Tổng quỹ → Tiền mặt → Ngân hàng → từng tài khoản → **Thêm tài khoản** |
 | Dữ liệu | Mỗi mục: đầu kỳ, thu, chi, cuối kỳ; nhãn "Mặc định", "Ngừng dùng"; chỉ hiện 3 số cuối của số tài khoản |
 | Nút | **Một quỹ** → danh sách giao dịch riêng của quỹ đó. **Thêm/Sửa tài khoản** → form. **Đặt mặc định**. **Ngừng dùng**. **Xuất** → M19 |
-| Kiểm tra | Tên gợi nhớ bắt buộc, không trùng. Tên ngân hàng, số tài khoản không bắt buộc. Số dư ban đầu là số nguyên, cho phép âm. Ngày bắt đầu không ở tương lai và không sau giao dịch đầu tiên |
+| Kiểm tra | Tên gợi nhớ bắt buộc, không trùng. Tên ngân hàng, số tài khoản không bắt buộc. Số dư ban đầu là số nguyên, cho phép âm, tối đa ±999.999.999.999đ *(Thêm ở 1.22)*. Ngày bắt đầu không ở tương lai và không sau giao dịch đầu tiên |
 | Trạng thái riêng | Tài khoản đã có giao dịch: chỉ ngừng dùng, không xoá. Không ngừng dùng được tài khoản mặc định khi chưa chọn tài khoản khác. Sửa số dư ban đầu: cảnh báo mọi số dư sau đó sẽ đổi; ghi nhật ký |
 | Máy tính | Bảng các quỹ; bấm một dòng mở giao dịch bên phải |
 
@@ -376,7 +376,7 @@ Cách lấy thời gian của từng tab:
 | Bố cục | Loại: Thu / Chi / Chuyển quỹ → số tiền → quỹ (chuyển quỹ: từ quỹ, đến quỹ) → lý do → thời gian → **Lưu phiếu** |
 | Dữ liệu | Gợi ý lý do chi: điện, nước, lương, mua hàng, khác; người tạo tự ghi |
 | Nút | **Lưu phiếu** → M12. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do |
-| Kiểm tra | Số tiền là số nguyên lớn hơn 0. Lý do 1–200 ký tự; chuyển quỹ không bắt buộc. Hai quỹ phải khác nhau. Thời gian không ở tương lai, không trước ngày bắt đầu của quỹ. Mỗi lần mở form có một mã chống trùng, nên bấm hoặc gửi lại nhiều lần chỉ ghi một phiếu |
+| Kiểm tra | Số tiền là số nguyên lớn hơn 0, tối đa 999.999.999.999đ. Lý do 1–200 ký tự; chuyển quỹ không bắt buộc. Hai quỹ phải khác nhau. Chỉ chọn quỹ đang dùng; phiếu đã ghi ở quỹ ngừng dùng vẫn huỷ được *(Thêm ở 1.22)*. Thời gian không ở tương lai, không trước ngày bắt đầu của quỹ. Mỗi lần mở form có một mã chống trùng, nên bấm hoặc gửi lại nhiều lần chỉ ghi một phiếu |
 | Trạng thái riêng | Chi làm quỹ âm: cảnh báo, vẫn cho lưu. Ghi lùi ngày: "Số dư từ ngày này trở đi sẽ thay đổi". Phiếu tự tạo từ đơn: không có nút Huỷ phiếu, ghi "Muốn huỷ, hãy huỷ hoá đơn". Mất kết nối khi gửi: tự hỏi lại bằng mã chống trùng như M22 |
 | Máy tính | Hộp thoại |
 
