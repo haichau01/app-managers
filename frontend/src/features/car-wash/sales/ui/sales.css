@@ -1,4 +1,4 @@
-/* M03: điện thoại một cột chọn hàng, giỏ hàng là trang riêng; máy tính chọn hàng bên trái, giỏ hàng bên phải (mục 7.0) */
+/* M03: điện thoại một cột chọn hàng, giỏ hàng là trang riêng; từ 768 px chọn hàng bên trái, giỏ hàng bên phải (mục 7.0, 8.6) */
 .new-order-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -24,7 +24,7 @@
   display: none;
 }
 
-@media (min-width: 75rem) {
+@media (min-width: 48rem) {
   .new-order-layout {
     grid-template-columns: minmax(0, 3fr) minmax(22rem, 2fr);
     align-items: start;
@@ -36,7 +36,7 @@
     top: 1rem;
   }
 
-  /* Máy tính đã thấy giỏ hàng bên phải: không cần thanh Xem đơn */
+  /* Đã thấy giỏ hàng bên phải: không cần thanh Xem đơn */
   .cart-bar {
     display: none;
   }
@@ -232,6 +232,17 @@ button.sales-product-details {
   max-width: 8rem;
 }
 
+/* Màn hẹp hoặc chữ to: thành tiền xuống hàng riêng, không đè lên nút −/+ (8.6) */
+@media (max-width: 26rem) {
+  .cart-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-line-amount {
+    justify-self: end;
+  }
+}
+
 .cart-line-amount {
   align-self: center;
   font-weight: 600;
@@ -320,7 +331,8 @@ button.sales-product-details {
 .undo-bar {
   position: fixed;
   right: 1rem;
-  bottom: calc(var(--bottom-nav-space, 0px) + 1rem);
+  /* Nổi trên thanh nút dính dưới (Thanh toán, Xem đơn), không che nút đó (8.3) */
+  bottom: calc(var(--bottom-nav-space, 0px) + var(--primary-button-height) + 1.5rem);
   left: 1rem;
   z-index: 15;
   display: flex;

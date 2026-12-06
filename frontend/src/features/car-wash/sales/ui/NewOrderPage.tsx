@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -148,7 +149,9 @@ function CloseOrderPrompt({ draft, onStay }: { draft: DraftOrder; onStay: () => 
   const { startNewOrder } = useDraftOrder()
   const saveDraft = useSaveDraft()
   const navigate = useNavigate()
-  const canSave = priceDraft(draft).ok
+  const isOnline = useOnlineStatus()
+  // Lưu tạm cần máy chủ: mất mạng thì mờ như ở M04
+  const canSave = priceDraft(draft).ok && isOnline
   return (
     <div className="confirm-panel" role="alertdialog" aria-label="Đóng đơn đang nhập">
       <p>Đơn đang có hàng. Bạn muốn làm gì?</p>

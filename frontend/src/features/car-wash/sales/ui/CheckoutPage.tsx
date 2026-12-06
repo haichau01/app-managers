@@ -46,6 +46,8 @@ const fundsSettingsPath = '/settings/funds'
 export function CheckoutPage() {
   const { draft, dispatch } = useDraftOrder()
   const optionsQuery = usePaymentOptions()
+  // Đang gửi hay đang hỏi lại kết quả thì ẩn nút quay lại: rời màn là mất câu dặn đừng thu tiền lần nữa (M06)
+  const [isPaymentInFlight, setIsPaymentInFlight] = useState(false)
 
   const isDraftLoaded = draft !== null
 
@@ -73,7 +75,7 @@ export function CheckoutPage() {
 
   return (
     <div className="checkout-page">
-      <BackLink to={cartPath} label="Giỏ hàng" />
+      {!isPaymentInFlight && <BackLink to={cartPath} label="Giỏ hàng" />}
       <PageHeading title="Thanh toán" />
       <div className="checkout-amount-due">
         <span>KHÁCH PHẢI TRẢ</span>
@@ -87,7 +89,12 @@ export function CheckoutPage() {
         }}
       >
         {(options) => (
-          <CheckoutForm draft={draft} amountDue={pricing.price.amountDue} options={options} />
+          <CheckoutForm
+            draft={draft}
+            amountDue={pricing.price.amountDue}
+            options={options}
+            onSendingChange={setIsPaymentInFlight}
+          />
         )}
       </ScreenStateView>
     </div>
@@ -98,9 +105,10 @@ interface CheckoutFormProps {
   draft: DraftOrder
   amountDue: bigint
   options: PaymentOptions
+  onSendingChange: (isSending: boolean) => void
 }
 
-function CheckoutForm({ draft, amountDue, options }: CheckoutFormProps) {
+function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFormProps) {
   const checkout = useCheckout()
   const isOnline = useOnlineStatus()
   const [form, setForm] = useState<PaymentForm | null>(() =>
@@ -108,6 +116,10 @@ function CheckoutForm({ draft, amountDue, options }: CheckoutFormProps) {
   )
   const isZeroOrder = amountDue === 0n
   const isBusy = isSending(checkout.state)
+
+  useEffect(() => {
+    onSendingChange(isBusy)
+  }, [isBusy, onSendingChange])
   // Chưa có mã lần thanh toán thì chưa gửi được: gửi không mã là mất chống trùng (4.3)
   const canSend = isOnline && !isBusy && draft.paymentAttemptId !== null
 
@@ -199,7 +211,9 @@ function CheckoutForm({ draft, amountDue, options }: CheckoutFormProps) {
           <dd className="amount">{check.ok ? formatMoney(check.settlement.changeAmount) : '–'}</dd>
         </div>
       </dl>
-      {!check.ok && <p className="form-error">{check.reason}</p>}
+      <p className="form-error" aria-live="polite">
+        {check.ok ? '' : check.reason}
+      </p>
       <CheckoutStatus state={checkout.state} draft={draft} />
       <OfflineNote isOnline={isOnline} />
       <button

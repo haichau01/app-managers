@@ -12,7 +12,7 @@ export function OpenDraftPrompt({ openDraft }: { openDraft: ReturnType<typeof us
             <button type="button" className="button" onClick={openDraft.cancel}>
               Ở lại
             </button>
-            <button type="button" className="button-primary" onClick={openDraft.confirm}>
+            <button type="button" className="button" onClick={openDraft.confirm}>
               Mở đơn này
             </button>
           </div>

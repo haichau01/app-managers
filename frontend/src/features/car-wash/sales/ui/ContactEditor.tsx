@@ -108,7 +108,7 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
         <button type="button" className="button" onClick={onDone}>
           Bỏ qua
         </button>
-        <button type="submit" className="button-primary">
+        <button type="submit" className="button">
           Xong
         </button>
       </div>

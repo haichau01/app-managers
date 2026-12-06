@@ -16,7 +16,7 @@ import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { groupByDay, listTimeOf } from '../domain/orderListGroups'
 import type { OrderListFilter, OrderListItem, OrderListPage, OrderListTab } from '../salesApi'
-import { newOrderPath, orderDetailPath } from '../salesPaths'
+import { orderDetailPath } from '../salesPaths'
 import { useOrderList, usePaymentOptions } from './salesQueries'
 import { OpenDraftPrompt } from './OpenDraftPrompt'
 import { useOpenDraft } from './useOpenDraft'
@@ -61,12 +61,8 @@ export function OrdersPage() {
 
   return (
     <div className="orders-page">
-      <div className="orders-header">
-        <PageHeading title="Đơn hàng" />
-        <Link className="button-primary" to={newOrderPath}>
-          Tạo đơn
-        </Link>
-      </div>
+      {/* Tạo đơn đã có ở menu (nút + giữa menu dưới); wireframe M08 không có nút này ở đầu trang */}
+      <PageHeading title="Đơn hàng" />
       <p className="form-success" role="status">
         {notice}
       </p>

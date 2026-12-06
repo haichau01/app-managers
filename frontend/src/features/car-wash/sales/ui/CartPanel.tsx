@@ -201,7 +201,10 @@ function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps)
         >
           −
         </button>
-        <span aria-label="Số lượng">{formatDecimal(line.quantity)}</span>
+        <span>
+          <span className="visually-hidden">Số lượng </span>
+          {formatDecimal(line.quantity)}
+        </span>
         <button
           type="button"
           className="button"

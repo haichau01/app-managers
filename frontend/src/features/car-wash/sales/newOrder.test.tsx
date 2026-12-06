@@ -35,9 +35,7 @@ describe('tạo đơn hàng', () => {
     await addCarWashTwice()
 
     // getByRole báo lỗi nếu có hơn một dòng
-    expect(
-      within(within(cart()).getByRole('listitem')).getByLabelText('Số lượng'),
-    ).toHaveTextContent('2')
+    expect(within(cart()).getByRole('listitem')).toHaveTextContent('Số lượng 2')
     expect(within(cart()).getByText('KHÁCH PHẢI TRẢ').nextSibling).toHaveTextContent('100.000đ')
   })
 
@@ -86,9 +84,7 @@ describe('đơn đang nhập trên máy', () => {
     renderApp('CASHIER', '/orders/new')
     fireEvent.click(await screen.findByRole('button', { name: 'Tiếp tục đơn đang nhập' }))
 
-    expect(
-      within(within(cart()).getByRole('listitem')).getByLabelText('Số lượng'),
-    ).toHaveTextContent('2')
+    expect(within(cart()).getByRole('listitem')).toHaveTextContent('Số lượng 2')
   })
 })
 

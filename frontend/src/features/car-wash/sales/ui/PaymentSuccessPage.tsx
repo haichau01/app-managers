@@ -30,7 +30,12 @@ function PaymentSuccess({ order }: { order: OrderDetail }) {
   if (order.status !== 'COMPLETED' || order.completedAt === null) {
     return (
       <div className="screen-state">
-        <p>Đơn {order.orderCode} chưa được thu tiền.</p>
+        {/* Gửi lại thanh toán sau khi hoá đơn đã bị huỷ: máy chủ trả trạng thái hiện tại (4.3 bước 2) */}
+        <p>
+          {order.status === 'CANCELLED'
+            ? `Hoá đơn ${order.invoiceCode ?? order.orderCode} đã bị huỷ.`
+            : `Đơn ${order.orderCode} chưa được thu tiền.`}
+        </p>
         <Link className="button" to={orderDetailPath(order.id)}>
           Xem đơn
         </Link>

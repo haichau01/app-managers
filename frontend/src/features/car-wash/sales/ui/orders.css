@@ -12,18 +12,6 @@
   max-width: 72rem;
 }
 
-.orders-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--touch-gap);
-}
-
-.orders-header h1 {
-  margin: 0;
-}
-
 .orders-filters {
   display: flex;
   flex-wrap: wrap;
@@ -217,4 +205,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--touch-gap);
+}
+
+/* Nút huỷ đặt xa nút chính, khó bấm nhầm (8.3) */
+.order-actions .button-danger {
+  margin-top: 1.5rem;
 }
