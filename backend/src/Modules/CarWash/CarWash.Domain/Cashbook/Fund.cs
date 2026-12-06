@@ -10,7 +10,7 @@ public sealed class Fund
     public const int MaxBankNameLength = 100;
     public const int MaxAccountNumberLength = 30;
 
-    // Giới hạn kỹ thuật, không phải quy tắc của tiệm: tiền gửi qua JSON phải nằm trong số nguyên an toàn của JavaScript
+    // T42: tiền gửi qua JSON phải nằm trong số nguyên an toàn của JavaScript
     public const long MaxOpeningBalanceMagnitude = 999_999_999_999;
 
     private Fund()

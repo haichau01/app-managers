@@ -96,6 +96,22 @@ public sealed class ManualFundEntryTests
         Assert.Equal(CashbookErrors.SameFundTransferCode, error.Code);
     }
 
+    // T43: không tạo phiếu vào quỹ đã ngừng dùng
+    [Fact]
+    public void EntryIntoAnInactiveFundIsRejected()
+    {
+        List<Fund> funds = [WithId(Fund.CreateCash("Tiền mặt", StartDate, Now), 1)];
+        var settings = new CashbookSettings(funds, []);
+        var inactive = WithId(settings.AddBankAccount(BankAccountDetails.Create("Tài khoản cũ", null, null), StartDate, Now), 3);
+        funds.Add(inactive);
+        settings.DeactivateAccount(inactive.Id, Now);
+
+        var error = Assert.Throws<BusinessRuleException>(() =>
+            FundEntry.ManualTransfer("CQ000001", Cash, inactive, 400_000, null, Key, UserId, Now, Now));
+
+        Assert.Equal(CashbookErrors.FundInactiveCode, error.Code);
+    }
+
     // F27: huỷ phiếu kèm lý do, giữ lại phiếu
     [Fact]
     public void CancellingKeepsTheEntryWithTheReason()

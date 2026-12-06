@@ -148,6 +148,24 @@ public sealed class ManualFundEntryEndpointsTests : IClassFixture<MigratedDataba
         Assert.Equal("INVALID_FUND_ENTRY_TIME", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // T43: không ghi phiếu vào tài khoản đã ngừng dùng, nhưng phiếu đã ghi trước đó vẫn huỷ được
+    [Fact]
+    public async Task InactiveFundTakesNoNewEntryButOldEntriesCanBeCancelled()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        await _sales.SetupAsync(owner);
+        var accountId = await ReadIdAsync(await owner.SendAsync(HttpMethod.Post, "/api/car-wash/funds", new { name = $"TK {Guid.NewGuid():N}"[..20] }));
+        var old = await CreateAsync(owner, Receipt(Guid.NewGuid().ToString(), accountId, 100_000));
+        await owner.SendAsync(HttpMethod.Post, $"/api/car-wash/funds/{accountId}/deactivate");
+
+        var rejected = await owner.SendAsync(HttpMethod.Post, FundEntriesPath, Receipt(Guid.NewGuid().ToString(), accountId, 100_000));
+        var cancelled = await owner.SendAsync(HttpMethod.Post, $"{FundEntriesPath}/{old.GetProperty("id").GetInt64()}/cancel", new { reason = "Ghi nhầm" });
+
+        Assert.Equal(HttpStatusCode.Conflict, rejected.StatusCode);
+        Assert.Equal("FUND_INACTIVE", await ApiTestClient.ReadErrorCodeAsync(rejected));
+        Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
+    }
+
     // M14: phiếu tự tạo từ đơn không có nút Huỷ phiếu; máy chủ cũng từ chối
     [Fact]
     public async Task SaleEntryCannotBeCancelledByHand()

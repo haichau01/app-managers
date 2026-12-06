@@ -162,6 +162,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Số tiền phiếu quỹ không lớn hơn 0 hoặc quá 999.999.999.999đ (M14) | `INVALID_FUND_ENTRY_AMOUNT` | `Invalid` |
 | Thời gian phiếu quỹ ở tương lai hoặc trước ngày bắt đầu của quỹ (M14) | `INVALID_FUND_ENTRY_TIME` | `Invalid` |
 | Chuyển quỹ vào chính quỹ đó (M14) | `SAME_FUND_TRANSFER` | `Invalid` |
+| Tạo phiếu thu, chi, chuyển quỹ vào quỹ đã ngừng dùng (M14, T43) | `FUND_INACTIVE` | `Conflict` |
 | Phiếu quỹ không có | `FUND_ENTRY_NOT_FOUND` | `NotFound` |
 | Huỷ tay phiếu tự tạo từ hoá đơn, thu nợ, phiếu nhập (M14) | `FUND_ENTRY_NOT_MANUAL` | `Conflict` |
 | Huỷ phiếu quỹ đã huỷ (N33) | `FUND_ENTRY_ALREADY_CANCELLED` | `Conflict` |

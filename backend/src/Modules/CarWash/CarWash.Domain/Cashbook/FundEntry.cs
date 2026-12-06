@@ -76,7 +76,7 @@ public sealed class FundEntry
     public const int MaxDescriptionLength = 200;
     public const int MaxCancelReasonLength = 200;
 
-    // Cùng giới hạn kỹ thuật với số dư ban đầu: số tiền gửi qua JSON phải nằm trong số nguyên an toàn của JavaScript
+    // T42: cùng giới hạn với số dư ban đầu
     public const long MaxManualAmount = Fund.MaxOpeningBalanceMagnitude;
 
     /// <summary>Phiếu thu tay ở M14 (F27), loại thu khác, không gắn đơn. Mã PT và mã chống trùng do use case cấp.</summary>
@@ -183,6 +183,12 @@ public sealed class FundEntry
         DateTimeOffset occurredAt,
         DateTimeOffset now)
     {
+        // T43: quỹ ngừng dùng không nhận hay trả tiền nữa; phiếu đã ghi vẫn huỷ được
+        if (!fund.IsActive)
+        {
+            throw CashbookErrors.FundInactive();
+        }
+
         if (amount is <= 0 or > MaxManualAmount)
         {
             throw CashbookErrors.InvalidFundEntryAmount();
