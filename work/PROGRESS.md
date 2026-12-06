@@ -9,7 +9,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.22, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code (bước 1–11); còn rà giai đoạn (bước 12) |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn 4 câu hỏi và thử trên điện thoại thật |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -49,7 +49,9 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28); 401 giữa chừng cũng xoá dữ liệu bán hàng trừ đơn chờ
 - [x] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng); cách làm ghi ở [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md#1-quyết-định-của-người-dùng-06122026)
 - [ ] Mục 11.5: lưu tạm và thanh toán chưa ghi nhật ký (thiếu từ giai đoạn 2), chờ người dùng quyết làm lúc nào
-- [ ] Giai đoạn 3: bước 12 (rà giai đoạn bằng agent) ở [kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md#3-các-bước)
+- [x] Giai đoạn 3: bước 12 (rà giai đoạn bằng 5 agent, sửa 14 việc)
+- [ ] Trả lời 4 câu hỏi ở [rà soát giai đoạn 3](2026-12-06-ra-soat-giai-doan-3.md#câu-hỏi-cho-người-dùng): M08 phần nợ; kho khi tắt rồi bật lại theo dõi; huỷ phiếu nhập khi đang tắt; huỷ bán trước tồn ban đầu
+- [ ] Giai đoạn 3: chạy migration `TightenDebtReceiptChangeAndStockMovementIndex` trên bộ thử; thử M12–M14, M21–M24, M06 ghi nợ trên điện thoại thật ở 360 px, chữ 130%
 - [ ] Giai đoạn 2: thử M03–M09, M20, M21 trên bộ thử bằng phiên thật ở 360 px và 1.200 px, chữ 130%; chạy migration `AddCashMethodFundCheckAndDraftsIndex` trên bộ thử (kiểm tra trước không có hình thức tiền mặt thiếu quỹ)
 - [ ] Bảng trượt: lỗi nhập đưa focus về ô lỗi đầu tiên (`useFieldErrors`); M04 dùng chung bảng huỷ đơn lưu tạm với M09
 - [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
@@ -71,6 +73,12 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 06/12/2026
+
+**Giai đoạn 3: rà giai đoạn (bước 12)**
+
+- [x] Rà bằng 5 agent, sửa 14 việc ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)). Đáng kể nhất: thu nợ chạy đua với huỷ phiếu thu nợ bỏ qua hoá đơn cũ nhất; màn huỷ hoá đơn thiếu tiền thu nợ sẽ hoàn; thu ngân đọc được tổng tiền hoá đơn nợ ngày trước qua API. M07, M09 hiện "Còn nợ"; nút ghi mờ khi mất mạng
+- [x] Migration `TightenDebtReceiptChangeAndStockMovementIndex`. Chưa chạy trên bộ thử
+- 720 test máy chủ, 430 test React qua; lint, kiểu, định dạng, build qua. Chưa mở trên trình duyệt hay điện thoại thật
 
 **Giai đoạn 3: kế hoạch**
 
