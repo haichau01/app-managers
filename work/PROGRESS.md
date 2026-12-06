@@ -6,10 +6,10 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.20, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.21, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật, chờ trả lời 4 câu hỏi |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) đã chốt, đang làm |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -47,7 +47,8 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 6: Đăng xuất là nút gọi POST, không phải trang `/logout`
 - [x] Giai đoạn 2: đăng xuất hỏi Lưu tạm / Bỏ đơn / Ở lại theo N28, xoá đơn đang nhập trên máy
 - [ ] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28); 401 giữa chừng cũng xoá dữ liệu bán hàng trừ đơn chờ
-- [ ] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng): trùng số điện thoại, chia trang danh sách khách, số lượng lẻ khi tạo lại, tài khoản app chọn ở M06
+- [x] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng); cách làm ghi ở [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md#1-quyết-định-của-người-dùng-06122026)
+- [ ] Giai đoạn 3: các bước 1–12 ở [kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md#3-các-bước)
 - [ ] Giai đoạn 2: thử M03–M09, M20, M21 trên bộ thử bằng phiên thật ở 360 px và 1.200 px, chữ 130%; chạy migration `AddCashMethodFundCheckAndDraftsIndex` trên bộ thử (kiểm tra trước không có hình thức tiền mặt thiếu quỹ)
 - [ ] Bảng trượt: lỗi nhập đưa focus về ô lỗi đầu tiên (`useFieldErrors`); M04 dùng chung bảng huỷ đơn lưu tạm với M09
 - [x] Bước 7: M01 hiện tên tiệm (API `/api/settings/shop-name` mở, chỉ trả tên tiệm)
@@ -69,6 +70,10 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 06/12/2026
+
+**Giai đoạn 3: kế hoạch**
+
+- [x] Lập [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md), 12 bước; người dùng chốt 4 câu hỏi của rà giai đoạn 2 và dời xuất file quỹ, công nợ sang giai đoạn 4 (tài liệu 1.21, T41)
 
 **Giai đoạn 2, phần React (bước 9–13) và rà giai đoạn (bước 14)**
 

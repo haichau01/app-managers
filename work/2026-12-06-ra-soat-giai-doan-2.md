@@ -41,6 +41,8 @@ Không có lỗi mức Nghiêm trọng. Phần tính tiền (ví dụ 6.2, 6.4),
 
 ## Câu hỏi cho người dùng
 
+Đã trả lời 06/12/2026, xem [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md#1-quyết-định-của-người-dùng-06122026): Q1 làm ở giai đoạn 3; Q2 chia trang; Q3 bắt người bán sửa; Q4 cho đổi.
+
 1. **M21 trùng số điện thoại**: tài liệu nói "trùng thì cảnh báo". Máy chủ chưa có API kiểm tra trùng. Làm ở giai đoạn 3 cùng phần nợ, hay làm ngay?
 2. **Danh sách khách trả về toàn bộ** cho cả thu ngân, không chia trang. Có cần chia trang hoặc bắt nhập từ khoá tối thiểu (11.3: thông tin khách chỉ để phục vụ đơn)?
 3. **Huỷ và tạo lại khi sản phẩm đã tắt số lượng lẻ**: đơn mới chép số lượng 5,5 nhưng thanh toán bị từ chối. Giữ số lượng lẻ cũ cho đơn tạo lại, hay bắt người bán sửa?

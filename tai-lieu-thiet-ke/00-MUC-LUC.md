@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.20 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.21 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,12 @@ Phiên bản 1.20 · 06/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.21** (06/12/2026): dời xuất file báo cáo quỹ và công nợ sang giai đoạn 4. Người dùng chốt ngày 06/12/2026, khi lên kế hoạch giai đoạn 3 ([kế hoạch](../work/2026-12-06-ke-hoach-giai-doan-3.md)). Chỗ sửa có ghi chú *(Sửa ở 1.21)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T41 | Xuất file báo cáo quỹ (F29) và công nợ (F43) làm ở giai đoạn 4, cùng xuất báo cáo bán hàng. Giai đoạn 3 vẫn có đủ số trên màn hình | Chọn thư viện Excel, PDF và làm màn M19 một lần cho mọi báo cáo | Mục 13.1 |
 
 **Thay đổi ở phiên bản 1.20** (06/12/2026): thu ngân nhận hoá đơn khi gửi lại thanh toán sang ngày sau. Người dùng chốt ngày 06/12/2026, khi lên kế hoạch giai đoạn 2 ([kế hoạch](../work/2026-12-06-ke-hoach-giai-doan-2.md)). Chỗ sửa có ghi chú *(Thêm ở 1.20)*.
 

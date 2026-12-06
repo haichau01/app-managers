@@ -131,8 +131,8 @@ Thời gian chưa ghi vì thời hạn chưa chốt. Chủ tiệm chốt bán th
 | 0. Chốt | Trả lời N30 (mục 15.3); thiết kế giao diện M03–M06 và thử với người bán hàng | Chủ tiệm duyệt giao diện |
 | 1. Nền tảng | Đăng nhập, phân quyền, thư mục, sản phẩm, cài đặt (F01–F08, F36, F37, F39) | Tạo được 8 thư mục và sản phẩm mẫu ở M10, M11; TC F01, TC F37; TC F02 với các màn đã có |
 | 2. Bán hàng | Tạo đơn, lưu tạm, hình thức và tài khoản nhận tiền (form ở M13, chưa gồm số dư), thanh toán, danh sách, huỷ đơn (F09–F24, F26, F38, F40) | NT01, NT02, NT03, NT04, NT08, NT11, NT13, NT14; TC F03, F06, F07, F09, F17 |
-| 3. Quỹ, nợ, kho | Sổ quỹ, phiếu, chuyển quỹ, số dư ban đầu, xuất quỹ (F25, F27–F29, F34); khách nợ (F41–F43); kho (F44–F46) | NT07, NT09, NT12, NT16, NT17, NT19, NT26; phần tồn và giá vốn của NT18 |
-| 4. Báo cáo, ngoại tuyến | Báo cáo 3 cấp, lợi nhuận, xuất, in, tổng quan (F30–F33, F35, F47); bán khi mất mạng (F48, F49) | NT05, NT06, NT10, NT15, NT18, NT20, NT21, NT22, NT23, NT24, NT25 |
+| 3. Quỹ, nợ, kho | Sổ quỹ, phiếu, chuyển quỹ, số dư ban đầu (F25, F27, F28, F34); khách nợ (F41, F42, phần xem của F43); kho (F44–F46). Xuất file làm ở giai đoạn 4 *(Sửa ở 1.21)* | NT07 phần số trên màn hình, NT09, NT12, NT16, NT17, NT19, NT26; phần tồn và giá vốn của NT18 |
+| 4. Báo cáo, ngoại tuyến | Báo cáo 3 cấp, lợi nhuận, xuất, in, tổng quan (F30–F33, F35, F47); xuất báo cáo quỹ và công nợ (F29, F43) *(Sửa ở 1.21)*; bán khi mất mạng (F48, F49) | NT05, NT06, NT07 phần file xuất, NT10, NT15, NT18, NT20, NT21, NT22, NT23, NT24, NT25 |
 | 5. Dùng thật trên máy cá nhân | Đạt danh sách ở mục 16.3. Xoá dữ liệu thử (mục 4.7); nhập giá thật và số dư thật; dùng song song với cách cũ ít nhất 7 ngày | 7 ngày liên tiếp khớp doanh thu và quỹ |
 | 6. Lên VPS hoặc cloud (khi cần) | Đã thiết kế, chưa triển khai. Mua tên miền, thuê VPS, chuyển theo mục 16.4 khi cần xem từ ngoài tiệm, khi máy cá nhân hay gián đoạn, hoặc khi có thêm chi nhánh | Số liệu hai nơi khớp; mọi điện thoại dùng địa chỉ mới |
 
