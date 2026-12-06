@@ -75,6 +75,11 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 
 ### 06/12/2026
 
+**Sửa giao diện sau khi chủ tiệm thử**
+
+- [x] M11 trên máy tính: nút **Thêm mới sản phẩm** lên góc phải trên cùng (trước đây nằm cuối danh sách dài, không thấy). Danh sách chia 50 sản phẩm mỗi trang, như M15, M21; trang giữ trên đường dẫn, đổi lọc thì về trang 1. Thanh chuyển trang dùng chung `shared/Pagination`
+- [x] Nút quay lại (`BackLink`): dấu ‹ to hơn, cách chữ, chữ đậm, có nền khi rê chuột
+
 **Giai đoạn 3: rà giai đoạn (bước 12)**
 
 - [x] Rà bằng 5 agent, sửa 14 việc ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)). Đáng kể nhất: thu nợ chạy đua với huỷ phiếu thu nợ bỏ qua hoá đơn cũ nhất; màn huỷ hoá đơn thiếu tiền thu nợ sẽ hoàn; thu ngân đọc được tổng tiền hoá đơn nợ ngày trước qua API. M07, M09 hiện "Còn nợ"; nút ghi mờ khi mất mạng

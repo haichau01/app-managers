@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { PageHeading } from '../../../../shared/PageHeading'
+import { Pagination } from '../../../../shared/Pagination'
 import { formatMoney } from '../../../../shared/format/money'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
@@ -13,6 +14,9 @@ import { useCatalog, type Catalog } from './useProducts'
 import './products.css'
 
 const statusSearchParam = 'status'
+const pageSearchParam = 'page'
+// Như các danh sách khác trên máy tính (M15, M21): 50 dòng mỗi trang
+const productsPerPage = 50
 
 /** M11: tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → Thêm mới sản phẩm. */
 export function ProductsPage() {
@@ -45,9 +49,21 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
     categoryId,
     status,
   })
+  const totalPages = Math.max(1, Math.ceil(visible.length / productsPerPage))
+  // Trang trên đường dẫn để quay lại từ trang sản phẩm vẫn đúng trang; số lạ thì về trang gần nhất
+  const page = Math.min(Math.max(1, Number(searchParams.get(pageSearchParam)) || 1), totalPages)
+  const pageProducts = visible.slice((page - 1) * productsPerPage, page * productsPerPage)
+
+  function changePage(nextPage: number) {
+    const next = new URLSearchParams(searchParams)
+    next.set(pageSearchParam, String(nextPage))
+    setSearchParams(next, { replace: true })
+  }
 
   function changeFilter(name: string, value: string | null) {
     const next = new URLSearchParams(searchParams)
+    // Đổi lọc thì danh sách khác, bắt đầu lại từ trang 1
+    next.delete(pageSearchParam)
     if (value === null) {
       next.delete(name)
     } else {
@@ -71,6 +87,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
           autoComplete="off"
           onChange={(event) => {
             setSearch(event.target.value)
+            changeFilter(pageSearchParam, null)
           }}
         />
       </div>
@@ -97,7 +114,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
         ))}
       </div>
       <ProductList
-        products={visible}
+        products={pageProducts}
         categories={catalog.categories}
         emptyMessage={emptyMessageOf({
           isSearchedOrInCategory: search !== '' || categoryId !== null,
@@ -105,7 +122,8 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
           hasAnyProduct: catalog.products.length > 0,
         })}
       />
-      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3); tự điền thư mục đang mở (5.2) */}
+      <Pagination page={page} totalPages={totalPages} onChange={changePage} />
+      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), lên đầu trang trên máy tính; tự điền thư mục đang mở (5.2) */}
       <Link
         className="button-primary full-width sticky-action products-add"
         to={{

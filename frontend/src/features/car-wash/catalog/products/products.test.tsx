@@ -117,6 +117,26 @@ describe('danh sách sản phẩm', () => {
     expect(item).toHaveTextContent('90.000đ (gốc 100.000đ)')
   })
 
+  it('chia 50 sản phẩm mỗi trang, bấm Trang sau để xem phần còn lại', async () => {
+    const many = Array.from({ length: 51 }, (_, index) =>
+      product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
+    )
+    fakeApi({
+      [`GET ${productsPath}`]: () => jsonResponse(200, many),
+      [`GET ${categoriesPath}`]: () => jsonResponse(200, [carWash]),
+    })
+    renderApp('OWNER', '/products')
+
+    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+    expect(productNames()).toHaveLength(50)
+    expect(screen.getByText('Trang 1/2')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Trang sau ›' }))
+
+    expect(productNames()).toEqual(['Sản phẩm 51'])
+    expect(screen.getByRole('button', { name: 'Trang sau ›' })).toBeDisabled()
+  })
+
   it('M10 mở M11 lọc thư mục cha: gồm cả thư mục con, nút Thêm tự điền thư mục', async () => {
     catalogApi()
     renderApp('OWNER', '/products?category=1')

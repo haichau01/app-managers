@@ -11,7 +11,9 @@ interface BackLinkProps {
 export function BackLink({ to, label }: BackLinkProps) {
   return (
     <Link className="back-link" to={to} relative="path">
-      <span aria-hidden="true">‹ </span>
+      <span className="back-link-arrow" aria-hidden="true">
+        ‹
+      </span>
       {label}
     </Link>
   )

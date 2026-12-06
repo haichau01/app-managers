@@ -206,3 +206,12 @@
 .product-status-control .form-error:empty {
   margin: 0;
 }
+
+/* Máy tính: không có thanh nút dưới màn, đưa nút Thêm lên góc phải trên cùng cho dễ thấy */
+@media (min-width: 75rem) {
+  .products-add {
+    order: -1;
+    align-self: flex-end;
+    width: auto;
+  }
+}
