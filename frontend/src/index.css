@@ -329,6 +329,16 @@ select.text-input {
   margin: -5px;
 }
 
+/* Thanh cuộn mảnh, bo tròn, cùng màu viền; đậm hơn khi rê chuột để dễ kéo */
+.filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.filter-scroll:hover {
+  scrollbar-color: var(--color-text-muted) transparent;
+}
+
 /* Ô tìm có kính lúp bên trái thay cho nhãn chữ */
 .search-field {
   position: relative;
@@ -391,11 +401,6 @@ select.text-input {
   /* Nút chọn kỳ chỉ rộng vừa chữ, không kéo dài hết hàng khi trang không có ô tìm (M12) */
   .list-page > .period-button {
     justify-self: start;
-  }
-
-  /* Màn rộng đủ chỗ: thư mục xuống hàng, không cuộn ngang (chuột khó cuộn ngang) */
-  .filter-scroll {
-    flex-wrap: wrap;
   }
 }
 
