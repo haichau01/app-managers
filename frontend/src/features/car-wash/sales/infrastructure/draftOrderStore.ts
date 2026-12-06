@@ -31,4 +31,10 @@ export const draftOrderStore = {
     const database = await openAppDatabase()
     await database.delete(draftOrdersStore, userId)
   },
+
+  /** Đăng xuất: xoá đơn đang nhập của mọi người trên máy, vì máy có thể dùng chung (N28, 11.3). */
+  async clearAll(): Promise<void> {
+    const database = await openAppDatabase()
+    await database.clear(draftOrdersStore)
+  },
 }

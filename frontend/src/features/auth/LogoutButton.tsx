@@ -3,21 +3,24 @@ import { errorMessageOf } from '../../shared/api/errorMessages'
 import { homePath } from '../../shared/homePath'
 import { reloadPageAt } from '../../shared/reloadPageAt'
 import { authApi } from './authApi'
+import { useLogoutGuard, type LogoutGuard } from './logoutGuard'
 
 /**
- * Đăng xuất (F01, mục 3.3). Xong thì nạp lại trang: bỏ hết dữ liệu của người cũ trong bộ nhớ và dựng lại menu
- * theo người đăng nhập sau. Phiên đã hết ở máy chủ thì máy chủ vẫn trả 204 và xoá cookie.
- * Hỏi Lưu tạm / Bỏ đơn và chặn khi còn đơn chờ đồng bộ (N28) thêm khi có đơn (giai đoạn 2, 4).
+ * Đăng xuất (F01, mục 3.3). Còn đơn đang nhập thì hỏi Lưu tạm / Bỏ đơn / Ở lại (N28). Xong thì xoá dữ liệu bán hàng trên
+ * máy rồi nạp lại trang: bỏ hết dữ liệu của người cũ trong bộ nhớ và dựng lại menu theo người đăng nhập sau. Phiên đã
+ * hết ở máy chủ thì máy chủ vẫn trả 204 và xoá cookie. Chặn khi còn đơn chờ đồng bộ có ở giai đoạn 4.
  */
 export function LogoutButton({ className }: { className: string }) {
+  const guard = useLogoutGuard()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isAsking, setIsAsking] = useState(false)
   const [error, setError] = useState('')
 
-  async function logOut() {
+  async function run(work: () => Promise<void>) {
     setIsSubmitting(true)
     setError('')
     try {
-      await authApi.logOut()
+      await work()
     } catch (caught) {
       setError(errorMessageOf(caught))
       setIsSubmitting(false)
@@ -33,15 +36,65 @@ export function LogoutButton({ className }: { className: string }) {
         className={className}
         disabled={isSubmitting}
         onClick={() => {
-          void logOut()
+          if (guard?.hasUnfinishedOrder) {
+            setIsAsking(true)
+            return
+          }
+          void run(() => logOut(guard))
         }}
       >
         {isSubmitting ? 'Đang đăng xuất…' : 'Đăng xuất'}
       </button>
+      {isAsking && guard && (
+        <div className="confirm-panel" role="alertdialog" aria-label="Đơn đang nhập">
+          <p>Bạn đang có đơn chưa xong. Đăng xuất thì đơn trên máy sẽ bị xoá.</p>
+          <div className="confirm-actions">
+            {guard.canSaveUnfinishedOrder && (
+              <button
+                type="button"
+                className="button"
+                disabled={isSubmitting}
+                onClick={() => {
+                  void run(async () => {
+                    await guard.saveUnfinishedOrder()
+                    await logOut(guard)
+                  })
+                }}
+              >
+                Lưu tạm
+              </button>
+            )}
+            <button
+              type="button"
+              className="button button-danger"
+              disabled={isSubmitting}
+              onClick={() => {
+                void run(() => logOut(guard))
+              }}
+            >
+              Bỏ đơn
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setIsAsking(false)
+              }}
+            >
+              Ở lại
+            </button>
+          </div>
+        </div>
+      )}
       {/* Luôn có trong trang để trình đọc màn hình đọc câu lỗi mới */}
       <p className="form-error" role="alert">
         {error}
       </p>
     </>
   )
+}
+
+async function logOut(guard: LogoutGuard | null) {
+  await authApi.logOut()
+  await guard?.clearDeviceData()
 }

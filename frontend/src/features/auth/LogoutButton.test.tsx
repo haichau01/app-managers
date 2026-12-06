@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reloadPageAt } from '../../shared/reloadPageAt'
 import { fakeApi, noContentResponse, problemResponse } from '../../test/fakeApi'
 import { LogoutButton } from './LogoutButton'
+import { LogoutGuardContext, type LogoutGuard } from './logoutGuard'
 
 vi.mock('../../shared/reloadPageAt', () => ({ reloadPageAt: vi.fn() }))
 
@@ -43,5 +44,64 @@ describe('LogoutButton', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Chưa thực hiện được')
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeEnabled()
     expect(reloadPageAt).not.toHaveBeenCalled()
+  })
+})
+
+function fakeGuard(overrides: Partial<LogoutGuard> = {}): LogoutGuard {
+  return {
+    hasUnfinishedOrder: true,
+    canSaveUnfinishedOrder: true,
+    saveUnfinishedOrder: vi.fn(() => Promise.resolve()),
+    clearDeviceData: vi.fn(() => Promise.resolve()),
+    ...overrides,
+  }
+}
+
+function renderWithGuard(guard: LogoutGuard) {
+  render(
+    <LogoutGuardContext value={guard}>
+      <LogoutButton className="button" />
+    </LogoutGuardContext>,
+  )
+}
+
+// N28: còn đơn đang nhập thì hỏi; đăng xuất xong xoá dữ liệu bán hàng trên máy
+describe('đăng xuất khi còn đơn đang nhập', () => {
+  it('Bỏ đơn: đăng xuất, xoá dữ liệu trên máy rồi nạp lại trang', async () => {
+    fakeApi({ 'POST /api/auth/logout': () => noContentResponse() })
+    const guard = fakeGuard()
+    renderWithGuard(guard)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Bỏ đơn' }))
+
+    await vi.waitFor(() => {
+      expect(reloadPageAt).toHaveBeenCalledWith('/')
+    })
+    expect(guard.clearDeviceData).toHaveBeenCalledOnce()
+    expect(guard.saveUnfinishedOrder).not.toHaveBeenCalled()
+  })
+
+  it('Lưu tạm: lưu đơn trước rồi mới đăng xuất', async () => {
+    fakeApi({ 'POST /api/auth/logout': () => noContentResponse() })
+    const guard = fakeGuard()
+    renderWithGuard(guard)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu tạm' }))
+
+    await vi.waitFor(() => {
+      expect(reloadPageAt).toHaveBeenCalledWith('/')
+    })
+    expect(guard.saveUnfinishedOrder).toHaveBeenCalledOnce()
+  })
+
+  it('mất mạng thì không có Lưu tạm', () => {
+    renderWithGuard(fakeGuard({ canSaveUnfinishedOrder: false }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
+
+    expect(screen.queryByRole('button', { name: 'Lưu tạm' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ở lại' })).toBeInTheDocument()
   })
 })

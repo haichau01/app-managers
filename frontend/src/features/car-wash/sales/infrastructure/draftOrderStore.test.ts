@@ -33,4 +33,14 @@ describe('draftOrderStore', () => {
 
     expect(await draftOrderStore.load(1)).toBeNull()
   })
+
+  it('đăng xuất xoá đơn của mọi người trên máy', async () => {
+    await draftOrderStore.save(createDraftOrder(1, 'client-1'))
+    await draftOrderStore.save(createDraftOrder(2, 'client-2'))
+
+    await draftOrderStore.clearAll()
+
+    expect(await draftOrderStore.load(1)).toBeNull()
+    expect(await draftOrderStore.load(2)).toBeNull()
+  })
 })

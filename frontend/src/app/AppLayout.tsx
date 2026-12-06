@@ -1,6 +1,7 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import type { UserRole } from '../features/auth/userRole'
 import { DraftOrderProvider } from '../features/car-wash/sales/ui/DraftOrderContext'
+import { SalesLogoutGuard } from '../features/car-wash/sales/ui/SalesLogoutGuard'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
 import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
@@ -8,27 +9,30 @@ import './AppLayout.css'
 
 /** Khung chung: dải mất mạng, menu ngang từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
 export function AppLayout({ role }: { role: UserRole }) {
+  // Đơn đang nhập sống qua mọi trang, để đi M10, M11 rồi quay lại vẫn còn (F09, mục 3.3); menu tài khoản cần biết đơn
+  // khi đăng xuất (N28)
   return (
-    <div className="app-layout">
-      <OfflineBanner />
-      <nav className="top-menu" aria-label="Menu ngang">
-        <div className="top-menu-bar">
-          <MenuLinks menu={topMenus[role]} />
-          <AccountMenu />
+    <DraftOrderProvider>
+      <SalesLogoutGuard>
+        <div className="app-layout">
+          <OfflineBanner />
+          <nav className="top-menu" aria-label="Menu ngang">
+            <div className="top-menu-bar">
+              <MenuLinks menu={topMenus[role]} />
+              <AccountMenu />
+            </div>
+          </nav>
+          <main className="app-content">
+            <Outlet />
+          </main>
+          {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
+          <ScrollRestoration />
+          <nav className="bottom-menu" aria-label="Menu dưới">
+            <MenuLinks menu={bottomMenus[role]} />
+          </nav>
         </div>
-      </nav>
-      <main className="app-content">
-        {/* Đơn đang nhập sống qua mọi trang, để đi M10, M11 rồi quay lại vẫn còn (F09, mục 3.3) */}
-        <DraftOrderProvider>
-          <Outlet />
-        </DraftOrderProvider>
-      </main>
-      {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
-      <ScrollRestoration />
-      <nav className="bottom-menu" aria-label="Menu dưới">
-        <MenuLinks menu={bottomMenus[role]} />
-      </nav>
-    </div>
+      </SalesLogoutGuard>
+    </DraftOrderProvider>
   )
 }
 
