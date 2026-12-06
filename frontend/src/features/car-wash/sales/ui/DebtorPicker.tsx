@@ -26,6 +26,7 @@ export function DebtorPicker({ shortfall, debtor, onChange }: DebtorPickerProps)
   const isOwner = user.role === 'OWNER'
   const [isAdding, setIsAdding] = useState(false)
   const [isNewCustomerUnloaded, setIsNewCustomerUnloaded] = useState(false)
+  const [isNewCustomerUnidentifiable, setIsNewCustomerUnidentifiable] = useState(false)
 
   if (debtor !== null) {
     return (
@@ -65,6 +66,11 @@ export function DebtorPicker({ shortfall, debtor, onChange }: DebtorPickerProps)
           Đã thêm khách nhưng chưa tải được. Gõ tên để tìm và chọn.
         </p>
       )}
+      {isNewCustomerUnidentifiable && (
+        <p className="note" role="status">
+          Đã thêm khách. Muốn ghi nợ, hãy sửa khách để có số điện thoại hoặc biển số.
+        </p>
+      )}
       {/* Khách thu ngân thêm chưa được phép nợ nên chỉ chủ tiệm thêm khách ở đây */}
       {isOwner && (
         <button
@@ -82,9 +88,18 @@ export function DebtorPicker({ shortfall, debtor, onChange }: DebtorPickerProps)
           customer={null}
           onSaved={(customerId) => {
             setIsAdding(false)
-            void customersApi.get(customerId).then(onChange, () => {
-              setIsNewCustomerUnloaded(true)
-            })
+            void customersApi.get(customerId).then(
+              (customer) => {
+                if (isIdentifiable(customer)) {
+                  onChange(customer)
+                  return
+                }
+                setIsNewCustomerUnidentifiable(true)
+              },
+              () => {
+                setIsNewCustomerUnloaded(true)
+              },
+            )
           }}
           onClose={() => {
             setIsAdding(false)
@@ -107,9 +122,9 @@ function DebtorSearch({
     search: useDebouncedValue(search, searchDelayMs),
     filter: 'ALL',
   })
-  // Trang đầu đủ để chọn; không thấy thì gõ thêm để tìm
+  // Trang đầu đủ để chọn; không thấy thì gõ thêm để tìm. Khách nợ phải còn dùng và tìm lại được (4.8)
   const choices = (listQuery.data?.pages[0]?.items ?? []).filter(
-    (customer) => customer.isActive && (isOwner || customer.canOweDebt),
+    (customer) => customer.isActive && isIdentifiable(customer) && (isOwner || customer.canOweDebt),
   )
 
   return (
@@ -135,6 +150,12 @@ function DebtorSearch({
           Chưa tải được danh sách khách.
         </p>
       )}
+      {listQuery.isPending && <p className="note">Đang tìm...</p>}
+      {listQuery.isSuccess && choices.length === 0 && (
+        <p className="note">
+          Không có khách phù hợp. Khách nợ cần có số điện thoại hoặc biển số; gõ tên để tìm.
+        </p>
+      )}
       <ul className="debtor-choices" aria-label="Chọn khách nợ">
         {choices.map((customer) => (
           <li key={customer.id}>
@@ -156,4 +177,9 @@ function DebtorSearch({
       </ul>
     </div>
   )
+}
+
+// 4.8: khách nợ phải có số điện thoại hoặc biển số để tìm lại được; máy chủ báo DEBTOR_NOT_IDENTIFIABLE nếu thiếu
+function isIdentifiable(customer: CustomerSummary): boolean {
+  return customer.phone !== null || customer.licensePlate !== null
 }

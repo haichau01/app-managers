@@ -233,6 +233,23 @@ describe('ghi nợ khi thanh toán', () => {
       debtCustomerId: 5,
     })
   })
+
+  // 4.8: khách nợ phải tìm lại được; máy chủ sẽ từ chối khách thiếu cả số điện thoại lẫn biển số
+  it('chủ tiệm không thấy khách thiếu số điện thoại và biển số; không còn ai thì báo', async () => {
+    const unreachable = { ...allowedDebtor, id: 7, name: 'Anh Tư', phone: null }
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [customersPath]: () =>
+        jsonResponse(200, { ...customerPage(), items: [unreachable], totalCount: 1 }),
+    })
+    renderApp('OWNER', '/orders/new/checkout')
+
+    fireEvent.change(await screen.findByLabelText('Khách đưa'), { target: { value: '' } })
+    fireEvent.click(screen.getByLabelText(/Ghi nợ phần còn thiếu/))
+
+    expect(await screen.findByText(/Không có khách phù hợp/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Anh Tư/ })).not.toBeInTheDocument()
+  })
 })
 
 // M07: ghi rõ "Còn nợ" nếu có, để người bán không tưởng khách đã trả đủ
