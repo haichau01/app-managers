@@ -74,17 +74,14 @@ export function validateLine(
     errors.quantity = 'Sản phẩm này chỉ bán số lượng nguyên'
   }
 
-  const unitPrice = line.requiresPriceAtSale
-    ? Number(values.unitPriceDigits || '0')
-    : line.unitPrice
+  const unitPrice = unitPriceOf(line, values)
   if (line.requiresPriceAtSale && unitPrice <= 0) {
     errors.unitPrice = 'Nhập đơn giá lớn hơn 0'
   }
 
   const discount = discountOf(values, unitPrice)
   if (lineDiscountedPrice(BigInt(unitPrice), toLineDiscount(discount)) === null) {
-    errors.discount =
-      'Giá mới không được cao hơn đơn giá. Cần thu thêm, hãy chọn Công việc phát sinh'
+    errors.discount = discountErrorOf(discount)
   }
 
   if (values.note.trim().length > maxNoteLength) {
@@ -104,9 +101,7 @@ export function previewOf(
   line: DraftOrderLine,
   values: LineEditorValues,
 ): { discountedPrice: bigint; lineAmount: bigint } | null {
-  const unitPrice = line.requiresPriceAtSale
-    ? Number(values.unitPriceDigits || '0')
-    : line.unitPrice
+  const unitPrice = unitPriceOf(line, values)
   const quantity = parseQuantity(values.quantityText)
   if (!quantity.ok) {
     return null
@@ -125,6 +120,23 @@ export function previewOf(
   return priced === undefined
     ? null
     : { discountedPrice: priced.discountedPrice, lineAmount: priced.lineAmount }
+}
+
+// Sản phẩm nhập giá khi bán lấy đơn giá người bán gõ; sản phẩm khác giữ đơn giá của dòng (6.1 quy tắc 11)
+function unitPriceOf(line: DraftOrderLine, values: LineEditorValues): number {
+  return line.requiresPriceAtSale ? Number(values.unitPriceDigits || '0') : line.unitPrice
+}
+
+// Câu lỗi theo ô người bán vừa gõ (M05): phần trăm, số tiền giảm hay giá mới
+function discountErrorOf(discount: DraftLineDiscount | null): string {
+  switch (discount?.type) {
+    case 'PERCENT':
+      return 'Giảm từ 0 đến 100%, tối đa 2 chữ số sau dấu phẩy'
+    case 'AMOUNT':
+      return 'Số tiền giảm không được lớn hơn đơn giá'
+    default:
+      return 'Giá mới không được cao hơn đơn giá. Cần thu thêm, hãy chọn Công việc phát sinh'
+  }
 }
 
 function discountTextOf(discount: DraftLineDiscount | null): string {
