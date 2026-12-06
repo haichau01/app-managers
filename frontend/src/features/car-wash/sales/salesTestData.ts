@@ -78,6 +78,7 @@ export function orderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
     lines: [],
     payments: [],
     debtCollections: [],
+    remainingDebt: 0,
     ...overrides,
   }
 }

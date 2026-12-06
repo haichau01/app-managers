@@ -7,6 +7,7 @@ using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
 using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
+using CarWash.Infrastructure.Repositories.Receivables;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Queries;
@@ -95,6 +96,12 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             .Join(dbContext.Set<Fund>(), row => row.FundId, fund => fund.Id, (row, fund) =>
                 new DebtCollectionDetail(fund.Id, fund.Name, row.Amount))
             .ToListAsync(cancellationToken);
+        var remainingDebt = order.CustomerId is { } customerId
+            ? await InvoiceDebts.Of(dbContext, customerId)
+                .Where(debt => debt.OrderId == orderId)
+                .Select(debt => debt.Remaining)
+                .SingleOrDefaultAsync(cancellationToken)
+            : 0;
         var names = await UserNames.LoadAsync(dbContext, [order.CreatedById, order.CollectedById, order.CancelledById], cancellationToken);
 
         return new OrderDetail(
@@ -147,7 +154,8 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
                 row.AllowsFractionalQuantity,
                 row.RequiresPriceAtSale))],
             payments,
-            debtCollections);
+            debtCollections,
+            remainingDebt);
     }
 
     public async Task<IReadOnlyList<OrderFundEntry>> ListOrderFundEntriesAsync(long orderId, CancellationToken cancellationToken)

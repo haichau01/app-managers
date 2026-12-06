@@ -190,21 +190,39 @@ describe('chi tiết và huỷ hoá đơn', () => {
     expect(screen.queryByRole('button', { name: 'Huỷ đơn' })).not.toBeInTheDocument()
   })
 
-  it('hoá đơn có ghi nợ hiện phần nợ và nút Thu nợ mở M22 kèm hoá đơn', async () => {
+  it('hoá đơn có ghi nợ hiện phần nợ, còn nợ và nút Thu nợ mở M22 kèm hoá đơn', async () => {
     const owedInvoice = {
       ...paidInvoice,
       customerId: 5,
       customerName: 'Chị Lan',
       debtAmount: 1_000_000,
+      remainingDebt: 400_000,
     }
     fakeApi({ 'GET /api/car-wash/orders/7': () => jsonResponse(200, owedInvoice) })
     renderApp('CASHIER', '/orders/7')
 
     expect(await screen.findByText('Ghi nợ (Chị Lan)')).toBeInTheDocument()
+    expect(screen.getByText('Còn nợ').nextSibling).toHaveTextContent('400.000đ')
     expect(screen.getByRole('link', { name: 'Thu nợ' })).toHaveAttribute(
       'href',
       '/customers/5/collect?orderId=7',
     )
+  })
+
+  it('hoá đơn đã thu hết nợ không còn nút Thu nợ', async () => {
+    const settledInvoice = {
+      ...paidInvoice,
+      customerId: 5,
+      customerName: 'Chị Lan',
+      debtAmount: 1_000_000,
+      remainingDebt: 0,
+    }
+    fakeApi({ 'GET /api/car-wash/orders/7': () => jsonResponse(200, settledInvoice) })
+    renderApp('CASHIER', '/orders/7')
+
+    expect(await screen.findByText('Ghi nợ (Chị Lan)')).toBeInTheDocument()
+    expect(screen.queryByText('Còn nợ')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Thu nợ' })).not.toBeInTheDocument()
   })
 
   it('chủ tiệm huỷ hoá đơn: lý do từ 3 ký tự, hiện số hoàn theo quỹ rồi gửi', async () => {

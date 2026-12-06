@@ -5,6 +5,7 @@ namespace CarWash.Application.Sales;
 /// Trạng thái là <see cref="OrderStatuses"/>; kiểu giảm cả đơn là <c>DiscountTypes</c>.
 /// <see cref="DebtAmount"/> là phần ghi nợ lúc hoàn tất (9.3, ghi_no), cho khách <see cref="CustomerId"/>.
 /// <see cref="DebtCollections"/> là tiền thu nợ còn hiệu lực đã trừ vào hoá đơn, để M09 báo đủ số hoàn khi huỷ (4.4, 6.5 quy tắc 5).
+/// <see cref="RemainingDebt"/> là số còn nợ của hoá đơn (6.5 quy tắc 1), 0 với đơn chưa hoàn tất hay đã huỷ, để M07, M09 báo "Còn nợ".
 /// </summary>
 public sealed record OrderDetail(
     long Id,
@@ -37,7 +38,8 @@ public sealed record OrderDetail(
     long? RecreatedFromOrderId,
     IReadOnlyList<OrderLineDetail> Lines,
     IReadOnlyList<PaymentDetail> Payments,
-    IReadOnlyList<DebtCollectionDetail> DebtCollections);
+    IReadOnlyList<DebtCollectionDetail> DebtCollections,
+    long RemainingDebt);
 
 /// <summary>
 /// Một dòng đơn. Kiểu giảm là <see cref="LineDiscountTypes"/>. Hai công tắc của sản phẩm (đọc lúc xem) để M05 sửa đúng cách:

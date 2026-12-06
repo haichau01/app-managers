@@ -130,6 +130,8 @@ export interface OrderDetail {
   readonly payments: readonly PaymentDetail[]
   /** Tiền thu nợ còn hiệu lực đã trừ vào hoá đơn, theo quỹ đã nhận; huỷ hoá đơn hoàn cả phần này (6.5 quy tắc 5). */
   readonly debtCollections: readonly DebtCollectionDetail[]
+  /** Số còn nợ của hoá đơn (6.5 quy tắc 1); 0 với đơn chưa hoàn tất hay đã huỷ. */
+  readonly remainingDebt: number
 }
 
 /** Nội dung đơn gửi khi Lưu tạm và khi thanh toán (`OrderInput`). */

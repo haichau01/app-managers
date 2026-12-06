@@ -234,3 +234,21 @@ describe('ghi nợ khi thanh toán', () => {
     })
   })
 })
+
+// M07: ghi rõ "Còn nợ" nếu có, để người bán không tưởng khách đã trả đủ
+describe('thanh toán thành công', () => {
+  it('đơn ghi nợ hiện còn nợ kèm tên khách', async () => {
+    const owedOrder = {
+      ...paidOrder,
+      customerId: 5,
+      customerName: 'Chị Lan',
+      debtAmount: 20_000,
+      remainingDebt: 20_000,
+    }
+    fakeApi({ 'GET /api/car-wash/orders/7': () => jsonResponse(200, owedOrder) })
+    renderApp('CASHIER', '/orders/7/paid')
+
+    expect(await screen.findByText('Còn nợ (Chị Lan)')).toBeInTheDocument()
+    expect(screen.getByText('Còn nợ (Chị Lan)').nextSibling).toHaveTextContent('20.000đ')
+  })
+})

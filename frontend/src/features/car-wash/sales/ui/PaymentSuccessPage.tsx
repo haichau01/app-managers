@@ -65,6 +65,14 @@ function PaymentSuccess({ order }: { order: OrderDetail }) {
             <dd className="amount">{formatMoney(payment.amount)}</dd>
           </div>
         ))}
+        {order.remainingDebt > 0 && (
+          <div>
+            <dt className="danger-amount">
+              Còn nợ{order.customerName && ` (${order.customerName})`}
+            </dt>
+            <dd className="amount danger-amount">{formatMoney(order.remainingDebt)}</dd>
+          </div>
+        )}
         {order.cashReceived > 0 && (
           <div>
             <dt>Khách đưa tiền mặt</dt>

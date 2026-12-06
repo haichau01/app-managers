@@ -243,6 +243,7 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
         var collection = detail.GetProperty("debtCollections").EnumerateArray().Single();
         Assert.Equal(setup.AccountId, collection.GetProperty("fundId").GetInt64());
         Assert.Equal(600_000, collection.GetProperty("amount").GetInt64());
+        Assert.Equal(400_000, detail.GetProperty("remainingDebt").GetInt64());
 
         var cancelled = await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/{invoice.GetProperty("id").GetInt64()}/cancel-invoice", new { reason = "Nhập sai giá" });
 

@@ -202,6 +202,12 @@ function PaymentsSection({ order }: { order: OrderDetail }) {
             <dd className="amount">{formatMoney(order.debtAmount)}</dd>
           </div>
         )}
+        {order.remainingDebt > 0 && (
+          <div>
+            <dt className="danger-amount">Còn nợ</dt>
+            <dd className="amount danger-amount">{formatMoney(order.remainingDebt)}</dd>
+          </div>
+        )}
       </dl>
     </section>
   )
@@ -345,12 +351,9 @@ function OrderActions({ order, isOwner, onCancel }: OrderActionsProps) {
   return null
 }
 
-/**
- * M09: Thu nợ khi hoá đơn có ghi nợ, cả hai vai trò. Đơn không có số còn nợ, nên hoá đơn đã thu hết nợ vẫn hiện nút; M22
- * báo "Hoá đơn này đã hết nợ".
- */
+/** M09: Thu nợ khi hoá đơn còn nợ, cả hai vai trò. */
 function DebtCollectionLink({ order }: { order: OrderDetail }) {
-  if (order.status !== 'COMPLETED' || order.debtAmount === 0 || order.customerId === null) {
+  if (order.remainingDebt === 0 || order.customerId === null) {
     return null
   }
   return (
