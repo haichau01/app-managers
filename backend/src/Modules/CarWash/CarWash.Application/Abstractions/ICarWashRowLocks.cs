@@ -17,4 +17,16 @@ public interface ICarWashRowLocks
     /// Id không có thì bỏ qua; use case tự báo không tìm thấy khi nạp.
     /// </summary>
     Task LockProductsAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Thanh toán khoá chia sẻ các hình thức đang dùng (FOR KEY SHARE) trước khi đọc loại và tài khoản, để không chạy đua với
+    /// việc chủ tiệm đổi loại hình thức (M20: đã thu tiền thì không đổi loại). Nhiều lần thanh toán không chờ nhau.
+    /// </summary>
+    Task LockPaymentMethodsForUseAsync(IReadOnlyCollection<long> paymentMethodIds, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Sửa hình thức khoá riêng dòng đó (FOR UPDATE), chờ các lần thanh toán đang dùng nó xong, rồi mới xem đã có khoản thu
+    /// chưa. Gọi sau khoá cài đặt quỹ.
+    /// </summary>
+    Task LockPaymentMethodForChangeAsync(long paymentMethodId, CancellationToken cancellationToken);
 }

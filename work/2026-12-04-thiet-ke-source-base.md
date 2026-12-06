@@ -259,6 +259,7 @@ Chỉ use case ngoài cùng gọi `RunInTransactionAsync`. "Huỷ và tạo lạ
   - Phiếu thu nợ: đọc id đơn được phân bổ → khoá các đơn → khoá phiếu → khoá khách, để không chạy đua với huỷ hoá đơn (6.5, quy tắc 4).
   - Phiếu nhập: khoá phiếu kho → phiếu chi đi kèm → sản phẩm.
   - Chuyển quỹ: khoá cả hai đầu theo id.
+- **Hình thức thanh toán** (thêm 06/12/2026, rà giai đoạn 2): thanh toán khoá `FOR KEY SHARE` các hình thức dùng trong đơn trước khi đọc loại và tài khoản; sửa hình thức lấy khoá cài đặt quỹ rồi khoá dòng hình thức `FOR UPDATE` trước khi xem đã có khoản thu chưa. Hai kiểu khoá chặn nhau, nên không đổi được loại của hình thức đang được dùng để thu (M20); các lần thanh toán không chờ nhau. Việc sửa hình thức không khoá đơn, khách hay sản phẩm, nên không tạo vòng chờ với các bậc trên. Quỹ (ngừng dùng, đổi mặc định đúng lúc thanh toán) chưa khoá: chấp nhận, tiền vẫn ghi đúng vào một quỹ có thật.
 - **Khoá người dùng:** khoá dòng của mọi chủ tiệm đang hoạt động và người bị khoá trong **một câu lệnh, theo id**, rồi mới đếm. Nhờ vậy luôn còn ít nhất một chủ tiệm (N34).
 
 **Chống trùng.** Use case nào cũng khoá mã trước, rồi tìm bản đã ghi:

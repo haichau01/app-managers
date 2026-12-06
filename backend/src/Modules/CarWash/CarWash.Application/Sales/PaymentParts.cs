@@ -1,3 +1,4 @@
+using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
@@ -6,12 +7,13 @@ using CarWash.Domain.Sales;
 namespace CarWash.Application.Sales;
 
 /// <summary>Chọn quỹ nhận tiền cho từng khoản ở M06 theo mục 9.3, chỉ dùng hình thức và tài khoản đang dùng.</summary>
-public sealed class PaymentParts(IPaymentMethodRepository paymentMethods, IFundRepository funds)
+public sealed class PaymentParts(ICarWashRowLocks carWashLocks, IPaymentMethodRepository paymentMethods, IFundRepository funds)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
     public async Task<IReadOnlyList<PaymentPart>> ResolveAsync(IReadOnlyList<PaymentInput> payments, CancellationToken cancellationToken)
     {
+        await carWashLocks.LockPaymentMethodsForUseAsync([.. payments.Select(payment => payment.PaymentMethodId)], cancellationToken);
         var methodsById = (await paymentMethods.ListForChangeAsync(cancellationToken)).ToDictionary(method => method.Id);
         var allFunds = await funds.ListForChangeAsync(CurrentBusinessLine, cancellationToken);
         return [.. payments.Select(payment => Resolve(payment, methodsById, allFunds))];

@@ -1,4 +1,5 @@
 using AppManagers.Shared.Abstractions;
+using CarWash.Application.Abstractions;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Common;
 
@@ -8,6 +9,7 @@ namespace CarWash.Application.Cashbook;
 public sealed class PaymentMethodAdministrationService(
     IUnitOfWork unitOfWork,
     CashbookSettingsLock settingsLock,
+    ICarWashRowLocks carWashLocks,
     IPaymentMethodRepository paymentMethods,
     ICashbookQueries cashbookQueries,
     IAuditLogger auditLogger,
@@ -50,6 +52,9 @@ public sealed class PaymentMethodAdministrationService(
                 var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
                 var method = settings.GetPaymentMethod(paymentMethodId);
                 var before = AuditSnapshot.Of(method);
+
+                // Chờ các lần thanh toán đang dùng hình thức này xong, để thấy khoản thu vừa ghi (M20)
+                await carWashLocks.LockPaymentMethodForChangeAsync(paymentMethodId, transactionToken);
                 var hasPayments = await cashbookQueries.PaymentMethodHasPaymentsAsync(paymentMethodId, transactionToken);
 
                 settings.UpdatePaymentMethod(

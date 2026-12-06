@@ -42,6 +42,30 @@ internal sealed class CarWashRowLocks(AppDbContext dbContext) : ICarWashRowLocks
             .ToListAsync(cancellationToken);
     }
 
+    public async Task LockPaymentMethodsForUseAsync(IReadOnlyCollection<long> paymentMethodIds, CancellationToken cancellationToken)
+    {
+        EnsureInTransaction();
+        if (paymentMethodIds.Count == 0)
+        {
+            return;
+        }
+
+        var ids = paymentMethodIds.Distinct().ToArray();
+
+        // FOR KEY SHARE xung đột với FOR UPDATE của việc sửa hình thức, không xung đột giữa các lần thanh toán
+        await dbContext.Database
+            .SqlQuery<long>($"SELECT id AS \"Value\" FROM payment_methods WHERE id = ANY({ids}) ORDER BY id FOR KEY SHARE")
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task LockPaymentMethodForChangeAsync(long paymentMethodId, CancellationToken cancellationToken)
+    {
+        EnsureInTransaction();
+        await dbContext.Database
+            .SqlQuery<long>($"SELECT id AS \"Value\" FROM payment_methods WHERE id = {paymentMethodId} FOR UPDATE")
+            .ToListAsync(cancellationToken);
+    }
+
     // Khoá dòng ngoài transaction mở ngay sau câu lệnh, không chặn được gì
     private void EnsureInTransaction()
     {
