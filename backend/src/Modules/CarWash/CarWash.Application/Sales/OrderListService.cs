@@ -10,12 +10,15 @@ public sealed class OrderListService(ISalesQueries salesQueries, TimeProvider ti
 {
     public const string InvalidDateRangeCode = "INVALID_DATE_RANGE";
 
+    // Ngày quá xa đổi sang giờ UTC thì vượt giới hạn của DateTimeOffset; tiệm chưa có đơn nào trước năm này
+    private static readonly DateOnly EarliestDate = new(2000, 1, 1);
+
     public Task<OrderListPage> ListAsync(OrderListFilter filter, SalesActor actor, CancellationToken cancellationToken)
     {
         var today = VietnamClock.DateOf(timeProvider.GetUtcNow());
 
         // M18: từ ngày không sau đến ngày, không chọn ngày tương lai
-        if (filter.From > filter.To || filter.To > today)
+        if (filter.From < EarliestDate || filter.From > filter.To || filter.To > today)
         {
             throw new BusinessRuleException(
                 BusinessRuleKind.Invalid,

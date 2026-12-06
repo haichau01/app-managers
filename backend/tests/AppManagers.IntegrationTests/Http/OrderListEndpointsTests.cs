@@ -128,6 +128,20 @@ public sealed class OrderListEndpointsTests : IClassFixture<MigratedDatabaseFixt
         Assert.Equal("ORDER_NOT_VISIBLE", await ApiTestClient.ReadErrorCodeAsync(pastDay));
     }
 
+    // Ngày quá xa hay số trang quá lớn là lỗi nhập, không làm máy chủ lỗi 500
+    [Theory]
+    [InlineData("from=0001-01-01&to=2026-01-01", "INVALID_DATE_RANGE")]
+    [InlineData("from=2026-01-01&to=2026-01-01&page=2147483647", "VALIDATION_FAILED")]
+    public async Task OutOfRangeQueryIsRejected(string query, string expectedCode)
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+
+        var response = await owner.GetAsync($"/api/car-wash/orders?tab=INVOICES&{query}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(expectedCode, await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+
     [Fact]
     public async Task FutureDayIsRejected()
     {

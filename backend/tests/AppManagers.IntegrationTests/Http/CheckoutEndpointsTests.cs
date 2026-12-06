@@ -167,6 +167,20 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal("PAYMENT_SHORT", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // Một yêu cầu không ghi được hàng loạt phiếu thu
+    [Fact]
+    public async Task TooManyPaymentsAreRejected()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var payments = Enumerable.Range(0, 21).Select(_ => Transfer(setup, 1_000)).ToList();
+
+        var response = await owner.SendAsync(HttpMethod.Post, CheckoutPath, Checkout(SampleOrder(Guid.NewGuid().ToString(), setup), 1_500_000, payments));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("VALIDATION_FAILED", await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+
     // Máy chủ luôn tính lại tiền (6.1): app hiện số khác thì từ chối, không thu theo số người bán không thấy
     [Fact]
     public async Task AmountDueDifferentFromTheServerIsRejected()

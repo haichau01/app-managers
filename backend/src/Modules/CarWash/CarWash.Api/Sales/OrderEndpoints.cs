@@ -17,6 +17,12 @@ internal static class OrderEndpoints
     // Đơn của tiệm rửa xe ít dòng; giới hạn để một yêu cầu lạ không làm máy chủ tính quá lâu
     private const int MaxLines = 200;
 
+    // M06 chia vài khoản; giới hạn để một yêu cầu không ghi hàng nghìn phiếu thu trong một transaction
+    private const int MaxPayments = 20;
+
+    // Số trang lớn hơn thì phép tính vị trí bắt đầu tràn số; 100.000 trang × 50 dòng đủ cho mọi kỳ xem
+    private const int MaxPage = 100_000;
+
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var orders = endpoints.MapGroup("/orders");
@@ -84,11 +90,11 @@ internal static class OrderEndpoints
         CancellationToken cancellationToken)
     {
         var selectedTab = tab ?? OrderListTabs.Invoices;
-        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || page is < 1)
+        if (!OrderListTabs.IsKnown(selectedTab) || from is null || to is null || page is < 1 or > MaxPage)
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["query"] = ["Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; trang từ 1."],
+                ["query"] = [$"Cần tab INVOICES, DRAFTS hoặc CANCELLED; ngày from, to; trang từ 1 đến {MaxPage}."],
             });
         }
 
@@ -126,6 +132,10 @@ internal static class OrderEndpoints
         if (body.Payments is null || body.Payments.Any(payment => payment.PaymentMethodId is null || payment.Amount is null))
         {
             errors["payments"] = ["Mỗi khoản cần hình thức và số tiền."];
+        }
+        else if (body.Payments.Count > MaxPayments)
+        {
+            errors["payments"] = [$"Tối đa {MaxPayments} khoản thanh toán."];
         }
 
         return errors.Count == 0 ? null : Results.ValidationProblem(errors);
