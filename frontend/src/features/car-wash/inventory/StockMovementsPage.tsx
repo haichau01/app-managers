@@ -80,8 +80,11 @@ function MovementRow({ movement, unit }: { movement: StockMovement; unit: string
   return (
     <>
       <span className="inventory-row-name">
-        {movementKindLabels[movement.kind]} {isAdded ? '+' : ''}
-        {formatStockQuantity(movement.quantity, unit)}
+        {movementKindLabels[movement.kind]}{' '}
+        <span className={isAdded ? 'positive-amount' : 'negative-amount'}>
+          {isAdded ? '+' : ''}
+          {formatStockQuantity(movement.quantity, unit)}
+        </span>
       </span>
       <span className="note inventory-movement-time">{formatDateTime(movement.createdAt)}</span>
       <span className="inventory-movement-after">

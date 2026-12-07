@@ -221,15 +221,6 @@
   }
 }
 
-/* Màu kèm dấu + hoặc −, không chỉ dựa vào màu (8.1) */
-.positive-amount {
-  color: var(--color-success);
-}
-
-.negative-amount {
-  color: var(--color-danger);
-}
-
 .cashbook-filters {
   display: flex;
   flex-wrap: wrap;

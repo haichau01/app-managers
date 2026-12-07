@@ -583,3 +583,12 @@ select.text-input {
   color: var(--color-danger);
   font-weight: 600;
 }
+
+/* Tiền, số lượng vào và ra (sổ quỹ, lịch sử nhập xuất): màu kèm dấu + hoặc −, không chỉ dựa vào màu (8.1) */
+.positive-amount {
+  color: var(--color-success);
+}
+
+.negative-amount {
+  color: var(--color-danger);
+}
