@@ -1,5 +1,5 @@
-// Biểu tượng các mục Cài đặt; khung nét chung ở navIcons
-import { StrokeIcon } from '../navIcons'
+// Biểu tượng các mục Cài đặt; khung nét chung ở shared/icons
+import { StrokeIcon } from '../../shared/icons/StrokeIcon'
 
 export function ShopIcon() {
   return (

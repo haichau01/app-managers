@@ -1,8 +1,19 @@
-/* M01: một cột trên điện thoại; máy tính khung ở giữa rộng khoảng 400 px */
+/* M01: một cột trên điện thoại; máy tính khung ở giữa rộng khoảng 400 px; khối đăng nhập giữa màn (C1) */
 .login-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
   max-width: 400px;
   margin: 0 auto;
   padding: 2rem 1rem;
+}
+
+.login-app-icon {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 0.5rem;
 }
 
 .login-page h1 {

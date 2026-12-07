@@ -78,6 +78,7 @@ export function LoginPage({ shopName, notice, onLoggedIn }: LoginPageProps) {
     <div className="app-layout">
       <OfflineBanner />
       <main className="login-page">
+        <img className="login-app-icon" src="/icon.svg" alt="" width="64" height="64" />
         {/* M01: tên tiệm; chưa chạy init hoặc chưa lấy được thì hiện tên app */}
         <h1 ref={headingRef} tabIndex={-1}>
           {shopName ?? appName}
