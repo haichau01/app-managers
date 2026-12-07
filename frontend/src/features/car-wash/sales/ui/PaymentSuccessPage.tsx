@@ -87,7 +87,7 @@ function PaymentSuccess({ order }: { order: OrderDetail }) {
         <strong className="amount">{formatMoney(order.changeAmount)}</strong>
       </div>
       <div className="payment-success-actions">
-        <Link className="button-primary" to={newOrderPath}>
+        <Link className="button-primary button-create-order" to={newOrderPath}>
           Tạo đơn mới
         </Link>
         <Link className="button" to={orderDetailPath(order.id)}>

@@ -74,7 +74,10 @@ export function OverviewPage() {
       </ScreenStateView>
       {/* Không tải được tổng quan (mất mạng) vẫn bán được: giữ nút chính (mục 4.10) */}
       {query.isError && query.data === undefined && (
-        <Link className="button-primary full-width" to={newOrderPath}>
+        <Link
+          className="button-primary button-create-order overview-create-order full-width"
+          to={newOrderPath}
+        >
           Tạo đơn hàng
         </Link>
       )}
@@ -114,7 +117,10 @@ function OverviewView({ overview, period, isOwner }: OverviewViewProps) {
             </div>
           </dl>
         )}
-        <Link className="button-primary full-width" to={newOrderPath}>
+        <Link
+          className="button-primary button-create-order overview-create-order full-width"
+          to={newOrderPath}
+        >
           Tạo đơn hàng
         </Link>
       </section>

@@ -120,6 +120,15 @@ button {
   color: #ffffff;
 }
 
+/* Nút Tạo đơn màu cam ở mọi nơi, cùng màu menu (8.1, thêm ở 1.29) */
+.button-primary.button-create-order {
+  background: var(--color-create-order);
+}
+
+.button-primary.button-create-order:active {
+  background: var(--color-create-order-hover);
+}
+
 .button:disabled,
 .button-primary:disabled {
   opacity: 0.5;

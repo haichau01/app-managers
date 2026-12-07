@@ -586,7 +586,7 @@ Không dùng logo, tên thương hiệu hay sao chép nguyên giao diện của 
 | Dùng cho | Mã màu |
 |---|---|
 | Màu chính: nút chính, tab đang chọn, liên kết | `#1565C0` |
-| Nút **Tạo đơn** (menu dưới, menu ngang, nút ở M02): màu cam ở mọi nơi để dễ nhận ra *(Thêm ở 1.29)* | `#C2410C`, khi chạm `#9A3412` |
+| Nút **Tạo đơn** (menu dưới, menu ngang, M02, Tạo đơn mới ở M07): màu cam ở mọi nơi để dễ nhận ra *(Thêm ở 1.29)* | `#C2410C`, khi chạm `#9A3412` |
 | Nền nhạt của mục đang chọn | `#E3F2FD` |
 | Nền trang / nền thẻ | `#F5F7FA` / `#FFFFFF` |
 | Chữ chính / chữ phụ | `#1A1F26` / `#56606B` |

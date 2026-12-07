@@ -72,7 +72,7 @@ function OfflineSaved({ order }: { order: OfflineOrder }) {
       </div>
       <p className="note">Có mạng lại thì app tự gửi lên máy chủ. Đừng xoá app khi còn đơn chờ.</p>
       <div className="payment-success-actions">
-        <Link className="button-primary" to={newOrderPath}>
+        <Link className="button-primary button-create-order" to={newOrderPath}>
           Tạo đơn mới
         </Link>
         <Link className="button" to={syncPath}>
