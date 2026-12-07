@@ -10,6 +10,7 @@ import { useCategories } from '../catalog/categories/useCategories'
 import { maxSearchLength } from '../common/listSearch'
 import type { ProductReport } from './reportsApi'
 import {
+  categoryQuery,
   categoryReportPath,
   productInvoicesPath,
   reportParams,
@@ -49,7 +50,7 @@ export function ProductReportPage() {
   const sort = readSort(searchParams, sortKeys, defaultSort)
   const [search, setSearch] = useState(searchParams.get(reportParams.search) ?? '')
   const debouncedSearch = useDebouncedValue(search, searchDelayMs)
-  const query = useProductReport(context.period, context.categoryId, debouncedSearch)
+  const query = useProductReport(context.period, context, debouncedSearch)
   const categoryName = query.data?.categoryName
 
   return (
@@ -73,6 +74,7 @@ export function ProductReportPage() {
           selectedId={context.categoryId}
           onSelect={(categoryId) => {
             changeParams((params) => {
+              params.delete(reportParams.parentCategoryId)
               if (categoryId === null) {
                 params.delete(reportParams.categoryId)
                 return
@@ -229,10 +231,7 @@ function ProductTable({ report, context, sort, onSort }: ProductTableProps) {
 }
 
 function productExportParams(context: ReportContext, search: string): Record<string, string> {
-  const params = reportExportParams(context)
-  if (context.categoryId !== null) {
-    params.categoryId = String(context.categoryId)
-  }
+  const params = { ...reportExportParams(context), ...categoryQuery(context) }
   if (search.trim() !== '') {
     params.search = search.trim()
   }

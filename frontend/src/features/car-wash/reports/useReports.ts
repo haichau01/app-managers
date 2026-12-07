@@ -3,6 +3,7 @@ import { usePagedList } from '../../../shared/usePagedList'
 import {
   reportsApi,
   reportsQueryKey,
+  type CategoryFilter,
   type DateRange,
   type ProductInvoiceFilter,
 } from './reportsApi'
@@ -18,10 +19,10 @@ export function useCategoryReport(range: DateRange) {
   })
 }
 
-export function useProductReport(range: DateRange, categoryId: number | null, search: string) {
+export function useProductReport(range: DateRange, category: CategoryFilter, search: string) {
   return useQuery({
-    queryKey: [...reportsQueryKey, 'products', range, categoryId, search],
-    queryFn: ({ signal }) => reportsApi.products(range, categoryId, search, signal),
+    queryKey: [...reportsQueryKey, 'products', range, category, search],
+    queryFn: ({ signal }) => reportsApi.products(range, category, search, signal),
     staleTime: freshEachVisit,
   })
 }

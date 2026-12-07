@@ -13,7 +13,12 @@ import type {
   ProductInvoiceTotals,
   SortDirection,
 } from './reportsApi'
-import { categoryReportPath, productReportPath, type ReportContext } from './reportsPaths'
+import {
+  categoryQuery,
+  categoryReportPath,
+  productReportPath,
+  type ReportContext,
+} from './reportsPaths'
 import {
   ProfitCells,
   ReportBreadcrumb,
@@ -58,6 +63,7 @@ export function ProductInvoicesPage() {
     from: context.period.from,
     to: context.period.to,
     categoryId: context.categoryId,
+    parentCategoryId: context.parentCategoryId,
     sort: sort.key,
     direction: sort.direction,
   }
@@ -287,13 +293,12 @@ function InvoiceCards({
 }
 
 function invoiceExportParams(context: ReportContext, sort: Sort): Record<string, string> {
-  const params = reportExportParams(context)
-  params.sort = sort.key
-  params.direction = sort.direction
-  if (context.categoryId !== null) {
-    params.categoryId = String(context.categoryId)
+  return {
+    ...reportExportParams(context),
+    ...categoryQuery(context),
+    sort: sort.key,
+    direction: sort.direction,
   }
-  return params
 }
 
 function invoiceFilterLines(header: ProductInvoicePage | undefined): string[] {

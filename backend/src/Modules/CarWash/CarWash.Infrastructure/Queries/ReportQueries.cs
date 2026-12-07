@@ -48,9 +48,10 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
         DateTimeOffset periodStart,
         DateTimeOffset periodEnd,
         long? categoryId,
+        long? parentCategoryId,
         CancellationToken cancellationToken)
     {
-        var groups = await InCategory(SoldLines(businessLine, periodStart, periodEnd), categoryId)
+        var groups = await InCategory(SoldLines(businessLine, periodStart, periodEnd), categoryId, parentCategoryId)
             .GroupBy(sold => sold.Line.ProductId)
             .Select(group => new
             {
@@ -83,7 +84,7 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
         CancellationToken cancellationToken)
     {
         // M17: một hoá đơn có nhiều dòng của cùng hàng hoá thì cộng thành một dòng
-        var invoices = InCategory(SoldLines(businessLine, periodStart, periodEnd), filter.CategoryId)
+        var invoices = InCategory(SoldLines(businessLine, periodStart, periodEnd), filter.CategoryId, filter.ParentCategoryId)
             .Where(sold => sold.Line.ProductId == filter.ProductId)
             .GroupBy(sold => new { sold.Line.OrderId, sold.InvoiceCode, sold.SoldAt })
             .Select(group => new
@@ -179,11 +180,19 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
         return current is null ? null : (current.Code, current.Name);
     }
 
-    // Thư mục cha gồm các con: lọc theo thư mục và thư mục cha lưu lúc bán (4.5), nên tổng khớp dù sản phẩm đã chuyển thư mục
-    private static IQueryable<SoldLine> InCategory(IQueryable<SoldLine> lines, long? categoryId) =>
-        categoryId is { } id
-            ? lines.Where(sold => sold.Line.CategoryId == id || sold.Line.ParentCategoryId == id)
-            : lines;
+    // Thư mục cha gồm các con: lọc theo thư mục và thư mục cha lưu lúc bán (4.5), nên tổng khớp dù sản phẩm đã chuyển thư mục.
+    // Dòng con ở M15 gom theo cặp (con, cha lúc bán): con đã chuyển sang cha khác thì chỉ lấy phần bán dưới cha đang mở
+    private static IQueryable<SoldLine> InCategory(IQueryable<SoldLine> lines, long? categoryId, long? parentCategoryId)
+    {
+        if (categoryId is not { } id)
+        {
+            return lines;
+        }
+
+        return parentCategoryId is { } parentId
+            ? lines.Where(sold => sold.Line.CategoryId == id && sold.Line.ParentCategoryId == parentId)
+            : lines.Where(sold => sold.Line.CategoryId == id || sold.Line.ParentCategoryId == id);
+    }
 
     // 6.1 quy tắc 8: hoá đơn hoàn tất, theo lúc hoàn tất. 6.6 quy tắc 3: hàng theo dõi kho lúc bán (có biến động SALE của đơn)
     // mà giá vốn bằng 0 thì "Chưa có giá vốn"

@@ -15,11 +15,13 @@ public interface IReportQueries
         CancellationToken cancellationToken);
 
     /// <param name="categoryId">Thư mục lúc bán; thư mục cha gồm các con. Trống là mọi thư mục.</param>
+    /// <param name="parentCategoryId">Có khi mở dòng thư mục con ở M15: chỉ phần bán khi con nằm dưới cha này.</param>
     Task<IReadOnlyList<ProductSalesGroup>> ListProductSalesAsync(
         BusinessLine businessLine,
         DateTimeOffset periodStart,
         DateTimeOffset periodEnd,
         long? categoryId,
+        long? parentCategoryId,
         CancellationToken cancellationToken);
 
     Task<(ProductInvoiceTotals Totals, IReadOnlyList<ProductInvoiceRow> Items)> ListProductInvoicesAsync(

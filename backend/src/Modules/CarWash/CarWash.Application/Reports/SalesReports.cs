@@ -119,6 +119,7 @@ public sealed record ProductInvoiceFilter(
     DateOnly From,
     DateOnly To,
     long? CategoryId,
+    long? ParentCategoryId,
     string Sort,
     string Direction,
     PageRequest Page);

@@ -1,4 +1,5 @@
 import { periodSearch, type Period } from '../../../shared/period/period'
+import type { CategoryFilter } from './reportsApi'
 
 /** Đường dẫn các màn báo cáo; app khai cùng giá trị ở pages.ts cho menu. M15 là trang đầu. */
 export const reportsPath = '/reports'
@@ -10,16 +11,34 @@ export const reportsPath = '/reports'
 export const reportParams = {
   showProfit: 'profit',
   categoryId: 'category',
+  parentCategoryId: 'parent',
   search: 'q',
   sort: 'sort',
   direction: 'dir',
 } as const
 
-export interface ReportContext {
+/** Thư mục đi qua ở M15; trống là "Tất cả". Thư mục cha chỉ có khi mở dòng thư mục con. */
+export interface ReportContext extends CategoryFilter {
   readonly period: Period
   readonly showsProfit: boolean
-  /** Thư mục đi qua ở M15; trống là "Tất cả". */
-  readonly categoryId: number | null
+}
+
+/** Chọn cả thư mục, hoặc "Tất cả" khi trống. */
+export function wholeCategory(categoryId: number | null): CategoryFilter {
+  return { categoryId, parentCategoryId: null }
+}
+
+/** Tham số thư mục gửi API và file xuất. */
+export function categoryQuery(filter: CategoryFilter): Record<string, string> {
+  const query: Record<string, string> = {}
+  if (filter.categoryId === null) {
+    return query
+  }
+  query.categoryId = String(filter.categoryId)
+  if (filter.parentCategoryId !== null) {
+    query.parentCategoryId = String(filter.parentCategoryId)
+  }
+  return query
 }
 
 function contextSearch(context: ReportContext): string {
@@ -30,12 +49,15 @@ function contextSearch(context: ReportContext): string {
   if (context.categoryId !== null) {
     params.set(reportParams.categoryId, String(context.categoryId))
   }
+  if (context.categoryId !== null && context.parentCategoryId !== null) {
+    params.set(reportParams.parentCategoryId, String(context.parentCategoryId))
+  }
   return params.toString()
 }
 
 /** M15 */
 export function categoryReportPath(context: ReportContext): string {
-  return `${reportsPath}?${contextSearch({ ...context, categoryId: null })}`
+  return `${reportsPath}?${contextSearch({ ...context, ...wholeCategory(null) })}`
 }
 
 /** M16; thư mục trống là mở trực tiếp ("Tất cả"). */
@@ -50,9 +72,15 @@ export function productInvoicesPath(context: ReportContext, productId: number): 
 
 /** Đọc thư mục, công tắc lợi nhuận từ địa chỉ trang. */
 export function readReportOptions(params: URLSearchParams) {
-  const categoryId = Number(params.get(reportParams.categoryId))
+  const categoryId = readId(params, reportParams.categoryId)
   return {
     showsProfit: params.get(reportParams.showProfit) === '1',
-    categoryId: Number.isSafeInteger(categoryId) && categoryId > 0 ? categoryId : null,
+    categoryId,
+    parentCategoryId: categoryId === null ? null : readId(params, reportParams.parentCategoryId),
   }
+}
+
+function readId(params: URLSearchParams, name: string): number | null {
+  const id = Number(params.get(name))
+  return Number.isSafeInteger(id) && id > 0 ? id : null
 }

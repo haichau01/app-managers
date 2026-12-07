@@ -87,6 +87,7 @@ internal static class ExportEndpoints
         DateOnly? from,
         DateOnly? to,
         long? categoryId,
+        long? parentCategoryId,
         string? search,
         bool? profit,
         string? format,
@@ -100,7 +101,7 @@ internal static class ExportEndpoints
         }
 
         var filter = new SalesExportFilter(fromDate, toDate, profit ?? false);
-        return Respond(await exporter.ProductsAsync(filter, categoryId, search, AuthorOf(user), cancellationToken), format);
+        return Respond(await exporter.ProductsAsync(filter, categoryId, parentCategoryId, search, AuthorOf(user), cancellationToken), format);
     }
 
     private static async Task<IResult> ExportProductInvoicesAsync(
@@ -108,6 +109,7 @@ internal static class ExportEndpoints
         DateOnly? from,
         DateOnly? to,
         long? categoryId,
+        long? parentCategoryId,
         string? sort,
         string? direction,
         bool? profit,
@@ -128,7 +130,7 @@ internal static class ExportEndpoints
         }
 
         var filter = new SalesExportFilter(fromDate, toDate, profit ?? false);
-        var document = await exporter.ProductInvoicesAsync(filter, productId, categoryId, selectedSort, selectedDirection, AuthorOf(user), cancellationToken);
+        var document = await exporter.ProductInvoicesAsync(filter, productId, categoryId, parentCategoryId, selectedSort, selectedDirection, AuthorOf(user), cancellationToken);
         return Respond(document, format);
     }
 

@@ -35,11 +35,13 @@ internal static class ReportEndpoints
     }
 
     /// <param name="categoryId">Thư mục lúc bán; thư mục cha gồm các con. Trống là "Tất cả".</param>
+    /// <param name="parentCategoryId">Có khi mở dòng thư mục con ở M15.</param>
     /// <param name="search">Mã hoặc tên hàng.</param>
     private static async Task<IResult> GetProductReportAsync(
         DateOnly? from,
         DateOnly? to,
         long? categoryId,
+        long? parentCategoryId,
         string? search,
         SalesReportService service,
         CancellationToken cancellationToken)
@@ -49,7 +51,7 @@ internal static class ReportEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"{PeriodRule} Từ khoá tối đa {ListQuery.MaxSearchLength} ký tự."] });
         }
 
-        return Results.Ok(await service.GetProductReportAsync(fromDate, toDate, categoryId, search, cancellationToken));
+        return Results.Ok(await service.GetProductReportAsync(fromDate, toDate, categoryId, parentCategoryId, search, cancellationToken));
     }
 
     /// <param name="categoryId">Đi từ M15: thư mục lúc bán.</param>
@@ -62,6 +64,7 @@ internal static class ReportEndpoints
         DateOnly? from,
         DateOnly? to,
         long? categoryId,
+        long? parentCategoryId,
         string? sort,
         string? direction,
         int? page,
@@ -80,7 +83,7 @@ internal static class ReportEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [$"{PeriodRule} Cột sắp xếp và chiều ASC, DESC hợp lệ; {ListQuery.PageRule}."] });
         }
 
-        var filter = new ProductInvoiceFilter(productId, fromDate, toDate, categoryId, selectedSort, selectedDirection, ListQuery.PageOf(page, pageSize));
+        var filter = new ProductInvoiceFilter(productId, fromDate, toDate, categoryId, parentCategoryId, selectedSort, selectedDirection, ListQuery.PageOf(page, pageSize));
         return Results.Ok(await service.ListProductInvoicesAsync(filter, cancellationToken));
     }
 }

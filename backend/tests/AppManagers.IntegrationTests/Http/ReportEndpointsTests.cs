@@ -108,6 +108,33 @@ public sealed class ReportEndpointsTests : IClassFixture<MigratedDatabaseFixture
         Assert.Equal(200_000, products.GetProperty("netRevenue").GetInt64());
     }
 
+    // Mục 4.5: con bán dưới hai cha khác nhau thì M16 mở từ dòng con của M15 chỉ lấy phần bán dưới cha đó, tổng khớp M15
+    [Fact]
+    public async Task ChildRowTotalMatchesProductReportAfterTheChildMoves()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var childId = await CreateChildCategoryAsync(owner, setup.CategoryId);
+        var childProduct = await CreateProductAsync(owner, childId, "Nhớt hộp", 50_000);
+        await SellAsync(owner, setup, childProduct, 2, 50_000);
+        var otherParent = await CreateCategoryAsync(owner);
+        await owner.SendAsync(HttpMethod.Put, $"/api/car-wash/categories/{childId}/parent", new { parentId = otherParent });
+        await SellAsync(owner, setup, childProduct, 1, 50_000);
+
+        var report = await owner.GetJsonAsync($"{ReportsPath}/categories?{Period}");
+        var underFirstParent = await owner.GetJsonAsync($"{ReportsPath}/products?{Period}&categoryId={childId}&parentCategoryId={setup.CategoryId}");
+        var underOtherParent = await owner.GetJsonAsync($"{ReportsPath}/products?{Period}&categoryId={childId}&parentCategoryId={otherParent}");
+        var wholeChild = await owner.GetJsonAsync($"{ReportsPath}/products?{Period}&categoryId={childId}");
+        var invoices = await owner.GetJsonAsync($"{ReportsPath}/products/{childProduct}/invoices?{Period}&categoryId={childId}&parentCategoryId={setup.CategoryId}");
+
+        var firstChildRow = FindRow(FindRow(report.GetProperty("rows"), setup.CategoryId, "categoryId").GetProperty("children"), childId, "categoryId");
+        Assert.Equal(100_000, firstChildRow.GetProperty("netRevenue").GetInt64());
+        Assert.Equal(100_000, underFirstParent.GetProperty("netRevenue").GetInt64());
+        Assert.Equal(50_000, underOtherParent.GetProperty("netRevenue").GetInt64());
+        Assert.Equal(150_000, wholeChild.GetProperty("netRevenue").GetInt64());
+        Assert.Single(invoices.GetProperty("items").EnumerateArray());
+    }
+
     // NT10: đổi tên, giá, thư mục của sản phẩm không đổi báo cáo đã bán
     [Fact]
     public async Task EditingAProductKeepsTheSoldNameAndCategory()

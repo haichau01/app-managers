@@ -32,17 +32,19 @@ public sealed class SalesReportService(IReportQueries queries, TimeProvider time
     }
 
     /// <param name="categoryId">Đi từ M15: thư mục lúc bán, thư mục cha gồm các con. Mở trực tiếp: trống, là "Tất cả".</param>
+    /// <param name="parentCategoryId">Có khi mở dòng thư mục con ở M15: chỉ phần bán khi con nằm dưới cha này.</param>
     /// <param name="search">Mã hoặc tên hàng.</param>
     public async Task<ProductReport> GetProductReportAsync(
         DateOnly from,
         DateOnly to,
         long? categoryId,
+        long? parentCategoryId,
         string? search,
         CancellationToken cancellationToken)
     {
         var period = PeriodOf(from, to);
         var categoryName = categoryId is { } id ? await CategoryNameAsync(id, period, cancellationToken) : null;
-        var groups = await queries.ListProductSalesAsync(CurrentBusinessLine, period.Start, period.End, categoryId, cancellationToken);
+        var groups = await queries.ListProductSalesAsync(CurrentBusinessLine, period.Start, period.End, categoryId, parentCategoryId, cancellationToken);
         var matching = Searched(groups, search);
         var total = matching.Aggregate(SoldAmounts.Zero, (sum, group) => sum.Add(group.Amounts));
         return new ProductReport(

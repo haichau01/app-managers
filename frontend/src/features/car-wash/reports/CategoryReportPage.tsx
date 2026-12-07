@@ -4,7 +4,7 @@ import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import type { CategoryReport, CategoryReportRow } from './reportsApi'
-import { productReportPath, type ReportContext } from './reportsPaths'
+import { productReportPath, wholeCategory, type ReportContext } from './reportsPaths'
 import {
   FigureCells,
   ReportBreadcrumb,
@@ -160,7 +160,7 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
                 <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
               </button>
             )}
-            <Link to={productReportPath({ ...context, categoryId: row.categoryId })}>
+            <Link to={productReportPath({ ...context, ...wholeCategory(row.categoryId) })}>
               {row.name} ›
             </Link>
           </span>
@@ -177,7 +177,11 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
               ) : (
                 <Link
                   className="report-indent"
-                  to={productReportPath({ ...context, categoryId: child.categoryId })}
+                  to={productReportPath({
+                    ...context,
+                    categoryId: child.categoryId,
+                    parentCategoryId: row.categoryId,
+                  })}
                 >
                   {child.name} ›
                 </Link>

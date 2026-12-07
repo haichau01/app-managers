@@ -49,12 +49,13 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
     public async Task<ExportDocument> ProductsAsync(
         SalesExportFilter filter,
         long? categoryId,
+        long? parentCategoryId,
         string? search,
         string createdByName,
         CancellationToken cancellationToken)
     {
         var stamp = await stamps.CreateAsync(createdByName, cancellationToken);
-        var report = await reportService.GetProductReportAsync(filter.From, filter.To, categoryId, search, cancellationToken);
+        var report = await reportService.GetProductReportAsync(filter.From, filter.To, categoryId, parentCategoryId, search, cancellationToken);
 
         var filterLines = new List<string> { ExportStamp.PeriodLine(report.From, report.To) };
         if (report.CategoryName is { } categoryName)
@@ -82,13 +83,14 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
         SalesExportFilter filter,
         long productId,
         long? categoryId,
+        long? parentCategoryId,
         string sort,
         string direction,
         string createdByName,
         CancellationToken cancellationToken)
     {
         var stamp = await stamps.CreateAsync(createdByName, cancellationToken);
-        var invoiceFilter = new ProductInvoiceFilter(productId, filter.From, filter.To, categoryId, sort, direction, PageRequest.All);
+        var invoiceFilter = new ProductInvoiceFilter(productId, filter.From, filter.To, categoryId, parentCategoryId, sort, direction, PageRequest.All);
         var report = await reportService.ListProductInvoicesAsync(invoiceFilter, cancellationToken);
 
         var filterLines = new List<string> { ExportStamp.PeriodLine(report.From, report.To), $"Hàng hoá: {report.ProductName}" };

@@ -157,7 +157,11 @@ describe('báo cáo theo thư mục', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Mở thư mục con của Nhớt' }))
 
-    expect(screen.getByRole('link', { name: 'Nhớt hộp ›' })).toBeInTheDocument()
+    // Mục 4.5: con gom theo cha lúc bán, nên M16 của con chỉ lấy phần bán dưới cha này
+    expect(screen.getByRole('link', { name: 'Nhớt hộp ›' })).toHaveAttribute(
+      'href',
+      '/reports/products?period=TODAY&category=5&parent=2',
+    )
     expect(screen.getByRole('rowheader', { name: 'Trực tiếp' }).closest('tr')).toHaveTextContent(
       '414.286đ',
     )
@@ -222,6 +226,20 @@ describe('báo cáo theo hàng hoá', () => {
     expect(screen.getByRole('link', { name: /Nhớt \(lít\)/ })).toHaveAttribute(
       'href',
       '/reports/products/14?period=TODAY&profit=1&category=2',
+    )
+  })
+
+  it('mở từ dòng thư mục con thì gửi cả thư mục cha', async () => {
+    fakeApi({
+      [catalogCategoriesPath]: () => jsonResponse(200, []),
+      [`GET /api/car-wash/reports/products?${range}&categoryId=5&parentCategoryId=2`]: () =>
+        jsonResponse(200, productReport),
+    })
+    renderApp('OWNER', '/reports/products?period=TODAY&category=5&parent=2')
+
+    expect(await screen.findByRole('link', { name: /Nhớt \(lít\)/ })).toHaveAttribute(
+      'href',
+      '/reports/products/14?period=TODAY&category=5&parent=2',
     )
   })
 })

@@ -8,6 +8,7 @@ import {
   categoryReportPath,
   productReportPath,
   reportParams,
+  wholeCategory,
   type ReportContext,
 } from './reportsPaths'
 
@@ -43,7 +44,7 @@ export function ReportToolbar({
         <Link
           className="filter-button"
           aria-current={view === 'PRODUCTS' ? 'page' : undefined}
-          to={productReportPath({ ...context, categoryId: null })}
+          to={productReportPath({ ...context, ...wholeCategory(null) })}
         >
           Theo hàng hoá
         </Link>

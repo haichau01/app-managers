@@ -85,7 +85,7 @@ interface OverviewViewProps {
 function OverviewView({ overview, period, isOwner }: OverviewViewProps) {
   // Thẻ doanh thu: chủ tiệm sang báo cáo, thu ngân sang danh sách đơn (M02)
   const revenueTarget = isOwner
-    ? categoryReportPath({ period, showsProfit: false, categoryId: null })
+    ? categoryReportPath({ period, showsProfit: false, categoryId: null, parentCategoryId: null })
     : ordersPath
   return (
     <div className="overview-layout">

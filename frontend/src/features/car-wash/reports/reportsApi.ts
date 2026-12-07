@@ -1,5 +1,6 @@
 import { httpClient } from '../../../shared/api/httpClient'
 import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
+import { categoryQuery } from './reportsPaths'
 
 /**
  * Số đã bán của một dòng báo cáo. Số lượng là số lẻ dạng chuỗi (K5). `hasMissingCost`: hàng theo dõi kho bán khi giá vốn
@@ -99,9 +100,17 @@ export interface DateRange {
   readonly to: string
 }
 
-export interface ProductInvoiceFilter extends DateRange {
-  readonly productId: number
+/**
+ * Thư mục lúc bán; cha gồm các con. Có thư mục cha khi mở dòng thư mục con ở M15: chỉ lấy phần bán khi con nằm dưới cha đó,
+ * để tổng khớp M15 dù thư mục đã chuyển (4.5).
+ */
+export interface CategoryFilter {
   readonly categoryId: number | null
+  readonly parentCategoryId: number | null
+}
+
+export interface ProductInvoiceFilter extends DateRange, CategoryFilter {
+  readonly productId: number
   readonly sort: ProductInvoiceSort
   readonly direction: SortDirection
 }
@@ -114,6 +123,13 @@ function rangeQuery(range: DateRange): URLSearchParams {
   return new URLSearchParams({ from: range.from, to: range.to })
 }
 
+function withCategory(query: URLSearchParams, filter: CategoryFilter): URLSearchParams {
+  for (const [name, value] of Object.entries(categoryQuery(filter))) {
+    query.set(name, value)
+  }
+  return query
+}
+
 /** API báo cáo doanh thu 3 cấp (F30–F32, F47): chỉ chủ tiệm (bảng 2.2). */
 export const reportsApi = {
   categories(range: DateRange, signal?: AbortSignal): Promise<CategoryReport> {
@@ -122,14 +138,11 @@ export const reportsApi = {
 
   products(
     range: DateRange,
-    categoryId: number | null,
+    category: CategoryFilter,
     search: string,
     signal?: AbortSignal,
   ): Promise<ProductReport> {
-    const query = rangeQuery(range)
-    if (categoryId !== null) {
-      query.set('categoryId', String(categoryId))
-    }
+    const query = withCategory(rangeQuery(range), category)
     if (search.trim() !== '') {
       query.set('search', search.trim())
     }
@@ -141,10 +154,7 @@ export const reportsApi = {
     request: PageRequest,
     signal?: AbortSignal,
   ): Promise<ProductInvoicePage> {
-    const query = rangeQuery(filter)
-    if (filter.categoryId !== null) {
-      query.set('categoryId', String(filter.categoryId))
-    }
+    const query = withCategory(rangeQuery(filter), filter)
     // Chỉ gửi khác mặc định (mới nhất trước)
     if (filter.sort !== 'COMPLETED_AT' || filter.direction !== 'DESC') {
       query.set('sort', filter.sort)
