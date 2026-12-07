@@ -15,6 +15,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ## Việc tiếp theo
 
+- [ ] Chủ tiệm trả lời Q1–Q3 ở [rà soát giao diện](2026-12-07-ra-soat-giao-dien.md#d-câu-hỏi-cho-chủ-tiệm), rồi sửa theo kế hoạch 6 đợt (đợt 1 làm được ngay)
 - [ ] Chủ tiệm trả lời N30: đơn ghi giấy nhập hôm sau thì doanh thu tính ngày nào
 - [ ] Chủ tiệm xem 6 màn hình ở [Trang chủ tiệm duyệt](../tai-lieu-thiet-ke/00-CHU-TIEM-DUYET.md), phần C
 - [ ] Thiết kế giao diện M03–M06 và thử với người bán hàng
@@ -81,6 +82,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ### 07/12/2026
 
+- Rà giao diện toàn app bằng ảnh chụp thật (360 px, 360 px chữ 130%, 1.280 px; chủ tiệm và thu ngân, khoảng 110 ảnh) và lên kế hoạch sửa 6 đợt: [rà soát giao diện](2026-12-07-ra-soat-giao-dien.md). Lỗi thật: nhật ký M20 hiện mã và JSON thô cho việc từ giai đoạn 2. Chưa sửa code
 - Thêm `scripts/seed-demo-data.mjs`: tạo dữ liệu mẫu trên bộ thử để xem mọi màn có số liệu, chỉ gọi API như app thật nên máy chủ tự tính tiền, kho, nợ, quỹ. Gồm thư mục cấp 2, 9 sản phẩm (có giảm sẵn, ngừng bán, theo dõi kho), tồn ban đầu, phiếu nhập, kiểm kho, 3 khách (2 được nợ), thu ngân `thungan.mau`, 36 hoá đơn 6 ngày qua (gửi như đơn ngoại tuyến vì đơn trực tuyến luôn lấy giờ máy chủ), 1 đơn chờ xử lý, hoá đơn hôm nay (thối tiền, giảm giá, chia khoản, ghi nợ, một hoá đơn huỷ), đơn lưu tạm, thu nợ, phiếu quỹ (một phiếu huỷ). Đã chạy thử trọn vẹn trên cơ sở dữ liệu tạm rồi xoá; chưa chạy trên `app_managers_dev` vì cần mật khẩu chủ tiệm
 - Làm lại danh mục Cài đặt (M20): mỗi mục có biểu tượng, tên chữ đậm và một dòng gợi ý nội dung; mục đang mở có vạch và biểu tượng màu chính; điện thoại có mũi tên ›; máy tính danh mục rộng hơn, đứng yên khi cuộn, trang /settings có khung trống nhắc chọn mục. Thứ tự và tên 5 mục giữ nguyên. Chưa xem lại trên trình duyệt
 - Menu ngang của chủ tiệm bỏ mục Cài đặt, chuyển vào nút tài khoản góc phải (tài liệu 1.28, mục 3.2). Làm lại khung nút tài khoản: đầu khung có hình tròn lớn, họ tên, nhãn vai trò; các mục rõ hơn; Đăng xuất màu đỏ, tách riêng ở dưới. Trang Cài đặt hiện tiêu đề cả trên máy tính. Điện thoại không đổi. Chưa xem lại trên trình duyệt
