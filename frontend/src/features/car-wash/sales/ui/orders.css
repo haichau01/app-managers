@@ -17,6 +17,11 @@
   .orders-page {
     max-width: none;
   }
+
+  /* Chờ đồng bộ vừa chữ; kéo hết hàng thì trông như thanh ngăn cách */
+  .orders-page > .button {
+    align-self: flex-start;
+  }
 }
 
 .orders-filters {

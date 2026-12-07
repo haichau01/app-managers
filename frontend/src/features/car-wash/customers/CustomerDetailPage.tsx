@@ -72,7 +72,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
     <>
       <PageHeading title={customer.name} />
       <CustomerLabels customer={customer} />
-      <dl className="customer-details">
+      <dl className="customer-details fact-rows">
         <div>
           <dt>Số điện thoại</dt>
           <dd>{customer.phone ?? 'Chưa có'}</dd>

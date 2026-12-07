@@ -45,7 +45,7 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
           Phiếu đã huỷ. Tiền của phiếu không còn tính vào quỹ.
         </p>
       )}
-      <dl className="cashbook-detail">
+      <dl className="cashbook-detail fact-rows">
         <DetailRow label="Loại" value={fundEntryKindLabel(entry.kind)} />
         <DetailRow label="Số tiền" value={signedAmount(entry.direction, entry.amount)} />
         <DetailRow label={entry.counterpartFundName ? 'Từ quỹ' : 'Quỹ'} value={fromFundOf(entry)} />

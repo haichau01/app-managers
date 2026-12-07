@@ -517,6 +517,27 @@ select.text-input {
   .list-page > .period-button {
     justify-self: start;
   }
+
+  /* Nút phụ (Xuất, Chờ đồng bộ) vừa chữ; kéo hết hàng thì trông như thanh ngăn cách (M08, M21, M23) */
+  .list-page > .button {
+    justify-self: start;
+    width: auto;
+  }
+}
+
+/* Trang chi tiết trên máy tính: nhãn một cột, giá trị ngay bên cạnh như chi tiết sản phẩm;
+   để hai đầu hàng thì mắt phải đi xa mới ghép được nhãn với giá trị */
+@media (min-width: 1200px) {
+  .fact-rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.5rem 1.5rem;
+  }
+
+  /* dl > div chỉ để nhóm dt, dd; bỏ khung để dt, dd vào thẳng lưới */
+  .fact-rows > div {
+    display: contents;
+  }
 }
 
 .filter-button {

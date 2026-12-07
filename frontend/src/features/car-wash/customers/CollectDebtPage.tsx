@@ -197,7 +197,7 @@ function CollectDebtForm({
         )
       }}
     >
-      <dl className="customer-details">
+      <dl className="customer-details fact-rows">
         <div>
           <dt>Khách</dt>
           <dd>{customer.name}</dd>

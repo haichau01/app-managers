@@ -72,7 +72,10 @@ export function ProductInvoicesPage() {
 
   return (
     <div className="report-page list-page">
-      <PageHeading title={header?.productName ?? 'Hoá đơn chứa hàng hoá'} />
+      <PageHeading
+        title={header?.productName ?? 'Hoá đơn chứa hàng hoá'}
+        className="visually-hidden-on-desktop"
+      />
       {header && <Breadcrumb header={header} context={context} />}
       <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams}>
         <ExportButton

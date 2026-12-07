@@ -188,6 +188,7 @@
 
   .list-page .cashbook-balance-rows > div {
     flex-direction: column;
+    align-items: flex-end;
     justify-content: flex-start;
     gap: 0.25rem;
   }

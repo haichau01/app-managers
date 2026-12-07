@@ -1,4 +1,6 @@
+/* Nút Thêm thư mục rộng bằng danh sách, không trải hết màn máy tính */
 .categories-add {
+  max-width: 40rem;
   margin-top: 1rem;
 }
 

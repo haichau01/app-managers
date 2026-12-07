@@ -58,7 +58,7 @@ function StockDocumentView({ document }: { document: StockDocumentDetail }) {
           Phiếu đã huỷ. Số lượng và giá của phiếu không còn tính vào kho.
         </p>
       )}
-      <dl className="inventory-detail">
+      <dl className="inventory-detail fact-rows">
         <DetailRow label="Loại" value={kindLabels[document.kind]} />
         {document.supplierName !== null && (
           <DetailRow label="Nhà cung cấp" value={document.supplierName} />
