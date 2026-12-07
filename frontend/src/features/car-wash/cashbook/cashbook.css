@@ -144,9 +144,18 @@
 
 /* Máy tính M12: hàng đầu là kỳ, Xuất và Tạo phiếu; 4 số nằm ngang; bộ lọc gọn bên trái (M12, mục Máy tính) */
 @media (min-width: 1200px) {
+  /* Tạo phiếu đứng ngay sau Xuất, không đẩy ra mép phải như trang danh sách khác */
+  .cashbook-page.list-page {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
   .list-page > .cashbook-toolbar {
     grid-column: 1;
     grid-row: 1;
+  }
+
+  .cashbook-page.list-page > .list-page-action {
+    justify-self: start;
   }
 
   .list-page .cashbook-balance {
