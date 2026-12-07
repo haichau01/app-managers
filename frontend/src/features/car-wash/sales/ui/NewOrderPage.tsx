@@ -417,6 +417,10 @@ function StockQuantity({ stockQuantity, unit }: { stockQuantity: string; unit: s
 
 /** Thanh giỏ hàng cố định dưới (M03, điện thoại): số sản phẩm, tổng, Xem đơn. */
 function CartBar({ draft }: { draft: DraftOrder }) {
+  // Đơn trống: thanh chỉ ghi 0 sản phẩm, 0đ, không giúp gì
+  if (draft.lines.length === 0) {
+    return null
+  }
   const pricing = priceDraft(draft)
   return (
     <div className="cart-bar sticky-action">

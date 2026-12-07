@@ -39,6 +39,17 @@ describe('tạo đơn hàng', () => {
     expect(within(cart()).getByText('KHÁCH PHẢI TRẢ').nextSibling).toHaveTextContent('100.000đ')
   })
 
+  it('thanh Xem đơn chỉ hiện khi đơn đã có hàng', async () => {
+    fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
+    renderApp('CASHIER', '/orders/new')
+
+    await screen.findByRole('button', { name: 'Thêm Rửa xe máy' })
+    expect(screen.queryByRole('link', { name: 'Xem đơn ›' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm Rửa xe máy' }))
+    expect(await screen.findByRole('link', { name: 'Xem đơn ›' })).toBeInTheDocument()
+  })
+
   it('sản phẩm nhập giá khi bán mở bảng nhập đơn giá thay vì thêm ngay', async () => {
     fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
     renderApp('CASHIER', '/orders/new')

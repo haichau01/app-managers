@@ -35,11 +35,6 @@
     position: sticky;
     top: 1rem;
   }
-
-  /* Đã thấy giỏ hàng bên phải: không cần thanh Xem đơn */
-  .cart-bar {
-    display: none;
-  }
 }
 
 .new-order-header {
@@ -124,6 +119,13 @@ button.sales-product-details {
 .cart-bar .amount {
   flex: 1;
   font-weight: 700;
+}
+
+/* Đã thấy giỏ hàng bên phải: không cần thanh Xem đơn. Đặt sau .cart-bar để không bị luật đó đè */
+@media (min-width: 48rem) {
+  .cart-bar {
+    display: none;
+  }
 }
 
 /* Số căn phải (8.2) */
