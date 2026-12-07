@@ -9,8 +9,13 @@
   font-weight: 600;
 }
 
+.offline-banner-with-link {
+  padding: 0;
+}
+
 .offline-banner-link {
-  display: inline-flex;
+  display: flex;
+  padding: 0 1rem;
   align-items: center;
   min-height: var(--touch-target);
   color: inherit;

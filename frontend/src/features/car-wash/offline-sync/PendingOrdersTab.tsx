@@ -53,33 +53,43 @@ export function PendingOrdersTab() {
         }}
       >
         {(orders) => (
-          <ul className="sync-list">
-            {orders.map((order) => (
-              <li key={order.summary.id} className="sync-item">
-                <PendingOrderSummaryView order={order} />
-                <div className="sync-item-actions">
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={() => {
-                      setSheet({ kind: 'record', order })
-                    }}
-                  >
-                    Ghi thành hoá đơn
-                  </button>
-                  <button
-                    type="button"
-                    className="button button-danger"
-                    onClick={() => {
-                      setSheet({ kind: 'discard', order })
-                    }}
-                  >
-                    Bỏ
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="sync-summary">
+              {orders.length} đơn · thực giữ{' '}
+              <span className="amount">
+                {formatMoney(
+                  orders.reduce((sum, order) => sum + BigInt(order.summary.amountKept), 0n),
+                )}
+              </span>
+            </p>
+            <ul className="sync-list">
+              {orders.map((order) => (
+                <li key={order.summary.id} className="sync-item">
+                  <PendingOrderSummaryView order={order} />
+                  <div className="sync-item-actions">
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => {
+                        setSheet({ kind: 'record', order })
+                      }}
+                    >
+                      Ghi thành hoá đơn
+                    </button>
+                    <button
+                      type="button"
+                      className="button button-danger"
+                      onClick={() => {
+                        setSheet({ kind: 'discard', order })
+                      }}
+                    >
+                      Bỏ
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </ScreenStateView>
       {sheet.kind === 'record' && <RecordPendingSheet order={sheet.order} onClose={close} />}

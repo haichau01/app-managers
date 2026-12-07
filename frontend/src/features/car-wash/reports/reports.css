@@ -85,7 +85,7 @@
 .report-total td {
   position: sticky;
   top: 0;
-  background: var(--color-primary-soft);
+  background: var(--color-total-background);
   font-weight: 700;
 }
 

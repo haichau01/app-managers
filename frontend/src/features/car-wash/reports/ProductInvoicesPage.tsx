@@ -175,7 +175,9 @@ function TotalsView({
           </div>
           <div>
             <dt>Lợi nhuận gộp</dt>
-            <dd className="amount">{formatMoney(totals.grossProfit)}</dd>
+            <dd className={totals.grossProfit < 0 ? 'amount danger-amount' : 'amount'}>
+              {formatMoney(totals.grossProfit)}
+            </dd>
           </div>
         </>
       )}

@@ -72,6 +72,12 @@ export function OverviewPage() {
       >
         {(overview) => <OverviewView overview={overview} period={period} isOwner={isOwner} />}
       </ScreenStateView>
+      {/* Không tải được tổng quan (mất mạng) vẫn bán được: giữ nút chính (mục 4.10) */}
+      {query.isError && (
+        <Link className="button-primary full-width" to={newOrderPath}>
+          Tạo đơn hàng
+        </Link>
+      )}
     </div>
   )
 }

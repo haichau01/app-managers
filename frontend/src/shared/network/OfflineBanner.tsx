@@ -26,10 +26,11 @@ export function OfflineBanner({ sync }: OfflineBannerProps) {
   }
 
   return (
-    <div className="offline-banner" role="status">
-      {!isOnline && 'Đang ngoại tuyến. Đơn sẽ lưu trên máy này. '}
+    // Cả dải là một vùng chạm mở M25, dễ bấm trên điện thoại (mục 7.0)
+    <div className="offline-banner offline-banner-with-link" role="status">
       <Link className="offline-banner-link" to={sync.path}>
-        {sync.waitingCount} đơn chờ đồng bộ
+        {!isOnline && 'Đang ngoại tuyến. Đơn sẽ lưu trên máy này. '}
+        {sync.waitingCount} đơn chờ đồng bộ ›
       </Link>
     </div>
   )

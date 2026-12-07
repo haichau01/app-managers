@@ -77,6 +77,9 @@ function OfflineSaved({ order }: { order: OfflineOrder }) {
         <Link className="button" to={syncPath}>
           Xem đơn chờ đồng bộ
         </Link>
+        <Link className="button" to="/">
+          Về Tổng quan
+        </Link>
       </div>
     </div>
   )

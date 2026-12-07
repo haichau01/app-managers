@@ -197,7 +197,10 @@ export function ProfitCells({ figures }: { figures: Omit<SoldFigures, 'quantity'
         {/* 6.6 quy tắc 3 */}
         {figures.hasMissingCost && <span className="report-missing-cost">Chưa có giá vốn</span>}
       </td>
-      <td className="report-number">{formatMoney(figures.grossProfit)}</td>
+      {/* Lỗ thì chữ đỏ để không đọc nhầm là lãi */}
+      <td className={figures.grossProfit < 0 ? 'report-number danger-amount' : 'report-number'}>
+        {formatMoney(figures.grossProfit)}
+      </td>
     </>
   )
 }
