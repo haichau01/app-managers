@@ -15,7 +15,7 @@ public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository
         var productsById = await LoadAsync(invoice.Lines.Select(line => line.ProductId), transactionToken);
         foreach (var line in invoice.Lines.Where(line => productsById[line.ProductId].IsStockTracked))
         {
-            movements.Add(StockLedger.Sell(productsById[line.ProductId], line.Quantity, invoice.Id, invoice.CompletedAt!.Value));
+            movements.Add(StockLedger.Sell(productsById[line.ProductId], line.Quantity, invoice.Id, StockTimeOf(invoice)));
         }
     }
 
@@ -34,6 +34,9 @@ public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository
             movements.Add(StockLedger.CancelSale(productsById[sale.ProductId], -sale.Quantity, sale.UnitCostPrice, orderId, now));
         }
     }
+
+    // Mục 4.10 quy tắc 3: đơn ngoại tuyến trừ kho lúc đồng bộ, không theo giờ bán; huỷ so giờ này với lúc bật theo dõi kho
+    private static DateTimeOffset StockTimeOf(Order invoice) => invoice.SyncedAt ?? invoice.CompletedAt!.Value;
 
     private async Task<Dictionary<long, Domain.Catalog.Product>> LoadAsync(IEnumerable<long> productIds, CancellationToken transactionToken) =>
         (await products.ListForChangeAsync([.. productIds.Distinct()], transactionToken)).ToDictionary(product => product.Id);
