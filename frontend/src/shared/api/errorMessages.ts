@@ -115,6 +115,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_DISCARD_REASON: 'Lý do bỏ đơn từ 3 đến 200 ký tự',
   OFFLINE_DEBT_NOT_ALLOWED: 'Khi mất mạng không ghi nợ được',
   INVALID_TEMPORARY_CODE: 'Mã tạm của đơn không đúng máy này',
+  SOLD_AT_IN_FUTURE: 'Giờ bán ở sau giờ hiện tại. Chọn lại giờ bán',
   NOT_SELLER: 'Đơn của người khác: nhờ chủ tiệm đăng nhập trên máy này để gửi hộ',
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',

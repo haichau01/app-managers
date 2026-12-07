@@ -39,6 +39,7 @@ internal sealed class PendingOrderQueries(AppDbContext dbContext) : IPendingOrde
         var userNames = await UserNames.LoadAsync(dbContext, rows.SelectMany(row => new long?[] { row.SellerId, row.SenderId }), cancellationToken);
         var deviceIds = rows.Select(row => row.DeviceId).Distinct().ToList();
         var deviceCodes = await dbContext.Set<Device>()
+            .AsNoTracking()
             .Where(device => deviceIds.Contains(device.Id))
             .ToDictionaryAsync(device => device.Id, device => device.Code, cancellationToken);
         return [.. rows.Select(row => new PendingOrderSummary(

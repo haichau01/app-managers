@@ -50,6 +50,36 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
         Assert.Equal(soldAt.ToUnixTimeSeconds(), entry.GetProperty("occurredAt").GetDateTimeOffset().ToUnixTimeSeconds());
     }
 
+    // Giờ gửi kèm độ lệch +07:00 vẫn ghi được (timestamptz chỉ nhận UTC)
+    [Fact]
+    public async Task SaleTimeWithAVietnamOffsetIsRecorded()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var soldAt = DateTimeOffset.UtcNow.Add(TimeSpan.FromMinutes(-30)).ToOffset(TimeSpan.FromHours(7));
+        var body = await OfflineBodyAsync(owner, setup, 1_500_000, [Cash(setup, 1_500_000)], soldAt);
+
+        var result = await SendOfflineAsync(owner, body);
+
+        Assert.Equal("INVOICE", result.GetProperty("outcome").GetString());
+    }
+
+    // Đơn chỉ vài dòng: thân lớn bất thường bị từ chối, không lưu vào đơn chờ
+    [Fact]
+    public async Task OversizedOfflineBodyIsRejected()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var body = new Dictionary<string, object?>((Dictionary<string, object?>)await OfflineBodyAsync(owner, setup, 1_500_000, [Cash(setup, 1_500_000)], DateTimeOffset.UtcNow))
+        {
+            ["padding"] = new string('x', 100 * 1024),
+        };
+
+        var response = await owner.SendAsync(HttpMethod.Post, OfflineCheckoutPath, body);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+    }
+
     // Quy tắc 4: giá trên máy lúc bán khác giá hiện tại vẫn ghi
     [Fact]
     public async Task OldPriceOnThePhoneIsStillRecorded()
@@ -166,6 +196,21 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
         var order = await owner.GetJsonAsync($"{OrdersPath}/{orderId}");
         Assert.Equal(1_400_000, order.GetProperty("amountDue").GetInt64());
         Assert.Equal(175_000, order.GetProperty("orderDiscountAmount").GetInt64());
+    }
+
+    // M25: chủ tiệm chọn giờ bán khi ghi; giờ ở tương lai thì từ chối và đơn vẫn chờ
+    [Fact]
+    public async Task RecordingWithASaleTimeInTheFutureIsRejected()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var pendingId = await PendingIdAsync(owner, await OfflineBodyAsync(owner, setup, 1_400_000, [Cash(setup, 1_400_000)], DateTimeOffset.UtcNow.Add(TimeSpan.FromMinutes(-5))));
+
+        var rejected = await owner.SendAsync(HttpMethod.Post, $"{PendingPath}/{pendingId}/record", new { soldAt = DateTimeOffset.UtcNow.Add(TimeSpan.FromHours(2)) });
+        var recorded = await owner.SendAsync(HttpMethod.Post, $"{PendingPath}/{pendingId}/record", new { });
+
+        Assert.Equal("SOLD_AT_IN_FUTURE", await ApiTestClient.ReadErrorCodeAsync(rejected));
+        Assert.Equal(HttpStatusCode.OK, recorded.StatusCode);
     }
 
     // Quy tắc 6: bỏ bắt buộc lý do; gửi lại đơn đã bỏ trả trạng thái đã bỏ

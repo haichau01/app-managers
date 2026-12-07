@@ -17,10 +17,13 @@ namespace CarWash.Api.Sales;
 /// </summary>
 internal static class OfflineSyncEndpoints
 {
+    private const long MaxOfflineBodyBytes = 64 * 1024;
+
     public static IEndpointRouteBuilder MapOfflineSyncEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/sales/sync-info", GetSyncInfoAsync);
-        endpoints.MapPost("/orders/offline-checkout", OfflineCheckoutAsync);
+        // Một đơn chỉ vài dòng; thân lớn bất thường không được lưu nguyên văn vào đơn chờ
+        endpoints.MapPost("/orders/offline-checkout", OfflineCheckoutAsync).WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(MaxOfflineBodyBytes));
 
         var pending = endpoints.MapGroup("/pending-orders").RequireAuthorization(AuthorizationPolicies.Owner);
         pending.MapGet("", ListPendingAsync);
@@ -51,6 +54,13 @@ internal static class OfflineSyncEndpoints
         OfflineCheckoutHandler handler,
         CancellationToken cancellationToken)
     {
+        // Kestrel đã chặn theo RequestSizeLimit; kiểm tra lại vì nguyên văn được lưu vào đơn chờ
+        var payload = body.GetRawText();
+        if (payload.Length > MaxOfflineBodyBytes)
+        {
+            return Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: "Đơn quá lớn.");
+        }
+
         var offline = ReadBody(body, jsonOptions.Value.SerializerOptions);
         if (offline is null)
         {
@@ -69,9 +79,10 @@ internal static class OfflineSyncEndpoints
             offline.Checkout!.ToCommand(),
             offline.SellerId!.Value,
             offline.TemporaryCode!.Trim(),
-            offline.SoldAt!.Value,
-            offline.LastConnectedAt!.Value,
-            body.GetRawText());
+            // Npgsql chỉ ghi timestamptz với giờ UTC; điện thoại có thể gửi kèm độ lệch +07:00
+            offline.SoldAt!.Value.ToUniversalTime(),
+            offline.LastConnectedAt!.Value.ToUniversalTime(),
+            payload);
         return Results.Ok(await handler.HandleAsync(command, sender, cancellationToken));
     }
 
@@ -111,8 +122,8 @@ internal static class OfflineSyncEndpoints
         var command = new RecordPendingOrderCommand(
             pendingOrderId,
             original.Checkout!.ToCommand(),
-            body.SoldAt ?? original.SoldAt!.Value,
-            original.LastConnectedAt!.Value,
+            (body.SoldAt ?? original.SoldAt!.Value).ToUniversalTime(),
+            original.LastConnectedAt!.Value.ToUniversalTime(),
             body.Payments?.Select(payment => new PaymentInput(payment.PaymentMethodId!.Value, payment.FundId, payment.Amount!.Value)).ToList());
         var orderId = await service.RecordAsync(command, SalesActors.From(user).UserId, cancellationToken);
         return Results.Ok(new RecordedPendingResponse(orderId));

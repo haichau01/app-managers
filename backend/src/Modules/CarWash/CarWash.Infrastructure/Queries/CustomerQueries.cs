@@ -52,7 +52,7 @@ internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
                 OldestDebtAt = group.Min(debt => debt.CompletedAt),
             })
             .Join(
-                dbContext.Set<Customer>(),
+                dbContext.Set<Customer>().AsNoTracking(),
                 debt => debt.CustomerId,
                 customer => customer.Id,
                 (debt, customer) => new { Customer = customer, debt.OwedInvoiceCount, debt.RemainingDebt, debt.OldestDebtAt })

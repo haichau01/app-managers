@@ -31,6 +31,19 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
         CancellationToken transactionToken) =>
         BuildCoreAsync(input, existing, SalePriceOf, transactionToken);
 
+    /// <summary>
+    /// Số phải trả máy chủ tính cho đơn ngoại tuyến như một đơn riêng, theo giá trên máy lúc bán (mục 4.10, quy tắc 4, 8, 9):
+    /// không dựa vào đơn lưu tạm gốc hay dòng đã lưu của nó.
+    /// </summary>
+    public async Task<OrderPrice> PriceAtSalePricesAsync(OrderInput input, CancellationToken transactionToken)
+    {
+        var separate = input with { ExpectedVersion = null, Lines = [.. input.Lines.Select(line => line with { LineId = null })] };
+        var (content, _) = await BuildAtSalePricesAsync(separate, null, transactionToken);
+        return OrderPricing.Calculate(
+            [.. content.Lines.Select(line => new LinePriceInput(line.Quantity, line.UnitPrice, line.Discount))],
+            content.OrderDiscount);
+    }
+
     private async Task<(DraftContent Content, IReadOnlyList<PriceDifference> Differences)> BuildCoreAsync(
         OrderInput input,
         Order? existing,

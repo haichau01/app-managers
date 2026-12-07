@@ -40,6 +40,13 @@ public sealed class PendingOrderService(
             async transactionToken =>
             {
                 var pending = await LockWaitingAsync(command.PendingOrderId, transactionToken);
+
+                // Giờ bán ở tương lai làm hoá đơn và phiếu thu rơi vào ngày chưa tới, báo cáo hôm nay thiếu tiền (quy tắc 6)
+                if (command.SoldAt > timeProvider.GetUtcNow() + OfflineCheckoutHandler.ClockTolerance)
+                {
+                    throw PendingOrderErrors.SoldInFuture();
+                }
+
                 var payments = command.Payments ?? command.Original.Payments;
                 var parts = await paymentParts.ResolveAsync(payments, transactionToken);
                 var kept = KeptAmounts(parts, pending.AmountKept);
@@ -50,10 +57,7 @@ public sealed class PendingOrderService(
                     ? pending.PaymentAttemptId
                     : Guid.NewGuid().ToString();
 
-                var (content, _) = await contentBuilder.BuildAtSalePricesAsync(input, null, transactionToken);
-                var price = OrderPricing.Calculate(
-                    [.. content.Lines.Select(line => new LinePriceInput(line.Quantity, line.UnitPrice, line.Discount))],
-                    content.OrderDiscount);
+                var price = await contentBuilder.PriceAtSalePricesAsync(input, transactionToken);
                 var settled = Settle(input, parts, kept, pending.AmountKept, price);
 
                 var checkout = new CheckoutCommand(settled.Input, paymentAttemptId, settled.AmountDue, settled.Payments, DebtCustomerId: null);

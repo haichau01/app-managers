@@ -27,17 +27,7 @@ public sealed class CheckoutHandler(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    public Task<CheckoutResult> HandleAsync(CheckoutCommand command, SalesActor actor, CancellationToken cancellationToken) =>
-        RunAsync(command, actor, offline: null, cancellationToken);
-
-    /// <summary>
-    /// Đơn bán khi mất mạng, gửi lúc có kết nối (mục 4.10): giá theo máy lúc bán, doanh thu và phiếu thu theo giờ bán, kho và
-    /// giá vốn theo lúc đồng bộ. Lỗi nghiệp vụ ném ra như thanh toán thường; người gọi chuyển đơn sang chờ xử lý.
-    /// </summary>
-    public Task<CheckoutResult> HandleOfflineAsync(CheckoutCommand command, SalesActor actor, OfflineSale offline, CancellationToken cancellationToken) =>
-        RunAsync(command, actor, offline, cancellationToken);
-
-    private Task<CheckoutResult> RunAsync(CheckoutCommand command, SalesActor actor, OfflineSale? offline, CancellationToken cancellationToken)
+    public Task<CheckoutResult> HandleAsync(CheckoutCommand command, SalesActor actor, CancellationToken cancellationToken)
     {
         // Mã lần thanh toán do app sinh khi mở M06 (4.3); dạng UUID để hai máy không trùng nhau
         if (!Guid.TryParseExact(command.PaymentAttemptId, "D", out _))
@@ -45,7 +35,7 @@ public sealed class CheckoutHandler(
             throw SalesErrors.InvalidPaymentAttemptId();
         }
 
-        return unitOfWork.RunInTransactionAsync(transactionToken => CheckoutWithinTransactionAsync(command, actor, offline, transactionToken), cancellationToken);
+        return unitOfWork.RunInTransactionAsync(transactionToken => CheckoutWithinTransactionAsync(command, actor, offline: null, transactionToken), cancellationToken);
     }
 
     /// <summary>

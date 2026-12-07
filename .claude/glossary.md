@@ -245,6 +245,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Lý do bỏ đơn chờ không phải 3–200 ký tự (M25) | `INVALID_DISCARD_REASON` | `Invalid` |
 | Đơn ngoại tuyến có ghi nợ (mục 4.10) | `OFFLINE_DEBT_NOT_ALLOWED` | `Invalid` |
 | Mã tạm không phải `T-<mã máy gửi>-...` | `INVALID_TEMPORARY_CODE` | `Invalid` |
+| Ghi đơn chờ với giờ bán ở sau giờ máy chủ quá 1 phút (M25) | `SOLD_AT_IN_FUTURE` | `Invalid` |
 | Thu ngân gửi đơn của người khác | `NOT_SELLER` | `Forbidden` |
 | Số phải trả app gửi khác số máy chủ tính lại; kèm `amountDue` | `AMOUNT_MISMATCH` | `Conflict` |
 | Mã lần thanh toán không phải UUID | `INVALID_PAYMENT_ATTEMPT_ID` | `Invalid` |

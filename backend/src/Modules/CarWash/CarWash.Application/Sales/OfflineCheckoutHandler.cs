@@ -14,15 +14,14 @@ public sealed class OfflineCheckoutHandler(
     IOrderRepository orders,
     IPendingOrderRepository pendingOrders,
     CheckoutHandler checkoutHandler,
+    DraftContentBuilder contentBuilder,
     TimeProvider timeProvider)
 {
-    private const string IdempotencyScope = "car-wash.pending-order";
-
     // Quy tắc 5: giờ bán cũ hơn 7 ngày là vướng
     private static readonly TimeSpan MaxSaleAge = TimeSpan.FromDays(7);
 
     // Giờ bán là giờ điện thoại đã chỉnh theo độ lệch đo được, sai số vài giây; quá mức này mới coi là giờ tương lai
-    private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(1);
+    internal static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(1);
 
     public async Task<OfflineCheckoutResult> HandleAsync(OfflineCheckoutCommand command, OfflineSender sender, CancellationToken cancellationToken)
     {
@@ -43,20 +42,55 @@ public sealed class OfflineCheckoutHandler(
 
         if (BlockReasonBeforeCheckout(command, sender) is { } reason)
         {
-            return await AddPendingAsync(command, sender, checkout.ExpectedAmountDue, reason, cancellationToken);
+            return await AddPendingAsync(command, sender, serverAmountDue: null, reason, cancellationToken);
         }
 
         try
         {
-            var offline = new OfflineSale(sender.DeviceId, command.SoldAt, command.LastConnectedAt, command.TemporaryCode);
-            var result = await checkoutHandler.HandleOfflineAsync(checkout, new SalesActor(command.SellerId, sender.IsOwner), offline, cancellationToken);
-            return InvoiceResult(result.OrderId);
+            return await CheckoutAsync(command, sender, cancellationToken);
         }
         catch (BusinessRuleException error)
         {
             // Mọi lỗi nghiệp vụ đều vào Chờ xử lý: tiền đã thu thật, không được để đơn kẹt mãi trên điện thoại (quy tắc 5, 6)
-            return await AddPendingAsync(command, sender, ServerAmountOf(error, checkout.ExpectedAmountDue), BlockReasonOf(error), cancellationToken);
+            return await AddPendingAsync(command, sender, ServerAmountOf(error), BlockReasonOf(error), cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// Ghi hoá đơn trong transaction có khoá 1 (mã chống trùng của đơn, mục 5 thiết kế source base). Ghi đơn chờ cũng lấy khoá
+    /// này, nên hai lần gửi cùng lúc không thể một lần thành hoá đơn, một lần thành đơn chờ.
+    /// </summary>
+    private Task<OfflineCheckoutResult> CheckoutAsync(OfflineCheckoutCommand command, OfflineSender sender, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                if (await FindRecordedAsync(command.Checkout, transactionToken) is { } recorded)
+                {
+                    return recorded;
+                }
+
+                var offline = new OfflineSale(sender.DeviceId, command.SoldAt, command.LastConnectedAt, command.TemporaryCode);
+                var result = await checkoutHandler.CheckoutWithinTransactionAsync(
+                    command.Checkout,
+                    new SalesActor(command.SellerId, sender.IsOwner),
+                    offline,
+                    transactionToken);
+                return InvoiceResult(result.OrderId);
+            },
+            cancellationToken);
+
+    /// <summary>Lấy khoá 1 rồi tìm kết quả của lần gửi khác đã ghi: đơn chờ hoặc hoá đơn cùng mã lần thanh toán.</summary>
+    private async Task<OfflineCheckoutResult?> FindRecordedAsync(CheckoutCommand checkout, CancellationToken transactionToken)
+    {
+        await rowLocks.LockIdempotencyKeyAsync(OrderLocks.OrderIdempotencyScope, checkout.Order.ClientOrderId, transactionToken);
+        if (await pendingOrders.FindByPaymentAttemptIdAsync(checkout.PaymentAttemptId, transactionToken) is { } pending)
+        {
+            return PendingResult(pending);
+        }
+
+        return await orders.FindIdByPaymentAttemptIdAsync(checkout.PaymentAttemptId, transactionToken) is { } orderId
+            ? InvoiceResult(orderId)
+            : null;
     }
 
     private static void EnsureAcceptable(OfflineCheckoutCommand command, OfflineSender sender)
@@ -70,6 +104,11 @@ public sealed class OfflineCheckoutHandler(
         if (!Guid.TryParseExact(command.Checkout.PaymentAttemptId, "D", out _))
         {
             throw SalesErrors.InvalidPaymentAttemptId();
+        }
+
+        if (!Guid.TryParseExact(command.Checkout.Order.ClientOrderId, "D", out _))
+        {
+            throw SalesErrors.InvalidClientOrderId();
         }
 
         // Quy tắc 2: mã tạm dạng T-<mã thiết bị>-0001, thiết bị là máy đang gửi
@@ -109,19 +148,18 @@ public sealed class OfflineCheckoutHandler(
     private Task<OfflineCheckoutResult> AddPendingAsync(
         OfflineCheckoutCommand command,
         OfflineSender sender,
-        long serverAmountDue,
+        long? serverAmountDue,
         string blockReason,
         CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
                 var checkout = command.Checkout;
-                await rowLocks.LockIdempotencyKeyAsync(IdempotencyScope, checkout.PaymentAttemptId, transactionToken);
 
-                // Hai lần gửi cùng lúc cùng bị vướng: lần sau thấy đơn chờ lần trước đã ghi
-                if (await pendingOrders.FindByPaymentAttemptIdAsync(checkout.PaymentAttemptId, transactionToken) is { } existing)
+                // Lần gửi khác cùng lúc đã thành đơn chờ hay hoá đơn thì trả kết quả đó, không ghi thêm
+                if (await FindRecordedAsync(checkout, transactionToken) is { } recorded)
                 {
-                    return PendingResult(existing);
+                    return recorded;
                 }
 
                 var pending = PendingOrder.Create(
@@ -132,7 +170,7 @@ public sealed class OfflineCheckoutHandler(
                     sender.UserId,
                     sender.DeviceId,
                     amountKept: checkout.ExpectedAmountDue,
-                    serverAmountDue,
+                    serverAmountDue ?? await ServerAmountAsync(checkout, transactionToken),
                     command.Payload,
                     blockReason,
                     timeProvider.GetUtcNow());
@@ -142,9 +180,24 @@ public sealed class OfflineCheckoutHandler(
             },
             cancellationToken);
 
-    // Thu đủ khi mất mạng (không ghi nợ) nên số thực giữ là số phải trả máy điện thoại tính
-    private static long ServerAmountOf(BusinessRuleException error, long amountKept) =>
-        error.Details.GetValueOrDefault(SalesErrors.AmountDueDetail) is long amountDue ? amountDue : amountKept;
+    private static long? ServerAmountOf(BusinessRuleException error) =>
+        error.Details.GetValueOrDefault(SalesErrors.AmountDueDetail) as long?;
+
+    /// <summary>
+    /// Đơn vướng trước khi tính tiền (gửi hộ, giờ bán, lỗi khác): tính số phải trả để M25 hiện đúng hai số (quy tắc 8). Không tính
+    /// được (sản phẩm đã xoá...) thì ghi 0; lúc ghi thành hoá đơn máy chủ vẫn tính lại.
+    /// </summary>
+    private async Task<long> ServerAmountAsync(CheckoutCommand checkout, CancellationToken transactionToken)
+    {
+        try
+        {
+            return (await contentBuilder.PriceAtSalePricesAsync(checkout.Order, transactionToken)).AmountDue;
+        }
+        catch (BusinessRuleException)
+        {
+            return 0;
+        }
+    }
 
     private static string BlockReasonOf(BusinessRuleException error) => error.Code switch
     {
