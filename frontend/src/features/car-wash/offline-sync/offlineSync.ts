@@ -15,7 +15,7 @@ let running: Promise<number> | null = null
 /**
  * Gửi các đơn chờ của người đang đăng nhập theo thứ tự bán (mục 4.10). Mỗi lần chạy đo lại giờ máy chủ, để đơn bán sau đó
  * lưu giờ kết nối mới nhất (quy tắc 3). Chưa tới được máy chủ thì dừng, lần sau gửi tiếp. Hai lần gọi cùng lúc dùng chung
- * một lượt chạy, không gửi một đơn hai lần song song. Trả về số đơn đã đổi (máy chủ nhận hoặc báo lỗi).
+ * một lượt chạy, không gửi một đơn hai lần song song. Trả về số đơn đã đổi (máy chủ nhận hoặc lần đầu báo lỗi).
  */
 export function syncOfflineOrders(userId: number): Promise<number> {
   running ??= sendOwnOrders(userId).finally(() => {
@@ -44,10 +44,14 @@ async function sendOwnOrders(userId: number): Promise<number> {
     .sort(bySaleTime)
   let changed = 0
   for (const order of orders) {
-    if ((await sendOne(order)) === 'UNREACHABLE') {
+    const outcome = await sendOne(order)
+    if (outcome === 'UNREACHABLE') {
       break
     }
-    changed += 1
+    // Đơn đã lỗi từ lần trước mà vẫn lỗi thì không tính là đổi, để lần tự gửi mỗi phút không tải lại màn vô ích
+    if (outcome === 'SENT' || order.lastError === null) {
+      changed += 1
+    }
   }
   return changed
 }

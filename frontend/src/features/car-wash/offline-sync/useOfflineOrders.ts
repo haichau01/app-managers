@@ -27,6 +27,18 @@ export function useOwnOfflineOrderCount(): number {
   return query.data ?? 0
 }
 
+/** Thu ngân không thấy đơn người khác trên máy (quy tắc 10), chỉ biết số đơn để nhờ chủ tiệm gửi hộ. */
+export function useHiddenOfflineOrderCount(): number {
+  const { user } = useSession()
+  const query = useQuery({
+    queryKey: offlineOrdersQueryKey,
+    queryFn: () => offlineOrderStore.list(),
+    select: (orders) =>
+      orders.length - visibleOfflineOrders(orders, user.userId, user.role === 'OWNER').length,
+  })
+  return query.data ?? 0
+}
+
 /** Hàng chờ trên máy hoặc đơn chờ xử lý vừa đổi. */
 export function useRefreshOfflineOrders() {
   const queryClient = useQueryClient()

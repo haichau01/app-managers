@@ -25,9 +25,15 @@ export function OfflineSyncRunner() {
         ])
       }
     }
-    void sync()
-    const timer = window.setInterval(() => void sync(), syncIntervalMs)
-    const onOnline = () => void sync()
+    // Chạy ngầm nên không có chỗ hiện lỗi; người dùng thấy lỗi khi bấm Đồng bộ ngay ở M25
+    function syncInBackground() {
+      sync().catch((error: unknown) => {
+        console.error('Tự gửi đơn chờ không chạy được', error)
+      })
+    }
+    syncInBackground()
+    const timer = window.setInterval(syncInBackground, syncIntervalMs)
+    const onOnline = syncInBackground
     window.addEventListener('online', onOnline)
     return () => {
       window.clearInterval(timer)

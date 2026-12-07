@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CurrentUser } from '../../auth/authApi'
 import { useSession } from '../../auth/session'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { formatDateTime } from '../../../shared/format/dateTime'
@@ -9,23 +10,36 @@ import { customerLabelOf, isOverdue, type OfflineOrder } from './offlineOrder'
 import { OfflineOrderLines } from './OfflineOrderLines'
 import { sendOnBehalf, syncOfflineOrders } from './offlineSync'
 import { offlineOrderStore } from './offlineOrderStore'
-import { useOfflineOrders, useRefreshOfflineOrders } from './useOfflineOrders'
+import {
+  useHiddenOfflineOrderCount,
+  useOfflineOrders,
+  useRefreshOfflineOrders,
+} from './useOfflineOrders'
 
 const notSentMessage = 'Chưa gửi được lên máy chủ. Kiểm tra kết nối rồi thử lại.'
 
 /** Tab Trên máy này (M25): đơn đã thu trên máy, chưa lên máy chủ; nút Đồng bộ ngay và Gửi hộ. */
 export function DeviceOrdersTab() {
   const ordersQuery = useOfflineOrders()
+  const hiddenCount = useHiddenOfflineOrderCount()
   return (
-    <ScreenStateView
-      state={queryScreenState(ordersQuery, (orders) => orders.length === 0)}
-      emptyMessage="Mọi đơn đã đồng bộ"
-      onRetry={() => {
-        void ordersQuery.refetch()
-      }}
-    >
-      {(orders) => <DeviceOrders orders={orders} />}
-    </ScreenStateView>
+    <>
+      {hiddenCount > 0 && (
+        <p className="sync-warning">
+          Còn {hiddenCount} đơn của người khác trên máy. Nhờ chủ tiệm đăng nhập trên máy này để gửi
+          hộ.
+        </p>
+      )}
+      <ScreenStateView
+        state={queryScreenState(ordersQuery, (orders) => orders.length === 0)}
+        emptyMessage="Mọi đơn đã đồng bộ"
+        onRetry={() => {
+          void ordersQuery.refetch()
+        }}
+      >
+        {(orders) => <DeviceOrders orders={orders} />}
+      </ScreenStateView>
+    </>
   )
 }
 
@@ -72,7 +86,7 @@ function DeviceOrders({ orders }: { orders: readonly OfflineOrder[] }) {
         {orders.map((order) => (
           <li key={order.paymentAttemptId} className="sync-item">
             <DeviceOrderSummary order={order} />
-            {user.role === 'OWNER' && order.sellerId !== user.userId && (
+            {canSendOnBehalf(user, order) && (
               <button
                 type="button"
                 className="button"
@@ -133,4 +147,9 @@ function DeviceOrderSummary({ order }: { order: OfflineOrder }) {
       <OfflineOrderLines order={order.checkout.order} />
     </div>
   )
+}
+
+// Đơn có ghi nợ chưa rõ kết quả đi lại bằng thanh toán thường của người bán, không gửi hộ vào đơn chờ (mục 4.10)
+function canSendOnBehalf(user: CurrentUser, order: OfflineOrder): boolean {
+  return user.role === 'OWNER' && order.sellerId !== user.userId && order.kind === 'OFFLINE_SALE'
 }

@@ -121,7 +121,7 @@ describe('bán khi mất mạng', () => {
       await screen.findByRole('heading', { name: 'Đã lưu trên máy, chờ đồng bộ' }),
     ).toBeInTheDocument()
     expect(screen.getByText(/^T-TB000001-\d{4}$/)).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: '1 đơn chờ đồng bộ' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /1 đơn chờ đồng bộ/ })).toBeInTheDocument()
     expect(fetchMock.mock.calls.some(([input]) => input === '/api/car-wash/orders/checkout')).toBe(
       false,
     )
@@ -175,12 +175,13 @@ describe('đồng bộ đơn trên máy', () => {
     expect(await offlineOrderStore.list()).toHaveLength(1)
   })
 
-  it('thu ngân không thấy đơn của người khác trên máy', async () => {
+  it('thu ngân không thấy đơn của người khác trên máy, chỉ biết số đơn để nhờ chủ tiệm', async () => {
     await offlineOrderStore.save(offlineOrder({ sellerId: otherSellerId }))
     const fetchMock = fakeApi({})
     renderApp('CASHIER', '/orders/sync')
 
     expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(screen.getByText(/Còn 1 đơn của người khác trên máy/)).toBeInTheDocument()
     expect(sentOfflineBodies(fetchMock)).toEqual([])
   })
 
@@ -238,8 +239,8 @@ function pendingSummary(overrides: Partial<PendingOrderSummary> = {}): PendingOr
     checkout,
     sellerId: signedInUserId,
     temporaryCode: 'T-TB000001-0001',
-    soldAt: '2026-12-07T03:00:00.000Z',
-    lastConnectedAt: '2026-12-07T02:00:00.000Z',
+    soldAt: '2026-12-01T03:00:00.000Z',
+    lastConnectedAt: '2026-12-01T02:00:00.000Z',
   }
   return {
     id: 3,
@@ -288,6 +289,24 @@ describe('đơn chờ xử lý', () => {
       ([input]) => input === '/api/car-wash/pending-orders/3/record',
     )
     expect(JSON.parse(sent?.[1]?.body as string)).toEqual({})
+  })
+
+  it('giờ bán ở sau giờ hiện tại thì báo và không cho ghi', async () => {
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [pendingListPath]: () => jsonResponse(200, [pendingSummary()]),
+      [pendingCountPath]: () => jsonResponse(200, { count: 1 }),
+    })
+    renderApp('OWNER', '/orders/sync?tab=PENDING')
+    fireEvent.click(await screen.findByRole('button', { name: 'Ghi thành hoá đơn' }))
+    const sheet = await screen.findByRole('dialog')
+
+    fireEvent.change(await within(sheet).findByLabelText('Giờ bán'), {
+      target: { value: '2099-01-01T08:00' },
+    })
+
+    expect(within(sheet).getByText(/Giờ bán ở sau giờ hiện tại/)).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Ghi thành hoá đơn' })).toBeDisabled()
   })
 
   it('bỏ đơn cần lý do 3–200 ký tự', async () => {

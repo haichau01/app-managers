@@ -69,6 +69,8 @@ function RecordPendingForm({ order, options, onClose }: RecordPendingFormProps) 
   const effect = recordEffectOf(order.summary.amountKept, order.summary.serverAmountDue)
   // Đơn gốc là đơn lưu tạm: đơn đó không tự đổi, chủ tiệm kiểm tra và huỷ nếu còn (quy tắc 9)
   const wasSavedDraft = order.original.checkout.order.version !== null
+  const soldAtError = soldAtErrorOf(soldAt)
+  const hasNoAccount = isTransfer && options.accounts.length === 0
 
   const record = useMutation({
     mutationFn: () => {
@@ -129,10 +131,17 @@ function RecordPendingForm({ order, options, onClose }: RecordPendingFormProps) 
           className="text-input"
           type="datetime-local"
           value={soldAt}
+          aria-invalid={soldAtError !== null}
+          aria-describedby={soldAtError === null ? undefined : 'record-sold-at-error'}
           onChange={(event) => {
             setSoldAt(event.target.value)
           }}
         />
+        {soldAtError !== null && (
+          <p id="record-sold-at-error" className="form-error">
+            {soldAtError}
+          </p>
+        )}
       </div>
       <div className="field">
         <label className="field-label" htmlFor="record-method">
@@ -154,7 +163,8 @@ function RecordPendingForm({ order, options, onClose }: RecordPendingFormProps) 
           ))}
         </select>
       </div>
-      {isTransfer && (
+      {hasNoAccount && <p className="form-error">Chưa có tài khoản nhận tiền</p>}
+      {isTransfer && !hasNoAccount && (
         <div className="field">
           <label className="field-label" htmlFor="record-fund">
             Vào tài khoản
@@ -187,13 +197,24 @@ function RecordPendingForm({ order, options, onClose }: RecordPendingFormProps) 
         <button
           type="submit"
           className="button-primary"
-          disabled={record.isPending || (isTransfer && fundId === null)}
+          disabled={record.isPending || soldAtError !== null || (isTransfer && fundId === null)}
         >
           {record.isPending ? 'Đang ghi...' : 'Ghi thành hoá đơn'}
         </button>
       </div>
     </form>
   )
+}
+
+// Máy chủ cũng từ chối giờ ở tương lai (SOLD_AT_IN_FUTURE); báo trước để chủ tiệm khỏi phải gửi
+function soldAtErrorOf(value: string): string | null {
+  if (value === '') {
+    return 'Chọn giờ bán.'
+  }
+  if (new Date(instantOfVietnamDateTimeInput(value)) > new Date()) {
+    return 'Giờ bán ở sau giờ hiện tại. Chọn lại giờ bán.'
+  }
+  return null
 }
 
 function effectText(effect: RecordEffect): string {
