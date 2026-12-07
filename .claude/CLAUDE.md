@@ -44,6 +44,7 @@ Dockerfile                               # React + backend thành một image; c
 compose.yml  .env.example                # bộ THỬ `app-managers-dev`: db (127.0.0.1:54321), app, Caddy (https 8443), migrate (profile tools); bí mật trong `.env`
 dotnet-tools.json                        # dotnet-ef 10.0.15; `dotnet tool restore`
 scripts/add-migration.ps1                # cách duy nhất tạo migration: luôn dựng model từ Host, không kết nối DB
+scripts/seed-demo-data.mjs               # dữ liệu mẫu cho bộ thử, chỉ qua API (Node, không cần gói)
 scripts/new-shop-certificate.ps1         # chứng chỉ HTTPS bộ thật (16.3): chứng chỉ gốc chỉ ký IP nội bộ, chứng chỉ máy chủ 800 ngày
 deploy/Caddyfile.dev                     # HTTPS bằng chứng chỉ Caddy tự cấp cho localhost và LAN_IP
 deploy/postgres/initdb/                  # tạo tài khoản ít quyền `app_managers_app` khi DB mới
@@ -94,6 +95,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Khởi tạo tiệm (một lần, DB mới) | `docker compose run --rm --build app init`: hỏi tên tiệm, chủ tiệm đầu tiên, mật khẩu gõ không hiện; nạp dữ liệu 9.5. DB đã có người dùng thì từ chối |
 | Đặt lại mật khẩu (admin, mục 16.6) | `docker compose run --rm --build app reset-password`: hỏi tên đăng nhập, mật khẩu mới gõ không hiện; mở khoá tạm, kết thúc mọi phiên của người đó |
 | Xoá dữ liệu thử (admin, mục 4.7 bước 5) | Mọi máy đồng bộ hết và đăng xuất, sao lưu, rồi `docker compose run --rm migrate reset-test-data`, xem tên tiệm và số dòng, gõ tên cơ sở dữ liệu. Còn người đăng nhập thì từ chối. Chỉ chạy khi người dùng đồng ý cho đúng lần đó |
+| Dữ liệu mẫu (bộ thử, một lần) | Lấy `caddy-root.crt` như trên, rồi `$env:NODE_EXTRA_CA_CERTS = "caddy-root.crt"; node scripts/seed-demo-data.mjs`: hỏi tài khoản chủ tiệm, gọi API như app; tạo thu ngân `thungan.mau` / `thungan2026`. Đã có dữ liệu mẫu thì từ chối. Không chạy trên bộ thật |
 | Tạo chứng chỉ bộ thật | `./scripts/new-shop-certificate.ps1 -LanIp 192.168.1.10 -RootFolder <USB> -OutputFolder C:\app-managers-prod\certs`; chạy lại để gia hạn hoặc đổi IP |
 | Cài, cập nhật bộ thật | Theo `work/huong-dan-ban-that.md`; lệnh chạy ở thư mục bộ thật, không ở repo |
 | Tạo tài khoản app trên DB thử đã có | Đặt `APP_DB_PASSWORD` trong `.env`, `docker compose up -d db`, rồi `docker compose exec db sh /docker-entrypoint-initdb.d/10-create-app-role.sh` (DB mới thì tự chạy) |
