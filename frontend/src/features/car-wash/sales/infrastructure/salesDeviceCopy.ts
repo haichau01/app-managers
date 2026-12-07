@@ -1,0 +1,25 @@
+import { isResultUncertain } from '../../../../shared/api/sendUntilKnown'
+import { deviceCopies } from '../../../../storage/deviceCopies'
+
+const copySchemaVersion = 1
+
+/**
+ * Đọc từ máy chủ và giữ bản sao trên máy; không tới được máy chủ thì dùng bản đã giữ, để bán được khi mất mạng bằng danh
+ * mục và giá đã tải (mục 4.10). Máy chủ trả lỗi rõ ràng (403, 400) thì báo lỗi như thường.
+ */
+export async function fetchWithDeviceCopy<T>(name: string, fetch: () => Promise<T>): Promise<T> {
+  try {
+    const fresh = await fetch()
+    await deviceCopies.save(name, copySchemaVersion, fresh)
+    return fresh
+  } catch (error) {
+    if (!isResultUncertain(error)) {
+      throw error
+    }
+    const copy = await deviceCopies.load<T>(name, copySchemaVersion)
+    if (copy === null) {
+      throw error
+    }
+    return copy
+  }
+}

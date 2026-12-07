@@ -4,8 +4,10 @@ import { createBrowserRouter, RouterProvider, type DataRouter } from 'react-rout
 import { authApi, type CurrentUser } from '../features/auth/authApi'
 import { LoginPage } from '../features/auth/LoginPage'
 import { settingsApi } from '../features/settings/settingsApi'
+import { signedInUserCopy } from '../features/auth/signedInUserCopy'
 import { SessionContext, type Session } from '../features/auth/session'
 import { ApiError } from '../shared/api/ApiError'
+import { isResultUncertain } from '../shared/api/sendUntilKnown'
 import { sessionExpiredMessage } from '../shared/api/errorMessages'
 import { createQueryClient } from '../shared/api/queryClient'
 import { onSessionExpired } from '../shared/api/sessionExpiry'
@@ -42,12 +44,32 @@ export function App() {
           setAuthState({ kind: 'signedOut' })
           return
         }
-        setAuthState({ kind: 'checkFailed', error })
+        if (!isResultUncertain(error)) {
+          setAuthState({ kind: 'checkFailed', error })
+          return
+        }
+        // Không tới được máy chủ: vào app bằng người đăng nhập lần trước để bán khi mất mạng (mục 4.10)
+        void signedInUserCopy.load().then((user) => {
+          if (!controller.signal.aborted) {
+            setAuthState(
+              user === null ? { kind: 'checkFailed', error } : { kind: 'signedIn', user },
+            )
+          }
+        })
       })
     return () => {
       controller.abort()
     }
   }, [checkAttempt])
+
+  useEffect(() => {
+    if (authState.kind === 'signedIn') {
+      void signedInUserCopy.save(authState.user)
+    }
+    if (authState.kind === 'signedOut') {
+      void signedInUserCopy.remove()
+    }
+  }, [authState])
 
   // Phiên hết hoặc bị khoá giữa chừng (401 ở bất kỳ API nào): về M01, không phải đăng xuất (mục 3.3)
   useEffect(

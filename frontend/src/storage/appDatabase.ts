@@ -5,18 +5,36 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
  * làm mất đơn trên máy khi cập nhật app (CLAUDE.md, Ngoại tuyến). Phần dùng kho tự kiểm tra nội dung đọc ra.
  */
 const databaseName = 'app-managers'
-const databaseVersion = 1
+const databaseVersion = 2
 
 export const draftOrdersStore = 'draft-orders'
+export const offlineOrdersStore = 'offline-orders'
+export const deviceCopiesStore = 'device-copies'
 
 interface AppDatabaseSchema extends DBSchema {
   /** Đơn đang nhập, mỗi người dùng một đơn trên máy này (mục 3.3). */
   [draftOrdersStore]: { key: number; value: StoredRecord }
+  /** Đơn đã thu trên máy, chờ gửi lên máy chủ (mục 4.10); khoá là mã lần thanh toán. Đăng xuất không xoá. */
+  [offlineOrdersStore]: { key: string; value: OfflineOrderRecord }
+  /** Bản sao trên máy để mở app và bán khi mất mạng (mục 4.10): người đăng nhập, danh mục bán, đồng hồ đồng bộ. */
+  [deviceCopiesStore]: { key: string; value: DeviceCopyRecord }
 }
 
 /** Bản ghi có số phiên bản nội dung, để bản app sau đọc được bản ghi của bản app trước. */
 export interface StoredRecord {
   readonly userId: number
+  readonly schemaVersion: number
+  readonly content: unknown
+}
+
+export interface OfflineOrderRecord {
+  readonly paymentAttemptId: string
+  readonly schemaVersion: number
+  readonly content: unknown
+}
+
+export interface DeviceCopyRecord {
+  readonly name: string
   readonly schemaVersion: number
   readonly content: unknown
 }
@@ -29,6 +47,10 @@ export function openAppDatabase(): Promise<IDBPDatabase<AppDatabaseSchema>> {
       // Mỗi phiên bản chỉ thêm kho hay chỉ mục mới; không xoá kho cũ
       if (oldVersion < 1) {
         database.createObjectStore(draftOrdersStore, { keyPath: 'userId' })
+      }
+      if (oldVersion < 2) {
+        database.createObjectStore(offlineOrdersStore, { keyPath: 'paymentAttemptId' })
+        database.createObjectStore(deviceCopiesStore, { keyPath: 'name' })
       }
     },
   })

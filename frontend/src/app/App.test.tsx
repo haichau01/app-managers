@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CurrentUser } from '../features/auth/authApi'
 import { notifySessionExpired } from '../shared/api/sessionExpiry'
 import { fakeApi, jsonResponse, noContentResponse, problemResponse } from '../test/fakeApi'
+import { signedInUserCopy } from '../features/auth/signedInUserCopy'
 import { App } from './App'
 
 const owner: CurrentUser = {
@@ -20,9 +21,10 @@ const cashier: CurrentUser = {
 
 const notSignedIn = () => problemResponse(401, 'UNAUTHENTICATED')
 
-beforeEach(() => {
+beforeEach(async () => {
   window.history.replaceState(null, '', '/')
   localStorage.clear()
+  await signedInUserCopy.remove()
 })
 
 afterEach(() => {
@@ -130,16 +132,27 @@ describe('App', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Đã đổi mật khẩu')
   })
 
-  it('không tới được máy chủ khi mở app thì báo mất mạng, Thử lại được', async () => {
+  it('không tới được máy chủ, máy chưa có người đăng nhập: báo mất mạng, Thử lại được', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockRejectedValueOnce(new TypeError('Failed'))
-      .mockResolvedValue(jsonResponse(200, owner))
+      .mockImplementation(() => Promise.resolve(jsonResponse(200, owner)))
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }))
 
     expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument()
+  })
+
+  // Mục 4.10, NT21: tắt máy chủ, đóng và mở lại app vẫn bán được
+  it('không tới được máy chủ mà máy có người đăng nhập lần trước: vào app bằng người đó', async () => {
+    await signedInUserCopy.save(cashier)
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('Failed')))
+
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument()
   })
 })

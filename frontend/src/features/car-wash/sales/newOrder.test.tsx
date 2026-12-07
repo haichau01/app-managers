@@ -101,7 +101,9 @@ describe('đơn đang nhập trên máy', () => {
     renderApp('CASHIER', '/orders/new')
     fireEvent.click(await screen.findByRole('button', { name: 'Tiếp tục đơn đang nhập' }))
 
-    expect(within(cart()).getByRole('listitem')).toHaveTextContent('Số lượng 2')
+    // Danh mục đọc xong (và lưu bản sao trên máy) thì giỏ hàng mới hiện
+    const reopenedCart = await screen.findByRole('region', { name: 'Giỏ hàng' })
+    expect(within(reopenedCart).getByRole('listitem')).toHaveTextContent('Số lượng 2')
   })
 })
 
