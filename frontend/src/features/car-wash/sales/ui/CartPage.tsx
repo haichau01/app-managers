@@ -17,7 +17,8 @@ export function CartPage() {
   return (
     <div className="cart-page">
       <BackLink to=".." label="Thêm hàng" />
-      <PageHeading title="Giỏ hàng" />
+      {/* Mắt chỉ thấy một tiêu đề là tên đơn trong khung giỏ; Giỏ hàng chỉ cho trình đọc màn hình (C7) */}
+      <PageHeading title="Giỏ hàng" className="visually-hidden" />
       <DeviceSaveWarning />
       <CartPanel draft={draft} onEditLine={lineEditing.openLine} showAddMore />
       {lineEditing.sheets}

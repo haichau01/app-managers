@@ -100,7 +100,7 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
             Giảm giá cả đơn {orderDiscountLabel(draft.orderDiscount)}{' '}
             <button
               type="button"
-              className="link-button"
+              className="button cart-edit-button"
               disabled={!hasLines}
               onClick={() => {
                 setIsEditingDiscount(true)

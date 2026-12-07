@@ -16,7 +16,7 @@ export function ContactSummary({ draft, onEdit }: { draft: DraftOrder; onEdit: (
   return (
     <div className="cart-contact">
       <span>{parts.filter((part) => part.trim() !== '').join(' · ')}</span>
-      <button type="button" className="button" onClick={onEdit}>
+      <button type="button" className="button cart-edit-button" onClick={onEdit}>
         Sửa
       </button>
     </div>

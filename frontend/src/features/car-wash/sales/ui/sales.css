@@ -282,21 +282,9 @@ button.sales-product-details {
   font-weight: 700;
 }
 
-/* Nút dạng chữ trong dòng tổng, vẫn đủ 48 px chiều cao (8.3) */
-.link-button {
-  min-height: var(--touch-target);
-  padding: 0 0.5rem;
-  border: none;
-  background: none;
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.link-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* Hai nút Sửa (khách, giảm giá cả đơn) cùng một kiểu: nút viền gọn, vẫn cao 48 px (8.3, C7) */
+.cart-edit-button {
+  padding-inline: 1rem;
 }
 
 .cart-actions {
