@@ -504,6 +504,26 @@ select.text-input {
   scrollbar-color: var(--color-text-muted) transparent;
 }
 
+/* Còn chip bị khuất bên phải thì mờ dần ở mép để biết cuộn được; cuộn tới cuối hoặc vừa hết thì không mờ (A1, C5).
+   Hàng không cuộn được thì dòng thời gian cuộn không chạy nên không có mờ */
+@supports (animation-timeline: scroll()) {
+  .filter-scroll {
+    animation: filter-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes filter-scroll-fade {
+  0%,
+  95% {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  100% {
+    mask-image: none;
+  }
+}
+
 /* Hàng lọc: thư mục (.filter-row-main) và lọc phụ (.filter-row-side). Điện thoại mỗi nhóm một hàng */
 .filter-row,
 .filter-row-main {

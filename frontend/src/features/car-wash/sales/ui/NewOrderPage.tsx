@@ -373,7 +373,14 @@ function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProd
       <span className="sales-product-price">
         {formatMoney(product.discountedPrice)}
         {product.unit && ` / ${product.unit}`}
-        {hasDiscount && <span className="note"> (gốc {formatMoney(product.salePrice)})</span>}
+        {/* Giá gốc gạch ngang cùng dòng; trình đọc màn hình không đọc gạch ngang nên ghi chữ "giá gốc" (C4) */}
+        {hasDiscount && (
+          <>
+            {' '}
+            <span className="visually-hidden">giá gốc</span>
+            <s className="note">{formatMoney(product.salePrice)}</s>
+          </>
+        )}
       </span>
       {product.stockQuantity !== null && (
         <StockQuantity stockQuantity={product.stockQuantity} unit={product.unit} />
