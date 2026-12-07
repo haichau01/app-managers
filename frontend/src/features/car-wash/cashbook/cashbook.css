@@ -96,6 +96,11 @@
   background: var(--color-primary-soft);
 }
 
+/* Hai nút của quỹ chia đều một hàng (C11) */
+.cashbook-fund .settings-row-actions > * {
+  flex: 1 1 0;
+}
+
 .cashbook-fund .cashbook-balance {
   flex-basis: 100%;
 }

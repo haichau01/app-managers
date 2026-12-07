@@ -104,12 +104,12 @@ function FundBalanceList({ balances, period }: { balances: CashbookBalances; per
         </span>
       </div>
       <FundGroup title="Tổng quỹ" balance={balances.total} />
-      <FundGroup title="Tiền mặt" balance={balances.cash}>
-        {fundRows('CASH')}
-      </FundGroup>
-      <FundGroup title="Ngân hàng" balance={balances.bankAccounts}>
-        {fundRows('BANK_ACCOUNT')}
-      </FundGroup>
+      <FundGroup title="Tiền mặt" balance={balances.cash} rows={fundRows('CASH')} />
+      <FundGroup
+        title="Ngân hàng"
+        balance={balances.bankAccounts}
+        rows={fundRows('BANK_ACCOUNT')}
+      />
       {editingFund !== null && (
         <OpeningBalanceSheet
           fund={editingFund}
@@ -125,18 +125,22 @@ function FundBalanceList({ balances, period }: { balances: CashbookBalances; per
 interface FundGroupProps {
   title: string
   balance: BalanceSummary
-  children?: ReactNode
+  rows?: ReactNode[]
 }
 
-/** Một nhóm (Tổng quỹ, Tiền mặt, Ngân hàng): dòng tổng của nhóm rồi từng quỹ trong nhóm. */
-function FundGroup({ title, balance, children }: FundGroupProps) {
+/**
+ * Một nhóm (Tổng quỹ, Tiền mặt, Ngân hàng): dòng tổng của nhóm rồi từng quỹ trong nhóm.
+ * Nhóm chỉ có một quỹ thì bốn số của nhóm trùng của quỹ: chỉ giữ tên nhóm (C11 rà soát giao diện).
+ */
+function FundGroup({ title, balance, rows = [] }: FundGroupProps) {
+  const hasOwnTotals = rows.length !== 1
   return (
     <section className="cashbook-section" aria-label={title}>
       <div className="cashbook-fund-group">
         <h2 className="settings-group-title">{title}</h2>
-        <BalanceView balance={balance} />
+        {hasOwnTotals && <BalanceView balance={balance} />}
       </div>
-      {children}
+      {rows}
     </section>
   )
 }
