@@ -232,9 +232,9 @@ M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuấ
 |---|---|---|
 | Điện thoại, menu dưới | Tổng quan · Đơn hàng · **Tạo đơn** (nút giữa) · Sổ quỹ · Thêm | Tổng quan · Đơn hàng · **Tạo đơn** · Khách hàng · Tài khoản tôi |
 | Mục "Thêm" | Thư mục, Sản phẩm, Khách hàng, Tồn kho, Báo cáo, Cài đặt, Đổi mật khẩu, Đăng xuất | Không có |
-| Máy tính, menu ngang | Tổng quan · Đơn hàng · Sản phẩm · Tồn kho · Khách hàng · Sổ quỹ · Báo cáo · Cài đặt · nút **Tạo đơn hàng** · nút tài khoản | Tổng quan · Đơn hàng · Khách hàng · nút **Tạo đơn hàng** · nút tài khoản |
+| Máy tính, menu ngang | Tổng quan · Đơn hàng · Sản phẩm · Tồn kho · Khách hàng · Sổ quỹ · Báo cáo · nút **Tạo đơn hàng** · nút tài khoản (có Cài đặt) *(Sửa ở 1.28)* | Tổng quan · Đơn hàng · Khách hàng · nút **Tạo đơn hàng** · nút tài khoản |
 
-Nút tài khoản trên máy tính nằm ở góc phải, gồm hình tròn có chữ cái đầu của tên, tên và dấu ▾, ví dụ "(L) Lan ▾". Bấm vào mở họ tên đầy đủ, Đổi mật khẩu, Đăng xuất. *(Thêm ở 1.15, thay mục "Tài khoản tôi" của thu ngân trên máy tính. Vì sao: menu ngang của chủ tiệm không có chỗ cho Đổi mật khẩu, Đăng xuất; cả hai vai trò dùng cùng một nút để dễ nhận ra ai đang đăng nhập.)* Trên điện thoại, đầu trang "Thêm" và "Tài khoản tôi" ghi "Đang đăng nhập" kèm họ tên đầy đủ *(Thêm ở 1.15)*.
+Nút tài khoản trên máy tính nằm ở góc phải, gồm hình tròn có chữ cái đầu của tên, tên và dấu ▾, ví dụ "(L) Lan ▾". Bấm vào mở họ tên đầy đủ, vai trò, Cài đặt (chỉ chủ tiệm), Đổi mật khẩu, Đăng xuất. *(Vai trò và Cài đặt thêm ở 1.28 để menu ngang gọn hơn.)* *(Thêm ở 1.15, thay mục "Tài khoản tôi" của thu ngân trên máy tính. Vì sao: menu ngang của chủ tiệm không có chỗ cho Đổi mật khẩu, Đăng xuất; cả hai vai trò dùng cùng một nút để dễ nhận ra ai đang đăng nhập.)* Trên điện thoại, đầu trang "Thêm" và "Tài khoản tôi" ghi "Đang đăng nhập" kèm họ tên đầy đủ *(Thêm ở 1.15)*.
 
 Ngoài nút tài khoản, mọi chỗ ghi người (người tạo, người thu tiền, người huỷ, nhật ký, danh sách người dùng) dùng họ tên đầy đủ *(Thêm ở 1.15)*.
 

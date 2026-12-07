@@ -59,13 +59,36 @@
   font-size: 0.75em;
 }
 
+/* Đầu khung: hình tròn lớn, họ tên, vai trò; nền nhạt tách khỏi các mục bấm được */
+.account-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-page);
+}
+
+.account-menu-avatar-large {
+  width: 2.75em;
+  height: 2.75em;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 1.125rem;
+}
+
+.account-menu-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
 /* Tên người đang đăng nhập: chỉ để xem, không bấm được */
 .account-menu-user {
   display: flex;
   flex-direction: column;
-  margin: 0 0 0.25rem;
-  padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--color-border);
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
   overflow-wrap: anywhere;
@@ -76,25 +99,49 @@
   font-size: var(--font-size-body);
 }
 
+/* Vai trò dạng nhãn nhỏ */
+.account-menu-role {
+  align-self: flex-start;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--font-size-note);
+  font-weight: 600;
+}
+
 .account-menu-panel {
   position: absolute;
-  top: calc(100% + 0.25rem);
+  top: calc(100% + 0.5rem);
   right: 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  /* Hai mục cách nhau ít nhất 8 px (8.3) */
-  gap: var(--touch-gap);
-  min-width: 14rem;
-  padding: 0.25rem;
+  width: max-content;
+  min-width: 17rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) * 1.5);
   background: var(--color-card);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 14%);
 }
 
 .account-menu-panel[hidden] {
   display: none;
+}
+
+/* Hai mục cách nhau ít nhất 8 px (8.3) */
+.account-menu-items,
+.account-menu-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  padding: 0.5rem;
+}
+
+.account-menu-footer {
+  border-top: 1px solid var(--color-border);
 }
 
 .account-menu-item {
@@ -105,15 +152,31 @@
   border: none;
   border-radius: var(--radius);
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-text);
+  font: inherit;
   font-weight: 600;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
 
-.account-menu-panel .form-error {
-  padding: 0 0.75rem 0.5rem;
+.account-menu-item:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Đăng xuất màu đỏ để không bấm nhầm với các mục khác */
+.account-menu-logout,
+.account-menu-logout:hover {
+  color: var(--color-danger);
+}
+
+.account-menu-logout:hover {
+  background: #fdecea;
+}
+
+.account-menu-footer .form-error {
+  padding: 0 0.75rem;
 }
 
 .account-menu-item:disabled {

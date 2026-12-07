@@ -48,7 +48,6 @@ describe('menu', () => {
       'Khách hàng',
       'Sổ quỹ',
       'Báo cáo',
-      'Cài đặt',
       'Tạo đơn hàng',
     ])
   })
@@ -94,7 +93,7 @@ describe('menu', () => {
     expect(within(main).getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
   })
 
-  it('chủ tiệm: nút tài khoản góc phải có chữ cái đầu và tên, mở họ tên, Đổi mật khẩu, Đăng xuất (T27)', () => {
+  it('chủ tiệm: nút tài khoản góc phải có chữ cái đầu và tên, mở họ tên, vai trò, Cài đặt, Đổi mật khẩu, Đăng xuất (T27, 1.28)', () => {
     openApp('OWNER')
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
     const toggle = within(menu).getByRole('button', { name: 'Tài khoản Lan' })
@@ -105,6 +104,8 @@ describe('menu', () => {
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(within(menu).getByText('Nguyễn Thị Lan')).toBeVisible()
+    expect(within(menu).getByText('Chủ tiệm')).toBeVisible()
+    expect(within(menu).getByRole('link', { name: 'Cài đặt' })).toBeVisible()
     expect(within(menu).getByRole('link', { name: 'Đổi mật khẩu' })).toBeVisible()
     expect(within(menu).getByRole('button', { name: 'Đăng xuất' })).toBeVisible()
   })
@@ -138,6 +139,10 @@ describe('menu', () => {
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
     expect(within(menu).getByRole('button', { name: 'Tài khoản Lan' })).toBeInTheDocument()
     expect(within(menu).queryByRole('link', { name: 'Tài khoản tôi' })).not.toBeInTheDocument()
+    // Cài đặt chỉ chủ tiệm (bảng 2.2)
+    expect(
+      within(menu).queryByRole('link', { name: 'Cài đặt', hidden: true }),
+    ).not.toBeInTheDocument()
   })
 
   it('đánh dấu mục đang mở', () => {

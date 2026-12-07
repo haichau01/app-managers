@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.27 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.28 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,8 @@ Phiên bản 1.27 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.28** (07/12/2026): trên máy tính, Cài đặt chuyển từ menu ngang vào nút tài khoản của chủ tiệm; khung nút tài khoản ghi thêm vai trò (mục 3.2). Người dùng yêu cầu ngày 07/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.28)* hoặc *(thêm ở 1.28)*.
 
 **Thay đổi ở phiên bản 1.27** (07/12/2026): đơn bán thử còn sót trên điện thoại sau lần xoá dữ liệu thử, và cách xác nhận lệnh xoá. Người dùng chốt ngày 07/12/2026, khi rà giai đoạn 5 ([rà soát](../work/2026-12-07-ra-soat-giai-doan-5.md)). Chỗ sửa có ghi chú *(Thêm ở 1.27)* hoặc *(Sửa ở 1.27)*.
 

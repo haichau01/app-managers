@@ -4,12 +4,13 @@ import { LogoutButton } from '../features/auth/LogoutButton'
 import { nameInitial } from '../features/auth/nameInitial'
 import { useSession } from '../features/auth/session'
 import { SignedInAs } from '../features/auth/SignedInAs'
+import { roleLabels } from '../features/settings/users/userLabels'
 import { appPages } from './pages'
 import './AccountMenu.css'
 
 /**
  * Nút tài khoản ở góc phải menu ngang, cho cả hai vai trò (mục 3.2, T27): hình tròn chữ cái đầu, tên, ▾.
- * Bấm mở họ tên đầy đủ, Đổi mật khẩu, Đăng xuất.
+ * Bấm mở họ tên đầy đủ, vai trò, Cài đặt (chủ tiệm), Đổi mật khẩu, Đăng xuất (sửa ở 1.28).
  */
 export function AccountMenu() {
   const { user } = useSession()
@@ -17,6 +18,9 @@ export function AccountMenu() {
   const containerRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
+  const close = () => {
+    setIsOpen(false)
+  }
 
   useEffect(() => {
     if (!isOpen) {
@@ -75,18 +79,49 @@ export function AccountMenu() {
         </span>
       </button>
       <div id={panelId} className="account-menu-panel" hidden={!isOpen}>
-        <SignedInAs className="account-menu-user" />
-        <Link
-          className="account-menu-item"
-          to={appPages.changePassword.path}
-          onClick={() => {
-            setIsOpen(false)
-          }}
-        >
-          {appPages.changePassword.title}
-        </Link>
-        <LogoutButton className="account-menu-item" />
+        <div className="account-menu-header">
+          <span className="account-menu-avatar account-menu-avatar-large" aria-hidden="true">
+            {nameInitial(user.firstName)}
+          </span>
+          <div className="account-menu-identity">
+            <SignedInAs className="account-menu-user" />
+            <span className="account-menu-role">{roleLabels[user.role]}</span>
+          </div>
+        </div>
+        <div className="account-menu-items">
+          {user.role === 'OWNER' && (
+            <AccountMenuLink
+              path={appPages.settings.path}
+              label={appPages.settings.title}
+              onClose={close}
+            />
+          )}
+          <AccountMenuLink
+            path={appPages.changePassword.path}
+            label={appPages.changePassword.title}
+            onClose={close}
+          />
+        </div>
+        <div className="account-menu-footer">
+          <LogoutButton className="account-menu-item account-menu-logout" />
+        </div>
       </div>
     </div>
+  )
+}
+
+function AccountMenuLink({
+  path,
+  label,
+  onClose,
+}: {
+  path: string
+  label: string
+  onClose: () => void
+}) {
+  return (
+    <Link className="account-menu-item" to={path} onClick={onClose}>
+      {label}
+    </Link>
   )
 }

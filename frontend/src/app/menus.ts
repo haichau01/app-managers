@@ -45,9 +45,9 @@ export const topMenus: Readonly<Record<UserRole, RoleMenu>> = {
       item(appPages.customers),
       item(appPages.cashbook),
       item(appPages.reports),
-      item(appPages.settings),
     ],
     createOrder: item(appPages.newOrder),
+    // Cài đặt ở nút tài khoản góc phải (mục 3.2, sửa ở 1.28)
     after: [],
   },
   CASHIER: {
