@@ -8,7 +8,8 @@
 #   docker compose run --rm app init       khởi tạo tiệm một lần
 #
 # Khác bộ thử: không build tại đây (dùng image đã build, ghi ở APP_VERSION), không mở cổng
-# cơ sở dữ liệu, cổng 443, chứng chỉ theo mục 16.3, volume external để "down -v" không xoá được.
+# cơ sở dữ liệu, cổng 443, chứng chỉ theo mục 16.3, volume external để "down -v" không xoá được,
+# sao lưu liên tục lên Cloudflare R2.
 name: app-managers-prod
 
 x-caddy-address: &caddy-address 172.30.20.2
@@ -20,10 +21,22 @@ x-hardening: &hardening
   security_opt:
     - no-new-privileges:true
 
+# Sao lưu liên tục lên Cloudflare R2 bằng WAL-G (mục 11.4, 16.5). db gửi WAL, backup làm bản đầy đủ mỗi đêm
+x-walg-environment: &walg-environment
+  WALG_S3_PREFIX: ${WALG_S3_PREFIX:?Đặt WALG_S3_PREFIX trong .env, ví dụ s3://ten-bucket/app-managers}
+  AWS_ENDPOINT: ${AWS_ENDPOINT:?Đặt AWS_ENDPOINT trong .env, là địa chỉ S3 của tài khoản R2}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Đặt AWS_ACCESS_KEY_ID trong .env}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Đặt AWS_SECRET_ACCESS_KEY trong .env}
+  AWS_REGION: auto
+  AWS_S3_FORCE_PATH_STYLE: "true"
+  # Mã hoá trước khi gửi đi; mất khoá này thì không khôi phục được (mục 16.5)
+  WALG_LIBSODIUM_KEY: ${WALG_LIBSODIUM_KEY:?Đặt WALG_LIBSODIUM_KEY trong .env}
+  WALG_LIBSODIUM_KEY_TRANSFORM: hex
+
 services:
   db:
-    # Cùng bản với bộ thử; đổi nền image thì xem ghi chú collation ở compose.yml trong repo
-    image: postgres:17-trixie
+    # postgres:17-trixie (cùng nền với bộ thử) thêm WAL-G; build từ deploy/postgres cùng thẻ với app
+    image: app-managers-db:${APP_VERSION:?Đặt APP_VERSION trong .env, là thẻ image đã build}
     <<: *hardening
     restart: unless-stopped
     environment:
@@ -32,6 +45,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
       APP_DB_USER: app_managers_app
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Đặt APP_DB_PASSWORD trong .env}
+      <<: *walg-environment
+    # Gửi mỗi đoạn WAL lên R2; ít nhất 2 phút một lần khi có thay đổi (mục 16.5: mất tối đa 5 phút)
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=wal-g wal-push %p
+      - -c
+      - archive_timeout=120
     # Không mở cổng ra máy: chỉ app và migrate trong mạng data tới được
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -43,6 +66,33 @@ services:
       retries: 10
     networks:
       - data
+      - egress
+
+  # Bản đầy đủ mỗi đêm, giữ 30 bản; báo cho dịch vụ theo dõi khi gửi WAL hay sao lưu lỗi (deploy/postgres/backup)
+  backup:
+    image: app-managers-db:${APP_VERSION}
+    <<: *hardening
+    restart: unless-stopped
+    user: postgres
+    cap_drop: [ALL]
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["backup-loop"]
+    environment:
+      <<: *walg-environment
+      PGHOST: db
+      PGUSER: app_managers
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: app_managers_prod
+      HEALTHCHECK_WAL_URL: ${HEALTHCHECK_WAL_URL:?Đặt HEALTHCHECK_WAL_URL trong .env}
+      HEALTHCHECK_BACKUP_URL: ${HEALTHCHECK_BACKUP_URL:?Đặt HEALTHCHECK_BACKUP_URL trong .env}
+    # Đọc file dữ liệu trực tiếp khi làm bản đầy đủ, không sửa gì
+    volumes:
+      - db-data:/var/lib/postgresql/data:ro
+    networks:
+      - data
+      - egress
 
   app:
     image: app-managers:${APP_VERSION:?Đặt APP_VERSION trong .env, là thẻ image đã build}
@@ -115,6 +165,8 @@ networks:
   # App với cơ sở dữ liệu; không ra được Internet, Caddy không tới được
   data:
     internal: true
+  # Chỉ db và backup ra Internet để gửi bản sao lưu lên R2
+  egress: {}
 
 volumes:
   # Tạo một lần bằng: docker volume create app-managers-prod-db

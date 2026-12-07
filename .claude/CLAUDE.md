@@ -47,6 +47,7 @@ scripts/add-migration.ps1                # cách duy nhất tạo migration: lu�
 scripts/new-shop-certificate.ps1         # chứng chỉ HTTPS bộ thật (16.3): chứng chỉ gốc chỉ ký IP nội bộ, chứng chỉ máy chủ 800 ngày
 deploy/Caddyfile.dev                     # HTTPS bằng chứng chỉ Caddy tự cấp cho localhost và LAN_IP
 deploy/postgres/initdb/                  # tạo tài khoản ít quyền `app_managers_app` khi DB mới
+deploy/postgres/Dockerfile, backup/       # image `app-managers-db` của bộ thật: postgres:17-trixie + WAL-G (sha256 ghim); `backup-loop` báo healthchecks, bản đầy đủ mỗi đêm giữ 30 bản; `restore-backup` chỉ khôi phục vào thư mục trống
 deploy/prod/                             # bộ THẬT `app-managers-prod` (compose, Caddyfile, .env.example): chép ra thư mục ngoài repo theo work/huong-dan-ban-that.md, không chạy trong repo
 backend/
 ├─ Directory.Build.props                 # net10.0, cảnh báo là lỗi, tắt tham chiếu bắc cầu

@@ -1,6 +1,6 @@
 # Hướng dẫn cài bộ bán thật trên máy tính ở tiệm
 
-Cập nhật: 07/12/2026, giai đoạn 5 (phần A, B). Theo mục 16.3 tài liệu thiết kế.
+Cập nhật: 07/12/2026, giai đoạn 5 (phần A, B, C). Theo mục 11.4, 16.3, 16.5 tài liệu thiết kế.
 
 Hướng dẫn này dành cho người vận hành máy chủ (admin). Bộ thử vẫn chạy như cũ theo [hướng dẫn chạy thử](huong-dan-chay-thu.md); hai bộ dùng tên, cổng, mật khẩu và cơ sở dữ liệu khác nhau.
 
@@ -10,8 +10,7 @@ Hướng dẫn này dành cho người vận hành máy chủ (admin). Bộ th�
 | Địa chỉ | `https://LAN_IP:8443` | `https://LAN_IP` |
 | Cơ sở dữ liệu | `app_managers_dev`, mở cổng 54321 cho máy này | `app_managers_prod`, không mở cổng |
 | Chứng chỉ | Caddy tự cấp, chỉ cho máy thử | Chứng chỉ gốc riêng của tiệm |
-
-**Chưa có:** sao lưu liên tục (mục 16.5, làm sau bằng WAL-G). Trước khi có, sao lưu tay theo phần "Sao lưu tay" ở cuối. Chưa bán thật khi chưa có sao lưu ra ngoài máy (danh sách cuối mục 16.3).
+| Sao lưu | Không | Liên tục lên Cloudflare R2, mã hoá |
 
 ## 1. Chuẩn bị máy (một lần)
 
@@ -28,7 +27,32 @@ Hướng dẫn này dành cho người vận hành máy chủ (admin). Bộ th�
 
    Lần đầu Docker mở cổng, Windows có thể hỏi cho phép: chỉ chọn **Private networks**. Không mở cổng trên bộ phát ra Internet.
 
-## 2. Tạo chứng chỉ (một lần, và khi gần hết hạn)
+## 2. Chuẩn bị sao lưu (một lần)
+
+Sao lưu theo mục 11.4: PostgreSQL gửi từng thay đổi lên Cloudflare R2 chậm nhất 2 phút một lần khi có dữ liệu mới, thêm một bản đầy đủ mỗi đêm sau 2 giờ sáng. Giữ 30 bản đầy đủ gần nhất và mọi thay đổi từ bản cũ nhất, nên khôi phục được về bất kỳ thời điểm nào trong 30 ngày. Mọi bản được mã hoá trước khi rời máy.
+
+**Cloudflare R2** (nơi lưu bản sao lưu):
+
+1. Tạo tài khoản ở cloudflare.com, mở mục **R2 Object Storage**. Cloudflare đòi thêm thẻ thanh toán để bật R2 dù dùng trong mức miễn phí. Lúc viết, mức miễn phí là 10 GB mỗi tháng, đủ cho tiệm nhỏ nhiều năm; kiểm tra lại bảng giá khi đăng ký.
+2. **Create bucket**, tên ví dụ `app-managers-backup`.
+3. **Manage R2 API Tokens → Create API token**: quyền **Object Read & Write**, chỉ áp dụng cho bucket vừa tạo. Ghi lại *Access Key ID*, *Secret Access Key* và địa chỉ *S3 endpoint* dạng `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. Secret chỉ hiện một lần.
+
+**Khoá mã hoá:** tạo một lần, chạy trong Git Bash:
+
+```bash
+openssl rand -hex 32
+```
+
+Chép 64 ký tự ra **hai nơi ngoài máy chủ** (giấy cất két và trình quản lý mật khẩu). Mất khoá thì không khôi phục được; ai có khoá và quyền vào R2 thì đọc được dữ liệu khách.
+
+**Báo lỗi sao lưu** (healthchecks.io, gói miễn phí):
+
+1. Tạo tài khoản, thêm hai check:
+   - `WAL`: Period 5 phút, Grace 10 phút. Báo khi gửi thay đổi lỗi, hoặc 15 phút không nhận tin (máy tắt, mất Internet).
+   - `Ban day du`: Period 1 ngày, Grace 3 giờ. Báo khi bản đầy đủ mỗi đêm lỗi hoặc không chạy.
+2. Mục Integrations: thêm email (và Telegram nếu muốn) của người vận hành. Chép địa chỉ ping của từng check.
+
+## 3. Tạo chứng chỉ (một lần, và khi gần hết hạn)
 
 Chạy ở thư mục gốc repo. `RootFolder` nên là USB cất riêng: trong đó có `root.key`, ai có file này giả mạo được app với mọi điện thoại đã cài chứng chỉ gốc.
 
@@ -40,7 +64,7 @@ Chạy ở thư mục gốc repo. `RootFolder` nên là USB cất riêng: trong 
 - Chứng chỉ gốc chỉ ký được cho IP nội bộ (10.x, 172.16–31.x, 192.168.x), không ký được cho tên miền thật.
 - Gần hết hạn: chạy lại cùng lệnh, rồi `docker compose restart caddy` ở thư mục bộ thật. Điện thoại không phải cài lại.
 
-## 3. Cài bộ thật (một lần)
+## 4. Cài bộ thật (một lần)
 
 1. Tạo thư mục bộ thật và chép file từ repo:
 
@@ -51,13 +75,14 @@ Chạy ở thư mục gốc repo. `RootFolder` nên là USB cất riêng: trong 
    Copy-Item -Recurse deploy\postgres\initdb C:\app-managers-prod\initdb
    ```
 
-2. Build image ở thư mục gốc repo, đặt thẻ theo ngày:
+2. Build hai image ở thư mục gốc repo, cùng thẻ theo ngày:
 
    ```powershell
    docker build -t app-managers:2026-12-07 .
+   docker build -t app-managers-db:2026-12-07 deploy/postgres
    ```
 
-3. Sửa `C:\app-managers-prod\.env`: `APP_VERSION=2026-12-07`, `LAN_IP`, hai mật khẩu mới (khác bộ thử). Cất hai mật khẩu ở nơi an toàn ngoài máy.
+3. Sửa `C:\app-managers-prod\.env`: `APP_VERSION=2026-12-07`, `LAN_IP`, hai mật khẩu mới (khác bộ thử), các giá trị R2, khoá mã hoá và hai địa chỉ ping ở phần 2. `WALG_S3_PREFIX` là `s3://<tên bucket>/tiem`. Cất một bản `.env` và thư mục `certs` ở nơi an toàn ngoài máy (USB cất riêng cùng chứng chỉ gốc): máy chủ hỏng thì cần chúng để khôi phục (phần 8).
 4. Tạo volume chứa dữ liệu. Volume này Compose không tự tạo và `down -v` không xoá được:
 
    ```powershell
@@ -75,8 +100,9 @@ Chạy ở thư mục gốc repo. `RootFolder` nên là USB cất riêng: trong 
    ```
 
 6. Mở `https://192.168.1.10` trên máy này, đăng nhập bằng chủ tiệm vừa tạo.
+7. Kiểm tra sao lưu: `docker compose logs backup` có dòng "Sao lưu đầy đủ xong" (sau 2 giờ sáng thì làm ngay; trước 2 giờ thì chờ tới 2 giờ). Trang healthchecks.io hiện hai check màu xanh. Trên Cloudflare, bucket có thư mục `tiem`.
 
-## 4. Cài chứng chỉ gốc lên điện thoại bán hàng
+## 5. Cài chứng chỉ gốc lên điện thoại bán hàng
 
 Chép `root.crt` từ USB sang điện thoại (Zalo cho chính mình, cáp USB...). Chỉ cài lên điện thoại dùng cho tiệm.
 
@@ -87,12 +113,12 @@ Rồi mở `https://192.168.1.10` bằng Chrome (Android) hoặc Safari (iPhone)
 
 Bỏ dùng điện thoại nào thì gỡ chứng chỉ gốc khỏi điện thoại đó.
 
-## 5. Xoá dữ liệu thử (một lần, trước ngày bán thật)
+## 6. Xoá dữ liệu thử (một lần, trước ngày bán thật)
 
 Theo mục 4.7 bước 5. Sau khi chủ tiệm đã bán thử, huỷ thử và đối chiếu xong:
 
 1. Trên **mọi** điện thoại và máy tính: chờ hết đơn chờ đồng bộ, rồi đăng xuất. App không cho đăng xuất khi còn đơn chờ, nên đăng xuất được là đã đồng bộ hết.
-2. Ở `C:\app-managers-prod`, tắt app để không ai đăng nhập lại giữa chừng, rồi sao lưu (phần 8):
+2. Ở `C:\app-managers-prod`, tắt app để không ai đăng nhập lại giữa chừng, rồi sao lưu tay (phần 11):
 
    ```powershell
    docker compose stop app caddy
@@ -111,25 +137,77 @@ Còn người đăng nhập thì lệnh từ chối và in tên người đó. N
 
 Xong thì làm bước 6 của mục 4.7: đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu và ngày bắt đầu thật của từng quỹ.
 
-## 6. Cập nhật app
+## 7. Khôi phục thử lên máy khác (trước ngày bán thật, rồi 6 tháng một lần)
+
+Danh sách cuối mục 16.3 và mục 16.6. Làm trên một máy khác có Docker Desktop, **không** dùng `docker compose` ở đây: bộ đầy đủ sẽ gửi bản sao lưu của máy thử đè lên R2 của tiệm.
+
+1. Chép repo và file `.env` của bộ thật sang máy đó (USB; xoá `.env` khỏi máy đó khi xong). Build image cơ sở dữ liệu cùng thẻ:
+
+   ```powershell
+   docker build -t app-managers-db:2026-12-07 deploy/postgres
+   ```
+
+2. Ở thư mục có `.env`, tải bản sao lưu mới nhất vào một volume mới, rồi chạy PostgreSQL trên volume đó (chỉ đọc từ R2, không gửi gì lên):
+
+   ```powershell
+   $walg = @('--env-file', '.env', '-e', 'AWS_REGION=auto', '-e', 'AWS_S3_FORCE_PATH_STYLE=true', '-e', 'WALG_LIBSODIUM_KEY_TRANSFORM=hex')
+   docker volume create restore-check-db
+   docker run --rm -it @walg -v restore-check-db:/var/lib/postgresql/data app-managers-db:2026-12-07 restore-backup
+   docker run -d --name restore-check @walg -v restore-check-db:/var/lib/postgresql/data app-managers-db:2026-12-07
+   ```
+
+3. Chờ khoảng một phút, rồi xem 5 hoá đơn mới nhất, so với app đang bán:
+
+   ```powershell
+   docker exec restore-check psql -U app_managers -d app_managers_prod -c "SELECT invoice_code, completed_at FROM orders WHERE invoice_code IS NOT NULL ORDER BY id DESC LIMIT 5"
+   ```
+
+4. Dọn: `docker rm -f restore-check`, rồi xoá volume `restore-check-db` trong Docker Desktop (mục Volumes).
+
+Muốn về một thời điểm cụ thể, thêm thời điểm sau `restore-backup`, ví dụ `restore-backup "2026-12-20 15:30:00+07"`.
+
+## 8. Khi máy chủ hỏng hẳn (trường hợp 35)
+
+Điện thoại vẫn bán ngoại tuyến, không xoá app. Trên máy mới (hoặc máy cũ đã sửa, ổ mới):
+
+1. Làm phần 1, chép thư mục `C:\app-managers-prod` (từ bản cất ngoài máy) hoặc làm lại bước 1–3 phần 4 với cùng `.env`, cùng chứng chỉ. Đặt máy mới đúng IP cũ.
+2. Tạo volume và khôi phục, rồi bật cả bộ. Lần bật đầu PostgreSQL tự lấy hết thay đổi trên R2 rồi tiếp tục sao lưu như cũ:
+
+   ```powershell
+   cd C:\app-managers-prod
+   $walg = @('--env-file', '.env', '-e', 'AWS_REGION=auto', '-e', 'AWS_S3_FORCE_PATH_STYLE=true', '-e', 'WALG_LIBSODIUM_KEY_TRANSFORM=hex')
+   docker volume create app-managers-prod-db
+   docker run --rm -it @walg -v app-managers-prod-db:/var/lib/postgresql/data app-managers-db:2026-12-07 restore-backup
+   docker compose up -d
+   ```
+
+3. Các điện thoại mở app, đơn chờ tự gửi lên. Đơn trong khoảng dữ liệu bị mất (tối đa vài phút trước khi hỏng) xử lý theo trường hợp 28.
+
+Máy cũ còn chạy mà cơ sở dữ liệu hỏng: không xoá volume cũ. Khôi phục vào volume tên khác, sửa `name:` ở cuối `compose.yml` sang tên đó, rồi `docker compose up -d`.
+
+## 9. Cập nhật app
 
 Ngoài giờ bán. Đồng bộ hết đơn chờ trên các điện thoại trước.
 
 ```powershell
 # Ở thư mục gốc repo
 docker build -t app-managers:2026-12-20 .
-# Ở C:\app-managers-prod: sao lưu tay (phần 8), sửa APP_VERSION=2026-12-20 trong .env, rồi
+docker build -t app-managers-db:2026-12-20 deploy/postgres
+# Ở C:\app-managers-prod: sao lưu tay (phần 11), sửa APP_VERSION=2026-12-20 trong .env, rồi
 docker compose run --rm migrate
 docker compose up -d
 ```
 
+Có thay đổi ở `deploy/prod` thì chép lại `compose.yml`, `Caddyfile` và thêm biến mới từ `.env.example` vào `.env` trước khi chạy.
+
 Lỗi thì đặt lại `APP_VERSION` cũ rồi `docker compose up -d`. Migration đã chạy thì phải khôi phục bản sao lưu trước khi về bản cũ.
 
-## 7. Mở tiệm mỗi ngày
+## 10. Hằng ngày
 
-Máy khởi động lại ban đêm (cập nhật Windows, cúp điện): đăng nhập Windows, chờ Docker Desktop chạy, mở app trên điện thoại kiểm tra trước giờ bán. Container tự chạy lại sau khi Docker chạy.
+- Mở tiệm: máy khởi động lại ban đêm (cập nhật Windows, cúp điện) thì đăng nhập Windows, chờ Docker Desktop chạy, mở app trên điện thoại kiểm tra trước giờ bán. Container tự chạy lại sau khi Docker chạy.
+- Xem email cảnh báo của healthchecks.io (mục 16.6). Có cảnh báo: `docker compose logs --tail 50 db backup` ở `C:\app-managers-prod`; thường là mất Internet, có mạng lại thì tự gửi bù.
 
-## 8. Sao lưu tay (tạm, đến khi có sao lưu liên tục)
+## 11. Sao lưu tay (thêm một bản trước khi cập nhật hay xoá dữ liệu thử)
 
 ```powershell
 cd C:\app-managers-prod
@@ -139,10 +217,11 @@ docker compose cp db:/tmp/$file D:\backups\$file
 docker compose exec db rm /tmp/$file
 ```
 
-Không dùng `>` để ghi file: Windows PowerShell 5.1 làm hỏng dữ liệu nhị phân. Chép bản sao lưu ra ngoài máy (USB cất ngoài tiệm); bản sao lưu có dữ liệu khách, không gửi cho người ngoài.
+Không dùng `>` để ghi file: Windows PowerShell 5.1 làm hỏng dữ liệu nhị phân. Bản này không mã hoá: cất ngoài máy (USB cất ngoài tiệm), không gửi cho người ngoài.
 
 ## Chưa kiểm tra
 
 - Bộ thật đã chạy thử trên máy lập trình bằng cổng 9443 và IP 127.0.0.1: migration, `/api/health`, chặn Host lạ, Caddy không tới được cơ sở dữ liệu. Chưa chạy bằng IP Wi-Fi thật, chưa thử từ điện thoại.
+- Sao lưu đã thử trên máy lập trình với kho giả lập S3 (S3Mock) thay cho R2: bản đầy đủ, gửi WAL, khôi phục bản mới nhất và về một thời điểm, báo lỗi khi kho hỏng rồi tự hết lỗi, không tải được khi thiếu khoá. **Chưa thử với R2 thật** và healthchecks.io thật.
 - Quy tắc tường lửa và cách Docker Desktop mở cổng trên Windows chưa thử trên máy ở tiệm.
-- Chưa thử khôi phục bản sao lưu tay lên máy khác.
+- Chưa khôi phục thử lên một máy khác thật (phần 7).

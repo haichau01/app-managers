@@ -64,7 +64,8 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 - [x] Giai đoạn 2: thêm dòng đơn đọc sản phẩm có khoá (`FOR NO KEY UPDATE`); test chạy song song với xoá sản phẩm qua
 - [x] Trước khi bán thật: bộ thật `deploy/prod` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, chứng chỉ gốc có `nameConstraints`; tường lửa chỉ mạng riêng (hướng dẫn). Không đặt HSTS: trình duyệt bỏ qua khi vào bằng IP
 - [x] Giai đoạn 5, phần B: lệnh admin `reset-test-data` xoá dữ liệu thử theo mục 4.7 bước 5
-- [ ] Giai đoạn 5, phần C: sao lưu liên tục bằng WAL-G lên kho S3 (người dùng chọn 07/12/2026), báo lỗi qua dịch vụ ngoài máy; chọn kho (Cloudflare R2 hoặc Backblaze B2) và dịch vụ báo lỗi trước khi làm
+- [x] Giai đoạn 5, phần C: sao lưu liên tục bằng WAL-G lên Cloudflare R2, báo lỗi qua healthchecks.io
+- [ ] Giai đoạn 5: tạo bucket R2, khoá API, khoá mã hoá, hai check healthchecks.io; thử sao lưu với R2 thật; khôi phục thử lên một máy khác (hướng dẫn bán thật, phần 2 và 7)
 - [ ] Giai đoạn 5: cài bộ thật trên máy ở tiệm theo [hướng dẫn bán thật](huong-dan-ban-that.md), làm đủ danh sách cuối mục 16.3
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 - [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
@@ -77,6 +78,16 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 07/12/2026
+
+**Giai đoạn 5: sao lưu liên tục (phần C)**
+
+- [x] Người dùng chọn WAL-G + Cloudflare R2; báo lỗi qua healthchecks.io
+- [x] Image `app-managers-db` (`deploy/postgres/Dockerfile`): postgres:17-trixie + WAL-G 3.0.10 (Apache 2.0, phát hành 17/11/2026), tải kèm mã sha256 ghim
+- [x] Bộ thật: PostgreSQL gửi WAL lên R2 (`archive_timeout` 120 giây), mã hoá libsodium trước khi gửi. Container `backup`: 5 phút một lần xem `pg_stat_archiver` rồi báo healthchecks (lỗi thì `/fail`, mất tin 15 phút thì healthchecks tự báo); từ 2 giờ sáng giờ Việt Nam làm bản đầy đủ nếu hôm nay chưa có, giữ 30 bản. Chỉ db và backup ra Internet (mạng `egress`)
+- [x] `restore-backup`: khôi phục bản mới nhất hoặc về một thời điểm; từ chối thư mục dữ liệu không trống, kể cả khi không đọc được bên trong (lỗi tìm ra lúc thử)
+- [x] Đã thử với S3Mock thay R2: bản đầy đủ, gửi WAL, khôi phục mới nhất và về thời điểm (đúng số dòng), báo lỗi khi kho hỏng và tự hết khi kho tốt lại, không tải được khi thiếu khoá. Chưa thử R2 thật, healthchecks.io thật
+- [x] Hướng dẫn bán thật: chuẩn bị R2, khoá, healthchecks (phần 2), khôi phục thử lên máy khác (phần 7), khi máy chủ hỏng (phần 8)
+- Còn volume trống `app-managers-walgtest-db` của lần thử (kiểu tmpfs, không có dữ liệu); xoá khi người dùng đồng ý
 
 **Giai đoạn 5: xoá dữ liệu thử (phần B)**
 
