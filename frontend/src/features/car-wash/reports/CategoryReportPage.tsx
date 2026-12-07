@@ -5,13 +5,7 @@ import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import type { CategoryReport, CategoryReportRow } from './reportsApi'
 import { productReportPath, wholeCategory, type ReportContext } from './reportsPaths'
-import {
-  FigureCells,
-  ReportBreadcrumb,
-  ReportToolbar,
-  RevenueNote,
-  SortHeader,
-} from './ReportParts'
+import { FigureCells, ReportToolbar, RevenueNote, SortHeader } from './ReportParts'
 import { useCategoryReport } from './useReports'
 import { useReportContext } from './useReportContext'
 import { readSort, sortedBy, writeSort, type FigureSortKey } from './reportSort'
@@ -38,6 +32,7 @@ export function CategoryReportPage() {
 
   return (
     <div className="report-page list-page">
+      {/* Tab đã nói đang xem báo cáo nào: không thêm đường dẫn "Báo cáo › Theo thư mục" (C13) */}
       <PageHeading title="Báo cáo theo thư mục" className="visually-hidden-on-desktop" />
       <ReportToolbar view="CATEGORIES" context={context} today={today} changeParams={changeParams}>
         <ExportButton
@@ -46,7 +41,6 @@ export function CategoryReportPage() {
           filterLines={reportFilterLines(context, [])}
         />
       </ReportToolbar>
-      <ReportBreadcrumb crumbs={[{ label: 'Báo cáo' }, { label: 'Theo thư mục' }]} />
       <ScreenStateView
         state={queryScreenState(query, (report) => report.rows.length === 0)}
         emptyMessage="Không có doanh thu trong thời gian này"

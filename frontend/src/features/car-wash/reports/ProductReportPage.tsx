@@ -55,7 +55,8 @@ export function ProductReportPage() {
 
   return (
     <div className="report-page list-page">
-      <PageHeading title="Báo cáo theo hàng hoá" className="visually-hidden-on-desktop" />
+      {/* Tab và đường dẫn đã nói đang xem gì: tiêu đề chỉ cho trình đọc màn hình (C13) */}
+      <PageHeading title="Báo cáo theo hàng hoá" className="visually-hidden" />
       <ReportToolbar view="PRODUCTS" context={context} today={today} changeParams={changeParams}>
         <ExportButton
           title="Doanh thu theo hàng hoá"
