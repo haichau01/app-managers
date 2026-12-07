@@ -4,6 +4,7 @@ import { homePath } from '../../shared/homePath'
 import { reloadPageAt } from '../../shared/reloadPageAt'
 import { authApi } from './authApi'
 import { useLogoutGuard, type LogoutGuard } from './logoutGuard'
+import { signedInUserCopy } from './signedInUserCopy'
 
 /**
  * Đăng xuất (F01, mục 3.3). Còn đơn đang nhập thì hỏi Lưu tạm / Bỏ đơn / Ở lại (N28). Xong thì xoá dữ liệu bán hàng trên
@@ -102,5 +103,7 @@ export function LogoutButton({ className }: { className: string }) {
 
 async function logOut(guard: LogoutGuard | null) {
   await authApi.logOut()
+  // Không để máy mở lại app bằng người vừa đăng xuất khi mất mạng (mục 4.10)
+  await signedInUserCopy.remove()
   await guard?.clearDeviceData()
 }

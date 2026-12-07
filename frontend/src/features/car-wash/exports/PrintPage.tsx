@@ -73,9 +73,8 @@ function PrintedDocument({ document: report }: { document: ExportDocument }) {
   usePrintOnce(report.fileName)
 
   return (
-    <article className="print-document">
-      {/* Khổ giấy theo báo cáo: quỹ chi tiết A4 ngang, còn lại A4 dọc (mục 10.1) */}
-      <style>{`@page { size: A4 ${report.isLandscape ? 'landscape' : 'portrait'}; margin: 12mm; }`}</style>
+    // Khổ giấy theo báo cáo: quỹ chi tiết A4 ngang, còn lại A4 dọc (mục 10.1); khổ ở exports.css vì CSP chặn <style> trong trang
+    <article className={report.isLandscape ? 'print-document landscape-page' : 'print-document'}>
       <header>
         {report.shopName && <p>{report.shopName}</p>}
         <h1>{report.title}</h1>
