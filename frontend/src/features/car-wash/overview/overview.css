@@ -92,7 +92,7 @@
   }
 
   /* Menu ngang đã có nút Tạo đơn hàng: không lặp nút lớn (M02, sửa ở 1.29) */
-  .overview-create-order {
+  .button-primary.overview-create-order {
     display: none;
   }
 }
