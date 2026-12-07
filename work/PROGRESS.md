@@ -1,6 +1,6 @@
 # Tiến độ dự án app quản lý rửa xe
 
-Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
+Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ## Hiện trạng
 
@@ -9,7 +9,7 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.26, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code, chờ rà giai đoạn; còn thử trên điện thoại thật và máy in |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -46,12 +46,12 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [x] Bước 6: 401, 403 trả ProblemDetails có `code`, không chuyển hướng (máy chủ xong); React đưa 401 về đăng nhập, 403 hiện không có quyền (6f)
 - [x] Bước 6: Đăng xuất là nút gọi POST, không phải trang `/logout`
 - [x] Giai đoạn 2: đăng xuất hỏi Lưu tạm / Bỏ đơn / Ở lại theo N28, xoá đơn đang nhập trên máy
-- [ ] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28); 401 giữa chừng cũng xoá dữ liệu bán hàng trừ đơn chờ
+- [x] Giai đoạn 4: chặn đăng xuất khi còn đơn chờ đồng bộ (N28). Phiên hết giữa chừng thì giữ đơn đang nhập và đơn chờ (mục 3.3, 16.2), không xoá
 - [x] Trả lời 4 câu hỏi ở [rà soát giai đoạn 2](2026-12-06-ra-soat-giai-doan-2.md#câu-hỏi-cho-người-dùng); cách làm ghi ở [kế hoạch giai đoạn 3](2026-12-06-ke-hoach-giai-doan-3.md#1-quyết-định-của-người-dùng-06122026)
 - [ ] Mục 11.5: lưu tạm và thanh toán chưa ghi nhật ký (thiếu từ giai đoạn 2), chờ người dùng quyết làm lúc nào
 - [x] Giai đoạn 3: bước 12 (rà giai đoạn bằng 5 agent, sửa 14 việc)
 - [x] Trả lời 4 câu hỏi ở [rà soát giai đoạn 3](2026-12-06-ra-soat-giai-doan-3.md#câu-hỏi-cho-người-dùng); kho khi bật lại theo dõi đã sửa (tài liệu 1.24)
-- [ ] Giai đoạn 4: M08 phần nợ (dòng "Còn nợ" chữ đỏ, bộ lọc "Còn nợ", tổng "Trong đó còn nợ")
+- [x] Giai đoạn 4: M08 phần nợ (dòng "Còn nợ" chữ đỏ, bộ lọc "Còn nợ", tổng "Trong đó còn nợ")
 - [ ] Giai đoạn 3: chạy migration `TightenDebtReceiptChangeAndStockMovementIndex` trên bộ thử; thử M12–M14, M21–M24, M06 ghi nợ trên điện thoại thật ở 360 px, chữ 130%
 - [ ] Giai đoạn 2: thử M03–M09, M20, M21 trên bộ thử bằng phiên thật ở 360 px và 1.200 px, chữ 130%; chạy migration `AddCashMethodFundCheckAndDraftsIndex` trên bộ thử (kiểm tra trước không có hình thức tiền mặt thiếu quỹ)
 - [ ] Bảng trượt: lỗi nhập đưa focus về ô lỗi đầu tiên (`useFieldErrors`); M04 dùng chung bảng huỷ đơn lưu tạm với M09
@@ -66,12 +66,25 @@ Cập nhật lần cuối: 06/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 - [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
 - [x] Trả lời 5 câu hỏi ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#câu-hỏi-cho-người-dùng): giới hạn đăng nhập T21, nhật ký đăng nhập, giá vốn số lẻ, thu thiếu khi giảm %, giảm 0
-- [ ] Giai đoạn 4: thu thiếu ở đơn giảm cả đơn theo % đổi sang giảm VNĐ (T39)
+- [x] Giai đoạn 4: thu thiếu ở đơn giảm cả đơn theo % đổi sang giảm VNĐ (T39)
 - [x] Chốt lệch thiết kế repository: phần chung sửa thiết kế cho khớp code; CarWash tách `ICarWashRowLocks`, `I...Queries` (R1, 06/12/2026)
 - [ ] Mất mạng ở M10, M11, M20: làm mờ nút ghi, ghi "Cập nhật lúc" trên dữ liệu cũ (7.0)
 - [ ] Việc "Để sau" khác ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#để-sau)
 
 ## Đã thực hiện
+
+### 07/12/2026
+
+**Giai đoạn 4: báo cáo và bán khi mất mạng** ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md), 23 điểm tự chốt ở mục 3 cần người dùng xem lại)
+
+- [x] A1–A6: báo cáo 3 cấp M15–M17 có giá vốn, lợi nhuận gộp (chỉ chủ tiệm); M18 thêm Tuần này, Tháng trước, Toàn thời gian; M02 Tổng quan; M08 phần nợ
+- [x] A7: xuất Excel (ClosedXML, MIT) báo cáo quỹ 3 sheet, doanh thu 3 cấp, công nợ, tồn kho; API `/exports` chỉ chủ tiệm
+- [x] A8: M19 bảng xuất, trang in A4 (In hoặc lưu PDF từ hộp thoại in, tài liệu 1.26). Chưa thử với máy in và trình duyệt thật
+- [x] B1, B2, B5: máy chủ nhận đơn ngoại tuyến (hoá đơn theo giờ bán hoặc đơn chờ xử lý), ghi đơn chờ (thu dư thành phiếu thu khác, thu thiếu cộng vào giảm cả đơn theo VNĐ), bỏ kèm lý do, gửi hộ
+- [x] B3: React mở app khi không tới máy chủ bằng người đăng nhập lần trước; danh mục bán và hình thức thanh toán có bản sao trên máy; M06 lưu đơn chờ đồng bộ (mã tạm, giờ bán theo độ lệch đo được); tự gửi theo thứ tự bán
+- [x] B4: M25 (Trên máy này, Chờ xử lý, Gửi hộ, Ghi thành hoá đơn, Bỏ), dải ngoại tuyến có số đơn chờ, chặn đăng xuất, số đơn chờ xử lý ở M02
+- [ ] B6: rà giai đoạn 4 bằng agent
+- [ ] Thử NT21–NT25 bằng tay trên bộ thử với điện thoại thật: tắt máy chủ, đóng mở app, bán, bật máy chủ; hai máy cùng thu một đơn lưu tạm; điện thoại sai giờ 3 tiếng
 
 ### 06/12/2026
 
