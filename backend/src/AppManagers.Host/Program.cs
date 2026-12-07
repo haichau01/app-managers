@@ -55,9 +55,8 @@ if (args is [MigrateCommand.Name])
 }
 
 // Xoá dữ liệu thử cần quyền TRUNCATE và xoá bảng chỉ thêm, tài khoản của app không có (mục 4.7 bước 5)
-AddDatabase(
-    builder.Services,
-    isResetTestDataCommand ? MigrateCommand.RequireOwnerConnectionString(builder.Configuration) : appConnectionString);
+var databaseConnectionString = isResetTestDataCommand ? OwnerConnectionString.Require(builder.Configuration) : appConnectionString;
+AddDatabase(builder.Services, databaseConnectionString);
 builder.Services.AddAppManagersSecurity();
 builder.Services.AddSharedUseCases();
 builder.Services.AddSessionAuthentication();
@@ -80,7 +79,7 @@ if (isResetPasswordCommand)
 
 if (isResetTestDataCommand)
 {
-    await ResetTestDataCommand.RunAsync(app.Services);
+    await ResetTestDataCommand.RunAsync(app.Services, OwnerConnectionString.DatabaseNameOf(databaseConnectionString));
     return;
 }
 

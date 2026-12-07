@@ -1,4 +1,5 @@
 using System.Net;
+using AppManagers.Host;
 using AppManagers.Host.Commands;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.IntegrationTests.Auth;
@@ -45,7 +46,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
             .AddLogging()
             .AddAppManagersPersistence(database.ConnectionString)
             .AddCarWashInfrastructure()
-            .AddScoped<TestDataReset>()
+            .AddSharedUseCases()
             .AddSingleton<ICurrentUser>(new AdminCurrentUser())
             .BuildServiceProvider();
     }
@@ -64,17 +65,22 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
     public async Task RefusesWhileSomeoneIsSignedInAndKeepsEverything()
     {
         var owner = await _sales.SignInOwnerAsync();
-        var setup = await _sales.SetupAsync(owner);
-        await SellSampleOrderAsync(owner, setup);
-        var ordersBefore = await CountAsync<Order>();
+        try
+        {
+            var setup = await _sales.SetupAsync(owner);
+            await SellSampleOrderAsync(owner, setup);
+            var ordersBefore = await CountAsync<Order>();
 
-        var error = await Assert.ThrowsAsync<BusinessRuleException>(ResetAsync);
+            var error = await Assert.ThrowsAsync<BusinessRuleException>(ResetAsync);
 
-        Assert.Equal(TestDataReset.OpenSessionsExistCode, error.Code);
-        Assert.Equal(ordersBefore, await CountAsync<Order>());
-
-        // Lớp này dùng chung cơ sở dữ liệu: đăng xuất để test xoá không bị phiên này chặn
-        await LogOutAsync(owner);
+            Assert.Equal(TestDataReset.OpenSessionsExistCode, error.Code);
+            Assert.Equal(ordersBefore, await CountAsync<Order>());
+        }
+        finally
+        {
+            // Lớp này dùng chung cơ sở dữ liệu: đăng xuất để test xoá không bị phiên này chặn
+            await LogOutAsync(owner);
+        }
     }
 
     [Fact]
@@ -88,9 +94,13 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         await SetOpeningBalanceAsync(owner, setup.AccountId);
         await SetManualCostAsync(setup.PackageId);
         await LogOutAsync(owner);
+        var preview = await PreviewAsync();
+        var today = VietnamClock.DateOf(DateTimeOffset.UtcNow);
 
         var erasedRows = await ResetAsync();
 
+        Assert.Equal("Tiệm thử", preview.ShopName);
+        Assert.Equal(preview.RowsToErase, erasedRows);
         Assert.True(erasedRows["orders"] > 0);
         Assert.True(erasedRows["stock_movements"] > 0);
         Assert.Equal(0, await CountAsync<Order>());
@@ -106,8 +116,16 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal((0m, 0m), (oil.StockQuantity, oil.CostPrice));
         Assert.True(oil.IsStockTracked);
         Assert.Equal(ManualCostOfUntrackedProduct, package.CostPrice);
-        Assert.Equal((0L, VietnamClock.DateOf(DateTimeOffset.UtcNow)), (account.OpeningBalance, account.StartDate));
+        Assert.Equal(0L, account.OpeningBalance);
+        Assert.InRange(account.StartDate, today, today.AddDays(1));
         Assert.True(await context.Set<AuditLog>().AnyAsync(log => log.Action == TestDataReset.ResetTestDataAction, TestContext.Current.CancellationToken));
+        var restartedPrefixes = _adminServices.GetServices<ITestDataEraser>().SelectMany(eraser => eraser.CodePrefixes).ToList();
+        Assert.NotEmpty(restartedPrefixes);
+        var countersNotRestarted = await context.Set<Counter>()
+            .Where(counter => restartedPrefixes.Contains(counter.Prefix) && counter.LastValue != 0)
+            .Select(counter => counter.Prefix)
+            .ToListAsync(TestContext.Current.CancellationToken);
+        Assert.Empty(countersNotRestarted);
 
         // Bán thật đầu tiên nhận lại mã số 1
         using var ownerAgain = await _sales.SignInOwnerAsync();
@@ -119,6 +137,12 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
     {
         await _adminServices.DisposeAsync();
         await _app.DisposeAsync();
+    }
+
+    private async Task<TestDataResetPreview> PreviewAsync()
+    {
+        await using var scope = _adminServices.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<TestDataReset>().PreviewAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<IReadOnlyDictionary<string, long>> ResetAsync()

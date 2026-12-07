@@ -4,51 +4,65 @@ using AppManagers.Shared.Settings.Application;
 namespace AppManagers.Host.Commands;
 
 /// <summary>
-/// Lệnh <c>reset-test-data</c> (mục 4.7 bước 5, 16.6): admin xoá dữ liệu thử một lần trước khi bán thật.
-/// Chạy bằng tài khoản chủ cơ sở dữ liệu như lệnh migrate. Hỏi xác nhận bằng một câu gõ tay để không chạy nhầm.
+/// Lệnh <c>reset-test-data</c> (mục 4.7 bước 5, 16.6): admin xoá dữ liệu thử trước khi bán thật.
+/// Chạy bằng tài khoản chủ cơ sở dữ liệu như lệnh migrate. Lệnh ở bộ thử và bộ thật giống hệt nhau, nên in tên tiệm,
+/// tên cơ sở dữ liệu, số dòng sẽ xoá và bắt gõ lại tên cơ sở dữ liệu để không xoá nhầm dữ liệu thật (T52).
 /// </summary>
 internal static class ResetTestDataCommand
 {
     public const string Name = "reset-test-data";
 
-    // Không dấu để gõ được trên mọi bàn phím
-    private const string ConfirmationPhrase = "xoa du lieu thu";
-
-    public static async Task RunAsync(IServiceProvider services)
+    public static async Task RunAsync(IServiceProvider services, string databaseName)
     {
         ConsolePrompt.UseUtf8();
 
-        Console.WriteLine("Lệnh này XOÁ HẲN mọi đơn hàng, thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu kho, biến động kho và đơn chờ xử lý;");
-        Console.WriteLine("đưa số dư quỹ, tồn và giá vốn hàng theo dõi kho về 0; mã đơn, hoá đơn, phiếu bắt đầu lại từ số 1.");
-        Console.WriteLine("Giữ thư mục, sản phẩm, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký.");
-        Console.WriteLine("Chỉ chạy khi chưa bán thật, đã sao lưu, mọi máy đã đồng bộ hết và đăng xuất.");
-        var answer = ConsolePrompt.Ask($"Gõ \"{ConfirmationPhrase}\" để tiếp tục: ");
-        if (answer.Trim() != ConfirmationPhrase)
-        {
-            Console.Error.WriteLine("Không xoá gì.");
-            Environment.ExitCode = 1;
-            return;
-        }
-
         await using var scope = services.CreateAsyncScope();
-        IReadOnlyDictionary<string, long> erasedRows;
+        var reset = scope.ServiceProvider.GetRequiredService<TestDataReset>();
         try
         {
-            erasedRows = await scope.ServiceProvider.GetRequiredService<TestDataReset>().ResetAsync(CancellationToken.None);
+            var preview = await reset.PreviewAsync(CancellationToken.None);
+            if (!Confirm(preview, databaseName))
+            {
+                Console.Error.WriteLine("Không xoá gì.");
+                Environment.ExitCode = 1;
+                return;
+            }
+
+            ShowErased(await reset.ResetAsync(CancellationToken.None));
         }
         catch (BusinessRuleException exception)
         {
             Console.Error.WriteLine($"Chưa xoá: {exception.Message}");
             Environment.ExitCode = 1;
-            return;
         }
+    }
 
+    private static bool Confirm(TestDataResetPreview preview, string databaseName)
+    {
+        Console.WriteLine($"Tiệm: {preview.ShopName}");
+        Console.WriteLine($"Cơ sở dữ liệu: {databaseName}");
+        Console.WriteLine("Số dòng sẽ bị XOÁ HẲN:");
+        WriteRows(preview.RowsToErase);
+        Console.WriteLine("Số dư quỹ, tồn và giá vốn hàng theo dõi kho về 0; mã đơn, hoá đơn, phiếu bắt đầu lại từ số 1.");
+        Console.WriteLine("Giữ thư mục, sản phẩm, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký.");
+        Console.WriteLine("Chỉ chạy khi chưa bán thật, đã sao lưu, mọi máy đã đồng bộ hết và đăng xuất.");
+
+        var answer = ConsolePrompt.Ask($"Gõ tên cơ sở dữ liệu \"{databaseName}\" để xoá: ");
+        return databaseName.Length > 0 && answer.Trim() == databaseName;
+    }
+
+    private static void ShowErased(IReadOnlyDictionary<string, long> erasedRows)
+    {
         Console.WriteLine("Đã xoá dữ liệu thử. Số dòng đã xoá:");
-        foreach (var (table, count) in erasedRows)
+        WriteRows(erasedRows);
+        Console.WriteLine("Tiếp theo (mục 4.7 bước 6): đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu và ngày bắt đầu thật của từng quỹ.");
+    }
+
+    private static void WriteRows(IReadOnlyDictionary<string, long> rows)
+    {
+        foreach (var (table, count) in rows)
         {
             Console.WriteLine($"  {table}: {count}");
         }
-
-        Console.WriteLine("Tiếp theo (mục 4.7 bước 6): đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu và ngày bắt đầu thật của từng quỹ.");
     }
 }

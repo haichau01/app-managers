@@ -5,7 +5,8 @@ using AppManagers.Shared.Settings.Application;
 namespace AppManagers.Host;
 
 /// <summary>Use case của phần chung (đăng nhập, người dùng, cài đặt, nhật ký); module tự đăng ký use case của mình.</summary>
-internal static class SharedUseCasesSetup
+// public để test nối dịch vụ đúng như Program.cs
+public static class SharedUseCasesSetup
 {
     public static IServiceCollection AddSharedUseCases(this IServiceCollection services)
     {

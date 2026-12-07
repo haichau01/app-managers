@@ -32,19 +32,31 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
         StockDocument.PurchaseCodePrefix, StockDocument.StocktakeCodePrefix, StockDocument.OpeningCodePrefix,
     ];
 
+    public async Task<IReadOnlyDictionary<string, long>> CountAsync(CancellationToken cancellationToken)
+    {
+        var rows = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var table in Tables())
+        {
+            rows[table] = await CountRowsAsync(table, cancellationToken);
+        }
+
+        return rows;
+    }
+
     public async Task<IReadOnlyDictionary<string, long>> EraseAsync(DateOnly today, CancellationToken cancellationToken)
     {
-        var tables = ErasedEntities.Select(TableOf).ToList();
-        var erasedRows = new Dictionary<string, long>(StringComparer.Ordinal);
-        foreach (var table in tables)
-        {
-            erasedRows[table] = await CountRowsAsync(table, cancellationToken);
-        }
+        // Tên bảng lấy từ model EF, không từ người nhập, nên ghép thẳng vào câu SQL được
+        var tables = string.Join(", ", Tables());
+
+        // Khoá trước khi đếm để số dòng ghi nhật ký đúng bằng số dòng bị xoá
+        var lockTables = "LOCK TABLE " + tables + " IN ACCESS EXCLUSIVE MODE";
+        await dbContext.Database.ExecuteSqlRawAsync(lockTables, cancellationToken);
+        var erasedRows = await CountAsync(cancellationToken);
 
         // Một câu cho mọi bảng: khoá ngoại giữa các bảng này không cản. Không CASCADE: bảng giữ lại
         // (sản phẩm, khách...) mà trỏ tới bảng bị xoá thì PostgreSQL báo lỗi, không xoá lan sang.
         // Không RESTART IDENTITY: id cũ còn trong nhật ký, dùng lại sẽ trỏ nhầm sang bản ghi mới
-        var truncate = "TRUNCATE TABLE " + string.Join(", ", tables);
+        var truncate = "TRUNCATE TABLE " + tables;
         await dbContext.Database.ExecuteSqlRawAsync(truncate, cancellationToken);
 
         var now = timeProvider.GetUtcNow();
@@ -67,6 +79,8 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
 
         return erasedRows;
     }
+
+    private IEnumerable<string> Tables() => ErasedEntities.Select(TableOf);
 
     private string TableOf(Type entity) =>
         dbContext.Model.FindEntityType(entity)?.GetTableName()

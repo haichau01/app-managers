@@ -21,6 +21,24 @@ public sealed class TestDataReset(
     public const string ShopNotInitializedCode = "SHOP_NOT_INITIALIZED";
     public const string OpenSessionsExistCode = "OPEN_SESSIONS_EXIST";
 
+    /// <summary>Tên tiệm và số dòng sẽ bị xoá, để admin nhận ra đang đứng ở bộ thử hay bộ thật trước khi xác nhận.</summary>
+    public async Task<TestDataResetPreview> PreviewAsync(CancellationToken cancellationToken)
+    {
+        var shop = await shopSettings.FindViewAsync(cancellationToken)
+            ?? throw ShopNotInitialized();
+
+        var rowsToErase = new SortedDictionary<string, long>(StringComparer.Ordinal);
+        foreach (var eraser in erasers)
+        {
+            foreach (var (table, count) in await eraser.CountAsync(cancellationToken))
+            {
+                rowsToErase[table] = count;
+            }
+        }
+
+        return new TestDataResetPreview(shop.Name, rowsToErase);
+    }
+
     /// <returns>Số dòng đã xoá theo tên bảng.</returns>
     public Task<IReadOnlyDictionary<string, long>> ResetAsync(CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
@@ -28,7 +46,7 @@ public sealed class TestDataReset(
             {
                 // Khoá dòng thông tin tiệm: hai lần chạy cùng lúc thì lần sau chờ
                 var shop = await shopSettings.FindForUpdateAsync(transactionToken)
-                    ?? throw new BusinessRuleException(BusinessRuleKind.NotFound, ShopNotInitializedCode, "Chưa khởi tạo tiệm, không có dữ liệu thử để xoá.");
+                    ?? throw ShopNotInitialized();
 
                 var now = timeProvider.GetUtcNow();
                 await EnsureNobodySignedInAsync(now, transactionToken);
@@ -49,6 +67,9 @@ public sealed class TestDataReset(
             },
             cancellationToken);
 
+    private static BusinessRuleException ShopNotInitialized() =>
+        new(BusinessRuleKind.NotFound, ShopNotInitializedCode, "Chưa khởi tạo tiệm, không có dữ liệu thử để xoá.");
+
     // Mục 4.7: mọi điện thoại đồng bộ hết và đăng xuất trước. Không còn phiên chưa chắc máy đã hết đơn chờ (phiên có thể
     // kết thúc mà người bán không tự đăng xuất); đơn bán thử gửi lên sau khi xoá thì vào Chờ xử lý (4.10 quy tắc 5)
     private async Task EnsureNobodySignedInAsync(DateTimeOffset now, CancellationToken cancellationToken)
@@ -65,3 +86,5 @@ public sealed class TestDataReset(
             $"Còn người đăng nhập: {string.Join(", ", usernames)}. Đồng bộ hết đơn và đăng xuất trên mọi máy rồi chạy lại.");
     }
 }
+
+public sealed record TestDataResetPreview(string ShopName, IReadOnlyDictionary<string, long> RowsToErase);

@@ -1,4 +1,4 @@
-﻿using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Common;
 using AppManagers.Shared.Records;
 using AppManagers.Shared.Settings.Application;
