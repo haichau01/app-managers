@@ -142,6 +142,29 @@
   text-decoration: none;
 }
 
+/* Nút Tạo phiếu: dấu + trong ô tròn nhạt, bóng nhẹ cho nổi trên danh sách */
+.cashbook-new-entry {
+  gap: 0.625rem;
+  box-shadow: 0 2px 6px rgb(21 101 192 / 30%);
+  transition: background-color 0.15s;
+}
+
+.cashbook-new-entry:hover {
+  background: #0d47a1;
+}
+
+.cashbook-new-entry-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
 /* Máy tính M12: hàng đầu là kỳ, Xuất và Tạo phiếu; 4 số nằm ngang; bộ lọc gọn bên trái (M12, mục Máy tính) */
 @media (min-width: 1200px) {
   /* Tạo phiếu đứng ngay sau Xuất, không đẩy ra mép phải như trang danh sách khác */
