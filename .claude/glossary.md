@@ -66,7 +66,7 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Khái niệm | Trong code | Ghi chú |
 |---|---|---|
 | Nơi duy nhất làm tròn tiền | `MoneyRounding` | `AppManagers.Shared/Common`; nửa đồng làm tròn lên (6.1, 16.2) |
-| Giá sau giảm của sản phẩm | `ProductPricing.DiscountedPrice` | `CarWash.Domain/Catalog`; React: `discountedPrice` ở `calculations/` |
+| Giá sau giảm của hàng hoá | `ProductPricing.DiscountedPrice` | `CarWash.Domain/Catalog`; React: `discountedPrice` ở `calculations/` |
 | Tính tiền đơn (quy tắc 1–7) | `OrderPricing` | `CarWash.Domain/Sales`; React: `priceOrder` ở `calculations/orderPricing.ts` |
 | Thanh toán kết hợp, tiền thối (quy tắc 13–15) | `PaymentSettlement` | `CarWash.Domain/Sales`; React: `settlePayment` ở `calculations/paymentSettlement.ts` |
 | Kiểm tra bước 2–5 khi thanh toán (4.3) | `CheckoutPolicy` | `CarWash.Domain/Sales`; trả `Proceed`, `Replay`, `Reject` |
@@ -88,7 +88,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Chuyển thư mục cha | `Move` | `PUT /parent` | |
 | Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
-| Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái sản phẩm `ON_SALE` ↔ `DISCONTINUED` |
+| Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái hàng hoá `ON_SALE` ↔ `DISCONTINUED` |
 | Bật, tắt theo dõi kho | `StartStockTracking`, `StopStockTracking` | `/start-stock-tracking`, `/stop-stock-tracking` | M11; chỉ tắt được khi tồn bằng 0 |
 | Lưu tạm, huỷ đơn lưu tạm | `SaveDraft`, `CancelDraft` | `POST /orders/drafts`, `/cancel-draft` | Cả hai vai trò |
 | Thanh toán | `Checkout` | `POST /orders/checkout` | Cả hai vai trò; trả hoá đơn |
@@ -163,7 +163,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Lệnh `reset-password` với tên đăng nhập không có | `USER_NOT_FOUND` | `NotFound` |
 | Lệnh `reset-test-data` khi chưa chạy `init` | `SHOP_NOT_INITIALIZED` | `NotFound` |
 | Lệnh `reset-test-data` khi còn người đăng nhập (mục 4.7 bước 5) | `OPEN_SESSIONS_EXIST` | `Conflict` |
-| Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
+| Tên (tiệm, người dùng, thư mục, hàng hoá, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 | Địa chỉ tiệm quá dài | `INVALID_ADDRESS` | `Invalid` |
 | Số điện thoại tiệm quá dài hoặc có ký tự khác số, dấu cách, `+ . -`; số điện thoại khách không phải 9–11 chữ số (M04, M21) | `INVALID_PHONE` | `Invalid` |
 | Thêm người dùng với tên đăng nhập đã có (M20) | `USERNAME_TAKEN` | `Conflict` |
@@ -174,13 +174,13 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Tên thư mục trùng thư mục khác cùng cha, không phân biệt hoa thường (M10) | `CATEGORY_NAME_TAKEN` | `Conflict` |
 | Thư mục cha là thư mục con, thư mục đang có con thành con, hoặc tự làm cha mình (F39) | `INVALID_PARENT_CATEGORY` | `Invalid` |
 | Xoá thư mục còn thư mục con (M10) | `CATEGORY_HAS_CHILDREN` | `Conflict` |
-| Xoá thư mục còn sản phẩm, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
+| Xoá thư mục còn hàng hoá, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
 | Xoá thư mục đã từng có hàng bán (F04) | `CATEGORY_HAS_SALES` | `Conflict` |
-| Sản phẩm không có (M11) | `PRODUCT_NOT_FOUND` | `NotFound` |
+| Hàng hoá không có (M11) | `PRODUCT_NOT_FOUND` | `NotFound` |
 | Giá bán ngoài 0–999.999.999, giá vốn âm hoặc quá 4 số lẻ (mục 5.2, 9.3) | `INVALID_PRICE` | `Invalid` |
 | Giảm VNĐ âm hoặc lớn hơn giá bán; giảm % ngoài 0–100 hoặc quá 2 số lẻ (mục 5.2) | `INVALID_DISCOUNT` | `Invalid` |
 | Đơn vị quá 20 ký tự (mục 5.2) | `INVALID_UNIT` | `Invalid` |
-| Xoá sản phẩm đã có trong đơn, chỉ ngừng bán được (F06) | `PRODUCT_HAS_SALES` | `Conflict` |
+| Xoá hàng hoá đã có trong đơn, chỉ ngừng bán được (F06) | `PRODUCT_HAS_SALES` | `Conflict` |
 | Tắt theo dõi kho khi tồn khác 0 (M11) | `STOCK_NOT_EMPTY` | `Conflict` |
 | Quỹ, tài khoản không có (M13) | `FUND_NOT_FOUND` | `NotFound` |
 | Tên quỹ, tài khoản trùng, không phân biệt hoa thường (M13) | `FUND_NAME_TAKEN` | `Conflict` |
@@ -207,9 +207,9 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Cho phép nợ khách không có số điện thoại và biển số, xoá trống cả hai khi đang được phép nợ hoặc còn nợ (M21), hoặc ghi nợ cho khách như vậy (M06, mục 4.8) | `DEBTOR_NOT_IDENTIFIABLE` | `Invalid` |
 | Biển số quá 15 ký tự (M04, M21) | `INVALID_LICENSE_PLATE` | `Invalid` |
 | Số lượng không lớn hơn 0, quá 9.999,999 hoặc quá 3 số lẻ (mục 5.3) | `INVALID_QUANTITY` | `Invalid` |
-| Số lượng lẻ cho sản phẩm tắt "Cho phép số lượng lẻ" (F07) | `FRACTIONAL_QUANTITY_NOT_ALLOWED` | `Invalid` |
+| Số lượng lẻ cho hàng hoá tắt "Cho phép số lượng lẻ" (F07) | `FRACTIONAL_QUANTITY_NOT_ALLOWED` | `Invalid` |
 | Giảm giá dòng làm giá mới âm hoặc cao hơn đơn giá; giảm % ngoài 0–100 hoặc quá 2 số lẻ (M05) | `INVALID_LINE_DISCOUNT` | `Invalid` |
-| Đơn giá của sản phẩm nhập giá khi bán không lớn hơn 0 (M05) | `INVALID_UNIT_PRICE` | `Invalid` |
+| Đơn giá của hàng hoá nhập giá khi bán không lớn hơn 0 (M05) | `INVALID_UNIT_PRICE` | `Invalid` |
 | Giảm giá cả đơn vượt tổng thành tiền (quy tắc 4) | `ORDER_DISCOUNT_TOO_LARGE` | `Invalid` |
 | Giảm giá cả đơn âm, hoặc % ngoài 0–100, quá 2 số lẻ | `INVALID_ORDER_DISCOUNT` | `Invalid` |
 | Khoản thanh toán trái quy tắc 13–15 (M06) | `INVALID_PAYMENT` | `Invalid` |
@@ -237,7 +237,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Đơn không có | `ORDER_NOT_FOUND` | `NotFound` |
 | Lưu tạm, huỷ đơn lưu tạm khi đơn đã hoàn tất hoặc đã huỷ (N32); kèm `status` | `ORDER_NOT_DRAFT` | `Conflict` |
 | Lưu tạm với phiên bản cũ, máy khác vừa sửa (4.3 bước 5, N32) | `ORDER_VERSION_CONFLICT` | `Conflict` |
-| Dòng mới gửi đơn giá khác giá hiện tại của sản phẩm (6.1 quy tắc 11); kèm `productId` | `PRICE_CHANGED` | `Conflict` |
+| Dòng mới gửi đơn giá khác giá hiện tại của hàng hoá (6.1 quy tắc 11); kèm `productId` | `PRICE_CHANGED` | `Conflict` |
 | Mã chống trùng của đơn không phải UUID | `INVALID_CLIENT_ORDER_ID` | `Invalid` |
 | Thu ngân xem đơn ngoài phạm vi bảng 2.2 | `ORDER_NOT_VISIBLE` | `Forbidden` |
 | Thanh toán đơn đã có hoá đơn bằng mã lần thanh toán khác (4.3 bước 3); kèm `orderId`, `completedAt` | `ALREADY_PAID` | `Conflict` |
@@ -278,9 +278,9 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Đổi tên, chuyển thư mục cha, ẩn, hiện thư mục (M10) | `UPDATE_CATEGORY` |
 | Đưa thư mục lên trên hoặc xuống dưới một bậc trong nhóm cùng cha (M10, T32) | `REORDER_CATEGORY` |
 | Xoá thư mục (M10) | `DELETE_CATEGORY` |
-| Thêm sản phẩm (M11) | `CREATE_PRODUCT` |
-| Sửa sản phẩm, ngừng bán, bán lại (M11) | `UPDATE_PRODUCT` |
-| Xoá sản phẩm (M11) | `DELETE_PRODUCT` |
+| Thêm hàng hoá (M11) | `CREATE_PRODUCT` |
+| Sửa hàng hoá, ngừng bán, bán lại (M11) | `UPDATE_PRODUCT` |
+| Xoá hàng hoá (M11) | `DELETE_PRODUCT` |
 | Thêm tài khoản nhận tiền (M13) | `CREATE_FUND` |
 | Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản; sửa số dư ban đầu, ngày bắt đầu của quỹ (M13, F28) | `UPDATE_FUND` |
 | Thêm hình thức thanh toán (M20) | `CREATE_PAYMENT_METHOD` |

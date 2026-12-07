@@ -19,20 +19,20 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F01 | Đăng nhập bằng tên đăng nhập và mật khẩu; đổi mật khẩu; đăng xuất | `[ĐX]` | P1 | Sai mật khẩu không vào được; thông báo không nói rõ sai tên hay sai mật khẩu |
 | F02 | Phân quyền theo mục 2.2 | `[ĐX]` | P1 | Thu ngân không mở được màn cấm, kể cả khi gõ thẳng đường dẫn |
 
-### 5.2 Thư mục và sản phẩm/dịch vụ
+### 5.2 Thư mục và hàng hoá/dịch vụ
 
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|
 | F03 | Tạo nhiều thư mục. Có sẵn: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác | `[YC]` | P1 | Thư mục mới hiện ngay thành tab ở M03 |
-| F04 | Đổi tên, sắp xếp, ẩn thư mục; chỉ xoá thư mục trống chưa từng có hàng bán | `[ĐX]` | Đổi tên: P1; sắp xếp, ẩn, xoá: P2 | Xoá thư mục còn sản phẩm bị chặn, có giải thích. Thư mục ẩn không hiện ở M03 nhưng vẫn có trong báo cáo |
-| F05 | Nút **Thêm mới sản phẩm** trong mỗi thư mục, gồm tên, giá, giảm giá | `[YC]` | P1 | NT01 |
-| F06 | Mã tự sinh (SP000001), đơn vị, ảnh, đang bán/ngừng bán. Sản phẩm đã có trong đơn thì chỉ ngừng bán, không xoá | `[ĐX]` | P1; ảnh: P3 | Sản phẩm ngừng bán không hiện ở M03, vẫn có trong báo cáo cũ |
-| F07 | Công tắc **Cho phép số lượng lẻ**, mặc định tắt; bật sẵn cho nhớt và nước kính | `[ĐX]` | P1 | Sản phẩm tắt công tắc: nhập 1,5 bị báo lỗi |
-| F08 | Phụ thu công việc thêm, tính như một sản phẩm | `[YC]` | P1 | NT11 |
-| | Cách làm: công tắc **Nhập giá khi bán**. Giá ở sản phẩm chỉ là gợi ý; giá thật nhập trong đơn. Mỗi lần bấm + tạo một dòng riêng | `[ĐX]` | P1 | NT11 |
-| F09 | Mở quản lý thư mục và thêm sản phẩm ngay từ màn tạo đơn; lưu xong quay lại đúng đơn. Chỉ chủ tiệm thấy (B3) | `[YC]`; giới hạn quyền `[ĐX]` | P1 | Đơn đang có 2 dòng, thêm sản phẩm xong vẫn còn đủ 2 dòng |
+| F04 | Đổi tên, sắp xếp, ẩn thư mục; chỉ xoá thư mục trống chưa từng có hàng bán | `[ĐX]` | Đổi tên: P1; sắp xếp, ẩn, xoá: P2 | Xoá thư mục còn hàng hoá bị chặn, có giải thích. Thư mục ẩn không hiện ở M03 nhưng vẫn có trong báo cáo |
+| F05 | Nút **Thêm mới hàng hoá** trong mỗi thư mục, gồm tên, giá, giảm giá | `[YC]` | P1 | NT01 |
+| F06 | Mã tự sinh (SP000001), đơn vị, ảnh, đang bán/ngừng bán. Hàng hoá đã có trong đơn thì chỉ ngừng bán, không xoá | `[ĐX]` | P1; ảnh: P3 | Hàng hoá ngừng bán không hiện ở M03, vẫn có trong báo cáo cũ |
+| F07 | Công tắc **Cho phép số lượng lẻ**, mặc định tắt; bật sẵn cho nhớt và nước kính | `[ĐX]` | P1 | Hàng hoá tắt công tắc: nhập 1,5 bị báo lỗi |
+| F08 | Phụ thu công việc thêm, tính như một hàng hoá | `[YC]` | P1 | NT11 |
+| | Cách làm: công tắc **Nhập giá khi bán**. Giá ở hàng hoá chỉ là gợi ý; giá thật nhập trong đơn. Mỗi lần bấm + tạo một dòng riêng | `[ĐX]` | P1 | NT11 |
+| F09 | Mở quản lý thư mục và thêm hàng hoá ngay từ màn tạo đơn; lưu xong quay lại đúng đơn. Chỉ chủ tiệm thấy (B3) | `[YC]`; giới hạn quyền `[ĐX]` | P1 | Đơn đang có 2 dòng, thêm hàng hoá xong vẫn còn đủ 2 dòng |
 
-**Quy tắc nhập sản phẩm:**
+**Quy tắc nhập hàng hoá:**
 
 | Trường | Bắt buộc | Quy tắc |
 |---|---|---|
@@ -51,7 +51,7 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|
 | F10 | Nút **Tạo đơn hàng** nổi bật; menu có tab thư mục, tìm kiếm, tên, giá, nút + | `[YC][ẢNH]` | P1 | Tìm không dấu "nhot" ra "Nhớt" |
-| F11 | Khi chọn sản phẩm, giảm giá hiện ra và chỉnh riêng cho đơn đó; theo VNĐ hoặc %; nhập giá mới thì tự tính mức giảm | `[YC][ẢNH]` | P1 | NT03 |
+| F11 | Khi chọn hàng hoá, giảm giá hiện ra và chỉnh riêng cho đơn đó; theo VNĐ hoặc %; nhập giá mới thì tự tính mức giảm | `[YC][ẢNH]` | P1 | NT03 |
 | F12 | Nhập số lượng lẻ như 5.5 hoặc 5,5; hiển thị 5,5 | `[YC]`; chi tiết `[ĐX]` | P1 | NT02 |
 | F13 | Ghi chú từng dòng; giảm giá cả đơn (VNĐ hoặc %); biển số, tên, số điện thoại khách không bắt buộc | `[ĐX]` | P1 | Để trống tên khách thì hiện "Khách lẻ" |
 | F14 | Lưu tạm, mở lại để thêm hàng hoặc thu tiền | `[ĐX]` | P1 | Mở lại trên điện thoại khác thấy đủ dòng và đúng giá cũ |
@@ -69,7 +69,7 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 
 - Nút −/+ thay đổi 1 đơn vị: 5,5 bấm − thành 4,5. Nếu kết quả không lớn hơn 0 thì nút − mờ đi; muốn bỏ dòng thì bấm Xoá dòng.
 - Tối đa 9.999,999.
-- Bấm + lần nữa ở M03 với sản phẩm đã có trong đơn: tăng số lượng dòng đó thêm 1. Riêng sản phẩm nhập giá khi bán luôn tạo dòng mới.
+- Bấm + lần nữa ở M03 với hàng hoá đã có trong đơn: tăng số lượng dòng đó thêm 1. Riêng hàng hoá nhập giá khi bán luôn tạo dòng mới.
 
 ### 5.4 Thanh toán
 
@@ -106,8 +106,8 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|
-| F30 | Báo cáo theo thư mục; bấm thư mục ra sản phẩm | `[YC]` | P1 | NT05, NT06 |
-| F31 | Báo cáo theo hàng hoá, mở được trực tiếp; bấm sản phẩm ra hoá đơn | `[YC]` | P1 | NT05, NT06 |
+| F30 | Báo cáo theo thư mục; bấm thư mục ra hàng hoá | `[YC]` | P1 | NT05, NT06 |
+| F31 | Báo cáo theo hàng hoá, mở được trực tiếp; bấm hàng hoá ra hoá đơn | `[YC]` | P1 | NT05, NT06 |
 | F32 | Hoá đơn chứa một hàng hoá; chỉ tính phần tiền của hàng hoá đó | `[YC]`; cách tính `[ĐX]` | P1 | NT06 |
 | | Bấm hoá đơn mở chi tiết; giữ thời gian, hiện đường dẫn; bấm tiêu đề cột để sắp xếp | `[ĐX]` | P1; sắp xếp: P2 | NT06 |
 | F33 | Xuất báo cáo doanh thu ra Excel và PDF | `[ĐX]` | P2 | Số liệu khớp màn hình cùng bộ lọc |
@@ -127,17 +127,17 @@ Mã NT01–NT26 trỏ tới danh sách nghiệm thu ở mục 5.9.
 
 | Mã | Tiêu chí |
 |---|---|
-| NT01 | Tạo thư mục, thêm sản phẩm có tên, giá, giảm giá; sản phẩm xuất hiện ngay ở màn tạo đơn |
+| NT01 | Tạo thư mục, thêm hàng hoá có tên, giá, giảm giá; hàng hoá xuất hiện ngay ở màn tạo đơn |
 | NT02 | Nhập 5.5 hoặc 5,5 lít đều hiểu là năm lít rưỡi và tính đúng tiền |
-| NT03 | Chỉnh giảm giá trong đơn không làm đổi giá gốc của sản phẩm |
+| NT03 | Chỉnh giảm giá trong đơn không làm đổi giá gốc của hàng hoá |
 | NT04 | Đơn mẫu ở mục 6.2 ra đúng toàn bộ con số, kể cả khi trả bằng hai hình thức |
 | NT05 | Tổng ở đầu danh sách hoá đơn (không tìm, không lọc thêm) khớp báo cáo theo thư mục và theo hàng hoá cùng thời gian |
-| NT06 | Đi được thư mục → sản phẩm → hoá đơn → chi tiết; không mất bộ lọc thời gian; tổng các cấp khớp nhau |
+| NT06 | Đi được thư mục → hàng hoá → hoá đơn → chi tiết; không mất bộ lọc thời gian; tổng các cấp khớp nhau |
 | NT07 | Cuối kỳ tiền mặt + cuối kỳ tài khoản = cuối kỳ tổng quỹ; file xuất khớp màn hình |
 | NT08 | Chọn một ngày trong quá khứ thì danh sách và tổng số đều đổi theo |
 | NT09 | Huỷ hoá đơn làm doanh thu và quỹ thay đổi đúng quy tắc 12 và ví dụ 6.4 |
-| NT10 | Đổi tên, giá hoặc thư mục của sản phẩm không làm thay đổi báo cáo của các kỳ trước khi đổi |
-| NT11 `[ĐX]` | Thêm "Công việc phát sinh" 2 lần với giá 50.000đ và 30.000đ: đơn có 2 dòng riêng, tổng 80.000đ; giá gợi ý của sản phẩm không đổi |
+| NT10 | Đổi tên, giá hoặc thư mục của hàng hoá không làm thay đổi báo cáo của các kỳ trước khi đổi |
+| NT11 `[ĐX]` | Thêm "Công việc phát sinh" 2 lần với giá 50.000đ và 30.000đ: đơn có 2 dòng riêng, tổng 80.000đ; giá gợi ý của hàng hoá không đổi |
 | NT12 `[ĐX]` | Tiền mặt và tài khoản của ví dụ 6.3 ra đúng con số sau khi chuyển quỹ |
 | NT13 `[ĐX]` | Huỷ và tạo lại đơn mẫu: hoá đơn cũ Đã huỷ; đơn lưu tạm mới đủ 2 dòng, đúng giá và giảm giá. Thanh toán lại cùng ngày, cùng hình thức: doanh thu ngày vẫn là 1.500.000đ, cuối kỳ từng quỹ không đổi |
 | NT14 `[ĐX]` | Hai máy mở cùng một đơn lưu tạm và cùng bấm Hoàn tất: đúng 1 hoá đơn, 1 bộ phiếu thu; máy còn lại báo "Đơn đã được thu tiền trên máy khác", không hiện Thanh toán thành công |
@@ -160,7 +160,7 @@ Chủ tiệm xác nhận cần ở Q4, Q7, Q8. Phần chi tiết cách làm là 
 
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|
-| F39 | Thư mục con, tối đa 2 cấp. Sản phẩm đặt ở thư mục cha hoặc con đều được | `[YC]`; 2 cấp `[ĐX]` | P1 | NT15 |
+| F39 | Thư mục con, tối đa 2 cấp. Hàng hoá đặt ở thư mục cha hoặc con đều được | `[YC]`; 2 cấp `[ĐX]` | P1 | NT15 |
 | F40 | Danh sách khách hàng: thêm, sửa tên, số điện thoại, biển số, cho phép nợ | `[ĐX]` để phục vụ F41 | P1 | Tìm được khách theo tên, số điện thoại hoặc biển số. Sửa khách không đổi thông tin trên đơn cũ |
 | F41 | Ghi nợ một phần hoặc toàn bộ hoá đơn | `[YC]` | P1 | NT16, NT17 |
 | F42 | Thu nợ nhiều lần; huỷ phiếu thu nợ kèm lý do | `[YC]` | P1 | NT16, NT19 |
@@ -190,7 +190,7 @@ Dùng thống nhất ở mọi màn hình và file xuất. Máy chủ luôn tín
 1. Giảm giá dòng tính trên **một đơn vị**. Giá mới = đơn giá − mức giảm. Giảm theo % thì làm tròn giá mới.
    - Giá mới từ 0 đến đơn giá, không được cao hơn đơn giá.
    - Nếu người dùng nhập giá mới, giá mới là chuẩn; phần trăm hiển thị làm tròn 2 số lẻ. Ví dụ 100.000đ còn 66.667đ hiện "≈33,33%".
-   - Sản phẩm **nhập giá khi bán**: giá nhập trong đơn là đơn giá của dòng, rồi áp dụng các quy tắc như thường.
+   - Hàng hoá **nhập giá khi bán**: giá nhập trong đơn là đơn giá của dòng, rồi áp dụng các quy tắc như thường.
 2. Giá trị niêm yết của dòng = làm tròn(số lượng × đơn giá).
 3. Thành tiền dòng = làm tròn(số lượng × giá mới).
 4. Khách phải trả = tổng thành tiền − giảm giá cả đơn; không được âm.
@@ -238,7 +238,7 @@ Dùng thống nhất ở mọi màn hình và file xuất. Máy chủ luôn tín
 
 19. Giá trị đơn trung bình = doanh thu thuần ÷ số hoá đơn, làm tròn. Không có hoá đơn thì hiện 0đ.
 20. SL bán ở dòng tổng là phép cộng đơn thuần, kể cả khác đơn vị (1 lần + 5,5 lít = 6,5), giống báo cáo tham chiếu.
-21. Gộp báo cáo theo mã thư mục và mã sản phẩm đã lưu trong dòng hàng. Tên hiển thị là tên ở lần bán cuối trong kỳ (B8).
+21. Gộp báo cáo theo mã thư mục và mã hàng hoá đã lưu trong dòng hàng. Tên hiển thị là tên ở lần bán cuối trong kỳ (B8).
 
 ### 6.2 Ví dụ 1: đơn mẫu
 

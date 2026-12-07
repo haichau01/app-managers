@@ -75,6 +75,8 @@ Hiện M08 chỉ 4 dòng một trang, M12 5 dòng, ở màn 800 px cao. Tài li�
 - **Q2.** Menu "Sản phẩm" nhưng báo cáo ghi "Theo hàng hoá". Có đổi một chữ cho thống nhất không? (Tên M16 trong tài liệu là "hàng hoá".)
 - **Q3.** Biểu tượng cho menu dưới (A2): đồng ý thêm không? Cần một bộ biểu tượng; trang Cài đặt đã có biểu tượng SVG tự vẽ, có thể dùng cùng cách, không thêm thư viện.
 
+**Trả lời ngày 07/12/2026** (tài liệu 1.29): Q1 nút Tạo đơn màu cam ở mọi nơi, máy tính bỏ nút lớn ở M02. Q2 đổi "sản phẩm" thành "hàng hoá" trong tài liệu và giao diện. Q3 có biểu tượng cho menu dưới.
+
 ## E. Kế hoạch sửa
 
 Mỗi đợt nhỏ, app vẫn chạy; mỗi việc một commit `💄` hoặc `🐛`, chụp lại ảnh 360 px, 130%, 1.280 px để so.

@@ -209,7 +209,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | dang_an | có/không | Có | Mặc định không |
 | mang_kinh_doanh | chuỗi 30 | Có | Mặc định RUA_XE, xem 9.4 |
 
-**san_pham: Sản phẩm/dịch vụ**
+**san_pham: Hàng hoá/dịch vụ**
 
 | Trường | Kiểu | BB | Ghi chú |
 |---|---|:---:|---|
@@ -239,7 +239,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ma_hoa_don | chuỗi 20 | Không | HD000001, có khi hoàn tất, không trùng |
 | trang_thai | LUU_TAM / HOAN_TAT / DA_HUY | Có | |
 | bien_so, ten_khach, dien_thoai | chuỗi 15 / 100 / 11 | Không | |
-| ten_khach_khong_dau | chuỗi 100 | Không | Như `ten_khong_dau` của sản phẩm; dùng để tìm ở M08 |
+| ten_khach_khong_dau | chuỗi 100 | Không | Như `ten_khong_dau` của hàng hoá; dùng để tìm ở M08 |
 | tong_niem_yet, tong_thanh_tien | bigint | Có | |
 | kieu_giam_don | VND / PHAN_TRAM | Không | |
 | giam_don_phan_tram | decimal(5,2) | Không | |
@@ -338,7 +338,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | Trường | Kiểu | BB | Ghi chú |
 |---|---|:---:|---|
 | ten | chuỗi 100 | Có |  |
-| ten_khong_dau | chuỗi 100 | Có | Như ở bảng sản phẩm |
+| ten_khong_dau | chuỗi 100 | Có | Như ở bảng hàng hoá |
 | dien_thoai, bien_so | chuỗi 11 / 15 | Không | Cho phép nợ thì cần ít nhất một trong hai |
 | cho_phep_no | có/không | Có | Mặc định không |
 | dang_dung | có/không | Có |  |
@@ -441,9 +441,9 @@ Chỉ thêm, không sửa, không xoá.
 
 **Hình thức và quỹ:** Tiền mặt, Chuyển khoản; 1 quỹ Tiền mặt. Chưa có tài khoản, chủ tiệm tự thêm.
 
-**Sản phẩm mẫu.** Giá là giá bình quân suy ra từ ảnh 11; **chủ tiệm phải kiểm tra trước khi dùng thật**.
+**Hàng hoá mẫu.** Giá là giá bình quân suy ra từ ảnh 11; **chủ tiệm phải kiểm tra trước khi dùng thật**.
 
-| Thư mục | Sản phẩm/dịch vụ | Giá | Đơn vị | SL lẻ | Nhập giá khi bán |
+| Thư mục | Hàng hoá/dịch vụ | Giá | Đơn vị | SL lẻ | Nhập giá khi bán |
 |---|---|---:|---|:---:|:---:|
 | Rửa xe | Trọn gói 4 | 80.000đ | lần | – | – |
 | Rửa xe | Trọn gói 4 Taxi | 60.000đ | lần | – | – |
@@ -463,7 +463,7 @@ Chỉ thêm, không sửa, không xoá.
 | Dịch vụ khác | Công việc phát sinh | 10.000đ (gợi ý) | lần | – | Có |
 
 - **"Dịch vụ khác" 10.000đ** trong ảnh 11 nằm ở nhóm Rửa xe. Theo câu trả lời A3, `[ĐX]` đưa nó sang thư mục Dịch vụ khác và đặt tên "Công việc phát sinh" để không trùng tên thư mục.
-- Sản phẩm chưa có giá thì để **Ngừng bán** cho đến khi chủ tiệm nhập giá.
+- Hàng hoá chưa có giá thì để **Ngừng bán** cho đến khi chủ tiệm nhập giá.
 - Nhớt (lít) và Nước kính là hàng có tồn kho, nhưng nạp sẵn với theo dõi tồn kho **tắt**. Khi có phần kho (giai đoạn 3), chủ tiệm bật theo dõi và nhập tồn, giá vốn ban đầu. *(Sửa ở 1.11, trước là bật sẵn)*
 - Còn 2 dịch vụ rửa xe bị khuất trong ảnh 11 (tổng 3 lần bán, 70.000đ) chưa biết tên.
 

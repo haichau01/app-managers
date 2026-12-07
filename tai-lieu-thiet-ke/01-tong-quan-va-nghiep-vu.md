@@ -8,7 +8,7 @@
 
 ### 1.1 App dùng để làm gì
 
-App giúp tiệm rửa xe tạo đơn, thu tiền, theo dõi quỹ và xem doanh thu. Tiệm bán cả **dịch vụ** (rửa xe, vá vỏ...) và **hàng hoá** (nhớt, nước kính, phụ tùng...). Trong tài liệu, cả hai gọi chung là **sản phẩm/dịch vụ**.
+App giúp tiệm rửa xe tạo đơn, thu tiền, theo dõi quỹ và xem doanh thu. Tiệm bán cả **dịch vụ** (rửa xe, vá vỏ...) và **hàng hoá** (nhớt, nước kính, phụ tùng...). Trong tài liệu, cả hai gọi chung là **hàng hoá/dịch vụ**.
 
 App là **web app**: mở bằng trình duyệt, dùng chung cho điện thoại và máy tính, cài được biểu tượng ra màn hình chính như app thường.
 
@@ -19,9 +19,9 @@ App là **web app**: mở bằng trình duyệt, dùng chung cho điện thoại
 | # | Mục tiêu | Cách nhận biết đạt |
 |---|---|---|
 | 1 | Tạo đơn và thu tiền nhanh | Đơn 1 dịch vụ, trả đủ tiền mặt: không quá 5 lần chạm từ lúc bấm Tạo đơn |
-| 2 | Tự quản lý thư mục, sản phẩm/dịch vụ và giá | Chủ tiệm tự làm, không cần lập trình viên |
+| 2 | Tự quản lý thư mục, hàng hoá/dịch vụ và giá | Chủ tiệm tự làm, không cần lập trình viên |
 | 3 | Biết trong ngày có đơn nào, doanh thu và quỹ bao nhiêu | Xem được trên điện thoại, số liệu cập nhật ngay sau khi thu tiền |
-| 4 | Xem doanh thu từ thư mục → sản phẩm → hoá đơn | Tổng các cấp khớp nhau |
+| 4 | Xem doanh thu từ thư mục → hàng hoá → hoá đơn | Tổng các cấp khớp nhau |
 
 Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng khi đang làm việc, không đưa vào tính năng không cần.
 
@@ -29,7 +29,7 @@ Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng 
 
 | Từ | Nghĩa |
 |---|---|
-| Thư mục | Nhóm sản phẩm/dịch vụ, ví dụ Rửa xe, Nhớt |
+| Thư mục | Nhóm hàng hoá/dịch vụ, ví dụ Rửa xe, Nhớt |
 | Đơn hàng | Một lần bán cho khách, ở bất kỳ trạng thái nào |
 | Đơn lưu tạm | Đơn hàng chưa thu tiền, ví dụ xe đang rửa |
 | Hoá đơn | Đơn hàng **đã hoàn tất**: khách trả đủ, hoặc còn nợ một phần hay toàn bộ. Đây không phải hoá đơn điện tử hay hoá đơn thuế |
@@ -74,8 +74,8 @@ Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng 
 | # | Nội dung | Quyết định | Mức |
 |---|---|---|---|
 | A1 | Phạm vi quỹ và cà phê | Quỹ **chỉ tính cho rửa xe**, không tính cà phê. Sau này có thể làm thêm app quản lý cà phê hoặc bán thiết bị gia dụng; hiện tại không làm | Đã trả lời |
-| A2 | Nước kính | Là **một loại sản phẩm bán** | Đã trả lời |
-| A3 | Phụ thu | Là việc sửa thêm hoặc làm thêm theo yêu cầu của khách; tính tiền **như một sản phẩm** | Đã trả lời |
+| A2 | Nước kính | Là **một loại hàng hoá bán** | Đã trả lời |
+| A3 | Phụ thu | Là việc sửa thêm hoặc làm thêm theo yêu cầu của khách; tính tiền **như một hàng hoá** | Đã trả lời |
 | A4 | Dữ liệu cũ | Chỉ nhập **số dư quỹ ban đầu**. Chuyển dữ liệu cũ từ Excel hoặc hoá đơn: có thể làm sau | Đã trả lời |
 | Q1 | "Tự tạo được" là gì | Tự tạo cả hình thức thanh toán và tài khoản | Theo đề xuất |
 | Q2 | Trả một phần tiền mặt, một phần chuyển khoản | Có | Theo đề xuất |
@@ -108,13 +108,13 @@ Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng 
 |---|---|
 | B1 | Bấm + là thêm ngay vào đơn; dòng hàng hiện luôn ô giảm giá, chạm để sửa |
 | B2 | Hình thức loại tiền mặt vào quỹ tiền mặt; loại chuyển khoản được chọn tài khoản, có sẵn mặc định |
-| B3 | Chỉ chủ tiệm thấy nút quản lý thư mục và thêm sản phẩm trong màn tạo đơn |
+| B3 | Chỉ chủ tiệm thấy nút quản lý thư mục và thêm hàng hoá trong màn tạo đơn |
 | B4 | Thu ngân luôn thấy mọi đơn lưu tạm, kể cả của ngày trước |
 | B5 | Thu ngân thấy tổng doanh thu hôm nay; không thấy Tuần này, Tháng này |
 | B6 | Hoá đơn tính theo lúc hoàn tất, kể cả còn nợ; đơn lưu tạm ở tab riêng, không cộng vào tổng |
 | B7 | Lọc theo hình thức thanh toán: đơn trả kết hợp vẫn hiện, ghi rõ phần tiền của hình thức đang lọc |
-| B8 | Đổi tên thư mục/sản phẩm: báo cáo gộp theo mã, hiện tên ở lần bán cuối trong kỳ |
-| B9 | Đơn lưu tạm giữ giá lúc thêm sản phẩm vào đơn |
+| B8 | Đổi tên thư mục/hàng hoá: báo cáo gộp theo mã, hiện tên ở lần bán cuối trong kỳ |
+| B9 | Đơn lưu tạm giữ giá lúc thêm hàng hoá vào đơn |
 | B10 | Nhập giá mới thì giá mới là chuẩn; phần trăm chỉ để hiển thị |
 | B11 | Đơn 0đ vẫn hoàn tất được, không tạo phiếu thu |
 | B12 | Phiếu thu/chi nhập sai thì huỷ kèm lý do, không xoá |
@@ -124,12 +124,12 @@ Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng 
 ### 1.7 Cách hiểu câu trả lời A1–A3 (cần bạn xem lại)
 
 1. **A1 → tiền rửa xe cần để riêng.** App chỉ biết tiền rửa xe. Nếu dùng chung két hoặc tài khoản ngân hàng với cà phê, số dư trong app sẽ **không bằng** số tiền thực tế trong két hoặc tài khoản đó. Nên dùng két riêng và tài khoản riêng.
-2. **A2 → "Nước kính" là sản phẩm, không phải thư mục.** 8 thư mục chủ tiệm đưa được giữ nguyên. `[ĐX]` Sản phẩm mẫu "Nước kính" tạm đặt trong thư mục **Nước mát**, bật số lượng lẻ. Chủ tiệm tự chuyển thư mục hoặc tạo thư mục riêng được.
-3. **A3 → thêm công tắc "Nhập giá khi bán".** Tiền phụ thu mỗi lần một khác, còn sản phẩm thường có giá cố định. `[ĐX]` Sản phẩm bật công tắc này sẽ cho nhập giá ngay trong đơn, kèm nội dung công việc. Chi tiết ở F08.
+2. **A2 → "Nước kính" là hàng hoá, không phải thư mục.** 8 thư mục chủ tiệm đưa được giữ nguyên. `[ĐX]` Hàng hoá mẫu "Nước kính" tạm đặt trong thư mục **Nước mát**, bật số lượng lẻ. Chủ tiệm tự chuyển thư mục hoặc tạo thư mục riêng được.
+3. **A3 → thêm công tắc "Nhập giá khi bán".** Tiền phụ thu mỗi lần một khác, còn hàng hoá thường có giá cố định. `[ĐX]` Hàng hoá bật công tắc này sẽ cho nhập giá ngay trong đơn, kèm nội dung công việc. Chi tiết ở F08.
 
 ### 1.8 Phạm vi
 
-**Có ở bản đầu:** bán khi mất mạng, thư mục con, khách hàng và công nợ, tồn kho và giá vốn, đăng nhập và phân quyền, thư mục và sản phẩm, tạo đơn, thanh toán, danh sách đơn, sổ quỹ, báo cáo 3 cấp, xuất và in báo cáo, cài đặt.
+**Có ở bản đầu:** bán khi mất mạng, thư mục con, khách hàng và công nợ, tồn kho và giá vốn, đăng nhập và phân quyền, thư mục và hàng hoá, tạo đơn, thanh toán, danh sách đơn, sổ quỹ, báo cáo 3 cấp, xuất và in báo cáo, cài đặt.
 
 **Không có ở bản đầu:** cà phê, bán thiết bị gia dụng, chuyển dữ liệu cũ, nợ nhà cung cấp, định mức vật tư cho dịch vụ, nhiều chi nhánh, bán online, vay vốn, chat AI, kế toán thuế, hoá đơn điện tử, tích điểm, trả hàng từng phần, sơ đồ khoang, in hoá đơn, mã QR.
 
@@ -170,7 +170,7 @@ Mỗi người dùng một tài khoản riêng để biết ai đã tạo hoặc
 | Giá vốn, lợi nhuận, nhập hàng, kiểm kho | Có | Không |
 | Bán khi mất mạng | Có | Có |
 | Xử lý đơn đồng bộ bị vướng, gửi hộ đơn chờ của người khác (mục 4.10) | Có | Không |
-| Thêm, sửa thư mục và sản phẩm | Có | Không |
+| Thêm, sửa thư mục và hàng hoá | Có | Không |
 | Sổ quỹ, phiếu thu/chi, chuyển quỹ | Có | Không |
 | Báo cáo, xuất và in báo cáo | Có | Không |
 | Cài đặt tiệm, người dùng, hình thức thanh toán, tài khoản | Có | Không |
@@ -188,7 +188,7 @@ Mỗi người dùng một tài khoản riêng để biết ai đã tạo hoặc
 ```mermaid
 flowchart TD
     M01["M01 Đăng nhập"] --> M02["M02 Tổng quan"]
-    M02 --> M03["M03 Chọn sản phẩm/dịch vụ"]
+    M02 --> M03["M03 Chọn hàng hoá/dịch vụ"]
     M02 --> M08["M08 Danh sách đơn hàng"]
     M02 --> M12["M12 Sổ quỹ"]
     M02 --> THEM["Thêm"]
@@ -207,7 +207,7 @@ flowchart TD
     M12 --> M14["M14 Phiếu thu/chi/chuyển quỹ"]
 
     THEM --> M10["M10 Quản lý thư mục"]
-    THEM --> M11["M11 Sản phẩm"]
+    THEM --> M11["M11 Hàng hoá"]
     THEM --> M15["M15 Báo cáo theo thư mục"]
     THEM --> M16["M16 Báo cáo theo hàng hoá"]
     THEM --> M20["M20 Cài đặt"]
@@ -231,8 +231,8 @@ M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuấ
 | Thiết bị | Chủ tiệm | Thu ngân |
 |---|---|---|
 | Điện thoại, menu dưới | Tổng quan · Đơn hàng · **Tạo đơn** (nút giữa) · Sổ quỹ · Thêm | Tổng quan · Đơn hàng · **Tạo đơn** · Khách hàng · Tài khoản tôi |
-| Mục "Thêm" | Thư mục, Sản phẩm, Khách hàng, Tồn kho, Báo cáo, Cài đặt, Đổi mật khẩu, Đăng xuất | Không có |
-| Máy tính, menu ngang | Tổng quan · Đơn hàng · Sản phẩm · Tồn kho · Khách hàng · Sổ quỹ · Báo cáo · nút **Tạo đơn hàng** · nút tài khoản (có Cài đặt) *(Sửa ở 1.28)* | Tổng quan · Đơn hàng · Khách hàng · nút **Tạo đơn hàng** · nút tài khoản |
+| Mục "Thêm" | Thư mục, Hàng hoá, Khách hàng, Tồn kho, Báo cáo, Cài đặt, Đổi mật khẩu, Đăng xuất | Không có |
+| Máy tính, menu ngang | Tổng quan · Đơn hàng · Hàng hoá · Tồn kho · Khách hàng · Sổ quỹ · Báo cáo · nút **Tạo đơn hàng** · nút tài khoản (có Cài đặt) *(Sửa ở 1.28)* | Tổng quan · Đơn hàng · Khách hàng · nút **Tạo đơn hàng** · nút tài khoản |
 
 Nút tài khoản trên máy tính nằm ở góc phải, gồm hình tròn có chữ cái đầu của tên, tên và dấu ▾, ví dụ "(L) Lan ▾". Bấm vào mở họ tên đầy đủ, vai trò, Cài đặt (chỉ chủ tiệm), Đổi mật khẩu, Đăng xuất. *(Vai trò và Cài đặt thêm ở 1.28 để menu ngang gọn hơn.)* *(Thêm ở 1.15, thay mục "Tài khoản tôi" của thu ngân trên máy tính. Vì sao: menu ngang của chủ tiệm không có chỗ cho Đổi mật khẩu, Đăng xuất; cả hai vai trò dùng cùng một nút để dễ nhận ra ai đang đăng nhập.)* Trên điện thoại, đầu trang "Thêm" và "Tài khoản tôi" ghi "Đang đăng nhập" kèm họ tên đầy đủ *(Thêm ở 1.15)*.
 
@@ -242,7 +242,7 @@ Ngoài nút tài khoản, mọi chỗ ghi người (người tạo, người thu
 
 ### 3.3 Quy tắc quay lại
 
-- Đi từ M03 sang M10/M11 rồi lưu: quay về **đúng đơn đang nhập**, đúng tab thư mục vừa dùng; sản phẩm mới hiện ngay trong danh sách.
+- Đi từ M03 sang M10/M11 rồi lưu: quay về **đúng đơn đang nhập**, đúng tab thư mục vừa dùng; hàng hoá mới hiện ngay trong danh sách.
 - Đi xuống và quay lại trong báo cáo: giữ khoảng thời gian, cách sắp xếp và vị trí cuộn.
 - Đang ở M03–M06 mà rời đi: đơn đang nhập được giữ trên máy đó. Lần sau bấm Tạo đơn, app hỏi: **Tiếp tục đơn đang nhập** hoặc **Bỏ và tạo đơn mới**.
 - **Đăng xuất** `[ĐX]` (N28): còn đơn đang nhập thì app hỏi Lưu tạm / Bỏ đơn / Ở lại (ngoại tuyến không có Lưu tạm). Còn đơn chờ đồng bộ hoặc đơn đang chờ xác nhận thì chưa đăng xuất được. Đăng xuất xong thì xoá dữ liệu bán hàng trên máy.
@@ -277,8 +277,8 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    A["Bấm Tạo đơn hàng"] --> B["Chọn thư mục, bấm + ở sản phẩm"]
-    B --> C{"Sản phẩm bật<br/>Nhập giá khi bán?"}
+    A["Bấm Tạo đơn hàng"] --> B["Chọn thư mục, bấm + ở hàng hoá"]
+    B --> C{"Hàng hoá bật<br/>Nhập giá khi bán?"}
     C -- "Có" --> D["Nhập giá và nội dung công việc"]
     C -- "Không" --> E["Thêm ngay, áp giảm giá mặc định"]
     D --> F["Giỏ hàng"]
@@ -389,7 +389,7 @@ flowchart LR
     C2 --> D
 ```
 
-Khoảng thời gian được giữ ở mọi cấp. Đi qua thư mục nào thì cấp 3 chỉ lấy các lần bán **thuộc thư mục đó lúc bán**. Vì vậy tổng luôn khớp, kể cả khi sản phẩm đã chuyển sang thư mục khác.
+Khoảng thời gian được giữ ở mọi cấp. Đi qua thư mục nào thì cấp 3 chỉ lấy các lần bán **thuộc thư mục đó lúc bán**. Vì vậy tổng luôn khớp, kể cả khi hàng hoá đã chuyển sang thư mục khác.
 
 ### 4.6 Luồng phụ thu công việc thêm
 
@@ -397,16 +397,16 @@ Khoảng thời gian được giữ ở mọi cấp. Đi qua thư mục nào th�
 2. Mở đơn lưu tạm của xe, hoặc đơn đang nhập.
 3. Vào thư mục **Dịch vụ khác**, bấm + ở "Công việc phát sinh".
 4. Nhập giá, ví dụ 50.000đ, và nội dung, ví dụ "Thay bóng đèn".
-5. Dòng này tính vào đơn, doanh thu và báo cáo như mọi sản phẩm khác.
+5. Dòng này tính vào đơn, doanh thu và báo cáo như mọi hàng hoá khác.
 
 ### 4.7 Luồng bắt đầu sử dụng
 
 1. Đăng nhập chủ tiệm, nhập tên tiệm.
-2. Tạo tài khoản nhận tiền; kiểm tra 8 thư mục, giá mẫu; bổ sung sản phẩm còn thiếu.
+2. Tạo tài khoản nhận tiền; kiểm tra 8 thư mục, giá mẫu; bổ sung hàng hoá còn thiếu.
    Bật theo dõi tồn kho cho hàng hoá; tồn ban đầu ở bước này là số thử.
 3. Tạo tài khoản cho thu ngân.
 4. Nhập số dư thử, bán thử vài đơn, huỷ thử, đối chiếu doanh thu và quỹ.
-5. `[ĐX]` Người vận hành máy chủ **xoá dữ liệu thử một lần**: đơn hàng, khoản thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu và biến động kho, đơn chờ xử lý; đưa số dư, tồn và giá vốn của hàng theo dõi kho về 0 và các dãy mã đơn, hoá đơn, phiếu về đầu. Giữ lại thư mục, sản phẩm, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký. Trước đó mọi điện thoại phải đồng bộ hết và đăng xuất. Sao lưu trước khi xoá. App **không có nút** cho việc này, để tránh xoá nhầm khi đã dùng thật. Lệnh in tên tiệm, tên cơ sở dữ liệu, số hoá đơn sẽ xoá và bắt gõ lại tên cơ sở dữ liệu. Đơn bán thử còn sót trên máy, gửi lên sau khi xoá, vào Chờ xử lý (mục 4.10). *(Thêm ở 1.27)*
+5. `[ĐX]` Người vận hành máy chủ **xoá dữ liệu thử một lần**: đơn hàng, khoản thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu và biến động kho, đơn chờ xử lý; đưa số dư, tồn và giá vốn của hàng theo dõi kho về 0 và các dãy mã đơn, hoá đơn, phiếu về đầu. Giữ lại thư mục, hàng hoá, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký. Trước đó mọi điện thoại phải đồng bộ hết và đăng xuất. Sao lưu trước khi xoá. App **không có nút** cho việc này, để tránh xoá nhầm khi đã dùng thật. Lệnh in tên tiệm, tên cơ sở dữ liệu, số hoá đơn sẽ xoá và bắt gõ lại tên cơ sở dữ liệu. Đơn bán thử còn sót trên máy, gửi lên sau khi xoá, vào Chờ xử lý (mục 4.10). *(Thêm ở 1.27)*
 6. Đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu thật và ngày bắt đầu của từng quỹ, rồi bắt đầu bán.
 
 ### 4.8 Luồng khách nợ `[YC]`, chi tiết `[ĐX]`
@@ -464,10 +464,10 @@ flowchart TD
 
 | Làm được | Không làm được |
 |---|---|
-| Tạo đơn mới từ danh sách sản phẩm và giá đã tải | Ghi nợ, thu nợ |
+| Tạo đơn mới từ danh sách hàng hoá và giá đã tải | Ghi nợ, thu nợ |
 | Thu đủ tiền mặt, chuyển khoản hoặc kết hợp | Huỷ hoá đơn, huỷ và tạo lại |
 | Mở và thu tiền đơn lưu tạm đã tải về máy, có cảnh báo "Chỉ một máy thu tiền đơn này" | Lưu tạm lên máy chủ; đơn đang nhập chỉ giữ ở máy này |
-| Xem các đơn đã bán trên máy này | Quỹ, báo cáo, kho, sửa sản phẩm |
+| Xem các đơn đã bán trên máy này | Quỹ, báo cáo, kho, sửa hàng hoá |
 
 **Quy tắc đồng bộ:**
 

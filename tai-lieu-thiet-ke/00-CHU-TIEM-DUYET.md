@@ -70,9 +70,9 @@ Chưa có vẫn bắt đầu làm được.
 
 Đây là bản phác bố cục, chưa phải hình thức cuối cùng. Các khung được chép từ [phần 3](03-man-hinh-va-giao-dien.md); khi sửa, sửa ở phần 3 trước rồi chép lại vào đây.
 
-### M03: Tạo đơn, chọn sản phẩm/dịch vụ
+### M03: Tạo đơn, chọn hàng hoá/dịch vụ
 
-Chọn dịch vụ và hàng hoá. Chi tiết: [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-sản-phẩmdịch-vụ).
+Chọn dịch vụ và hàng hoá. Chi tiết: [M03](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-hàng-hoádịch-vụ).
 
 ```text
 +--------------------------------------+
@@ -89,9 +89,9 @@ Chọn dịch vụ và hàng hoá. Chi tiết: [M03](03-man-hinh-va-giao-dien.md
 | [ảnh] Trọn gói 7          Giảm 10%   |
 |       90.000đ  (gốc 100.000đ) SL 1[+]|
 |--------------------------------------|
-| [ + Thêm mới sản phẩm ]              |
+| [ + Thêm mới hàng hoá ]              |
 +--------------------------------------+
-| 1 sản phẩm   90.000đ   [ Xem đơn > ] |
+| 1 hàng hoá   90.000đ   [ Xem đơn > ] |
 +--------------------------------------+
 ```
 
@@ -242,7 +242,7 @@ Máy tính:
 | X6 | Nước kính và nước mát bán theo lít, chai hay cả hai? | Nước kính theo lít | ........ |
 | X7 | Phụ thu: mỗi lần tự nhập giá có đúng không? | Có, gợi ý 10.000đ | ........ |
 | X8 | 13 giá rửa xe ở [mục 9.5](04-du-lieu-va-bao-cao.md#95-dữ-liệu-ban-đầu) có đúng không? Còn 2 dịch vụ nào? | Giá suy ra từ ảnh báo cáo | ........ |
-| X9 | Giá nhớt, nước kính và sản phẩm còn lại | Chờ bạn nhập | ........ |
+| X9 | Giá nhớt, nước kính và hàng hoá còn lại | Chờ bạn nhập | ........ |
 | X10 | Số dư ban đầu và ngày bắt đầu của từng quỹ | Chờ bạn nhập | ........ |
 | X11 | Nghĩa vụ hoá đơn điện tử và thuế | Bạn hỏi kế toán hoặc cơ quan thuế | ........ |
 

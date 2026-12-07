@@ -48,29 +48,29 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | Nút | **Tạo đơn hàng** → M03. Thẻ doanh thu → M15 (chủ tiệm), M08 (thu ngân). Đơn đang chờ → M04. **Xem tất cả** → M08 tab Đang chờ |
 | Kiểm tra | Không có ô nhập |
 | Trạng thái riêng | Chưa có đơn: "Hôm nay chưa có hoá đơn". Thu ngân không thấy Tuần này, Tháng này và biểu đồ |
-| Máy tính | Các thẻ nằm ngang; đơn đang chờ ở cột phải |
+| Máy tính | Các thẻ nằm ngang; đơn đang chờ ở cột phải. Không có nút **Tạo đơn hàng** lớn vì menu ngang đã có *(Sửa ở 1.29)* |
 
-### M03: Tạo đơn, chọn sản phẩm/dịch vụ
+### M03: Tạo đơn, chọn hàng hoá/dịch vụ
 
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Chọn hàng nhanh; cả hai vai trò |
 | Bố cục | Thanh tiêu đề → tìm kiếm → tab thư mục cha cuộn ngang → hàng nút thư mục con, chỉ hiện khi thư mục đang chọn có con, mặc định Tất cả → danh sách → thanh giỏ hàng cố định dưới |
-| Dữ liệu | Thư mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; sản phẩm đang bán: ảnh hoặc biểu tượng, tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
+| Dữ liệu | Thư mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; hàng hoá đang bán: ảnh hoặc biểu tượng, tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
 | Nút | Xem bảng nút bên dưới |
 | Kiểm tra | Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu |
-| Trạng thái riêng | Thư mục trống: "Chưa có sản phẩm" và nút Thêm mới (chủ tiệm). Tìm không thấy: "Không tìm thấy 'abc'". Mất mạng: vẫn chọn được từ danh sách đã tải |
-| Máy tính | Hai cột: sản phẩm dạng lưới bên trái, giỏ hàng M04 luôn hiện bên phải |
+| Trạng thái riêng | Thư mục trống: "Chưa có hàng hoá" và nút Thêm mới (chủ tiệm). Tìm không thấy: "Không tìm thấy 'abc'". Mất mạng: vẫn chọn được từ danh sách đã tải |
+| Máy tính | Hai cột: hàng hoá dạng lưới bên trái, giỏ hàng M04 luôn hiện bên phải |
 
 **Nút và kết quả:**
 
 | Nút | Kết quả khi bấm |
 |---|---|
-| **+** | Thêm ngay vào đơn. Sản phẩm nhập giá khi bán: mở M05 |
-| **Dòng sản phẩm đã chọn** | Mở M05 |
+| **+** | Thêm ngay vào đơn. Hàng hoá nhập giá khi bán: mở M05 |
+| **Dòng hàng hoá đã chọn** | Mở M05 |
 | **Thanh giỏ hàng** | Mở M04 |
 | **⚙** (chủ tiệm) | Mở M10 |
-| **Thêm mới sản phẩm** (chủ tiệm) | Mở M11 |
+| **Thêm mới hàng hoá** (chủ tiệm) | Mở M11 |
 | **✕** | Hỏi Lưu tạm / Bỏ đơn / Ở lại. Đơn trống: thoát ngay |
 
 ```text
@@ -88,9 +88,9 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | [ảnh] Trọn gói 7          Giảm 10%   |
 |       90.000đ  (gốc 100.000đ) SL 1[+]|
 |--------------------------------------|
-| [ + Thêm mới sản phẩm ]              |
+| [ + Thêm mới hàng hoá ]              |
 +--------------------------------------+
-| 1 sản phẩm   90.000đ   [ Xem đơn > ] |
+| 1 hàng hoá   90.000đ   [ Xem đơn > ] |
 +--------------------------------------+
 ```
 
@@ -103,7 +103,7 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | Dữ liệu | Mỗi dòng: tên, ghi chú, số lượng, đơn giá, **ô giảm giá luôn hiện**, thành tiền |
 | Nút | Xem bảng nút bên dưới |
 | Kiểm tra | Biển số tối đa 15 ký tự, tự viết hoa. Tên tối đa 100. Số điện thoại 9–11 chữ số. Giảm cả đơn không vượt tổng thành tiền. Cần ít nhất 1 dòng để lưu hoặc thanh toán |
-| Trạng thái riêng | Trống: "Chưa chọn sản phẩm/dịch vụ". Đơn vừa bị người khác sửa: "Đơn đã thay đổi trên máy khác" và nút Tải lại. Sản phẩm vừa ngừng bán: dòng đã thêm vẫn bán được. Ngoại tuyến: Lưu tạm mờ, Thanh toán vẫn dùng được. Đơn lưu tạm đã tải về: cảnh báo "Chỉ một máy thu tiền đơn này" |
+| Trạng thái riêng | Trống: "Chưa chọn hàng hoá/dịch vụ". Đơn vừa bị người khác sửa: "Đơn đã thay đổi trên máy khác" và nút Tải lại. Hàng hoá vừa ngừng bán: dòng đã thêm vẫn bán được. Ngoại tuyến: Lưu tạm mờ, Thanh toán vẫn dùng được. Đơn lưu tạm đã tải về: cảnh báo "Chỉ một máy thu tiền đơn này" |
 | Máy tính | Là cột phải của M03 |
 
 **Nút và kết quả:**
@@ -149,7 +149,7 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | Bố cục | Tên → số lượng → đơn giá → giảm giá (VNĐ/%) → giá mới → ghi chú → thành tiền → nút |
 | Dữ liệu | Giá trị hiện tại của dòng; thành tiền đổi ngay khi nhập |
 | Nút | **Lưu** → quay về màn trước. **Xoá dòng** → xoá, cho Hoàn tác trong 5 giây. **✕** → bỏ thay đổi |
-| Kiểm tra | Số lượng theo mục 5.3. Giảm giá từ 0 đến đơn giá, hoặc 0–100%. Giá mới từ 0 đến đơn giá. Ghi chú tối đa 200 ký tự. Sản phẩm thường: đơn giá chỉ xem. Sản phẩm nhập giá khi bán: đơn giá bắt buộc, lớn hơn 0; ghi chú đổi tên thành **Nội dung công việc**, nên nhập, không bắt buộc |
+| Kiểm tra | Số lượng theo mục 5.3. Giảm giá từ 0 đến đơn giá, hoặc 0–100%. Giá mới từ 0 đến đơn giá. Ghi chú tối đa 200 ký tự. Hàng hoá thường: đơn giá chỉ xem. Hàng hoá nhập giá khi bán: đơn giá bắt buộc, lớn hơn 0; ghi chú đổi tên thành **Nội dung công việc**, nên nhập, không bắt buộc |
 | Trạng thái riêng | Giá mới cao hơn giá gốc: "Giá mới không được cao hơn đơn giá. Cần thu thêm, hãy chọn Công việc phát sinh". Không cần mạng để sửa |
 | Máy tính | Hộp thoại rộng khoảng 480 px; Enter để lưu |
 
@@ -169,7 +169,7 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | [ Xoá dòng ]       [      Lưu      ] |
 +--------------------------------------+
 
-Sản phẩm nhập giá khi bán:
+Hàng hoá nhập giá khi bán:
 +--------------------------------------+
 | Công việc phát sinh              ✕   |
 | Số lượng    [ − ]    [ 1 ]    [ + ]  |
@@ -301,18 +301,18 @@ Cách lấy thời gian của từng tab:
 |---|---|
 | Mục đích, người dùng | Thêm, đổi tên, sắp xếp, ẩn, xoá thư mục; chủ tiệm |
 | Bố cục | Tiêu đề → danh sách thư mục → nút **Thêm thư mục** cố định dưới |
-| Dữ liệu | Tên, số sản phẩm đang bán, trạng thái ẩn |
+| Dữ liệu | Tên, số hàng hoá đang bán, trạng thái ẩn |
 | Nút | **Thêm thư mục** → nhập tên, chọn thư mục cha nếu là thư mục con. **Dòng** → M11 lọc thư mục đó. **⋯** → Đổi tên / Chuyển thư mục cha / Ẩn hoặc Hiện / Xoá / Lên trên / Xuống dưới. Sắp xếp bằng Lên trên, Xuống dưới trong nhóm cùng cha, không kéo thả *(Sửa ở 1.17)* |
 | Kiểm tra | Tên 1–50 ký tự, không trùng thư mục cùng cha (không phân biệt hoa thường). Thư mục đang có con thì không đặt làm con của thư mục khác và không xoá được. Ẩn cha thì các con không hiện ở M03; mỗi con giữ trạng thái ẩn riêng, hiện lại cha thì con trở về như trước *(Sửa ở 1.17)* |
-| Trạng thái riêng | Xoá khi còn sản phẩm: "Thư mục còn 5 sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
-| Máy tính | Bảng; thư mục bên trái, sản phẩm M11 bên phải |
+| Trạng thái riêng | Xoá khi còn hàng hoá: "Thư mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
+| Máy tính | Bảng; thư mục bên trái, hàng hoá M11 bên phải |
 
-### M11: Danh sách sản phẩm và form thêm/sửa
+### M11: Danh sách hàng hoá và form thêm/sửa
 
 | Mục | Nội dung |
 |---|---|
-| Mục đích, người dùng | Quản lý sản phẩm/dịch vụ và giá; chủ tiệm |
-| Bố cục danh sách | Tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới sản phẩm** |
+| Mục đích, người dùng | Quản lý hàng hoá/dịch vụ và giá; chủ tiệm |
+| Bố cục danh sách | Tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới hàng hoá** |
 | Bố cục form | Tên* → Thư mục* → Giá bán* → Giảm giá (VNĐ/%) → Giá sau giảm → Đơn vị → Cho phép số lượng lẻ → Nhập giá khi bán → Theo dõi tồn kho → Giá vốn → Ảnh → Trạng thái → **Lưu** cố định dưới |
 | Dữ liệu | Mã, tên, giá, giảm giá, đơn vị, trạng thái |
 | Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ thư mục. **Ngừng bán/Bán lại**. **Xoá**: chỉ hiện khi chưa có trong đơn nào |
@@ -411,12 +411,12 @@ Máy tính:
 
 | Mục | Nội dung |
 |---|---|
-| Mục đích, người dùng | Xem doanh thu từng sản phẩm/dịch vụ; chủ tiệm |
+| Mục đích, người dùng | Xem doanh thu từng hàng hoá/dịch vụ; chủ tiệm |
 | Bố cục | Như M15, thêm bộ lọc thư mục và ô tìm kiếm |
 | Dữ liệu | Mã hàng, Tên hàng, SL bán, Doanh thu thuần |
 | Nút | **Hàng hoá** → M17. **Đường dẫn** → về cấp 1. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Tìm theo mã hoặc tên; khi tìm, dòng tổng ghi "Tổng theo bộ lọc" |
-| Trạng thái riêng | Mở trực tiếp: thư mục là "Tất cả". Sản phẩm từng bán ở hai thư mục: mở theo "Tất cả" chỉ có một dòng gộp |
+| Trạng thái riêng | Mở trực tiếp: thư mục là "Tất cả". Hàng hoá từng bán ở hai thư mục: mở theo "Tất cả" chỉ có một dòng gộp |
 | Máy tính | Như M15. Điện thoại: mã hàng nằm dưới tên hàng |
 
 ```text
@@ -586,6 +586,7 @@ Không dùng logo, tên thương hiệu hay sao chép nguyên giao diện của 
 | Dùng cho | Mã màu |
 |---|---|
 | Màu chính: nút chính, tab đang chọn, liên kết | `#1565C0` |
+| Nút **Tạo đơn** (menu dưới, menu ngang, nút ở M02): màu cam ở mọi nơi để dễ nhận ra *(Thêm ở 1.29)* | `#C2410C`, khi chạm `#9A3412` |
 | Nền nhạt của mục đang chọn | `#E3F2FD` |
 | Nền trang / nền thẻ | `#F5F7FA` / `#FFFFFF` |
 | Chữ chính / chữ phụ | `#1A1F26` / `#56606B` |
@@ -604,7 +605,7 @@ Phông chung là **Be Vietnam Pro** (đủ dấu tiếng Việt, giấy phép OF
 |---|---:|---:|
 | Số tiền chính (phải trả, tiền thối) | 32 px đậm | 32 px đậm |
 | Tiêu đề màn | 22 px đậm | 24 px đậm |
-| Tên sản phẩm, số tiền dòng | 17 px đậm vừa | 16 px |
+| Tên hàng hoá, số tiền dòng | 17 px đậm vừa | 16 px |
 | Nội dung | 16 px | 15 px |
 | Phụ chú | 14 px | 13 px |
 
@@ -649,5 +650,6 @@ Thiết kế kiểm tra ở bề rộng nhỏ nhất 360 px và khi người dù
 
 ### 8.7 Câu chữ
 
+- Trên giao diện gọi là **hàng hoá** (gồm cả dịch vụ), không gọi "sản phẩm" *(Thêm ở 1.29)*.
 - Ngắn, nói rõ việc cần làm: "Nhập giá bán", không viết "Dữ liệu không hợp lệ".
 - Nút ghi đúng việc sẽ xảy ra: "Xác nhận huỷ", không ghi "OK".
