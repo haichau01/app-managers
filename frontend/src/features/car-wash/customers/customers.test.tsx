@@ -111,6 +111,23 @@ describe('khách hàng', () => {
     expect(screen.queryByRole('button', { name: 'Ngừng dùng' })).not.toBeInTheDocument()
   })
 
+  // Ngừng dùng là việc nguy hiểm: hỏi lại trước khi gửi (8.3, C17)
+  it('Ngừng dùng hỏi lại, đồng ý mới gửi', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/car-wash/customers/5': () => jsonResponse(200, detailOf(lan)),
+      'POST /api/car-wash/customers/5/deactivate': () => new Response(null, { status: 204 }),
+    })
+    renderApp('OWNER', '/customers/5')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ngừng dùng' }))
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/customers/5/deactivate')).toBeUndefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Đồng ý ngừng dùng' }))
+
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'POST', '/api/car-wash/customers/5/deactivate')).toEqual({})
+    })
+  })
+
   it('cho phép nợ khách chưa có số điện thoại, biển số thì báo lỗi máy chủ', async () => {
     fakeApi({
       'GET /api/car-wash/customers/6': () => jsonResponse(200, detailOf(walkIn)),

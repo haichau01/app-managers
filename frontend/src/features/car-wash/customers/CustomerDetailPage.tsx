@@ -13,6 +13,7 @@ import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
+import { ConfirmPanel } from '../../../shared/ConfirmPanel'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { orderDetailPath } from '../sales/salesPaths'
 import {
@@ -58,6 +59,7 @@ export function CustomerDetailPage() {
 function CustomerView({ customer }: { customer: CustomerDetail }) {
   const { user } = useSession()
   const [isEditing, setIsEditing] = useState(false)
+  const [isConfirmingDeactivate, setIsConfirmingDeactivate] = useState(false)
   const refresh = useRefreshCustomers()
   // Ghi cần máy chủ (bảng 4.10)
   const isOnline = useOnlineStatus()
@@ -122,12 +124,17 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                 customer.canOweDebt ? 'Không cho nợ nữa' : 'Cho phép nợ',
               )}
             </button>
+            {/* Ngừng dùng là nút nguy hiểm, đặt xa và hỏi lại (8.3, C17); Dùng lại không cần hỏi */}
             <button
               type="button"
-              className="button"
+              className={customer.isActive ? 'button button-danger customer-deactivate' : 'button'}
               disabled={!isOnline || action.isPending}
               onClick={() => {
-                action.mutate(customer.isActive ? 'deactivate' : 'activate')
+                if (customer.isActive) {
+                  setIsConfirmingDeactivate(true)
+                  return
+                }
+                action.mutate('activate')
               }}
             >
               {labelWhileSending(
@@ -138,6 +145,38 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
           </>
         )}
       </div>
+      {isConfirmingDeactivate && (
+        <ConfirmPanel
+          label="Ngừng dùng khách"
+          question={`Ngừng dùng khách ${customer.name}? Sau này bấm Dùng lại để mở lại.`}
+        >
+          <div className="confirm-actions">
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setIsConfirmingDeactivate(false)
+              }}
+            >
+              Không
+            </button>
+            <button
+              type="button"
+              className="button button-danger"
+              disabled={!isOnline || action.isPending}
+              onClick={() => {
+                action.mutate('deactivate', {
+                  onSettled: () => {
+                    setIsConfirmingDeactivate(false)
+                  },
+                })
+              }}
+            >
+              Đồng ý ngừng dùng
+            </button>
+          </div>
+        </ConfirmPanel>
+      )}
       <OwedInvoices invoices={customer.owedInvoices} />
       <DebtReceipts receipts={customer.debtReceipts} canCancel={user.role === 'OWNER'} />
       {isEditing && (

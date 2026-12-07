@@ -141,6 +141,11 @@
   gap: var(--touch-gap);
 }
 
+/* Nút nguy hiểm đứng tách xa các nút khác (8.3, C17) */
+.customer-deactivate {
+  margin-left: auto;
+}
+
 .customer-total {
   margin: 0;
   padding: 1rem;
