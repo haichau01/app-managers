@@ -20,6 +20,9 @@ public interface IUserSessionRepository
 
     /// <summary>Mục 9.3: đổi hoặc đặt lại mật khẩu, khoá người dùng thì kết thúc mọi phiên của người đó.</summary>
     Task EndAllOpenOfUserAsync(long userId, DateTimeOffset now, CancellationToken cancellationToken);
+
+    /// <summary>Tên đăng nhập của người còn phiên dùng được (chưa kết thúc, chưa quá hạn), không trùng, theo thứ tự chữ.</summary>
+    Task<IReadOnlyList<string>> ListUsernamesWithOpenSessionsAsync(DateTimeOffset now, CancellationToken cancellationToken);
 }
 
 /// <summary>Phiên đang mở và người dùng của phiên, đủ để kiểm tra từng yêu cầu.</summary>

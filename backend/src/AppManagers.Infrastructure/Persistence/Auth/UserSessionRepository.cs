@@ -34,6 +34,17 @@ internal sealed class UserSessionRepository(AppDbContext dbContext) : IUserSessi
     public Task EndOpenOnDeviceAsync(long deviceId, DateTimeOffset now, CancellationToken cancellationToken) =>
         EndOpenAsync(dbContext.Set<UserSession>().Where(session => session.DeviceId == deviceId), now, cancellationToken);
 
+    public async Task<IReadOnlyList<string>> ListUsernamesWithOpenSessionsAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var usedSince = now - UserSession.IdleLimit;
+        return await dbContext.Set<UserSession>()
+            .Where(session => session.EndedAt == null && session.LastUsedAt > usedSince)
+            .Join(dbContext.Set<User>(), session => session.UserId, user => user.Id, (_, user) => user.Username)
+            .Distinct()
+            .OrderBy(username => username)
+            .ToListAsync(cancellationToken);
+    }
+
     // Một câu UPDATE chạy ngay (trong transaction nếu đang mở), trước khi thêm phiên mới vào chỉ mục "mỗi máy một phiên mở"
     private static Task<int> EndOpenAsync(IQueryable<UserSession> sessions, DateTimeOffset now, CancellationToken cancellationToken) =>
         sessions

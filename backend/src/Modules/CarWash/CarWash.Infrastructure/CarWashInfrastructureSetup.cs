@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Abstractions;
 using CarWash.Application.Abstractions;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
@@ -55,6 +56,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<IPendingOrderQueries, PendingOrderQueries>();
         services.AddScoped<IReportQueries, ReportQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
+        services.AddScoped<ITestDataEraser, CarWashTestDataEraser>();
         return services;
     }
 }

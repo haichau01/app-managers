@@ -161,6 +161,8 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Mã cài đặt app gửi lên không phải UUID | `INVALID_INSTALLATION_ID` | `Invalid` |
 | Đổi mật khẩu mà mật khẩu hiện tại sai | `CURRENT_PASSWORD_WRONG` | `Invalid` |
 | Lệnh `reset-password` với tên đăng nhập không có | `USER_NOT_FOUND` | `NotFound` |
+| Lệnh `reset-test-data` khi chưa chạy `init` | `SHOP_NOT_INITIALIZED` | `NotFound` |
+| Lệnh `reset-test-data` khi còn người đăng nhập (mục 4.7 bước 5) | `OPEN_SESSIONS_EXIST` | `Conflict` |
 | Tên (tiệm, người dùng, thư mục, sản phẩm, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 | Địa chỉ tiệm quá dài | `INVALID_ADDRESS` | `Invalid` |
 | Số điện thoại tiệm quá dài hoặc có ký tự khác số, dấu cách, `+ . -`; số điện thoại khách không phải 9–11 chữ số (M04, M21) | `INVALID_PHONE` | `Invalid` |
@@ -268,6 +270,7 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Khoá tạm sau 5 lần sai mật khẩu, ở M01 hoặc đổi mật khẩu (mục 11.5); người làm là hệ thống | `TEMPORARILY_LOCK_USER` |
 | Đặt lại mật khẩu (lệnh `reset-password`, chủ tiệm ở M20) | `RESET_PASSWORD` |
 | Sửa thông tin tiệm (M20) | `UPDATE_SHOP_SETTINGS` |
+| Xoá dữ liệu thử (lệnh `reset-test-data`, mục 4.7 bước 5); ghi trên thông tin tiệm, kèm số dòng đã xoá | `RESET_TEST_DATA` |
 | Sửa họ tên, vai trò người dùng (M20) | `UPDATE_USER` |
 | Khoá người dùng (M20) | `LOCK_USER` |
 | Mở khoá người dùng (M20) | `UNLOCK_USER` |

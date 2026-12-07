@@ -38,6 +38,19 @@ internal sealed class CodeGenerator(AppDbContext dbContext, TimeProvider timePro
         return codes;
     }
 
+    public async Task ResetAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        var resetCount = await dbContext.Database.ExecuteSqlAsync(
+            $"UPDATE counters SET last_value = 0, updated_at = {now} WHERE prefix = ANY({prefixes.ToArray()})",
+            cancellationToken);
+
+        if (resetCount != prefixes.Distinct(StringComparer.Ordinal).Count())
+        {
+            throw new InvalidOperationException($"Thiếu bộ đếm cho một trong các loại mã: {string.Join(", ", prefixes)}.");
+        }
+    }
+
     private async Task<long> ReserveAsync(string prefix, int count, CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();

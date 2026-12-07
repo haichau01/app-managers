@@ -13,7 +13,7 @@ internal static class MigrateCommand
     public const string MigrationConnectionStringName = "Migration";
 
     private const string MissingMigrationConnectionStringMessage =
-        "Lệnh migrate cần chuỗi kết nối ConnectionStrings:Migration bằng tài khoản chủ cơ sở dữ liệu.";
+        "Lệnh migrate và reset-test-data cần chuỗi kết nối ConnectionStrings:Migration bằng tài khoản chủ cơ sở dữ liệu.";
 
     /// <param name="addDatabase">Cách nối cơ sở dữ liệu và các module của Program.cs, để hai nơi không lệch nhau.</param>
     public static async Task RunAsync(
@@ -21,18 +21,23 @@ internal static class MigrateCommand
         string appConnectionString,
         Func<IServiceCollection, string, IServiceCollection> addDatabase)
     {
-        // Tài khoản chủ cơ sở dữ liệu, chỉ lệnh này dùng; app chạy bằng tài khoản ít quyền
+        await using var serviceProvider = addDatabase(new ServiceCollection(), RequireOwnerConnectionString(configuration)).BuildServiceProvider();
+        await using var scope = serviceProvider.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+        await DatabaseMigrator.MigrateAsync(context, appConnectionString, CancellationToken.None);
+        Console.WriteLine("Đã chạy migration và cấp quyền cho tài khoản của app.");
+    }
+
+    /// <summary>Tài khoản chủ cơ sở dữ liệu, chỉ lệnh migrate và reset-test-data dùng; app chạy bằng tài khoản ít quyền.</summary>
+    public static string RequireOwnerConnectionString(IConfiguration configuration)
+    {
         var ownerConnectionString = configuration.GetConnectionString(MigrationConnectionStringName);
         if (string.IsNullOrWhiteSpace(ownerConnectionString))
         {
             throw new InvalidOperationException(MissingMigrationConnectionStringMessage);
         }
 
-        await using var serviceProvider = addDatabase(new ServiceCollection(), ownerConnectionString).BuildServiceProvider();
-        await using var scope = serviceProvider.CreateAsyncScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-        await DatabaseMigrator.MigrateAsync(context, appConnectionString, CancellationToken.None);
-        Console.WriteLine("Đã chạy migration và cấp quyền cho tài khoản của app.");
+        return ownerConnectionString;
     }
 }

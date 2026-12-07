@@ -30,7 +30,8 @@ builder.Services.AddHttpContextAccessor();
 // Lệnh trên máy chủ ghi nhật ký với nguồn ADMIN; trên app là người đăng nhập (T3)
 var isInitCommand = args is [InitCommand.Name];
 var isResetPasswordCommand = args is [ResetPasswordCommand.Name];
-var isAdminCommand = isInitCommand || isResetPasswordCommand;
+var isResetTestDataCommand = args is [ResetTestDataCommand.Name];
+var isAdminCommand = isInitCommand || isResetPasswordCommand || isResetTestDataCommand;
 if (isAdminCommand)
 {
     builder.Services.AddSingleton<ICurrentUser, AdminCurrentUser>();
@@ -53,7 +54,10 @@ if (args is [MigrateCommand.Name])
     return;
 }
 
-AddDatabase(builder.Services, appConnectionString);
+// Xoá dữ liệu thử cần quyền TRUNCATE và xoá bảng chỉ thêm, tài khoản của app không có (mục 4.7 bước 5)
+AddDatabase(
+    builder.Services,
+    isResetTestDataCommand ? MigrateCommand.RequireOwnerConnectionString(builder.Configuration) : appConnectionString);
 builder.Services.AddAppManagersSecurity();
 builder.Services.AddSharedUseCases();
 builder.Services.AddSessionAuthentication();
@@ -71,6 +75,12 @@ if (isInitCommand)
 if (isResetPasswordCommand)
 {
     await ResetPasswordCommand.RunAsync(app.Services);
+    return;
+}
+
+if (isResetTestDataCommand)
+{
+    await ResetTestDataCommand.RunAsync(app.Services);
     return;
 }
 

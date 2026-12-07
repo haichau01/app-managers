@@ -1,6 +1,6 @@
 # Hướng dẫn cài bộ bán thật trên máy tính ở tiệm
 
-Cập nhật: 07/12/2026, giai đoạn 5. Theo mục 16.3 tài liệu thiết kế.
+Cập nhật: 07/12/2026, giai đoạn 5 (phần A, B). Theo mục 16.3 tài liệu thiết kế.
 
 Hướng dẫn này dành cho người vận hành máy chủ (admin). Bộ thử vẫn chạy như cũ theo [hướng dẫn chạy thử](huong-dan-chay-thu.md); hai bộ dùng tên, cổng, mật khẩu và cơ sở dữ liệu khác nhau.
 
@@ -87,25 +87,49 @@ Rồi mở `https://192.168.1.10` bằng Chrome (Android) hoặc Safari (iPhone)
 
 Bỏ dùng điện thoại nào thì gỡ chứng chỉ gốc khỏi điện thoại đó.
 
-## 5. Cập nhật app
+## 5. Xoá dữ liệu thử (một lần, trước ngày bán thật)
+
+Theo mục 4.7 bước 5. Sau khi chủ tiệm đã bán thử, huỷ thử và đối chiếu xong:
+
+1. Trên **mọi** điện thoại và máy tính: chờ hết đơn chờ đồng bộ, rồi đăng xuất. App không cho đăng xuất khi còn đơn chờ, nên đăng xuất được là đã đồng bộ hết.
+2. Ở `C:\app-managers-prod`, tắt app để không ai đăng nhập lại giữa chừng, rồi sao lưu (phần 8):
+
+   ```powershell
+   docker compose stop app caddy
+   ```
+
+3. Chạy lệnh, gõ đúng câu `xoa du lieu thu` khi được hỏi:
+
+   ```powershell
+   docker compose run --rm migrate reset-test-data
+   docker compose up -d
+   ```
+
+Lệnh xoá đơn, thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu kho, biến động kho và đơn chờ xử lý. Số dư ban đầu của quỹ về 0, ngày bắt đầu là hôm nay; hàng theo dõi kho có tồn và giá vốn về 0. Mã đơn, hoá đơn, phiếu bắt đầu lại từ số 1. Giữ thư mục, sản phẩm (cả giá vốn nhập tay của hàng không theo dõi kho), khách, người dùng, thiết bị, hình thức, tài khoản và nhật ký.
+
+Còn người đăng nhập thì lệnh từ chối và in tên người đó. Người đó không đăng xuất được (máy hỏng, mất máy): chủ tiệm khoá rồi mở khoá người đó ở M20, việc này kết thúc mọi phiên của họ. Máy đó có thể còn đơn chờ của lúc bán thử: xoá dữ liệu trang web của app trên máy đó trước khi dùng lại, để đơn thử không gửi lên sau khi đã xoá.
+
+Xong thì làm bước 6 của mục 4.7: đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu và ngày bắt đầu thật của từng quỹ.
+
+## 6. Cập nhật app
 
 Ngoài giờ bán. Đồng bộ hết đơn chờ trên các điện thoại trước.
 
 ```powershell
 # Ở thư mục gốc repo
 docker build -t app-managers:2026-12-20 .
-# Ở C:\app-managers-prod: sao lưu tay (phần 7), sửa APP_VERSION=2026-12-20 trong .env, rồi
+# Ở C:\app-managers-prod: sao lưu tay (phần 8), sửa APP_VERSION=2026-12-20 trong .env, rồi
 docker compose run --rm migrate
 docker compose up -d
 ```
 
 Lỗi thì đặt lại `APP_VERSION` cũ rồi `docker compose up -d`. Migration đã chạy thì phải khôi phục bản sao lưu trước khi về bản cũ.
 
-## 6. Mở tiệm mỗi ngày
+## 7. Mở tiệm mỗi ngày
 
 Máy khởi động lại ban đêm (cập nhật Windows, cúp điện): đăng nhập Windows, chờ Docker Desktop chạy, mở app trên điện thoại kiểm tra trước giờ bán. Container tự chạy lại sau khi Docker chạy.
 
-## 7. Sao lưu tay (tạm, đến khi có sao lưu liên tục)
+## 8. Sao lưu tay (tạm, đến khi có sao lưu liên tục)
 
 ```powershell
 cd C:\app-managers-prod

@@ -1,0 +1,179 @@
+using System.Net;
+using AppManagers.Host.Commands;
+using AppManagers.Infrastructure.Persistence;
+using AppManagers.IntegrationTests.Auth;
+using AppManagers.IntegrationTests.Database;
+using AppManagers.IntegrationTests.Http;
+using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Common;
+using AppManagers.Shared.Records;
+using AppManagers.Shared.Settings.Application;
+using AppManagers.Shared.Settings.Domain;
+using CarWash.Domain.Cashbook;
+using CarWash.Domain.Catalog;
+using CarWash.Domain.Inventory;
+using CarWash.Domain.Sales;
+using CarWash.Infrastructure;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using static AppManagers.IntegrationTests.Http.SalesTestClient;
+
+namespace AppManagers.IntegrationTests.Settings;
+
+/// <summary>
+/// Lệnh reset-test-data (mục 4.7 bước 5) với PostgreSQL thật: bán thử, nhập kho thử, nhập số dư thử qua API,
+/// rồi xoá bằng tài khoản chủ như lệnh chạy trên máy chủ.
+/// </summary>
+public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>, IAsyncLifetime
+{
+    private const long ManualCostOfUntrackedProduct = 30_000;
+
+    private readonly MigratedDatabaseFixture _database;
+    private readonly WebApplicationFactory<Program> _app;
+    private readonly SalesTestClient _sales;
+    private readonly ServiceProvider _adminServices;
+
+    public TestDataResetTests(MigratedDatabaseFixture database)
+    {
+        _database = database;
+        _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
+        _sales = new SalesTestClient(_app, new AuthTestServices(database), database.ConnectionString);
+        // Như Program.cs với lệnh reset-test-data: tài khoản chủ, người làm là ADMIN
+        _adminServices = new ServiceCollection()
+            .AddLogging()
+            .AddAppManagersPersistence(database.ConnectionString)
+            .AddCarWashInfrastructure()
+            .AddScoped<TestDataReset>()
+            .AddSingleton<ICurrentUser>(new AdminCurrentUser())
+            .BuildServiceProvider();
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        await using var context = _database.CreateContext();
+        if (!await context.Set<ShopSettings>().AnyAsync(TestContext.Current.CancellationToken))
+        {
+            context.Add(ShopSettings.Create("Tiệm thử", DateTimeOffset.UtcNow));
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task RefusesWhileSomeoneIsSignedInAndKeepsEverything()
+    {
+        var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await SellSampleOrderAsync(owner, setup);
+        var ordersBefore = await CountAsync<Order>();
+
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(ResetAsync);
+
+        Assert.Equal(TestDataReset.OpenSessionsExistCode, error.Code);
+        Assert.Equal(ordersBefore, await CountAsync<Order>());
+
+        // Lớp này dùng chung cơ sở dữ liệu: đăng xuất để test xoá không bị phiên này chặn
+        await LogOutAsync(owner);
+    }
+
+    [Fact]
+    public async Task ErasesTestDataKeepsCatalogAndRestartsCodes()
+    {
+        var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await StartTrackingAsync(owner, setup.OilId);
+        await BuyOilAsync(owner, setup);
+        await SellSampleOrderAsync(owner, setup);
+        await SetOpeningBalanceAsync(owner, setup.AccountId);
+        await SetManualCostAsync(setup.PackageId);
+        await LogOutAsync(owner);
+
+        var erasedRows = await ResetAsync();
+
+        Assert.True(erasedRows["orders"] > 0);
+        Assert.True(erasedRows["stock_movements"] > 0);
+        Assert.Equal(0, await CountAsync<Order>());
+        Assert.Equal(0, await CountAsync<Payment>());
+        Assert.Equal(0, await CountAsync<FundEntry>());
+        Assert.Equal(0, await CountAsync<StockDocument>());
+        Assert.Equal(0, await CountAsync<StockMovement>());
+
+        await using var context = _database.CreateContext();
+        var oil = await context.Set<Product>().SingleAsync(product => product.Id == setup.OilId, TestContext.Current.CancellationToken);
+        var package = await context.Set<Product>().SingleAsync(product => product.Id == setup.PackageId, TestContext.Current.CancellationToken);
+        var account = await context.Set<Fund>().SingleAsync(fund => fund.Id == setup.AccountId, TestContext.Current.CancellationToken);
+        Assert.Equal((0m, 0m), (oil.StockQuantity, oil.CostPrice));
+        Assert.True(oil.IsStockTracked);
+        Assert.Equal(ManualCostOfUntrackedProduct, package.CostPrice);
+        Assert.Equal((0L, VietnamClock.DateOf(DateTimeOffset.UtcNow)), (account.OpeningBalance, account.StartDate));
+        Assert.True(await context.Set<AuditLog>().AnyAsync(log => log.Action == TestDataReset.ResetTestDataAction, TestContext.Current.CancellationToken));
+
+        // Bán thật đầu tiên nhận lại mã số 1
+        using var ownerAgain = await _sales.SignInOwnerAsync();
+        var firstRealInvoice = await SellSampleOrderAsync(ownerAgain, setup);
+        Assert.Equal("HD000001", firstRealInvoice);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _adminServices.DisposeAsync();
+        await _app.DisposeAsync();
+    }
+
+    private async Task<IReadOnlyDictionary<string, long>> ResetAsync()
+    {
+        await using var scope = _adminServices.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<TestDataReset>().ResetAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<int> CountAsync<TEntity>()
+        where TEntity : class
+    {
+        await using var context = _database.CreateContext();
+        return await context.Set<TEntity>().CountAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task SetManualCostAsync(long productId)
+    {
+        await using var context = _database.CreateContext();
+        await context.Database.ExecuteSqlAsync(
+            $"UPDATE products SET cost_price = {ManualCostOfUntrackedProduct} WHERE id = {productId}",
+            TestContext.Current.CancellationToken);
+    }
+
+    private static async Task<string> SellSampleOrderAsync(ApiTestClient owner, Setup setup) =>
+        (await CheckoutAsync(owner, Checkout(SampleOrder(Guid.NewGuid().ToString(), setup), 1_500_000, [Cash(setup, 1_500_000)])))
+            .GetProperty("invoiceCode").GetString()!;
+
+    private static async Task StartTrackingAsync(ApiTestClient owner, long productId) =>
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            (await owner.SendAsync(HttpMethod.Post, $"/api/car-wash/products/{productId}/start-stock-tracking")).StatusCode);
+
+    private static async Task BuyOilAsync(ApiTestClient owner, Setup setup)
+    {
+        var response = await owner.SendAsync(HttpMethod.Post, "/api/car-wash/stock-documents", new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(),
+            kind = "PURCHASE",
+            supplierName = "Cửa hàng nhớt",
+            fundId = setup.AccountId,
+            lines = new[] { new { productId = setup.OilId, quantity = "10", unitPrice = 200_000 } },
+        });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static async Task SetOpeningBalanceAsync(ApiTestClient owner, long fundId)
+    {
+        var today = VietnamClock.DateOf(DateTimeOffset.UtcNow).AddDays(-3).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var response = await owner.SendAsync(HttpMethod.Put, $"/api/car-wash/funds/{fundId}/opening", new { openingBalance = 5_000_000, startDate = today });
+        Assert.True(response.IsSuccessStatusCode);
+    }
+
+    private static async Task LogOutAsync(ApiTestClient owner)
+    {
+        Assert.Equal(HttpStatusCode.NoContent, (await owner.SendAsync(HttpMethod.Post, "/api/auth/logout", new { })).StatusCode);
+        owner.Dispose();
+    }
+}

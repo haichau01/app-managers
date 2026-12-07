@@ -63,7 +63,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Bước 10: máy tính ghép M10 (trái) + M11 (phải), form sản phẩm là khung phải (người dùng chốt để sau khi thử điện thoại thật)
 - [x] Giai đoạn 2: thêm dòng đơn đọc sản phẩm có khoá (`FOR NO KEY UPDATE`); test chạy song song với xoá sản phẩm qua
 - [x] Trước khi bán thật: bộ thật `deploy/prod` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, chứng chỉ gốc có `nameConstraints`; tường lửa chỉ mạng riêng (hướng dẫn). Không đặt HSTS: trình duyệt bỏ qua khi vào bằng IP
-- [ ] Giai đoạn 5, phần B: lệnh admin `reset-test-data` xoá dữ liệu thử theo mục 4.7 bước 5
+- [x] Giai đoạn 5, phần B: lệnh admin `reset-test-data` xoá dữ liệu thử theo mục 4.7 bước 5
 - [ ] Giai đoạn 5, phần C: sao lưu liên tục bằng WAL-G lên kho S3 (người dùng chọn 07/12/2026), báo lỗi qua dịch vụ ngoài máy; chọn kho (Cloudflare R2 hoặc Backblaze B2) và dịch vụ báo lỗi trước khi làm
 - [ ] Giai đoạn 5: cài bộ thật trên máy ở tiệm theo [hướng dẫn bán thật](huong-dan-ban-that.md), làm đủ danh sách cuối mục 16.3
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
@@ -77,6 +77,14 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 07/12/2026
+
+**Giai đoạn 5: xoá dữ liệu thử (phần B)**
+
+- [x] Người dùng chốt: còn người đăng nhập thì lệnh từ chối; ngày bắt đầu của quỹ đặt về ngày xoá; hàng không theo dõi kho giữ giá vốn nhập tay
+- [x] Lệnh `reset-test-data` chạy bằng tài khoản chủ DB (app không có quyền TRUNCATE và xoá biến động kho), hỏi câu xác nhận gõ tay. Một transaction: xoá 10 bảng phát sinh bằng một câu TRUNCATE không CASCADE, số dư quỹ về 0, tồn và giá vốn hàng theo dõi kho về 0, 9 dãy mã về đầu (giữ SP, TB), ghi nhật ký `RESET_TEST_DATA` nguồn ADMIN
+- [x] Phần chung chỉ gọi `ITestDataEraser` của module, không biết bảng của rửa xe
+- [x] 2 test với PostgreSQL thật (từ chối khi còn phiên; xoá đúng, giữ đúng, hoá đơn đầu tiên sau đó là HD000001); đã thử làm hỏng code để chắc test bắt được. Đã chạy lệnh thật trong Docker trên bộ nháp: sai câu xác nhận thì không xoá gì
+- [x] Hướng dẫn bán thật thêm phần 5 "Xoá dữ liệu thử"
 
 **Giai đoạn 5: bộ chạy thật (phần A)**
 
