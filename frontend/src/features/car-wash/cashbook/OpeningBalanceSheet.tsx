@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { RequiredField } from '../../../shared/form/RequiredField'
@@ -53,8 +54,10 @@ export function OpeningBalanceSheet({ fund, onClose }: OpeningBalanceSheetProps)
           const amount = Number(digits === '' ? '0' : digits)
           const nextAmountError = amount > maxCashbookAmount ? 'Tối đa 999.999.999.999đ' : ''
           const nextDateError = dateErrorOf(startDate, today)
-          setAmountError(nextAmountError)
-          setDateError(nextDateError)
+          showFieldErrorsInForm(event.currentTarget, () => {
+            setAmountError(nextAmountError)
+            setDateError(nextDateError)
+          })
           if (nextAmountError !== '' || nextDateError !== '') {
             return
           }

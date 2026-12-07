@@ -324,6 +324,15 @@ describe('tạo phiếu', () => {
     expect(sentBody(fetchMock, 'POST', '/api/car-wash/fund-entries')).toBeUndefined()
   })
 
+  it('bấm Lưu phiếu khi còn ô sai thì đưa con trỏ về ô sai đầu tiên', async () => {
+    fakeApi({ [todayBalancesPath()]: todayBalances })
+    renderApp('OWNER', '/cashbook/new')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Lưu phiếu' }))
+
+    expect(screen.getByLabelText(/Số tiền/)).toHaveFocus()
+  })
+
   it('mất kết nối khi gửi thì tự gửi lại bằng cùng mã chống trùng', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     let calls = 0

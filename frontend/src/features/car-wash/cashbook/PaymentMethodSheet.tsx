@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { Sheet } from '../../../shared/sheet/Sheet'
@@ -54,7 +55,10 @@ export function PaymentMethodSheet({ method, funds, onClose }: PaymentMethodShee
           event.preventDefault()
           const trimmed = name.trim()
           if (trimmed === '' || trimmed.length > maxNameLength) {
-            setNameError(`Nhập tên, tối đa ${String(maxNameLength)} ký tự`)
+            const form = event.currentTarget
+            showFieldErrorsInForm(form, () => {
+              setNameError(`Nhập tên, tối đa ${String(maxNameLength)} ký tự`)
+            })
             return
           }
           setNameError('')

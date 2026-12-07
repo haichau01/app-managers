@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
 import { BackLink } from '../../../shared/BackLink'
 import {
@@ -125,7 +126,9 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
       onSubmit={(event) => {
         event.preventDefault()
         const nextErrors = validate(values, fund, toFund, new Date())
-        setErrors(nextErrors)
+        showFieldErrorsInForm(event.currentTarget, () => {
+          setErrors(nextErrors)
+        })
         if (Object.keys(nextErrors).length > 0 || fund === undefined) {
           return
         }

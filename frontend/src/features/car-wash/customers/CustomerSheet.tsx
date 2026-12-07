@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { FieldLayout } from '../../../shared/form/FieldLayout'
@@ -51,13 +52,15 @@ export function CustomerSheet({ customer, onSaved, onClose }: CustomerSheetProps
     },
   })
 
-  function submit() {
+  function submit(form: HTMLFormElement) {
     const nextErrors: CustomerErrors = contactErrorsOf(licensePlate, phone)
     const trimmedName = name.trim()
     if (trimmedName === '' || trimmedName.length > maxCustomerNameLength) {
       nextErrors.name = `Nhập tên khách, tối đa ${String(maxCustomerNameLength)} ký tự`
     }
-    setErrors(nextErrors)
+    showFieldErrorsInForm(form, () => {
+      setErrors(nextErrors)
+    })
     if (Object.keys(nextErrors).length > 0) {
       return
     }
@@ -77,7 +80,7 @@ export function CustomerSheet({ customer, onSaved, onClose }: CustomerSheetProps
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
-          submit()
+          submit(event.currentTarget)
         }}
       >
         {customer !== null && <p className="note">Đơn cũ giữ thông tin lúc bán.</p>}

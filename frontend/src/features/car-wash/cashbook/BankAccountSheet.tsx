@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
@@ -49,7 +50,10 @@ export function BankAccountSheet({ account, onClose }: BankAccountSheetProps) {
           event.preventDefault()
           const trimmed = name.trim()
           if (trimmed === '') {
-            setNameError('Nhập tên gợi nhớ')
+            const form = event.currentTarget
+            showFieldErrorsInForm(form, () => {
+              setNameError('Nhập tên gợi nhớ')
+            })
             return
           }
           setNameError('')

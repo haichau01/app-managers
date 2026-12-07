@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { quantityDifference } from '../../../calculations/quantity'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
 import { BackLink } from '../../../shared/BackLink'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
@@ -187,7 +188,9 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
       onSubmit={(event) => {
         event.preventDefault()
         const nextErrors = validateStockDocument(values)
-        setErrors(nextErrors)
+        showFieldErrorsInForm(event.currentTarget, () => {
+          setErrors(nextErrors)
+        })
         if (hasErrors(nextErrors)) {
           return
         }
