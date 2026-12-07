@@ -406,7 +406,7 @@ Khoảng thời gian được giữ ở mọi cấp. Đi qua thư mục nào th�
    Bật theo dõi tồn kho cho hàng hoá; tồn ban đầu ở bước này là số thử.
 3. Tạo tài khoản cho thu ngân.
 4. Nhập số dư thử, bán thử vài đơn, huỷ thử, đối chiếu doanh thu và quỹ.
-5. `[ĐX]` Người vận hành máy chủ **xoá dữ liệu thử một lần**: đơn hàng, khoản thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu và biến động kho, đơn chờ xử lý; đưa số dư, tồn và giá vốn của hàng theo dõi kho về 0 và các dãy mã đơn, hoá đơn, phiếu về đầu. Giữ lại thư mục, sản phẩm, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký. Trước đó mọi điện thoại phải đồng bộ hết và đăng xuất. Sao lưu trước khi xoá. App **không có nút** cho việc này, để tránh xoá nhầm khi đã dùng thật.
+5. `[ĐX]` Người vận hành máy chủ **xoá dữ liệu thử một lần**: đơn hàng, khoản thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu và biến động kho, đơn chờ xử lý; đưa số dư, tồn và giá vốn của hàng theo dõi kho về 0 và các dãy mã đơn, hoá đơn, phiếu về đầu. Giữ lại thư mục, sản phẩm, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký. Trước đó mọi điện thoại phải đồng bộ hết và đăng xuất. Sao lưu trước khi xoá. App **không có nút** cho việc này, để tránh xoá nhầm khi đã dùng thật. Lệnh in tên tiệm, tên cơ sở dữ liệu, số hoá đơn sẽ xoá và bắt gõ lại tên cơ sở dữ liệu. Đơn bán thử còn sót trên máy, gửi lên sau khi xoá, vào Chờ xử lý (mục 4.10). *(Thêm ở 1.27)*
 6. Đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu thật và ngày bắt đầu của từng quỹ, rồi bắt đầu bán.
 
 ### 4.8 Luồng khách nợ `[YC]`, chi tiết `[ĐX]`
@@ -475,7 +475,7 @@ flowchart TD
 2. Mã tạm dạng `T-A3-0001` (A3 là mã thiết bị, máy chủ cấp khi đăng nhập lần đầu trên máy đó; xoá dữ liệu trình duyệt thì được cấp mã mới). Mã HD cấp lúc đồng bộ, nên thứ tự mã HD có thể khác thứ tự giờ bán.
 3. **Giờ bán** = giờ điện thoại đã chỉnh theo độ lệch với máy chủ đo ở lần kết nối gần nhất **trước lúc bán**. Giờ máy chủ của lần kết nối đó được lưu kèm trong đơn và không đổi khi có kết nối lại. Doanh thu và phiếu thu ghi theo giờ bán. Kho và giá vốn ghi lúc đồng bộ.
 4. Giá lấy theo bản đã lưu trên máy lúc bán; máy chủ tính lại phép tính. Giá khác giá hiện tại thì vẫn ghi và thêm dòng nhật ký.
-5. Đơn **bị vướng** khi: đơn lưu tạm đã được máy khác thu, sửa hoặc huỷ; tính lại ra số tiền khác; tài khoản hoặc hình thức không còn dùng; người bán đã bị khoá; đơn do chủ tiệm gửi hộ; giờ bán ở tương lai, sớm hơn **giờ kết nối lưu kèm trong đơn**, hoặc cũ hơn 7 ngày. Không so với thời điểm đồng bộ.
+5. Đơn **bị vướng** khi: đơn lưu tạm đã được máy khác thu, sửa hoặc huỷ; tính lại ra số tiền khác; tài khoản hoặc hình thức không còn dùng; người bán đã bị khoá; đơn do chủ tiệm gửi hộ; giờ bán ở tương lai, sớm hơn **giờ kết nối lưu kèm trong đơn**, hoặc cũ hơn 7 ngày; giờ bán trước lần xoá dữ liệu thử gần nhất *(thêm ở 1.27)*. Không so với thời điểm đồng bộ.
 6. Xử lý đơn vướng: **Ghi thành hoá đơn** (tạo đơn riêng, số tiền theo quy tắc 8, chủ tiệm chọn lại hình thức, tài khoản hoặc giờ nếu chúng là chỗ vướng), hoặc **Bỏ** khi thực tế không giữ tiền hoặc đã trả lại khách, bắt buộc có lý do.
 7. Còn đơn chờ đồng bộ hoặc chờ xác nhận thì không đăng xuất được. Đơn chờ quá 24 giờ: cảnh báo đỏ.
 8. `[ĐX]` (N24) **Đơn vướng có số tiền lệch.** Màn xử lý hiện cả hai số: số thực giữ (đã trừ tiền thối) và số máy chủ tính. Đơn có ghi nợ thì so **thực giữ + phần ghi nợ** với số máy chủ tính; phần ghi nợ giữ nguyên, không bị coi là thu thiếu.

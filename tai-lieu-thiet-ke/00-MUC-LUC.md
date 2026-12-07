@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.26 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.27 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,13 @@ Phiên bản 1.26 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.27** (07/12/2026): đơn bán thử còn sót trên điện thoại sau lần xoá dữ liệu thử, và cách xác nhận lệnh xoá. Người dùng chốt ngày 07/12/2026, khi rà giai đoạn 5 ([rà soát](../work/2026-12-07-ra-soat-giai-doan-5.md)). Chỗ sửa có ghi chú *(Thêm ở 1.27)* hoặc *(Sửa ở 1.27)*.
+
+| # | Thay đổi | Vì sao | Ở đâu |
+|---|---|---|---|
+| T51 | Đơn ngoại tuyến có giờ bán trước lần xoá dữ liệu thử gần nhất là đơn **bị vướng**, vào Chờ xử lý để chủ tiệm bỏ | Phiên kết thúc mà không tự đăng xuất (người khác đăng nhập trên máy, bị khoá, đổi mật khẩu, bỏ không 30 ngày) thì máy vẫn giữ đơn bán thử. Gửi lên sau khi xoá, đơn sẽ thành hoá đơn thật | Mục 4.7 bước 5, 4.10 quy tắc 5 |
+| T52 | Lệnh xoá dữ liệu thử vẫn chạy lại được, nhưng in tên tiệm, tên cơ sở dữ liệu, số hoá đơn sẽ xoá và bắt gõ lại tên cơ sở dữ liệu | Lệnh ở bộ thử và bộ thật giống hệt nhau, gõ nhầm thư mục là xoá dữ liệu thật | Mục 4.7 bước 5 |
 
 **Thay đổi ở phiên bản 1.26** (07/12/2026): PDF lưu từ bản in của app, không dùng thư viện PDF. Người dùng cho tự chốt theo đề xuất ngày 07/12/2026 khi làm giai đoạn 4 ([kế hoạch](../work/2026-12-07-ke-hoach-giai-doan-4.md), D1); **cần người dùng xem lại**. Chỗ sửa có ghi chú *(Sửa ở 1.26)* hoặc *(Thêm ở 1.26)*.
 
