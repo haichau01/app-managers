@@ -75,73 +75,78 @@ export function OrdersPage() {
       {/* Tạo đơn đã có ở menu (nút + giữa menu dưới); wireframe M08 không có nút này ở đầu trang */}
       {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
       <PageHeading title="Đơn hàng" className="visually-hidden-on-desktop" />
-      <SyncLink />
       <p className="form-success" role="status">
         {notice}
       </p>
-      <SearchField
-        initialText={filter.search}
-        onSearch={(text) => {
-          changeParams((params) => {
-            setOrDelete(params, 'q', text.trim())
-          })
-        }}
-      />
-      <div className="orders-filters">
-        {isOwner ? (
-          <PeriodPicker
-            period={period}
-            today={today}
-            onChange={(next: Period) => {
-              changeParams((params) => {
-                writePeriodParams(params, next)
-              })
-            }}
-          />
-        ) : (
-          <p className="orders-fixed-period">Hôm nay {formatDate(today)}</p>
-        )}
-        <PaymentMethodFilter
-          value={filter.paymentMethodId}
-          onChange={(methodId) => {
+      {/* Máy tính: tìm và lọc ở cột trái, tab và bảng ở bên phải (M08, mục Máy tính) */}
+      <div className="orders-sidebar">
+        <SyncLink />
+        <SearchField
+          initialText={filter.search}
+          onSearch={(text) => {
             changeParams((params) => {
-              setOrDelete(params, 'method', methodId === null ? '' : String(methodId))
+              setOrDelete(params, 'q', text.trim())
             })
           }}
         />
-        {filter.tab === 'INVOICES' && (
-          <button
-            type="button"
-            className="filter-button"
-            aria-pressed={filter.isOwingOnly}
-            onClick={() => {
+        <div className="orders-filters">
+          {isOwner ? (
+            <PeriodPicker
+              period={period}
+              today={today}
+              onChange={(next: Period) => {
+                changeParams((params) => {
+                  writePeriodParams(params, next)
+                })
+              }}
+            />
+          ) : (
+            <p className="orders-fixed-period">Hôm nay {formatDate(today)}</p>
+          )}
+          <PaymentMethodFilter
+            value={filter.paymentMethodId}
+            onChange={(methodId) => {
               changeParams((params) => {
-                setOrDelete(params, 'owing', filter.isOwingOnly ? '' : '1')
+                setOrDelete(params, 'method', methodId === null ? '' : String(methodId))
               })
             }}
-          >
-            Còn nợ
-          </button>
-        )}
+          />
+          {filter.tab === 'INVOICES' && (
+            <button
+              type="button"
+              className="filter-button"
+              aria-pressed={filter.isOwingOnly}
+              onClick={() => {
+                changeParams((params) => {
+                  setOrDelete(params, 'owing', filter.isOwingOnly ? '' : '1')
+                })
+              }}
+            >
+              Còn nợ
+            </button>
+          )}
+        </div>
       </div>
-      <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn">
-        {tabs.map((candidate) => (
-          <button
-            key={candidate.tab}
-            type="button"
-            className="filter-button"
-            aria-pressed={candidate.tab === filter.tab}
-            onClick={() => {
-              changeParams((params) => {
-                params.set('tab', candidate.tab)
-              })
-            }}
-          >
-            {candidate.tab === 'DRAFTS' ? <DraftsTabLabel filter={filter} /> : candidate.label}
-          </button>
-        ))}
+      <div className="orders-main">
+        <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn">
+          {tabs.map((candidate) => (
+            <button
+              key={candidate.tab}
+              type="button"
+              className="filter-button"
+              aria-pressed={candidate.tab === filter.tab}
+              onClick={() => {
+                changeParams((params) => {
+                  params.set('tab', candidate.tab)
+                })
+              }}
+            >
+              {candidate.tab === 'DRAFTS' ? <DraftsTabLabel filter={filter} /> : candidate.label}
+            </button>
+          ))}
+        </div>
+        <OrderList filter={filter} today={today} emptyMessage={tab?.emptyMessage ?? ''} />
       </div>
-      <OrderList filter={filter} today={today} emptyMessage={tab?.emptyMessage ?? ''} />
     </div>
   )
 }
@@ -263,9 +268,12 @@ function OrderList({ filter, today, emptyMessage }: OrderListProps) {
         {(items) =>
           list.isDesktop ? (
             // Máy tính: mỗi đơn một hàng có ngày giờ, không có tiêu đề ngày, để vừa một màn (8.4)
-            <ul ref={list.listRef} className="order-rows" aria-label="Danh sách đơn">
-              {items.map((item) => rowOf(item, formatDateTime(listTimeOf(item, filter.tab))))}
-            </ul>
+            <div className="order-table">
+              <OrderColumnsHeader tab={filter.tab} />
+              <ul ref={list.listRef} className="order-rows" aria-label="Danh sách đơn">
+                {items.map((item) => rowOf(item, formatDateTime(listTimeOf(item, filter.tab))))}
+              </ul>
+            </div>
           ) : (
             <div className="order-days">
               {groupByDay(items, filter.tab).map((group) => (
@@ -342,6 +350,25 @@ function OrderListSummaryView({ page, tab }: { page: OrderListPage; tab: OrderLi
   }
 }
 
+// Tiêu đề cột chỉ có trên máy tính, cùng lưới với dòng đơn (8.4)
+const extrasColumnTitles: Readonly<Record<OrderListTab, string>> = {
+  INVOICES: 'Hình thức',
+  DRAFTS: '',
+  CANCELLED: 'Huỷ',
+}
+
+function OrderColumnsHeader({ tab }: { tab: OrderListTab }) {
+  return (
+    <div className="order-columns-header" aria-hidden="true">
+      <span>Mã</span>
+      <span>Ngày giờ</span>
+      <span>Khách</span>
+      <span>{extrasColumnTitles[tab]}</span>
+      <span className="amount">Số tiền</span>
+    </div>
+  )
+}
+
 interface OrderRowProps {
   item: OrderListItem
   tab: OrderListTab
@@ -365,8 +392,11 @@ function OrderRow({ item, tab, timeText, onOpenDraft }: OrderRowProps) {
     <>
       <span className="order-row-code">{item.invoiceCode ?? item.orderCode}</span>
       <span className="amount order-row-amount">{formatMoney(item.amountDue)}</span>
-      <span className="note order-row-meta">
-        {timeText} · {customer}
+      {/* Điện thoại: giờ · khách một dòng; máy tính: hai cột riêng */}
+      <span className="note order-row-meta order-row-when-who">
+        <span className="order-row-time">{timeText}</span>
+        <span className="order-row-separator"> · </span>
+        <span className="order-row-customer">{customer}</span>
       </span>
       {(extras.length > 0 || item.remainingDebt > 0) && (
         <span className="note order-row-meta order-row-extra">

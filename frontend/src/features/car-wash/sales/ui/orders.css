@@ -12,15 +12,38 @@
   max-width: 72rem;
 }
 
-/* Máy tính: danh sách đơn rộng bằng menu ngang như các trang danh sách khác (.list-page) */
+.orders-sidebar,
+.orders-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* Máy tính: rộng bằng menu ngang; tìm và lọc ở cột trái, tab, tổng và bảng bên phải (M08, mục Máy tính) */
 @media (min-width: 1200px) {
   .orders-page {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    align-items: start;
     max-width: none;
   }
 
-  /* Chờ đồng bộ vừa chữ; kéo hết hàng thì trông như thanh ngăn cách */
-  .orders-page > .button {
-    align-self: flex-start;
+  .orders-page > :not(.orders-sidebar, .orders-main) {
+    grid-column: 1 / -1;
+  }
+
+  .orders-page > .form-success:empty {
+    display: none;
+  }
+
+  .orders-sidebar .orders-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .orders-sidebar .orders-method-filter {
+    min-width: 0;
   }
 }
 
@@ -66,6 +89,29 @@
 .orders-summary > div:first-child {
   font-size: var(--font-size-title);
   font-weight: 700;
+}
+
+/* Máy tính: tổng gọn một hàng ngang để bảng có chỗ cho nhiều dòng. Đặt sau luật gốc để không bị đè */
+@media (min-width: 1200px) {
+  .orders-summary {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .orders-summary > div {
+    flex-wrap: nowrap;
+    align-items: baseline;
+  }
+
+  .orders-summary > div:first-child {
+    font-size: var(--font-size-body);
+  }
+
+  .orders-summary > div:first-child dd {
+    font-size: var(--font-size-title);
+  }
 }
 
 .order-days {
@@ -123,27 +169,72 @@
   overflow-wrap: anywhere;
 }
 
-/* Máy tính: mỗi đơn một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
+/* Tiêu đề cột chỉ có ở máy tính */
+.order-columns-header {
+  display: none;
+}
+
+/* Máy tính: bảng có cột Mã, Ngày giờ, Khách, Hình thức, Số tiền; mọi hàng cao bằng nhau để vừa một màn (8.4) */
 @media (min-width: 1200px) {
+  .order-table {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .order-columns-header,
   .order-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 2.5fr) 10rem;
+    grid-template-columns: 7rem 9rem minmax(0, 2fr) minmax(0, 3fr) 8rem;
+    gap: 1rem;
     align-items: center;
   }
 
-  .order-row-meta {
+  .order-columns-header {
+    display: grid;
+    padding: 0 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    font-weight: 600;
+  }
+
+  .order-row {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+  }
+
+  /* Giờ và khách thành hai ô của lưới; dấu · chỉ dùng trên điện thoại */
+  .order-row-when-who {
+    display: contents;
+  }
+
+  .order-row-separator {
+    display: none;
+  }
+
+  .order-row-time {
     grid-column: 2;
     grid-row: 1;
+  }
+
+  .order-row-customer,
+  .order-row-extra {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .order-row-extra {
+  .order-row-customer {
     grid-column: 3;
+    grid-row: 1;
+  }
+
+  .order-row-extra {
+    grid-column: 4;
+    grid-row: 1;
   }
 
   .order-row-amount {
-    grid-column: 4;
+    grid-column: 5;
     grid-row: 1;
     text-align: right;
   }
