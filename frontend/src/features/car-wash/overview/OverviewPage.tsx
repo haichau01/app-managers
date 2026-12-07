@@ -47,7 +47,7 @@ export function OverviewPage() {
       <p className="overview-shop">{shopName ?? appName}</p>
       {isOwner && <PendingOrdersNotice />}
       {isOwner && (
-        <div className="filter-buttons" role="group" aria-label="Kỳ xem">
+        <div className="filter-buttons filter-segments" role="group" aria-label="Kỳ xem">
           {ownerPresets.map((candidate) => (
             <button
               key={candidate.preset}

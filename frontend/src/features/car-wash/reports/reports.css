@@ -48,6 +48,17 @@
 }
 
 /* Chuyển loại báo cáo là liên kết nhưng trông như nút lọc; trang đang mở tô như nút đang chọn */
+/* Điện thoại: hai loại báo cáo chiếm trọn một hàng, chia đều; máy tính vừa nội dung */
+.report-toolbar > .filter-segments {
+  flex: 1 1 100%;
+}
+
+@media (min-width: 1200px) {
+  .report-toolbar > .filter-segments {
+    flex: 0 1 22rem;
+  }
+}
+
 .report-toolbar .filter-button {
   display: inline-flex;
   align-items: center;

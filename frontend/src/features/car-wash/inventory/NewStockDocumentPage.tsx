@@ -204,7 +204,7 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
         })
       }}
     >
-      <div className="filter-buttons" role="group" aria-label="Loại phiếu">
+      <div className="filter-buttons filter-segments" role="group" aria-label="Loại phiếu">
         {kinds.map((candidate) => (
           <button
             key={candidate.kind}

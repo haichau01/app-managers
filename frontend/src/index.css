@@ -415,6 +415,26 @@ select.text-input {
   gap: var(--touch-gap);
 }
 
+/* Nhóm 2–4 lựa chọn loại trừ nhau (kỳ, tab, loại phiếu): luôn một hàng, chia đều, không để một nút lẻ rớt
+   xuống dòng dưới ở 360 px. Chữ dài thì xuống dòng trong nút; giới hạn bề rộng để máy tính không kéo dài */
+.filter-segments {
+  flex-wrap: nowrap;
+  max-width: 32rem;
+}
+
+.filter-segments > .filter-button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+
 /* Nhiều thư mục thì cuộn ngang, không đẩy danh sách xuống quá xa trên điện thoại */
 .filter-scroll {
   flex-wrap: nowrap;

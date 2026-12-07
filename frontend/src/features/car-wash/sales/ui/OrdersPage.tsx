@@ -124,7 +124,7 @@ export function OrdersPage() {
           </button>
         )}
       </div>
-      <div className="filter-buttons" role="group" aria-label="Loại đơn">
+      <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn">
         {tabs.map((candidate) => (
           <button
             key={candidate.tab}

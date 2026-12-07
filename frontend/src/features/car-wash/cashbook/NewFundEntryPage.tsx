@@ -141,7 +141,7 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
         })
       }}
     >
-      <div className="filter-buttons" role="group" aria-label="Loại phiếu">
+      <div className="filter-buttons filter-segments" role="group" aria-label="Loại phiếu">
         {manualKinds.map((kind) => (
           <button
             key={kind}

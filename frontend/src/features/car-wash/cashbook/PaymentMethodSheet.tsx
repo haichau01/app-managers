@@ -94,7 +94,7 @@ export function PaymentMethodSheet({ method, funds, onClose }: PaymentMethodShee
         </div>
         <fieldset className="plain-fieldset" disabled={method?.hasPayments}>
           <legend className="field-label">Loại</legend>
-          <div className="filter-buttons">
+          <div className="filter-buttons filter-segments">
             {paymentMethodKinds.map((candidate) => (
               <button
                 key={candidate}

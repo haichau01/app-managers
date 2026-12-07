@@ -57,7 +57,7 @@ export function CustomersPage() {
           }}
         />
       </div>
-      <div className="filter-buttons" role="group" aria-label="Lọc khách">
+      <div className="filter-buttons filter-segments" role="group" aria-label="Lọc khách">
         {filters.map((candidate) => (
           <button
             key={candidate.filter}

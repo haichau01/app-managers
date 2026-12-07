@@ -25,7 +25,7 @@ export function SyncPage() {
     <div className="sync-page">
       <PageHeading title="Chờ đồng bộ" />
       {isOwner && (
-        <div className="filter-buttons" role="group" aria-label="Loại đơn chờ">
+        <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn chờ">
           <button
             type="button"
             className="filter-button"

@@ -234,7 +234,7 @@ function DiscountFields({
       >
         {(describedBy) => (
           <div className="discount-input">
-            <div className="filter-buttons" role="group" aria-label="Kiểu giảm">
+            <div className="filter-buttons filter-segments" role="group" aria-label="Kiểu giảm">
               {(['AMOUNT', 'PERCENT'] as const satisfies readonly DiscountMode[]).map((mode) => (
                 <button
                   key={mode}

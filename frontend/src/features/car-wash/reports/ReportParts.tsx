@@ -33,7 +33,7 @@ export function ReportToolbar({
 }: ReportToolbarProps) {
   return (
     <div className="report-toolbar">
-      <nav className="filter-buttons" aria-label="Loại báo cáo">
+      <nav className="filter-buttons filter-segments" aria-label="Loại báo cáo">
         <Link
           className="filter-button"
           aria-current={view === 'CATEGORIES' ? 'page' : undefined}

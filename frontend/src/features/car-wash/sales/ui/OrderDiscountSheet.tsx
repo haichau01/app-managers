@@ -48,7 +48,7 @@ export function OrderDiscountSheet({ discount, onApply, onClose }: OrderDiscount
           apply()
         }}
       >
-        <div className="filter-buttons" role="group" aria-label="Kiểu giảm">
+        <div className="filter-buttons filter-segments" role="group" aria-label="Kiểu giảm">
           {(['AMOUNT', 'PERCENT'] as const).map((option) => (
             <button
               key={option}

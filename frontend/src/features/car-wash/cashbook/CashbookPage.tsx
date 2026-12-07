@@ -92,7 +92,7 @@ export function CashbookPage() {
         />
         <FundReportExportButton period={period} />
       </div>
-      <div className="filter-buttons" role="group" aria-label="Quỹ">
+      <div className="filter-buttons filter-segments" role="group" aria-label="Quỹ">
         {scopes.map((candidate) => (
           <button
             key={candidate.scope}
