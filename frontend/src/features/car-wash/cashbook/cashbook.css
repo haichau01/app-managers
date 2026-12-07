@@ -405,3 +405,89 @@
   align-items: center;
   gap: var(--touch-gap);
 }
+
+/* M13: dòng tổng của nhóm quỹ; tiêu đề cột chỉ dùng ở máy tính */
+.cashbook-fund-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.cashbook-fund-head {
+  display: none;
+}
+
+/* Máy tính M13: bảng các quỹ, mỗi quỹ một hàng, bốn số thẳng cột với tiêu đề (M13, mục Máy tính) */
+@media (min-width: 1200px) {
+  .cashbook-page.cashbook-funds-page {
+    max-width: 75rem;
+  }
+
+  .cashbook-funds-page .cashbook-section {
+    gap: 0.25rem;
+  }
+
+  .cashbook-fund-head,
+  .cashbook-fund-group,
+  .cashbook-funds-page .cashbook-fund {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 20rem;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .cashbook-fund-head {
+    padding-block: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    font-weight: 600;
+  }
+
+  .cashbook-fund-group {
+    border-radius: var(--radius);
+    background: var(--color-primary-soft);
+  }
+
+  .cashbook-funds-page .cashbook-balance {
+    grid-column: 2;
+    padding: 0;
+    background: none;
+  }
+
+  .cashbook-fund-head-amounts,
+  .cashbook-funds-page .cashbook-balance-rows {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    text-align: right;
+  }
+
+  .cashbook-funds-page .cashbook-balance-rows > div {
+    justify-content: flex-end;
+  }
+
+  /* Tên cột đã ở hàng tiêu đề; trình đọc màn hình vẫn đọc */
+  .cashbook-funds-page .cashbook-balance-rows dt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cashbook-funds-page .cashbook-closing {
+    font-size: var(--font-size-body);
+  }
+
+  /* Bảng đã rộng, nút trải hết hàng trông như thanh ngăn cách */
+  .cashbook-funds-page > .button.full-width {
+    align-self: flex-start;
+    width: auto;
+  }
+
+  .cashbook-funds-page .cashbook-fund .settings-row-actions {
+    justify-content: flex-end;
+  }
+}

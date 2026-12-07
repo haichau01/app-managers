@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { BackLink } from '../../../shared/BackLink'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
@@ -13,7 +13,13 @@ import {
 } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import type { CashbookBalances, FundBalanceSummary, FundScope, FundSummary } from './cashbookApi'
+import type {
+  BalanceSummary,
+  CashbookBalances,
+  FundBalanceSummary,
+  FundScope,
+  FundSummary,
+} from './cashbookApi'
 import { maskedAccountNumber } from './cashbookLabels'
 import { cashbookParams, cashbookPath, fundsSettingsPath } from './cashbookPaths'
 import { BalanceView } from './BalanceView'
@@ -33,7 +39,7 @@ export function FundBalancesPage() {
   const balancesQuery = useBalances(period.from, period.to)
 
   return (
-    <div className="cashbook-page">
+    <div className="cashbook-page cashbook-funds-page">
       <BackLink to={`${cashbookPath}?${periodSearch(period)}`} label="Sổ quỹ" />
       <PageHeading title="Chi tiết quỹ" />
       <div className="cashbook-toolbar">
@@ -87,20 +93,23 @@ function FundBalanceList({ balances, period }: { balances: CashbookBalances; per
 
   return (
     <>
-      <section className="cashbook-section" aria-label="Tổng quỹ">
-        <h2 className="settings-group-title">Tổng quỹ</h2>
-        <BalanceView balance={balances.total} />
-      </section>
-      <section className="cashbook-section" aria-label="Tiền mặt">
-        <h2 className="settings-group-title">Tiền mặt</h2>
-        <BalanceView balance={balances.cash} />
+      {/* Máy tính: tiêu đề cột của bảng các quỹ (M13, mục Máy tính); điện thoại mỗi khung đã có chữ riêng */}
+      <div className="cashbook-fund-head" aria-hidden="true">
+        <span>Quỹ</span>
+        <span className="cashbook-fund-head-amounts">
+          <span>Đầu kỳ</span>
+          <span>Tổng thu</span>
+          <span>Tổng chi</span>
+          <span>Cuối kỳ</span>
+        </span>
+      </div>
+      <FundGroup title="Tổng quỹ" balance={balances.total} />
+      <FundGroup title="Tiền mặt" balance={balances.cash}>
         {fundRows('CASH')}
-      </section>
-      <section className="cashbook-section" aria-label="Ngân hàng">
-        <h2 className="settings-group-title">Ngân hàng</h2>
-        <BalanceView balance={balances.bankAccounts} />
+      </FundGroup>
+      <FundGroup title="Ngân hàng" balance={balances.bankAccounts}>
         {fundRows('BANK_ACCOUNT')}
-      </section>
+      </FundGroup>
       {editingFund !== null && (
         <OpeningBalanceSheet
           fund={editingFund}
@@ -110,6 +119,25 @@ function FundBalanceList({ balances, period }: { balances: CashbookBalances; per
         />
       )}
     </>
+  )
+}
+
+interface FundGroupProps {
+  title: string
+  balance: BalanceSummary
+  children?: ReactNode
+}
+
+/** Một nhóm (Tổng quỹ, Tiền mặt, Ngân hàng): dòng tổng của nhóm rồi từng quỹ trong nhóm. */
+function FundGroup({ title, balance, children }: FundGroupProps) {
+  return (
+    <section className="cashbook-section" aria-label={title}>
+      <div className="cashbook-fund-group">
+        <h2 className="settings-group-title">{title}</h2>
+        <BalanceView balance={balance} />
+      </div>
+      {children}
+    </section>
   )
 }
 
