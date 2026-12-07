@@ -1,4 +1,4 @@
-import { formatDateTime } from '../../../shared/format/dateTime'
+import { formatDate, formatDateTime } from '../../../shared/format/dateTime'
 import { formatDecimal, groupThousands } from '../../../shared/format/money'
 import { roleLabels, statusLabels } from '../users/userLabels'
 import { usersEntityType, type ActorType } from './auditLogsApi'
@@ -22,6 +22,26 @@ const actionLabels: Readonly<Record<string, string>> = {
   CREATE_PRODUCT: 'Thêm sản phẩm',
   UPDATE_PRODUCT: 'Sửa sản phẩm',
   DELETE_PRODUCT: 'Xoá sản phẩm',
+  RESET_TEST_DATA: 'Xoá dữ liệu thử',
+  CREATE_FUND: 'Thêm tài khoản nhận tiền',
+  UPDATE_FUND: 'Sửa tài khoản, quỹ',
+  CREATE_PAYMENT_METHOD: 'Thêm hình thức thanh toán',
+  UPDATE_PAYMENT_METHOD: 'Sửa hình thức thanh toán',
+  CREATE_FUND_ENTRY: 'Tạo phiếu quỹ',
+  CANCEL_FUND_ENTRY: 'Huỷ phiếu quỹ',
+  CREATE_CUSTOMER: 'Thêm khách hàng',
+  UPDATE_CUSTOMER: 'Sửa khách hàng',
+  CANCEL_DRAFT_ORDER: 'Huỷ đơn lưu tạm',
+  CANCEL_INVOICE: 'Huỷ hoá đơn',
+  RECREATE_INVOICE: 'Huỷ và tạo lại hoá đơn',
+  RECORD_DEBT: 'Ghi nợ',
+  OFFLINE_PRICE_DIFFERS: 'Bán lúc mất mạng theo giá cũ',
+  RECORD_PENDING_ORDER: 'Ghi đơn chờ xử lý',
+  DISCARD_PENDING_ORDER: 'Bỏ đơn chờ xử lý',
+  CREATE_DEBT_RECEIPT: 'Thu nợ',
+  CANCEL_DEBT_RECEIPT: 'Huỷ phiếu thu nợ',
+  CREATE_STOCK_DOCUMENT: 'Tạo phiếu kho',
+  CANCEL_STOCK_DOCUMENT: 'Huỷ phiếu nhập',
 }
 
 export function actionLabel(action: string): string {
@@ -48,13 +68,24 @@ interface FieldLabel {
   readonly emptyLabel?: string
   /** Đổi giá trị sang cách viết trên màn, ví dụ tiền 280000 thành 280.000đ (8.5). */
   readonly format?: (text: string) => string
+  /** Danh sách (dòng hàng, hoá đơn được trừ) chỉ hiện số phần tử kèm danh từ này, không hiện chi tiết. */
+  readonly countNoun?: string
+  /** Mã nội bộ (id quỹ, id khách) chủ tiệm không đọc được; không hiện. */
+  readonly isHidden?: true
 }
 
 const moneyField = (label: string): FieldLabel => ({
   label,
   format: (text) => `${groupThousands(text)}đ`,
 })
+const hiddenField: FieldLabel = { label: '', isHidden: true }
 const yesNo = { true: 'Có', false: 'Không' }
+const inUse = { true: 'Đang dùng', false: 'Ngừng dùng' }
+const documentStatus = {
+  label: 'Trạng thái',
+  valueLabels: { ACTIVE: 'Hiệu lực', CANCELLED: 'Đã huỷ' },
+}
+const cancelReason = { label: 'Lý do huỷ' }
 
 // Tên trường theo bảng bị tác động; trường chưa có chữ thì hiện tên trường
 const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>> = {
@@ -108,7 +139,100 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
       label: 'Trạng thái',
       valueLabels: { ON_SALE: 'Đang bán', DISCONTINUED: 'Ngừng bán' },
     },
+    isStockTracked: { label: 'Theo dõi kho', valueLabels: yesNo },
   },
+  // Quỹ, hình thức thanh toán, phiếu quỹ (M13, M14, M20)
+  funds: {
+    name: { label: 'Tên' },
+    bankName: { label: 'Ngân hàng', emptyLabel: 'Không có' },
+    accountNumber: { label: 'Số tài khoản', emptyLabel: 'Không có' },
+    isDefault: { label: 'Mặc định', valueLabels: yesNo },
+    isActive: { label: 'Trạng thái', valueLabels: inUse },
+    openingBalance: moneyField('Số dư ban đầu'),
+    startDate: { label: 'Từ ngày', format: formatDate },
+  },
+  payment_methods: {
+    name: { label: 'Tên' },
+    kind: { label: 'Loại', valueLabels: { CASH: 'Tiền mặt', BANK_TRANSFER: 'Chuyển khoản' } },
+    defaultFundId: hiddenField,
+    isActive: { label: 'Trạng thái', valueLabels: inUse },
+  },
+  fund_entries: {
+    code: { label: 'Mã phiếu' },
+    kind: {
+      label: 'Loại phiếu',
+      valueLabels: { OTHER_IN: 'Thu khác', OTHER_OUT: 'Chi khác', FUND_TRANSFER: 'Chuyển quỹ' },
+    },
+    amount: moneyField('Số tiền'),
+    fundId: hiddenField,
+    toFundId: hiddenField,
+    description: { label: 'Lý do' },
+    occurredAt: { label: 'Lúc', format: formatDateTime },
+    status: documentStatus,
+    cancelReason,
+  },
+  // Khách hàng, thu nợ (M21, M22)
+  customers: {
+    name: { label: 'Tên khách' },
+    phone: { label: 'Số điện thoại', emptyLabel: 'Không có' },
+    licensePlate: { label: 'Biển số', emptyLabel: 'Không có' },
+    canOweDebt: { label: 'Cho nợ', valueLabels: yesNo },
+    isActive: { label: 'Trạng thái', valueLabels: inUse },
+  },
+  debt_receipts: {
+    code: { label: 'Mã phiếu' },
+    customerId: hiddenField,
+    amount: moneyField('Số tiền thu'),
+    fundId: hiddenField,
+    allocationMode: {
+      label: 'Cách trừ',
+      valueLabels: { OLDEST_FIRST: 'Hoá đơn cũ trước', SINGLE_INVOICE: 'Một hoá đơn' },
+    },
+    allocations: { label: 'Trừ vào', countNoun: 'hoá đơn' },
+    status: documentStatus,
+    cancelReason,
+  },
+  // Đơn hàng, đơn chờ xử lý (M04, M06, M09, M25)
+  orders: {
+    orderCode: { label: 'Mã đơn' },
+    invoiceCode: { label: 'Mã hoá đơn' },
+    status: {
+      label: 'Trạng thái',
+      valueLabels: { DRAFT: 'Lưu tạm', COMPLETED: 'Đã thanh toán', CANCELLED: 'Đã huỷ' },
+    },
+    cancelReason,
+    refundAmount: moneyField('Hoàn tiền'),
+    newOrderId: hiddenField,
+    newOrderCode: { label: 'Đơn tạo lại' },
+    customerId: hiddenField,
+    debtAmount: moneyField('Số nợ'),
+    priceDifferences: { label: 'Hàng khác giá hiện tại', countNoun: 'hàng' },
+  },
+  pending_orders: {
+    invoiceCode: { label: 'Mã hoá đơn' },
+    temporaryCode: { label: 'Mã tạm' },
+    amountKept: moneyField('Tiền đã thu'),
+    serverAmountDue: moneyField('Máy chủ tính'),
+    amountDue: moneyField('Phải trả'),
+    note: { label: 'Ghi chú', emptyLabel: 'Không có' },
+  },
+  // Phiếu kho (M24)
+  stock_documents: {
+    code: { label: 'Mã phiếu' },
+    kind: {
+      label: 'Loại phiếu',
+      valueLabels: { PURCHASE: 'Nhập hàng', STOCKTAKE: 'Kiểm kho', OPENING: 'Tồn ban đầu' },
+    },
+    totalAmount: moneyField('Tổng tiền'),
+    fundId: hiddenField,
+    lines: { label: 'Hàng', countNoun: 'dòng hàng' },
+    status: documentStatus,
+    cancelReason,
+  },
+}
+
+export function isShownField(entityType: string, field: string): boolean {
+  return fieldLabels[entityType]?.[field]?.isHidden !== true
 }
 
 const emptyValueLabel = '(trống)'
@@ -121,7 +245,10 @@ export function valueLabel(entityType: string, field: string, value: unknown): s
   if (value === null || value === undefined || value === '') {
     return fieldLabels[entityType]?.[field]?.emptyLabel ?? emptyValueLabel
   }
-  const text = typeof value === 'string' ? value : JSON.stringify(value)
   const labels = fieldLabels[entityType]?.[field]
+  if (Array.isArray(value) && labels?.countNoun !== undefined) {
+    return `${String(value.length)} ${labels.countNoun}`
+  }
+  const text = typeof value === 'string' ? value : JSON.stringify(value)
   return labels?.valueLabels?.[text] ?? labels?.format?.(text) ?? text
 }

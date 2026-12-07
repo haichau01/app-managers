@@ -293,6 +293,9 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Huỷ hoá đơn (4.4, F36) | `CANCEL_INVOICE` |
 | Huỷ và tạo lại: ghi trên hoá đơn cũ, kèm id đơn mới (4.4) | `RECREATE_INVOICE` |
 | Ghi nợ khi thanh toán: ghi trên hoá đơn, kèm khách và số nợ (M06, mục 11.5) | `RECORD_DEBT` |
+| Đơn bán lúc mất mạng có hàng khác giá hiện tại: ghi trên hoá đơn (mục 4.10) | `OFFLINE_PRICE_DIFFERS` |
+| Ghi đơn chờ xử lý thành hoá đơn (M25) | `RECORD_PENDING_ORDER` |
+| Bỏ đơn chờ xử lý (M25) | `DISCARD_PENDING_ORDER` |
 | Thu nợ (M22, mục 11.5) | `CREATE_DEBT_RECEIPT` |
 | Huỷ phiếu thu nợ (M22, mục 11.5) | `CANCEL_DEBT_RECEIPT` |
 | Lưu phiếu kho (M24, mục 11.5) | `CREATE_STOCK_DOCUMENT` |

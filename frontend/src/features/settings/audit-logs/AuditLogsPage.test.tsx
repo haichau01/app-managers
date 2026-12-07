@@ -171,6 +171,42 @@ describe('AuditLogsPage', () => {
     expect(card).toHaveTextContent('Giá vốn: 185.000,5đ → 190.000đ')
   })
 
+  it('phiếu kho hiện chữ, đếm dòng hàng, không hiện mã nội bộ hay JSON (M24, mục 11.5)', async () => {
+    const stockPurchase: AuditLogEntry = {
+      id: 80,
+      createdAt: '2026-12-07T16:08:00Z',
+      actorType: 'USER',
+      userFullName: 'Nguyễn Thị Lan',
+      action: 'CREATE_STOCK_DOCUMENT',
+      entityType: 'stock_documents',
+      entityId: 3,
+      oldValues: null,
+      newValues: {
+        code: 'NK000001',
+        kind: 'PURCHASE',
+        totalAmount: 3090000,
+        fundId: 1,
+        lines: [
+          { productId: 17, quantity: '10', bookQuantity: null, unitPrice: 95000 },
+          { productId: 19, quantity: '4', bookQuantity: null, unitPrice: 540000 },
+        ],
+      },
+    }
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([stockPurchase], null),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+
+    const card = await screen.findByRole('article')
+    expect(card).toHaveTextContent('Tạo phiếu kho · Nguyễn Thị Lan')
+    expect(card).toHaveTextContent('Loại phiếu: Nhập hàng')
+    expect(card).toHaveTextContent('Tổng tiền: 3.090.000đ')
+    expect(card).toHaveTextContent('Hàng: 2 dòng hàng')
+    expect(card).not.toHaveTextContent('fundId')
+    expect(card).not.toHaveTextContent('productId')
+  })
+
   it('đăng nhập ghi máy; khoá tạm ghi giờ hết khoá, người làm là hệ thống (mục 11.5)', async () => {
     fakeApi({
       'GET /api/users': () => jsonResponse(200, users),

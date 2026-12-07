@@ -7,7 +7,7 @@ import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import type { UserSummary } from '../users/usersApi'
 import { useUsers } from '../users/useUsers'
-import { actionLabel, actorLabel, fieldLabel, valueLabel } from './auditLogLabels'
+import { actionLabel, actorLabel, fieldLabel, isShownField, valueLabel } from './auditLogLabels'
 import {
   auditLogsApi,
   auditLogsQueryKey,
@@ -192,7 +192,9 @@ function entriesOf(data: InfiniteData<AuditLogPage>): readonly AuditLogEntry[] {
 }
 
 function AuditLogCard({ entry, users }: { entry: AuditLogEntry; users: readonly UserSummary[] }) {
-  const changedFields = Object.keys({ ...entry.oldValues, ...entry.newValues })
+  const changedFields = Object.keys({ ...entry.oldValues, ...entry.newValues }).filter((field) =>
+    isShownField(entry.entityType, field),
+  )
   const affectedUser =
     entry.entityType === usersEntityType
       ? users.find((user) => user.id === entry.entityId)
