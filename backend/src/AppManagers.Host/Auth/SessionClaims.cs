@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using AppManagers.Shared.Auth;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 
@@ -9,7 +10,7 @@ namespace AppManagers.Host.Auth;
 internal static class SessionClaims
 {
     // Id phiên, để đăng xuất đúng phiên của máy này
-    private const string SessionIdType = "session_id";
+    private const string SessionIdType = SessionClaimTypes.SessionId;
 
     public static Claim[] Create(SignedInUser user) =>
     [

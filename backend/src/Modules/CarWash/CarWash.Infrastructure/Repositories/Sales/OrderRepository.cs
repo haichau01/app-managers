@@ -13,6 +13,12 @@ internal sealed class OrderRepository(AppDbContext dbContext) : IOrderRepository
             .Select(order => (long?)order.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
+    public async Task<long?> FindIdByPaymentAttemptIdAsync(string paymentAttemptId, CancellationToken cancellationToken) =>
+        await dbContext.Set<Order>()
+            .Where(order => order.PaymentAttemptId == paymentAttemptId)
+            .Select(order => (long?)order.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<Order?> FindForChangeAsync(long orderId, CancellationToken cancellationToken) =>
         dbContext.Set<Order>()
             .Include(order => order.Lines)

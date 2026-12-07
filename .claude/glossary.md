@@ -51,6 +51,10 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Bán trực tiếp ở thư mục cha | `IsDirect` | Dòng "Trực tiếp" ở M15 |
 | Xuất báo cáo, file xuất | `Export`, `ExportDocument` | M19; một mô hình cho cả Excel và bản in. Phần (sheet) là `ExportSection` |
 | Khách còn nợ ở báo cáo công nợ | `Debtor` | Mục 10.6 |
+| Bán khi mất mạng, đơn ngoại tuyến | `Offline`, `OfflineSale` | Mục 4.10 |
+| Đơn chờ xử lý, ghi thành hoá đơn, bỏ | `PendingOrder`, `Record`, `Discard` | M25 |
+| Số thực giữ, lý do vướng | `AmountKept`, `BlockReason` | 9.3 `don_cho_xu_ly` |
+| Gửi hộ (chủ tiệm gửi đơn của người khác) | `SentOnBehalf` | Mục 4.10 |
 | Tồn kho | `StockQuantity` | |
 | Mảng kinh doanh | `BusinessLine` | |
 | Hoá đơn | `Invoice` | Đơn đã hoàn tất, không có entity riêng |
@@ -109,6 +113,9 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Xuất báo cáo quỹ (M19) | `ExportFunds` | `GET /exports/funds?from&to&parts=CASH,BANK_ACCOUNTS,TOTAL&format=XLSX|JSON` | Chỉ chủ tiệm; JSON cho bản in |
 | Xuất doanh thu 3 cấp (M19) | `ExportCategories`, `ExportProducts`, `ExportProductInvoices` | `GET /exports/report-categories`, `/exports/report-products`, `/exports/report-products/{productId}/invoices`; cùng tham số với `/reports/...` và `profit`, `format` | Chỉ chủ tiệm; mọi dòng, không chia trang |
 | Xuất công nợ, tồn kho (M19) | `ExportDebts`, `ExportStock` | `GET /exports/debts?format`, `/exports/stock?format` | Chỉ chủ tiệm; tại lúc xuất |
+| Giờ máy chủ, mã thiết bị (mục 4.10) | `GetSyncInfo` | `GET /sales/sync-info` | Cả hai vai trò |
+| Gửi đơn bán khi mất mạng | `OfflineCheckout` | `POST /orders/offline-checkout` | Cả hai vai trò; kết quả `INVOICE` hoặc `PENDING`; thu ngân chỉ gửi đơn của mình |
+| Đơn chờ xử lý (M25) | `ListPendingOrders`, `CountPendingOrders`, `GetPendingOrder`, `RecordPendingOrder`, `DiscardPendingOrder` | `GET /pending-orders`, `/pending-orders/count`, `/pending-orders/{id}`; `POST /pending-orders/{id}/record`, `/pending-orders/{id}/discard` | Chỉ chủ tiệm |
 | Giao dịch sổ quỹ (M12) | `ListFundEntries` | `GET /fund-entries?scope=CASH|BANK_ACCOUNTS|TOTAL` | Chỉ chủ tiệm |
 | Phiếu thu, chi, chuyển quỹ tay; huỷ phiếu (M14) | `CreateAsync`, `Cancel` | `POST /fund-entries`, `/fund-entries/{id}/cancel` | Chỉ chủ tiệm; mã chống trùng `idempotencyKey` |
 
@@ -233,6 +240,12 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Thu ngân xem đơn ngoài phạm vi bảng 2.2 | `ORDER_NOT_VISIBLE` | `Forbidden` |
 | Thanh toán đơn đã có hoá đơn bằng mã lần thanh toán khác (4.3 bước 3); kèm `orderId`, `completedAt` | `ALREADY_PAID` | `Conflict` |
 | Thanh toán đơn đã huỷ (4.3 bước 4) | `ORDER_CANCELLED` | `Conflict` |
+| Không có đơn chờ xử lý | `PENDING_ORDER_NOT_FOUND` | `NotFound` |
+| Đơn chờ đã được ghi hoặc bỏ | `PENDING_ORDER_ALREADY_RESOLVED` | `Conflict` |
+| Lý do bỏ đơn chờ không phải 3–200 ký tự (M25) | `INVALID_DISCARD_REASON` | `Invalid` |
+| Đơn ngoại tuyến có ghi nợ (mục 4.10) | `OFFLINE_DEBT_NOT_ALLOWED` | `Invalid` |
+| Mã tạm không phải `T-<mã máy gửi>-...` | `INVALID_TEMPORARY_CODE` | `Invalid` |
+| Thu ngân gửi đơn của người khác | `NOT_SELLER` | `Forbidden` |
 | Số phải trả app gửi khác số máy chủ tính lại; kèm `amountDue` | `AMOUNT_MISMATCH` | `Conflict` |
 | Mã lần thanh toán không phải UUID | `INVALID_PAYMENT_ATTEMPT_ID` | `Invalid` |
 | Mã lần thanh toán đã dùng cho đơn khác (lỗi phía app) | `PAYMENT_ATTEMPT_REUSED` | `Conflict` |

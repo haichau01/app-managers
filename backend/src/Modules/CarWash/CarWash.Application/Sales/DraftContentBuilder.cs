@@ -17,6 +17,26 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
     /// <param name="existing">Đơn lưu tạm đã có trên máy chủ, đã khoá; trống nếu đơn mới.</param>
     public async Task<DraftContent> BuildAsync(OrderInput input, Order? existing, CancellationToken transactionToken)
     {
+        var (content, _) = await BuildCoreAsync(input, existing, UnitPriceOf, transactionToken);
+        return content;
+    }
+
+    /// <summary>
+    /// Đơn bán khi mất mạng: giá theo bản đã lưu trên máy lúc bán (mục 4.10, quy tắc 4). Giá khác giá hiện tại vẫn nhận;
+    /// trả về các dòng đó để ghi nhật ký.
+    /// </summary>
+    public Task<(DraftContent Content, IReadOnlyList<PriceDifference> Differences)> BuildAtSalePricesAsync(
+        OrderInput input,
+        Order? existing,
+        CancellationToken transactionToken) =>
+        BuildCoreAsync(input, existing, SalePriceOf, transactionToken);
+
+    private async Task<(DraftContent Content, IReadOnlyList<PriceDifference> Differences)> BuildCoreAsync(
+        OrderInput input,
+        Order? existing,
+        Func<DraftLineInput, Product, Dictionary<long, OrderLine>, long> unitPriceOf,
+        CancellationToken transactionToken)
+    {
         var productIds = input.Lines.Select(line => line.ProductId).Distinct().ToList();
         await carWashLocks.LockProductsAsync(productIds, transactionToken);
         var products = await soldProducts.LoadAsync(CurrentBusinessLine, productIds, transactionToken);
@@ -26,11 +46,28 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
             .Select(line =>
             {
                 var (product, snapshot) = products[line.ProductId];
-                var unitPrice = UnitPriceOf(line, product, storedLines);
+                var unitPrice = unitPriceOf(line, product, storedLines);
                 return DraftLine.Create(snapshot, product.AllowsFractionalQuantity, line.Quantity, unitPrice, DiscountOf(line), line.Note);
             })
             .ToList();
-        return new DraftContent(OrderContact.Create(input.LicensePlate, input.CustomerName, input.CustomerPhone), OrderDiscountOf(input), lines);
+        var differences = input.Lines
+            .Select(line => (line, products[line.ProductId].Product))
+            .Where(pair => !pair.Product.RequiresPriceAtSale && pair.line.UnitPrice != pair.Product.SalePrice)
+            .Select(pair => new PriceDifference(pair.Product.Id, pair.line.UnitPrice, pair.Product.SalePrice))
+            .ToList();
+        var content = new DraftContent(OrderContact.Create(input.LicensePlate, input.CustomerName, input.CustomerPhone), OrderDiscountOf(input), lines);
+        return (content, differences);
+    }
+
+    // Mục 4.10, quy tắc 4: máy chủ vẫn kiểm tra đơn giá trong khoảng cho phép (5.2)
+    private static long SalePriceOf(DraftLineInput line, Product product, Dictionary<long, OrderLine> storedLines)
+    {
+        if (line.UnitPrice <= 0 || line.UnitPrice > ProductPricing.MaxSalePrice)
+        {
+            throw SalesErrors.InvalidUnitPrice();
+        }
+
+        return line.UnitPrice;
     }
 
     /// <summary>
@@ -81,3 +118,6 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
         _ => throw new ArgumentOutOfRangeException(nameof(input), input.OrderDiscountType, "Api phải kiểm tra kiểu giảm trước."),
     };
 }
+
+/// <summary>Dòng của đơn ngoại tuyến bán với giá khác giá hiện tại (mục 4.10, quy tắc 4).</summary>
+public sealed record PriceDifference(long ProductId, long SoldPrice, long CurrentPrice);

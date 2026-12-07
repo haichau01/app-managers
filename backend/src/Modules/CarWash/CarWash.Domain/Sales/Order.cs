@@ -382,6 +382,18 @@ public sealed class Order
         UpdatedAt = now;
     }
 
+    /// <summary>
+    /// Hoá đơn bán khi mất mạng (mục 4.10, 9.3): máy đã bán, giờ máy chủ của lần kết nối trước lúc bán, mã tạm, lúc máy chủ nhận.
+    /// </summary>
+    public void MarkOffline(long deviceId, DateTimeOffset lastConnectedAt, string temporaryCode, DateTimeOffset syncedAt)
+    {
+        IsOffline = true;
+        DeviceId = deviceId;
+        LastConnectedAt = lastConnectedAt;
+        TemporaryCode = temporaryCode;
+        SyncedAt = syncedAt;
+    }
+
     private void MoveTo(OrderStatus next)
     {
         if (!CanMove(Status, next))

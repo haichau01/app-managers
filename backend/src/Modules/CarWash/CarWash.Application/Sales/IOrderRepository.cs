@@ -10,6 +10,9 @@ public interface IOrderRepository
     /// <summary>Đơn kèm dòng hàng, có theo dõi để sửa. Gọi sau khi đã khoá đơn.</summary>
     Task<Order?> FindForChangeAsync(long orderId, CancellationToken cancellationToken);
 
+    /// <summary>Hoá đơn đã ghi với mã lần thanh toán này, để gửi lại đơn ngoại tuyến trả kết quả cũ (4.3 bước 2).</summary>
+    Task<long?> FindIdByPaymentAttemptIdAsync(string paymentAttemptId, CancellationToken cancellationToken);
+
     void Add(Order order);
 
     /// <summary>Xoá dòng cũ khi lưu tạm lại (<see cref="Order.ReplaceDraft"/>); khoá ngoại không xoá dây chuyền.</summary>

@@ -20,3 +20,9 @@ public sealed record CheckoutCommand(
 
 /// <summary>Kết quả thanh toán: hoá đơn đã ghi; <see cref="IsReplay"/> khi đây là lần gửi lại của lần đã ghi (4.3 bước 2).</summary>
 public sealed record CheckoutResult(long OrderId, bool IsReplay);
+
+/// <summary>
+/// Phần riêng của đơn bán khi mất mạng (mục 4.10, 9.3): máy đã bán, giờ bán đã chỉnh theo độ lệch với máy chủ, giờ máy chủ của
+/// lần kết nối gần nhất trước lúc bán, mã tạm.
+/// </summary>
+public sealed record OfflineSale(long DeviceId, DateTimeOffset SoldAt, DateTimeOffset LastConnectedAt, string TemporaryCode);

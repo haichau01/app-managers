@@ -124,7 +124,7 @@ internal static class OrderEndpoints
         return Results.NoContent();
     }
 
-    private static IResult? Validate(CheckoutBody body)
+    internal static IResult? Validate(CheckoutBody body)
     {
         var errors = OrderErrors(body.Order);
         if (string.IsNullOrWhiteSpace(body.PaymentAttemptId))

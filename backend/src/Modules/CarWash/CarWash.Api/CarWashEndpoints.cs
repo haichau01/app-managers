@@ -27,6 +27,7 @@ public static class CarWashEndpoints
         carWash.MapStockEndpoints();
         carWash.MapSalesCatalogEndpoints();
         carWash.MapOrderEndpoints();
+        carWash.MapOfflineSyncEndpoints();
         carWash.MapReportEndpoints();
         carWash.MapOverviewEndpoints();
         carWash.MapExportEndpoints();

@@ -27,7 +27,17 @@ public sealed class CheckoutHandler(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    public Task<CheckoutResult> HandleAsync(CheckoutCommand command, SalesActor actor, CancellationToken cancellationToken)
+    public Task<CheckoutResult> HandleAsync(CheckoutCommand command, SalesActor actor, CancellationToken cancellationToken) =>
+        RunAsync(command, actor, offline: null, cancellationToken);
+
+    /// <summary>
+    /// Đơn bán khi mất mạng, gửi lúc có kết nối (mục 4.10): giá theo máy lúc bán, doanh thu và phiếu thu theo giờ bán, kho và
+    /// giá vốn theo lúc đồng bộ. Lỗi nghiệp vụ ném ra như thanh toán thường; người gọi chuyển đơn sang chờ xử lý.
+    /// </summary>
+    public Task<CheckoutResult> HandleOfflineAsync(CheckoutCommand command, SalesActor actor, OfflineSale offline, CancellationToken cancellationToken) =>
+        RunAsync(command, actor, offline, cancellationToken);
+
+    private Task<CheckoutResult> RunAsync(CheckoutCommand command, SalesActor actor, OfflineSale? offline, CancellationToken cancellationToken)
     {
         // Mã lần thanh toán do app sinh khi mở M06 (4.3); dạng UUID để hai máy không trùng nhau
         if (!Guid.TryParseExact(command.PaymentAttemptId, "D", out _))
@@ -35,41 +45,55 @@ public sealed class CheckoutHandler(
             throw SalesErrors.InvalidPaymentAttemptId();
         }
 
-        return unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                var order = await orderLocks.LockByClientOrderIdAsync(command.Order.ClientOrderId, transactionToken);
+        return unitOfWork.RunInTransactionAsync(transactionToken => CheckoutWithinTransactionAsync(command, actor, offline, transactionToken), cancellationToken);
+    }
 
-                // Mục 4.3 bước 2–5
-                switch (CheckoutPolicy.Decide(order, command.PaymentAttemptId, command.Order.ExpectedVersion))
-                {
-                    case ReplayCheckout replay:
-                        return new CheckoutResult(replay.OrderId, IsReplay: true);
-                    case RejectCheckout reject:
-                        throw reject.Error;
-                }
+    /// <summary>
+    /// Thân của thanh toán, chạy trong transaction người gọi đã mở; dùng khi ghi đơn vướng thành hoá đơn cùng các phiếu khác
+    /// trong một transaction (mục 4.10, quy tắc 6, 8).
+    /// </summary>
+    internal async Task<CheckoutResult> CheckoutWithinTransactionAsync(
+        CheckoutCommand command,
+        SalesActor actor,
+        OfflineSale? offline,
+        CancellationToken transactionToken)
+    {
+        var order = await orderLocks.LockByClientOrderIdAsync(command.Order.ClientOrderId, transactionToken);
 
-                // Mục 4.3 bước 6; khoá khách (bậc 5) trước khi khoá sản phẩm (bậc 6)
-                var debtor = command.DebtCustomerId is { } customerId ? await LockDebtorAsync(customerId, actor, transactionToken) : null;
+        // Mục 4.3 bước 2–5
+        switch (CheckoutPolicy.Decide(order, command.PaymentAttemptId, command.Order.ExpectedVersion))
+        {
+            case ReplayCheckout replay:
+                return new CheckoutResult(replay.OrderId, IsReplay: true);
+            case RejectCheckout reject:
+                throw reject.Error;
+        }
 
-                // Mục 4.3 bước 7: tính lại tiền, ghi hoá đơn, phiếu thu, số nợ trong một thao tác
-                var content = await contentBuilder.BuildAsync(command.Order, order, transactionToken);
-                var parts = await paymentParts.ResolveAsync(command.Payments, transactionToken);
-                var completed = await CompleteAsync(command, order, content, parts, debtor, actor, transactionToken);
-                if (debtor is not null)
-                {
-                    // Mục 11.5: ghi nợ được ghi nhật ký
-                    auditLogger.Log(
-                        SalesAudit.RecordDebtAction,
-                        SalesAudit.OrdersTable,
-                        completed.Id,
-                        null,
-                        new { completed.InvoiceCode, completed.CustomerId, completed.DebtAmount });
-                }
+        // Mục 4.3 bước 6; khoá khách (bậc 5) trước khi khoá sản phẩm (bậc 6)
+        var debtor = command.DebtCustomerId is { } customerId ? await LockDebtorAsync(customerId, actor, transactionToken) : null;
 
-                return new CheckoutResult(completed.Id, IsReplay: false);
-            },
-            cancellationToken);
+        // Mục 4.3 bước 7: tính lại tiền, ghi hoá đơn, phiếu thu, số nợ trong một thao tác
+        var (content, priceDifferences) = offline is null
+            ? (await contentBuilder.BuildAsync(command.Order, order, transactionToken), [])
+            : await contentBuilder.BuildAtSalePricesAsync(command.Order, order, transactionToken);
+        var parts = await paymentParts.ResolveAsync(command.Payments, transactionToken);
+        var completed = await CompleteAsync(command, order, content, parts, debtor, actor, offline, transactionToken);
+        if (priceDifferences.Count > 0)
+        {
+            auditLogger.Log(SalesAudit.OfflinePriceDiffersAction, SalesAudit.OrdersTable, completed.Id, null, new { completed.InvoiceCode, priceDifferences });
+        }
+        if (debtor is not null)
+        {
+            // Mục 11.5: ghi nợ được ghi nhật ký
+            auditLogger.Log(
+                SalesAudit.RecordDebtAction,
+                SalesAudit.OrdersTable,
+                completed.Id,
+                null,
+                new { completed.InvoiceCode, completed.CustomerId, completed.DebtAmount });
+        }
+
+        return new CheckoutResult(completed.Id, IsReplay: false);
     }
 
     private async Task<Customer> LockDebtorAsync(long customerId, SalesActor actor, CancellationToken transactionToken)
@@ -92,6 +116,7 @@ public sealed class CheckoutHandler(
         IReadOnlyList<PaymentPart> parts,
         Customer? debtor,
         SalesActor actor,
+        OfflineSale? offline,
         CancellationToken transactionToken)
     {
         // Bậc 8: mọi mã của transaction cấp trong một lần gọi; mỗi khoản thanh toán một phiếu thu
@@ -101,6 +126,8 @@ public sealed class CheckoutHandler(
         var receiptCodes = codes.Skip(orderPrefixes.Length).ToList();
         var now = timeProvider.GetUtcNow();
 
+        // Mục 4.10, quy tắc 3: đơn ngoại tuyến ghi doanh thu và phiếu thu theo giờ bán
+        var completedAt = offline?.SoldAt ?? now;
         Order order;
         if (draft is null)
         {
@@ -114,13 +141,18 @@ public sealed class CheckoutHandler(
                 parts,
                 debtor,
                 actor.UserId,
-                now);
+                completedAt);
             orders.Add(order);
         }
         else
         {
             order = draft;
-            orders.RemoveLines(order.CompleteDraft(codes[0], command.PaymentAttemptId, content, command.ExpectedAmountDue, parts, debtor, actor.UserId, now));
+            orders.RemoveLines(order.CompleteDraft(codes[0], command.PaymentAttemptId, content, command.ExpectedAmountDue, parts, debtor, actor.UserId, completedAt));
+        }
+
+        if (offline is not null)
+        {
+            order.MarkOffline(offline.DeviceId, offline.LastConnectedAt, offline.TemporaryCode, now);
         }
 
         // Lưu để có id khoản thanh toán cho phiếu thu (9.3: phiếu BAN_HANG trỏ tới khoản thanh toán) và id hoá đơn cho biến động kho

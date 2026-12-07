@@ -41,6 +41,33 @@ public sealed class FundEntry
         UpdatedAt = occurredAt,
     };
 
+    /// <summary>
+    /// Phần thu dư của đơn vướng khi ghi thành hoá đơn (mục 4.10, quy tắc 8): thu khác vào quỹ đã nhận, trỏ tới hoá đơn. Huỷ
+    /// hoá đơn không hoàn phần này.
+    /// </summary>
+    public static FundEntry ForOfflineExcess(
+        string code,
+        long fundId,
+        long orderId,
+        long amount,
+        string invoiceCode,
+        long createdById,
+        DateTimeOffset occurredAt) => new()
+    {
+        Code = code,
+        FundId = fundId,
+        Direction = FundDirection.In,
+        Kind = FundEntryKind.OtherIn,
+        Amount = amount,
+        OccurredAt = occurredAt,
+        Description = $"Thu dư của hoá đơn {invoiceCode}",
+        OrderId = orderId,
+        Status = DocumentStatus.Active,
+        CreatedById = createdById,
+        CreatedAt = occurredAt,
+        UpdatedAt = occurredAt,
+    };
+
     /// <summary>Phiếu thu tự tạo cho một phiếu thu nợ (F42): đúng quỹ, đúng số thực giữ, giờ của phiếu thu nợ.</summary>
     public static FundEntry ForDebtCollection(
         string code,
