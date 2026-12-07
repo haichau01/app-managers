@@ -32,9 +32,21 @@ export function fakeApi(handlers: Readonly<Record<string, Handler>>) {
     }
     return Promise.resolve(handler())
   })
-  vi.stubGlobal('fetch', fetchMock)
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+    // App đã đăng nhập tự hỏi giờ máy chủ để bán khi mất mạng (OfflineSyncRunner). Test không khai thì trả lời sẵn và
+    // không tính vào fetchMock, để "không gọi API" vẫn nói về màn đang test
+    if (requestUrl(input) === syncInfoPath && !(`GET ${syncInfoPath}` in handlers)) {
+      return Promise.resolve(
+        jsonResponse(200, { deviceCode: testDeviceCode, serverTime: new Date().toISOString() }),
+      )
+    }
+    return fetchMock(input, init)
+  })
   return fetchMock
 }
+
+export const syncInfoPath = '/api/car-wash/sales/sync-info'
+export const testDeviceCode = 'TB000001'
 
 /** Thân JSON của lần gọi đầu tiên tới API này. */
 export function sentBody(fetchMock: ReturnType<typeof fakeApi>, method: string, path: string) {

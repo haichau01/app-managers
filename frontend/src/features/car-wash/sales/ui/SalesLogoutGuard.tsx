@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { LogoutGuardContext, type LogoutGuard } from '../../../auth/logoutGuard'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
+import { useOwnOfflineOrderCount } from '../../offline-sync/useOfflineOrders'
 import { toOrderRequest } from '../domain/draftOrder'
 import { draftOrderStore } from '../infrastructure/draftOrderStore'
 import { salesApi } from '../salesApi'
@@ -10,6 +11,7 @@ import { useDraftOrder } from './useDraftOrder'
 export function SalesLogoutGuard({ children }: { children: ReactNode }) {
   const { draft } = useDraftOrder()
   const isOnline = useOnlineStatus()
+  const waitingSyncCount = useOwnOfflineOrderCount()
 
   const guard = useMemo<LogoutGuard>(
     () => ({
@@ -20,9 +22,11 @@ export function SalesLogoutGuard({ children }: { children: ReactNode }) {
           await salesApi.saveDraft(toOrderRequest(draft))
         }
       },
+      waitingSyncCount,
+      // Không xoá đơn chờ đồng bộ: đơn của người khác trên máy vẫn chờ người đó hoặc chủ tiệm gửi (quy tắc 10)
       clearDeviceData: () => draftOrderStore.clearAll(),
     }),
-    [draft, isOnline],
+    [draft, isOnline, waitingSyncCount],
   )
 
   return <LogoutGuardContext value={guard}>{children}</LogoutGuardContext>

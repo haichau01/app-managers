@@ -1,0 +1,136 @@
+import { useState } from 'react'
+import { useSession } from '../../auth/session'
+import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { formatDateTime } from '../../../shared/format/dateTime'
+import { formatMoney } from '../../../shared/format/money'
+import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { customerLabelOf, isOverdue, type OfflineOrder } from './offlineOrder'
+import { OfflineOrderLines } from './OfflineOrderLines'
+import { sendOnBehalf, syncOfflineOrders } from './offlineSync'
+import { offlineOrderStore } from './offlineOrderStore'
+import { useOfflineOrders, useRefreshOfflineOrders } from './useOfflineOrders'
+
+const notSentMessage = 'Chưa gửi được lên máy chủ. Kiểm tra kết nối rồi thử lại.'
+
+/** Tab Trên máy này (M25): đơn đã thu trên máy, chưa lên máy chủ; nút Đồng bộ ngay và Gửi hộ. */
+export function DeviceOrdersTab() {
+  const ordersQuery = useOfflineOrders()
+  return (
+    <ScreenStateView
+      state={queryScreenState(ordersQuery, (orders) => orders.length === 0)}
+      emptyMessage="Mọi đơn đã đồng bộ"
+      onRetry={() => {
+        void ordersQuery.refetch()
+      }}
+    >
+      {(orders) => <DeviceOrders orders={orders} />}
+    </ScreenStateView>
+  )
+}
+
+function DeviceOrders({ orders }: { orders: readonly OfflineOrder[] }) {
+  const { user } = useSession()
+  const refresh = useRefreshOfflineOrders()
+  const [isSyncing, setIsSyncing] = useState(false)
+  const [notice, setNotice] = useState('')
+  const total = orders.reduce((sum, order) => sum + BigInt(order.checkout.expectedAmountDue), 0n)
+
+  async function run(work: () => Promise<void>) {
+    setIsSyncing(true)
+    setNotice('')
+    try {
+      await work()
+    } catch (error) {
+      setNotice(errorMessageOf(error))
+    } finally {
+      await refresh()
+      setIsSyncing(false)
+    }
+  }
+
+  async function syncNow() {
+    await syncOfflineOrders(user.userId)
+    const left = await offlineOrderStore.list()
+    if (left.some((order) => order.sellerId === user.userId && order.lastError === null)) {
+      setNotice(notSentMessage)
+    }
+  }
+
+  async function sendForSeller(order: OfflineOrder) {
+    if ((await sendOnBehalf(order)) === 'UNREACHABLE') {
+      setNotice(notSentMessage)
+    }
+  }
+
+  return (
+    <>
+      <p className="sync-summary">
+        {orders.length} đơn · <span className="amount">{formatMoney(total)}</span>
+      </p>
+      <ul className="sync-list">
+        {orders.map((order) => (
+          <li key={order.paymentAttemptId} className="sync-item">
+            <DeviceOrderSummary order={order} />
+            {user.role === 'OWNER' && order.sellerId !== user.userId && (
+              <button
+                type="button"
+                className="button"
+                disabled={isSyncing}
+                onClick={() => void run(() => sendForSeller(order))}
+              >
+                Gửi hộ
+              </button>
+            )}
+            {order.kind === 'UNCONFIRMED_DEBT' && order.lastError !== null && (
+              // Máy chủ đã trả lời rõ là không ghi đơn này (4.3), nên bỏ khỏi máy không mất hoá đơn nào
+              <button
+                type="button"
+                className="button"
+                disabled={isSyncing}
+                onClick={() => void run(() => offlineOrderStore.remove(order.paymentAttemptId))}
+              >
+                Bỏ khỏi máy
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="form-error" role="alert">
+        {notice}
+      </p>
+      <button
+        type="button"
+        className="button-primary full-width sticky-action"
+        disabled={isSyncing}
+        onClick={() => void run(syncNow)}
+      >
+        {isSyncing ? 'Đang đồng bộ...' : 'Đồng bộ ngay'}
+      </button>
+    </>
+  )
+}
+
+function DeviceOrderSummary({ order }: { order: OfflineOrder }) {
+  const isLate = isOverdue(order.soldAt, new Date())
+  return (
+    <div className="sync-item-content">
+      <span className="sync-item-code">
+        {order.kind === 'UNCONFIRMED_DEBT' ? 'Chờ xác nhận' : order.temporaryCode}
+      </span>
+      <span className="amount">{formatMoney(order.checkout.expectedAmountDue)}</span>
+      <span className={isLate ? 'note danger-amount' : 'note'}>
+        {formatDateTime(order.soldAt)}
+        {isLate && ' · Chờ quá 24 giờ'} · {customerLabelOf(order)}
+      </span>
+      <span className="note">
+        {order.paymentMethodNames.join(' + ') || 'Không thu tiền'} · Người bán: {order.sellerName}
+      </span>
+      {order.kind === 'UNCONFIRMED_DEBT' && (
+        <span className="note">Đơn có ghi nợ đã gửi, chưa rõ kết quả. Đừng thu tiền lần nữa.</span>
+      )}
+      {order.lastError !== null && <span className="form-error">{order.lastError}</span>}
+      <OfflineOrderLines order={order.checkout.order} />
+    </div>
+  )
+}

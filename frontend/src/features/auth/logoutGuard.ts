@@ -10,6 +10,8 @@ export interface LogoutGuard {
   /** Lưu tạm cần máy chủ: mất mạng thì không có nút này. */
   readonly canSaveUnfinishedOrder: boolean
   readonly saveUnfinishedOrder: () => Promise<void>
+  /** Đơn của người này còn chờ đồng bộ trên máy: còn thì không đăng xuất được (mục 4.10, quy tắc 7). */
+  readonly waitingSyncCount: number
   /** Đăng xuất xong thì xoá dữ liệu bán hàng trên máy (mục 3.3, 16.2). */
   readonly clearDeviceData: () => Promise<void>
 }

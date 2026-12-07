@@ -5,6 +5,7 @@ import { useSession } from '../../auth/session'
 import { settingsApi } from '../../settings/settingsApi'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
+import { PendingOrdersNotice } from '../offline-sync/PendingOrdersNotice'
 import { appName, PageHeading } from '../../../shared/PageHeading'
 import { presetPeriod, type Period, type PeriodPreset } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
@@ -44,6 +45,7 @@ export function OverviewPage() {
       {/* Trình đọc màn hình đọc tên trang; mắt thấy tên tiệm ở đầu (M02) */}
       <PageHeading title="Tổng quan" className="visually-hidden" />
       <p className="overview-shop">{shopName ?? appName}</p>
+      {isOwner && <PendingOrdersNotice />}
       {isOwner && (
         <div className="filter-buttons" role="group" aria-label="Kỳ xem">
           {ownerPresets.map((candidate) => (

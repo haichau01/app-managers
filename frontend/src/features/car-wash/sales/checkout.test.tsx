@@ -4,6 +4,7 @@ import { fakeApi, jsonResponse, sentBody } from '../../../test/fakeApi'
 import { renderApp, signedInUserId } from '../../../test/renderApp'
 import { createDraftOrder, newLineOf } from './domain/draftOrder'
 import { draftOrderStore } from './infrastructure/draftOrderStore'
+import { offlineOrderStore } from '../offline-sync/offlineOrderStore'
 import type { CheckoutRequest } from './salesApi'
 import { carWash, orderDetail, paymentOptions } from './salesTestData'
 
@@ -152,9 +153,9 @@ describe('thanh toán', () => {
     expect(new Set(attemptIds).size).toBe(1)
   })
 
-  it('mất kết nối thì dặn đừng thu lần nữa; 15 giây vẫn chưa rõ thì báo chưa rõ kết quả', async () => {
+  it('mất kết nối thì dặn đừng thu lần nữa; 15 giây vẫn chưa rõ thì lưu chờ đồng bộ với cùng mã', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
-    fakeApi({
+    const fetchMock = fakeApi({
       [optionsPath]: () => jsonResponse(200, paymentOptions),
       [checkoutPath]: () => {
         throw new TypeError('Failed to fetch')
@@ -168,7 +169,15 @@ describe('thanh toán', () => {
       await screen.findByText('Đang kiểm tra kết quả, đừng thu tiền lần nữa.'),
     ).toBeInTheDocument()
     await vi.advanceTimersByTimeAsync(15_000)
-    expect(await screen.findByText(/Chưa rõ kết quả, đừng thu tiền lần nữa/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Đã lưu trên máy, chờ đồng bộ' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/^T-TB000001-\d{4}$/)).toBeInTheDocument()
+    // Mục 4.10, quy tắc 1: giữ đúng mã lần thanh toán đã gửi
+    const sent = sentBody(fetchMock, 'POST', checkoutUrl) as CheckoutRequest
+    const [kept] = await offlineOrderStore.list()
+    expect(kept?.paymentAttemptId).toBe(sent.paymentAttemptId)
+    expect(kept?.kind).toBe('OFFLINE_SALE')
   })
 })
 

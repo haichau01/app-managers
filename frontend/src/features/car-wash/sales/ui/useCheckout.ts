@@ -1,8 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useSession } from '../../../auth/session'
 import { ApiError } from '../../../../shared/api/ApiError'
 import { isResultUncertain } from '../../../../shared/api/sendUntilKnown'
+import {
+  keepOfflineSale,
+  keepUnconfirmedDebt,
+  type UnsentSale,
+} from '../../offline-sync/keepOfflineOrder'
+import { offlineSavedPath, syncPath } from '../../offline-sync/offlineSyncPaths'
+import { offlineOrdersQueryKey } from '../../offline-sync/useOfflineOrders'
 import { orderQueryKey, salesApi, type CheckoutRequest, type OrderDetail } from '../salesApi'
 import { paymentSuccessPath } from '../salesPaths'
 import { useRefreshSales } from './salesQueries'
@@ -14,21 +22,31 @@ export type CheckoutState =
   | { readonly kind: 'sending' }
   /** Đã gửi mà chưa rõ máy chủ ghi chưa: đang tự hỏi lại bằng cùng mã lần thanh toán (4.3). */
   | { readonly kind: 'checking' }
-  /** Hỏi lại 15 giây vẫn chưa rõ. Giai đoạn 2 chưa có hàng chờ đồng bộ: giữ mã, người bán bấm kiểm tra lại. */
-  | { readonly kind: 'unknown' }
   | { readonly kind: 'failed'; readonly error: unknown }
 
-// M06: hỏi lại máy chủ trong 15 giây trước khi báo chưa rõ kết quả
+/** Máy chưa kết nối máy chủ lần nào: chưa có mã thiết bị nên chưa lưu được đơn ngoại tuyến (mục 4.10, quy tắc 2). */
+export class DeviceNotConnectedError extends Error {
+  constructor() {
+    super(
+      'Máy này chưa kết nối máy chủ lần nào nên chưa lưu được đơn khi mất mạng. Có mạng lại thì bấm Hoàn tất.',
+    )
+    this.name = 'DeviceNotConnectedError'
+  }
+}
+
+// M06: hỏi lại máy chủ trong 15 giây rồi mới lưu chờ đồng bộ
 const checkingWindowMs = 15_000
 const retryDelayMs = 3_000
 const paymentAttemptReusedCode = 'PAYMENT_ATTEMPT_REUSED'
 
 /**
  * Gửi thanh toán (F16–F20). Mã lần thanh toán nằm trong đơn đang nhập, lưu trên máy, nên gửi lại (kể cả sau khi mở lại
- * app) dùng đúng mã cũ và máy chủ trả hoá đơn đã ghi thay vì ghi lần hai (4.3 bước 2, T40).
+ * app) dùng đúng mã cũ và máy chủ trả hoá đơn đã ghi thay vì ghi lần hai (4.3 bước 2, T40). Không tới được máy chủ thì
+ * lưu đơn chờ đồng bộ với cùng mã (mục 4.10, quy tắc 1); đơn có ghi nợ thì chờ xác nhận.
  */
 export function useCheckout() {
   const { startNewOrder, dispatch } = useDraftOrder()
+  const { user } = useSession()
   const queryClient = useQueryClient()
   const refreshSales = useRefreshSales()
   const navigate = useNavigate()
@@ -53,9 +71,28 @@ export function useCheckout() {
     startNewOrder()
   }
 
-  async function send(request: CheckoutRequest, checkingSince: number | null) {
+  async function keepOnDevice(sale: UnsentSale) {
+    const isDebt = sale.checkout.debtCustomerId !== undefined
+    let kept
     try {
-      const order = await salesApi.checkout(request)
+      kept = isDebt ? await keepUnconfirmedDebt(sale) : await keepOfflineSale(sale)
+    } catch (error) {
+      setState({ kind: 'failed', error })
+      return
+    }
+    if (kept === null) {
+      setState({ kind: 'failed', error: new DeviceNotConnectedError() })
+      return
+    }
+    await queryClient.invalidateQueries({ queryKey: offlineOrdersQueryKey })
+    // Đơn ghi nợ chưa rõ kết quả không mở M07 mà vào M25 "Chờ xác nhận" (M06)
+    await navigate(isDebt ? syncPath : offlineSavedPath(kept.paymentAttemptId), { replace: true })
+    startNewOrder()
+  }
+
+  async function send(sale: UnsentSale, checkingSince: number | null) {
+    try {
+      const order = await salesApi.checkout(sale.checkout)
       if (isMounted.current) {
         await finish(order)
       }
@@ -73,21 +110,33 @@ export function useCheckout() {
       }
       const since = checkingSince ?? Date.now()
       if (Date.now() - since >= checkingWindowMs) {
-        setState({ kind: 'unknown' })
+        await keepOnDevice(sale)
         return
       }
       setState({ kind: 'checking' })
       retryTimer.current = window.setTimeout(() => {
-        void send(request, since)
+        void send(sale, since)
       }, retryDelayMs)
     }
   }
 
   return {
     state,
-    submit(request: CheckoutRequest) {
+    submit(checkout: CheckoutRequest, paymentMethodNames: readonly string[]) {
       setState({ kind: 'sending' })
-      void send(request, null)
+      const sale: UnsentSale = {
+        checkout,
+        sellerId: user.userId,
+        sellerName: user.fullName,
+        paymentMethodNames,
+        soldOnPhoneAt: Date.now(),
+      }
+      // Máy báo mất mạng thì lưu ngay, không chờ 15 giây (mục 4.10); khi mất mạng không ghi nợ nên đơn luôn thu đủ
+      if (!navigator.onLine && checkout.debtCustomerId === undefined) {
+        void keepOnDevice(sale)
+        return
+      }
+      void send(sale, null)
     },
   }
 }

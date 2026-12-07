@@ -35,7 +35,7 @@ import type { CustomerSummary } from '../../customers/customersApi'
 import type { PaymentOptions } from '../salesApi'
 import { cartPath, newOrderPath, orderDetailPath } from '../salesPaths'
 import { usePaymentOptions } from './salesQueries'
-import { useCheckout, type CheckoutState } from './useCheckout'
+import { DeviceNotConnectedError, useCheckout, type CheckoutState } from './useCheckout'
 import { DebtorPicker } from './DebtorPicker'
 import { useDraftOrder } from './useDraftOrder'
 import './sales.css'
@@ -126,33 +126,38 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
     onSendingChange(isBusy)
   }, [isBusy, onSendingChange])
   // Chưa có mã lần thanh toán thì chưa gửi được: gửi không mã là mất chống trùng (4.3)
-  const canSend = isOnline && !isBusy && draft.paymentAttemptId !== null
+  // Mất mạng vẫn Hoàn tất được: đơn lưu chờ đồng bộ (mục 4.10)
+  const canSend = !isBusy && draft.paymentAttemptId !== null
 
-  function complete(payments: ReturnType<typeof toPaymentRequests>, debtCustomerId: number | null) {
+  function complete(payingForm: PaymentForm | null, debtCustomerId: number | null) {
     if (draft.paymentAttemptId === null) {
       return
     }
-    checkout.submit({
-      order: toOrderRequest(draft),
-      paymentAttemptId: draft.paymentAttemptId,
-      expectedAmountDue: Number(amountDue),
-      payments,
-      ...(debtCustomerId === null ? {} : { debtCustomerId }),
-    })
+    const paidParts = payingForm?.parts.filter((part) => amountOf(part) > 0n) ?? []
+    checkout.submit(
+      {
+        order: toOrderRequest(draft),
+        paymentAttemptId: draft.paymentAttemptId,
+        expectedAmountDue: Number(amountDue),
+        payments: payingForm === null ? [] : toPaymentRequests(payingForm),
+        ...(debtCustomerId === null ? {} : { debtCustomerId }),
+      },
+      paidParts.map((part) => part.methodName),
+    )
   }
 
   // Đơn 0đ: ẩn phần nhập, không có khoản thanh toán (M06, quy tắc 13)
   if (isZeroOrder) {
     return (
       <>
-        <CheckoutStatus state={checkout.state} draft={draft} hasDebt={false} />
+        <CheckoutStatus state={checkout.state} draft={draft} />
         <OfflineNote isOnline={isOnline} />
         <button
           type="button"
           className="button-primary full-width sticky-action"
           disabled={!canSend}
           onClick={() => {
-            complete([], null)
+            complete(null, null)
           }}
         >
           {isBusy ? 'Đang gửi...' : 'Hoàn tất đơn 0đ'}
@@ -236,14 +241,14 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
       <p className="form-error" aria-live="polite">
         {blockReason}
       </p>
-      <CheckoutStatus state={checkout.state} draft={draft} hasDebt={isDebt} />
+      <CheckoutStatus state={checkout.state} draft={draft} />
       <OfflineNote isOnline={isOnline} />
       <button
         type="button"
         className="button-primary full-width sticky-action"
         disabled={blockReason !== '' || !canSend}
         onClick={() => {
-          complete(toPaymentRequests(form), isDebt ? (debtor?.id ?? null) : null)
+          complete(form, isDebt ? (debtor?.id ?? null) : null)
         }}
       >
         {isBusy ? 'Đang gửi...' : 'Hoàn tất'}
@@ -432,7 +437,7 @@ function OfflineNote({ isOnline }: { isOnline: boolean }) {
   if (isOnline) {
     return null
   }
-  return <p className="note">Mất mạng: chưa thu tiền được. Có mạng lại thì bấm Hoàn tất.</p>
+  return <p className="note">Mất mạng: đơn sẽ lưu trên máy này, có mạng lại thì tự gửi.</p>
 }
 
 interface DebtSectionProps {
@@ -477,12 +482,10 @@ function blockReasonOf(
 interface CheckoutStatusProps {
   state: CheckoutState
   draft: DraftOrder
-  /** Đơn có ghi nợ chưa rõ kết quả thì chờ xác nhận, không tự lưu chờ đồng bộ (4.3, M06). */
-  hasDebt: boolean
 }
 
-/** Câu báo sau khi gửi: chưa rõ kết quả, máy khác đã thu, lỗi khác (M06, 4.3). */
-function CheckoutStatus({ state, draft, hasDebt }: CheckoutStatusProps) {
+/** Câu báo sau khi gửi: đang kiểm tra kết quả, máy khác đã thu, lỗi khác (M06, 4.3). */
+function CheckoutStatus({ state, draft }: CheckoutStatusProps) {
   switch (state.kind) {
     case 'idle':
     case 'sending':
@@ -491,21 +494,6 @@ function CheckoutStatus({ state, draft, hasDebt }: CheckoutStatusProps) {
       return (
         <p className="checkout-warning" role="status">
           Đang kiểm tra kết quả, đừng thu tiền lần nữa.
-        </p>
-      )
-    case 'unknown':
-      if (hasDebt) {
-        return (
-          <p className="checkout-warning" role="alert">
-            Chưa rõ kết quả, đơn đang chờ xác nhận. Đừng thu tiền lần nữa. Có mạng lại thì bấm Hoàn
-            tất để kiểm tra; đơn sẽ không bị ghi hai lần.
-          </p>
-        )
-      }
-      return (
-        <p className="checkout-warning" role="alert">
-          Chưa rõ kết quả, đừng thu tiền lần nữa. Có mạng lại thì bấm Hoàn tất để kiểm tra; đơn đã
-          thu sẽ không bị ghi hai lần.
         </p>
       )
     case 'failed':
@@ -517,6 +505,13 @@ function CheckoutError({ error, draft }: { error: unknown; draft: DraftOrder }) 
   const { startNewOrder } = useDraftOrder()
   const navigate = useNavigate()
   const code = error instanceof ApiError ? error.code : ''
+  if (error instanceof DeviceNotConnectedError) {
+    return (
+      <p className="form-error" role="alert">
+        {error.message}
+      </p>
+    )
+  }
 
   if (error instanceof ApiError && code === 'ALREADY_PAID') {
     const orderId = Number(error.problem.orderId)

@@ -8,7 +8,7 @@ import { useLogoutGuard, type LogoutGuard } from './logoutGuard'
 /**
  * Đăng xuất (F01, mục 3.3). Còn đơn đang nhập thì hỏi Lưu tạm / Bỏ đơn / Ở lại (N28). Xong thì xoá dữ liệu bán hàng trên
  * máy rồi nạp lại trang: bỏ hết dữ liệu của người cũ trong bộ nhớ và dựng lại menu theo người đăng nhập sau. Phiên đã
- * hết ở máy chủ thì máy chủ vẫn trả 204 và xoá cookie. Chặn khi còn đơn chờ đồng bộ có ở giai đoạn 4.
+ * hết ở máy chủ thì máy chủ vẫn trả 204 và xoá cookie. Còn đơn chờ đồng bộ thì không đăng xuất (mục 4.10, quy tắc 7).
  */
 export function LogoutButton({ className }: { className: string }) {
   const guard = useLogoutGuard()
@@ -36,6 +36,12 @@ export function LogoutButton({ className }: { className: string }) {
         className={className}
         disabled={isSubmitting}
         onClick={() => {
+          if (guard !== null && guard.waitingSyncCount > 0) {
+            setError(
+              `Còn ${String(guard.waitingSyncCount)} đơn chờ đồng bộ. Đồng bộ xong mới đăng xuất được.`,
+            )
+            return
+          }
           if (guard?.hasUnfinishedOrder) {
             setIsAsking(true)
             return

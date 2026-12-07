@@ -9,6 +9,7 @@ import {
 } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
 import { PageHeading } from '../../../../shared/PageHeading'
+import { SyncLink } from '../../offline-sync/SyncLink'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { PeriodPicker } from '../../../../shared/period/PeriodPicker'
 import {
@@ -74,6 +75,7 @@ export function OrdersPage() {
       {/* Tạo đơn đã có ở menu (nút + giữa menu dưới); wireframe M08 không có nút này ở đầu trang */}
       {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
       <PageHeading title="Đơn hàng" className="visually-hidden-on-desktop" />
+      <SyncLink />
       <p className="form-success" role="status">
         {notice}
       </p>

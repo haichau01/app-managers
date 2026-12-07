@@ -1,0 +1,74 @@
+/* M25 */
+.sync-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 48rem;
+}
+
+.sync-summary {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sync-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sync-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.sync-item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sync-item-code {
+  font-weight: 600;
+}
+
+.sync-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.sync-order-lines summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.sync-order-lines ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Việc cần chủ tiệm để ý: màu cảnh báo 8.1 */
+.sync-warning {
+  margin: 0;
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+p.sync-warning {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+}

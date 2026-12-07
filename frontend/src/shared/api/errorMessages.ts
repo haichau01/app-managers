@@ -109,6 +109,13 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Hình thức hoặc tài khoản vừa ngừng dùng. Chọn lại hình thức thanh toán',
   NO_RECEIVING_ACCOUNT: 'Chưa có tài khoản nhận tiền',
   PAYMENT_ATTEMPT_REUSED: 'Lần thanh toán này không dùng được. Bấm Hoàn tất lần nữa',
+  // Bán khi mất mạng, đơn chờ xử lý (M25, mục 4.10)
+  PENDING_ORDER_NOT_FOUND: 'Không tìm thấy đơn chờ xử lý này',
+  PENDING_ORDER_ALREADY_RESOLVED: 'Đơn này đã được xử lý trước đó',
+  INVALID_DISCARD_REASON: 'Lý do bỏ đơn từ 3 đến 200 ký tự',
+  OFFLINE_DEBT_NOT_ALLOWED: 'Khi mất mạng không ghi nợ được',
+  INVALID_TEMPORARY_CODE: 'Mã tạm của đơn không đúng máy này',
+  NOT_SELLER: 'Đơn của người khác: nhờ chủ tiệm đăng nhập trên máy này để gửi hộ',
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',
   ORDER_NOT_COMPLETED: 'Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm',

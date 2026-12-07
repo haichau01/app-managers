@@ -1,20 +1,36 @@
+import { Link } from 'react-router'
 import { useOnlineStatus } from './useOnlineStatus'
 import './OfflineBanner.css'
 
+interface OfflineBannerProps {
+  /** Trong app đã đăng nhập: đường dẫn M25 và số đơn chờ đồng bộ trên máy. Màn đăng nhập không có. */
+  readonly sync?: { readonly path: string; readonly waitingCount: number }
+}
+
 /**
- * Dải vàng trên cùng khi mất mạng (mục 7.0).
- * Trước giai đoạn 4 chưa bán được khi mất mạng nên chỉ báo kiểm tra mạng (T25). Giai đoạn 4 đổi sang
- * "Đơn sẽ lưu trên máy này", thêm số đơn chờ đồng bộ và chạm để mở M25.
+ * Dải vàng trên cùng khi mất mạng (mục 7.0): "Đơn sẽ lưu trên máy này" kèm số đơn chờ đồng bộ, chạm để mở M25. Còn đơn
+ * chờ mà máy báo có mạng (máy chủ tắt, Wi-Fi không ra ngoài) thì vẫn hiện số đơn. Màn đăng nhập chưa bán được nên chỉ
+ * báo kiểm tra mạng.
  */
-export function OfflineBanner() {
+export function OfflineBanner({ sync }: OfflineBannerProps) {
   const isOnline = useOnlineStatus()
-  if (isOnline) {
+  if (sync === undefined) {
+    return isOnline ? null : (
+      <div className="offline-banner" role="status">
+        Đang ngoại tuyến. Kiểm tra kết nối mạng.
+      </div>
+    )
+  }
+  if (isOnline && sync.waitingCount === 0) {
     return null
   }
 
   return (
     <div className="offline-banner" role="status">
-      Đang ngoại tuyến. Kiểm tra kết nối mạng.
+      {!isOnline && 'Đang ngoại tuyến. Đơn sẽ lưu trên máy này. '}
+      <Link className="offline-banner-link" to={sync.path}>
+        {sync.waitingCount} đơn chờ đồng bộ
+      </Link>
     </div>
   )
 }

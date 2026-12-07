@@ -52,6 +52,7 @@ function fakeGuard(overrides: Partial<LogoutGuard> = {}): LogoutGuard {
     hasUnfinishedOrder: true,
     canSaveUnfinishedOrder: true,
     saveUnfinishedOrder: vi.fn(() => Promise.resolve()),
+    waitingSyncCount: 0,
     clearDeviceData: vi.fn(() => Promise.resolve()),
     ...overrides,
   }
@@ -103,5 +104,19 @@ describe('đăng xuất khi còn đơn đang nhập', () => {
 
     expect(screen.queryByRole('button', { name: 'Lưu tạm' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Ở lại' })).toBeInTheDocument()
+  })
+})
+
+// Mục 4.10, quy tắc 7: còn đơn chờ đồng bộ thì không đăng xuất được
+describe('đăng xuất khi còn đơn chờ đồng bộ', () => {
+  it('báo số đơn chờ và không gọi máy chủ', () => {
+    const guard = fakeGuard({ hasUnfinishedOrder: false, waitingSyncCount: 2 })
+    renderWithGuard(guard)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Còn 2 đơn chờ đồng bộ')
+    expect(guard.clearDeviceData).not.toHaveBeenCalled()
+    expect(reloadPageAt).not.toHaveBeenCalled()
   })
 })

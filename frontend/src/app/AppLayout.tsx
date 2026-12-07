@@ -1,8 +1,9 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import type { UserRole } from '../features/auth/userRole'
 import { DraftOrderProvider } from '../features/car-wash/sales/ui/DraftOrderContext'
+import { OfflineSyncRunner } from '../features/car-wash/offline-sync/OfflineSyncRunner'
+import { SyncBanner } from '../features/car-wash/offline-sync/SyncBanner'
 import { SalesLogoutGuard } from '../features/car-wash/sales/ui/SalesLogoutGuard'
-import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
 import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
 import './AppLayout.css'
@@ -15,7 +16,8 @@ export function AppLayout({ role }: { role: UserRole }) {
     <DraftOrderProvider>
       <SalesLogoutGuard>
         <div className="app-layout">
-          <OfflineBanner />
+          <OfflineSyncRunner />
+          <SyncBanner />
           <nav className="top-menu" aria-label="Menu ngang">
             <div className="top-menu-bar">
               <MenuLinks menu={topMenus[role]} />

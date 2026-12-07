@@ -8,3 +8,10 @@
   color: var(--color-warning-text);
   font-weight: 600;
 }
+
+.offline-banner-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: inherit;
+}
