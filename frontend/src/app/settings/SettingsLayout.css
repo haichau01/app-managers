@@ -1,8 +1,110 @@
-/* Mục đang mở trong danh mục: màu chính trên nền nhạt, kèm chữ đậm để không chỉ dựa vào màu (8.1) */
-.settings-nav .menu-list a.active {
+/* Danh mục: một khối thẻ, các dòng ngăn bằng vạch mảnh; cả dòng bấm được, cao ít nhất 48 px (8.3) */
+.settings-nav-list {
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.settings-nav-list li + li {
+  margin-top: 0.25rem;
+}
+
+.settings-nav-item {
+  position: relative;
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0.75rem;
+  border-radius: calc(var(--radius) - 4px);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.settings-nav-item:hover {
+  background: var(--color-page);
+}
+
+/* Biểu tượng trong ô vuông nhạt: nhìn là nhận ra mục, không cần đọc */
+.settings-nav-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: var(--color-page);
+  color: var(--color-text-muted);
+}
+
+.settings-nav-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.settings-nav-title {
+  font-weight: 600;
+}
+
+.settings-nav-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+.settings-nav-chevron {
+  color: var(--color-text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Mục đang mở: nền nhạt, vạch trái và biểu tượng màu chính, chữ đậm để không chỉ dựa vào màu (8.1) */
+.settings-nav-item.active {
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-weight: 600;
+}
+
+.settings-nav-item.active .settings-nav-title {
+  font-weight: 700;
+}
+
+.settings-nav-item.active::before {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-primary);
+  content: '';
+}
+
+.settings-nav-item.active .settings-nav-icon {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+/* Máy tính mở /settings: khung trống nhạt cùng chiều cao với danh mục, chỉ ra chỗ cần bấm */
+.settings-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 16rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.settings-empty p {
+  margin: 0;
 }
 
 /* Điện thoại: trang danh sách chỉ có danh mục; trang mục chỉ có nội dung */
@@ -14,7 +116,7 @@
 @media (min-width: 1200px) {
   .settings-columns {
     display: grid;
-    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-columns: 19rem minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
   }
@@ -22,6 +124,17 @@
   .settings-layout[data-view='index'] .settings-content,
   .settings-layout[data-view='section'] .settings-nav {
     display: block;
+  }
+
+  /* Danh mục đứng yên khi cuộn nội dung dài như Nhật ký */
+  .settings-nav {
+    position: sticky;
+    top: 1rem;
+  }
+
+  /* Mũi tên chỉ có nghĩa khi bấm sẽ sang trang khác (điện thoại) */
+  .settings-nav-chevron {
+    display: none;
   }
 
   .settings-back {

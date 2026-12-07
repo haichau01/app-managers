@@ -6,11 +6,15 @@ import { usersRoutes } from '../../features/settings/users/usersRoutes'
 import { FundsPage } from '../../features/car-wash/cashbook/FundsPage'
 import { PaymentMethodsPage } from '../../features/car-wash/cashbook/PaymentMethodsPage'
 import type { AppPage } from '../pages'
+import { AuditLogsIcon, FundsIcon, PaymentMethodsIcon, ShopIcon, UsersIcon } from './settingsIcons'
 
 export interface SettingsSection {
   /** Đường dẫn con dưới /settings. */
   readonly path: string
   readonly page: AppPage
+  /** Một dòng dưới tên mục, nói mục chứa gì để chủ tiệm khỏi đoán. */
+  readonly hint: string
+  readonly icon: ReactNode
   /** Màn của mục; mục có trang con thì dùng `children`. Không có cả hai thì hiện câu báo giai đoạn sẽ có. */
   readonly element?: ReactNode
   readonly children?: RouteObject[]
@@ -21,6 +25,8 @@ export const settingsPath = '/settings'
 interface SectionOptions {
   path: string
   title: string
+  hint: string
+  icon: ReactNode
   readyInPhase: AppPage['readyInPhase']
   element?: ReactNode
   children?: RouteObject[]
@@ -29,6 +35,8 @@ interface SectionOptions {
 function section({
   path,
   title,
+  hint,
+  icon,
   readyInPhase,
   element,
   children,
@@ -36,6 +44,8 @@ function section({
   return {
     path,
     page: { path: `${settingsPath}/${path}`, title, allowedRoles: ['OWNER'], readyInPhase },
+    hint,
+    icon,
     element,
     children,
   }
@@ -49,16 +59,41 @@ export const settingsSections: readonly SettingsSection[] = [
   section({
     path: 'shop',
     title: 'Thông tin tiệm',
+    hint: 'Tên, địa chỉ, số điện thoại',
+    icon: <ShopIcon />,
     readyInPhase: 1,
     element: <ShopSettingsPage />,
   }),
-  section({ path: 'users', title: 'Người dùng', readyInPhase: 1, children: usersRoutes }),
+  section({
+    path: 'users',
+    title: 'Người dùng',
+    hint: 'Tài khoản, vai trò, khoá và mật khẩu',
+    icon: <UsersIcon />,
+    readyInPhase: 1,
+    children: usersRoutes,
+  }),
   section({
     path: 'payment-methods',
     title: 'Hình thức thanh toán',
+    hint: 'Tiền mặt, chuyển khoản',
+    icon: <PaymentMethodsIcon />,
     readyInPhase: 2,
     element: <PaymentMethodsPage />,
   }),
-  section({ path: 'funds', title: 'Tài khoản và quỹ', readyInPhase: 2, element: <FundsPage /> }),
-  section({ path: 'audit-logs', title: 'Nhật ký', readyInPhase: 1, element: <AuditLogsPage /> }),
+  section({
+    path: 'funds',
+    title: 'Tài khoản và quỹ',
+    hint: 'Các quỹ và số dư ban đầu',
+    icon: <FundsIcon />,
+    readyInPhase: 2,
+    element: <FundsPage />,
+  }),
+  section({
+    path: 'audit-logs',
+    title: 'Nhật ký',
+    hint: 'Ai đã làm gì, lúc nào',
+    icon: <AuditLogsIcon />,
+    readyInPhase: 1,
+    element: <AuditLogsPage />,
+  }),
 ]

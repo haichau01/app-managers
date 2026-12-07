@@ -16,7 +16,8 @@ describe('SettingsLayout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Cài đặt' })).toBeInTheDocument()
     const sections = within(screen.getByRole('navigation', { name: 'Mục cài đặt' }))
       .getAllByRole('link')
-      .map((link) => link.textContent)
+      // Mỗi dòng có tên mục và một dòng gợi ý; chỉ so tên mục
+      .map((link) => link.querySelector('strong')?.textContent)
     expect(sections).toEqual([
       'Thông tin tiệm',
       'Người dùng',

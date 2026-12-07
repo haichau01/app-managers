@@ -19,10 +19,19 @@ export function SettingsLayout() {
       {isIndex && <PageHeading title="Cài đặt" />}
       <div className="settings-columns">
         <nav className="settings-nav" aria-label="Mục cài đặt">
-          <ul className="menu-list">
+          <ul className="settings-nav-list">
             {settingsSections.map((section) => (
               <li key={section.path}>
-                <NavLink to={section.page.path}>{section.page.title}</NavLink>
+                <NavLink to={section.page.path} className="settings-nav-item">
+                  <span className="settings-nav-icon">{section.icon}</span>
+                  <span className="settings-nav-text">
+                    <strong className="settings-nav-title">{section.page.title}</strong>
+                    <span className="settings-nav-hint">{section.hint}</span>
+                  </span>
+                  <span className="settings-nav-chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </NavLink>
               </li>
             ))}
           </ul>
@@ -38,5 +47,9 @@ export function SettingsLayout() {
 
 /** Máy tính mở /settings: nội dung bên phải nhắc chọn mục (điện thoại chỉ thấy danh sách). */
 export function SettingsIndexHint() {
-  return <p className="note">Chọn một mục bên trái.</p>
+  return (
+    <div className="settings-empty">
+      <p>Chọn một mục bên trái để xem và sửa.</p>
+    </div>
+  )
 }
