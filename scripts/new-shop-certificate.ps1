@@ -54,6 +54,11 @@ try {
     $rootKey = Join-Path $RootFolder 'root.key'
     $rootCert = Join-Path $RootFolder 'root.crt'
 
+    # Chỉ còn một trong hai file (chép thiếu): tạo mới sẽ ghi đè file còn lại, mọi điện thoại phải cài lại gốc
+    if ((Test-Path $rootKey) -ne (Test-Path $rootCert)) {
+        throw "Thư mục $RootFolder chỉ có một trong hai file root.key, root.crt. Chép đủ cả hai rồi chạy lại."
+    }
+
     if (-not (Test-Path $rootCert)) {
         $rootConfig = Join-Path $workFolder 'root.cnf'
         Write-Config $rootConfig @"
@@ -77,8 +82,9 @@ nameConstraints = $RootNameConstraints
         Write-Host "Dùng lại chứng chỉ gốc: $rootCert"
     }
 
-    $serverKey = Join-Path $OutputFolder 'server.key'
-    $serverCert = Join-Path $OutputFolder 'server.crt'
+    # Tạo và kiểm tra ở thư mục tạm, xong mới chép đè: lỗi giữa chừng thì cặp khoá đang chạy vẫn nguyên
+    $serverKey = Join-Path $workFolder 'server.key'
+    $serverCert = Join-Path $workFolder 'server.crt'
     $serverRequest = Join-Path $workFolder 'server.csr'
     $serverConfig = Join-Path $workFolder 'server.cnf'
     Write-Config $serverConfig @"
@@ -99,6 +105,7 @@ authorityKeyIdentifier = keyid
     Invoke-OpenSsl @('x509', '-req', '-in', $serverRequest, '-CA', $rootCert, '-CAkey', $rootKey, '-CAcreateserial',
         '-sha256', '-days', $ServerValidDays, '-extfile', $serverConfig, '-extensions', 'server_extensions', '-out', $serverCert)
     Invoke-OpenSsl @('verify', '-CAfile', $rootCert, $serverCert)
+    Copy-Item $serverKey, $serverCert -Destination $OutputFolder -Force
 
     $expiresOn = (Get-Date).AddDays($ServerValidDays).ToString('dd/MM/yyyy')
     Write-Host "Đã tạo chứng chỉ máy chủ cho $LanIp ở $OutputFolder, hết hạn khoảng $expiresOn."
