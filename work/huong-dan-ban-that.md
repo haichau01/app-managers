@@ -36,6 +36,8 @@ Sao lưu theo mục 11.4: PostgreSQL gửi từng thay đổi lên Cloudflare R2
 1. Tạo tài khoản ở cloudflare.com, mở mục **R2 Object Storage**. Cloudflare đòi thêm thẻ thanh toán để bật R2 dù dùng trong mức miễn phí. Lúc viết, mức miễn phí là 10 GB mỗi tháng, đủ cho tiệm nhỏ nhiều năm; kiểm tra lại bảng giá khi đăng ký.
 2. **Create bucket**, tên ví dụ `app-managers-backup`.
 3. **Manage R2 API Tokens → Create API token**: quyền **Object Read & Write**, chỉ áp dụng cho bucket vừa tạo. Ghi lại *Access Key ID*, *Secret Access Key* và địa chỉ *S3 endpoint* dạng `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. Secret chỉ hiện một lần.
+4. Tạo thêm một token chỉ có quyền **Object Read only** cho cùng bucket. Token này chỉ dùng khi khôi phục thử ở phần 7, không để trên máy chủ.
+5. **Chống xoá bản sao lưu:** vào bucket → **Settings → Bucket lock rules → Add rule**: prefix `tiem/`, giữ **25 ngày**. Máy chủ bị mã độc tống tiền thì kẻ tấn công có khoá ở bước 3 nhưng vẫn không xoá được bản trong 25 ngày gần nhất. Đặt 25 ngày, không đặt 30: mỗi đêm app tự xoá bản đầy đủ thứ 31 cùng các thay đổi đi kèm, và những thay đổi này chỉ khoảng 29–30 ngày tuổi; khoá 30 ngày sẽ làm việc dọn bản cũ lỗi. Tên mục trên Cloudflare có thể khác khi bạn làm; tìm "Bucket lock" trong trang bucket.
 
 **Khoá mã hoá:** tạo một lần, chạy trong Git Bash:
 
@@ -124,7 +126,7 @@ Theo mục 4.7 bước 5. Sau khi chủ tiệm đã bán thử, huỷ thử và 
    docker compose stop app caddy
    ```
 
-3. Chạy lệnh, gõ đúng câu `xoa du lieu thu` khi được hỏi:
+3. Chạy lệnh. Lệnh in tên tiệm, tên cơ sở dữ liệu và số dòng sẽ xoá: xem đúng là tiệm mình và số hoá đơn (`orders`) đúng là của lúc bán thử, rồi gõ tên cơ sở dữ liệu `app_managers_prod` khi được hỏi:
 
    ```powershell
    docker compose run --rm migrate reset-test-data
@@ -133,7 +135,9 @@ Theo mục 4.7 bước 5. Sau khi chủ tiệm đã bán thử, huỷ thử và 
 
 Lệnh xoá đơn, thanh toán, giao dịch quỹ, phiếu thu nợ, phiếu kho, biến động kho và đơn chờ xử lý. Số dư ban đầu của quỹ về 0, ngày bắt đầu là hôm nay; hàng theo dõi kho có tồn và giá vốn về 0. Mã đơn, hoá đơn, phiếu bắt đầu lại từ số 1. Giữ thư mục, sản phẩm (cả giá vốn nhập tay của hàng không theo dõi kho), khách, người dùng, thiết bị, hình thức, tài khoản và nhật ký.
 
-Còn người đăng nhập thì lệnh từ chối và in tên người đó. Người đó không đăng xuất được (máy hỏng, mất máy): chủ tiệm khoá rồi mở khoá người đó ở M20, việc này kết thúc mọi phiên của họ. Máy đó có thể còn đơn chờ của lúc bán thử: xoá dữ liệu trang web của app trên máy đó trước khi dùng lại, để đơn thử không gửi lên sau khi đã xoá.
+Còn người đăng nhập thì lệnh từ chối và in tên người đó. Người đó không đăng xuất được (máy hỏng, mất máy): chủ tiệm khoá rồi mở khoá người đó ở M20, việc này kết thúc mọi phiên của họ.
+
+Một máy vẫn có thể còn đơn chờ của lúc bán thử dù không còn ai đăng nhập: người khác đã đăng nhập trên máy đó, người bán bị khoá, đổi mật khẩu, hay bỏ máy quá 30 ngày. Đơn đó gửi lên sau khi xoá thì **không thành hoá đơn**, mà vào Chờ xử lý (M25) với lý do "Giờ bán trước lần xoá dữ liệu thử". Chủ tiệm chọn **Bỏ** cho các đơn này.
 
 Xong thì làm bước 6 của mục 4.7: đếm tiền và hàng, nhập tồn ban đầu, số dư ban đầu và ngày bắt đầu thật của từng quỹ.
 
@@ -141,7 +145,7 @@ Xong thì làm bước 6 của mục 4.7: đếm tiền và hàng, nhập tồn 
 
 Danh sách cuối mục 16.3 và mục 16.6. Làm trên một máy khác có Docker Desktop, **không** dùng `docker compose` ở đây: bộ đầy đủ sẽ gửi bản sao lưu của máy thử đè lên R2 của tiệm.
 
-1. Chép repo và file `.env` của bộ thật sang máy đó (USB; xoá `.env` khỏi máy đó khi xong). Build image cơ sở dữ liệu cùng thẻ:
+1. Chép repo và file `.env` của bộ thật sang máy đó (USB; xoá `.env` khỏi máy đó khi xong). Trong bản `.env` trên máy đó, thay `AWS_ACCESS_KEY_ID` và `AWS_SECRET_ACCESS_KEY` bằng token chỉ đọc ở phần 2, bước 4: lỡ chạy nhầm lệnh cũng không ghi được gì lên R2. Build image cơ sở dữ liệu cùng thẻ:
 
    ```powershell
    docker build -t app-managers-db:2026-12-07 deploy/postgres
@@ -209,15 +213,17 @@ Lỗi thì đặt lại `APP_VERSION` cũ rồi `docker compose up -d`. Migratio
 
 ## 11. Sao lưu tay (thêm một bản trước khi cập nhật hay xoá dữ liệu thử)
 
+Cắm USB trước. Ví dụ dưới đây USB là ổ `E:`, sửa theo ổ của bạn:
+
 ```powershell
 cd C:\app-managers-prod
 $file = "app-managers-$(Get-Date -Format yyyyMMdd-HHmm).dump"
 docker compose exec db pg_dump --username=app_managers --format=custom --file=/tmp/$file app_managers_prod
-docker compose cp db:/tmp/$file D:\backups\$file
+docker compose cp db:/tmp/$file E:\$file
 docker compose exec db rm /tmp/$file
 ```
 
-Không dùng `>` để ghi file: Windows PowerShell 5.1 làm hỏng dữ liệu nhị phân. Bản này không mã hoá: cất ngoài máy (USB cất ngoài tiệm), không gửi cho người ngoài.
+Không dùng `>` để ghi file: Windows PowerShell 5.1 làm hỏng dữ liệu nhị phân. Bản này **không mã hoá** và có dữ liệu khách: ghi thẳng ra USB, không để lại trên máy chủ, cất USB ngoài tiệm, không gửi cho người ngoài.
 
 ## Chưa kiểm tra
 
@@ -225,3 +231,4 @@ Không dùng `>` để ghi file: Windows PowerShell 5.1 làm hỏng dữ liệu 
 - Sao lưu đã thử trên máy lập trình với kho giả lập S3 (S3Mock) thay cho R2: bản đầy đủ, gửi WAL, khôi phục bản mới nhất và về một thời điểm, báo lỗi khi kho hỏng rồi tự hết lỗi, không tải được khi thiếu khoá. **Chưa thử với R2 thật** và healthchecks.io thật.
 - Quy tắc tường lửa và cách Docker Desktop mở cổng trên Windows chưa thử trên máy ở tiệm.
 - Chưa khôi phục thử lên một máy khác thật (phần 7).
+- Bucket lock 25 ngày (phần 2) chưa thử trên R2 thật: sau khi bật, đợi qua đêm thứ 31 xem `docker compose logs backup` có "Sao lưu đầy đủ xong" (việc dọn bản cũ không bị khoá chặn).
