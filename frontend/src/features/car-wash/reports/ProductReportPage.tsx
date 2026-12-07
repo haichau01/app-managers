@@ -157,7 +157,7 @@ function CategorySelect({
   const categoriesQuery = useCategories()
   const rows = toCategoryRows(categoriesQuery.data ?? [])
   return (
-    <div className="field">
+    <div className="report-category">
       <label className="visually-hidden" htmlFor="report-category">
         Thư mục
       </label>

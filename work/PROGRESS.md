@@ -81,6 +81,8 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ### 07/12/2026
 
+- Sửa giao diện báo cáo: đường dẫn "Báo cáo › ..." thẳng hàng (M16, M17); ô chọn thư mục ở M16 gọn lại, có mũi tên ▾, trên máy tính rộng 18rem. Chưa xem lại trên trình duyệt
+
 **Rà giao diện toàn bộ 43 trang** (4 agent `ui-reviewer` theo nhóm màn; người dùng chọn sửa nặng và trung bình theo 4 commit)
 
 - [x] Mất mạng giữa chừng: TanStack mặc định tạm dừng lệnh nên màn treo ở đang tải, lệnh ghi tự gửi khi có mạng lại; đặt `networkMode: 'always'`

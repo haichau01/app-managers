@@ -17,6 +17,36 @@
   flex: 1 1 14rem;
 }
 
+/* Ô chọn thư mục trông như nút chọn kỳ: chữ đậm, mũi tên ▾; vẫn là select gốc để điện thoại mở bảng chọn quen */
+.report-filters > .report-category {
+  position: relative;
+}
+
+.report-category select {
+  appearance: none;
+  padding-right: 2.5rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.report-category::after {
+  content: '▾';
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Máy tính: ô thư mục rộng vừa đủ, phần còn lại cho ô tìm */
+@media (min-width: 1200px) {
+  .report-filters > .report-category {
+    flex: 0 0 18rem;
+  }
+}
+
 /* Chuyển loại báo cáo là liên kết nhưng trông như nút lọc; trang đang mở tô như nút đang chọn */
 .report-toolbar .filter-button {
   display: inline-flex;
@@ -37,6 +67,13 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Cấp đang xem cao bằng liên kết (48 px) để chữ cùng nằm trên một dòng */
+.report-breadcrumb li {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }
 
 .report-breadcrumb li + li::before {
