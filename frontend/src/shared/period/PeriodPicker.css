@@ -1,3 +1,30 @@
+/* Nút mở M18: biểu tượng lịch, kỳ đang xem, mũi tên nhạt */
+.period-button {
+  gap: 0.5rem;
+  color: var(--color-text);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.period-button:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.period-button-icon {
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.period-button-chevron {
+  color: var(--color-text-muted);
+  font-size: 0.75em;
+}
+
 .period-presets {
   display: flex;
   flex-direction: column;
@@ -7,7 +34,7 @@
   list-style: none;
 }
 
-/* Mục nhanh: cả hàng bấm được, cao từ 48 px; đang chọn có viền đậm và nền, không chỉ đổi màu (8.1) */
+/* Mục nhanh: cả hàng bấm được, cao từ 48 px; đang chọn có viền đậm, nền và dấu ✓, không chỉ đổi màu (8.1) */
 .period-preset {
   display: flex;
   flex-wrap: wrap;
@@ -24,11 +51,30 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 }
 
+.period-preset:hover {
+  border-color: var(--color-primary);
+}
+
+.period-preset .note {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* Viền 2 px bù bằng lề trong bớt 1 px để chữ không nhảy khi chọn */
 .period-preset[aria-pressed='true'] {
+  padding: calc(0.5rem - 1px) calc(1rem - 1px);
   border: 2px solid var(--color-primary);
   background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.period-preset[aria-pressed='true'] > :first-child::after {
+  content: ' ✓' / '';
 }
 
 .period-custom-title {

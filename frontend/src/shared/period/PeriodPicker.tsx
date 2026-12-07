@@ -36,7 +36,17 @@ export function PeriodPicker({ period, today, onChange }: PeriodPickerProps) {
           setIsOpen(true)
         }}
       >
-        {periodLabel(period)} ▾
+        <svg
+          className="period-button-icon"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          aria-hidden="true"
+        >
+          <rect x="3" y="5" width="18" height="16" rx="3" />
+          <path d="M3 10h18M8 3v4M16 3v4" />
+        </svg>
+        {periodLabel(period)} <span className="period-button-chevron">▾</span>
       </button>
       {isOpen && (
         <Sheet
