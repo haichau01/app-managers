@@ -6,6 +6,7 @@ import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { Sheet } from '../../../shared/sheet/Sheet'
 import { customerLabelOf, isOverdue, type OfflineOrder } from './offlineOrder'
 import { OfflineOrderLines } from './OfflineOrderLines'
 import { sendOnBehalf, syncOfflineOrders } from './offlineSync'
@@ -48,6 +49,7 @@ function DeviceOrders({ orders }: { orders: readonly OfflineOrder[] }) {
   const refresh = useRefreshOfflineOrders()
   const [isSyncing, setIsSyncing] = useState(false)
   const [notice, setNotice] = useState('')
+  const [removing, setRemoving] = useState<OfflineOrder | null>(null)
   const total = orders.reduce((sum, order) => sum + BigInt(order.checkout.expectedAmountDue), 0n)
 
   async function run(work: () => Promise<void>) {
@@ -100,9 +102,11 @@ function DeviceOrders({ orders }: { orders: readonly OfflineOrder[] }) {
               // Máy chủ đã trả lời rõ là không ghi đơn này (4.3), nên bỏ khỏi máy không mất hoá đơn nào
               <button
                 type="button"
-                className="button"
+                className="button button-danger"
                 disabled={isSyncing}
-                onClick={() => void run(() => offlineOrderStore.remove(order.paymentAttemptId))}
+                onClick={() => {
+                  setRemoving(order)
+                }}
               >
                 Bỏ khỏi máy
               </button>
@@ -121,6 +125,18 @@ function DeviceOrders({ orders }: { orders: readonly OfflineOrder[] }) {
       >
         {isSyncing ? 'Đang đồng bộ...' : 'Đồng bộ ngay'}
       </button>
+      {removing !== null && (
+        <RemoveFromDeviceSheet
+          order={removing}
+          onClose={() => {
+            setRemoving(null)
+          }}
+          onConfirm={() => {
+            setRemoving(null)
+            void run(() => offlineOrderStore.remove(removing.paymentAttemptId))
+          }}
+        />
+      )}
     </>
   )
 }
@@ -152,4 +168,32 @@ function DeviceOrderSummary({ order }: { order: OfflineOrder }) {
 // Đơn có ghi nợ chưa rõ kết quả đi lại bằng thanh toán thường của người bán, không gửi hộ vào đơn chờ (mục 4.10)
 function canSendOnBehalf(user: CurrentUser, order: OfflineOrder): boolean {
   return user.role === 'OWNER' && order.sellerId !== user.userId && order.kind === 'OFFLINE_SALE'
+}
+
+/** Mục 8.3: xoá luôn hỏi lại. Đơn bỏ khỏi máy không lấy lại được, khách còn mua thì phải nhập lại. */
+function RemoveFromDeviceSheet({
+  order,
+  onClose,
+  onConfirm,
+}: {
+  order: OfflineOrder
+  onClose: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <Sheet title={`Bỏ đơn ${order.temporaryCode ?? ''} khỏi máy`} onClose={onClose}>
+      <p>
+        Máy chủ chưa ghi đơn này. Bỏ khỏi máy thì không lấy lại được; khách vẫn mua thì nhập lại
+        đơn.
+      </p>
+      <div className="sheet-actions">
+        <button type="button" className="button" onClick={onClose}>
+          Giữ lại
+        </button>
+        <button type="button" className="button button-danger" onClick={onConfirm}>
+          Bỏ khỏi máy
+        </button>
+      </div>
+    </Sheet>
+  )
 }

@@ -322,6 +322,24 @@ describe('chi tiết và huỷ hoá đơn', () => {
     expect(within(sheet).getByText('Hoàn từ Tài khoản A').nextSibling).toHaveTextContent('600.000đ')
   })
 
+  it('huỷ hoá đơn mà quỹ không đủ tiền hoàn thì cảnh báo, vẫn cho xác nhận (M09)', async () => {
+    fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+      [`GET /api/car-wash/funds/balances?from=${today}&to=${today}`]: () =>
+        jsonResponse(200, { funds: [{ fund: { id: 10 }, balance: { closing: 50_000 } }] }),
+    })
+    renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ đơn' }))
+
+    const sheet = screen.getByRole('dialog', { name: 'Huỷ hoá đơn' })
+    expect(
+      await within(sheet).findByText('Tiền mặt đang còn 50.000đ. Sau khi hoàn quỹ sẽ âm.'),
+    ).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' })).toBeEnabled()
+  })
+
   it('Huỷ và tạo lại mở đơn lưu tạm mới ở giỏ hàng', async () => {
     const recreated = orderDetail({ id: 9, orderCode: 'DH000009', lines: [savedLine] })
     fakeApi({

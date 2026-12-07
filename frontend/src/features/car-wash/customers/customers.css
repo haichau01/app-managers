@@ -54,21 +54,26 @@
     white-space: nowrap;
   }
 
+  /* grid-row: 1 cho mọi ô: nhãn (cột 3) đứng sau nợ (cột 4) trong code, không đặt hàng thì bị đẩy xuống hàng 2 */
   .customer-row-name {
     grid-column: 1;
+    grid-row: 1;
   }
 
   .customer-row-contact {
     grid-column: 2;
+    grid-row: 1;
   }
 
   .customer-row .customer-labels {
     grid-column: 3;
+    grid-row: 1;
     flex-wrap: nowrap;
   }
 
   .customer-row .customer-debt {
     grid-column: 4;
+    grid-row: 1;
     text-align: right;
   }
 }

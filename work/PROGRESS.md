@@ -81,6 +81,16 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ### 07/12/2026
 
+**Rà giao diện toàn bộ 43 trang** (4 agent `ui-reviewer` theo nhóm màn; người dùng chọn sửa nặng và trung bình theo 4 commit)
+
+- [x] Mất mạng giữa chừng: TanStack mặc định tạm dừng lệnh nên màn treo ở đang tải, lệnh ghi tự gửi khi có mạng lại; đặt `networkMode: 'always'`
+- [x] Nút cần máy chủ mờ khi mất mạng (M09 huỷ, M10, M11, xoá, M19, tài khoản, hình thức thanh toán, khách); M04, M06 cảnh báo "Chỉ một máy thu tiền đơn này" khi mở đơn lưu tạm lúc mất mạng
+- [x] Form quỹ, kho, khách, số dư ban đầu: bấm Lưu khi còn ô sai thì focus ô sai đầu tiên (`showFieldErrorsInForm`)
+- [x] Lỗi trung bình: dòng khách cao gấp đôi và nhãn sản phẩm đè nhau trên máy tính; M02 hai nút Tạo đơn hàng; dữ liệu cũ ghi "Cập nhật lúc"; M09 cảnh báo quỹ âm sau khi hoàn (việc để sau từ giai đoạn 2); M25 Bỏ khỏi máy hỏi lại; khung hỏi nhận focus (`ConfirmPanel`), M07 dùng `PageHeading`, lý do huỷ trống thì focus ô; nút trên dòng đổi "Đang lưu..." và lỗi hiện ở dòng đó; M10 có nút quay lại đơn khi mở từ M03. 492 test React qua; lint, kiểu, build qua
+- [ ] Còn lại (thấp, chưa sửa): cỡ chữ số tiền chính 32 px (8.2), khoảng cách 8 px nút chuyển trang và nút ▸ báo cáo, tiêu đề bảng báo cáo không dính, chênh lệch ở chi tiết kiểm kho, M02 đơn chờ mở M09 và "1 giờ" thiếu phút, `Sheet.css` dùng `75rem`, `.settings-back` không có tác dụng, trang in thiếu đường về, bố cục máy tính lệch tài liệu (M12, M15–M17, M10)
+- [ ] Hỏi người dùng: thứ tự ô M22 khác tài liệu; khoảng cách 8 px giữa dòng menu
+- [ ] Chưa mở app: thử 360 px chữ 130%, điện thoại thật, chế độ máy bay
+
 **Giai đoạn 5: rà soát** ([chi tiết](2026-12-07-ra-soat-giai-doan-5.md))
 
 - [x] Chạy `code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer` trên `f8a922a..afbe03e`

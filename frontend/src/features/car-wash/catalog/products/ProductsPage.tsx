@@ -200,8 +200,14 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
             <span className="product-price">
               <PriceText product={product} />
             </span>
-            {product.requiresPriceAtSale && <span className="product-label">Nhập giá khi bán</span>}
-            {product.status === 'DISCONTINUED' && <span className="product-label">Ngừng bán</span>}
+            <span className="product-labels">
+              {product.requiresPriceAtSale && (
+                <span className="product-label">Nhập giá khi bán</span>
+              )}
+              {product.status === 'DISCONTINUED' && (
+                <span className="product-label">Ngừng bán</span>
+              )}
+            </span>
           </Link>
         </li>
       ))}

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { errorMessageOf } from '../api/errorMessages'
+import { showFieldErrorsInForm } from '../form/showFieldErrorsInForm'
 import { Sheet } from './Sheet'
 import { OfflineSaveNote } from '../network/OfflineSaveNote'
 import { useOnlineStatus } from '../network/useOnlineStatus'
@@ -45,7 +46,9 @@ export function CancelReasonSheet({
           event.preventDefault()
           const trimmed = reason.trim()
           if (trimmed === '') {
-            setReasonError('Nhập lý do huỷ')
+            showFieldErrorsInForm(event.currentTarget, () => {
+              setReasonError('Nhập lý do huỷ')
+            })
             return
           }
           setReasonError('')
@@ -55,7 +58,10 @@ export function CancelReasonSheet({
         {children}
         <div className="field">
           <label className="field-label" htmlFor="cancel-reason">
-            Lý do huỷ<span className="required-mark"> *</span>
+            Lý do huỷ{' '}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="cancel-reason"
@@ -63,6 +69,7 @@ export function CancelReasonSheet({
             type="text"
             maxLength={maxReasonLength}
             value={reason}
+            aria-required="true"
             aria-invalid={reasonError !== ''}
             aria-describedby={reasonError === '' ? undefined : 'cancel-reason-error'}
             onChange={(event) => {

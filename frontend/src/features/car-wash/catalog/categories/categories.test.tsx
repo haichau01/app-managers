@@ -77,6 +77,16 @@ describe('danh sách thư mục', () => {
     )
   })
 
+  it('mở từ đơn đang nhập thì có nút quay lại đơn (M10)', async () => {
+    fakeApi({ [`GET ${listPath}`]: listCategories })
+    renderApp('OWNER', '/categories?returnTo=%2Forders%2Fnew')
+
+    expect(await screen.findByRole('link', { name: /Đơn đang nhập/ })).toHaveAttribute(
+      'href',
+      '/orders/new',
+    )
+  })
+
   it('con của thư mục đã ẩn ghi "Ẩn theo thư mục cha" (T33)', async () => {
     fakeApi({
       [`GET ${listPath}`]: () => jsonResponse(200, [{ ...carWash, isHidden: true }, motorbike]),

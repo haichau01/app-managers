@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../api/ApiError'
 import { errorMessageOf, networkUnavailableMessage } from '../api/errorMessages'
+import { formatTime } from '../format/dateTime'
 import { homePath } from '../homePath'
 import type { ScreenState } from './ScreenState'
 import './ScreenStateView.css'
@@ -43,7 +44,12 @@ export function ScreenStateView<TData>({
     case 'forbidden':
       return <ForbiddenView />
     case 'ready':
-      return children(state.data)
+      return (
+        <>
+          {state.staleSince !== undefined && <StaleDataNote staleSince={state.staleSince} />}
+          {children(state.data)}
+        </>
+      )
     default:
       return assertNever(state)
   }
@@ -128,6 +134,15 @@ function OfflineView({ onRetry }: { onRetry: () => void }) {
       <p>{networkUnavailableMessage}</p>
       <RetryButton onRetry={onRetry} />
     </section>
+  )
+}
+
+/** Mục 7.0 "Mất mạng": vẫn hiện dữ liệu cũ nhưng ghi rõ giờ, để không đọc nhầm là số mới. */
+function StaleDataNote({ staleSince }: { staleSince: string }) {
+  return (
+    <p className="note" role="status">
+      Chưa tải lại được. Cập nhật lúc {formatTime(staleSince)}
+    </p>
   )
 }
 

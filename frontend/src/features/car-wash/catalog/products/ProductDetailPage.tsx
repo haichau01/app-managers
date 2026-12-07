@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
+import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
 import { BackLink } from '../../../../shared/BackLink'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
@@ -168,7 +169,7 @@ function StatusControl({
           change.mutate()
         }}
       >
-        {isOnSale ? 'Ngừng bán' : 'Bán lại'}
+        {labelWhileSending(change.isPending, isOnSale ? 'Ngừng bán' : 'Bán lại')}
       </button>
       <OfflineSaveNote isOnline={isOnline} />
       <p className="note">Sản phẩm ngừng bán không hiện ở màn bán hàng, vẫn có trong báo cáo cũ.</p>

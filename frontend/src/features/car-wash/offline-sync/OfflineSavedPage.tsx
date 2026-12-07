@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
+import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { newOrderPath, ordersPath } from '../sales/salesPaths'
@@ -49,7 +50,7 @@ function OfflineSaved({ order }: { order: OfflineOrder }) {
       <p className="payment-success-mark" aria-hidden="true">
         ✓
       </p>
-      <h1 className="payment-success-title">Đã lưu trên máy, chờ đồng bộ</h1>
+      <PageHeading title="Đã lưu trên máy, chờ đồng bộ" className="payment-success-title" />
       <p>
         <strong>{order.temporaryCode}</strong> · {formatDateTime(order.soldAt)}
       </p>

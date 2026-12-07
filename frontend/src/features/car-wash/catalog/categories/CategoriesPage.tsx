@@ -1,8 +1,10 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { BackLink } from '../../../../shared/BackLink'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
+import { newOrderPath, returnToParam } from '../../sales/salesPaths'
 import { toCategoryRows, visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
 import { useCategories } from './useCategories'
 import './categories.css'
@@ -11,9 +13,13 @@ import './categories.css'
 export function CategoriesPage() {
   const query = useCategories()
   const [notice] = useNoticeFromPreviousPage()
+  const [searchParams] = useSearchParams()
+  // M10: mở từ M03 thì có nút quay lại đơn đang nhập
+  const opensFromOrder = searchParams.get(returnToParam) === newOrderPath
 
   return (
     <>
+      {opensFromOrder && <BackLink to={newOrderPath} label="Đơn đang nhập" />}
       <PageHeading title="Thư mục" />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
 import { BackLink } from '../../../../shared/BackLink'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
@@ -144,7 +145,7 @@ function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: 
             moveTo('UP')
           }}
         >
-          Lên trên
+          {labelWhileSending(move.isPending && move.variables === 'UP', 'Lên trên')}
         </button>
         <button
           ref={downButtonRef}
@@ -155,7 +156,7 @@ function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: 
             moveTo('DOWN')
           }}
         >
-          Xuống dưới
+          {labelWhileSending(move.isPending && move.variables === 'DOWN', 'Xuống dưới')}
         </button>
       </div>
       <OfflineSaveNote isOnline={isOnline} />
@@ -198,7 +199,7 @@ function VisibilityControl({
           change.mutate()
         }}
       >
-        {category.isHidden ? 'Hiện thư mục' : 'Ẩn thư mục'}
+        {labelWhileSending(change.isPending, category.isHidden ? 'Hiện thư mục' : 'Ẩn thư mục')}
       </button>
       <OfflineSaveNote isOnline={isOnline} />
       <p className="note">

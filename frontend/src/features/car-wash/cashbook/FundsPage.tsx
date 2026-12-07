@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
@@ -44,16 +45,13 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
   )
   // Quỹ không làm được khi ngoại tuyến (bảng 4.10)
   const isOnline = useOnlineStatus()
+  // Câu lỗi và chữ "Đang lưu..." hiện ở đúng dòng vừa bấm, không ở đầu danh sách (7.0)
+  const isActingOn = (fund: FundSummary) => action.variables?.fund.id === fund.id
   const cashFunds = funds.filter((fund) => fund.kind === 'CASH')
   const accounts = funds.filter((fund) => fund.kind === 'BANK_ACCOUNT')
 
   return (
     <>
-      {action.error && (
-        <p className="form-error" role="alert">
-          {errorMessageOf(action.error)}
-        </p>
-      )}
       <OfflineSaveNote isOnline={isOnline} />
       <h2 className="settings-group-title">Tiền mặt</h2>
       <ul className="settings-rows">
@@ -97,7 +95,12 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
                     action.mutate({ fund, action: 'set-default' })
                   }}
                 >
-                  Đặt mặc định
+                  {labelWhileSending(
+                    action.isPending &&
+                      isActingOn(fund) &&
+                      action.variables.action === 'set-default',
+                    'Đặt mặc định',
+                  )}
                 </button>
               )}
               <button
@@ -108,9 +111,17 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
                   action.mutate({ fund, action: fund.isActive ? 'deactivate' : 'activate' })
                 }}
               >
-                {fund.isActive ? 'Ngừng dùng' : 'Dùng lại'}
+                {labelWhileSending(
+                  action.isPending && isActingOn(fund) && action.variables.action !== 'set-default',
+                  fund.isActive ? 'Ngừng dùng' : 'Dùng lại',
+                )}
               </button>
             </div>
+            {action.error && isActingOn(fund) && (
+              <p className="form-error" role="alert">
+                {errorMessageOf(action.error)}
+              </p>
+            )}
           </li>
         ))}
       </ul>

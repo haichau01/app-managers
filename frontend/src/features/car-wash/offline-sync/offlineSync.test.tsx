@@ -232,6 +232,28 @@ describe('đồng bộ đơn trên máy', () => {
     const sent = fetchMock.mock.calls.find(([input]) => input === '/api/car-wash/orders/checkout')
     expect(JSON.parse(sent?.[1]?.body as string)).toEqual(debtCheckout)
   })
+
+  it('bỏ đơn ghi nợ khỏi máy phải xác nhận trước (mục 8.3)', async () => {
+    setOnline(false)
+    await offlineOrderStore.save(
+      offlineOrder({
+        kind: 'UNCONFIRMED_DEBT',
+        temporaryCode: null,
+        lastConnectedAt: null,
+        lastError: 'Khách không được ghi nợ',
+      }),
+    )
+    fakeApi({ [catalogPath]: () => jsonResponse(200, salesCatalog) })
+    renderApp('CASHIER', '/orders/sync')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Bỏ khỏi máy' }))
+    const sheet = screen.getByRole('dialog')
+    expect(await offlineOrderStore.list()).toHaveLength(1)
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Bỏ khỏi máy' }))
+
+    expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(await offlineOrderStore.list()).toHaveLength(0)
+  })
 })
 
 function pendingSummary(overrides: Partial<PendingOrderSummary> = {}): PendingOrderSummary {

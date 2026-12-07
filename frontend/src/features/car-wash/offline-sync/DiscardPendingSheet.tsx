@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { formatMoney } from '../../../shared/format/money'
+import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { offlineSyncApi, pendingOrdersQueryKey } from './offlineSyncApi'
 import type { PendingOrderView } from './PendingOrdersTab'
@@ -45,9 +46,11 @@ export function DiscardPendingSheet({
           event.preventDefault()
           const trimmed = reason.trim()
           if (trimmed.length < minReasonLength || trimmed.length > maxReasonLength) {
-            setReasonError(
-              `Lý do từ ${String(minReasonLength)} đến ${String(maxReasonLength)} ký tự`,
-            )
+            showFieldErrorsInForm(event.currentTarget, () => {
+              setReasonError(
+                `Lý do từ ${String(minReasonLength)} đến ${String(maxReasonLength)} ký tự`,
+              )
+            })
             return
           }
           setReasonError('')
@@ -60,13 +63,17 @@ export function DiscardPendingSheet({
         </p>
         <div className="field">
           <label className="field-label" htmlFor="discard-reason">
-            Lý do bỏ<span className="required-mark"> *</span>
+            Lý do bỏ{' '}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="discard-reason"
             className="text-input"
             value={reason}
             maxLength={maxReasonLength}
+            aria-required="true"
             aria-invalid={reasonError !== ''}
             aria-describedby={reasonError === '' ? undefined : 'discard-reason-error'}
             onChange={(event) => {

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { ConfirmPanel } from '../../../../shared/ConfirmPanel'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { formatStockQuantity, isOutOfStock } from '../../common/stockQuantity'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
@@ -139,7 +140,11 @@ function NewOrderHeader({
       </button>
       <PageHeading title={title} />
       {user.role === 'OWNER' && (
-        <Link className="button icon-button" to="/categories" aria-label="Quản lý thư mục">
+        <Link
+          className="button icon-button"
+          to={`/categories?${returnToOrderParam}`}
+          aria-label="Quản lý thư mục"
+        >
           ⚙
         </Link>
       )}
@@ -156,9 +161,12 @@ function CloseOrderPrompt({ draft, onStay }: { draft: DraftOrder; onStay: () => 
   // Lưu tạm cần máy chủ: mất mạng thì mờ như ở M04
   const canSave = priceDraft(draft).ok && isOnline
   return (
-    <div className="confirm-panel" role="alertdialog" aria-label="Đóng đơn đang nhập">
-      <p>Đơn đang có hàng. Bạn muốn làm gì?</p>
-      {saveDraft.error && <p className="form-error">{errorMessageOf(saveDraft.error)}</p>}
+    <ConfirmPanel label="Đóng đơn đang nhập" question="Đơn đang có hàng. Bạn muốn làm gì?">
+      {saveDraft.error && (
+        <p className="form-error" role="alert">
+          {errorMessageOf(saveDraft.error)}
+        </p>
+      )}
       <div className="confirm-actions">
         <button
           type="button"
@@ -184,7 +192,7 @@ function CloseOrderPrompt({ draft, onStay }: { draft: DraftOrder; onStay: () => 
           Ở lại
         </button>
       </div>
-    </div>
+    </ConfirmPanel>
   )
 }
 

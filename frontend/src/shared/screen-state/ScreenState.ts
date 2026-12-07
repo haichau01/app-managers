@@ -8,4 +8,9 @@ export type ScreenState<TData> =
   | { readonly kind: 'error'; readonly error: unknown }
   | { readonly kind: 'offline' }
   | { readonly kind: 'forbidden' }
-  | { readonly kind: 'ready'; readonly data: TData }
+  | {
+      readonly kind: 'ready'
+      readonly data: TData
+      /** Lần tải lại vừa lỗi nên đang hiện dữ liệu cũ: giờ lấy được dữ liệu, dạng ISO (mục 7.0 "Cập nhật lúc"). */
+      readonly staleSince?: string
+    }

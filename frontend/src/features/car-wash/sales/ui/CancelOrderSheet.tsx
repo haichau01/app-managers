@@ -5,7 +5,9 @@ import { ApiError } from '../../../../shared/api/ApiError'
 import { errorMessageForCode, errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDate, vietnamDateOf } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
+import { showFieldErrorsInForm } from '../../../../shared/form/showFieldErrorsInForm'
 import { Sheet } from '../../../../shared/sheet/Sheet'
+import { useBalances } from '../../cashbook/useCashbook'
 import { draftFromOrder } from '../domain/draftOrder'
 import { salesApi, type OrderDetail } from '../salesApi'
 import { cartPath } from '../salesPaths'
@@ -53,7 +55,9 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
           event.preventDefault()
           const trimmed = reason.trim()
           if (!isDraft && trimmed.length < minInvoiceReasonLength) {
-            setReasonError(errorMessageForCode('INVALID_CANCEL_REASON'))
+            showFieldErrorsInForm(event.currentTarget, () => {
+              setReasonError(errorMessageForCode('INVALID_CANCEL_REASON'))
+            })
             return
           }
           setReasonError('')
@@ -66,7 +70,12 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
         <div className="field">
           <label className="field-label" htmlFor="cancel-reason">
             {isDraft ? 'Lý do (không bắt buộc)' : 'Lý do'}
-            {!isDraft && <span className="required-mark"> *</span>}
+            {!isDraft && (
+              <span className="required-mark" aria-hidden="true">
+                {' '}
+                *
+              </span>
+            )}
           </label>
           <input
             id="cancel-reason"
@@ -74,6 +83,7 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
             type="text"
             maxLength={maxReasonLength}
             value={reason}
+            aria-required={!isDraft}
             aria-invalid={reasonError !== ''}
             aria-describedby={reasonError === '' ? undefined : 'cancel-reason-error'}
             onChange={(event) => {
@@ -109,6 +119,9 @@ export function CancelOrderSheet({ order, mode, onClose }: CancelOrderSheetProps
  * hoá đơn ở quỹ đã nhận (6.5 quy tắc 5). Máy chủ tính lại khi huỷ; đây chỉ là số cộng để chủ tiệm xem trước.
  */
 function RefundList({ order }: { order: OrderDetail }) {
+  const today = vietnamDateOf(new Date())
+  // Chỉ để cảnh báo quỹ âm (M09): không đọc được số dư thì không cảnh báo, vẫn cho huỷ
+  const balancesQuery = useBalances(today, today)
   const refundByFund = new Map<number, { fundName: string; amount: number }>()
   for (const received of [...order.payments, ...order.debtCollections]) {
     const amount = (refundByFund.get(received.fundId)?.amount ?? 0) + received.amount
@@ -117,15 +130,30 @@ function RefundList({ order }: { order: OrderDetail }) {
   if (refundByFund.size === 0) {
     return <p className="note">Không có tiền hoàn.</p>
   }
+  const closingByFund = new Map(
+    (balancesQuery.data?.funds ?? []).map((item) => [item.fund.id, item.balance.closing]),
+  )
+  const fundsGoingNegative = [...refundByFund].filter(([fundId, { amount }]) => {
+    const closing = closingByFund.get(fundId)
+    return closing !== undefined && BigInt(closing) - BigInt(amount) < 0n
+  })
   return (
-    <dl className="cart-totals">
-      {[...refundByFund].map(([fundId, { fundName, amount }]) => (
-        <div key={fundId}>
-          <dt>Hoàn từ {fundName}</dt>
-          <dd className="amount">{formatMoney(amount)}</dd>
-        </div>
+    <>
+      <dl className="cart-totals">
+        {[...refundByFund].map(([fundId, { fundName, amount }]) => (
+          <div key={fundId}>
+            <dt>Hoàn từ {fundName}</dt>
+            <dd className="amount">{formatMoney(amount)}</dd>
+          </div>
+        ))}
+      </dl>
+      {/* M09 trạng thái riêng: quỹ sẽ âm sau khi hoàn thì cảnh báo, vẫn cho xác nhận */}
+      {fundsGoingNegative.map(([fundId, { fundName }]) => (
+        <p key={fundId} className="checkout-warning" role="status">
+          {fundName} đang còn {formatMoney(closingByFund.get(fundId) ?? 0)}. Sau khi hoàn quỹ sẽ âm.
+        </p>
       ))}
-    </dl>
+    </>
   )
 }
 

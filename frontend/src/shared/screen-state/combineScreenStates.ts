@@ -15,5 +15,7 @@ export function combineScreenStates<TFirst, TSecond, TData>(
   if (second.kind !== 'ready') {
     return second
   }
-  return { kind: 'ready', data: combine(first.data, second.data) }
+  const staleSince = first.staleSince ?? second.staleSince
+  const data = combine(first.data, second.data)
+  return staleSince === undefined ? { kind: 'ready', data } : { kind: 'ready', data, staleSince }
 }

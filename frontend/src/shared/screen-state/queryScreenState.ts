@@ -13,7 +13,12 @@ export function queryScreenState<TData>(
   isEmpty: (data: TData) => boolean = () => false,
 ): ScreenState<TData> {
   if (query.data !== undefined) {
-    return isEmpty(query.data) ? { kind: 'empty' } : { kind: 'ready', data: query.data }
+    if (isEmpty(query.data)) {
+      return { kind: 'empty' }
+    }
+    return query.isError
+      ? { kind: 'ready', data: query.data, staleSince: new Date(query.dataUpdatedAt).toISOString() }
+      : { kind: 'ready', data: query.data }
   }
   if (query.isError) {
     return { kind: 'error', error: query.error }

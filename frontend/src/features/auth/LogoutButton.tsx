@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { errorMessageOf } from '../../shared/api/errorMessages'
+import { ConfirmPanel } from '../../shared/ConfirmPanel'
 import { homePath } from '../../shared/homePath'
 import { reloadPageAt } from '../../shared/reloadPageAt'
 import { authApi } from './authApi'
@@ -13,6 +14,7 @@ import { signedInUserCopy } from './signedInUserCopy'
  */
 export function LogoutButton({ className }: { className: string }) {
   const guard = useLogoutGuard()
+  const logoutButtonRef = useRef<HTMLButtonElement>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isAsking, setIsAsking] = useState(false)
   const [error, setError] = useState('')
@@ -33,6 +35,7 @@ export function LogoutButton({ className }: { className: string }) {
   return (
     <>
       <button
+        ref={logoutButtonRef}
         type="button"
         className={className}
         disabled={isSubmitting}
@@ -53,8 +56,10 @@ export function LogoutButton({ className }: { className: string }) {
         {isSubmitting ? 'Đang đăng xuất…' : 'Đăng xuất'}
       </button>
       {isAsking && guard && (
-        <div className="confirm-panel" role="alertdialog" aria-label="Đơn đang nhập">
-          <p>Bạn đang có đơn chưa xong. Đăng xuất thì đơn trên máy sẽ bị xoá.</p>
+        <ConfirmPanel
+          label="Đơn đang nhập"
+          question="Bạn đang có đơn chưa xong. Đăng xuất thì đơn trên máy sẽ bị xoá."
+        >
           <div className="confirm-actions">
             {guard.canSaveUnfinishedOrder && (
               <button
@@ -86,12 +91,13 @@ export function LogoutButton({ className }: { className: string }) {
               className="button"
               onClick={() => {
                 setIsAsking(false)
+                logoutButtonRef.current?.focus()
               }}
             >
               Ở lại
             </button>
           </div>
-        </div>
+        </ConfirmPanel>
       )}
       {/* Luôn có trong trang để trình đọc màn hình đọc câu lỗi mới */}
       <p className="form-error" role="alert">

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../auth/session'
+import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
@@ -64,6 +65,8 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
     mutationFn: (customerAction: CustomerAction) => customersApi.act(customer.id, customerAction),
     onSettled: refresh,
   })
+  const isSending = (actions: readonly CustomerAction[]) =>
+    action.isPending && actions.includes(action.variables)
 
   return (
     <>
@@ -114,7 +117,10 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                 action.mutate(customer.canOweDebt ? 'disallow-debt' : 'allow-debt')
               }}
             >
-              {customer.canOweDebt ? 'Không cho nợ nữa' : 'Cho phép nợ'}
+              {labelWhileSending(
+                isSending(['allow-debt', 'disallow-debt']),
+                customer.canOweDebt ? 'Không cho nợ nữa' : 'Cho phép nợ',
+              )}
             </button>
             <button
               type="button"
@@ -124,7 +130,10 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                 action.mutate(customer.isActive ? 'deactivate' : 'activate')
               }}
             >
-              {customer.isActive ? 'Ngừng dùng' : 'Dùng lại'}
+              {labelWhileSending(
+                isSending(['activate', 'deactivate']),
+                customer.isActive ? 'Ngừng dùng' : 'Dùng lại',
+              )}
             </button>
           </>
         )}

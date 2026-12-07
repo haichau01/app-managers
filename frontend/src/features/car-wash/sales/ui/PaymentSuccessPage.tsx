@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { formatDateTime } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
+import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { OrderDetail } from '../salesApi'
@@ -49,7 +50,7 @@ function PaymentSuccess({ order }: { order: OrderDetail }) {
       <p className="payment-success-mark" aria-hidden="true">
         ✓
       </p>
-      <h1 className="payment-success-title">Thanh toán thành công</h1>
+      <PageHeading title="Thanh toán thành công" className="payment-success-title" />
       <p>
         <strong>{order.invoiceCode}</strong> · {formatDateTime(order.completedAt)}
       </p>

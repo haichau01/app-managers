@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
@@ -57,14 +58,11 @@ function PaymentMethodList({
 
   // Ghi cần máy chủ (bảng 4.10)
   const isOnline = useOnlineStatus()
+  // Câu lỗi và chữ "Đang lưu..." hiện ở đúng dòng vừa bấm, không ở đầu danh sách (7.0)
+  const isActingOn = (method: PaymentMethodSummary) => action.variables?.method.id === method.id
 
   return (
     <>
-      {action.error && (
-        <p className="form-error" role="alert">
-          {errorMessageOf(action.error)}
-        </p>
-      )}
       <OfflineSaveNote isOnline={isOnline} />
       <ul className="settings-rows">
         {methods.map((method) => (
@@ -94,9 +92,17 @@ function PaymentMethodList({
                   action.mutate({ method, action: method.isActive ? 'deactivate' : 'activate' })
                 }}
               >
-                {method.isActive ? 'Ngừng dùng' : 'Dùng lại'}
+                {labelWhileSending(
+                  action.isPending && isActingOn(method),
+                  method.isActive ? 'Ngừng dùng' : 'Dùng lại',
+                )}
               </button>
             </div>
+            {action.error && isActingOn(method) && (
+              <p className="form-error" role="alert">
+                {errorMessageOf(action.error)}
+              </p>
+            )}
           </li>
         ))}
       </ul>

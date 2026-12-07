@@ -27,6 +27,14 @@ describe('ScreenStateView', () => {
     expect(screen.getByText('Dữ liệu: 3 hoá đơn')).toBeInTheDocument()
   })
 
+  it('dữ liệu cũ do tải lại lỗi thì ghi giờ cập nhật', () => {
+    // 07:05 UTC là 14:05 giờ Việt Nam
+    renderState({ kind: 'ready', data: '3 hoá đơn', staleSince: '2026-12-07T07:05:00Z' })
+
+    expect(screen.getByText('Dữ liệu: 3 hoá đơn')).toBeInTheDocument()
+    expect(screen.getByText(/Cập nhật lúc 14:05/)).toBeInTheDocument()
+  })
+
   it('hiện câu giải thích khi trống', () => {
     renderState({ kind: 'empty' })
 
