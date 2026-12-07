@@ -176,9 +176,17 @@ input {
   border-color: var(--color-danger);
 }
 
-/* Ô chọn dùng phông của app như ô nhập chữ */
+/* Ô chọn dùng phông của app như ô nhập chữ; bỏ mũi tên gốc (mỗi trình duyệt một kiểu) để mọi ô chọn cùng
+   một mũi tên. Ảnh là file cùng nguồn vì CSP chỉ cho img-src 'self'. Vẫn là select gốc để điện thoại mở bảng chọn quen */
 select.text-input {
+  padding-right: 2.5rem;
+  appearance: none;
+  background-image: url('/select-chevron.svg');
+  background-position: right 1rem center;
+  background-repeat: no-repeat;
   font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .field-error,

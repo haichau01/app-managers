@@ -17,27 +17,9 @@
   flex: 1 1 14rem;
 }
 
-/* Ô chọn thư mục trông như nút chọn kỳ: chữ đậm, mũi tên ▾; vẫn là select gốc để điện thoại mở bảng chọn quen */
-.report-filters > .report-category {
-  position: relative;
-}
-
+/* Ô chọn thư mục trông như nút chọn kỳ: chữ đậm; mũi tên chung của select.text-input */
 .report-category select {
-  appearance: none;
-  padding-right: 2.5rem;
   font-weight: 600;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-.report-category::after {
-  content: '▾';
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  color: var(--color-text-muted);
-  transform: translateY(-50%);
-  pointer-events: none;
 }
 
 /* Máy tính: ô thư mục rộng vừa đủ, phần còn lại cho ô tìm */
