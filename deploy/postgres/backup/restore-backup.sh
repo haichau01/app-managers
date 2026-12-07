@@ -21,8 +21,10 @@ if [ -n "$target_time" ]; then
     esac
     target_epoch=$(date -d "$target_time" +%s) || { echo "Không đọc được thời điểm: $target_time" >&2; exit 1; }
 
-    # Bản đầy đủ mới nhất có trước thời điểm cần về
-    backup_name=$(gosu postgres wal-g backup-list --json | jq -r --argjson target "$target_epoch" '
+    # Bản đầy đủ mới nhất có trước thời điểm cần về. Đọc danh sách riêng: lỗi đọc thì dừng (set -e),
+    # không báo nhầm thành "không có bản nào"
+    backups=$(gosu postgres wal-g backup-list --json)
+    backup_name=$(printf '%s' "$backups" | jq -r --argjson target "$target_epoch" '
         [.[] | select((.time | sub("\\.[0-9]+"; "") | fromdateiso8601) <= $target)]
         | sort_by(.time) | last | .backup_name // empty')
     if [ -z "$backup_name" ]; then

@@ -12,6 +12,7 @@ set -u
 CHECK_INTERVAL_SECONDS=300
 NIGHTLY_BACKUP_HOUR=2
 FULL_BACKUPS_TO_KEEP=30
+WAL_DELAY_LIMIT_MINUTES=15
 SHOP_TIME_ZONE=Asia/Ho_Chi_Minh
 
 log() {
@@ -30,7 +31,11 @@ shop_date() {
 
 archiver_is_healthy() {
     # Chưa gửi và chưa lỗi lần nào cũng là ổn: cơ sở dữ liệu chưa có gì mới. Không kết nối được thì là lỗi
-    [ "$(psql -XtAc 'SELECT last_failed_time IS NULL OR last_archived_time > last_failed_time FROM pg_stat_archiver')" = "t" ]
+    [ "$(psql -XtAc 'SELECT last_failed_time IS NULL OR last_archived_time > last_failed_time FROM pg_stat_archiver')" = "t" ] || return 1
+
+    # Gửi bị treo thì không có lần lỗi nào: xem còn đoạn WAL chờ gửi quá hạn không (mục 11.4).
+    # Lỗi đọc thư mục cũng ra chữ, tính là không ổn (2>&1)
+    [ -z "$(find "$PGDATA/pg_wal/archive_status" -name '*.ready' -mmin +"$WAL_DELAY_LIMIT_MINUTES" 2>&1)" ]
 }
 
 check_archiving() {
@@ -39,18 +44,25 @@ check_archiving() {
         return
     fi
 
-    log "Gửi WAL lên R2 đang lỗi hoặc không kết nối được cơ sở dữ liệu; xem log của db."
+    log "Gửi WAL lên R2 đang lỗi, bị treo, hoặc không kết nối được cơ sở dữ liệu; xem log của db."
     notify "$HEALTHCHECK_WAL_URL/fail"
 }
 
+# Chưa có bản nào thì in chuỗi rỗng. Không đọc được danh sách thì lỗi, để không sao lưu lại mỗi 5 phút
 latest_backup_time() {
-    wal-g backup-list --json 2>/dev/null | jq -r 'if length == 0 then "" else (sort_by(.time) | last | .time) end'
+    backups=$(wal-g backup-list --json) || return 1
+    printf '%s' "$backups" | jq -r 'if length == 0 then "" else (sort_by(.time) | last | .time) end'
 }
 
 nightly_backup_is_due() {
     [ "$(TZ="$SHOP_TIME_ZONE" date +%-H)" -ge "$NIGHTLY_BACKUP_HOUR" ] || return 1
 
-    latest=$(latest_backup_time)
+    if ! latest=$(latest_backup_time); then
+        log "Không đọc được danh sách bản sao lưu trên R2."
+        notify "$HEALTHCHECK_BACKUP_URL/fail"
+        return 1
+    fi
+
     [ -z "$latest" ] && return 0
     [ "$(shop_date -d "$latest")" != "$(shop_date)" ]
 }
