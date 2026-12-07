@@ -1,4 +1,4 @@
-﻿import { fireEvent, screen, within } from '@testing-library/react'
+﻿import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, jsonResponse } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
@@ -79,7 +79,7 @@ describe('tồn kho', () => {
     renderApp('OWNER', '/inventory')
     await screen.findByRole('link', { name: /Nhớt Castrol/ })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hết hoặc âm' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chỉ hàng hết hoặc âm' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Nhớt' }))
 
     await screen.findByRole('button', { name: 'Nhớt', pressed: true })
@@ -88,6 +88,27 @@ describe('tồn kho', () => {
       '/api/car-wash/stock?categoryId=2&filter=OUT_OF_STOCK',
       expect.anything(),
     )
+  })
+
+  it('bấm lại Chỉ hàng hết hoặc âm thì hiện lại mọi hàng', async () => {
+    fakeApi({
+      [categoriesPath]: () => jsonResponse(200, [oilCategory]),
+      [stockPath]: () => jsonResponse(200, stockPage([oil, glassWater], 2_070_000)),
+      [`${stockPath}?filter=OUT_OF_STOCK`]: () =>
+        jsonResponse(200, stockPage([glassWater], 2_070_000)),
+    })
+    renderApp('OWNER', '/inventory')
+    await screen.findByRole('link', { name: /Nhớt Castrol/ })
+    const outOfStockOnly = screen.getByRole('button', { name: 'Chỉ hàng hết hoặc âm' })
+
+    fireEvent.click(outOfStockOnly)
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: /Nhớt Castrol/ })).not.toBeInTheDocument()
+    })
+    fireEvent.click(outOfStockOnly)
+
+    expect(await screen.findByRole('link', { name: /Nhớt Castrol/ })).toBeInTheDocument()
+    expect(outOfStockOnly).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('chưa có hàng theo dõi kho thì chỉ đường sang danh sách hàng hoá', async () => {

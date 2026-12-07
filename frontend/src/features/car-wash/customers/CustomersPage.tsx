@@ -105,20 +105,23 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
   return (
     <>
       {/* Tổng nợ chỉ chủ tiệm (M21); máy chủ cũng chỉ gửi cho chủ tiệm */}
-      {user.role === 'OWNER' && totalDebt !== null && (
-        <dl className="customer-total">
-          <div>
-            <dt>Tổng nợ</dt>
-            <dd className="amount">{formatMoney(totalDebt)}</dd>
-          </div>
-        </dl>
-      )}
+      {/* Tổng nợ, Xuất chỉ chủ tiệm (M21); máy chủ cũng chỉ gửi cho chủ tiệm. Xuất cạnh tổng, không chiếm một hàng */}
       {user.role === 'OWNER' && (
-        <ExportButton
-          title="Công nợ"
-          target={{ report: 'debts', params: {} }}
-          filterLines={['Mọi khách còn nợ, tại lúc xuất']}
-        />
+        <div className="summary-row">
+          {totalDebt !== null && (
+            <dl className="customer-total">
+              <div>
+                <dt>Tổng nợ</dt>
+                <dd className="amount">{formatMoney(totalDebt)}</dd>
+              </div>
+            </dl>
+          )}
+          <ExportButton
+            title="Công nợ"
+            target={{ report: 'debts', params: {} }}
+            filterLines={['Mọi khách còn nợ, tại lúc xuất']}
+          />
+        </div>
       )}
       <ScreenStateView
         state={list.state}

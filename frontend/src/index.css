@@ -423,6 +423,23 @@ select.text-input {
   gap: var(--touch-gap);
 }
 
+/* Thẻ tổng và nút Xuất cùng một hàng (M21, M23): thẻ giãn, Xuất cao bằng thẻ ở bên phải */
+.summary-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--touch-gap);
+}
+
+.summary-row > dl {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Không có thẻ tổng (đang tải) thì Xuất vẫn nằm bên phải */
+.summary-row > .button {
+  margin-left: auto;
+}
+
 /* Nhóm 2–4 lựa chọn loại trừ nhau (kỳ, tab, loại phiếu): luôn một hàng, chia đều, không để một nút lẻ rớt
    xuống dòng dưới ở 360 px. Chữ dài thì xuống dòng trong nút; giới hạn bề rộng để máy tính không kéo dài */
 .filter-segments {

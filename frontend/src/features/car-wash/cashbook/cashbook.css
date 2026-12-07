@@ -391,11 +391,17 @@
 }
 
 /* M12, M13: thời gian và nút Xuất cùng một hàng, hẹp thì xuống dòng */
+/* Kỳ và Xuất cùng một hàng: nút kỳ co lại (chữ xuống dòng) thay vì đẩy Xuất xuống dòng dưới */
 .cashbook-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--touch-gap);
+}
+
+.cashbook-toolbar > .period-button {
+  min-width: 0;
+  padding-inline: 0.75rem;
 }
 
 /* M13: dòng tổng của nhóm quỹ; tiêu đề cột chỉ dùng ở máy tính */

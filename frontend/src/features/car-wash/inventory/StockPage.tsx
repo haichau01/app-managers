@@ -22,12 +22,7 @@ const searchDelayMs = 400
 
 const productsPath = '/products'
 
-const filters: readonly { filter: StockFilter; label: string }[] = [
-  { filter: 'ALL', label: 'Tất cả' },
-  { filter: 'OUT_OF_STOCK', label: 'Hết hoặc âm' },
-]
-
-/** M23: tìm → thư mục → lọc Tất cả / Hết hoặc âm → tổng giá trị tồn → danh sách (F44). Chỉ chủ tiệm. */
+/** M23: tìm → thư mục → lọc hết hoặc âm (nút bật tắt) → tổng giá trị tồn → danh sách (F44). Chỉ chủ tiệm. */
 export function StockPage() {
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<number | null>(null)
@@ -76,20 +71,18 @@ export function StockPage() {
             />
           )}
         </div>
-        <div className="filter-buttons filter-row-side" role="group" aria-label="Lọc tồn">
-          {filters.map((candidate) => (
-            <button
-              key={candidate.filter}
-              type="button"
-              className="filter-button"
-              aria-pressed={candidate.filter === filter}
-              onClick={() => {
-                setFilter(candidate.filter)
-              }}
-            >
-              {candidate.label}
-            </button>
-          ))}
+        {/* Một nút bật tắt thay cho cặp Tất cả / Hết hoặc âm: tránh hai nút Tất cả cạnh nhau với hàng thư mục */}
+        <div className="filter-buttons filter-row-side">
+          <button
+            type="button"
+            className="filter-button"
+            aria-pressed={filter === 'OUT_OF_STOCK'}
+            onClick={() => {
+              setFilter(filter === 'OUT_OF_STOCK' ? 'ALL' : 'OUT_OF_STOCK')
+            }}
+          >
+            Chỉ hàng hết hoặc âm
+          </button>
         </div>
       </div>
       <StockList filter={listFilter} />
@@ -114,19 +107,22 @@ function StockList({ filter }: { filter: StockListFilter }) {
 
   return (
     <>
-      {totalStockValue !== undefined && (
-        <dl className="inventory-total">
-          <div>
-            <dt>Tổng giá trị tồn</dt>
-            <dd className="amount">{formatMoney(totalStockValue)}</dd>
-          </div>
-        </dl>
-      )}
-      <ExportButton
-        title="Tồn kho"
-        target={{ report: 'stock', params: {} }}
-        filterLines={['Mọi hàng theo dõi kho, tại lúc xuất']}
-      />
+      {/* Xuất cạnh tổng, không chiếm một hàng riêng */}
+      <div className="summary-row">
+        {totalStockValue !== undefined && (
+          <dl className="inventory-total">
+            <div>
+              <dt>Tổng giá trị tồn</dt>
+              <dd className="amount">{formatMoney(totalStockValue)}</dd>
+            </div>
+          </dl>
+        )}
+        <ExportButton
+          title="Tồn kho"
+          target={{ report: 'stock', params: {} }}
+          filterLines={['Mọi hàng theo dõi kho, tại lúc xuất']}
+        />
+      </div>
       <ScreenStateView
         state={list.state}
         emptyMessage={emptyMessageOf(filter)}
