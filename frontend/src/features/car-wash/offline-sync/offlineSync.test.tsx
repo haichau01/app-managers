@@ -283,6 +283,37 @@ function pendingSummary(overrides: Partial<PendingOrderSummary> = {}): PendingOr
 }
 
 // M25 tab Chờ xử lý (F49, NT22, NT25)
+// Lối vào M25 ở M08 luôn có (mục 4.10, ghi giấy bước 3) nhưng chỉ nổi bật khi còn đơn
+describe('lối vào chờ đồng bộ', () => {
+  it('M08 ghi nhạt "Đã đồng bộ hết" khi máy không còn đơn', async () => {
+    fakeApi({})
+    renderApp('CASHIER', '/orders')
+
+    expect(await screen.findByRole('link', { name: 'Đã đồng bộ hết ✓' })).toHaveAttribute(
+      'href',
+      '/orders/sync',
+    )
+  })
+
+  it('M08 ghi số đơn chờ đồng bộ khi máy còn đơn', async () => {
+    setOnline(false)
+    await offlineOrderStore.save(offlineOrder())
+    fakeApi({})
+    renderApp('CASHIER', '/orders')
+
+    expect(await screen.findByRole('link', { name: '1 đơn chờ đồng bộ ›' })).toBeInTheDocument()
+  })
+
+  it('M02 của chủ tiệm nói rõ đơn chờ xử lý là đơn bán lúc mất mạng', async () => {
+    fakeApi({ [pendingCountPath]: () => jsonResponse(200, { count: 2 }) })
+    renderApp('OWNER', '/')
+
+    expect(
+      await screen.findByRole('link', { name: '2 đơn bán lúc mất mạng cần xử lý ›' }),
+    ).toHaveAttribute('href', '/orders/sync?tab=PENDING')
+  })
+})
+
 describe('đơn chờ xử lý', () => {
   it('ghi đơn thu dư: hiện trước hoá đơn và phần thu khác, ghi xong mở hoá đơn', async () => {
     const fetchMock = fakeApi({

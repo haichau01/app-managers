@@ -16,7 +16,7 @@ export function PendingOrdersNotice() {
   }
   return (
     <Link className="button full-width sync-warning" to={pendingOrdersPath}>
-      {countQuery.data} đơn chờ xử lý
+      {countQuery.data} đơn bán lúc mất mạng cần xử lý ›
     </Link>
   )
 }

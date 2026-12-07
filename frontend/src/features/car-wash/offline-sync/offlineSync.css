@@ -68,6 +68,17 @@
   font-weight: 600;
 }
 
+/* Lối vào là nút: viền cùng màu nền cảnh báo, không lẫn với nút trắng thường */
+.button.sync-warning {
+  border-color: var(--color-warning-background);
+}
+
+/* M08: đã đồng bộ hết thì nút nhạt, không giành chú ý */
+.button.sync-done {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
 p.sync-warning {
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
