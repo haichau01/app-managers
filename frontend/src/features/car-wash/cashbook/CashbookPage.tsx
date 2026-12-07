@@ -221,13 +221,23 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
             // Không bọc thêm thẻ: đo số dòng cần danh sách và thanh chuyển trang cùng một cha
             <>
               {/* Tiêu đề cột chỉ để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng */}
-              <div className="cashbook-row cashbook-table-head" aria-hidden="true">
+              <div
+                className={desktopTableClass(entries, 'cashbook-row cashbook-table-head')}
+                aria-hidden="true"
+              >
+                <span>Ngày giờ</span>
                 <span>Nội dung</span>
-                <span>Ngày giờ · Người tạo · Mã phiếu · Quỹ</span>
-                <span>Ghi chú</span>
+                <span>Mã phiếu</span>
+                <span>Người tạo</span>
+                <span>Quỹ</span>
+                <span className="cashbook-column-status">Ghi chú</span>
                 <span>Số tiền</span>
               </div>
-              <ul ref={list.listRef} className="cashbook-rows" aria-label="Giao dịch">
+              <ul
+                ref={list.listRef}
+                className={desktopTableClass(entries, 'cashbook-rows')}
+                aria-label="Giao dịch"
+              >
                 {entries.map((entry) => (
                   <li key={entry.id}>
                     <FundEntryRow entry={entry} timeText={formatDateTime(entry.occurredAt)} />
@@ -272,7 +282,6 @@ function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText:
   ]
     .filter(Boolean)
     .join(' ')
-  const meta = [timeText, entry.createdByName, entry.code, entry.fundName]
   const statusNotes = [
     entry.isInternalTransfer && 'Chuyển quỹ, không tính thu/chi',
     isCancelled && 'Đã huỷ',
@@ -286,7 +295,16 @@ function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText:
       <span className={`amount cashbook-row-amount ${amountClass}`}>
         {signedAmount(entry.direction, entry.amount)}
       </span>
-      <span className="note cashbook-row-meta">{meta.join(' · ')}</span>
+      {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: mỗi phần một cột (B2 rà soát giao diện) */}
+      <span className="note cashbook-row-meta cashbook-row-details">
+        <span className="cashbook-row-time">{timeText}</span>
+        <span className="cashbook-row-separator"> · </span>
+        <span className="cashbook-row-creator">{entry.createdByName}</span>
+        <span className="cashbook-row-separator"> · </span>
+        <span className="cashbook-row-code">{entry.code}</span>
+        <span className="cashbook-row-separator"> · </span>
+        <span className="cashbook-row-fund">{entry.fundName}</span>
+      </span>
       {statusNotes.length > 0 && (
         <span className="note cashbook-row-meta cashbook-row-status">
           {statusNotes.join(' · ')}
@@ -294,6 +312,14 @@ function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText:
       )}
     </Link>
   )
+}
+
+// Cột Ghi chú chỉ có khi trong trang có phiếu chuyển quỹ hoặc đã huỷ (B2 rà soát giao diện)
+function desktopTableClass(entries: readonly FundEntryListItem[], className: string): string {
+  const hasStatusNotes = entries.some(
+    (entry) => entry.isInternalTransfer || entry.status === 'CANCELLED',
+  )
+  return hasStatusNotes ? `${className} cashbook-table-with-notes` : className
 }
 
 function balanceOf(balances: CashbookBalances, scope: FundScope): BalanceSummary {

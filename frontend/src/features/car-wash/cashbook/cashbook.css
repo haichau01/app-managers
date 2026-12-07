@@ -282,38 +282,75 @@
   overflow-wrap: anywhere;
 }
 
-/* Máy tính: mỗi giao dịch một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
+/* Máy tính: bảng cột Ngày giờ, Nội dung, Mã phiếu, Người tạo, Quỹ, (Ghi chú), Số tiền; mọi hàng cao bằng nhau để vừa
+   một màn (8.4, B2 rà soát giao diện) */
+.cashbook-column-status {
+  display: none;
+}
+
 @media (min-width: 1200px) {
   .cashbook-row {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 1.5fr) 10rem;
+    grid-template-columns: 9rem minmax(0, 3fr) 7rem minmax(0, 1fr) minmax(0, 1.25fr) 9rem;
+    gap: 1rem;
     align-items: center;
+    padding-block: 0.5rem;
   }
 
-  .cashbook-row-text,
-  .cashbook-row-meta {
+  .cashbook-table-with-notes.cashbook-row,
+  .cashbook-table-with-notes .cashbook-row {
+    grid-template-columns:
+      9rem minmax(0, 3fr) 7rem minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.5fr)
+      9rem;
+  }
+
+  .cashbook-table-with-notes .cashbook-column-status {
+    display: block;
+  }
+
+  /* Các phần của dòng chú thích thành ô của lưới; dấu · chỉ dùng trên điện thoại */
+  .cashbook-row-details {
+    display: contents;
+  }
+
+  .cashbook-row-separator {
+    display: none;
+  }
+
+  .cashbook-row > *,
+  .cashbook-row-details > * {
+    grid-row: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .cashbook-row-text {
+  .cashbook-row-time {
     grid-column: 1;
-    grid-row: 1;
   }
 
-  .cashbook-row-meta {
+  .cashbook-row-text {
     grid-column: 2;
-    grid-row: 1;
+  }
+
+  .cashbook-row-code {
+    grid-column: 3;
+  }
+
+  .cashbook-row-creator {
+    grid-column: 4;
+  }
+
+  .cashbook-row-fund {
+    grid-column: 5;
   }
 
   .cashbook-row-status {
-    grid-column: 3;
+    grid-column: 6;
   }
 
   .cashbook-row-amount,
   .cashbook-table-head > :last-child {
-    grid-column: 4;
-    grid-row: 1;
+    grid-column: -2;
     text-align: right;
   }
 
