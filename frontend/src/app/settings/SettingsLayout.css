@@ -137,7 +137,8 @@
     display: none;
   }
 
-  .settings-back {
+  /* Danh mục đã ở bên trái: không cần nút quay lại Cài đặt (C16) */
+  .settings-content > .back-link {
     display: none;
   }
 
