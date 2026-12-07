@@ -155,19 +155,6 @@
   }
 }
 
-/* Máy tính bấm bằng chuột, cả dòng đã bấm được: dòng thấp hơn để thấy nhiều dòng một màn */
-@media (min-width: 1200px) {
-  .report-table tbody a,
-  .report-expand {
-    min-height: 2.25rem;
-  }
-
-  /* Cột số rộng vừa đủ, đứng sát nhau bên phải; cột tên nhận phần còn lại */
-  .report-table .report-number {
-    width: 10rem;
-  }
-}
-
 .report-name-cell {
   display: flex;
   align-items: center;
@@ -186,6 +173,21 @@
   font: inherit;
   font-size: 1.25rem;
   cursor: pointer;
+}
+
+/* Máy tính bấm bằng chuột, cả dòng đã bấm được: dòng thấp hơn để thấy nhiều dòng một màn (B4).
+   Đặt sau luật gốc của .report-expand, .report-sort để không bị đè */
+@media (min-width: 1200px) {
+  .report-table tbody a,
+  .report-expand,
+  .report-sort {
+    min-height: 2.25rem;
+  }
+
+  /* Cột số rộng vừa đủ, đứng sát nhau bên phải; cột tên nhận phần còn lại */
+  .report-table .report-number {
+    width: 10rem;
+  }
 }
 
 .report-indent {
