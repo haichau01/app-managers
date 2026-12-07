@@ -25,7 +25,8 @@ describe('menu', () => {
     expect(menuLabels('Menu dưới')).toEqual(['Tổng quan', 'Đơn hàng', 'Tạo đơn', 'Sổ quỹ', 'Thêm'])
   })
 
-  it('thu ngân: menu dưới có Khách hàng và Tài khoản tôi', () => {
+  // Nhãn ngắn "Tài khoản" cho vừa một dòng; trang vẫn tên Tài khoản tôi (mục 3.2, 1.29)
+  it('thu ngân: menu dưới có Khách hàng và Tài khoản', () => {
     openApp('CASHIER')
 
     expect(menuLabels('Menu dưới')).toEqual([
@@ -33,7 +34,7 @@ describe('menu', () => {
       'Đơn hàng',
       'Tạo đơn',
       'Khách hàng',
-      'Tài khoản tôi',
+      'Tài khoản',
     ])
   })
 

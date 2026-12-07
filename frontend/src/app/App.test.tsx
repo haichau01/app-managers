@@ -77,7 +77,7 @@ describe('App', () => {
     render(<App />)
 
     const bottomMenu = await screen.findByRole('navigation', { name: 'Menu dưới' })
-    expect(bottomMenu).toHaveTextContent('Tài khoản tôi')
+    expect(bottomMenu).toHaveTextContent('Tài khoản')
     expect(bottomMenu).not.toHaveTextContent('Sổ quỹ')
   })
 

@@ -6,6 +6,7 @@ import { PageHeading } from '../shared/PageHeading'
 import { serverErrorMessage } from '../shared/api/errorMessages'
 import { ForbiddenView } from '../shared/screen-state/ScreenStateView'
 import type { MenuItem } from './menus'
+import { NavIcon } from './navIcons'
 import type { AppPage } from './pages'
 import './placeholderPages.css'
 
@@ -25,16 +26,23 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
     <>
       <PageHeading title={title} />
       <SignedInAs className="menu-list-user" />
+      {/* Cùng kiểu danh sách Cài đặt: biểu tượng, tên, dấu › */}
       <ul className="menu-list">
         {items.map((item) => (
           <li key={item.path}>
-            <Link to={item.path}>{item.label}</Link>
+            <Link className="menu-list-item" to={item.path}>
+              <span className="menu-list-icon">
+                <NavIcon path={item.path} />
+              </span>
+              <span className="menu-list-label">{item.label}</span>
+            </Link>
           </li>
         ))}
-        <li>
-          <LogoutButton className="menu-list-button" />
-        </li>
       </ul>
+      {/* Đăng xuất tách riêng, chữ đỏ, như khung tài khoản trên máy tính */}
+      <div className="menu-list menu-list-logout">
+        <LogoutButton className="menu-list-button" />
+      </div>
     </>
   )
 }

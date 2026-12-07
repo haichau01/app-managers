@@ -1,4 +1,5 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { NavIcon } from './navIcons'
 import type { UserRole } from '../features/auth/userRole'
 import { DraftOrderProvider } from '../features/car-wash/sales/ui/DraftOrderContext'
 import { OfflineSyncRunner } from '../features/car-wash/offline-sync/OfflineSyncRunner'
@@ -46,6 +47,9 @@ function MenuLinks({ menu }: { menu: RoleMenu }) {
       ))}
       <li className="menu-create-order-item">
         <NavLink className="menu-create-order" to={menu.createOrder.path}>
+          <span className="menu-icon">
+            <NavIcon path={menu.createOrder.path} />
+          </span>
           {menu.createOrder.label}
         </NavLink>
       </li>
@@ -61,6 +65,10 @@ function MenuLink({ item }: { item: MenuItem }) {
   return (
     <li>
       <NavLink className="menu-link" to={item.path} end>
+        {/* Biểu tượng chỉ hiện ở menu dưới (CSS); menu ngang chỉ có chữ */}
+        <span className="menu-icon">
+          <NavIcon path={item.path} />
+        </span>
         {item.label}
       </NavLink>
     </li>

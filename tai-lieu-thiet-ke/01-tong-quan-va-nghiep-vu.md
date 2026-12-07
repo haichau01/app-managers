@@ -230,7 +230,7 @@ M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuấ
 
 | Thiết bị | Chủ tiệm | Thu ngân |
 |---|---|---|
-| Điện thoại, menu dưới | Tổng quan · Đơn hàng · **Tạo đơn** (nút giữa) · Sổ quỹ · Thêm | Tổng quan · Đơn hàng · **Tạo đơn** · Khách hàng · Tài khoản tôi |
+| Điện thoại, menu dưới | Tổng quan · Đơn hàng · **Tạo đơn** (nút giữa) · Sổ quỹ · Thêm. Mỗi mục có biểu tượng trên nhãn *(Thêm ở 1.29)* | Tổng quan · Đơn hàng · **Tạo đơn** · Khách hàng · Tài khoản (mở trang "Tài khoản tôi"; nhãn ngắn cho vừa một dòng, sửa ở 1.29) |
 | Mục "Thêm" | Thư mục, Hàng hoá, Khách hàng, Tồn kho, Báo cáo, Cài đặt, Đổi mật khẩu, Đăng xuất | Không có |
 | Máy tính, menu ngang | Tổng quan · Đơn hàng · Hàng hoá · Tồn kho · Khách hàng · Sổ quỹ · Báo cáo · nút **Tạo đơn hàng** · nút tài khoản (có Cài đặt) *(Sửa ở 1.28)* | Tổng quan · Đơn hàng · Khách hàng · nút **Tạo đơn hàng** · nút tài khoản |
 

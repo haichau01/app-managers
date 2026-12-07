@@ -30,7 +30,8 @@ export const bottomMenus: Readonly<Record<UserRole, RoleMenu>> = {
   CASHIER: {
     before: [item(appPages.overview), item(appPages.orders)],
     createOrder: item(appPages.newOrder, 'Tạo đơn'),
-    after: [item(appPages.customers), item(menuPages.account)],
+    // Nhãn ngắn cho vừa một dòng dưới biểu tượng; trang vẫn tên Tài khoản tôi (mục 3.2, sửa ở 1.29)
+    after: [item(appPages.customers), item(menuPages.account, 'Tài khoản')],
   },
 }
 
