@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { FieldLayout } from '../../../shared/form/FieldLayout'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
@@ -33,6 +35,8 @@ export function CustomerSheet({ customer, onSaved, onClose }: CustomerSheetProps
   const [licensePlate, setLicensePlate] = useState(customer?.licensePlate ?? '')
   const [errors, setErrors] = useState<CustomerErrors>({})
   const refresh = useRefreshCustomers()
+  // Ghi cần máy chủ (bảng 4.10)
+  const isOnline = useOnlineStatus()
   const save = useMutation({
     mutationFn: async (request: CustomerRequest) => {
       if (customer === null) {
@@ -109,7 +113,12 @@ export function CustomerSheet({ customer, onSaved, onClose }: CustomerSheetProps
             {errorMessageOf(save.error)}
           </p>
         )}
-        <button type="submit" className="button-primary full-width" disabled={save.isPending}>
+        <OfflineSaveNote isOnline={isOnline} />
+        <button
+          type="submit"
+          className="button-primary full-width"
+          disabled={!isOnline || save.isPending}
+        >
           {save.isPending ? 'Đang lưu...' : 'Lưu'}
         </button>
       </form>

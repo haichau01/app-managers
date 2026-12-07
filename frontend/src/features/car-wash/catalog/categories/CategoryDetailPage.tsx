@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -123,6 +125,8 @@ function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: 
     }
   }, [isFirst, isLast, move.variables])
 
+  const isOnline = useOnlineStatus()
+
   function moveTo(direction: SortDirection) {
     onNotice('')
     move.mutate(direction)
@@ -135,7 +139,7 @@ function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: 
           ref={upButtonRef}
           type="button"
           className="button"
-          disabled={isFirst || move.isPending}
+          disabled={!isOnline || isFirst || move.isPending}
           onClick={() => {
             moveTo('UP')
           }}
@@ -146,7 +150,7 @@ function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: 
           ref={downButtonRef}
           type="button"
           className="button"
-          disabled={isLast || move.isPending}
+          disabled={!isOnline || isLast || move.isPending}
           onClick={() => {
             moveTo('DOWN')
           }}
@@ -154,6 +158,7 @@ function SortControls({ row, onNotice }: { row: CategoryRow; onNotice: (notice: 
           Xuống dưới
         </button>
       </div>
+      <OfflineSaveNote isOnline={isOnline} />
       <p className="form-error" role="alert">
         {move.isError ? errorMessageOf(move.error) : ''}
       </p>
@@ -171,6 +176,7 @@ function VisibilityControl({
 }) {
   const refreshCategories = useRefreshCategories()
   const { category } = row
+  const isOnline = useOnlineStatus()
 
   const change = useMutation({
     mutationFn: () =>
@@ -186,7 +192,7 @@ function VisibilityControl({
       <button
         type="button"
         className="button full-width"
-        disabled={change.isPending}
+        disabled={!isOnline || change.isPending}
         onClick={() => {
           onNotice('')
           change.mutate()
@@ -194,6 +200,7 @@ function VisibilityControl({
       >
         {category.isHidden ? 'Hiện thư mục' : 'Ẩn thư mục'}
       </button>
+      <OfflineSaveNote isOnline={isOnline} />
       <p className="note">
         {row.parent === null
           ? 'Thư mục ẩn và các thư mục con không hiện ở màn bán hàng, vẫn có trong báo cáo.'

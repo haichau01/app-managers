@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -39,6 +41,7 @@ function RenameForm({ category }: { category: CategorySummary }) {
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const [formError, setFormError] = useState('')
 
+  const isOnline = useOnlineStatus()
   const rename = useMutation({
     mutationFn: () => categoriesApi.rename(category.id, name),
     onSuccess: async () => {
@@ -82,7 +85,12 @@ function RenameForm({ category }: { category: CategorySummary }) {
       <p className="form-error" role="alert">
         {formError}
       </p>
-      <button type="submit" className="button-primary full-width" disabled={rename.isPending}>
+      <OfflineSaveNote isOnline={isOnline} />
+      <button
+        type="submit"
+        className="button-primary full-width"
+        disabled={!isOnline || rename.isPending}
+      >
         {rename.isPending ? 'Đang lưu…' : 'Lưu tên mới'}
       </button>
     </form>

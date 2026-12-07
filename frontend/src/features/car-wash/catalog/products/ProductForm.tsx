@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type ReactNode, type SubmitEvent } from 'react'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { useUnsavedChangesGuard } from '../../../../shared/form/useUnsavedChangesGuard'
 import type { CategorySummary } from '../categories/categoriesApi'
@@ -54,6 +56,8 @@ export function ProductForm({
   const [values, setValues] = useState(initialValues)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(productFieldOrder)
   const [formError, setFormError] = useState('')
+  // Sửa sản phẩm cần máy chủ (bảng 4.10)
+  const isOnline = useOnlineStatus()
   const hasUnsavedChanges = JSON.stringify(values) !== JSON.stringify(baseline)
   const { prompt, allowLeaving, blockLeaving } = useUnsavedChangesGuard(hasUnsavedChanges)
 
@@ -124,12 +128,13 @@ export function ProductForm({
       <p className="form-error" role="alert">
         {formError}
       </p>
+      <OfflineSaveNote isOnline={isOnline} />
       {secondaryActions.map((action) => (
         <button
           key={action.label}
           type="button"
           className="button full-width"
-          disabled={save.isPending}
+          disabled={!isOnline || save.isPending}
           onClick={() => {
             submitWith(action)
           }}
@@ -142,7 +147,7 @@ export function ProductForm({
         <button
           type="submit"
           className="button-primary full-width sticky-action"
-          disabled={save.isPending}
+          disabled={!isOnline || save.isPending}
         >
           {labelOf(primaryAction)}
         </button>

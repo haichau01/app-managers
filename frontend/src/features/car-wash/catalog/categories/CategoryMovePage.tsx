@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -52,6 +54,7 @@ function MoveForm({ categoryOnRoute }: { categoryOnRoute: CategoryOnRoute }) {
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const [formError, setFormError] = useState('')
 
+  const isOnline = useOnlineStatus()
   const move = useMutation({
     mutationFn: () => categoriesApi.move(row.category.id, parentId),
     onSuccess: async () => {
@@ -95,7 +98,12 @@ function MoveForm({ categoryOnRoute }: { categoryOnRoute: CategoryOnRoute }) {
       <p className="form-error" role="alert">
         {formError}
       </p>
-      <button type="submit" className="button-primary full-width" disabled={move.isPending}>
+      <OfflineSaveNote isOnline={isOnline} />
+      <button
+        type="submit"
+        className="button-primary full-width"
+        disabled={!isOnline || move.isPending}
+      >
         {move.isPending ? 'Đang chuyển…' : 'Chuyển thư mục'}
       </button>
     </form>

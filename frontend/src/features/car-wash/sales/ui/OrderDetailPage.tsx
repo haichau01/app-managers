@@ -4,6 +4,8 @@ import { useSession } from '../../../auth/session'
 import { BackLink } from '../../../../shared/BackLink'
 import { formatDateTime } from '../../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -298,6 +300,8 @@ interface OrderActionsProps {
 /** Đơn lưu tạm: mở vào giỏ hoặc huỷ. Hoá đơn: chỉ chủ tiệm huỷ, Huỷ và tạo lại (bảng 2.2, 4.4). Đã huỷ: không nút. */
 function OrderActions({ order, isOwner, onCancel }: OrderActionsProps) {
   const openDraft = useOpenDraft()
+  // Huỷ đơn, huỷ và tạo lại cần máy chủ (bảng 4.10)
+  const isOnline = useOnlineStatus()
   if (order.status === 'DRAFT') {
     return (
       <div className="order-actions">
@@ -315,12 +319,14 @@ function OrderActions({ order, isOwner, onCancel }: OrderActionsProps) {
         <button
           type="button"
           className="button button-danger"
+          disabled={!isOnline}
           onClick={() => {
             onCancel('CANCEL_DRAFT')
           }}
         >
           Huỷ đơn
         </button>
+        <OfflineSaveNote isOnline={isOnline} />
       </div>
     )
   }
@@ -330,6 +336,7 @@ function OrderActions({ order, isOwner, onCancel }: OrderActionsProps) {
         <button
           type="button"
           className="button"
+          disabled={!isOnline}
           onClick={() => {
             onCancel('CANCEL_AND_RECREATE')
           }}
@@ -339,12 +346,14 @@ function OrderActions({ order, isOwner, onCancel }: OrderActionsProps) {
         <button
           type="button"
           className="button button-danger"
+          disabled={!isOnline}
           onClick={() => {
             onCancel('CANCEL_INVOICE')
           }}
         >
           Huỷ đơn
         </button>
+        <OfflineSaveNote isOnline={isOnline} />
       </div>
     )
   }

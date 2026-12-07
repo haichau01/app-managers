@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../shared/PageHeading'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
@@ -53,6 +55,9 @@ function PaymentMethodList({
       cashbookApi.paymentMethodAction(input.method.id, input.action),
   )
 
+  // Ghi cần máy chủ (bảng 4.10)
+  const isOnline = useOnlineStatus()
+
   return (
     <>
       {action.error && (
@@ -60,6 +65,7 @@ function PaymentMethodList({
           {errorMessageOf(action.error)}
         </p>
       )}
+      <OfflineSaveNote isOnline={isOnline} />
       <ul className="settings-rows">
         {methods.map((method) => (
           <li key={method.id} className="settings-row">
@@ -83,7 +89,7 @@ function PaymentMethodList({
               <button
                 type="button"
                 className="button"
-                disabled={action.isPending}
+                disabled={!isOnline || action.isPending}
                 onClick={() => {
                   action.mutate({ method, action: method.isActive ? 'deactivate' : 'activate' })
                 }}

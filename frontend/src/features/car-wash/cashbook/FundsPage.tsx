@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -40,6 +42,8 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
   const action = useCashbookAction((input: { fund: FundSummary; action: FundAction }) =>
     cashbookApi.fundAction(input.fund.id, input.action),
   )
+  // Quỹ không làm được khi ngoại tuyến (bảng 4.10)
+  const isOnline = useOnlineStatus()
   const cashFunds = funds.filter((fund) => fund.kind === 'CASH')
   const accounts = funds.filter((fund) => fund.kind === 'BANK_ACCOUNT')
 
@@ -50,6 +54,7 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
           {errorMessageOf(action.error)}
         </p>
       )}
+      <OfflineSaveNote isOnline={isOnline} />
       <h2 className="settings-group-title">Tiền mặt</h2>
       <ul className="settings-rows">
         {cashFunds.map((fund) => (
@@ -87,7 +92,7 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
                 <button
                   type="button"
                   className="button"
-                  disabled={action.isPending}
+                  disabled={!isOnline || action.isPending}
                   onClick={() => {
                     action.mutate({ fund, action: 'set-default' })
                   }}
@@ -98,7 +103,7 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
               <button
                 type="button"
                 className="button"
-                disabled={action.isPending}
+                disabled={!isOnline || action.isPending}
                 onClick={() => {
                   action.mutate({ fund, action: fund.isActive ? 'deactivate' : 'activate' })
                 }}

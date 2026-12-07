@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
@@ -144,6 +146,7 @@ function StatusControl({
 }) {
   const refreshProducts = useRefreshProducts()
   const isOnSale = product.status === 'ON_SALE'
+  const isOnline = useOnlineStatus()
 
   const change = useMutation({
     mutationFn: () =>
@@ -159,7 +162,7 @@ function StatusControl({
       <button
         type="button"
         className="button full-width"
-        disabled={change.isPending}
+        disabled={!isOnline || change.isPending}
         onClick={() => {
           onNotice('')
           change.mutate()
@@ -167,6 +170,7 @@ function StatusControl({
       >
         {isOnSale ? 'Ngừng bán' : 'Bán lại'}
       </button>
+      <OfflineSaveNote isOnline={isOnline} />
       <p className="note">Sản phẩm ngừng bán không hiện ở màn bán hàng, vẫn có trong báo cáo cũ.</p>
       <p className="form-error" role="alert">
         {change.isError ? errorMessageOf(change.error) : ''}

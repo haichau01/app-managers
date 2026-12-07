@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { OfflineSaveNote } from './network/OfflineSaveNote'
+import { useOnlineStatus } from './network/useOnlineStatus'
 import './DeleteWithConfirm.css'
 
 interface DeleteWithConfirmProps {
@@ -25,6 +27,8 @@ export function DeleteWithConfirm({
   onAsk,
   onDeleted,
 }: DeleteWithConfirmProps) {
+  // Xoá cần máy chủ (bảng 4.10): mất mạng thì nút mờ và báo lý do (7.0)
+  const isOnline = useOnlineStatus()
   const [isConfirming, setIsConfirming] = useState(false)
   const deleteButtonRef = useRef<HTMLButtonElement>(null)
   const returnFocusToDelete = useRef(false)
@@ -55,6 +59,7 @@ export function DeleteWithConfirm({
           buttonLabel={buttonLabel}
           question={question}
           isPending={remove.isPending}
+          isOnline={isOnline}
           onCancel={() => {
             returnFocusToDelete.current = true
             setIsConfirming(false)
@@ -68,6 +73,7 @@ export function DeleteWithConfirm({
           ref={deleteButtonRef}
           type="button"
           className="button button-danger full-width"
+          disabled={!isOnline}
           onClick={() => {
             onAsk()
             remove.reset()
@@ -77,6 +83,7 @@ export function DeleteWithConfirm({
           {buttonLabel}
         </button>
       )}
+      <OfflineSaveNote isOnline={isOnline} />
       <p className="form-error" role="alert">
         {remove.isError ? errorMessageOf(remove.error) : ''}
       </p>
@@ -88,6 +95,7 @@ interface DeleteConfirmPanelProps {
   buttonLabel: string
   question: ReactNode
   isPending: boolean
+  isOnline: boolean
   onCancel: () => void
   onConfirm: () => void
 }
@@ -96,6 +104,7 @@ function DeleteConfirmPanel({
   buttonLabel,
   question,
   isPending,
+  isOnline,
   onCancel,
   onConfirm,
 }: DeleteConfirmPanelProps) {
@@ -119,7 +128,7 @@ function DeleteConfirmPanel({
         <button
           type="button"
           className="button button-danger"
-          disabled={isPending}
+          disabled={!isOnline || isPending}
           onClick={onConfirm}
         >
           {isPending ? 'Đang xoá…' : buttonLabel}

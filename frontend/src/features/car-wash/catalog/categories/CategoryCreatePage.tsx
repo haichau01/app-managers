@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
+import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
@@ -46,6 +48,7 @@ function CategoryCreateForm({ categories }: { categories: readonly CategorySumma
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const [formError, setFormError] = useState('')
 
+  const isOnline = useOnlineStatus()
   const create = useMutation({
     mutationFn: () => categoriesApi.create(name, parentId),
     onSuccess: async () => {
@@ -97,7 +100,12 @@ function CategoryCreateForm({ categories }: { categories: readonly CategorySumma
       <p className="form-error" role="alert">
         {formError}
       </p>
-      <button type="submit" className="button-primary full-width" disabled={create.isPending}>
+      <OfflineSaveNote isOnline={isOnline} />
+      <button
+        type="submit"
+        className="button-primary full-width"
+        disabled={!isOnline || create.isPending}
+      >
         {create.isPending ? 'Đang thêm…' : 'Thêm thư mục'}
       </button>
     </form>

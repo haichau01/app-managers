@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../auth/session'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { BackLink } from '../../../shared/BackLink'
 import { formatDate, formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
@@ -56,6 +58,8 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
   const { user } = useSession()
   const [isEditing, setIsEditing] = useState(false)
   const refresh = useRefreshCustomers()
+  // Ghi cần máy chủ (bảng 4.10)
+  const isOnline = useOnlineStatus()
   const action = useMutation({
     mutationFn: (customerAction: CustomerAction) => customersApi.act(customer.id, customerAction),
     onSettled: refresh,
@@ -89,6 +93,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
           {errorMessageOf(action.error)}
         </p>
       )}
+      <OfflineSaveNote isOnline={isOnline} />
       <div className="customer-actions">
         <button
           type="button"
@@ -104,7 +109,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
             <button
               type="button"
               className="button"
-              disabled={action.isPending}
+              disabled={!isOnline || action.isPending}
               onClick={() => {
                 action.mutate(customer.canOweDebt ? 'disallow-debt' : 'allow-debt')
               }}
@@ -114,7 +119,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
             <button
               type="button"
               className="button"
-              disabled={action.isPending}
+              disabled={!isOnline || action.isPending}
               onClick={() => {
                 action.mutate(customer.isActive ? 'deactivate' : 'activate')
               }}

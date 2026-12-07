@@ -18,6 +18,7 @@ import { checkoutPath, draftsListPath, newOrderPath } from '../salesPaths'
 import { ContactEditor, ContactSummary } from './ContactEditor'
 import { lineDiscountLabel, orderDiscountLabel } from './discountLabels'
 import { OrderDiscountSheet } from './OrderDiscountSheet'
+import { SavedOrderOfflineWarning } from './SavedOrderOfflineWarning'
 import { useRefreshSales } from './salesQueries'
 import { useDraftOrder } from './useDraftOrder'
 import { useSaveDraft } from './useSaveDraft'
@@ -47,6 +48,7 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
         <h2 className="cart-title">{draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Đơn mới'}</h2>
         {draft.saved && <CancelDraftButton orderId={draft.saved.orderId} />}
       </div>
+      <SavedOrderOfflineWarning draft={draft} />
       {isEditingContact ? (
         <ContactEditor
           draft={draft}
@@ -306,6 +308,7 @@ function CancelDraftButton({ orderId }: { orderId: number }) {
   const { startNewOrder } = useDraftOrder()
   const refreshSales = useRefreshSales()
   const navigate = useNavigate()
+  const isOnline = useOnlineStatus()
   const [isConfirming, setIsConfirming] = useState(false)
   const [reason, setReason] = useState('')
   const cancel = useMutation({
@@ -322,6 +325,7 @@ function CancelDraftButton({ orderId }: { orderId: number }) {
       <button
         type="button"
         className="button button-danger"
+        disabled={!isOnline}
         onClick={() => {
           setIsConfirming(true)
         }}
@@ -360,7 +364,7 @@ function CancelDraftButton({ orderId }: { orderId: number }) {
         <button
           type="button"
           className="button button-danger"
-          disabled={cancel.isPending}
+          disabled={!isOnline || cancel.isPending}
           onClick={() => {
             cancel.mutate()
           }}

@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { cashbookApi, type BankAccountRequest, type FundSummary } from './cashbookApi'
@@ -25,6 +27,8 @@ export function BankAccountSheet({ account, onClose }: BankAccountSheetProps) {
   const [isDefault, setIsDefault] = useState(false)
   const [nameError, setNameError] = useState('')
   const refresh = useRefreshCashbook()
+  // Ghi cần máy chủ (bảng 4.10)
+  const isOnline = useOnlineStatus()
   const save = useMutation({
     mutationFn: (request: BankAccountRequest) =>
       account === null
@@ -126,7 +130,12 @@ export function BankAccountSheet({ account, onClose }: BankAccountSheetProps) {
             {errorMessageOf(save.error)}
           </p>
         )}
-        <button type="submit" className="button-primary full-width" disabled={save.isPending}>
+        <OfflineSaveNote isOnline={isOnline} />
+        <button
+          type="submit"
+          className="button-primary full-width"
+          disabled={!isOnline || save.isPending}
+        >
           {save.isPending ? 'Đang lưu...' : 'Lưu'}
         </button>
       </form>

@@ -37,6 +37,7 @@ import { cartPath, newOrderPath, orderDetailPath } from '../salesPaths'
 import { usePaymentOptions } from './salesQueries'
 import { DeviceNotConnectedError, useCheckout, type CheckoutState } from './useCheckout'
 import { DebtorPicker } from './DebtorPicker'
+import { SavedOrderOfflineWarning } from './SavedOrderOfflineWarning'
 import { useDraftOrder } from './useDraftOrder'
 import './sales.css'
 
@@ -84,6 +85,7 @@ export function CheckoutPage() {
         <span>KHÁCH PHẢI TRẢ</span>
         <strong className="amount">{formatMoney(pricing.price.amountDue)}</strong>
       </div>
+      <SavedOrderOfflineWarning draft={draft} />
       <ScreenStateView
         state={queryScreenState(optionsQuery)}
         emptyMessage=""

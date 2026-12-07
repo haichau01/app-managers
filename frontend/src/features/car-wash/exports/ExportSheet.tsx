@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { printPathOf } from './exportPaths'
 import { exportsApi, fundParts, fundsReport, type ExportTarget, type FundPart } from './exportsApi'
@@ -26,6 +27,7 @@ const allFundParts: readonly FundPart[] = fundParts.map((part) => part.value)
 export function ExportSheet({ title, target, filterLines, onClose }: ExportSheetProps) {
   const isFundReport = target.report === fundsReport
   const [parts, setParts] = useState<readonly FundPart[]>(allFundParts)
+  const isOnline = useOnlineStatus()
   const download = useMutation({
     mutationFn: (selected: ExportTarget) => exportsApi.excel(selected),
     onSuccess: saveDownloadedFile,
@@ -65,13 +67,16 @@ export function ExportSheet({ title, target, filterLines, onClose }: ExportSheet
         <button
           type="button"
           className="button-primary full-width"
-          disabled={!hasPart || download.isPending}
+          disabled={!isOnline || !hasPart || download.isPending}
           onClick={() => {
             download.mutate(selectedTarget)
           }}
         >
           Tải Excel
         </button>
+        {!isOnline && (
+          <p className="note">Mất mạng: chưa tải được file. Có mạng lại thì bấm lại.</p>
+        )}
         {hasPart ? (
           <Link className="button full-width" to={printPathOf(selectedTarget)}>
             In hoặc lưu PDF
