@@ -93,7 +93,7 @@ Thêm hoặc đổi gói NuGet: build lại để cập nhật `packages.lock.js
 | Chạy migration bộ thử | `docker compose run --rm --build migrate` (bằng tài khoản chủ, rồi cấp quyền cho tài khoản app). Không tự chạy khi mở app |
 | Khởi tạo tiệm (một lần, DB mới) | `docker compose run --rm --build app init`: hỏi tên tiệm, chủ tiệm đầu tiên, mật khẩu gõ không hiện; nạp dữ liệu 9.5. DB đã có người dùng thì từ chối |
 | Đặt lại mật khẩu (admin, mục 16.6) | `docker compose run --rm --build app reset-password`: hỏi tên đăng nhập, mật khẩu mới gõ không hiện; mở khoá tạm, kết thúc mọi phiên của người đó |
-| Xoá dữ liệu thử (admin, mục 4.7 bước 5) | Mọi máy đồng bộ hết và đăng xuất, sao lưu, rồi `docker compose run --rm migrate reset-test-data` và gõ câu xác nhận. Còn người đăng nhập thì từ chối. Chỉ chạy khi người dùng đồng ý cho đúng lần đó |
+| Xoá dữ liệu thử (admin, mục 4.7 bước 5) | Mọi máy đồng bộ hết và đăng xuất, sao lưu, rồi `docker compose run --rm migrate reset-test-data`, xem tên tiệm và số dòng, gõ tên cơ sở dữ liệu. Còn người đăng nhập thì từ chối. Chỉ chạy khi người dùng đồng ý cho đúng lần đó |
 | Tạo chứng chỉ bộ thật | `./scripts/new-shop-certificate.ps1 -LanIp 192.168.1.10 -RootFolder <USB> -OutputFolder C:\app-managers-prod\certs`; chạy lại để gia hạn hoặc đổi IP |
 | Cài, cập nhật bộ thật | Theo `work/huong-dan-ban-that.md`; lệnh chạy ở thư mục bộ thật, không ở repo |
 | Tạo tài khoản app trên DB thử đã có | Đặt `APP_DB_PASSWORD` trong `.env`, `docker compose up -d db`, rồi `docker compose exec db sh /docker-entrypoint-initdb.d/10-create-app-role.sh` (DB mới thì tự chạy) |

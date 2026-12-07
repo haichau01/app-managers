@@ -6,10 +6,10 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.26, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.27, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 5. Dùng thật trên máy cá nhân, đang làm phần A–C (theo [kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); còn thử trên điện thoại thật và máy in |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); còn thử trên điện thoại thật và máy in. Giai đoạn 5 phần A–C xong code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-5.md)); còn thử R2 thật và cài ở tiệm |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -65,7 +65,9 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 - [x] Trước khi bán thật: bộ thật `deploy/prod` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, chứng chỉ gốc có `nameConstraints`; tường lửa chỉ mạng riêng (hướng dẫn). Không đặt HSTS: trình duyệt bỏ qua khi vào bằng IP
 - [x] Giai đoạn 5, phần B: lệnh admin `reset-test-data` xoá dữ liệu thử theo mục 4.7 bước 5
 - [x] Giai đoạn 5, phần C: sao lưu liên tục bằng WAL-G lên Cloudflare R2, báo lỗi qua healthchecks.io
-- [ ] Giai đoạn 5: tạo bucket R2, khoá API, khoá mã hoá, hai check healthchecks.io; thử sao lưu với R2 thật; khôi phục thử lên một máy khác (hướng dẫn bán thật, phần 2 và 7)
+- [ ] Giai đoạn 5: tạo bucket R2 (có Bucket lock 25 ngày), khoá API, token chỉ đọc, khoá mã hoá, hai check healthchecks.io; thử sao lưu với R2 thật; khôi phục thử lên một máy khác (hướng dẫn bán thật, phần 2 và 7)
+- [x] Giai đoạn 5: rà bằng 4 agent, sửa 12 việc ([rà soát](2026-12-07-ra-soat-giai-doan-5.md))
+- [ ] Trả lời câu hỏi ở [rà soát giai đoạn 5](2026-12-07-ra-soat-giai-doan-5.md#câu-hỏi-cho-người-dùng): giá vốn còn lại của hàng đã thôi theo dõi kho khi xoá dữ liệu thử
 - [ ] Giai đoạn 5: cài bộ thật trên máy ở tiệm theo [hướng dẫn bán thật](huong-dan-ban-that.md), làm đủ danh sách cuối mục 16.3
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 - [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
@@ -78,6 +80,14 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 07/12/2026
+
+**Giai đoạn 5: rà soát** ([chi tiết](2026-12-07-ra-soat-giai-doan-5.md))
+
+- [x] Chạy `code-reviewer`, `security-auditor`, `database-reviewer`, `business-rules-reviewer` trên `f8a922a..afbe03e`
+- [x] Người dùng chốt (tài liệu 1.27): đơn ngoại tuyến bán trước lần xoá dữ liệu thử vào Chờ xử lý (T51); lệnh xoá chạy lại được nhưng in tên tiệm, tên cơ sở dữ liệu, số dòng và bắt gõ tên cơ sở dữ liệu (T52); bật Bucket lock R2 (đặt 25 ngày để việc dọn bản cũ vẫn chạy)
+- [x] Sửa script chứng chỉ (lỗi giữa chừng không hỏng cặp khoá đang chạy), `backup-loop` (báo WAL treo quá 15 phút, không nuốt lỗi danh sách), `restore-backup`, test xoá dữ liệu thử, hướng dẫn (token chỉ đọc, `pg_dump` ra USB)
+- [x] 775 test backend qua; script chứng chỉ thử 4 trường hợp; WAL-G thử với S3Mock (kho trống `[]` mã 0, bucket thiếu mã 1); điều kiện WAL treo thử trong container
+- Chưa chạy lệnh `reset-test-data` thật sau khi sửa (cần người dùng đồng ý cho đúng lần đó)
 
 **Giai đoạn 5: sao lưu liên tục (phần C)**
 
