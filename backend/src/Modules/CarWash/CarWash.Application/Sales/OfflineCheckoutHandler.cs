@@ -1,5 +1,7 @@
-using AppManagers.Shared.Abstractions;
+﻿using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Common;
+using AppManagers.Shared.Records;
+using AppManagers.Shared.Settings.Application;
 using CarWash.Domain.Sales;
 
 namespace CarWash.Application.Sales;
@@ -15,6 +17,7 @@ public sealed class OfflineCheckoutHandler(
     IPendingOrderRepository pendingOrders,
     CheckoutHandler checkoutHandler,
     DraftContentBuilder contentBuilder,
+    IAuditLogQueries auditLogs,
     TimeProvider timeProvider)
 {
     // Quy tắc 5: giờ bán cũ hơn 7 ngày là vướng
@@ -40,7 +43,7 @@ public sealed class OfflineCheckoutHandler(
             return InvoiceResult(recordedOrderId);
         }
 
-        if (BlockReasonBeforeCheckout(command, sender) is { } reason)
+        if (await BlockReasonBeforeCheckoutAsync(command, sender, cancellationToken) is { } reason)
         {
             return await AddPendingAsync(command, sender, serverAmountDue: null, reason, cancellationToken);
         }
@@ -123,7 +126,19 @@ public sealed class OfflineCheckoutHandler(
         }
     }
 
-    private string? BlockReasonBeforeCheckout(OfflineCheckoutCommand command, OfflineSender sender)
+    private async Task<string?> BlockReasonBeforeCheckoutAsync(OfflineCheckoutCommand command, OfflineSender sender, CancellationToken cancellationToken)
+    {
+        if (BlockReasonFromSenderOrSaleTime(command, sender) is { } reason)
+        {
+            return reason;
+        }
+
+        // Mục 4.7 bước 5: đơn bán thử còn sót trên một máy, gửi lên sau lần xoá dữ liệu thử, không được thành hoá đơn thật
+        var soldBeforeReset = await auditLogs.ExistsAfterAsync(TestDataReset.ResetTestDataAction, command.SoldAt, cancellationToken);
+        return soldBeforeReset ? OfflineBlockReasons.SoldBeforeTestDataReset : null;
+    }
+
+    private string? BlockReasonFromSenderOrSaleTime(OfflineCheckoutCommand command, OfflineSender sender)
     {
         if (command.SellerId != sender.UserId)
         {
@@ -222,6 +237,7 @@ public static class OfflineBlockReasons
     public const string SoldInFuture = "Giờ bán ở tương lai";
     public const string SoldBeforeLastConnection = "Giờ bán sớm hơn giờ kết nối lưu kèm đơn";
     public const string SoldTooLongAgo = "Giờ bán cũ hơn 7 ngày";
+    public const string SoldBeforeTestDataReset = "Giờ bán trước lần xoá dữ liệu thử";
     public const string AmountDiffers = "Máy chủ tính ra số tiền khác";
     public const string PaidElsewhere = "Đơn lưu tạm đã được máy khác thu tiền";
     public const string DraftCancelled = "Đơn lưu tạm đã bị huỷ";

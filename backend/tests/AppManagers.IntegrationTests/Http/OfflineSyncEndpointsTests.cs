@@ -1,10 +1,11 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Auth;
 using AppManagers.IntegrationTests.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 using static AppManagers.IntegrationTests.Http.SalesTestClient;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -20,9 +21,11 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
 
     private readonly WebApplicationFactory<Program> _app;
     private readonly SalesTestClient _sales;
+    private readonly string _connectionString;
 
     public OfflineSyncEndpointsTests(MigratedDatabaseFixture database)
     {
+        _connectionString = database.ConnectionString;
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
         _sales = new SalesTestClient(_app, new AuthTestServices(database), database.ConnectionString);
     }
@@ -127,6 +130,22 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
 
         Assert.Equal("PENDING", result.GetProperty("outcome").GetString());
         Assert.Equal(reason, result.GetProperty("blockReason").GetString());
+    }
+
+    // Mục 4.7 bước 5: đơn bán thử còn sót trên điện thoại, gửi lên sau lần xoá dữ liệu thử thì vào Chờ xử lý
+    [Fact]
+    public async Task OrderSoldBeforeTheTestDataResetGoesToPending()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var now = DateTimeOffset.UtcNow;
+        await RecordTestDataResetAsync(now.Add(TimeSpan.FromHours(-2)));
+        var body = await OfflineBodyAsync(owner, setup, 1_500_000, [Cash(setup, 1_500_000)], now.Add(TimeSpan.FromHours(-3)));
+
+        var result = await SendOfflineAsync(owner, body);
+
+        Assert.Equal("PENDING", result.GetProperty("outcome").GetString());
+        Assert.Equal("Giờ bán trước lần xoá dữ liệu thử", result.GetProperty("blockReason").GetString());
     }
 
     // Quy tắc 10: thu ngân không gửi đơn người khác; chủ tiệm gửi hộ thì vào Chờ xử lý
@@ -278,6 +297,21 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
         var response = await client.SendAsync(HttpMethod.Post, OfflineCheckoutPath, body);
         Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+    }
+
+    // Như lệnh reset-test-data ghi; các test khác bán trong 30 phút gần đây nên không bị ảnh hưởng
+    private async Task RecordTestDataResetAsync(DateTimeOffset resetAt)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO audit_logs (actor_type, action, entity_type, entity_id, created_at)
+            VALUES ('ADMIN', 'RESET_TEST_DATA', 'shop_settings', 1, @resetAt)
+            """,
+            connection);
+        command.Parameters.AddWithValue("resetAt", resetAt);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private static async Task<long> PendingIdAsync(ApiTestClient owner, object body) =>

@@ -14,6 +14,9 @@ public interface IAuditLogQueries
         long? beforeId,
         int take,
         CancellationToken cancellationToken);
+
+    /// <summary>Có dòng nhật ký với việc này ghi sau lúc đã cho hay không.</summary>
+    Task<bool> ExistsAfterAsync(string action, DateTimeOffset after, CancellationToken cancellationToken);
 }
 
 /// <summary>Một dòng nhật ký. Trước, sau là JSON đã ghi, không có mật khẩu.</summary>

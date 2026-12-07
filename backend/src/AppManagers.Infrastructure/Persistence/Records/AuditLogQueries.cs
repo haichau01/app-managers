@@ -62,4 +62,8 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
                 row.log.NewValues))
             .ToList();
     }
+
+    // Lọc theo created_at trước để dùng chỉ mục; người gọi chỉ hỏi trong vài ngày gần đây
+    public Task<bool> ExistsAfterAsync(string action, DateTimeOffset after, CancellationToken cancellationToken) =>
+        dbContext.Set<AuditLog>().AnyAsync(log => log.CreatedAt > after && log.Action == action, cancellationToken);
 }

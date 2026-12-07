@@ -49,8 +49,8 @@ public sealed class TestDataReset(
             },
             cancellationToken);
 
-    // Mục 4.7: mọi điện thoại đồng bộ hết và đăng xuất trước. Đăng xuất bị chặn khi còn đơn chờ đồng bộ,
-    // nên không còn phiên nghĩa là không còn đơn nào sẽ gửi lên sau khi xoá
+    // Mục 4.7: mọi điện thoại đồng bộ hết và đăng xuất trước. Không còn phiên chưa chắc máy đã hết đơn chờ (phiên có thể
+    // kết thúc mà người bán không tự đăng xuất); đơn bán thử gửi lên sau khi xoá thì vào Chờ xử lý (4.10 quy tắc 5)
     private async Task EnsureNobodySignedInAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         var usernames = await sessions.ListUsernamesWithOpenSessionsAsync(now, cancellationToken);
