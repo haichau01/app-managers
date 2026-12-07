@@ -74,6 +74,8 @@ if (isResetPasswordCommand)
     return;
 }
 
+AllowedHostsGuard.EnsureRestricted(app.Configuration, app.Environment);
+
 // Đầu tiên, để mọi phần sau thấy đúng địa chỉ người gửi và https
 app.UseForwardedHeaders();
 app.UseSecurityHeaders();
