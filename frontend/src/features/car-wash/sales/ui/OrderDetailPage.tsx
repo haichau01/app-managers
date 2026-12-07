@@ -97,13 +97,15 @@ function StatusBanner({ order }: { order: OrderDetail }) {
     case 'DRAFT':
       return (
         <div className="order-status" role="status">
-          <strong>Đang chờ thanh toán</strong> · {order.orderCode}
+          {/* Tiêu đề đã là mã DH, không ghi lại */}
+          <strong>Đang chờ thanh toán</strong>
         </div>
       )
     case 'COMPLETED':
       return (
         <div className="order-status order-status-completed" role="status">
-          <strong>Đã thanh toán</strong> · {order.orderCode}
+          {/* Tiêu đề là mã HD; ghi rõ mã DH là đơn gốc để không tưởng là hai đơn */}
+          <strong>Đã thanh toán</strong> · từ đơn {order.orderCode}
         </div>
       )
   }

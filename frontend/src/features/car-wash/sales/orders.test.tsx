@@ -232,6 +232,7 @@ describe('chi tiết và huỷ hoá đơn', () => {
 
     expect(await screen.findByRole('heading', { name: 'HD000007' })).toBeInTheDocument()
     expect(screen.getByText('Đã thanh toán')).toBeInTheDocument()
+    expect(screen.getByText('Đã thanh toán').parentElement).toHaveTextContent('từ đơn DH000007')
     expect(screen.queryByRole('button', { name: 'Huỷ đơn' })).not.toBeInTheDocument()
   })
 
