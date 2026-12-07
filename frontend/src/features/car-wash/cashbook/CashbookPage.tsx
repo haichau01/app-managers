@@ -145,9 +145,6 @@ export function CashbookPage() {
         className="button-primary full-width sticky-action list-page-action cashbook-new-entry"
         to={newFundEntryPath}
       >
-        <span className="cashbook-new-entry-icon" aria-hidden="true">
-          +
-        </span>
         Tạo phiếu
       </Link>
     </div>
