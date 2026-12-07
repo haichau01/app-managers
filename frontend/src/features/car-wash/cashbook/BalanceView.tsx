@@ -1,8 +1,15 @@
+import type { ReactNode } from 'react'
 import { formatMoney } from '../../../shared/format/money'
 import type { BalanceSummary } from './cashbookApi'
 
+interface BalanceViewProps {
+  balance: BalanceSummary
+  /** Nằm cuối khung, như Xem chi tiết của M12. */
+  children?: ReactNode
+}
+
 /** Đầu kỳ, tổng thu, tổng chi, cuối kỳ (M12, M13); cuối kỳ âm thì chữ đỏ kèm lời nhắc. */
-export function BalanceView({ balance }: { balance: BalanceSummary }) {
+export function BalanceView({ balance, children }: BalanceViewProps) {
   const isNegative = balance.closing < 0
   return (
     <div className="cashbook-balance">
@@ -31,6 +38,7 @@ export function BalanceView({ balance }: { balance: BalanceSummary }) {
         <p className="note">Đầu kỳ đã gồm số dư ban đầu của quỹ bắt đầu trong kỳ này.</p>
       )}
       {isNegative && <p className="field-error">Quỹ đang âm, hãy kiểm tra phiếu.</p>}
+      {children}
     </div>
   )
 }

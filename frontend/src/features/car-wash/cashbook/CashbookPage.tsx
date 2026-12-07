@@ -120,10 +120,14 @@ export function CashbookPage() {
       >
         {(balances) => (
           <>
-            <BalanceView balance={balanceOf(balances, scope)} />
-            <Link className="button full-width" to={`${fundBalancesPath}?${periodSearch(period)}`}>
-              Xem chi tiết ›
-            </Link>
+            <BalanceView balance={balanceOf(balances, scope)}>
+              <Link
+                className="cashbook-balance-link"
+                to={`${fundBalancesPath}?${periodSearch(period)}`}
+              >
+                Xem chi tiết ›
+              </Link>
+            </BalanceView>
             <EntryFilters
               filter={filter}
               funds={fundsOf(balances, scope)}
@@ -214,13 +218,23 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
         {(entries) =>
           list.isDesktop ? (
             // Máy tính: mỗi giao dịch một hàng có ngày giờ, không có tiêu đề ngày, để vừa một màn (8.4)
-            <ul ref={list.listRef} className="cashbook-rows" aria-label="Giao dịch">
-              {entries.map((entry) => (
-                <li key={entry.id}>
-                  <FundEntryRow entry={entry} timeText={formatDateTime(entry.occurredAt)} />
-                </li>
-              ))}
-            </ul>
+            // Không bọc thêm thẻ: đo số dòng cần danh sách và thanh chuyển trang cùng một cha
+            <>
+              {/* Tiêu đề cột chỉ để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng */}
+              <div className="cashbook-row cashbook-table-head" aria-hidden="true">
+                <span>Nội dung</span>
+                <span>Ngày giờ · Người tạo · Mã phiếu · Quỹ</span>
+                <span>Ghi chú</span>
+                <span>Số tiền</span>
+              </div>
+              <ul ref={list.listRef} className="cashbook-rows" aria-label="Giao dịch">
+                {entries.map((entry) => (
+                  <li key={entry.id}>
+                    <FundEntryRow entry={entry} timeText={formatDateTime(entry.occurredAt)} />
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <div className="cashbook-days">
               {groupByDay(entries).map((group) => (

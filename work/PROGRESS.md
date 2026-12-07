@@ -81,6 +81,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ### 07/12/2026
 
+- Sửa giao diện Sổ quỹ (M12) trên máy tính theo mục "Máy tính" của M12: kỳ, Xuất và Tạo phiếu cùng hàng đầu; 4 số dư nằm ngang; Xem chi tiết nằm trong khung số dư (cả điện thoại, như wireframe); bộ lọc gọn bên trái; bảng giao dịch có tiêu đề cột. Chưa xem lại trên trình duyệt
 - Sửa giao diện báo cáo: đường dẫn "Báo cáo › ..." thẳng hàng (M16, M17); ô chọn thư mục ở M16 gọn lại, có mũi tên ▾, trên máy tính rộng 18rem. Chưa xem lại trên trình duyệt
 
 **Rà giao diện toàn bộ 43 trang** (4 agent `ui-reviewer` theo nhóm màn; người dùng chọn sửa nặng và trung bình theo 4 commit)

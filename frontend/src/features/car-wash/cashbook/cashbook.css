@@ -129,6 +129,78 @@
   margin: 0;
 }
 
+/* Xem chi tiết nằm trong khung số dư như wireframe M12, không thành nút to riêng một hàng */
+.cashbook-balance-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Máy tính M12: hàng đầu là kỳ, Xuất và Tạo phiếu; 4 số nằm ngang; bộ lọc gọn bên trái (M12, mục Máy tính) */
+@media (min-width: 1200px) {
+  .list-page > .cashbook-toolbar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .list-page .cashbook-balance {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem 2rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .list-page .cashbook-balance > :not(.cashbook-balance-rows, .cashbook-balance-link) {
+    grid-column: 1;
+  }
+
+  .list-page .cashbook-balance-rows {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .list-page .cashbook-balance-rows > div {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
+
+  .list-page .cashbook-balance-rows dt {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    font-weight: 600;
+  }
+
+  .list-page .cashbook-balance-rows dd {
+    font-size: var(--font-size-title);
+    font-weight: 600;
+  }
+
+  .list-page .cashbook-closing dd {
+    font-weight: 700;
+  }
+
+  .list-page .cashbook-balance-link {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 0 0.5rem;
+    border-top: none;
+  }
+
+  .list-page .cashbook-filters .field {
+    flex: 0 1 18rem;
+  }
+}
+
 /* Màu kèm dấu + hoặc −, không chỉ dựa vào màu (8.1) */
 .positive-amount {
   color: var(--color-success);
@@ -227,10 +299,23 @@
     grid-column: 3;
   }
 
-  .cashbook-row-amount {
+  .cashbook-row-amount,
+  .cashbook-table-head > :last-child {
     grid-column: 4;
     grid-row: 1;
     text-align: right;
+  }
+
+  /* Tiêu đề cột thẳng hàng với dòng; sát danh sách hơn khoảng cách giữa các khối */
+  .cashbook-table-head {
+    min-height: 0;
+    margin-bottom: -0.5rem;
+    padding-block: 0;
+    border-color: transparent;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    font-weight: 600;
   }
 }
 
