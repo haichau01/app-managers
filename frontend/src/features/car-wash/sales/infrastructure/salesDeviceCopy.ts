@@ -3,6 +3,9 @@ import { deviceCopies } from '../../../../storage/deviceCopies'
 
 const copySchemaVersion = 1
 
+export const salesCatalogCopy = 'sales-catalog'
+export const paymentOptionsCopy = 'payment-options'
+
 /**
  * Đọc từ máy chủ và giữ bản sao trên máy; không tới được máy chủ thì dùng bản đã giữ, để bán được khi mất mạng bằng danh
  * mục và giá đã tải (mục 4.10). Máy chủ trả lỗi rõ ràng (403, 400) thì báo lỗi như thường.
@@ -22,4 +25,10 @@ export async function fetchWithDeviceCopy<T>(name: string, fetch: () => Promise<
     }
     return copy
   }
+}
+
+/** Chủ động đăng xuất thì xoá dữ liệu bán hàng trên máy (mục 3.3, 16.2); phiên hết hạn thì giữ. */
+export async function clearSalesDeviceCopies(): Promise<void> {
+  await deviceCopies.remove(salesCatalogCopy)
+  await deviceCopies.remove(paymentOptionsCopy)
 }

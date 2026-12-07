@@ -3,6 +3,7 @@ import { LogoutGuardContext, type LogoutGuard } from '../../../auth/logoutGuard'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { useOwnOfflineOrderCount } from '../../offline-sync/useOfflineOrders'
 import { toOrderRequest } from '../domain/draftOrder'
+import { clearSalesDeviceCopies } from '../infrastructure/salesDeviceCopy'
 import { draftOrderStore } from '../infrastructure/draftOrderStore'
 import { salesApi } from '../salesApi'
 import { useDraftOrder } from './useDraftOrder'
@@ -24,7 +25,10 @@ export function SalesLogoutGuard({ children }: { children: ReactNode }) {
       },
       waitingSyncCount,
       // Không xoá đơn chờ đồng bộ: đơn của người khác trên máy vẫn chờ người đó hoặc chủ tiệm gửi (quy tắc 10)
-      clearDeviceData: () => draftOrderStore.clearAll(),
+      clearDeviceData: async () => {
+        await draftOrderStore.clearAll()
+        await clearSalesDeviceCopies()
+      },
     }),
     [draft, isOnline, waitingSyncCount],
   )

@@ -1,5 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchWithDeviceCopy } from '../infrastructure/salesDeviceCopy'
+import {
+  fetchWithDeviceCopy,
+  paymentOptionsCopy,
+  salesCatalogCopy,
+} from '../infrastructure/salesDeviceCopy'
 import { usePagedList } from '../../../../shared/usePagedList'
 import {
   orderFundEntriesQueryKey,
@@ -19,7 +23,7 @@ import {
 export function useSalesCatalog() {
   return useQuery({
     queryKey: salesCatalogQueryKey,
-    queryFn: ({ signal }) => fetchWithDeviceCopy('sales-catalog', () => salesApi.catalog(signal)),
+    queryFn: ({ signal }) => fetchWithDeviceCopy(salesCatalogCopy, () => salesApi.catalog(signal)),
     staleTime: 0,
   })
 }
@@ -28,7 +32,7 @@ export function usePaymentOptions() {
   return useQuery({
     queryKey: paymentOptionsQueryKey,
     queryFn: ({ signal }) =>
-      fetchWithDeviceCopy('payment-options', () => salesApi.paymentOptions(signal)),
+      fetchWithDeviceCopy(paymentOptionsCopy, () => salesApi.paymentOptions(signal)),
     staleTime: 0,
   })
 }
