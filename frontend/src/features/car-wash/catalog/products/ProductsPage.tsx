@@ -188,30 +188,49 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
   const nameById = new Map(categories.map((category) => [category.id, category.name]))
 
   return (
-    <ul ref={listRef} className="product-list" aria-label="Danh sách hàng hoá">
-      {products.map((product) => (
-        <li key={product.id}>
-          <Link className="product-item" to={String(product.id)}>
-            <span className="product-name">{product.name}</span>
-            <span className="product-meta note">
-              {product.code} · {nameById.get(product.categoryId) ?? ''}
-              {product.unit && ` · ${product.unit}`}
-            </span>
-            <span className="product-price">
-              <PriceText product={product} />
-            </span>
-            <span className="product-labels">
-              {product.requiresPriceAtSale && (
-                <span className="product-label">Nhập giá khi bán</span>
-              )}
-              {product.status === 'DISCONTINUED' && (
-                <span className="product-label">Ngừng bán</span>
-              )}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng (B3) */}
+      <div className="list-columns-header product-columns" aria-hidden="true">
+        <span>Hàng hoá</span>
+        <span>Mã</span>
+        <span>Thư mục</span>
+        <span>Đơn vị</span>
+        <span />
+        <span>Giá bán</span>
+      </div>
+      <ul ref={listRef} className="product-list" aria-label="Danh sách hàng hoá">
+        {products.map((product) => (
+          <li key={product.id}>
+            <Link className="product-item" to={String(product.id)}>
+              <span className="product-name">{product.name}</span>
+              {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: mỗi phần một cột */}
+              <span className="product-meta note">
+                <span className="product-code">{product.code}</span>
+                <span className="list-separator"> · </span>
+                <span className="product-category">{nameById.get(product.categoryId) ?? ''}</span>
+                {product.unit && (
+                  <>
+                    <span className="list-separator"> · </span>
+                    <span className="product-unit">{product.unit}</span>
+                  </>
+                )}
+              </span>
+              <span className="product-price">
+                <PriceText product={product} />
+              </span>
+              <span className="product-labels">
+                {product.requiresPriceAtSale && (
+                  <span className="product-label">Nhập giá khi bán</span>
+                )}
+                {product.status === 'DISCONTINUED' && (
+                  <span className="product-label">Ngừng bán</span>
+                )}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 

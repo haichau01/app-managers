@@ -44,7 +44,9 @@ describe('khách hàng', () => {
     renderApp('CASHIER', '/customers')
 
     expect(await screen.findByText('Chị Lan')).toBeInTheDocument()
-    expect(screen.getByText('0901234567 · 51A-123.45')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Chị Lan/ })).toHaveTextContent(
+      '0901234567 · 51A-123.45',
+    )
     expect(screen.getByText('Được nợ')).toBeInTheDocument()
   })
 

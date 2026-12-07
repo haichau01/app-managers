@@ -88,7 +88,10 @@ describe('nợ của khách', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Đang nợ' }))
 
-    expect(await screen.findByText('Còn nợ 1.200.000đ · từ 01/12/2026')).toBeInTheDocument()
+    // "Còn nợ" chỉ ẩn trên máy tính (tiêu đề cột đã ghi), trình đọc màn hình vẫn đọc
+    expect(await screen.findByText('1.200.000đ · từ 01/12/2026')).toHaveTextContent(
+      'Còn nợ 1.200.000đ · từ 01/12/2026',
+    )
     expect(screen.getByText('Tổng nợ').nextElementSibling).toHaveTextContent('1.200.000đ')
   })
 

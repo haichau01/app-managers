@@ -129,13 +129,23 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
         onRetry={list.retry}
       >
         {(customers) => (
-          <ul ref={list.listRef} className="customer-rows">
-            {customers.map((customer) => (
-              <li key={customer.id}>
-                <CustomerRow customer={customer} />
-              </li>
-            ))}
-          </ul>
+          <>
+            {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng (B3) */}
+            <div className="list-columns-header customer-columns" aria-hidden="true">
+              <span>Khách hàng</span>
+              <span>Số điện thoại</span>
+              <span>Biển số</span>
+              <span />
+              <span>Còn nợ</span>
+            </div>
+            <ul ref={list.listRef} className="customer-rows">
+              {customers.map((customer) => (
+                <li key={customer.id}>
+                  <CustomerRow customer={customer} />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </ScreenStateView>
       <PagedListFooter list={list} itemName="khách" />
@@ -148,12 +158,16 @@ function CustomerRow({ customer }: { customer: CustomerSummary }) {
   return (
     <Link className="customer-row" to={String(customer.id)}>
       <span className="customer-row-name">{customer.name}</span>
+      {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: mỗi phần một cột */}
       <span className="note customer-row-contact">
-        {[customer.phone, customer.licensePlate].filter(Boolean).join(' · ')}
+        <span className="customer-row-phone">{customer.phone}</span>
+        {customer.phone && customer.licensePlate && <span className="list-separator"> · </span>}
+        <span className="customer-row-plate">{customer.licensePlate}</span>
       </span>
       {customer.remainingDebt > 0 && (
         <span className="customer-debt">
-          Còn nợ {formatMoney(customer.remainingDebt)}
+          <span className="visually-hidden-on-desktop">Còn nợ </span>
+          {formatMoney(customer.remainingDebt)}
           {customer.oldestDebtAt !== null &&
             ` · từ ${formatDate(vietnamDateOf(new Date(customer.oldestDebtAt)))}`}
         </span>

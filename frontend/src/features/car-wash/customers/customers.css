@@ -41,11 +41,40 @@
 
 /* Máy tính: mỗi khách một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
 @media (min-width: 1200px) {
+  .customer-columns,
+  .customer-row {
+    grid-template-columns: minmax(0, 2fr) 9rem minmax(0, 1fr) minmax(0, 1.5fr) 16rem;
+  }
+
   .customer-row {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.5fr) 21rem;
     align-items: center;
     gap: 0.75rem;
+  }
+
+  .customer-columns > :last-child {
+    text-align: right;
+  }
+
+  /* Số điện thoại, biển số thành ô riêng của lưới (B3) */
+  .customer-row-contact {
+    display: contents;
+  }
+
+  .customer-row-phone,
+  .customer-row-plate {
+    grid-row: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .customer-row-phone {
+    grid-column: 2;
+  }
+
+  .customer-row-plate {
+    grid-column: 3;
   }
 
   .customer-row > * {
@@ -54,25 +83,20 @@
     white-space: nowrap;
   }
 
-  /* grid-row: 1 cho mọi ô: nhãn (cột 3) đứng sau nợ (cột 4) trong code, không đặt hàng thì bị đẩy xuống hàng 2 */
+  /* grid-row: 1 cho mọi ô: nhãn (cột 4) đứng sau nợ (cột 5) trong code, không đặt hàng thì bị đẩy xuống hàng 2 */
   .customer-row-name {
     grid-column: 1;
     grid-row: 1;
   }
 
-  .customer-row-contact {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
   .customer-row .customer-labels {
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
     flex-wrap: nowrap;
   }
 
   .customer-row .customer-debt {
-    grid-column: 4;
+    grid-column: 5;
     grid-row: 1;
     text-align: right;
   }

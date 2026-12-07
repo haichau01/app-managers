@@ -129,13 +129,23 @@ function StockList({ filter }: { filter: StockListFilter }) {
         onRetry={list.retry}
       >
         {(items) => (
-          <ul ref={list.listRef} className="inventory-rows">
-            {items.map((item) => (
-              <li key={item.productId}>
-                <StockRow item={item} />
-              </li>
-            ))}
-          </ul>
+          <>
+            {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng (B3) */}
+            <div className="list-columns-header inventory-columns" aria-hidden="true">
+              <span>Hàng hoá</span>
+              <span>Mã</span>
+              <span>Tồn</span>
+              <span>Giá vốn</span>
+              <span>Giá trị tồn</span>
+            </div>
+            <ul ref={list.listRef} className="inventory-rows">
+              {items.map((item) => (
+                <li key={item.productId}>
+                  <StockRow item={item} />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </ScreenStateView>
       {/* Chưa có hàng nào theo dõi: bật ở M11 (M23, trạng thái riêng) */}
@@ -149,14 +159,13 @@ function StockList({ filter }: { filter: StockListFilter }) {
   )
 }
 
-/** Mã, tên, tồn, giá vốn, giá trị tồn; bấm mở lịch sử nhập xuất (M23). */
+/** Tên, mã, tồn, giá vốn, giá trị tồn; tên trước mã như M11 (A10); bấm mở lịch sử nhập xuất (M23). */
 function StockRow({ item }: { item: StockItem }) {
   const isNegative = item.stockQuantity.startsWith('-')
   return (
     <Link className="inventory-row" to={stockMovementsPath(item.productId)}>
-      <span className="inventory-row-name">
-        {item.code} {item.name}
-      </span>
+      <span className="inventory-row-name">{item.name}</span>
+      <span className="note inventory-row-code">{item.code}</span>
       <span
         className={
           isOutOfStock(item.stockQuantity)
@@ -164,14 +173,23 @@ function StockRow({ item }: { item: StockItem }) {
             : 'inventory-row-stock'
         }
       >
-        Tồn {formatStockQuantity(item.stockQuantity, item.unit)}
+        <span className="visually-hidden-on-desktop">Tồn </span>
+        {formatStockQuantity(item.stockQuantity, item.unit)}
         {/* Điện thoại xuống dòng riêng; máy tính cùng ô để mọi hàng cao bằng nhau (8.4) */}
         {isNegative && <span className="inventory-row-warning">Hãy nhập hàng hoặc kiểm kho</span>}
       </span>
+      {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: hai cột số căn phải */}
       <span className="note inventory-row-cost">
-        Giá vốn {formatDecimal(item.costPrice)}đ · Giá trị tồn{' '}
-        <span className={isNegative ? 'danger-amount' : undefined}>
-          {formatMoney(item.stockValue)}
+        <span className="inventory-row-cost-price">
+          <span className="visually-hidden-on-desktop">Giá vốn </span>
+          {formatDecimal(item.costPrice)}đ
+        </span>
+        <span className="list-separator"> · </span>
+        <span className="inventory-row-value">
+          <span className="visually-hidden-on-desktop">Giá trị tồn </span>
+          <span className={isNegative ? 'danger-amount' : undefined}>
+            {formatMoney(item.stockValue)}
+          </span>
         </span>
       </span>
     </Link>

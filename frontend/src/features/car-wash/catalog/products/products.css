@@ -93,33 +93,52 @@
 
 /* Máy tính: mỗi hàng hoá một hàng, các cột thẳng hàng như bảng (M11) */
 @media (min-width: 75rem) {
+  .product-columns,
   .product-item {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) 10rem;
+    grid-template-columns: minmax(0, 3fr) 7rem minmax(0, 1.5fr) 5rem minmax(0, 1.5fr) 10rem;
+    column-gap: 0.75rem;
     align-items: center;
   }
 
+  .product-columns > :last-child {
+    text-align: right;
+  }
+
+  /* Mã, thư mục, đơn vị thành ô riêng của lưới (B3) */
   .product-meta {
-    grid-column: 2;
-    grid-row: 1;
+    display: contents;
   }
 
   /* Mọi dòng cao bằng nhau để tính số dòng vừa một màn; tên đủ ở trang hàng hoá */
   .product-name,
-  .product-meta {
+  .product-meta > span {
+    grid-row: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .product-labels {
+  .product-code {
+    grid-column: 2;
+  }
+
+  .product-category {
     grid-column: 3;
+  }
+
+  .product-unit {
+    grid-column: 4;
+  }
+
+  .product-labels {
+    grid-column: 5;
     grid-row: 1;
     flex-wrap: nowrap;
     overflow: hidden;
   }
 
   .product-price {
-    grid-column: 4;
+    grid-column: 6;
     grid-row: 1;
   }
 }

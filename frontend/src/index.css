@@ -377,6 +377,30 @@ select.text-input {
   }
 }
 
+/* Tiêu đề cột của danh sách dạng bảng: chỉ có trên máy tính, mỗi trang tự đặt lưới cột cùng với dòng (B3) */
+.list-columns-header {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .list-columns-header {
+    display: grid;
+    align-items: end;
+    gap: 0.75rem;
+    /* Sát danh sách hơn khoảng cách giữa các khối */
+    margin-bottom: -0.5rem;
+    padding: 0 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    font-weight: 600;
+  }
+
+  /* Dấu · nối các phần trên điện thoại; máy tính mỗi phần một cột */
+  .list-separator {
+    display: none;
+  }
+}
+
 .required-mark {
   color: var(--color-danger);
 }

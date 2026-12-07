@@ -63,7 +63,7 @@ describe('tồn kho', () => {
     expect(oilRow).toHaveTextContent('Giá vốn 105.000đ · Giá trị tồn 2.100.000đ')
     expect(oilRow).toHaveAttribute('href', '/inventory/products/6')
     const glassRow = screen.getByRole('link', { name: /Nước kính/ })
-    expect(within(glassRow).getByText('Tồn −2 chai')).toHaveClass('inventory-out-of-stock')
+    expect(within(glassRow).getByText('−2 chai')).toHaveClass('inventory-out-of-stock')
     expect(glassRow).toHaveTextContent('Hãy nhập hàng hoặc kiểm kho')
   })
 
