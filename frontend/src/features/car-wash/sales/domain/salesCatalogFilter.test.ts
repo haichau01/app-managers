@@ -54,13 +54,13 @@ describe('visibleProducts', () => {
   })
 
   // F39: thư mục cha gồm cả các con
-  it('thư mục cha gồm sản phẩm của thư mục con', () => {
+  it('thư mục cha gồm hàng hoá của thư mục con', () => {
     expect(visibleProducts(catalog, { parentId: 1, childId: null }, '').map((p) => p.id)).toEqual([
       10, 11,
     ])
   })
 
-  it('chọn thư mục con chỉ lấy sản phẩm của con', () => {
+  it('chọn thư mục con chỉ lấy hàng hoá của con', () => {
     expect(visibleProducts(catalog, { parentId: 1, childId: 3 }, '').map((p) => p.id)).toEqual([10])
   })
 })

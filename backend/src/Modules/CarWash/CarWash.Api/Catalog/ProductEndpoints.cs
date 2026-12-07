@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CarWash.Api.Catalog;
 
-/// <summary>Quản lý sản phẩm, dịch vụ (M11; F05–F08): chỉ chủ tiệm, vì có giá vốn (bảng 2.2).</summary>
+/// <summary>Quản lý hàng hoá, dịch vụ (M11; F05–F08): chỉ chủ tiệm, vì có giá vốn (bảng 2.2).</summary>
 internal static class ProductEndpoints
 {
     public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder endpoints)
@@ -120,7 +120,7 @@ internal static class ProductEndpoints
         bool RequiresPriceAtSale,
         decimal? CostPrice)
     {
-        // Chỉ gọi sau MissingRequiredFields. Thiếu tên thì coi như để trống: miền báo "Tên sản phẩm không được trống"
+        // Chỉ gọi sau MissingRequiredFields. Thiếu tên thì coi như để trống: miền báo "Tên hàng hoá không được trống"
         public ProductInput ToInput() => new(
             CategoryId.GetValueOrDefault(),
             Name ?? "",

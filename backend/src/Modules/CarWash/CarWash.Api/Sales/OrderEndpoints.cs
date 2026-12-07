@@ -211,7 +211,7 @@ internal static class OrderEndpoints
         {
             if (line.ProductId is null || line.Quantity is null || line.UnitPrice is null)
             {
-                errors[$"lines[{index}]"] = ["Dòng thiếu sản phẩm, số lượng hoặc đơn giá."];
+                errors[$"lines[{index}]"] = ["Dòng thiếu hàng hoá, số lượng hoặc đơn giá."];
             }
             else if (line.DiscountType is { } discountType && !LineDiscountTypes.IsKnown(discountType))
             {

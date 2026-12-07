@@ -49,7 +49,7 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
       <dl className="category-facts">
         <dt>Thư mục cha</dt>
         <dd>{row.parent?.name ?? 'Không có, là thư mục cấp 1'}</dd>
-        <dt>Sản phẩm đang bán</dt>
+        <dt>Hàng hoá đang bán</dt>
         <dd>{category.onSaleProductCount}</dd>
         <dt>Trạng thái</dt>
         <dd>{visibilityLabels[visibilityOf(row)]}</dd>

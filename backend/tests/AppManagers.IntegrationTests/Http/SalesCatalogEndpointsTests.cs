@@ -25,7 +25,7 @@ public sealed class SalesCatalogEndpointsTests : IClassFixture<MigratedDatabaseF
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
     }
 
-    // NT01: sản phẩm mới hiện ngay ở màn tạo đơn; NT20: thu ngân không nhận giá vốn
+    // NT01: hàng hoá mới hiện ngay ở màn tạo đơn; NT20: thu ngân không nhận giá vốn
     [Fact]
     public async Task CashierSeesNewProductWithDiscountButNoCostPrice()
     {
@@ -45,7 +45,7 @@ public sealed class SalesCatalogEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Equal(categoryId, product.GetProperty("categoryId").GetInt64());
     }
 
-    // F04, T33: thư mục ẩn và con của nó không hiện; F06: sản phẩm ngừng bán không hiện
+    // F04, T33: thư mục ẩn và con của nó không hiện; F06: hàng hoá ngừng bán không hiện
     [Fact]
     public async Task HiddenCategoriesAndDiscontinuedProductsAreLeftOut()
     {

@@ -156,7 +156,7 @@ describe('AuditLogsPage', () => {
     expect(card).toHaveTextContent('Trạng thái: Đang hiện → Đã ẩn')
   })
 
-  it('việc sản phẩm hiện tiền, phần trăm, trạng thái bằng chữ (M11)', async () => {
+  it('việc hàng hoá hiện tiền, phần trăm, trạng thái bằng chữ (M11)', async () => {
     fakeApi({
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([productRepriced], null),
@@ -164,7 +164,7 @@ describe('AuditLogsPage', () => {
     renderApp('OWNER', '/settings/audit-logs')
 
     const card = await screen.findByRole('article')
-    expect(card).toHaveTextContent('Sửa sản phẩm · Nguyễn Thị Lan')
+    expect(card).toHaveTextContent('Sửa hàng hoá · Nguyễn Thị Lan')
     expect(card).toHaveTextContent('Giá bán: 280.000đ → 290.000đ')
     expect(card).toHaveTextContent('Kiểu giảm: Không giảm → %')
     expect(card).toHaveTextContent('Giảm %: Không có → 10,5%')

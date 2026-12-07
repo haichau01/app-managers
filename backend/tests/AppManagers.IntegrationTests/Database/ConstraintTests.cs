@@ -12,7 +12,7 @@ public sealed class ConstraintTests(MigratedDatabaseFixture database) : IClassFi
     private const string CheckViolation = "23514";
     private const string UniqueViolation = "23505";
 
-    // Dữ liệu nền cho các ca: một chủ tiệm, một quỹ tiền mặt, một thư mục, một sản phẩm
+    // Dữ liệu nền cho các ca: một chủ tiệm, một quỹ tiền mặt, một thư mục, một hàng hoá
     private const string Setup = """
         INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
         VALUES ('owner', 'Chủ', 'Tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());

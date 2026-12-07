@@ -26,12 +26,12 @@ interface ProductFormProps {
   categories: readonly CategorySummary[]
   /** Để cảnh báo trùng tên trong thư mục (5.2). */
   products: readonly ProductSummary[]
-  /** Sản phẩm đang sửa; trống khi thêm. */
+  /** Hàng hoá đang sửa; trống khi thêm. */
   productId?: number
   /** Hàng theo dõi kho: giá vốn chỉ xem. Thêm mới thì chưa theo dõi. */
   isStockTracked?: boolean
   actions: readonly ProductSaveAction[]
-  /** Ô thêm sau các ô chung, ví dụ Trạng thái khi thêm sản phẩm. */
+  /** Ô thêm sau các ô chung, ví dụ Trạng thái khi thêm hàng hoá. */
   renderExtraFields?: (
     values: ProductFormValues,
     onChange: (values: ProductFormValues) => void,
@@ -56,7 +56,7 @@ export function ProductForm({
   const [values, setValues] = useState(initialValues)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(productFieldOrder)
   const [formError, setFormError] = useState('')
-  // Sửa sản phẩm cần máy chủ (bảng 4.10)
+  // Sửa hàng hoá cần máy chủ (bảng 4.10)
   const isOnline = useOnlineStatus()
   const hasUnsavedChanges = JSON.stringify(values) !== JSON.stringify(baseline)
   const { prompt, allowLeaving, blockLeaving } = useUnsavedChangesGuard(hasUnsavedChanges)

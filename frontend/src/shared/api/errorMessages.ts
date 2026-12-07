@@ -35,12 +35,12 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_PARENT_CATEGORY:
     'Không chuyển được: thư mục chỉ có 2 cấp, thư mục đang có con không vào thư mục khác được',
   CATEGORY_HAS_CHILDREN: 'Thư mục còn thư mục con. Hãy chuyển hoặc xoá thư mục con trước',
-  CATEGORY_HAS_PRODUCTS: 'Thư mục còn sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục',
+  CATEGORY_HAS_PRODUCTS: 'Thư mục còn hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục',
   CATEGORY_HAS_SALES: 'Thư mục đã có hàng bán nên không xoá được, chỉ ẩn được',
-  // Sản phẩm (M11): câu theo mục 5.2
-  PRODUCT_NOT_FOUND: 'Không tìm thấy sản phẩm này. Có thể máy khác vừa xoá',
+  // Hàng hoá (M11): câu theo mục 5.2
+  PRODUCT_NOT_FOUND: 'Không tìm thấy hàng hoá này. Có thể máy khác vừa xoá',
   PRODUCT_HAS_SALES:
-    'Sản phẩm đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được',
+    'Hàng hoá đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được',
   INVALID_PRICE: 'Giá bán từ 0 đến 999.999.999đ; giá vốn từ 0, tối đa 4 số lẻ',
   INVALID_DISCOUNT: 'Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ',
   INVALID_UNIT: 'Đơn vị tối đa 20 ký tự',
@@ -85,7 +85,7 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Phiếu đã trừ vào hoá đơn đã huỷ, tiền đã hoàn khi huỷ hoá đơn. Không huỷ phiếu này được',
   // Bán hàng (M03–M09): câu theo màn hình và mục 4.3
   INVALID_QUANTITY: 'Số lượng phải lớn hơn 0, tối đa 9.999,999 và tối đa 3 chữ số sau dấu phẩy',
-  FRACTIONAL_QUANTITY_NOT_ALLOWED: 'Sản phẩm này chỉ bán số lượng nguyên',
+  FRACTIONAL_QUANTITY_NOT_ALLOWED: 'Hàng hoá này chỉ bán số lượng nguyên',
   INVALID_LINE_DISCOUNT:
     'Giá mới không được cao hơn đơn giá. Cần thu thêm, hãy chọn Công việc phát sinh',
   INVALID_UNIT_PRICE: 'Nhập đơn giá lớn hơn 0',
@@ -94,11 +94,11 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_ORDER_DISCOUNT: 'Giảm giá cả đơn: số đồng từ 0, hoặc 0–100% tối đa 2 số lẻ',
   INVALID_LICENSE_PLATE: 'Biển số tối đa 15 ký tự',
   INVALID_PHONE: 'Số điện thoại gồm 9–11 chữ số',
-  ORDER_EMPTY: 'Chưa chọn sản phẩm/dịch vụ',
+  ORDER_EMPTY: 'Chưa chọn hàng hoá/dịch vụ',
   ORDER_NOT_FOUND: 'Không tìm thấy đơn này',
   ORDER_NOT_DRAFT: 'Đơn không còn lưu tạm: đã được thu tiền hoặc đã huỷ trên máy khác',
   ORDER_VERSION_CONFLICT: 'Đơn đã thay đổi trên máy khác. Tải lại đơn',
-  PRICE_CHANGED: 'Giá sản phẩm vừa đổi. Tải lại danh sách sản phẩm rồi kiểm tra đơn',
+  PRICE_CHANGED: 'Giá hàng hoá vừa đổi. Tải lại danh sách hàng hoá rồi kiểm tra đơn',
   ORDER_NOT_VISIBLE: 'Bạn không có quyền xem đơn này',
   ALREADY_PAID: 'Đơn đã được thu tiền trên máy khác. Đừng thu thêm tiền',
   ORDER_CANCELLED: 'Đơn đã bị huỷ, không thu tiền được',

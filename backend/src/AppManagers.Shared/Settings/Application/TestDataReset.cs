@@ -6,7 +6,7 @@ namespace AppManagers.Shared.Settings.Application;
 
 /// <summary>
 /// Lệnh reset-test-data (mục 4.7 bước 5): xoá dữ liệu thử của mọi module trong một transaction, đưa dãy mã về đầu.
-/// Giữ thư mục, sản phẩm, khách, người dùng, thiết bị, hình thức, tài khoản và nhật ký. App không có nút cho việc này.
+/// Giữ thư mục, hàng hoá, khách, người dùng, thiết bị, hình thức, tài khoản và nhật ký. App không có nút cho việc này.
 /// </summary>
 public sealed class TestDataReset(
     IUnitOfWork unitOfWork,

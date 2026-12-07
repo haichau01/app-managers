@@ -27,7 +27,7 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
     // 00:30 sáng 05/12 giờ Việt Nam là 17:30 ngày 04/12 theo UTC: quỹ phải bắt đầu ngày 05/12 (mục 16)
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 17, 30, 0, TimeSpan.Zero);
 
-    // Bảng sản phẩm mẫu mục 9.5, chép từ tài liệu. Chưa có giá thì giá 0 và Ngừng bán
+    // Bảng hàng hoá mẫu mục 9.5, chép từ tài liệu. Chưa có giá thì giá 0 và Ngừng bán
     private static readonly ExpectedProduct[] ExpectedProducts =
     [
         new("SP000001", "Rửa xe", "Trọn gói 4", 80_000, "lần", IsFractional: false, RequiresPrice: false, ProductStatus.OnSale),

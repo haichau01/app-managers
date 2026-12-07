@@ -11,9 +11,9 @@ const fieldByCode: Readonly<Record<string, ProductField>> = {
   INVALID_UNIT: 'unit',
 }
 
-const invalidNameMessage = 'Nhập tên sản phẩm, tối đa 100 ký tự'
+const invalidNameMessage = 'Nhập tên hàng hoá, tối đa 100 ký tự'
 
-/** Lỗi khi lưu sản phẩm: thuộc ô nào thì báo dưới ô đó, còn lại báo chung cho form. */
+/** Lỗi khi lưu hàng hoá: thuộc ô nào thì báo dưới ô đó, còn lại báo chung cho form. */
 export function productFormError(
   error: unknown,
 ): { field: ProductField; message: string } | { field: null; message: string } {

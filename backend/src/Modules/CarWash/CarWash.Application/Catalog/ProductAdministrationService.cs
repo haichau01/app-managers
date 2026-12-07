@@ -6,7 +6,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Catalog;
 
-/// <summary>Chủ tiệm quản lý sản phẩm, dịch vụ ở M11 (F05, F06, F07, F08).</summary>
+/// <summary>Chủ tiệm quản lý hàng hoá, dịch vụ ở M11 (F05, F06, F07, F08).</summary>
 public sealed class ProductAdministrationService(
     IUnitOfWork unitOfWork,
     CategoryTreeLock treeLock,
@@ -86,8 +86,8 @@ public sealed class ProductAdministrationService(
         ChangeStockTrackingAsync(productId, (product, now) => product.StopStockTracking(now), cancellationToken);
 
     /// <summary>
-    /// F06: sản phẩm đã có trong đơn thì chỉ ngừng bán. Khoá dòng rồi mới kiểm tra, để không xoá mất sản phẩm vừa được
-    /// thêm vào đơn (giai đoạn 2: thêm dòng đơn cũng khoá sản phẩm).
+    /// F06: hàng hoá đã có trong đơn thì chỉ ngừng bán. Khoá dòng rồi mới kiểm tra, để không xoá mất hàng hoá vừa được
+    /// thêm vào đơn (giai đoạn 2: thêm dòng đơn cũng khoá hàng hoá).
     /// </summary>
     public Task DeleteAsync(long productId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
@@ -142,7 +142,7 @@ public sealed class ProductAdministrationService(
             },
             cancellationToken);
 
-    // Sửa sản phẩm khoá dòng để không chạy đua với lần bán (mục 2 thiết kế source base)
+    // Sửa hàng hoá khoá dòng để không chạy đua với lần bán (mục 2 thiết kế source base)
     private async Task<Product> LockProductAsync(long productId, CancellationToken transactionToken)
     {
         await carWashLocks.LockProductsAsync([productId], transactionToken);
@@ -203,5 +203,5 @@ public sealed class ProductAdministrationService(
     }
 }
 
-/// <summary>Sản phẩm vừa thêm: id để mở trang sửa, mã để báo người dùng.</summary>
+/// <summary>Hàng hoá vừa thêm: id để mở trang sửa, mã để báo người dùng.</summary>
 public sealed record CreatedProduct(long Id, string Code);

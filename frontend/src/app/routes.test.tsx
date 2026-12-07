@@ -43,7 +43,7 @@ describe('menu', () => {
     expect(menuLabels('Menu ngang')).toEqual([
       'Tổng quan',
       'Đơn hàng',
-      'Sản phẩm',
+      'Hàng hoá',
       'Tồn kho',
       'Khách hàng',
       'Sổ quỹ',
@@ -72,7 +72,7 @@ describe('menu', () => {
       .map((link) => link.textContent)
     expect(items).toEqual([
       'Thư mục',
-      'Sản phẩm',
+      'Hàng hoá',
       'Khách hàng',
       'Tồn kho',
       'Báo cáo',

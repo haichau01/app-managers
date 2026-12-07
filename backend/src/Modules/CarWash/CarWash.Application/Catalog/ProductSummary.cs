@@ -3,7 +3,7 @@ using CarWash.Domain.Catalog;
 namespace CarWash.Application.Catalog;
 
 /// <summary>
-/// Một sản phẩm ở M11, đủ để hiện danh sách và điền form sửa. Có giá vốn nên chỉ chủ tiệm xem (bảng 2.2).
+/// Một hàng hoá ở M11, đủ để hiện danh sách và điền form sửa. Có giá vốn nên chỉ chủ tiệm xem (bảng 2.2).
 /// Kiểu giảm là <see cref="DiscountTypes"/> hoặc trống; trạng thái là <see cref="ProductStatuses"/>.
 /// </summary>
 public sealed record ProductSummary(

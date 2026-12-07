@@ -59,7 +59,7 @@ public sealed class CheckoutHandler(
                 throw reject.Error;
         }
 
-        // Mục 4.3 bước 6; khoá khách (bậc 5) trước khi khoá sản phẩm (bậc 6)
+        // Mục 4.3 bước 6; khoá khách (bậc 5) trước khi khoá hàng hoá (bậc 6)
         var debtor = command.DebtCustomerId is { } customerId ? await LockDebtorAsync(customerId, actor, transactionToken) : null;
 
         // Mục 4.3 bước 7: tính lại tiền, ghi hoá đơn, phiếu thu, số nợ trong một thao tác

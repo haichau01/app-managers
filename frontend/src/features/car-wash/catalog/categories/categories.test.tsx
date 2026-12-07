@@ -44,7 +44,7 @@ afterEach(() => {
 
 // M10 (F03, F04, F39, T32, T33)
 describe('danh sách thư mục', () => {
-  it('hiện thư mục cha, con ngay dưới, số sản phẩm đang bán và trạng thái ẩn', async () => {
+  it('hiện thư mục cha, con ngay dưới, số hàng hoá đang bán và trạng thái ẩn', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories')
 
@@ -55,7 +55,7 @@ describe('danh sách thư mục', () => {
       'Xe máy',
       'Nhớt',
     ])
-    expect(items[0]).toHaveTextContent('13 sản phẩm đang bán')
+    expect(items[0]).toHaveTextContent('13 hàng hoá đang bán')
     expect(items[2]).toHaveTextContent('Đã ẩn')
     expect(screen.getByRole('link', { name: 'Việc với thư mục Xe máy' })).toHaveAttribute(
       'href',
@@ -67,7 +67,7 @@ describe('danh sách thư mục', () => {
     )
   })
 
-  it('bấm tên thư mục mở danh sách sản phẩm lọc thư mục đó (M10)', async () => {
+  it('bấm tên thư mục mở danh sách hàng hoá lọc thư mục đó (M10)', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories')
 
@@ -207,7 +207,7 @@ describe('việc với một thư mục', () => {
     expect(router.state.location.pathname).toBe('/categories')
   })
 
-  it('không xoá vì còn sản phẩm thì báo số sản phẩm theo M10', async () => {
+  it('không xoá vì còn hàng hoá thì báo số hàng hoá theo M10', async () => {
     fakeApi({
       [`GET ${listPath}`]: listCategories,
       [`DELETE ${listPath}/2`]: () =>
@@ -223,7 +223,7 @@ describe('việc với một thư mục', () => {
     )
 
     expect(
-      await screen.findByText('Thư mục còn 5 sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục'),
+      await screen.findByText('Thư mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xoá thư mục' })).toHaveFocus()
   })

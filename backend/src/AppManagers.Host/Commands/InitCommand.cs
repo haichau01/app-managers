@@ -37,7 +37,7 @@ internal static class InitCommand
         }
 
         Console.WriteLine($"Đã khởi tạo tiệm. Chủ tiệm đăng nhập bằng tên \"{User.NormalizeUsername(request.OwnerUsername)}\".");
-        Console.WriteLine("Giá sản phẩm mẫu suy ra từ ảnh, chủ tiệm kiểm tra lại trước khi bán thật (mục 9.5).");
+        Console.WriteLine("Giá hàng hoá mẫu suy ra từ ảnh, chủ tiệm kiểm tra lại trước khi bán thật (mục 9.5).");
     }
 
     private static InitializeShopRequest? AskForShopAndOwner()

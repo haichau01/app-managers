@@ -1,7 +1,7 @@
 namespace CarWash.Domain.Catalog;
 
 /// <summary>
-/// Giảm giá mặc định của sản phẩm, tính trên một đơn vị (mục 5.2, 6.1 quy tắc 1). Tạo qua <see cref="ByAmount"/>
+/// Giảm giá mặc định của hàng hoá, tính trên một đơn vị (mục 5.2, 6.1 quy tắc 1). Tạo qua <see cref="ByAmount"/>
 /// hoặc <see cref="ByPercent"/> để luôn hợp lệ. Mức giảm không quá giá bán do <see cref="ProductPricing"/> kiểm tra.
 /// </summary>
 public abstract record ProductDiscount

@@ -110,7 +110,7 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         Assert.Equal("PRICE_CHANGED", await ApiTestClient.ReadErrorCodeAsync(newLineAtOldPrice));
     }
 
-    // TC F07: sản phẩm tắt số lượng lẻ, nhập 1,5 bị báo lỗi
+    // TC F07: hàng hoá tắt số lượng lẻ, nhập 1,5 bị báo lỗi
     [Fact]
     public async Task FractionalQuantityOfAWholeOnlyProductIsRejected()
     {
@@ -177,7 +177,7 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         Assert.Equal(orderId, problem.GetProperty("orderId").GetInt64());
     }
 
-    // NT03: chỉnh giảm giá trong đơn không đổi giá gốc của sản phẩm
+    // NT03: chỉnh giảm giá trong đơn không đổi giá gốc của hàng hoá
     [Fact]
     public async Task LineDiscountDoesNotChangeTheProduct()
     {
@@ -232,7 +232,7 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         }
     }
 
-    // Thêm dòng đơn cùng lúc xoá sản phẩm: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 (mục 4 thiết kế source base)
+    // Thêm dòng đơn cùng lúc xoá hàng hoá: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 (mục 4 thiết kế source base)
     [Fact]
     public async Task AddingAProductToADraftWhileDeletingItNeverFailsWithAServerError()
     {

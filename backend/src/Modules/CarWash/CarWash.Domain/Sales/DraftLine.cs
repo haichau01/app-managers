@@ -3,7 +3,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Domain.Sales;
 
-/// <summary>Một dòng của đơn đang nhập: sản phẩm, số lượng, đơn giá, giảm giá dòng, ghi chú (M04, M05).</summary>
+/// <summary>Một dòng của đơn đang nhập: hàng hoá, số lượng, đơn giá, giảm giá dòng, ghi chú (M04, M05).</summary>
 public sealed record DraftLine
 {
     public const int MaxNoteLength = 200;
@@ -50,7 +50,7 @@ public sealed record DraftLine
 
     /// <summary>
     /// Chép một dòng đã bán sang đơn tạo lại (4.4): giữ số lượng, đơn giá, giảm giá, ghi chú như lúc bán. Không kiểm tra lại số
-    /// lượng lẻ: dòng đã hợp lệ khi bán, công tắc của sản phẩm có thể đã đổi sau đó.
+    /// lượng lẻ: dòng đã hợp lệ khi bán, công tắc của hàng hoá có thể đã đổi sau đó.
     /// </summary>
     internal static DraftLine CopyOf(OrderLine line, SoldProduct product) =>
         new(product, line.Quantity, line.UnitPrice, line.Discount, line.Note);

@@ -30,7 +30,7 @@ public static class InventoryErrors
         new(BusinessRuleKind.Invalid, InvalidUnitPriceCode, $"Giá một đơn vị phải là số nguyên từ 0 đến {ProductPricing.MaxSalePrice:N0}.");
 
     public static BusinessRuleException NotTracked(Product product) =>
-        new(BusinessRuleKind.Conflict, NotTrackedCode, $"\"{product.Name}\" chưa theo dõi tồn kho. Hãy bật ở sản phẩm trước.");
+        new(BusinessRuleKind.Conflict, NotTrackedCode, $"\"{product.Name}\" chưa theo dõi tồn kho. Hãy bật ở hàng hoá trước.");
 
     public static BusinessRuleException StockChanged(Product product) =>
         new(

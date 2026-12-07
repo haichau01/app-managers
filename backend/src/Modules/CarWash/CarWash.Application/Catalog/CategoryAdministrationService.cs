@@ -59,7 +59,7 @@ public sealed class CategoryAdministrationService(
         ReorderAsync(categoryId, (tree, now) => tree.MoveDown(categoryId, now), cancellationToken);
 
     /// <summary>
-    /// F04: chỉ xoá thư mục chưa từng có hàng bán, không còn thư mục con và sản phẩm. Xoá hẳn dòng vì thư mục không
+    /// F04: chỉ xoá thư mục chưa từng có hàng bán, không còn thư mục con và hàng hoá. Xoá hẳn dòng vì thư mục không
     /// phải hoá đơn hay phiếu; dòng hàng đã bán giữ bản sao tên thư mục, nhật ký giữ tên.
     /// </summary>
     public Task DeleteAsync(long categoryId, CancellationToken cancellationToken) =>
@@ -69,7 +69,7 @@ public sealed class CategoryAdministrationService(
                 var tree = await LockTreeAsync(transactionToken);
                 tree.Get(categoryId);
 
-                // Kiểm tra trước: đã bán thì chuyển con hay sản phẩm đi cũng không xoá được, báo ngay "chỉ ẩn được"
+                // Kiểm tra trước: đã bán thì chuyển con hay hàng hoá đi cũng không xoá được, báo ngay "chỉ ẩn được"
                 if (await catalogQueries.CategoryHasSalesAsync(categoryId, transactionToken))
                 {
                     throw CategoryErrors.HasSales();

@@ -36,7 +36,7 @@ export function parseQuantity(typed: string): QuantityParseResult {
   return { ok: true, quantity: scaledToText(scaled) }
 }
 
-/** Số lượng có phần lẻ không (F07: sản phẩm tắt số lượng lẻ thì chỉ nhận số nguyên). */
+/** Số lượng có phần lẻ không (F07: hàng hoá tắt số lượng lẻ thì chỉ nhận số nguyên). */
 export function isWholeQuantity(quantity: string): boolean {
   const scaled = parseScaledDecimal(quantity, quantityDecimalPlaces)
   return scaled !== null && scaled % 1_000n === 0n

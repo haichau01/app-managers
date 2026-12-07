@@ -85,7 +85,7 @@ describe('kiểm tra form M11 (mục 5.2)', () => {
     const errors = validateProductForm(form({ name: ' ', categoryId: null, salePrice: '' }))
 
     expect(errors).toEqual({
-      name: 'Nhập tên sản phẩm',
+      name: 'Nhập tên hàng hoá',
       categoryId: 'Chọn thư mục',
       salePrice: 'Nhập giá bán',
     })

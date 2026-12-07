@@ -43,7 +43,7 @@ export type DraftLineDiscount =
   | { readonly type: 'NEW_PRICE'; readonly newPrice: number }
 
 export interface DraftOrderLine {
-  /** Khoá của dòng trên máy, để sửa đúng dòng khi có hai dòng cùng sản phẩm (F08). */
+  /** Khoá của dòng trên máy, để sửa đúng dòng khi có hai dòng cùng hàng hoá (F08). */
   readonly key: string
   /** Id dòng trên máy chủ khi đơn đã Lưu tạm: dòng đó giữ đơn giá đã lưu (6.1 quy tắc 11). */
   readonly lineId: number | null
@@ -55,7 +55,7 @@ export interface DraftOrderLine {
   readonly quantity: string
   readonly unitPrice: number
   readonly discount: DraftLineDiscount | null
-  /** Ghi chú, hoặc nội dung công việc của sản phẩm nhập giá khi bán (M05). */
+  /** Ghi chú, hoặc nội dung công việc của hàng hoá nhập giá khi bán (M05). */
   readonly note: string
 }
 
@@ -128,7 +128,7 @@ export function draftOrderReducer(draft: DraftOrder, action: DraftOrderAction): 
   }
 }
 
-/** Dòng mới của sản phẩm, áp giảm giá mặc định (4.2). Giảm 0 coi như không giảm (T38). */
+/** Dòng mới của hàng hoá, áp giảm giá mặc định (4.2). Giảm 0 coi như không giảm (T38). */
 export function newLineOf(product: SalesProduct, key: string): DraftOrderLine {
   return {
     key,
@@ -232,7 +232,7 @@ function toOrderDiscount(discount: DraftOrderDiscount | null): OrderDiscount | n
     : { type: 'PERCENT', percent: discount.percent }
 }
 
-// 5.3: bấm + lần nữa với sản phẩm đã có thì tăng số lượng dòng đó; nhập giá khi bán luôn tạo dòng mới
+// 5.3: bấm + lần nữa với hàng hoá đã có thì tăng số lượng dòng đó; nhập giá khi bán luôn tạo dòng mới
 function addProduct(draft: DraftOrder, product: SalesProduct, key: string): DraftOrder {
   const existing = product.requiresPriceAtSale
     ? undefined
@@ -289,7 +289,7 @@ function emptyToNull(text: string): string | null {
 }
 
 /**
- * Dòng có số lượng lẻ mà sản phẩm nay chỉ bán số nguyên, ví dụ đơn Huỷ và tạo lại chép 5,5 lít sau khi chủ tiệm tắt số lượng
+ * Dòng có số lượng lẻ mà hàng hoá nay chỉ bán số nguyên, ví dụ đơn Huỷ và tạo lại chép 5,5 lít sau khi chủ tiệm tắt số lượng
  * lẻ. Người bán phải sửa trước khi lưu hay thu tiền, vì máy chủ sẽ từ chối (mục 5.3).
  */
 export function needsWholeQuantity(line: DraftOrderLine): boolean {

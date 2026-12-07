@@ -64,7 +64,7 @@ export function emptyProductForm(categoryId: number | null): ProductFormValues {
   }
 }
 
-/** Form sửa điền sẵn từ sản phẩm đã lưu. */
+/** Form sửa điền sẵn từ hàng hoá đã lưu. */
 export function productFormFrom(product: ProductSummary): ProductFormValues {
   return {
     categoryId: product.categoryId,
@@ -125,7 +125,7 @@ export function validateProductForm(
 ): Partial<Record<ProductField, string>> {
   const errors: Partial<Record<ProductField, string>> = {}
   if (values.name.trim() === '') {
-    errors.name = 'Nhập tên sản phẩm'
+    errors.name = 'Nhập tên hàng hoá'
   }
   if (values.categoryId === null) {
     errors.categoryId = 'Chọn thư mục'

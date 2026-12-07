@@ -19,9 +19,9 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_CATEGORY: 'Sửa thư mục',
   REORDER_CATEGORY: 'Đổi thứ tự thư mục',
   DELETE_CATEGORY: 'Xoá thư mục',
-  CREATE_PRODUCT: 'Thêm sản phẩm',
-  UPDATE_PRODUCT: 'Sửa sản phẩm',
-  DELETE_PRODUCT: 'Xoá sản phẩm',
+  CREATE_PRODUCT: 'Thêm hàng hoá',
+  UPDATE_PRODUCT: 'Sửa hàng hoá',
+  DELETE_PRODUCT: 'Xoá hàng hoá',
   RESET_TEST_DATA: 'Xoá dữ liệu thử',
   CREATE_FUND: 'Thêm tài khoản nhận tiền',
   UPDATE_FUND: 'Sửa tài khoản, quỹ',
@@ -113,10 +113,10 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     isHidden: { label: 'Trạng thái', valueLabels: { true: 'Đã ẩn', false: 'Đang hiện' } },
     sortOrder: { label: 'Thứ tự' },
   },
-  // Sản phẩm (M11)
+  // Hàng hoá (M11)
   products: {
     code: { label: 'Mã' },
-    name: { label: 'Tên sản phẩm' },
+    name: { label: 'Tên hàng hoá' },
     categoryId: { label: 'Mã thư mục' },
     categoryName: { label: 'Thư mục' },
     salePrice: moneyField('Giá bán'),

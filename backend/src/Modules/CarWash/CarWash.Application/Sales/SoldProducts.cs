@@ -5,10 +5,10 @@ using CarWash.Domain.Sales;
 
 namespace CarWash.Application.Sales;
 
-/// <summary>Sản phẩm của các dòng đơn, kèm bản sao thư mục để chép vào dòng hàng (6.1 quy tắc 11).</summary>
+/// <summary>Hàng hoá của các dòng đơn, kèm bản sao thư mục để chép vào dòng hàng (6.1 quy tắc 11).</summary>
 public sealed class SoldProducts(IProductRepository products, ICategoryRepository categories)
 {
-    /// <summary>Gọi sau khi đã khoá các sản phẩm. Sản phẩm không có thì báo lỗi.</summary>
+    /// <summary>Gọi sau khi đã khoá các hàng hoá. Hàng hoá không có thì báo lỗi.</summary>
     public async Task<IReadOnlyDictionary<long, (Product Product, SoldProduct Snapshot)>> LoadAsync(
         BusinessLine businessLine,
         IReadOnlyCollection<long> productIds,

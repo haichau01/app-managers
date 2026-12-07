@@ -2,7 +2,7 @@ import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import type { OrderRequest } from '../sales/salesApi'
 import { useSalesCatalog } from '../sales/ui/salesQueries'
 
-/** Nút **Đơn** ở M25: các dòng của đơn. Tên sản phẩm lấy từ danh mục bán đã tải; đơn chỉ gửi mã sản phẩm. */
+/** Nút **Đơn** ở M25: các dòng của đơn. Tên hàng hoá lấy từ danh mục bán đã tải; đơn chỉ gửi mã hàng hoá. */
 export function OfflineOrderLines({ order }: { order: OrderRequest }) {
   const catalog = useSalesCatalog().data
   return (
@@ -14,7 +14,7 @@ export function OfflineOrderLines({ order }: { order: OrderRequest }) {
           return (
             // Dòng chưa lưu không có id; thứ tự dòng trong đơn không đổi nên dùng làm khoá được
             <li key={`${String(line.productId)}-${String(index)}`}>
-              {product?.name ?? `Sản phẩm #${String(line.productId)}`} ·{' '}
+              {product?.name ?? `Hàng hoá #${String(line.productId)}`} ·{' '}
               {formatDecimal(line.quantity)} × {formatMoney(line.unitPrice)}
               {line.note && <span className="note"> · {line.note}</span>}
             </li>

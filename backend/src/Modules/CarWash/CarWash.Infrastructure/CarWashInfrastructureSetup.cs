@@ -28,7 +28,7 @@ public static class CarWashInfrastructureSetup
         services.AddSingleton(new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly));
         // Hai máy ghi cùng lúc, kiểm tra trong code cùng qua: ràng buộc chặn lần sau, người dùng thấy câu như khi code chặn
         services.AddSingleton(new KnownConstraint("ux_categories_name_business_line_parent_id", CategoryErrors.NameTaken));
-        // Chỉ vi phạm khi xoá sản phẩm đã có trong đơn: thêm dòng đơn khoá sản phẩm và kiểm tra còn sản phẩm trước
+        // Chỉ vi phạm khi xoá hàng hoá đã có trong đơn: thêm dòng đơn khoá hàng hoá và kiểm tra còn hàng hoá trước
         services.AddSingleton(new KnownConstraint("fk_order_lines_product_id", ProductErrors.HasSales));
 
         services.AddSingleton(new KnownConstraint("ux_funds_name_business_line", CashbookErrors.FundNameTaken));

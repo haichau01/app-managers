@@ -10,7 +10,7 @@ using Npgsql;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Sản phẩm qua HTTP với PostgreSQL thật (M11; F05–F08). Các test trong lớp dùng chung cơ sở dữ liệu,
+/// Hàng hoá qua HTTP với PostgreSQL thật (M11; F05–F08). Các test trong lớp dùng chung cơ sở dữ liệu,
 /// nên mỗi test tạo thư mục riêng.
 /// </summary>
 public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
@@ -32,7 +32,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
     }
 
-    // NT01 (phần sản phẩm): tên, giá, giảm giá; 6.2: 100.000đ giảm 10% còn 90.000đ
+    // NT01 (phần hàng hoá): tên, giá, giảm giá; 6.2: 100.000đ giảm 10% còn 90.000đ
     [Fact]
     public async Task CreatedProductIsListedWithCodeAndDiscountedPrice()
     {
@@ -135,7 +135,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal("INVALID_DISCOUNT", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // Thiếu giá bán thì không được thành sản phẩm 0đ
+    // Thiếu giá bán thì không được thành hàng hoá 0đ
     [Fact]
     public async Task MissingSalePriceIsAValidationError()
     {
@@ -225,7 +225,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.True(listed.GetProperty("hasSales").GetBoolean());
     }
 
-    // Bảng 2.2: sản phẩm có giá vốn, chỉ chủ tiệm; gọi thẳng API cũng bị chặn
+    // Bảng 2.2: hàng hoá có giá vốn, chỉ chủ tiệm; gọi thẳng API cũng bị chặn
     [Fact]
     public async Task CashierCannotListOrCreateProducts()
     {
@@ -243,7 +243,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
     }
 
-    // Thêm sản phẩm cùng lúc xoá thư mục: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 của khoá ngoại
+    // Thêm hàng hoá cùng lúc xoá thư mục: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 của khoá ngoại
     [Fact]
     public async Task AddingAProductWhileDeletingItsCategoryNeverFailsWithAServerError()
     {
@@ -322,7 +322,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         return client;
     }
 
-    // Một đơn lưu tạm có một dòng hàng của sản phẩm này (mục 9.3)
+    // Một đơn lưu tạm có một dòng hàng của hàng hoá này (mục 9.3)
     private async Task InsertOrderLineAsync(long productId, long categoryId)
     {
         var key = Guid.NewGuid().ToString("N");

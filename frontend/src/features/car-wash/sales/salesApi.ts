@@ -15,7 +15,7 @@ export interface SalesCategory {
   readonly sortOrder: number
 }
 
-/** Sản phẩm đang bán ở M03, đúng `SalesProduct`. Không có giá vốn (NT20). */
+/** Hàng hoá đang bán ở M03, đúng `SalesProduct`. Không có giá vốn (NT20). */
 export interface SalesProduct {
   readonly id: number
   readonly code: string

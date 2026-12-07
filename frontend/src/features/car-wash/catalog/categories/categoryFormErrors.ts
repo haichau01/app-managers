@@ -26,12 +26,12 @@ export function categoryFormError(
   return { field, message }
 }
 
-/** M10: "Thư mục còn 5 sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục". Máy chủ gửi kèm số sản phẩm. */
+/** M10: "Thư mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục". Máy chủ gửi kèm số hàng hoá. */
 export function deleteErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.code === 'CATEGORY_HAS_PRODUCTS') {
     const productCount = error.problem.productCount
     if (typeof productCount === 'number') {
-      return `Thư mục còn ${String(productCount)} sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục`
+      return `Thư mục còn ${String(productCount)} hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục`
     }
   }
   return errorMessageOf(error)

@@ -50,7 +50,7 @@ describe('tạo đơn hàng', () => {
     expect(await screen.findByRole('link', { name: 'Xem đơn ›' })).toBeInTheDocument()
   })
 
-  it('sản phẩm nhập giá khi bán mở bảng nhập đơn giá thay vì thêm ngay', async () => {
+  it('hàng hoá nhập giá khi bán mở bảng nhập đơn giá thay vì thêm ngay', async () => {
     fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
     renderApp('CASHIER', '/orders/new')
 
@@ -58,22 +58,22 @@ describe('tạo đơn hàng', () => {
 
     const sheet = screen.getByRole('dialog', { name: 'Sửa chữa' })
     expect(within(sheet).getByLabelText(/Đơn giá/)).toBeInTheDocument()
-    expect(within(cart()).getByText('Chưa chọn sản phẩm/dịch vụ')).toBeInTheDocument()
+    expect(within(cart()).getByText('Chưa chọn hàng hoá/dịch vụ')).toBeInTheDocument()
   })
 
-  it('thu ngân không thấy nút thêm sản phẩm mới', async () => {
+  it('thu ngân không thấy nút thêm hàng hoá mới', async () => {
     fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
     renderApp('CASHIER', '/orders/new')
 
     await screen.findByRole('button', { name: 'Thêm Rửa xe máy' })
-    expect(screen.queryByRole('link', { name: '+ Thêm mới sản phẩm' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '+ Thêm mới hàng hoá' })).not.toBeInTheDocument()
   })
 
-  it('chủ tiệm thêm sản phẩm mới từ đơn thì có đường quay về đơn (F09)', async () => {
+  it('chủ tiệm thêm hàng hoá mới từ đơn thì có đường quay về đơn (F09)', async () => {
     fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
     renderApp('OWNER', '/orders/new')
 
-    expect(await screen.findByRole('link', { name: '+ Thêm mới sản phẩm' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: '+ Thêm mới hàng hoá' })).toHaveAttribute(
       'href',
       '/products/new?returnTo=%2Forders%2Fnew',
     )
@@ -151,7 +151,7 @@ describe('lưu tạm', () => {
     })
   })
 
-  it('giá vừa đổi thì báo và có nút tải lại sản phẩm', async () => {
+  it('giá vừa đổi thì báo và có nút tải lại hàng hoá', async () => {
     fakeApi({
       [catalogPath]: () => jsonResponse(200, catalog),
       [draftsPath]: () => problemResponse(409, 'PRICE_CHANGED'),
@@ -161,8 +161,8 @@ describe('lưu tạm', () => {
 
     fireEvent.click(within(cart()).getByRole('button', { name: 'Lưu tạm' }))
 
-    expect(await within(cart()).findByText(/Giá sản phẩm vừa đổi/)).toBeInTheDocument()
-    expect(within(cart()).getByRole('button', { name: 'Tải lại sản phẩm' })).toBeInTheDocument()
+    expect(await within(cart()).findByText(/Giá hàng hoá vừa đổi/)).toBeInTheDocument()
+    expect(within(cart()).getByRole('button', { name: 'Tải lại hàng hoá' })).toBeInTheDocument()
   })
 
   // 4.3 trường hợp 5: lần lưu đầu đã ghi mà không nhận phản hồi; Tải lại dùng id máy chủ gửi kèm

@@ -7,7 +7,7 @@ import type { CategorySummary } from '../categories/categoriesApi'
 import { useCategories } from '../categories/useCategories'
 import { productQueryKey, productsApi, productsQueryKey, type ProductSummary } from './productsApi'
 
-/** Mọi sản phẩm, kể cả ngừng bán; tìm và lọc làm ở máy (số sản phẩm của tiệm ít). */
+/** Mọi hàng hoá, kể cả ngừng bán; tìm và lọc làm ở máy (số hàng hoá của tiệm ít). */
 export function useProducts() {
   return useQuery({
     queryKey: productsQueryKey,
@@ -15,7 +15,7 @@ export function useProducts() {
   })
 }
 
-/** Sản phẩm theo `:productId` trên đường dẫn, đọc mới từ máy chủ để form sửa có giá trị mới nhất. */
+/** Hàng hoá theo `:productId` trên đường dẫn, đọc mới từ máy chủ để form sửa có giá trị mới nhất. */
 export function useProductFromRoute() {
   const { productId } = useParams()
   const id = Number(productId)
@@ -25,15 +25,15 @@ export function useProductFromRoute() {
   })
 }
 
-/** Ghi xong thì tải lại danh sách và từng sản phẩm, để mọi trang thấy giá, trạng thái mới. */
+/** Ghi xong thì tải lại danh sách và từng hàng hoá, để mọi trang thấy giá, trạng thái mới. */
 export function useRefreshProducts() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: productsQueryKey })
 }
 
-export const productNotFoundMessage = 'Không tìm thấy sản phẩm này. Có thể máy khác vừa xoá.'
+export const productNotFoundMessage = 'Không tìm thấy hàng hoá này. Có thể máy khác vừa xoá.'
 
-/** Sản phẩm và thư mục: danh sách, form M11 cần cả hai (tab thư mục, ô chọn thư mục, cảnh báo trùng tên). */
+/** Hàng hoá và thư mục: danh sách, form M11 cần cả hai (tab thư mục, ô chọn thư mục, cảnh báo trùng tên). */
 export interface Catalog {
   readonly products: readonly ProductSummary[]
   readonly categories: readonly CategorySummary[]

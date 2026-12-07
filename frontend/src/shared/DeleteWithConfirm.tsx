@@ -16,7 +16,7 @@ interface DeleteWithConfirmProps {
 }
 
 /**
- * Xoá hỏi xác nhận vì không lấy lại được. Máy chủ có thể chặn (thư mục còn sản phẩm, sản phẩm đã bán...);
+ * Xoá hỏi xác nhận vì không lấy lại được. Máy chủ có thể chặn (thư mục còn hàng hoá, hàng hoá đã bán...);
  * khi đó báo lý do ngay dưới nút.
  */
 export function DeleteWithConfirm({

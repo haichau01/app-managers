@@ -3,7 +3,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Catalog;
 
-/// <summary>Giá bán và giá sau giảm của sản phẩm (mục 5.2, 6.1 quy tắc 1).</summary>
+/// <summary>Giá bán và giá sau giảm của hàng hoá (mục 5.2, 6.1 quy tắc 1).</summary>
 public static class ProductPricing
 {
     public const long MaxSalePrice = 999_999_999;

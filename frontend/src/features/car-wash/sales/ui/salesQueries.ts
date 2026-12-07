@@ -17,7 +17,7 @@ import {
 } from '../salesApi'
 
 /**
- * Danh mục để bán ở M03. Đọc lại mỗi khi mở màn, để sản phẩm vừa thêm ở M11 hiện ngay (NT01, F09) và giá mới nhất
+ * Danh mục để bán ở M03. Đọc lại mỗi khi mở màn, để hàng hoá vừa thêm ở M11 hiện ngay (NT01, F09) và giá mới nhất
  * trước khi thêm vào đơn (6.1 quy tắc 11).
  */
 export function useSalesCatalog() {

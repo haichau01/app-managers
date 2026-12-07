@@ -16,11 +16,11 @@ import {
   type Catalog,
 } from './useProducts'
 
-/** M11: sửa sản phẩm. Đổi giá chỉ áp dụng cho đơn thêm từ bây giờ (B9). */
+/** M11: sửa hàng hoá. Đổi giá chỉ áp dụng cho đơn thêm từ bây giờ (B9). */
 export function ProductEditPage() {
   const productQuery = useProductFromRoute()
   const { state: catalogState, retry } = useCatalog()
-  // Form sửa cần sản phẩm (đọc mới) và danh sách thư mục, sản phẩm
+  // Form sửa cần hàng hoá (đọc mới) và danh sách thư mục, hàng hoá
   const state = combineScreenStates(
     queryScreenState(productQuery),
     catalogState,
@@ -32,8 +32,8 @@ export function ProductEditPage() {
 
   return (
     <>
-      <BackLink to=".." label="Sản phẩm" />
-      <PageHeading title="Sửa sản phẩm" />
+      <BackLink to=".." label="Hàng hoá" />
+      <PageHeading title="Sửa hàng hoá" />
       <ScreenStateView
         state={state}
         emptyMessage={productNotFoundMessage}

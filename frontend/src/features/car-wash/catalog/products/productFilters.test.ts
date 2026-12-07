@@ -57,7 +57,7 @@ const oldOil = product({ ...redOil, id: 4, code: 'SP000004', status: 'DISCONTINU
 const all = [package7, scooter, redOil, oldOil]
 const categories = [carWash, motorbike, oil]
 
-describe('lọc sản phẩm ở M11', () => {
+describe('lọc hàng hoá ở M11', () => {
   it('tìm theo tên không dấu, gõ có dấu hay không đều được', () => {
     const filter = { categoryId: null, status: 'ON_SALE' } as const
 
@@ -75,19 +75,19 @@ describe('lọc sản phẩm ở M11', () => {
     expect(found).toEqual([scooter])
   })
 
-  it('chọn thư mục cha thì gồm cả sản phẩm ở thư mục con (F39)', () => {
+  it('chọn thư mục cha thì gồm cả hàng hoá ở thư mục con (F39)', () => {
     const found = filterProducts(all, categories, { search: '', categoryId: 1, status: 'ON_SALE' })
 
     expect(found).toEqual([package7, scooter])
   })
 
-  it('chọn thư mục con thì chỉ sản phẩm của thư mục đó', () => {
+  it('chọn thư mục con thì chỉ hàng hoá của thư mục đó', () => {
     const found = filterProducts(all, categories, { search: '', categoryId: 11, status: 'ON_SALE' })
 
     expect(found).toEqual([scooter])
   })
 
-  it('lọc Ngừng bán chỉ hiện sản phẩm ngừng bán', () => {
+  it('lọc Ngừng bán chỉ hiện hàng hoá ngừng bán', () => {
     const found = filterProducts(all, categories, {
       search: '',
       categoryId: null,
@@ -107,7 +107,7 @@ describe('cảnh báo trùng tên (mục 5.2)', () => {
     expect(hasSameNameInCategory(all, { name: 'Trọn gói 7', categoryId: 2 })).toBe(false)
   })
 
-  it('không so với chính sản phẩm đang sửa', () => {
+  it('không so với chính hàng hoá đang sửa', () => {
     expect(hasSameNameInCategory(all, { id: 1, name: 'Trọn gói 7', categoryId: 1 })).toBe(false)
   })
 

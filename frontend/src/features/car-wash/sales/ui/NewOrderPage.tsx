@@ -226,7 +226,7 @@ interface ProductPickerProps {
   onOpenLine: (productId: number) => void
 }
 
-/** Tìm kiếm → tab thư mục cha → nút thư mục con → danh sách sản phẩm (M03). */
+/** Tìm kiếm → tab thư mục cha → nút thư mục con → danh sách hàng hoá (M03). */
 function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps) {
   const { user } = useSession()
   const [search, setSearch] = useState('')
@@ -246,7 +246,7 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
       <div className="search-field">
         <SearchIcon />
         <label className="visually-hidden" htmlFor="sales-search">
-          Tìm sản phẩm
+          Tìm hàng hoá
         </label>
         <input
           id="sales-search"
@@ -312,10 +312,10 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
       )}
       {products.length === 0 ? (
         <div className="screen-state">
-          <p>{search.trim() === '' ? 'Chưa có sản phẩm' : `Không tìm thấy "${search.trim()}"`}</p>
+          <p>{search.trim() === '' ? 'Chưa có hàng hoá' : `Không tìm thấy "${search.trim()}"`}</p>
         </div>
       ) : (
-        <ul className="sales-products" aria-label="Sản phẩm">
+        <ul className="sales-products" aria-label="Hàng hoá">
           {products.map((product) => (
             <SalesProductRow
               key={product.id}
@@ -333,7 +333,7 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
       )}
       {isOwner && (
         <Link className="button full-width" to={addProductLink}>
-          + Thêm mới sản phẩm
+          + Thêm mới hàng hoá
         </Link>
       )}
     </>
@@ -415,16 +415,16 @@ function StockQuantity({ stockQuantity, unit }: { stockQuantity: string; unit: s
   return <span className="note">{text}</span>
 }
 
-/** Thanh giỏ hàng cố định dưới (M03, điện thoại): số sản phẩm, tổng, Xem đơn. */
+/** Thanh giỏ hàng cố định dưới (M03, điện thoại): số hàng hoá, tổng, Xem đơn. */
 function CartBar({ draft }: { draft: DraftOrder }) {
-  // Đơn trống: thanh chỉ ghi 0 sản phẩm, 0đ, không giúp gì
+  // Đơn trống: thanh chỉ ghi 0 hàng hoá, 0đ, không giúp gì
   if (draft.lines.length === 0) {
     return null
   }
   const pricing = priceDraft(draft)
   return (
     <div className="cart-bar sticky-action">
-      <span>{draft.lines.length} sản phẩm</span>
+      <span>{draft.lines.length} hàng hoá</span>
       <span className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</span>
       <Link className="button-primary" to={cartPath}>
         Xem đơn ›

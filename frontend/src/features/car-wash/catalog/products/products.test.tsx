@@ -107,7 +107,7 @@ function typePageAndPressEnter(text: string) {
 }
 
 function productNames(): (string | null | undefined)[] {
-  const list = screen.getByRole('list', { name: 'Danh sách sản phẩm' })
+  const list = screen.getByRole('list', { name: 'Danh sách hàng hoá' })
   return within(list)
     .getAllByRole('listitem')
     .map((item) => item.querySelector('.product-name')?.textContent)
@@ -118,21 +118,21 @@ afterEach(() => {
 })
 
 // M11 (F05–F08)
-describe('danh sách sản phẩm', () => {
-  it('hiện sản phẩm đang bán với mã, giá sau giảm kèm giá gốc', async () => {
+describe('danh sách hàng hoá', () => {
+  it('hiện hàng hoá đang bán với mã, giá sau giảm kèm giá gốc', async () => {
     catalogApi()
     renderApp('OWNER', '/products')
 
-    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+    await screen.findByRole('list', { name: 'Danh sách hàng hoá' })
     expect(productNames()).toEqual(['Trọn gói 7', 'Tay ga', 'Nhớt Đỏ'])
     const item = screen.getByText('Trọn gói 7').closest('li')
     expect(item).toHaveTextContent('SP000004')
     expect(item).toHaveTextContent('90.000đ (gốc 100.000đ)')
   })
 
-  it('chia 50 sản phẩm mỗi trang, bấm Sau để xem phần còn lại', async () => {
+  it('chia 50 hàng hoá mỗi trang, bấm Sau để xem phần còn lại', async () => {
     const many = Array.from({ length: 51 }, (_, index) =>
-      product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
+      product({ id: index + 1, name: `Hàng hoá ${String(index + 1)}` }),
     )
     fakeApi({
       [`GET ${productsPath}`]: () => jsonResponse(200, many),
@@ -140,57 +140,57 @@ describe('danh sách sản phẩm', () => {
     })
     renderApp('OWNER', '/products')
 
-    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+    await screen.findByRole('list', { name: 'Danh sách hàng hoá' })
     expect(productNames()).toHaveLength(50)
     expect(pageInput()).toHaveValue('1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Sau' }))
 
-    expect(productNames()).toEqual(['Sản phẩm 51'])
-    expect(screen.getByText(/Đang xem/)).toHaveTextContent('Đang xem 51–51 trong 51 sản phẩm')
+    expect(productNames()).toEqual(['Hàng hoá 51'])
+    expect(screen.getByText(/Đang xem/)).toHaveTextContent('Đang xem 51–51 trong 51 hàng hoá')
     expect(screen.getByRole('button', { name: 'Sau' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Cuối' })).toBeDisabled()
   })
 
   it('nhảy tới trang đã chọn, về trang đầu, tới trang cuối', async () => {
     const many = Array.from({ length: 151 }, (_, index) =>
-      product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
+      product({ id: index + 1, name: `Hàng hoá ${String(index + 1)}` }),
     )
     fakeApi({
       [`GET ${productsPath}`]: () => jsonResponse(200, many),
       [`GET ${categoriesPath}`]: () => jsonResponse(200, [carWash]),
     })
     renderApp('OWNER', '/products')
-    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+    await screen.findByRole('list', { name: 'Danh sách hàng hoá' })
 
     typePageAndPressEnter('3')
-    expect(productNames()[0]).toBe('Sản phẩm 101')
+    expect(productNames()[0]).toBe('Hàng hoá 101')
 
     fireEvent.click(screen.getByRole('button', { name: 'Đầu' }))
-    expect(productNames()[0]).toBe('Sản phẩm 1')
+    expect(productNames()[0]).toBe('Hàng hoá 1')
     expect(screen.getByRole('button', { name: 'Trước' })).toBeDisabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Cuối' }))
-    expect(productNames()).toEqual(['Sản phẩm 151'])
+    expect(productNames()).toEqual(['Hàng hoá 151'])
   })
 
   it('gõ số trang quá lớn thì tới trang cuối, gõ chữ thì giữ trang đang xem', async () => {
     const many = Array.from({ length: 151 }, (_, index) =>
-      product({ id: index + 1, name: `Sản phẩm ${String(index + 1)}` }),
+      product({ id: index + 1, name: `Hàng hoá ${String(index + 1)}` }),
     )
     fakeApi({
       [`GET ${productsPath}`]: () => jsonResponse(200, many),
       [`GET ${categoriesPath}`]: () => jsonResponse(200, [carWash]),
     })
     renderApp('OWNER', '/products')
-    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+    await screen.findByRole('list', { name: 'Danh sách hàng hoá' })
 
     typePageAndPressEnter('99')
-    expect(productNames()).toEqual(['Sản phẩm 151'])
+    expect(productNames()).toEqual(['Hàng hoá 151'])
     expect(pageInput()).toHaveValue('4')
 
     typePageAndPressEnter('abc')
-    expect(productNames()).toEqual(['Sản phẩm 151'])
+    expect(productNames()).toEqual(['Hàng hoá 151'])
     expect(pageInput()).toHaveValue('4')
   })
 
@@ -198,10 +198,10 @@ describe('danh sách sản phẩm', () => {
     catalogApi()
     renderApp('OWNER', '/products?category=1')
 
-    await screen.findByRole('list', { name: 'Danh sách sản phẩm' })
+    await screen.findByRole('list', { name: 'Danh sách hàng hoá' })
     expect(productNames()).toEqual(['Trọn gói 7', 'Tay ga'])
     expect(screen.getByRole('button', { name: 'Rửa xe' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('link', { name: 'Thêm mới sản phẩm' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Thêm mới hàng hoá' })).toHaveAttribute(
       'href',
       '/products/new?category=1',
     )
@@ -219,32 +219,32 @@ describe('danh sách sản phẩm', () => {
     catalogApi()
     renderApp('OWNER', '/products')
 
-    fireEvent.change(await screen.findByLabelText('Tìm sản phẩm'), { target: { value: 'nhot' } })
+    fireEvent.change(await screen.findByLabelText('Tìm hàng hoá'), { target: { value: 'nhot' } })
     expect(productNames()).toEqual(['Nhớt Đỏ'])
 
     fireEvent.click(screen.getByRole('button', { name: 'Ngừng bán' }))
     expect(productNames()).toEqual(['Nhớt cũ'])
   })
 
-  it('tiệm có sản phẩm nhưng không có sản phẩm ngừng bán thì nói đúng như vậy', async () => {
+  it('tiệm có hàng hoá nhưng không có hàng hoá ngừng bán thì nói đúng như vậy', async () => {
     catalogApi({ [`GET ${productsPath}`]: () => jsonResponse(200, [package7, scooter]) })
     renderApp('OWNER', '/products?status=DISCONTINUED')
 
-    expect(await screen.findByText('Không có sản phẩm ngừng bán')).toBeInTheDocument()
+    expect(await screen.findByText('Không có hàng hoá ngừng bán')).toBeInTheDocument()
   })
 
-  it('chỉ còn sản phẩm ngừng bán thì tab Đang bán nói không có sản phẩm đang bán', async () => {
+  it('chỉ còn hàng hoá ngừng bán thì tab Đang bán nói không có hàng hoá đang bán', async () => {
     catalogApi({ [`GET ${productsPath}`]: () => jsonResponse(200, [oldOil]) })
     renderApp('OWNER', '/products')
 
-    expect(await screen.findByText('Không có sản phẩm đang bán')).toBeInTheDocument()
+    expect(await screen.findByText('Không có hàng hoá đang bán')).toBeInTheDocument()
   })
 
-  it('tiệm chưa có sản phẩm nào', async () => {
+  it('tiệm chưa có hàng hoá nào', async () => {
     catalogApi({ [`GET ${productsPath}`]: () => jsonResponse(200, []) })
     renderApp('OWNER', '/products')
 
-    expect(await screen.findByText('Chưa có sản phẩm')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có hàng hoá')).toBeInTheDocument()
   })
 
   it('thu ngân mở thì thấy không có quyền, không gọi API', async () => {
@@ -256,14 +256,14 @@ describe('danh sách sản phẩm', () => {
   })
 })
 
-describe('thêm sản phẩm', () => {
+describe('thêm hàng hoá', () => {
   it('gửi đủ các ô, xem trước giá sau giảm, lưu xong về danh sách', async () => {
     const fetchMock = catalogApi({
       [`POST ${productsPath}`]: () => jsonResponse(201, { id: 9, code: 'SP000009' }),
     })
     const router = renderApp('OWNER', '/products/new?category=2')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), {
       target: { value: 'Nhớt Xanh' },
     })
     fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '280.000' } })
@@ -299,7 +299,7 @@ describe('thêm sản phẩm', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Lưu' }))
 
-    expect(await screen.findByText('Nhập tên sản phẩm')).toBeInTheDocument()
+    expect(await screen.findByText('Nhập tên hàng hoá')).toBeInTheDocument()
     expect(screen.getByText('Nhập giá bán')).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalledWith(
       productsPath,
@@ -311,12 +311,12 @@ describe('thêm sản phẩm', () => {
     catalogApi()
     renderApp('OWNER', '/products/new?category=1')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), {
       target: { value: 'trọn gói 7' },
     })
 
     expect(
-      screen.getByText('Đã có sản phẩm cùng tên trong thư mục này. Vẫn lưu được.'),
+      screen.getByText('Đã có hàng hoá cùng tên trong thư mục này. Vẫn lưu được.'),
     ).toBeInTheDocument()
   })
 
@@ -333,16 +333,16 @@ describe('thêm sản phẩm', () => {
     catalogApi({ [`POST ${productsPath}`]: () => jsonResponse(201, { id: 9, code: 'SP000009' }) })
     const router = renderApp('OWNER', '/products/new?category=2')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), {
       target: { value: 'Nhớt Xanh' },
     })
     fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '280000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và thêm tiếp' }))
 
     expect(
-      await screen.findByText('Đã thêm SP000009 Nhớt Xanh. Nhập sản phẩm tiếp theo.'),
+      await screen.findByText('Đã thêm SP000009 Nhớt Xanh. Nhập hàng hoá tiếp theo.'),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText(/^Tên sản phẩm/)).toHaveValue('')
+    expect(screen.getByLabelText(/^Tên hàng hoá/)).toHaveValue('')
     expect(screen.getByLabelText(/^Thư mục/)).toHaveValue('2')
     expect(router.state.location.pathname).toBe('/products/new')
   })
@@ -351,7 +351,7 @@ describe('thêm sản phẩm', () => {
     catalogApi({ [`POST ${productsPath}`]: () => problemResponse(400, 'INVALID_DISCOUNT') })
     renderApp('OWNER', '/products/new?category=1')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), { target: { value: 'Vá vỏ' } })
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), { target: { value: 'Vá vỏ' } })
     fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '50000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
 
@@ -364,7 +364,7 @@ describe('thêm sản phẩm', () => {
     catalogApi()
     const router = renderApp('OWNER', '/products/new?category=1')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), {
       target: { value: 'Đang gõ' },
     })
     clickBackToProducts()
@@ -374,14 +374,14 @@ describe('thêm sản phẩm', () => {
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Ở lại' }))
     expect(router.state.location.pathname).toBe('/products/new')
-    expect(screen.getByLabelText(/^Tên sản phẩm/)).toHaveValue('Đang gõ')
+    expect(screen.getByLabelText(/^Tên hàng hoá/)).toHaveValue('Đang gõ')
   })
 
   it('lưu bị máy chủ từ chối thì thoát vẫn hỏi lại', async () => {
     catalogApi({ [`POST ${productsPath}`]: () => problemResponse(400, 'INVALID_DISCOUNT') })
     renderApp('OWNER', '/products/new?category=1')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), { target: { value: 'Vá vỏ' } })
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), { target: { value: 'Vá vỏ' } })
     fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '50000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
     await screen.findByText('Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ')
@@ -392,17 +392,17 @@ describe('thêm sản phẩm', () => {
     ).toBeInTheDocument()
   })
 
-  it('Lưu và thêm tiếp rồi gõ sản phẩm sau, thoát vẫn hỏi lại', async () => {
+  it('Lưu và thêm tiếp rồi gõ hàng hoá sau, thoát vẫn hỏi lại', async () => {
     catalogApi({ [`POST ${productsPath}`]: () => jsonResponse(201, { id: 9, code: 'SP000009' }) })
     renderApp('OWNER', '/products/new?category=2')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên sản phẩm/), {
+    fireEvent.change(await screen.findByLabelText(/^Tên hàng hoá/), {
       target: { value: 'Nhớt Xanh' },
     })
     fireEvent.change(screen.getByLabelText(/^Giá bán/), { target: { value: '280000' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và thêm tiếp' }))
-    await screen.findByText('Đã thêm SP000009 Nhớt Xanh. Nhập sản phẩm tiếp theo.')
-    fireEvent.change(screen.getByLabelText(/^Tên sản phẩm/), { target: { value: 'Nhớt Đỏ' } })
+    await screen.findByText('Đã thêm SP000009 Nhớt Xanh. Nhập hàng hoá tiếp theo.')
+    fireEvent.change(screen.getByLabelText(/^Tên hàng hoá/), { target: { value: 'Nhớt Đỏ' } })
     clickBackToProducts()
 
     expect(
@@ -411,15 +411,15 @@ describe('thêm sản phẩm', () => {
   })
 })
 
-/** Nút quay lại ở đầu trang; menu cũng có mục Sản phẩm. */
+/** Nút quay lại ở đầu trang; menu cũng có mục Hàng hoá. */
 function clickBackToProducts() {
   const backLink = screen
-    .getAllByRole('link', { name: 'Sản phẩm' })
+    .getAllByRole('link', { name: 'Hàng hoá' })
     .find((link) => link.classList.contains('back-link'))
   fireEvent.click(backLink ?? document.body)
 }
 
-describe('sửa và trang sản phẩm', () => {
+describe('sửa và trang hàng hoá', () => {
   it('chạm vào ô số thì chọn hết số cũ để gõ đè (8.3)', async () => {
     catalogApi({ [`GET ${productsPath}/6`]: () => jsonResponse(200, redOil) })
     renderApp('OWNER', '/products/6/edit')
@@ -467,7 +467,7 @@ describe('sửa và trang sản phẩm', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ngừng bán' }))
 
     expect(await screen.findByText('Đã ngừng bán.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Xoá sản phẩm' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xoá hàng hoá' })).not.toBeInTheDocument()
   })
 
   it('chưa có trong đơn thì xoá được sau khi hỏi lại', async () => {
@@ -477,9 +477,9 @@ describe('sửa và trang sản phẩm', () => {
     })
     const router = renderApp('OWNER', '/products/4')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá sản phẩm' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hàng hoá' }))
     const confirm = screen.getByRole('region', { name: 'Xác nhận xoá' })
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá sản phẩm' }))
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá hàng hoá' }))
 
     expect(await screen.findByText('Đã xoá SP000004 Trọn gói 7.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/products')
@@ -488,7 +488,7 @@ describe('sửa và trang sản phẩm', () => {
 
 // M11 công tắc theo dõi tồn kho (F44, T35)
 describe('theo dõi tồn kho', () => {
-  it('bật theo dõi thì mở phiếu tồn ban đầu của sản phẩm đó (M24)', async () => {
+  it('bật theo dõi thì mở phiếu tồn ban đầu của hàng hoá đó (M24)', async () => {
     let isTracked = false
     const fetchMock = catalogApi({
       [`GET ${productsPath}/6`]: () => jsonResponse(200, { ...redOil, isStockTracked: isTracked }),

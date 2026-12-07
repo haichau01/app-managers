@@ -9,7 +9,7 @@ export interface CategorySummary {
   readonly sortOrder: number
   /** Trạng thái ẩn của riêng thư mục này; thư mục cha ẩn không đổi giá trị này (T33). */
   readonly isHidden: boolean
-  /** Sản phẩm đang bán nằm trực tiếp trong thư mục, không gồm thư mục con. */
+  /** Hàng hoá đang bán nằm trực tiếp trong thư mục, không gồm thư mục con. */
   readonly onSaleProductCount: number
 }
 

@@ -14,7 +14,7 @@ public sealed record ProductDetails
     public const decimal MaxCostPrice = 99_999_999_999.9999m;
     private const decimal FourDecimalPlacesScale = 10_000m;
 
-    private const string NameDescription = "Tên sản phẩm";
+    private const string NameDescription = "Tên hàng hoá";
 
     private ProductDetails()
     {

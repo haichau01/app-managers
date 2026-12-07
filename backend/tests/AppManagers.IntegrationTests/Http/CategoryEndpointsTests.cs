@@ -137,7 +137,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Contains("DELETE_CATEGORY", await AuditActionsAsync(categoryId));
     }
 
-    // M10: "Thư mục còn 5 sản phẩm..."; sản phẩm ngừng bán cũng tính vì vẫn trỏ tới thư mục
+    // M10: "Thư mục còn 5 hàng hoá..."; hàng hoá ngừng bán cũng tính vì vẫn trỏ tới thư mục
     [Fact]
     public async Task CategoryWithProductsIsNotDeletedAndTellsHowMany()
     {
@@ -167,7 +167,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal("CATEGORY_HAS_CHILDREN", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // F04: đã từng bán thì chỉ ẩn được, kể cả khi đã chuyển hết sản phẩm đi
+    // F04: đã từng bán thì chỉ ẩn được, kể cả khi đã chuyển hết hàng hoá đi
     [Fact]
     public async Task CategoryThatWasSoldIsNotDeleted()
     {

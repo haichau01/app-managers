@@ -62,7 +62,7 @@ public sealed class OrderPricingTests
         Assert.Equal(QuantityRules.InvalidQuantityCode, error.Code);
     }
 
-    // TC F07: sản phẩm tắt số lượng lẻ, nhập 1,5 bị báo lỗi
+    // TC F07: hàng hoá tắt số lượng lẻ, nhập 1,5 bị báo lỗi
     [Fact]
     public void FractionalQuantityIsRejectedWhenTheProductDoesNotAllowIt()
     {

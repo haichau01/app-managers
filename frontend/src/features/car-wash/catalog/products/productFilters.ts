@@ -8,7 +8,7 @@ export function toUnaccentedLowercase(text: string): string {
 
 export interface ProductFilter {
   readonly search: string
-  /** Trống là mọi thư mục. Chọn thư mục cha thì gồm cả sản phẩm ở thư mục con (F39). */
+  /** Trống là mọi thư mục. Chọn thư mục cha thì gồm cả hàng hoá ở thư mục con (F39). */
   readonly categoryId: number | null
   readonly status: ProductStatus
 }

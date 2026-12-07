@@ -12,7 +12,7 @@ public static class CategoryErrors
     public const string HasProductsCode = "CATEGORY_HAS_PRODUCTS";
     public const string HasSalesCode = "CATEGORY_HAS_SALES";
 
-    /// <summary>Tên trường kèm theo lỗi <see cref="HasProductsCode"/>, để React ghép câu "Thư mục còn 5 sản phẩm".</summary>
+    /// <summary>Tên trường kèm theo lỗi <see cref="HasProductsCode"/>, để React ghép câu "Thư mục còn 5 hàng hoá".</summary>
     public const string ProductCountDetail = "productCount";
 
     public static BusinessRuleException NotFound() =>
@@ -37,7 +37,7 @@ public static class CategoryErrors
         new(
             BusinessRuleKind.Conflict,
             HasProductsCode,
-            $"Thư mục còn {productCount} sản phẩm. Hãy chuyển sản phẩm hoặc ẩn thư mục.",
+            $"Thư mục còn {productCount} hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục.",
             new Dictionary<string, object?> { [ProductCountDetail] = productCount });
 
     public static BusinessRuleException HasSales() =>

@@ -22,16 +22,16 @@ import { StockTrackingControl } from './StockTrackingControl'
 import { productNotFoundMessage, useProductFromRoute, useRefreshProducts } from './useProducts'
 import './products.css'
 
-/** M11, một sản phẩm: thông tin, Sửa, Ngừng bán/Bán lại, Xoá khi chưa có trong đơn nào (F06). */
+/** M11, một hàng hoá: thông tin, Sửa, Ngừng bán/Bán lại, Xoá khi chưa có trong đơn nào (F06). */
 export function ProductDetailPage() {
   const query = useProductFromRoute()
   const state = queryScreenState(query)
-  // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem sản phẩm nào
-  const title = state.kind === 'ready' ? `Sản phẩm: ${state.data.name}` : 'Sản phẩm'
+  // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem hàng hoá nào
+  const title = state.kind === 'ready' ? `Hàng hoá: ${state.data.name}` : 'Hàng hoá'
 
   return (
     <>
-      <BackLink to=".." label="Sản phẩm" />
+      <BackLink to=".." label="Hàng hoá" />
       <PageHeading title={title} />
       <ScreenStateView
         state={state}
@@ -60,10 +60,10 @@ function ProductDetail({ product }: { product: ProductSummary }) {
       {/* F06: đã có trong đơn thì chỉ ngừng bán. Xoá đặt trên các nút khác, xa nút chính Sửa ở cuối trang, để khó bấm nhầm (8.3) */}
       {!product.hasSales && (
         <DeleteWithConfirm
-          buttonLabel="Xoá sản phẩm"
+          buttonLabel="Xoá hàng hoá"
           question={
             <>
-              Xoá sản phẩm <strong>{product.name}</strong>? Không lấy lại được. Nếu chỉ muốn không
+              Xoá hàng hoá <strong>{product.name}</strong>? Không lấy lại được. Nếu chỉ muốn không
               bán nữa, hãy ngừng bán.
             </>
           }
@@ -172,7 +172,7 @@ function StatusControl({
         {labelWhileSending(change.isPending, isOnSale ? 'Ngừng bán' : 'Bán lại')}
       </button>
       <OfflineSaveNote isOnline={isOnline} />
-      <p className="note">Sản phẩm ngừng bán không hiện ở màn bán hàng, vẫn có trong báo cáo cũ.</p>
+      <p className="note">Hàng hoá ngừng bán không hiện ở màn bán hàng, vẫn có trong báo cáo cũ.</p>
       <p className="form-error" role="alert">
         {change.isError ? errorMessageOf(change.error) : ''}
       </p>

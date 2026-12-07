@@ -200,7 +200,7 @@ public sealed class OfflineCheckoutHandler(
 
     /// <summary>
     /// Đơn vướng trước khi tính tiền (gửi hộ, giờ bán, lỗi khác): tính số phải trả để M25 hiện đúng hai số (quy tắc 8). Không tính
-    /// được (sản phẩm đã xoá...) thì ghi 0; lúc ghi thành hoá đơn máy chủ vẫn tính lại.
+    /// được (hàng hoá đã xoá...) thì ghi 0; lúc ghi thành hoá đơn máy chủ vẫn tính lại.
     /// </summary>
     private async Task<long> ServerAmountAsync(CheckoutCommand checkout, CancellationToken transactionToken)
     {

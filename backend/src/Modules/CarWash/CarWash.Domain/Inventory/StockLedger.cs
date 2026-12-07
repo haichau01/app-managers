@@ -64,7 +64,7 @@ public static class StockLedger
     {
         if (!product.IsStockTracked)
         {
-            throw new InvalidOperationException($"Sản phẩm {product.Id} chưa theo dõi kho; nơi gọi phải kiểm tra trước (mục 6.6 quy tắc 4).");
+            throw new InvalidOperationException($"Hàng hoá {product.Id} chưa theo dõi kho; nơi gọi phải kiểm tra trước (mục 6.6 quy tắc 4).");
         }
 
         var stockAfter = product.StockQuantity + change;

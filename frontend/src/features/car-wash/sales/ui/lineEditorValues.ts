@@ -71,7 +71,7 @@ export function validateLine(
   if (!quantity.ok) {
     errors.quantity = quantity.message
   } else if (!line.allowsFractionalQuantity && !isWholeQuantity(quantity.quantity)) {
-    errors.quantity = 'Sản phẩm này chỉ bán số lượng nguyên'
+    errors.quantity = 'Hàng hoá này chỉ bán số lượng nguyên'
   }
 
   const unitPrice = unitPriceOf(line, values)
@@ -122,7 +122,7 @@ export function previewOf(
     : { discountedPrice: priced.discountedPrice, lineAmount: priced.lineAmount }
 }
 
-// Sản phẩm nhập giá khi bán lấy đơn giá người bán gõ; sản phẩm khác giữ đơn giá của dòng (6.1 quy tắc 11)
+// Hàng hoá nhập giá khi bán lấy đơn giá người bán gõ; hàng hoá khác giữ đơn giá của dòng (6.1 quy tắc 11)
 function unitPriceOf(line: DraftOrderLine, values: LineEditorValues): number {
   return line.requiresPriceAtSale ? Number(values.unitPriceDigits || '0') : line.unitPrice
 }

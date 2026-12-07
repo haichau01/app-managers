@@ -99,7 +99,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
         return true;
     }
 
-    /// <summary>Thư mục còn con thì không xoá (M10). Sản phẩm và hàng đã bán do use case kiểm tra.</summary>
+    /// <summary>Thư mục còn con thì không xoá (M10). Hàng hoá và hàng đã bán do use case kiểm tra.</summary>
     public Category GetDeletable(long categoryId)
     {
         var category = Get(categoryId);

@@ -6,7 +6,7 @@ interface ProductStatusFieldProps {
   onChange: (values: ProductFormValues) => void
 }
 
-/** Trạng thái khi thêm (F06); sản phẩm đã có thì đổi bằng nút Ngừng bán/Bán lại ở trang sản phẩm. */
+/** Trạng thái khi thêm (F06); hàng hoá đã có thì đổi bằng nút Ngừng bán/Bán lại ở trang hàng hoá. */
 export function ProductStatusField({ values, onChange }: ProductStatusFieldProps) {
   return (
     <fieldset className="product-status">

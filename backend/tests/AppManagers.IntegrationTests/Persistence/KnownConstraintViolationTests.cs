@@ -94,7 +94,7 @@ public sealed class KnownConstraintViolationTests(MigratedDatabaseFixture databa
         return productId;
     }
 
-    // Một đơn lưu tạm có một dòng hàng của sản phẩm này (mục 9.3), người tạo đơn là một thu ngân mới
+    // Một đơn lưu tạm có một dòng hàng của hàng hoá này (mục 9.3), người tạo đơn là một thu ngân mới
     private async Task InsertDraftOrderLineAsync(long productId, string code)
     {
         var username = $"cashier-{code}".ToLowerInvariant();

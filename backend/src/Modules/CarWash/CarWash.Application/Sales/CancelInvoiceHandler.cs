@@ -48,7 +48,7 @@ public sealed class CancelInvoiceHandler(
                 var invoice = await LockInvoiceAsync(orderId, transactionToken);
                 var collected = await debtReceipts.ListCollectedDebtsAsync(invoice.Id, transactionToken);
 
-                // Bậc 6: khoá sản phẩm của các dòng sẽ chép, rồi mới nạp
+                // Bậc 6: khoá hàng hoá của các dòng sẽ chép, rồi mới nạp
                 var productIds = invoice.Lines.Select(line => line.ProductId).Distinct().ToList();
                 await carWashLocks.LockProductsAsync(productIds, transactionToken);
                 var products = await soldProducts.LoadAsync(CurrentBusinessLine, productIds, transactionToken);

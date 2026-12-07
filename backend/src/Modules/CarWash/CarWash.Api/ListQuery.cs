@@ -13,7 +13,7 @@ internal static class ListQuery
     /// <summary>Đủ cho màn máy tính cao nhất (8.4).</summary>
     public const int MaxPageSize = 100;
 
-    /// <summary>Bằng độ dài tối đa của tên khách, tên sản phẩm.</summary>
+    /// <summary>Bằng độ dài tối đa của tên khách, tên hàng hoá.</summary>
     public const int MaxSearchLength = 100;
 
     public static readonly string PageRule = $"trang từ 1 đến {MaxPage}, mỗi trang 1 đến {MaxPageSize} dòng";

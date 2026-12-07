@@ -23,7 +23,7 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
         typeof(StockDocument), typeof(StockDocumentLine), typeof(StockMovement),
     ];
 
-    // Mã sản phẩm (SP) giữ nguyên vì sản phẩm được giữ
+    // Mã hàng hoá (SP) giữ nguyên vì hàng hoá được giữ
     public IReadOnlyList<string> CodePrefixes { get; } =
     [
         Order.OrderCodePrefix, Order.InvoiceCodePrefix,
@@ -54,7 +54,7 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
         var erasedRows = await CountAsync(cancellationToken);
 
         // Một câu cho mọi bảng: khoá ngoại giữa các bảng này không cản. Không CASCADE: bảng giữ lại
-        // (sản phẩm, khách...) mà trỏ tới bảng bị xoá thì PostgreSQL báo lỗi, không xoá lan sang.
+        // (hàng hoá, khách...) mà trỏ tới bảng bị xoá thì PostgreSQL báo lỗi, không xoá lan sang.
         // Không RESTART IDENTITY: id cũ còn trong nhật ký, dùng lại sẽ trỏ nhầm sang bản ghi mới
         var truncate = "TRUNCATE TABLE " + tables;
         await dbContext.Database.ExecuteSqlRawAsync(truncate, cancellationToken);

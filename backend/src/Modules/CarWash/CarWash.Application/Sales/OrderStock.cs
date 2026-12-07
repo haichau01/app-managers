@@ -9,7 +9,7 @@ namespace CarWash.Application.Sales;
 /// <summary>Kho đi theo hoá đơn (F44, mục 6.6): hoàn tất thì trừ, huỷ thì cộng lại đúng phần chính hoá đơn đó đã trừ.</summary>
 public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository products, IStockMovementRepository movements)
 {
-    /// <summary>Gọi sau khi đã khoá sản phẩm của các dòng và đã lưu hoá đơn để có id. Hàng không theo dõi kho thì bỏ qua.</summary>
+    /// <summary>Gọi sau khi đã khoá hàng hoá của các dòng và đã lưu hoá đơn để có id. Hàng không theo dõi kho thì bỏ qua.</summary>
     public async Task TakeOutAsync(Order invoice, CancellationToken transactionToken)
     {
         var productsById = await LoadAsync(invoice.Lines.Select(line => line.ProductId), transactionToken);
@@ -21,7 +21,7 @@ public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository
 
     /// <summary>
     /// Quy tắc 4: chỉ cộng lại biến động bán của hoá đơn này; dòng bán lúc chưa theo dõi kho không có biến động nên không đổi kho
-    /// (NT26). Hàng đang tắt theo dõi, hoặc bán từ lần theo dõi trước, thì không cộng. Khoá sản phẩm ở đây (bậc 6, sau khi đã khoá đơn).
+    /// (NT26). Hàng đang tắt theo dõi, hoặc bán từ lần theo dõi trước, thì không cộng. Khoá hàng hoá ở đây (bậc 6, sau khi đã khoá đơn).
     /// </summary>
     public async Task PutBackAsync(long orderId, DateTimeOffset now, CancellationToken transactionToken)
     {

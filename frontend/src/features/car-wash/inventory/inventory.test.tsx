@@ -90,7 +90,7 @@ describe('tồn kho', () => {
     )
   })
 
-  it('chưa có hàng theo dõi kho thì chỉ đường sang danh sách sản phẩm', async () => {
+  it('chưa có hàng theo dõi kho thì chỉ đường sang danh sách hàng hoá', async () => {
     fakeApi({
       [categoriesPath]: () => jsonResponse(200, [oilCategory]),
       [stockPath]: () => jsonResponse(200, stockPage([], 0)),
@@ -98,7 +98,7 @@ describe('tồn kho', () => {
     renderApp('OWNER', '/inventory')
 
     expect(await screen.findByText('Chưa có hàng nào theo dõi tồn kho')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Mở danh sách sản phẩm' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Mở danh sách hàng hoá' })).toHaveAttribute(
       'href',
       '/products',
     )

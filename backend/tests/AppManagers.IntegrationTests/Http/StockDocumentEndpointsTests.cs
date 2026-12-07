@@ -11,7 +11,7 @@ using static AppManagers.IntegrationTests.Http.SalesTestClient;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Phiếu nhập hàng, kiểm kho, tồn ban đầu (F45, F46, M24; mục 6.6) qua HTTP với PostgreSQL thật. Mỗi test dùng sản phẩm và
+/// Phiếu nhập hàng, kiểm kho, tồn ban đầu (F45, F46, M24; mục 6.6) qua HTTP với PostgreSQL thật. Mỗi test dùng hàng hoá và
 /// tài khoản riêng do <see cref="SalesTestClient.SetupAsync"/> tạo.
 /// </summary>
 public sealed class StockDocumentEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable

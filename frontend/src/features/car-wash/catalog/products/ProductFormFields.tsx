@@ -29,7 +29,7 @@ interface ProductFormFieldsProps {
   onChange: (values: ProductFormValues) => void
 }
 
-/** Các ô của form M11 theo thứ tự ở bố cục form; Ảnh (P3) chưa có. Bật, tắt theo dõi tồn kho ở trang sản phẩm. */
+/** Các ô của form M11 theo thứ tự ở bố cục form; Ảnh (P3) chưa có. Bật, tắt theo dõi tồn kho ở trang hàng hoá. */
 export function ProductFormFields({
   idPrefix,
   values,
@@ -47,7 +47,7 @@ export function ProductFormFields({
 
   return (
     <>
-      <RequiredField id={id('name')} label="Tên sản phẩm" error={errors.name}>
+      <RequiredField id={id('name')} label="Tên hàng hoá" error={errors.name}>
         {(describedBy) => (
           <>
             <input
@@ -68,7 +68,7 @@ export function ProductFormFields({
             {/* 5.2: trùng tên trong thư mục chỉ cảnh báo vàng, vẫn lưu được */}
             {hasSameName && (
               <p className="product-warning" role="status">
-                Đã có sản phẩm cùng tên trong thư mục này. Vẫn lưu được.
+                Đã có hàng hoá cùng tên trong thư mục này. Vẫn lưu được.
               </p>
             )}
           </>
@@ -209,7 +209,7 @@ interface CategoryFieldProps {
 // Giá trị của lựa chọn "chưa chọn"; select chỉ giữ chuỗi
 const noCategoryValue = ''
 
-/** Thư mục cha hoặc con đều đặt sản phẩm được (F39); con ghi kèm tên cha để phân biệt con trùng tên. */
+/** Thư mục cha hoặc con đều đặt hàng hoá được (F39); con ghi kèm tên cha để phân biệt con trùng tên. */
 function CategoryField({ id, categories, value, error, inputRef, onChange }: CategoryFieldProps) {
   const nameById = new Map(categories.map((category) => [category.id, category.name]))
   const labelOf = (category: CategorySummary) =>

@@ -49,7 +49,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Danh sách sản phẩm của M03: cả hàng cao từ 48 px, nút + 48 × 48 px (8.3) */
+/* Danh sách hàng hoá của M03: cả hàng cao từ 48 px, nút + 48 × 48 px (8.3) */
 .sales-products,
 .cart-lines {
   display: flex;
@@ -104,7 +104,7 @@ button.sales-product-details {
   font-size: 1.5rem;
 }
 
-/* Thanh giỏ hàng: số sản phẩm, tổng, Xem đơn (M03) */
+/* Thanh giỏ hàng: số hàng hoá, tổng, Xem đơn (M03) */
 .cart-bar {
   display: flex;
   flex-wrap: wrap;

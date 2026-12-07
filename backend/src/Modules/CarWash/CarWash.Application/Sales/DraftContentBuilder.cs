@@ -7,7 +7,7 @@ using CarWash.Domain.Sales;
 namespace CarWash.Application.Sales;
 
 /// <summary>
-/// Dựng nội dung đơn từ dữ liệu app gửi, dùng chung cho Lưu tạm và thanh toán: khoá và nạp sản phẩm (bậc 6), lấy giá theo
+/// Dựng nội dung đơn từ dữ liệu app gửi, dùng chung cho Lưu tạm và thanh toán: khoá và nạp hàng hoá (bậc 6), lấy giá theo
 /// 6.1 quy tắc 11, kiểm tra số lượng và ghi chú.
 /// </summary>
 public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProducts soldProducts)
@@ -84,7 +84,7 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
     }
 
     /// <summary>
-    /// Sản phẩm nhập giá khi bán dùng giá người bán nhập, kể cả khi sửa dòng đã lưu (6.1 quy tắc 1, M05). Sản phẩm khác theo
+    /// Hàng hoá nhập giá khi bán dùng giá người bán nhập, kể cả khi sửa dòng đã lưu (6.1 quy tắc 1, M05). Hàng hoá khác theo
     /// 6.1 quy tắc 11: giá lấy lúc thêm vào đơn. Dòng đã lưu giữ đơn giá đã lưu. Dòng mới lấy giá hiện tại; app đang hiện giá
     /// khác thì từ chối để người bán thấy giá mới trước khi lưu.
     /// </summary>

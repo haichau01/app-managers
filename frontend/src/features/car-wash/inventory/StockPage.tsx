@@ -145,7 +145,7 @@ function StockList({ filter }: { filter: StockListFilter }) {
       {/* Chưa có hàng nào theo dõi: bật ở M11 (M23, trạng thái riêng) */}
       {isUnfiltered && list.firstPage?.totalCount === 0 && (
         <Link className="button full-width" to={productsPath}>
-          Mở danh sách sản phẩm
+          Mở danh sách hàng hoá
         </Link>
       )}
       <PagedListFooter list={list} itemName="hàng" />

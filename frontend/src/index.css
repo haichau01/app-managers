@@ -525,7 +525,7 @@ select.text-input {
   }
 }
 
-/* Trang chi tiết trên máy tính: nhãn một cột, giá trị ngay bên cạnh như chi tiết sản phẩm;
+/* Trang chi tiết trên máy tính: nhãn một cột, giá trị ngay bên cạnh như chi tiết hàng hoá;
    để hai đầu hàng thì mắt phải đi xa mới ghép được nhãn với giá trị */
 @media (min-width: 1200px) {
   .fact-rows {

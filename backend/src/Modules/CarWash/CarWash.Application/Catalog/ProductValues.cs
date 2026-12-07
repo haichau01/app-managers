@@ -24,7 +24,7 @@ public static class DiscountTypes
     };
 }
 
-/// <summary>Trạng thái sản phẩm như API gửi và nhận (từ vựng, phần "Giá trị enum").</summary>
+/// <summary>Trạng thái hàng hoá như API gửi và nhận (từ vựng, phần "Giá trị enum").</summary>
 public static class ProductStatuses
 {
     public const string OnSale = "ON_SALE";

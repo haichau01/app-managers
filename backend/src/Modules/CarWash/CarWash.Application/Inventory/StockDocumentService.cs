@@ -48,7 +48,7 @@ public sealed class StockDocumentService(
                     return new StockDocumentResult(recorded.Id, recorded.Code);
                 }
 
-                // Bậc 6: khoá sản phẩm theo id rồi mới đọc tồn
+                // Bậc 6: khoá hàng hoá theo id rồi mới đọc tồn
                 var productIds = input.Lines.Select(line => line.ProductId).Distinct().ToList();
                 await carWashLocks.LockProductsAsync(productIds, transactionToken);
                 var productsById = await LoadProductsAsync(productIds, transactionToken);
@@ -108,7 +108,7 @@ public sealed class StockDocumentService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                // Bậc 4: phiếu kho rồi phiếu chi đi kèm; bậc 6: sản phẩm. Khoá xong mới đọc trạng thái (N33)
+                // Bậc 4: phiếu kho rồi phiếu chi đi kèm; bậc 6: hàng hoá. Khoá xong mới đọc trạng thái (N33)
                 await carWashLocks.LockStockDocumentAsync(stockDocumentId, transactionToken);
                 var document = await stockDocuments.FindForChangeAsync(stockDocumentId, transactionToken) ?? throw InventoryErrors.DocumentNotFound();
                 var voucherId = await fundEntries.FindIdByStockDocumentAsync(document.Id, transactionToken);

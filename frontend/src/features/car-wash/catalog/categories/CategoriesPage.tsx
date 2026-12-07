@@ -63,7 +63,7 @@ function CategoryListItem({ row }: { row: CategoryRow }) {
         >
           {category.name}
         </Link>
-        <span className="note">{category.onSaleProductCount} sản phẩm đang bán</span>
+        <span className="note">{category.onSaleProductCount} hàng hoá đang bán</span>
         {visibility !== 'VISIBLE' && (
           <span className="category-hidden">{visibilityLabels[visibility]}</span>
         )}

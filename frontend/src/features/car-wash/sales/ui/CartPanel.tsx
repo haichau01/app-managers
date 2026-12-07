@@ -81,7 +81,7 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
           ))}
         </ul>
       ) : (
-        <p className="screen-state">Chưa chọn sản phẩm/dịch vụ</p>
+        <p className="screen-state">Chưa chọn hàng hoá/dịch vụ</p>
       )}
       {showAddMore && (
         <Link className="button full-width" to={newOrderPath}>
@@ -187,7 +187,7 @@ function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps)
       {line.note && <span className="note cart-line-note">{line.note}</span>}
       {needsWholeQuantity(line) && (
         <span className="form-error cart-line-error">
-          Sản phẩm này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.
+          Hàng hoá này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.
         </span>
       )}
       <span className="cart-line-price">
@@ -235,7 +235,7 @@ function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps)
   )
 }
 
-/** Lỗi Lưu tạm, kèm cách làm tiếp: tải lại đơn khi máy khác vừa sửa, tải lại sản phẩm khi giá vừa đổi (M04). */
+/** Lỗi Lưu tạm, kèm cách làm tiếp: tải lại đơn khi máy khác vừa sửa, tải lại hàng hoá khi giá vừa đổi (M04). */
 interface SaveDraftErrorProps {
   error: Error | null
   draft: DraftOrder
@@ -282,7 +282,7 @@ function SaveDraftError({ error, draft, onReloaded }: SaveDraftErrorProps) {
             void queryClient.invalidateQueries({ queryKey: salesCatalogQueryKey })
           }}
         >
-          Tải lại sản phẩm
+          Tải lại hàng hoá
         </button>
       )}
       {code === 'ORDER_NOT_DRAFT' && (

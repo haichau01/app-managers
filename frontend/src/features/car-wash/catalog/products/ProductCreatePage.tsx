@@ -12,7 +12,7 @@ import { productsApi } from './productsApi'
 import { ProductStatusField } from './ProductStatusField'
 import { useCatalog, useRefreshProducts, type Catalog } from './useProducts'
 
-/** M11: Thêm mới sản phẩm (F05). Thư mục tự điền thư mục đang mở (5.2). */
+/** M11: Thêm mới hàng hoá (F05). Thư mục tự điền thư mục đang mở (5.2). */
 export function ProductCreatePage() {
   const { state, retry } = useCatalog()
   const [searchParams] = useSearchParams()
@@ -22,9 +22,9 @@ export function ProductCreatePage() {
       {opensFromOrder(searchParams) ? (
         <BackLink to={newOrderPath} label="Đơn đang nhập" />
       ) : (
-        <BackLink to=".." label="Sản phẩm" />
+        <BackLink to=".." label="Hàng hoá" />
       )}
-      <PageHeading title="Thêm mới sản phẩm" />
+      <PageHeading title="Thêm mới hàng hoá" />
       <ScreenStateView state={state} emptyMessage="" onRetry={retry}>
         {(catalog) => <ProductCreateForm catalog={catalog} />}
       </ScreenStateView>
@@ -53,7 +53,7 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
       save: async (values) => {
         const added = await create(values)
         const notice = { notice: `Đã thêm ${added}.` } satisfies NoticeState
-        // F09: mở từ M03 thì quay về đơn đang nhập; M03 đọc lại danh mục nên sản phẩm mới hiện ngay
+        // F09: mở từ M03 thì quay về đơn đang nhập; M03 đọc lại danh mục nên hàng hoá mới hiện ngay
         if (opensFromOrder(searchParams)) {
           await navigate(newOrderPath, { state: notice })
           return null
@@ -81,7 +81,7 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
   return (
     <>
       <p className="form-success" role="status">
-        {lastAdded && `Đã thêm ${lastAdded}. Nhập sản phẩm tiếp theo.`}
+        {lastAdded && `Đã thêm ${lastAdded}. Nhập hàng hoá tiếp theo.`}
       </p>
       <ProductForm
         idPrefix="new-product"

@@ -4,7 +4,7 @@ import { ProductDetailPage } from './ProductDetailPage'
 import { ProductEditPage } from './ProductEditPage'
 import { ProductsPage } from './ProductsPage'
 
-/** Trang con của M11; app gắn dưới đường dẫn của mục Sản phẩm. */
+/** Trang con của M11; app gắn dưới đường dẫn của mục Hàng hoá. */
 export const productsRoutes: RouteObject[] = [
   { index: true, element: <ProductsPage /> },
   { path: 'new', element: <ProductCreatePage /> },

@@ -42,8 +42,8 @@ public sealed record OrderDetail(
     long RemainingDebt);
 
 /// <summary>
-/// Một dòng đơn. Kiểu giảm là <see cref="LineDiscountTypes"/>. Hai công tắc của sản phẩm (đọc lúc xem) để M05 sửa đúng cách:
-/// sản phẩm nhập giá khi bán thì sửa được đơn giá, tắt số lượng lẻ thì chỉ nhận số nguyên.
+/// Một dòng đơn. Kiểu giảm là <see cref="LineDiscountTypes"/>. Hai công tắc của hàng hoá (đọc lúc xem) để M05 sửa đúng cách:
+/// hàng hoá nhập giá khi bán thì sửa được đơn giá, tắt số lượng lẻ thì chỉ nhận số nguyên.
 /// </summary>
 public sealed record OrderLineDetail(
     long Id,

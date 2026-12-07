@@ -13,7 +13,7 @@ interface RemovedLine {
 }
 
 /**
- * Mở M05 cho một dòng có sẵn hoặc một dòng mới của sản phẩm nhập giá khi bán (M03 nút +). Trả về bảng trượt và dải
+ * Mở M05 cho một dòng có sẵn hoặc một dòng mới của hàng hoá nhập giá khi bán (M03 nút +). Trả về bảng trượt và dải
  * Hoàn tác để trang đặt vào.
  */
 export function useLineEditing(): {

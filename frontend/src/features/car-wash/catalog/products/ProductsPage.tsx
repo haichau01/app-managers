@@ -20,15 +20,15 @@ const pageSearchParam = 'page'
 // Điện thoại: 50 dòng mỗi trang như M15, M21. Máy tính: vừa một màn, không cuộn
 const productsPerPageOnMobile = 50
 
-/** M11: tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → Thêm mới sản phẩm. */
+/** M11: tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → Thêm mới hàng hoá. */
 export function ProductsPage() {
   const { state, retry } = useCatalog()
   const [notice] = useNoticeFromPreviousPage()
 
   return (
     <>
-      {/* Máy tính: menu trên đã tô đậm "Sản phẩm", tab trình duyệt có tên trang, nhãn ô tìm nói "sản phẩm"; bỏ chữ tiêu đề cho gọn */}
-      <PageHeading title="Sản phẩm" className="visually-hidden-on-desktop" />
+      {/* Máy tính: menu trên đã tô đậm "Hàng hoá", tab trình duyệt có tên trang, nhãn ô tìm nói "hàng hoá"; bỏ chữ tiêu đề cho gọn */}
+      <PageHeading title="Hàng hoá" className="visually-hidden-on-desktop" />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
@@ -43,7 +43,7 @@ export function ProductsPage() {
 function ProductCatalog({ catalog }: { catalog: Catalog }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
-  // Thư mục, trạng thái trên đường dẫn: M10 mở M11 lọc sẵn, quay lại từ trang sản phẩm vẫn giữ lọc
+  // Thư mục, trạng thái trên đường dẫn: M10 mở M11 lọc sẵn, quay lại từ trang hàng hoá vẫn giữ lọc
   const categoryId = categoryIdParam(searchParams, catalog.categories)
   const status: ProductStatus =
     searchParams.get(statusSearchParam) === 'DISCONTINUED' ? 'DISCONTINUED' : 'ON_SALE'
@@ -54,7 +54,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
   })
   const { rows: productsPerPage, listRef } = useRowsThatFitScreen(productsPerPageOnMobile)
   const totalPages = Math.max(1, Math.ceil(visible.length / productsPerPage))
-  // Trang trên đường dẫn để quay lại từ trang sản phẩm vẫn đúng trang; số lạ thì về trang gần nhất
+  // Trang trên đường dẫn để quay lại từ trang hàng hoá vẫn đúng trang; số lạ thì về trang gần nhất
   const page = Math.min(Math.max(1, Number(searchParams.get(pageSearchParam)) || 1), totalPages)
   const pageProducts = visible.slice((page - 1) * productsPerPage, page * productsPerPage)
 
@@ -84,7 +84,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
         <input
           className="text-input"
           type="search"
-          aria-label="Tìm sản phẩm"
+          aria-label="Tìm hàng hoá"
           value={search}
           placeholder="Tên hoặc mã, gõ không dấu cũng được"
           autoComplete="off"
@@ -134,7 +134,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
         page={page}
         pageSize={productsPerPage}
         totalItems={visible.length}
-        itemName="sản phẩm"
+        itemName="hàng hoá"
         onChange={changePage}
       />
       {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), cùng hàng ô tìm trên máy tính; tự điền thư mục đang mở (5.2) */}
@@ -145,7 +145,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
           search: categoryId === null ? '' : `${categorySearchParam}=${String(categoryId)}`,
         }}
       >
-        Thêm mới sản phẩm
+        Thêm mới hàng hoá
       </Link>
     </div>
   )
@@ -164,12 +164,12 @@ function emptyMessageOf({
   hasAnyProduct,
 }: EmptyListContext): string {
   if (isSearchedOrInCategory) {
-    return 'Không có sản phẩm nào khớp. Thử bỏ bớt điều kiện lọc.'
+    return 'Không có hàng hoá nào khớp. Thử bỏ bớt điều kiện lọc.'
   }
   if (!hasAnyProduct) {
-    return 'Chưa có sản phẩm'
+    return 'Chưa có hàng hoá'
   }
-  return status === 'DISCONTINUED' ? 'Không có sản phẩm ngừng bán' : 'Không có sản phẩm đang bán'
+  return status === 'DISCONTINUED' ? 'Không có hàng hoá ngừng bán' : 'Không có hàng hoá đang bán'
 }
 
 interface ProductListProps {
@@ -188,7 +188,7 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
   const nameById = new Map(categories.map((category) => [category.id, category.name]))
 
   return (
-    <ul ref={listRef} className="product-list" aria-label="Danh sách sản phẩm">
+    <ul ref={listRef} className="product-list" aria-label="Danh sách hàng hoá">
       {products.map((product) => (
         <li key={product.id}>
           <Link className="product-item" to={String(product.id)}>

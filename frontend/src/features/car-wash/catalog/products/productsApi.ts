@@ -3,7 +3,7 @@ import { httpClient } from '../../../../shared/api/httpClient'
 export type DiscountType = 'AMOUNT' | 'PERCENT'
 export type ProductStatus = 'ON_SALE' | 'DISCONTINUED'
 
-/** Một sản phẩm ở M11, đúng `ProductSummary` của `/api/car-wash/products`. Có giá vốn nên chỉ chủ tiệm nhận. */
+/** Một hàng hoá ở M11, đúng `ProductSummary` của `/api/car-wash/products`. Có giá vốn nên chỉ chủ tiệm nhận. */
 export interface ProductSummary {
   readonly id: number
   readonly code: string
@@ -64,7 +64,7 @@ function productPath(productId: number, action = ''): string {
   return `${basePath}/${String(productId)}${action}`
 }
 
-/** API sản phẩm (M11; F05–F08). Chỉ chủ tiệm. */
+/** API hàng hoá (M11; F05–F08). Chỉ chủ tiệm. */
 export const productsApi = {
   list(signal?: AbortSignal): Promise<readonly ProductSummary[]> {
     return httpClient.get<readonly ProductSummary[]>(basePath, signal)

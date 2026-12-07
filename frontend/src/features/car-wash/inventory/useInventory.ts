@@ -40,7 +40,7 @@ export function useStockDocument(stockDocumentId: number) {
   })
 }
 
-/** Ghi hay huỷ phiếu kho thì tồn, giá vốn, sản phẩm và quỹ (phiếu chi đi kèm) đều đổi: tải lại cả ba. */
+/** Ghi hay huỷ phiếu kho thì tồn, giá vốn, hàng hoá và quỹ (phiếu chi đi kèm) đều đổi: tải lại cả ba. */
 export function useRefreshInventory() {
   const queryClient = useQueryClient()
   const refreshFundEntries = useRefreshFundEntries()

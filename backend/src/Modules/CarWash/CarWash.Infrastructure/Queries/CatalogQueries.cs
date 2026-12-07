@@ -33,7 +33,7 @@ internal sealed class CatalogQueries(AppDbContext dbContext) : ICatalogQueries
             line => line.CategoryId == categoryId || line.ParentCategoryId == categoryId,
             cancellationToken);
 
-    // Tra chỉ mục dòng đơn theo từng sản phẩm, không đọc cả bảng dòng đơn vốn lớn dần theo số hoá đơn
+    // Tra chỉ mục dòng đơn theo từng hàng hoá, không đọc cả bảng dòng đơn vốn lớn dần theo số hoá đơn
     public async Task<IReadOnlySet<long>> ListProductIdsWithSalesAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
         (await dbContext.Set<Product>()
             .Where(product => dbContext.Set<Category>()

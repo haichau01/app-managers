@@ -361,7 +361,7 @@ describe('chi tiết và huỷ hoá đơn', () => {
     expect(await screen.findByRole('heading', { name: 'Đơn DH000009' })).toBeInTheDocument()
   })
 
-  it('Huỷ và tạo lại bắt sửa số lượng lẻ khi sản phẩm nay chỉ bán số nguyên', async () => {
+  it('Huỷ và tạo lại bắt sửa số lượng lẻ khi hàng hoá nay chỉ bán số nguyên', async () => {
     const fractionalLine = { ...savedLine, quantity: '5.5', allowsFractionalQuantity: false }
     const recreated = orderDetail({ id: 9, orderCode: 'DH000009', lines: [fractionalLine] })
     fakeApi({
@@ -377,7 +377,7 @@ describe('chi tiết và huỷ hoá đơn', () => {
     fireEvent.click(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' }))
 
     expect(
-      await screen.findByText('Sản phẩm này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.'),
+      await screen.findByText('Hàng hoá này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thanh toán' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Lưu tạm' })).toBeDisabled()

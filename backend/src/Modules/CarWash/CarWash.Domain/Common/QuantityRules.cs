@@ -12,7 +12,7 @@ public static class QuantityRules
     // Tối đa 3 số lẻ: nhân với số này mà còn phần lẻ là quá
     private const decimal ThreeDecimalPlacesScale = 1_000m;
 
-    /// <summary>Lớn hơn 0, tối đa 9.999,999, tối đa 3 số lẻ; sản phẩm tắt số lượng lẻ thì phải nguyên (F07).</summary>
+    /// <summary>Lớn hơn 0, tối đa 9.999,999, tối đa 3 số lẻ; hàng hoá tắt số lượng lẻ thì phải nguyên (F07).</summary>
     public static void RequireValid(decimal quantity, bool allowsFractionalQuantity, string productName)
     {
         if (quantity <= 0)

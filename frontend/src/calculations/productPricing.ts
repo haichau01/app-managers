@@ -1,6 +1,6 @@
 import { parseScaledDecimal, roundedDivision } from './money'
 
-/** Giảm giá mặc định của sản phẩm (mục 5.2): số đồng, hoặc phần trăm dạng chuỗi tối đa 2 số lẻ như JSON của API. */
+/** Giảm giá mặc định của hàng hoá (mục 5.2): số đồng, hoặc phần trăm dạng chuỗi tối đa 2 số lẻ như JSON của API. */
 export type ProductDiscount =
   { type: 'AMOUNT'; amount: bigint } | { type: 'PERCENT'; percent: string }
 

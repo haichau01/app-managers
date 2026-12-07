@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AppManagers.IntegrationTests.Http;
 
-/// <summary>Đăng nhập và tạo thư mục, sản phẩm, đơn qua API cho các test bán hàng; mỗi lần gọi đặt tên riêng.</summary>
+/// <summary>Đăng nhập và tạo thư mục, hàng hoá, đơn qua API cho các test bán hàng; mỗi lần gọi đặt tên riêng.</summary>
 internal sealed class SalesTestClient(WebApplicationFactory<Program> app, AuthTestServices auth, string connectionString)
 {
     public const string DraftsPath = "/api/car-wash/orders/drafts";
@@ -113,7 +113,7 @@ internal sealed class SalesTestClient(WebApplicationFactory<Program> app, AuthTe
         return await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Sản phẩm của đơn mẫu 6.2, quỹ tiền mặt với hình thức Tiền mặt, một tài khoản với hình thức Chuyển khoản.</summary>
+    /// <summary>Hàng hoá của đơn mẫu 6.2, quỹ tiền mặt với hình thức Tiền mặt, một tài khoản với hình thức Chuyển khoản.</summary>
     public async Task<Setup> SetupAsync(ApiTestClient owner)
     {
         await CarWashTestData.EnsureCashFundAsync(connectionString);

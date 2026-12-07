@@ -4,7 +4,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Domain.Catalog;
 
-/// <summary>Sản phẩm hoặc dịch vụ (mục 9.3, san_pham). Tồn và giá vốn của hàng đang theo dõi kho chỉ đổi qua Inventory.StockLedger.</summary>
+/// <summary>Hàng hoá hoặc dịch vụ (mục 9.3, san_pham). Tồn và giá vốn của hàng đang theo dõi kho chỉ đổi qua Inventory.StockLedger.</summary>
 public sealed class Product
 {
     /// <summary>Loại mã trong bảng counters: SP000001 (F06).</summary>
@@ -15,7 +15,7 @@ public sealed class Product
     }
 
     /// <summary>
-    /// Sản phẩm mới, chưa có ảnh (P3), chưa theo dõi kho (giai đoạn 3, T15, T35).
+    /// Hàng hoá mới, chưa có ảnh (P3), chưa theo dõi kho (giai đoạn 3, T15, T35).
     /// Tên không dấu tự tính từ tên (mục 9.3, ten_khong_dau).
     /// </summary>
     public static Product Create(string code, ProductDetails details, ProductStatus status, DateTimeOffset now)
@@ -163,5 +163,5 @@ public sealed class Product
     }
 
     private static InvalidOperationException MissingDiscountValue() =>
-        new("Sản phẩm có kiểu giảm nhưng thiếu mức giảm; ràng buộc cơ sở dữ liệu lẽ ra đã chặn.");
+        new("Hàng hoá có kiểu giảm nhưng thiếu mức giảm; ràng buộc cơ sở dữ liệu lẽ ra đã chặn.");
 }

@@ -5,7 +5,7 @@ interface PaginationProps {
   page: number
   pageSize: number
   totalItems: number
-  /** Tên thứ đang đếm, như "sản phẩm", cho câu "Đang xem 1–50 trong 120 sản phẩm". */
+  /** Tên thứ đang đếm, như "hàng hoá", cho câu "Đang xem 1–50 trong 120 hàng hoá". */
   itemName: string
   onChange: (page: number) => void
 }

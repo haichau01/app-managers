@@ -332,7 +332,7 @@ function ProductAdder({ products, hasAnyTrackedProduct, error, onAdd }: ProductA
   if (!hasAnyTrackedProduct) {
     return (
       <p className="form-error" role="alert">
-        Chưa có hàng nào theo dõi tồn kho. Bật theo dõi ở <Link to="/products">sản phẩm</Link>{' '}
+        Chưa có hàng nào theo dõi tồn kho. Bật theo dõi ở <Link to="/products">hàng hoá</Link>{' '}
         trước.
       </p>
     )

@@ -62,7 +62,7 @@ function emptyDraft(): DraftOrder {
 }
 
 describe('draftOrderReducer', () => {
-  it('thêm sản phẩm áp giảm giá mặc định (4.2)', () => {
+  it('thêm hàng hoá áp giảm giá mặc định (4.2)', () => {
     const draft = draftOrderReducer(emptyDraft(), {
       type: 'addProduct',
       product: package7,
@@ -86,7 +86,7 @@ describe('draftOrderReducer', () => {
     expect(draft.lines[0]?.quantity).toBe('6.5')
   })
 
-  it('sản phẩm nhập giá khi bán luôn tạo dòng mới (F08)', () => {
+  it('hàng hoá nhập giá khi bán luôn tạo dòng mới (F08)', () => {
     let draft = draftOrderReducer(emptyDraft(), {
       type: 'addProduct',
       product: extraWork,

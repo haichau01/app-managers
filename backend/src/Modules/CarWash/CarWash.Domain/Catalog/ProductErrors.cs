@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Catalog;
 
-/// <summary>Mã lỗi sản phẩm (.claude/glossary.md), câu báo theo mục 5.2 và M11.</summary>
+/// <summary>Mã lỗi hàng hoá (.claude/glossary.md), câu báo theo mục 5.2 và M11.</summary>
 public static class ProductErrors
 {
     public const string NotFoundCode = "PRODUCT_NOT_FOUND";
@@ -16,7 +16,7 @@ public static class ProductErrors
         new(BusinessRuleKind.Conflict, StockNotEmptyCode, "Chỉ tắt theo dõi kho khi tồn bằng 0. Hãy kiểm kho trước.");
 
     public static BusinessRuleException NotFound() =>
-        new(BusinessRuleKind.NotFound, NotFoundCode, "Không có sản phẩm này. Có thể máy khác vừa xoá.");
+        new(BusinessRuleKind.NotFound, NotFoundCode, "Không có hàng hoá này. Có thể máy khác vừa xoá.");
 
     public static BusinessRuleException SalePriceOutOfRange() =>
         new(BusinessRuleKind.Invalid, InvalidPriceCode, "Giá bán phải là số nguyên từ 0 đến 999.999.999.");
@@ -37,5 +37,5 @@ public static class ProductErrors
         new(BusinessRuleKind.Invalid, InvalidUnitCode, $"Đơn vị tối đa {maxLength} ký tự.");
 
     public static BusinessRuleException HasSales() =>
-        new(BusinessRuleKind.Conflict, HasSalesCode, "Sản phẩm đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được.");
+        new(BusinessRuleKind.Conflict, HasSalesCode, "Hàng hoá đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được.");
 }

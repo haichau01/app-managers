@@ -1,4 +1,4 @@
-// Tạo dữ liệu mẫu trên BỘ THỬ để xem mọi màn hình có số liệu: thư mục 2 cấp, sản phẩm, kho, khách nợ, đơn 7 ngày qua,
+// Tạo dữ liệu mẫu trên BỘ THỬ để xem mọi màn hình có số liệu: thư mục 2 cấp, hàng hoá, kho, khách nợ, đơn 7 ngày qua,
 // đơn lưu tạm, hoá đơn huỷ, đơn chờ xử lý (M25), thu nợ, phiếu quỹ, thu ngân.
 // Chỉ gọi API như app thật, nên máy chủ tự tính tiền, kho, nợ và quỹ theo đúng quy tắc.
 // Đơn những ngày trước gửi như đơn bán khi mất mạng (mục 4.10), vì đơn trực tuyến luôn lấy giờ máy chủ.
@@ -81,7 +81,7 @@ function vietnamTime(daysAgo, hour, minute) {
 
 // ---------- Đơn hàng ----------
 
-// line: [sản phẩm, số lượng, giảm mỗi đơn vị (VNĐ)]. Chỉ dùng số tròn để tự tính được số phải trả như máy chủ (6.1).
+// line: [hàng hoá, số lượng, giảm mỗi đơn vị (VNĐ)]. Chỉ dùng số tròn để tự tính được số phải trả như máy chủ (6.1).
 function orderBody(lines, customer = {}) {
   return {
     clientOrderId: randomUUID(),
@@ -163,7 +163,7 @@ async function main() {
   console.log(`Tiệm: ${shopName} tại ${baseUrl}`)
   const catalogBefore = await owner.get('/api/car-wash/sales/catalog')
   if (catalogBefore.products.some((product) => product.name === 'Nước hoa treo xe')) {
-    throw new Error('Đã có dữ liệu mẫu (sản phẩm "Nước hoa treo xe"). Không chạy lại.')
+    throw new Error('Đã có dữ liệu mẫu (hàng hoá "Nước hoa treo xe"). Không chạy lại.')
   }
   if (
     process.env.SEED_CONFIRM !== 'yes' &&
@@ -213,7 +213,7 @@ async function main() {
   await owner.post(`${api}/categories`, { name: 'Gạt mưa', parentId: categoryId('Phụ tùng') })
   console.log('✓ Thư mục con')
 
-  // --- Sản phẩm (M11): [thư mục, tên, giá bán, đơn vị, giá vốn, giảm giá, theo dõi kho] ---
+  // --- Hàng hoá (M11): [thư mục, tên, giá bán, đơn vị, giá vốn, giảm giá, theo dõi kho] ---
   const newProducts = [
     [categoryId('Nước hoa'), 'Nước hoa treo xe', 150_000, 'chai', null, null, true],
     [
@@ -274,12 +274,12 @@ async function main() {
     status: 'ON_SALE',
   })
   await owner.post(`${api}/products/${stopped.id}/discontinue`)
-  console.log('✓ Sản phẩm, một sản phẩm ngừng bán')
+  console.log('✓ Hàng hoá, một hàng hoá ngừng bán')
 
   const catalog = await owner.get(`${api}/sales/catalog`)
   const product = (name) => {
     const found = catalog.products.find((item) => item.name === name)
-    if (!found) throw new Error(`Không thấy sản phẩm "${name}" trong danh mục bán.`)
+    if (!found) throw new Error(`Không thấy hàng hoá "${name}" trong danh mục bán.`)
     return found
   }
 

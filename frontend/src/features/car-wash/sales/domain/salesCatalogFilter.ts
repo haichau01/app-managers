@@ -24,7 +24,7 @@ export function childCategories(catalog: SalesCatalog, parentId: number | null):
 }
 
 /**
- * Sản phẩm hiện ở M03. Đang tìm thì tìm trong mọi thư mục theo tên không dấu hoặc mã, không phân biệt hoa thường (F10);
+ * Hàng hoá hiện ở M03. Đang tìm thì tìm trong mọi thư mục theo tên không dấu hoặc mã, không phân biệt hoa thường (F10);
  * không tìm thì theo thư mục đang chọn, thư mục cha gồm cả các con (F39).
  */
 export function visibleProducts(

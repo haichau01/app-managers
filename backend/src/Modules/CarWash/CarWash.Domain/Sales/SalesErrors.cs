@@ -41,7 +41,7 @@ public static class SalesErrors
     /// <summary>Dữ liệu kèm lỗi <see cref="OrderNotDraftCode"/>: trạng thái mới, để app báo đúng (4.3, N32).</summary>
     public const string StatusDetail = "status";
 
-    /// <summary>Dữ liệu kèm lỗi <see cref="PriceChangedCode"/>: sản phẩm vừa đổi giá.</summary>
+    /// <summary>Dữ liệu kèm lỗi <see cref="PriceChangedCode"/>: hàng hoá vừa đổi giá.</summary>
     public const string ProductIdDetail = "productId";
 
     /// <summary>Tên trường kèm lỗi <see cref="PaymentShortCode"/>: số tiền còn thiếu.</summary>
@@ -82,7 +82,7 @@ public static class SalesErrors
         new(BusinessRuleKind.Conflict, DebtorInactiveCode, "Khách này đã ngừng dùng, không ghi nợ được.");
 
     public static BusinessRuleException OrderEmpty() =>
-        new(BusinessRuleKind.Invalid, OrderEmptyCode, "Chưa chọn sản phẩm/dịch vụ.");
+        new(BusinessRuleKind.Invalid, OrderEmptyCode, "Chưa chọn hàng hoá/dịch vụ.");
 
     public static BusinessRuleException InvalidCancelReason() =>
         new(BusinessRuleKind.Invalid, InvalidCancelReasonCode, "Lý do huỷ hoá đơn từ 3 đến 200 ký tự.");
@@ -116,7 +116,7 @@ public static class SalesErrors
         new(
             BusinessRuleKind.Conflict,
             PriceChangedCode,
-            "Giá sản phẩm vừa đổi. Tải lại danh sách sản phẩm rồi kiểm tra đơn.",
+            "Giá hàng hoá vừa đổi. Tải lại danh sách hàng hoá rồi kiểm tra đơn.",
             new Dictionary<string, object?> { [ProductIdDetail] = productId });
 
     public static BusinessRuleException InvalidClientOrderId() =>

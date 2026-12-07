@@ -4,7 +4,7 @@ namespace CarWash.Application.Sales;
 /// Một dòng của đơn đang nhập như app gửi. <see cref="LineId"/> có khi dòng đã lưu trên máy chủ: dòng đó giữ đơn giá đã lưu
 /// (6.1 quy tắc 11). Kiểu giảm là <see cref="LineDiscountTypes"/> hoặc trống; Api đã kiểm tra kiểu và trường đi kèm.
 /// </summary>
-/// <param name="UnitPrice">Đơn giá app đang hiện. Sản phẩm nhập giá khi bán: giá người bán nhập.</param>
+/// <param name="UnitPrice">Đơn giá app đang hiện. Hàng hoá nhập giá khi bán: giá người bán nhập.</param>
 public sealed record DraftLineInput(
     long? LineId,
     long ProductId,
