@@ -3,7 +3,8 @@
 // Chỉ gọi API như app thật, nên máy chủ tự tính tiền, kho, nợ và quỹ theo đúng quy tắc.
 // Đơn những ngày trước gửi như đơn bán khi mất mạng (mục 4.10), vì đơn trực tuyến luôn lấy giờ máy chủ.
 //
-// Chạy ở thư mục gốc repo, sau khi lấy chứng chỉ gốc của bộ thử thành caddy-root.crt (xem .claude/CLAUDE.md):
+// Chạy ở thư mục gốc repo, sau khi lấy chứng chỉ gốc của bộ thử:
+//   docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt
 //   $env:NODE_EXTRA_CA_CERTS = "caddy-root.crt"; node scripts/seed-demo-data.mjs [địa chỉ, mặc định https://localhost:8443]
 // Hỏi tên đăng nhập, mật khẩu chủ tiệm (hoặc đặt OWNER_USERNAME, OWNER_PASSWORD). Chạy một lần trên dữ liệu thử.
 import { randomUUID } from 'node:crypto'
