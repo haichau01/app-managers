@@ -161,7 +161,7 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
               </button>
             )}
             <Link to={productReportPath({ ...context, ...wholeCategory(row.categoryId) })}>
-              {row.name} ›
+              {row.name}&nbsp;›
             </Link>
           </span>
         </th>
@@ -183,7 +183,7 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
                     parentCategoryId: row.categoryId,
                   })}
                 >
-                  {child.name} ›
+                  {child.name}&nbsp;›
                 </Link>
               )}
             </th>

@@ -38,8 +38,11 @@
   min-width: 0;
 }
 
+/* Cả thẻ đã bấm được: tên chữ thường như các danh sách khác, không gạch chân */
 .category-name {
+  color: var(--color-text);
   font-weight: 600;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 

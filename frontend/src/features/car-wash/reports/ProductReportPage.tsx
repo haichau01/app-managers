@@ -217,7 +217,7 @@ function ProductTable({ report, context, sort, onSort }: ProductTableProps) {
               <th scope="row">
                 {/* Điện thoại: mã hàng nằm dưới tên hàng (M16) */}
                 <Link className="report-product" to={productInvoicesPath(context, row.productId)}>
-                  <span>{row.productName} ›</span>
+                  <span>{row.productName}&nbsp;›</span>
                   <span className="note">{row.productCode}</span>
                 </Link>
               </th>

@@ -130,10 +130,42 @@
   cursor: pointer;
 }
 
+/* Cả dòng bấm được (8.4): liên kết tên phủ cả dòng; chữ xanh, không gạch chân như danh sách khác */
+.report-table tbody tr {
+  position: relative;
+}
+
 .report-table tbody a {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.report-table tbody a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+@media (hover: hover) {
+  .report-table tbody tr:hover {
+    background: var(--color-page);
+  }
+}
+
+/* Máy tính bấm bằng chuột, cả dòng đã bấm được: dòng thấp hơn để thấy nhiều dòng một màn */
+@media (min-width: 1200px) {
+  .report-table tbody a,
+  .report-expand {
+    min-height: 2.25rem;
+  }
+
+  /* Cột số rộng vừa đủ, đứng sát nhau bên phải; cột tên nhận phần còn lại */
+  .report-table .report-number {
+    width: 10rem;
+  }
 }
 
 .report-name-cell {
@@ -142,13 +174,17 @@
   gap: 0.25rem;
 }
 
+/* Nút mở thư mục con nằm trên lớp phủ của dòng; mũi tên to, màu chính để thấy là bấm được */
 .report-expand {
+  position: relative;
+  z-index: 1;
   min-width: var(--touch-target);
   min-height: var(--touch-target);
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--color-primary);
   font: inherit;
+  font-size: 1.25rem;
   cursor: pointer;
 }
 

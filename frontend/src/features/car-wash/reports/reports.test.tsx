@@ -144,7 +144,7 @@ describe('báo cáo theo thư mục', () => {
 
     const total = await screen.findByRole('rowheader', { name: 'Tổng: 2' })
     expect(total.closest('tr')).toHaveTextContent('1.500.000đ')
-    expect(screen.getByRole('link', { name: 'Nhớt ›' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Nhớt\u00a0›' })).toHaveAttribute(
       'href',
       '/reports/products?period=TODAY&category=2',
     )
@@ -158,7 +158,7 @@ describe('báo cáo theo thư mục', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Mở thư mục con của Nhớt' }))
 
     // Mục 4.5: con gom theo cha lúc bán, nên M16 của con chỉ lấy phần bán dưới cha này
-    expect(screen.getByRole('link', { name: 'Nhớt hộp ›' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Nhớt hộp\u00a0›' })).toHaveAttribute(
       'href',
       '/reports/products?period=TODAY&category=5&parent=2',
     )
@@ -175,7 +175,7 @@ describe('báo cáo theo thư mục', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Hiện lợi nhuận' }))
 
     expect(screen.getByRole('columnheader', { name: /Lợi nhuận gộp/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Nhớt ›' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Nhớt\u00a0›' })).toHaveAttribute(
       'href',
       '/reports/products?period=TODAY&profit=1&category=2',
     )
