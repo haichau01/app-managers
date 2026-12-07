@@ -67,12 +67,17 @@ export function CheckoutPage() {
   }
   const pricing = priceDraft(draft)
   if (draft.lines.length === 0 || !pricing.ok) {
+    // Vẫn có tiêu đề và nút quay lại như các trang khác (C8)
     return (
-      <div className="screen-state">
-        <p>Đơn chưa có hàng hoặc còn dòng chưa đúng.</p>
-        <Link className="button" to={newOrderPath}>
-          Về đơn đang nhập
-        </Link>
+      <div className="checkout-page">
+        <BackLink to={cartPath} label="Giỏ hàng" />
+        <PageHeading title="Thanh toán" />
+        <div className="screen-state">
+          <p>Đơn chưa có hàng hoặc còn dòng chưa đúng.</p>
+          <Link className="button" to={newOrderPath}>
+            Về đơn đang nhập
+          </Link>
+        </div>
       </div>
     )
   }
