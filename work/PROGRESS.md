@@ -7,7 +7,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 | Mục | Trạng thái |
 |---|---|
 | Tài liệu thiết kế | Phiên bản 1.26, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
-| Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
+| Giai đoạn | 5. Dùng thật trên máy cá nhân, đang làm phần A–C (theo [kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
 | Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); còn thử trên điện thoại thật và máy in |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
@@ -62,7 +62,10 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Bước 9: thử M11 bằng tay trên bộ thử với phiên đăng nhập thật (thêm, sửa, ngừng bán, xoá; tạo 8 thư mục và sản phẩm mẫu theo "Xong khi" giai đoạn 1)
 - [ ] Bước 10: máy tính ghép M10 (trái) + M11 (phải), form sản phẩm là khung phải (người dùng chốt để sau khi thử điện thoại thật)
 - [x] Giai đoạn 2: thêm dòng đơn đọc sản phẩm có khoá (`FOR NO KEY UPDATE`); test chạy song song với xoá sản phẩm qua
-- [ ] Trước khi bán thật: `compose.prod.yml` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, HSTS ở Caddy, chứng chỉ theo 16.3 (chứng chỉ gốc có `nameConstraints`); tường lửa Windows không mở cổng cho Wi-Fi khách
+- [x] Trước khi bán thật: bộ thật `deploy/prod` với `AllowedHosts` đúng địa chỉ (app không khởi động nếu là `*`), tách mạng, `no-new-privileges`, `cap_drop`, chứng chỉ gốc có `nameConstraints`; tường lửa chỉ mạng riêng (hướng dẫn). Không đặt HSTS: trình duyệt bỏ qua khi vào bằng IP
+- [ ] Giai đoạn 5, phần B: lệnh admin `reset-test-data` xoá dữ liệu thử theo mục 4.7 bước 5
+- [ ] Giai đoạn 5, phần C: sao lưu liên tục bằng WAL-G lên kho S3 (người dùng chọn 07/12/2026), báo lỗi qua dịch vụ ngoài máy; chọn kho (Cloudflare R2 hoặc Backblaze B2) và dịch vụ báo lỗi trước khi làm
+- [ ] Giai đoạn 5: cài bộ thật trên máy ở tiệm theo [hướng dẫn bán thật](huong-dan-ban-that.md), làm đủ danh sách cuối mục 16.3
 - [ ] Thử bộ thử trên điện thoại thật qua `https://LAN_IP:8443` (bước 10)
 - [x] Bước 10: rà giai đoạn 1 bằng 5 agent, sửa lỗi thật ([rà soát](2026-12-06-ra-soat-giai-doan-1.md))
 - [x] Trả lời 5 câu hỏi ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#câu-hỏi-cho-người-dùng): giới hạn đăng nhập T21, nhật ký đăng nhập, giá vốn số lẻ, thu thiếu khi giảm %, giảm 0
@@ -74,6 +77,15 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 ## Đã thực hiện
 
 ### 07/12/2026
+
+**Giai đoạn 5: bộ chạy thật (phần A)**
+
+- [x] Người dùng chọn thứ tự: A (bộ thật), rồi B (xoá dữ liệu thử), C (sao lưu WAL-G + kho S3) làm sau
+- [x] `deploy/prod/`: Compose `app-managers-prod` dùng image đã build theo thẻ, cổng 443, không mở cổng DB, mạng `edge` (Caddy, app) và `data` (app, DB, không ra Internet), volume DB `external`, app chỉ đọc và bỏ mọi quyền Linux
+- [x] App ngoài Development không khởi động khi `AllowedHosts` trống hoặc có `*` (`AllowedHostsGuard`, 4 test)
+- [x] `scripts/new-shop-certificate.ps1`: chứng chỉ gốc 10 năm chỉ ký được IP nội bộ; chứng chỉ máy chủ 800 ngày, chạy lại để gia hạn hoặc đổi IP. Đã thử: ký lại dùng chung gốc, IP công cộng bị từ chối
+- [x] [Hướng dẫn bán thật](huong-dan-ban-that.md): chuẩn bị máy, chứng chỉ, cài, cài chứng chỉ lên điện thoại, cập nhật, sao lưu tay tạm
+- [x] Đã chạy thử bộ thật trên máy lập trình (cổng 9443, IP 127.0.0.1, DB trong bộ nhớ): migration, `/api/health`, Host lạ bị chặn 400, Caddy không tới được DB; sao lưu tay `pg_dump` đọc lại được. Chưa thử bằng IP Wi-Fi thật, điện thoại, tường lửa Windows
 
 **Giai đoạn 4: báo cáo và bán khi mất mạng** ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md), 23 điểm tự chốt ở mục 3 cần người dùng xem lại)
 

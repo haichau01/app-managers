@@ -16,6 +16,10 @@ trim_trailing_whitespace = false
 [*.{bat,cmd}]
 end_of_line = crlf
 
+[*.ps1]
+# Windows PowerShell 5.1 đọc file không có BOM theo bảng mã ANSI, làm hỏng chữ tiếng Việt
+charset = utf-8-bom
+
 [*.{cs,csx}]
 indent_size = 4
 

@@ -1,0 +1,124 @@
+# Bộ THẬT trên máy tính ở tiệm (mục 16.3; mục 10 thiết kế source base).
+# Không chạy file này trong repo: chép thư mục deploy/prod và deploy/postgres/initdb ra thư mục riêng,
+# ví dụ C:\app-managers-prod, để sửa code trong repo không đụng tới app đang bán.
+# Cách cài và cập nhật: work/huong-dan-ban-that.md.
+#
+#   docker compose up -d                   mở https://LAN_IP
+#   docker compose run --rm migrate        chạy migration (ngoài giờ bán, sao lưu trước)
+#   docker compose run --rm app init       khởi tạo tiệm một lần
+#
+# Khác bộ thử: không build tại đây (dùng image đã build, ghi ở APP_VERSION), không mở cổng
+# cơ sở dữ liệu, cổng 443, chứng chỉ theo mục 16.3, volume external để "down -v" không xoá được.
+name: app-managers-prod
+
+x-caddy-address: &caddy-address 172.30.20.2
+
+x-app-connection: &app-connection Host=db;Database=app_managers_prod;Username=app_managers_app;Password=${APP_DB_PASSWORD:?Đặt APP_DB_PASSWORD trong .env}
+
+# Container không lấy thêm quyền khi chạy (setuid), áp dụng cho mọi dịch vụ
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    # Cùng bản với bộ thử; đổi nền image thì xem ghi chú collation ở compose.yml trong repo
+    image: postgres:17-trixie
+    <<: *hardening
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app_managers_prod
+      POSTGRES_USER: app_managers
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+      APP_DB_USER: app_managers_app
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Đặt APP_DB_PASSWORD trong .env}
+    # Không mở cổng ra máy: chỉ app và migrate trong mạng data tới được
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=app_managers --dbname=app_managers_prod"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - data
+
+  app:
+    image: app-managers:${APP_VERSION:?Đặt APP_VERSION trong .env, là thẻ image đã build}
+    <<: *hardening
+    restart: unless-stopped
+    # App không cần quyền đặc biệt nào của Linux, không ghi file ngoài /tmp
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Chỉ nhận yêu cầu gửi tới đúng IP của tiệm; để "*" thì app không khởi động
+      AllowedHosts: ${LAN_IP:?Đặt LAN_IP trong .env, là IP cố định của máy này}
+      ReverseProxy__TrustedProxies__0: *caddy-address
+      ConnectionStrings__App: *app-connection
+    networks:
+      - edge
+      - data
+
+  migrate:
+    image: app-managers:${APP_VERSION}
+    <<: *hardening
+    profiles: [tools]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["migrate"]
+    environment:
+      ConnectionStrings__App: *app-connection
+      ConnectionStrings__Migration: Host=db;Database=app_managers_prod;Username=app_managers;Password=${POSTGRES_PASSWORD}
+    networks:
+      - data
+
+  caddy:
+    image: caddy:2
+    <<: *hardening
+    restart: unless-stopped
+    cap_drop: [ALL]
+    # Caddy chạy bằng root trong container và cần mở cổng 443
+    cap_add: [NET_BIND_SERVICE]
+    depends_on:
+      - app
+    environment:
+      LAN_IP: ${LAN_IP}
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # server.crt, server.key tạo bằng scripts/new-shop-certificate.ps1; không có root.key ở đây
+      - ./certs:/etc/caddy/certs:ro
+    networks:
+      edge:
+        ipv4_address: *caddy-address
+
+networks:
+  # Caddy với app
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.20.0/24
+          # Container khác chỉ nhận địa chỉ từ .128 trở lên, để không lấy mất địa chỉ của Caddy
+          ip_range: 172.30.20.128/25
+  # App với cơ sở dữ liệu; không ra được Internet, Caddy không tới được
+  data:
+    internal: true
+
+volumes:
+  # Tạo một lần bằng: docker volume create app-managers-prod-db
+  # external: Compose không tự tạo và "docker compose down -v" không xoá
+  db-data:
+    name: app-managers-prod-db
+    external: true

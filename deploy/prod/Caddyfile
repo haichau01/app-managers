@@ -1,0 +1,19 @@
+# Caddy của bộ thật: HTTPS bằng chứng chỉ cho đúng IP của tiệm (mục 16.3).
+# Không đặt HSTS: trình duyệt bỏ qua HSTS khi vào bằng IP, và không mở cổng 80 nên không có http để chặn.
+{
+	# Chứng chỉ có sẵn, không xin chứng chỉ từ Internet, không mở cổng 80
+	auto_https off
+	# Mở bằng IP thì trình duyệt không gửi tên máy (SNI)
+	default_sni {$LAN_IP}
+	# Chỉ mở cổng TCP; tắt HTTP/3 (UDP)
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://{$LAN_IP} {
+	tls /etc/caddy/certs/server.crt /etc/caddy/certs/server.key
+	encode zstd gzip
+	header -Server
+	reverse_proxy app:8080
+}
