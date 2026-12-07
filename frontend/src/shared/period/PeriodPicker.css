@@ -7,9 +7,12 @@
     background-color 0.15s;
 }
 
-.period-button:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
+/* Chỉ máy có chuột: điện thoại giữ trạng thái rê sau khi chạm, trông như đang chọn */
+@media (hover: hover) {
+  .period-button:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
 }
 
 .period-button-icon {
@@ -56,8 +59,10 @@
     background-color 0.15s;
 }
 
-.period-preset:hover {
-  border-color: var(--color-primary);
+@media (hover: hover) {
+  .period-preset:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .period-preset .note {

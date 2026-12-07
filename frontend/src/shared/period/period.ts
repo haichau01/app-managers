@@ -88,11 +88,17 @@ export function periodLabel(period: Period): string {
   if (period.preset === 'ALL_TIME') {
     return presetName(period.preset)
   }
-  const dates =
-    period.from === period.to
-      ? formatDate(period.from)
-      : `${formatDate(period.from)} – ${formatDate(period.to)}`
-  return `${presetName(period.preset)} ${dates}`
+  return `${presetName(period.preset)} ${periodDates(period)}`
+}
+
+/** Chỉ phần ngày: "07/12/2026" hoặc "01/12/2026 – 07/12/2026"; Toàn thời gian không có ngày. */
+export function periodDates(period: Period): string {
+  if (period.preset === 'ALL_TIME') {
+    return ''
+  }
+  return period.from === period.to
+    ? formatDate(period.from)
+    : `${formatDate(period.from)} – ${formatDate(period.to)}`
 }
 
 /** Đọc kỳ từ địa chỉ trang; sai hoặc thiếu thì Hôm nay. */

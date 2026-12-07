@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Sheet } from '../sheet/Sheet'
 import {
   customPeriod,
+  periodDates,
   periodLabel,
   periodPresets,
   presetName,
@@ -69,7 +70,7 @@ export function PeriodPicker({ period, today, onChange }: PeriodPickerProps) {
                     }}
                   >
                     <span>{presetName(preset)}</span>
-                    <span className="note">{periodLabel(presetPeriod(preset, today))}</span>
+                    <PresetDates period={presetPeriod(preset, today)} />
                   </button>
                 </li>
               ))}
@@ -147,4 +148,9 @@ function CustomPeriodForm({ period, today, onApply }: CustomPeriodFormProps) {
       </button>
     </form>
   )
+}
+
+function PresetDates({ period }: { period: Period }) {
+  const dates = periodDates(period)
+  return dates === '' ? null : <span className="note">{dates}</span>
 }

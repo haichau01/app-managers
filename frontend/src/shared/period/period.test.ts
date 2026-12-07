@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   customPeriod,
+  periodDates,
   periodFromParams,
   periodLabel,
   presetPeriod,
@@ -41,6 +42,13 @@ describe('mục nhanh', () => {
 
   it('toàn thời gian chỉ ghi tên, không ghi ngày', () => {
     expect(periodLabel(presetPeriod('ALL_TIME', today))).toBe('Toàn thời gian')
+  })
+
+  // Dòng phụ của mục nhanh chỉ ghi ngày, không lặp tên mục
+  it('phần ngày không có tên mục; toàn thời gian không có ngày', () => {
+    expect(periodDates(presetPeriod('YESTERDAY', '2026-12-07'))).toBe('06/12/2026')
+    expect(periodDates(presetPeriod('LAST_MONTH', '2026-12-07'))).toBe('01/11/2026 – 30/11/2026')
+    expect(periodDates(presetPeriod('ALL_TIME', '2026-12-07'))).toBe('')
   })
 })
 
