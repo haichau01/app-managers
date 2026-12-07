@@ -90,3 +90,24 @@ Mỗi đợt nhỏ, app vẫn chạy; mỗi việc một commit `💄` hoặc `�
 | 5. Từng màn | C1, C4–C8, C10–C13, C16, C17, C19, A10 | Việc riêng lẻ, ít rủi ro |
 | 6. Thử máy thật | A11, C6; các màn chưa xem (M05, M07, M17, M19, M22, bảng trượt, mất mạng) | Cần điện thoại thật hoặc dữ liệu đơn có hàng |
 | Chờ trả lời | Q1, Q2 | Đụng bố cục M02 và tên trong tài liệu |
+
+## F. Kết quả sửa (07–08/12/2026)
+
+Mỗi việc một commit `💄` hoặc `🐛`. Đã chụp lại ảnh 360 px, 360 px chữ 130% và 1.280 px trên bộ thử sau mỗi đợt.
+
+| Đợt | Đã làm |
+|---|---|
+| 1 | C15, C14, C3, A7, A9, C9 |
+| 2 | A1, A5, A3, A4, A6, C18; Q1 nút Tạo đơn cam, máy tính bỏ nút lớn ở M02; Q2 đổi "sản phẩm" thành "hàng hoá" |
+| 3 | A2 menu dưới có biểu tượng, nhãn "Tài khoản" |
+| 4 | B1 M08 lọc bên trái, bảng có cột; B2 M12 mỗi phần một cột, cột Ghi chú chỉ có khi trang có phiếu huỷ hoặc chuyển quỹ; B3 tiêu đề cột M11, M21, M23 (lớp chung `list-columns-header`); B4 dòng báo cáo thấp, cột số 10rem |
+| 5 | C1, C4, C5 (mờ dần ở mép mọi hàng chip cuộn ngang, chỉ khi còn cuộn được), C7, C8, C11, C13, C16, C17 (có hỏi lại), C19, A10 |
+| 6 | A11: cuộn tới cuối M12, M23, M03 điện thoại, nút cố định không che thẻ cuối. C6: khung Đơn mới đứng yên khi cuộn trên máy tính |
+
+Không sửa, kèm lý do:
+
+- **A8** tiêu đề trang trên máy tính: không phải lỗi. Trang có trong menu ngang thì ẩn chữ tiêu đề vì menu đã tô đậm trang đang mở (trình đọc màn hình vẫn đọc); trang không có trong menu (Thư mục, chi tiết) thì giữ tiêu đề.
+- **C10** M12 điện thoại: nội dung "Thu bán hàng HD000046" vẫn rớt 2 dòng. Chữ do máy chủ tạo sẵn; tách mã hoá đơn ở React phải đoán theo chữ, dễ sai. Muốn sửa thì máy chủ trả riêng mã hoá đơn trong danh sách giao dịch.
+- **C12** báo cáo ở 360 px chữ 130%: bảng vẫn rộng hơn màn, cuộn ngang trong khung bảng (8.6), trang không vỡ; số giữ một dòng, › đi liền chữ cuối. Chưa đổi sang thẻ.
+
+Còn phải thử trên điện thoại thật hoặc với dữ liệu riêng: M05, M07, M17, M19 trang in, M22, các bảng trượt, trạng thái mất mạng; mờ dần ở hàng chip trên Safari iPhone (Safari chưa hỗ trợ thì không có mờ, hàng vẫn cuộn được).

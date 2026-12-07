@@ -1,12 +1,12 @@
 # Tiến độ dự án app quản lý rửa xe
 
-Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
+Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 
 ## Hiện trạng
 
 | Mục | Trạng thái |
 |---|---|
-| Tài liệu thiết kế | Phiên bản 1.27, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
+| Tài liệu thiết kế | Phiên bản 1.29, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 5. Dùng thật trên máy cá nhân, đang làm phần A–C (theo [kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
 | Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); còn thử trên điện thoại thật và máy in. Giai đoạn 5 phần A–C xong code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-5.md)); còn thử R2 thật và cài ở tiệm |
@@ -15,7 +15,9 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 
 ## Việc tiếp theo
 
-- [ ] Chủ tiệm trả lời Q1–Q3 ở [rà soát giao diện](2026-12-07-ra-soat-giao-dien.md#d-câu-hỏi-cho-chủ-tiệm), rồi sửa theo kế hoạch 6 đợt (đợt 1 làm được ngay)
+- [x] Chủ tiệm trả lời Q1–Q3 ở [rà soát giao diện](2026-12-07-ra-soat-giao-dien.md#d-câu-hỏi-cho-chủ-tiệm), rồi sửa theo kế hoạch 6 đợt ([kết quả](2026-12-07-ra-soat-giao-dien.md#f-kết-quả-sửa-0708122026))
+- [ ] Thử trên điện thoại thật các màn chưa xem trong rà soát giao diện (M05, M07, M17, M19, M22, bảng trượt, mất mạng)
+- [ ] Nếu chủ tiệm muốn: máy chủ trả riêng mã hoá đơn trong danh sách giao dịch để M12 điện thoại không rớt 2 dòng (C10)
 - [ ] Chủ tiệm trả lời N30: đơn ghi giấy nhập hôm sau thì doanh thu tính ngày nào
 - [ ] Chủ tiệm xem 6 màn hình ở [Trang chủ tiệm duyệt](../tai-lieu-thiet-ke/00-CHU-TIEM-DUYET.md), phần C
 - [ ] Thiết kế giao diện M03–M06 và thử với người bán hàng
@@ -79,6 +81,17 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 - [ ] Việc "Để sau" khác ở [rà soát giai đoạn 1](2026-12-06-ra-soat-giai-doan-1.md#để-sau)
 
 ## Đã thực hiện
+
+### 08/12/2026
+
+- Chủ tiệm trả lời Q1–Q3 (tài liệu 1.29): nút Tạo đơn màu cam ở mọi nơi, máy tính bỏ nút lớn ở M02; đổi "sản phẩm" thành "hàng hoá" trong tài liệu và giao diện; menu dưới có biểu tượng, nhãn "Tài khoản"
+- Sửa giao diện đợt 1–3: nhật ký M20 có chữ cho mọi việc và trường (C15); M18 không lặp tên lựa chọn; thanh đơn M03 ẩn khi trống; nút Chờ đồng bộ ghi "Đã đồng bộ hết ✓" khi không còn đơn; số lượng M23 tô màu như tiền; dải M09 ghi "từ đơn DH..."; hàng 2–4 nút luôn một hàng chia đều (A1); mọi ô chọn cùng mũi tên (A5); Xuất cạnh thẻ tổng (A3); M23 một nút bật tắt "Chỉ hàng hết hoặc âm" (A4); dòng báo cáo, thư mục bấm được cả dòng, không gạch chân (A6); trang Thêm có biểu tượng, ›, Đăng xuất đỏ tách riêng (C18); sửa hai chỗ CSS bị luật gốc đè (M02, dải ngoại tuyến)
+- Sửa giao diện xong đợt 4–6 của [rà soát giao diện](2026-12-07-ra-soat-giao-dien.md#f-kết-quả-sửa-0708122026), mỗi việc một commit, đã xem lại bằng ảnh chụp trên bộ thử:
+  - Máy tính: M08 lọc bên trái, bảng có cột; M12 mỗi phần một cột; M11, M21, M23 có tiêu đề cột; dòng báo cáo thấp đều
+  - M01 căn giữa, có biểu tượng app, nút mắt thay chữ "Hiện" (Edge tự thêm nút mắt riêng, nay ẩn); `StrokeIcon` chuyển sang `shared/icons`
+  - M03 giá gốc gạch ngang, hàng chip mờ dần ở mép khi còn cuộn được; M04 một tiêu đề, hai nút Sửa cùng kiểu; M06 trống có tiêu đề và quay lại; M13 nhóm một quỹ không lặp 4 số; M15, M16 bỏ tiêu đề lặp; M20 máy tính ẩn "‹ Cài đặt"; M21 Ngừng dùng là nút nguy hiểm có hỏi lại; M23 tên trước mã; M25 có "‹ Đơn hàng" và dấu ✓ khi trống
+  - Không sửa A8, C10, C12; lý do ghi ở bản rà soát
+- 500 test React qua; lint, kiểu qua. Không đụng backend
 
 ### 07/12/2026
 
