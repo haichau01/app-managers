@@ -9,7 +9,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 | Tài liệu thiết kế | Phiên bản 1.26, [mục lục](../tai-lieu-thiet-ke/00-MUC-LUC.md) |
 | Giai đoạn | 0. Chốt ([kế hoạch](../tai-lieu-thiet-ke/05-van-hanh-va-ke-hoach.md#131-bản-đầu)) |
 | Thiết kế source base | Đã chốt 04/12/2026, [bản chốt](2026-12-04-thiet-ke-source-base.md) |
-| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code, chờ rà giai đoạn; còn thử trên điện thoại thật và máy in |
+| Code | Giai đoạn 1 xong phần code (còn thử điện thoại thật, thử M10, M11, M20 bằng tay). Giai đoạn 2 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-2.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-2.md)); còn thử trên điện thoại thật. Giai đoạn 3 ([kế hoạch](2026-12-06-ke-hoach-giai-doan-3.md)) xong phần code và đã rà ([rà soát](2026-12-06-ra-soat-giai-doan-3.md)); còn thử trên điện thoại thật. Giai đoạn 4 ([kế hoạch](2026-12-07-ke-hoach-giai-doan-4.md)) xong phần code và đã rà ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); còn thử trên điện thoại thật và máy in |
 | Git, `CLAUDE.md` | Nhánh `main`; đã có commit đầu và tệp cấu hình repo (1a); ảnh và video tham chiếu không đưa vào Git; có `.gitignore`; `.claude/CLAUDE.md` đủ để bắt đầu; bổ sung cấu trúc và lệnh khi có code |
 | Công cụ Claude | 24 skill, 8 subagent; đã chạy `system-architect` |
 
@@ -83,7 +83,7 @@ Cập nhật lần cuối: 07/12/2026. Mục mới nhất ghi ở trên.
 - [x] B1, B2, B5: máy chủ nhận đơn ngoại tuyến (hoá đơn theo giờ bán hoặc đơn chờ xử lý), ghi đơn chờ (thu dư thành phiếu thu khác, thu thiếu cộng vào giảm cả đơn theo VNĐ), bỏ kèm lý do, gửi hộ
 - [x] B3: React mở app khi không tới máy chủ bằng người đăng nhập lần trước; danh mục bán và hình thức thanh toán có bản sao trên máy; M06 lưu đơn chờ đồng bộ (mã tạm, giờ bán theo độ lệch đo được); tự gửi theo thứ tự bán
 - [x] B4: M25 (Trên máy này, Chờ xử lý, Gửi hộ, Ghi thành hoá đơn, Bỏ), dải ngoại tuyến có số đơn chờ, chặn đăng xuất, số đơn chờ xử lý ở M02
-- [ ] B6: rà giai đoạn 4 bằng agent
+- [x] B6: rà giai đoạn 4 bằng 5 agent, sửa 15 lỗi trong 6 commit ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); 5 câu hỏi cho chủ tiệm ở cuối file rà soát
 - [ ] Thử NT21–NT25 bằng tay trên bộ thử với điện thoại thật: tắt máy chủ, đóng mở app, bán, bật máy chủ; hai máy cùng thu một đơn lưu tạm; điện thoại sai giờ 3 tiếng
 
 ### 06/12/2026

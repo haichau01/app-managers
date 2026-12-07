@@ -1,6 +1,6 @@
 # Kế hoạch: giai đoạn 4, báo cáo và bán khi mất mạng
 
-Ngày: 07/12/2026. Trạng thái: **xong phần code**, chờ rà giai đoạn.
+Ngày: 07/12/2026. Trạng thái: **xong phần code và đã rà** ([rà soát](2026-12-07-ra-soat-giai-doan-4.md)); còn thử bằng tay NT21–NT25.
 
 Yêu cầu (mục 13.1, bản 1.25): F29–F33, F35, F43, F47 (phần A, báo cáo); F48, F49 (phần B, ngoại tuyến). Xong khi: NT05, NT06, NT07 phần file xuất, NT10, NT15, NT18, NT20, NT21–NT25.
 
