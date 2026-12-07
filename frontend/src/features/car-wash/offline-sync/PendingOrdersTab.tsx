@@ -47,7 +47,7 @@ export function PendingOrdersTab() {
     <>
       <ScreenStateView
         state={queryScreenState(pendingQuery, (orders) => orders.length === 0)}
-        emptyMessage="Không có đơn chờ xử lý"
+        emptyMessage="Không có đơn chờ xử lý ✓"
         onRetry={() => {
           void pendingQuery.refetch()
         }}

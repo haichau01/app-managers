@@ -33,7 +33,7 @@ export function DeviceOrdersTab() {
       )}
       <ScreenStateView
         state={queryScreenState(ordersQuery, (orders) => orders.length === 0)}
-        emptyMessage="Mọi đơn đã đồng bộ"
+        emptyMessage="Mọi đơn đã đồng bộ ✓"
         onRetry={() => {
           void ordersQuery.refetch()
         }}

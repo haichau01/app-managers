@@ -145,7 +145,7 @@ describe('đồng bộ đơn trên máy', () => {
     })
     renderApp('CASHIER', '/orders/sync')
 
-    expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(await screen.findByText('Mọi đơn đã đồng bộ ✓')).toBeInTheDocument()
     const bodies = sentOfflineBodies(fetchMock)
     expect(bodies.map((body) => body.temporaryCode)).toEqual(['T-TB000001-0001', 'T-TB000001-0002'])
     expect(bodies[0]).toMatchObject({
@@ -180,7 +180,7 @@ describe('đồng bộ đơn trên máy', () => {
     const fetchMock = fakeApi({})
     renderApp('CASHIER', '/orders/sync')
 
-    expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(await screen.findByText('Mọi đơn đã đồng bộ ✓')).toBeInTheDocument()
     expect(screen.getByText(/Còn 1 đơn của người khác trên máy/)).toBeInTheDocument()
     expect(sentOfflineBodies(fetchMock)).toEqual([])
   })
@@ -207,7 +207,7 @@ describe('đồng bộ đơn trên máy', () => {
     expect(sentOfflineBodies(fetchMock)).toEqual([])
     fireEvent.click(screen.getByRole('button', { name: 'Gửi hộ' }))
 
-    expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(await screen.findByText('Mọi đơn đã đồng bộ ✓')).toBeInTheDocument()
     expect(sentOfflineBodies(fetchMock)[0]).toMatchObject({ sellerId: otherSellerId })
   })
 
@@ -228,7 +228,7 @@ describe('đồng bộ đơn trên máy', () => {
     })
     renderApp('CASHIER', '/orders/sync')
 
-    expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(await screen.findByText('Mọi đơn đã đồng bộ ✓')).toBeInTheDocument()
     const sent = fetchMock.mock.calls.find(([input]) => input === '/api/car-wash/orders/checkout')
     expect(JSON.parse(sent?.[1]?.body as string)).toEqual(debtCheckout)
   })
@@ -251,7 +251,7 @@ describe('đồng bộ đơn trên máy', () => {
     expect(await offlineOrderStore.list()).toHaveLength(1)
     fireEvent.click(within(sheet).getByRole('button', { name: 'Bỏ khỏi máy' }))
 
-    expect(await screen.findByText('Mọi đơn đã đồng bộ')).toBeInTheDocument()
+    expect(await screen.findByText('Mọi đơn đã đồng bộ ✓')).toBeInTheDocument()
     expect(await offlineOrderStore.list()).toHaveLength(0)
   })
 })
