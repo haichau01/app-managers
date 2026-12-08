@@ -169,6 +169,17 @@ describe('báo cáo theo thư mục', () => {
     )
   })
 
+  it('Mở tất cả mở mọi thư mục có con, bấm lần nữa thì thu gọn', async () => {
+    fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
+    renderApp('OWNER', '/reports')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở tất cả' }))
+    expect(screen.getByRole('link', { name: 'Nhớt hộp ›' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Thu gọn tất cả' }))
+    expect(screen.queryByRole('link', { name: 'Nhớt hộp ›' })).not.toBeInTheDocument()
+  })
+
   it('Hiện lợi nhuận thêm cột giá vốn, lợi nhuận gộp và giữ trên đường dẫn', async () => {
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
