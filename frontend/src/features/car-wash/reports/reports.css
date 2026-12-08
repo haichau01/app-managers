@@ -107,11 +107,10 @@
   border-bottom: 0;
 }
 
-/* Tiêu đề cột nhỏ, nhạt để mắt dồn vào số liệu */
+/* Tiêu đề cột trên nền xám nhạt để tách khỏi số liệu; giữ chữ đậm, màu chữ thường cho dễ đọc */
 .report-table thead tr:first-child th {
   background: var(--color-page);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
+  font-weight: 600;
 }
 
 /* Số căn phải (8.2); chữ số cùng bề rộng để các hàng thẳng cột */
