@@ -228,7 +228,7 @@ function InvoiceTable({ items, totals, showsProfit, sort, listRef, onSort }: Inv
         {items.map((item) => (
           <tr key={item.orderId}>
             <th scope="row">
-              <Link to={orderDetailPath(item.orderId)}>{item.invoiceCode} ›</Link>
+              <Link to={orderDetailPath(item.orderId)}>{item.invoiceCode}</Link>
             </th>
             <td>{formatDateTime(item.completedAt)}</td>
             <InvoiceAmountCells row={item} showsProfit={showsProfit} />
@@ -273,7 +273,7 @@ function InvoiceCards({
         <li key={item.orderId}>
           <Link className="report-card" to={orderDetailPath(item.orderId)}>
             <span className="report-card-line">
-              <strong>{item.invoiceCode} ›</strong>
+              <strong>{item.invoiceCode}</strong>
               <span>{formatDateTime(item.completedAt)}</span>
             </span>
             <span className="report-card-line">

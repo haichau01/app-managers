@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeading } from '../../../shared/PageHeading'
+import { Pagination } from '../../../shared/Pagination'
+import { defaultPageSize } from '../../../shared/usePagedList'
 import { SearchIcon } from '../../../shared/SearchIcon'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -11,18 +13,11 @@ import { maxSearchLength } from '../common/listSearch'
 import type { ProductReport } from './reportsApi'
 import {
   categoryQuery,
-  categoryReportPath,
   productInvoicesPath,
   reportParams,
   type ReportContext,
 } from './reportsPaths'
-import {
-  FigureCells,
-  ReportBreadcrumb,
-  ReportToolbar,
-  RevenueNote,
-  SortHeader,
-} from './ReportParts'
+import { FigureCells, ReportToolbar, RevenueNote, SortHeader } from './ReportParts'
 import { useProductReport } from './useReports'
 import { useReportContext } from './useReportContext'
 import { readSort, sortedBy, writeSort, type FigureSortKey } from './reportSort'
@@ -32,6 +27,9 @@ import './reports.css'
 
 // Gõ xong mới tìm, không gọi máy chủ sau mỗi chữ
 const searchDelayMs = 400
+
+// Cùng số dòng mỗi trang như danh sách theo trang của máy chủ (8.4)
+const productsPerPage = defaultPageSize
 
 type ProductSortKey = FigureSortKey | 'name'
 
@@ -112,12 +110,6 @@ export function ProductReportPage() {
           />
         </div>
       </div>
-      <ReportBreadcrumb
-        crumbs={[
-          { label: 'Báo cáo', to: categoryReportPath(context) },
-          { label: context.categoryId === null ? 'Tất cả hàng hoá' : (categoryName ?? '…') },
-        ]}
-      />
       <ScreenStateView
         state={queryScreenState(query, (report) => report.rows.length === 0)}
         emptyMessage={
@@ -131,6 +123,8 @@ export function ProductReportPage() {
       >
         {(report) => (
           <ProductTable
+            // Đổi bộ lọc, kỳ hay cách xếp thì về trang 1
+            key={JSON.stringify([context.period, context.categoryId, debouncedSearch, sort])}
             report={report}
             context={context}
             sort={sort}
@@ -189,45 +183,61 @@ interface ProductTableProps {
 }
 
 function ProductTable({ report, context, sort, onSort }: ProductTableProps) {
+  const [page, setPage] = useState(1)
   const headerProps = { current: sort, onSort }
+  // Máy chủ trả mọi hàng có bán trong kỳ; chia trang ở máy để bảng không quá dài
+  const firstIndex = (page - 1) * productsPerPage
+  const shownRows = sortedBy(report.rows, sort, (row) => row.productName).slice(
+    firstIndex,
+    firstIndex + productsPerPage,
+  )
   return (
-    <div className="report-table-scroll">
-      <table className="report-table">
-        <thead>
-          <tr>
-            <SortHeader sortKey="name" label="Hàng hoá" isNumber={false} {...headerProps} />
-            <SortHeader sortKey="quantity" label="SL bán" {...headerProps} />
-            <SortHeader sortKey="netRevenue" label="DT thuần" {...headerProps} />
-            {context.showsProfit && (
-              <>
-                <SortHeader sortKey="costAmount" label="Giá vốn" {...headerProps} />
-                <SortHeader sortKey="grossProfit" label="Lợi nhuận gộp" {...headerProps} />
-              </>
-            )}
-          </tr>
-          <tr className="report-total">
-            <th scope="row">
-              {report.isFiltered ? 'Tổng theo bộ lọc' : 'Tổng'}: {report.productCount}
-            </th>
-            <FigureCells figures={report} showsProfit={context.showsProfit} />
-          </tr>
-        </thead>
-        <tbody>
-          {sortedBy(report.rows, sort, (row) => row.productName).map((row) => (
-            <tr key={row.productId}>
-              <th scope="row">
-                {/* Điện thoại: mã hàng nằm dưới tên hàng (M16) */}
-                <Link className="report-product" to={productInvoicesPath(context, row.productId)}>
-                  <span>{row.productName}&nbsp;›</span>
-                  <span className="note">{row.productCode}</span>
-                </Link>
-              </th>
-              <FigureCells figures={row} showsProfit={context.showsProfit} />
+    <>
+      <div className="report-table-scroll">
+        <table className="report-table">
+          <thead>
+            <tr>
+              <SortHeader sortKey="name" label="Hàng hoá" isNumber={false} {...headerProps} />
+              <SortHeader sortKey="quantity" label="SL bán" {...headerProps} />
+              <SortHeader sortKey="netRevenue" label="DT thuần" {...headerProps} />
+              {context.showsProfit && (
+                <>
+                  <SortHeader sortKey="costAmount" label="Giá vốn" {...headerProps} />
+                  <SortHeader sortKey="grossProfit" label="Lợi nhuận gộp" {...headerProps} />
+                </>
+              )}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            <tr className="report-total">
+              <th scope="row">
+                {report.isFiltered ? 'Tổng theo bộ lọc' : 'Tổng'}: {report.productCount}
+              </th>
+              <FigureCells figures={report} showsProfit={context.showsProfit} />
+            </tr>
+          </thead>
+          <tbody>
+            {shownRows.map((row) => (
+              <tr key={row.productId}>
+                <th scope="row">
+                  {/* Điện thoại: mã hàng nằm dưới tên hàng (M16) */}
+                  <Link className="report-product" to={productInvoicesPath(context, row.productId)}>
+                    <span>{row.productName}</span>
+                    <span className="note">{row.productCode}</span>
+                  </Link>
+                </th>
+                <FigureCells figures={row} showsProfit={context.showsProfit} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Pagination
+        page={page}
+        pageSize={productsPerPage}
+        totalItems={report.rows.length}
+        itemName="hàng hoá"
+        onChange={setPage}
+      />
+    </>
   )
 }
 

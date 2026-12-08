@@ -331,19 +331,10 @@
   }
 }
 
-/* Thư mục cha chữ đậm, con chữ thường thụt vào; gạch chân để biết bấm được (không dùng dấu › vì dễ tưởng còn thư mục con) */
+/* Thư mục cha chữ đậm, con chữ thường thụt vào; tên màu liên kết như số hoá đơn, gạch chân để biết bấm được */
 .report-tree tbody a {
-  color: var(--color-text);
   text-decoration: underline;
-  text-decoration-color: var(--color-text-muted);
   text-underline-offset: 0.2em;
-}
-
-@media (hover: hover) {
-  .report-tree tbody tr:hover a {
-    color: var(--color-primary);
-    text-decoration-color: currentColor;
-  }
 }
 
 .report-tree .report-parent a {

@@ -224,7 +224,7 @@ describe('báo cáo theo thư mục', () => {
 
 // M16 (F31)
 describe('báo cáo theo hàng hoá', () => {
-  it('đường dẫn có tên thư mục; hàng theo dõi kho chưa có giá vốn thì ghi rõ', async () => {
+  it('hàng theo dõi kho chưa có giá vốn thì ghi rõ', async () => {
     fakeApi({
       [catalogCategoriesPath]: () => jsonResponse(200, []),
       [`GET /api/car-wash/reports/products?${range}&categoryId=2`]: () =>
@@ -232,14 +232,35 @@ describe('báo cáo theo hàng hoá', () => {
     })
     renderApp('OWNER', '/reports/products?period=TODAY&profit=1&category=2')
 
-    const breadcrumb = await screen.findByRole('navigation', { name: 'Đường dẫn' })
-    expect(await within(breadcrumb).findByText('Nhớt')).toHaveAttribute('aria-current', 'page')
     // Cả dòng tổng và dòng hàng đều ghi
-    expect(screen.getAllByText('Chưa có giá vốn')).toHaveLength(2)
+    expect(await screen.findAllByText('Chưa có giá vốn')).toHaveLength(2)
+    expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Nhớt \(lít\)/ })).toHaveAttribute(
       'href',
       '/reports/products/14?period=TODAY&profit=1&category=2',
     )
+  })
+
+  it('nhiều hơn 50 hàng thì chia trang', async () => {
+    const rows = Array.from({ length: 51 }, (_, index) => ({
+      ...productReport.rows[0],
+      productId: index + 1,
+      productName: `Hàng ${String(index + 1).padStart(2, '0')}`,
+    }))
+    fakeApi({
+      [catalogCategoriesPath]: () => jsonResponse(200, []),
+      [`GET /api/car-wash/reports/products?${range}`]: () =>
+        jsonResponse(200, { ...productReport, productCount: 51, rows }),
+    })
+    renderApp('OWNER', '/reports/products?period=TODAY&sort=name&dir=ASC')
+
+    expect(await screen.findByText('Hàng 50')).toBeInTheDocument()
+    expect(screen.queryByText('Hàng 51')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Sau/ }))
+
+    expect(screen.getByText('Hàng 51')).toBeInTheDocument()
+    expect(screen.queryByText('Hàng 50')).not.toBeInTheDocument()
   })
 
   it('mở từ dòng thư mục con thì gửi cả thư mục cha', async () => {
