@@ -34,6 +34,24 @@ public sealed class ForwardedHeadersTests
     }
 
     [Fact]
+    public async Task HeadersFromTrustedNetworkAreUsed()
+    {
+        var response = await SendForwardedRequest("ReverseProxy:TrustedNetworks:0", "10.0.0.0/8", sender: "10.214.3.7");
+
+        Assert.Equal("https", HeaderValue(response, ForwardedRequestProbe.SeenSchemeHeader));
+        Assert.Equal(FakeClientAddress, HeaderValue(response, ForwardedRequestProbe.SeenRemoteIpHeader));
+    }
+
+    [Fact]
+    public async Task HeadersFromOutsideTrustedNetworkAreIgnored()
+    {
+        var response = await SendForwardedRequest("ReverseProxy:TrustedNetworks:0", "10.0.0.0/8", sender: OtherDeviceAddress);
+
+        Assert.Equal("http", HeaderValue(response, ForwardedRequestProbe.SeenSchemeHeader));
+        Assert.Equal(OtherDeviceAddress, HeaderValue(response, ForwardedRequestProbe.SeenRemoteIpHeader));
+    }
+
+    [Fact]
     public async Task HeadersAreIgnoredWhenNoProxyIsConfigured()
     {
         var response = await SendForwardedRequest(trustedProxy: null, sender: OtherDeviceAddress);
@@ -42,14 +60,17 @@ public sealed class ForwardedHeadersTests
         Assert.Equal(OtherDeviceAddress, HeaderValue(response, ForwardedRequestProbe.SeenRemoteIpHeader));
     }
 
-    private static async Task<HttpResponseMessage> SendForwardedRequest(string? trustedProxy, string sender)
+    private static Task<HttpResponseMessage> SendForwardedRequest(string? trustedProxy, string sender) =>
+        SendForwardedRequest(trustedProxy is null ? null : "ReverseProxy:TrustedProxies:0", trustedProxy, sender);
+
+    private static async Task<HttpResponseMessage> SendForwardedRequest(string? settingName, string? trusted, string sender)
     {
         await using var appFactory = new AppFactory();
         await using var factory = appFactory.WithWebHostBuilder(builder =>
         {
-            if (trustedProxy is not null)
+            if (settingName is not null)
             {
-                builder.UseSetting("ReverseProxy:TrustedProxies:0", trustedProxy);
+                builder.UseSetting(settingName, trusted);
             }
 
             builder.ConfigureTestServices(services => services.AddTransient<IStartupFilter, ForwardedRequestProbe>());

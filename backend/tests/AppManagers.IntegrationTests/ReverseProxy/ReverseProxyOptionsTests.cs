@@ -24,4 +24,19 @@ public sealed class ReverseProxyOptionsTests
 
         Assert.Contains("ReverseProxy:TrustedProxies", error.Message, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("10.0.0.0")]
+    // Còn bit máy sau dải: dễ là gõ nhầm
+    [InlineData("10.1.2.3/8")]
+    public void AppDoesNotStartWhenTrustedNetworkIsNotAFullNetwork(string network)
+    {
+        using var appFactory = new AppFactory();
+        using var factory = appFactory.WithWebHostBuilder(builder =>
+            builder.UseSetting("ReverseProxy:TrustedNetworks:0", network));
+
+        var error = Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+
+        Assert.Contains("ReverseProxy:TrustedNetworks", error.Message, StringComparison.Ordinal);
+    }
 }
