@@ -35,6 +35,27 @@
     position: sticky;
     top: 1rem;
   }
+
+  /* Giỏ cao vừa màn: tổng, Khách phải trả và nút luôn thấy; chỉ các dòng hàng cuộn */
+  .new-order-cart .cart {
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .new-order-cart .cart > * {
+    flex-shrink: 0;
+  }
+
+  .new-order-cart .cart-lines {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* Ẩn thanh cuộn theo yêu cầu chủ tiệm; vẫn cuộn bằng chuột, chạm, phím */
+    scrollbar-width: none;
+  }
+
+  .new-order-cart .cart-lines::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .new-order-header {

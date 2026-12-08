@@ -115,6 +115,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - Bỏ hẳn nút ‹ quay lại (`BackLink`), mọi trang dùng tiêu đề "Trang cha › Trang này": giỏ hàng M04 "Thêm hàng › Giỏ hàng", các mục Cài đặt "Cài đặt › Người dùng" (máy tính ẩn "Cài đặt ›" vì menu cài đặt đã ở bên trái), danh mục mở từ đơn "Đơn đang nhập › Danh mục". Màn rộng (từ 48rem) mở trang giỏ hàng thì về M03, nơi giỏ hàng là cột phải (M04, mục Máy tính). Chưa xem bằng trình duyệt
 - M06 Thanh toán trên máy tính (từ 1200 px): hai cột như tài liệu, tóm tắt đơn chỉ xem (mã đơn, khách, dòng hàng, tổng, giảm cả đơn) bên trái, số phải trả và các khoản bên phải; điện thoại giữ một cột. Chưa xem bằng trình duyệt
 - Máy tính: chi tiết danh mục và form thêm, sửa hàng hoá cũng rộng bằng menu ngang như các trang khác. Chưa xem bằng trình duyệt
+- M03 trên máy tính: giỏ hàng bên phải cao vừa màn; tổng, Khách phải trả, Lưu tạm, Thanh toán luôn thấy; chỉ các dòng hàng cuộn, ẩn thanh cuộn theo yêu cầu chủ tiệm. Chưa xem bằng trình duyệt
 
 ### 07/12/2026
 
