@@ -94,6 +94,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
   - M03 giá gốc gạch ngang, hàng chip mờ dần ở mép khi còn cuộn được; M04 một tiêu đề, hai nút Sửa cùng kiểu; M06 trống có tiêu đề và quay lại; M13 nhóm một quỹ không lặp 4 số; M15, M16 bỏ tiêu đề lặp; M20 máy tính ẩn "‹ Cài đặt"; M21 Ngừng dùng là nút nguy hiểm có hỏi lại; M23 tên trước mã; M25 có "‹ Đơn hàng" và dấu ✓ khi trống
   - Không sửa A8, C10, C12; lý do ghi ở bản rà soát
 - 500 test React qua; lint, kiểu qua. Không đụng backend
+- M15 đổi từ bảng sang thẻ tổng + danh sách xếp hạng (người dùng chọn): thẻ Doanh thu thuần, SL bán, Số thư mục (bật lợi nhuận thêm Giá vốn, Lợi nhuận gộp); mỗi thư mục một thẻ có thanh % doanh thu (vẽ SVG vì CSP chặn style nội tuyến); sắp xếp bằng ô "Xếp theo" thay cho bấm tiêu đề cột. **Khác tài liệu** M15 ("bảng có dòng tổng ở đầu", sắp xếp bằng tiêu đề cột): chưa sửa `03-man-hinh-va-giao-dien.md`, chờ người dùng đồng ý. M16, M17 vẫn là bảng
 
 ### 07/12/2026
 
