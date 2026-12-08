@@ -113,6 +113,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - M10 có ô tìm như M11: tìm theo tên, gõ không dấu được; con khớp thì hiện kèm cha, cha khớp thì hiện cả con; gõ tìm thì về trang 1. **Khác tài liệu** M10 (bố cục chưa có ô tìm): chờ người dùng đồng ý sửa tài liệu. Chưa xem bằng trình duyệt
 - M09 chi tiết đơn: phần Khách và Lịch sử đổi từ dòng chữ nối, gạch đầu dòng sang các dòng nhãn trái, giá trị phải như chi tiết hàng hoá (M11), khách (M21). Chưa xem bằng trình duyệt
 - Bỏ hẳn nút ‹ quay lại (`BackLink`), mọi trang dùng tiêu đề "Trang cha › Trang này": giỏ hàng M04 "Thêm hàng › Giỏ hàng", các mục Cài đặt "Cài đặt › Người dùng" (máy tính ẩn "Cài đặt ›" vì menu cài đặt đã ở bên trái), danh mục mở từ đơn "Đơn đang nhập › Danh mục". Màn rộng (từ 48rem) mở trang giỏ hàng thì về M03, nơi giỏ hàng là cột phải (M04, mục Máy tính). Chưa xem bằng trình duyệt
+- M06 Thanh toán trên máy tính (từ 1200 px): hai cột như tài liệu, tóm tắt đơn chỉ xem (mã đơn, khách, dòng hàng, tổng, giảm cả đơn) bên trái, số phải trả và các khoản bên phải; điện thoại giữ một cột. Chưa xem bằng trình duyệt
 
 ### 07/12/2026
 

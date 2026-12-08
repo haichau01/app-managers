@@ -36,6 +36,7 @@ import type { PaymentOptions } from '../salesApi'
 import { cartPath, newOrderPath, orderDetailPath } from '../salesPaths'
 import { usePaymentOptions } from './salesQueries'
 import { DeviceNotConnectedError, useCheckout, type CheckoutState } from './useCheckout'
+import { CheckoutOrderSummary } from './CheckoutOrderSummary'
 import { DebtorPicker } from './DebtorPicker'
 import { SavedOrderOfflineWarning } from './SavedOrderOfflineWarning'
 import { useDraftOrder } from './useDraftOrder'
@@ -89,27 +90,33 @@ export function CheckoutPage() {
       ) : (
         <BreadcrumbHeading to={cartPath} parentLabel="Giỏ hàng" title="Thanh toán" />
       )}
-      <div className="checkout-amount-due">
-        <span>KHÁCH PHẢI TRẢ</span>
-        <strong className="amount">{formatMoney(pricing.price.amountDue)}</strong>
+      {/* Máy tính: hai cột, tóm tắt đơn bên trái, khoản thanh toán bên phải (M06) */}
+      <div className="checkout-columns">
+        <CheckoutOrderSummary draft={draft} price={pricing.price} />
+        <div className="checkout-payment">
+          <div className="checkout-amount-due">
+            <span>KHÁCH PHẢI TRẢ</span>
+            <strong className="amount">{formatMoney(pricing.price.amountDue)}</strong>
+          </div>
+          <SavedOrderOfflineWarning draft={draft} />
+          <ScreenStateView
+            state={queryScreenState(optionsQuery)}
+            emptyMessage=""
+            onRetry={() => {
+              void optionsQuery.refetch()
+            }}
+          >
+            {(options) => (
+              <CheckoutForm
+                draft={draft}
+                amountDue={pricing.price.amountDue}
+                options={options}
+                onSendingChange={setIsPaymentInFlight}
+              />
+            )}
+          </ScreenStateView>
+        </div>
       </div>
-      <SavedOrderOfflineWarning draft={draft} />
-      <ScreenStateView
-        state={queryScreenState(optionsQuery)}
-        emptyMessage=""
-        onRetry={() => {
-          void optionsQuery.refetch()
-        }}
-      >
-        {(options) => (
-          <CheckoutForm
-            draft={draft}
-            amountDue={pricing.price.amountDue}
-            options={options}
-            onSendingChange={setIsPaymentInFlight}
-          />
-        )}
-      </ScreenStateView>
     </div>
   )
 }
