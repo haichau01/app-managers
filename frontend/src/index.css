@@ -584,6 +584,29 @@ select.text-input {
     max-width: none;
   }
 
+  /* Các trang khác (chi tiết, form, cài đặt) cũng rộng bằng menu ngang, không chừa nửa phải màn trống */
+  .app-content
+    :is(
+      .customers-page,
+      .collect-debt-page,
+      .inventory-page,
+      .cashbook-page,
+      .cashbook-form-page,
+      .cashbook-settings,
+      .order-detail-page,
+      .sync-page,
+      .product-detail,
+      .category-list,
+      .category-form,
+      .categories-add,
+      .user-detail,
+      .settings-content .form,
+      .payment-success,
+      .resume-choice
+    ) {
+    max-width: none;
+  }
+
   .list-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -635,6 +658,11 @@ select.text-input {
   /* dl > div chỉ để nhóm dt, dd; bỏ khung để dt, dd vào thẳng lưới */
   .fact-rows > div {
     display: contents;
+  }
+
+  /* Số tiền cũng đứng sát nhãn; căn phải thì trên màn rộng số dạt tận mép kia */
+  .fact-rows dd {
+    text-align: left;
   }
 }
 

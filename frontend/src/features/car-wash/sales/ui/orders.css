@@ -12,6 +12,7 @@
   max-width: 72rem;
 }
 
+.orders-toolbar,
 .orders-sidebar,
 .orders-main {
   display: flex;
@@ -35,6 +36,20 @@
 
   .orders-page > .form-success:empty {
     display: none;
+  }
+
+  /* Ô tìm chiếm cả hàng, nút Chờ đồng bộ vừa chữ ở bên phải như nút Thêm hàng hoá (M11) */
+  .orders-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .orders-toolbar > .search-field {
+    flex: 1;
+  }
+
+  .orders-toolbar > .button {
+    white-space: nowrap;
   }
 
   .orders-sidebar .orders-filters {

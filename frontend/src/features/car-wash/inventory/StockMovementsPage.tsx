@@ -33,7 +33,7 @@ export function StockMovementsPage() {
       : 'Lịch sử nhập xuất'
 
   return (
-    <div className="inventory-page inventory-movements-page">
+    <div className="inventory-page">
       <BackLink to={inventoryPath} label="Tồn kho" />
       <PageHeading title={title} />
       <ScreenStateView

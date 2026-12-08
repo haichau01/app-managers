@@ -174,10 +174,3 @@
 .inventory-actions > * {
   flex: 1;
 }
-
-/* Máy tính: lịch sử nhập xuất có 4 cột như bảng, khổ 40rem thì ngày giờ và tồn sau bị cắt mất chữ */
-@media (min-width: 1200px) {
-  .inventory-page.inventory-movements-page {
-    max-width: 75rem;
-  }
-}

@@ -459,10 +459,6 @@
 
 /* Máy tính M13: bảng các quỹ, mỗi quỹ một hàng, bốn số thẳng cột với tiêu đề (M13, mục Máy tính) */
 @media (min-width: 1200px) {
-  .cashbook-page.cashbook-funds-page {
-    max-width: 75rem;
-  }
-
   .cashbook-funds-page .cashbook-section {
     gap: 0.25rem;
   }

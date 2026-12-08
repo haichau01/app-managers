@@ -78,9 +78,8 @@ export function OrdersPage() {
       <p className="form-success" role="status">
         {notice}
       </p>
-      {/* Máy tính: tìm và lọc ở cột trái, tab và bảng ở bên phải (M08, mục Máy tính) */}
-      <div className="orders-sidebar">
-        <SyncLink />
+      {/* Máy tính: ô tìm và nút Chờ đồng bộ một hàng trên cùng như M11; lọc ở cột trái, tab và bảng bên phải (M08) */}
+      <div className="orders-toolbar">
         <SearchField
           initialText={filter.search}
           onSearch={(text) => {
@@ -89,6 +88,9 @@ export function OrdersPage() {
             })
           }}
         />
+        <SyncLink />
+      </div>
+      <div className="orders-sidebar">
         <div className="orders-filters">
           {isOwner ? (
             <PeriodPicker

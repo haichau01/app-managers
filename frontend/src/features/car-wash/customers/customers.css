@@ -39,14 +39,15 @@
   gap: 0.25rem;
 }
 
-/* Máy tính: mỗi khách một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau để vừa một màn (8.4) */
+/* Máy tính, danh sách khách: mỗi khách một hàng, các cột thẳng như bảng; mọi hàng cao bằng nhau (8.4).
+   Chỉ ở .list-page: các dòng hoá đơn, thu nợ của chi tiết khách không có các cột này */
 @media (min-width: 1200px) {
   .customer-columns,
-  .customer-row {
+  .list-page .customer-row {
     grid-template-columns: minmax(0, 2fr) 9rem minmax(0, 1fr) minmax(0, 1.5fr) 16rem;
   }
 
-  .customer-row {
+  .list-page .customer-row {
     display: grid;
     align-items: center;
     gap: 0.75rem;
@@ -77,7 +78,7 @@
     grid-column: 3;
   }
 
-  .customer-row > * {
+  .list-page .customer-row > * {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -89,16 +90,21 @@
     grid-row: 1;
   }
 
-  .customer-row .customer-labels {
+  .list-page .customer-row .customer-labels {
     grid-column: 4;
     grid-row: 1;
     flex-wrap: nowrap;
   }
 
-  .customer-row .customer-debt {
+  .list-page .customer-row .customer-debt {
     grid-column: 5;
     grid-row: 1;
     text-align: right;
+  }
+
+  /* Chi tiết khách: nút Huỷ phiếu vừa chữ, không kéo dài hết dòng rộng */
+  .customer-row > .button {
+    align-self: flex-start;
   }
 }
 
