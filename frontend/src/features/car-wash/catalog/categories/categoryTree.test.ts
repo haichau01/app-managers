@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategorySummary } from './categoriesApi'
-import { parentChoices, toCategoryRows, visibilityOf } from './categoryTree'
+import { parentChoices, searchCategoryRows, toCategoryRows, visibilityOf } from './categoryTree'
 
 function category(
   id: number,
@@ -16,6 +16,24 @@ const carWash = category(1, 'Rửa xe', null, 1)
 const oil = category(2, 'Nhớt', null, 2)
 const motorbike = category(11, 'Xe máy', 1, 1)
 const car = category(12, 'Ô tô', 1, 2)
+
+describe('searchCategoryRows', () => {
+  const rows = toCategoryRows([carWash, oil, motorbike, car])
+  const namesFound = (search: string) =>
+    searchCategoryRows(rows, search).map((row) => row.category.name)
+
+  it('gõ không dấu vẫn tìm được; con khớp thì hiện kèm cha', () => {
+    expect(namesFound('o to')).toEqual(['Rửa xe', 'Ô tô'])
+  })
+
+  it('cha khớp thì hiện cả các con', () => {
+    expect(namesFound('rua')).toEqual(['Rửa xe', 'Xe máy', 'Ô tô'])
+  })
+
+  it('ô tìm trống thì hiện tất cả', () => {
+    expect(namesFound('  ')).toEqual(['Rửa xe', 'Xe máy', 'Ô tô', 'Nhớt'])
+  })
+})
 
 describe('toCategoryRows', () => {
   it('xếp danh mục cấp 1 theo thứ tự, con ngay dưới cha (F39)', () => {

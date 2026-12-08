@@ -83,6 +83,21 @@ describe('danh sách danh mục', () => {
     expect(items[0]?.querySelector('.category-name')).toHaveTextContent('Rửa xe › Con 50')
   })
 
+  it('tìm danh mục theo tên không dấu; không khớp thì báo', async () => {
+    fakeApi({ [`GET ${listPath}`]: listCategories })
+    renderApp('OWNER', '/categories')
+
+    const search = await screen.findByRole('searchbox', { name: 'Tìm danh mục' })
+    fireEvent.change(search, { target: { value: 'nhot' } })
+    const items = within(screen.getByRole('list', { name: 'Danh sách danh mục' })).getAllByRole(
+      'listitem',
+    )
+    expect(items.map((item) => item.querySelector('.category-name')?.textContent)).toEqual(['Nhớt'])
+
+    fireEvent.change(search, { target: { value: 'abc' } })
+    expect(screen.getByText('Không có danh mục nào khớp.')).toBeInTheDocument()
+  })
+
   it('bấm tên danh mục mở danh sách hàng hoá lọc danh mục đó (M10)', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories')

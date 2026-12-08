@@ -1,14 +1,22 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { BackLink } from '../../../../shared/BackLink'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
+import { SearchIcon } from '../../../../shared/SearchIcon'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { Pagination } from '../../../../shared/Pagination'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { useRowsThatFitScreen } from '../../../../shared/useRowsThatFitScreen'
 import { newOrderPath, returnToParam } from '../../sales/salesPaths'
 import type { CategorySummary } from './categoriesApi'
-import { toCategoryRows, visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
+import {
+  searchCategoryRows,
+  toCategoryRows,
+  visibilityLabels,
+  visibilityOf,
+  type CategoryRow,
+} from './categoryTree'
 import { useCategories } from './useCategories'
 import './categories.css'
 
@@ -19,7 +27,8 @@ const rowsPerPageOnMobile = 50
 export function CategoriesPage() {
   const query = useCategories()
   const [notice] = useNoticeFromPreviousPage()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [search, setSearch] = useState('')
   // M10: mở từ M03 thì có nút quay lại đơn đang nhập
   const opensFromOrder = searchParams.get(returnToParam) === newOrderPath
 
@@ -33,6 +42,25 @@ export function CategoriesPage() {
         {notice}
       </p>
       <div className="categories-page list-page">
+        {/* Như ô tìm M11: kính lúp thay nhãn chữ; trình đọc màn hình đọc aria-label */}
+        <div className="search-field">
+          <SearchIcon />
+          <input
+            className="text-input"
+            type="search"
+            aria-label="Tìm danh mục"
+            value={search}
+            placeholder="Tên danh mục, gõ không dấu cũng được"
+            autoComplete="off"
+            onChange={(event) => {
+              setSearch(event.target.value)
+              // Kết quả tìm khác, bắt đầu lại từ trang 1
+              const next = new URLSearchParams(searchParams)
+              next.delete(pageSearchParam)
+              setSearchParams(next, { replace: true })
+            }}
+          />
+        </div>
         <ScreenStateView
           state={queryScreenState(query, (categories) => categories.length === 0)}
           emptyMessage="Chưa có danh mục"
@@ -40,7 +68,7 @@ export function CategoriesPage() {
             void query.refetch()
           }}
         >
-          {(categories) => <CategoryList categories={categories} />}
+          {(categories) => <CategoryList categories={categories} search={search} />}
         </ScreenStateView>
         {/* Nút chính cố định dưới màn trên điện thoại (8.3), góc phải trên cùng ở máy tính như M11 */}
         <Link
@@ -55,9 +83,15 @@ export function CategoriesPage() {
 }
 
 /** Chia trang như M11: máy tính vừa một màn, điện thoại 50 dòng; trang giữ trên đường dẫn để quay lại đúng chỗ. */
-function CategoryList({ categories }: { categories: readonly CategorySummary[] }) {
+function CategoryList({
+  categories,
+  search,
+}: {
+  categories: readonly CategorySummary[]
+  search: string
+}) {
   const [searchParams, setSearchParams] = useSearchParams()
-  const rows = toCategoryRows(categories)
+  const rows = searchCategoryRows(toCategoryRows(categories), search)
   const { rows: rowsPerPage, listRef } = useRowsThatFitScreen(rowsPerPageOnMobile)
   const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage))
   // Số lạ thì về trang gần nhất
@@ -68,6 +102,10 @@ function CategoryList({ categories }: { categories: readonly CategorySummary[] }
     const next = new URLSearchParams(searchParams)
     next.set(pageSearchParam, String(nextPage))
     setSearchParams(next, { replace: true })
+  }
+
+  if (rows.length === 0) {
+    return <p className="screen-state">Không có danh mục nào khớp.</p>
   }
 
   return (

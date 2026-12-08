@@ -1,3 +1,4 @@
+import { toUnaccentedLowercase } from '../products/productFilters'
 import type { CategorySummary } from './categoriesApi'
 
 /** Một dòng của danh sách M10: danh mục cấp 1, rồi các con ngay dưới. */
@@ -41,6 +42,23 @@ export function toCategoryRows(categories: readonly CategorySummary[]): Category
     }))
     return [parentRow, ...childRows]
   })
+}
+
+/** Tìm theo tên, gõ không dấu cũng được. Giữ cả cây: cha khớp thì hiện các con, con khớp thì hiện kèm cha. */
+export function searchCategoryRows(rows: readonly CategoryRow[], search: string): CategoryRow[] {
+  const text = toUnaccentedLowercase(search)
+  if (text === '') {
+    return [...rows]
+  }
+  const matches = (category: CategorySummary) => toUnaccentedLowercase(category.name).includes(text)
+  const matchedParentIds = new Set(
+    rows.filter((row) => matches(row.category)).map((row) => row.parent?.id ?? row.category.id),
+  )
+  return rows.filter(
+    (row) =>
+      matchedParentIds.has(row.parent?.id ?? row.category.id) &&
+      (row.parent === null || matches(row.category) || matches(row.parent)),
+  )
 }
 
 /** Danh mục chọn được làm danh mục cha: chỉ danh mục cấp 1 (F39), trừ chính danh mục đang chuyển. */

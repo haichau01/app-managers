@@ -110,6 +110,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - M11 trang chi tiết hàng hoá chia ba thẻ Thông tin, Giá, Tồn kho như thẻ khách hàng M22; nhãn trái, giá trị phải; nút bật, tắt theo dõi tồn kho nằm trong thẻ Tồn kho. Chưa xem bằng trình duyệt
 - Tiêu đề dạng đường dẫn "Trang cha › Trang này" như M22 (component chung `BreadcrumbHeading`) thay cho nút ‹ quay lại và tiêu đề riêng ở các trang chi tiết, thêm, sửa: hàng hoá, danh mục, phiếu quỹ, phiếu kho, lịch sử nhập xuất, đơn hàng, thanh toán, thu nợ, chờ đồng bộ, người dùng. Trang chi tiết bỏ phần lặp "Hàng hoá:", "Danh mục:", "Người dùng:" trước tên. Giữ nút ‹ ở Cài đặt, Danh mục mở từ đơn, Giỏ hàng (trang không có tiêu đề hiện). Chưa xem bằng trình duyệt
 - File xuất M15 không lặp số: thư mục có con chỉ xuất các con và dòng "Trực tiếp", không xuất dòng cha (tài liệu 1.30, mục 10.5)
+- M10 có ô tìm như M11: tìm theo tên, gõ không dấu được; con khớp thì hiện kèm cha, cha khớp thì hiện cả con; gõ tìm thì về trang 1. **Khác tài liệu** M10 (bố cục chưa có ô tìm): chờ người dùng đồng ý sửa tài liệu. Chưa xem bằng trình duyệt
 
 ### 07/12/2026
 
