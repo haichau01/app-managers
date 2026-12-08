@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.30 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.31 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -19,12 +19,12 @@ Phiên bản 1.30 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 |---|---|
 | Quyết định và phân quyền | [Quyết định](01-tong-quan-va-nghiep-vu.md#16-các-quyết-định) · [Phân quyền](01-tong-quan-va-nghiep-vu.md#22-bảng-phân-quyền) |
 | Luồng nghiệp vụ | [Trạng thái đơn hàng](01-tong-quan-va-nghiep-vu.md#41-trạng-thái-đơn-hàng) · [Luồng bán hàng](01-tong-quan-va-nghiep-vu.md#42-luồng-bán-hàng) · [Luồng thanh toán kết hợp](01-tong-quan-va-nghiep-vu.md#43-luồng-thanh-toán-kết-hợp) · [Luồng huỷ đơn](01-tong-quan-va-nghiep-vu.md#44-luồng-huỷ-đơn) · [Luồng báo cáo 3 cấp](01-tong-quan-va-nghiep-vu.md#45-luồng-báo-cáo-3-cấp) · [Luồng phụ thu công việc thêm](01-tong-quan-va-nghiep-vu.md#46-luồng-phụ-thu-công-việc-thêm) · [Luồng bắt đầu sử dụng](01-tong-quan-va-nghiep-vu.md#47-luồng-bắt-đầu-sử-dụng) · [Khách nợ](01-tong-quan-va-nghiep-vu.md#48-luồng-khách-nợ-yc-chi-tiết-đx) · [Kho, giá vốn](01-tong-quan-va-nghiep-vu.md#49-luồng-kho-và-giá-vốn-yc-chi-tiết-đx) · [Bán khi mất mạng](01-tong-quan-va-nghiep-vu.md#410-luồng-bán-khi-mất-mạng-đx) |
-| Yêu cầu | [F01–F02](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) · [F03–F09](02-yeu-cau-va-tinh-toan.md#52-thư-mục-và-hàng-hoádịch-vụ) · [F10–F15](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) · [F16–F20](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) · [F21–F24](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) · [F25–F29](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) · [F30–F34](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) · [F35–F38](02-yeu-cau-va-tinh-toan.md#58-chung) · [F39–F47](02-yeu-cau-va-tinh-toan.md#510-thư-mục-con-công-nợ-kho) · [F48–F49](02-yeu-cau-va-tinh-toan.md#511-bán-khi-mất-mạng) |
+| Yêu cầu | [F01–F02](02-yeu-cau-va-tinh-toan.md#51-tài-khoản-và-phân-quyền) · [F03–F09](02-yeu-cau-va-tinh-toan.md#52-danh-mục-và-hàng-hoádịch-vụ) · [F10–F15](02-yeu-cau-va-tinh-toan.md#53-tạo-đơn-hàng) · [F16–F20](02-yeu-cau-va-tinh-toan.md#54-thanh-toán) · [F21–F24](02-yeu-cau-va-tinh-toan.md#55-danh-sách-đơn-hàng) · [F25–F29](02-yeu-cau-va-tinh-toan.md#56-sổ-quỹ) · [F30–F34](02-yeu-cau-va-tinh-toan.md#57-báo-cáo-thời-gian-xuất-file) · [F35–F38](02-yeu-cau-va-tinh-toan.md#58-chung) · [F39–F47](02-yeu-cau-va-tinh-toan.md#510-danh-mục-con-công-nợ-kho) · [F48–F49](02-yeu-cau-va-tinh-toan.md#511-bán-khi-mất-mạng) |
 | Nghiệm thu, công thức | [NT01–NT26](02-yeu-cau-va-tinh-toan.md#59-danh-sách-nghiệm-thu) · [Quy tắc tính](02-yeu-cau-va-tinh-toan.md#61-quy-tắc) · [Công nợ](02-yeu-cau-va-tinh-toan.md#65-công-nợ) · [Kho, giá vốn](02-yeu-cau-va-tinh-toan.md#66-kho-và-giá-vốn) |
 | Bán hàng | [M02 Tổng quan](03-man-hinh-va-giao-dien.md#m02-tổng-quan) · [M03 Tạo đơn, chọn hàng hoá/dịch vụ](03-man-hinh-va-giao-dien.md#m03-tạo-đơn-chọn-hàng-hoádịch-vụ) · [M04 Giỏ hàng/chi tiết đơn đang tạo](03-man-hinh-va-giao-dien.md#m04-giỏ-hàngchi-tiết-đơn-đang-tạo) · [M05 Sửa dòng hàng](03-man-hinh-va-giao-dien.md#m05-sửa-dòng-hàng) · [M06 Thanh toán](03-man-hinh-va-giao-dien.md#m06-thanh-toán) · [M07 Thanh toán thành công](03-man-hinh-va-giao-dien.md#m07-thanh-toán-thành-công) · [M08 Danh sách đơn hàng](03-man-hinh-va-giao-dien.md#m08-danh-sách-đơn-hàng) · [M09 Chi tiết đơn và huỷ đơn](03-man-hinh-va-giao-dien.md#m09-chi-tiết-đơn-và-huỷ-đơn) · [M25 Chờ đồng bộ](03-man-hinh-va-giao-dien.md#m25-chờ-đồng-bộ-và-đơn-chờ-xử-lý) |
-| Quản lý, quỹ | [M01 Đăng nhập](03-man-hinh-va-giao-dien.md#m01-đăng-nhập) · [M10 Quản lý thư mục](03-man-hinh-va-giao-dien.md#m10-quản-lý-thư-mục) · [M11 Danh sách hàng hoá và form thêm/sửa](03-man-hinh-va-giao-dien.md#m11-danh-sách-hàng-hoá-và-form-thêmsửa) · [M12 Sổ quỹ 3 tab](03-man-hinh-va-giao-dien.md#m12-sổ-quỹ-3-tab) · [M13 Chi tiết quỹ và tài khoản](03-man-hinh-va-giao-dien.md#m13-chi-tiết-quỹ-và-tài-khoản) · [M14 Tạo phiếu thu/chi/chuyển quỹ](03-man-hinh-va-giao-dien.md#m14-tạo-phiếu-thuchichuyển-quỹ) · [M20 Cài đặt](03-man-hinh-va-giao-dien.md#m20-cài-đặt) |
+| Quản lý, quỹ | [M01 Đăng nhập](03-man-hinh-va-giao-dien.md#m01-đăng-nhập) · [M10 Quản lý danh mục](03-man-hinh-va-giao-dien.md#m10-quản-lý-danh-mục) · [M11 Danh sách hàng hoá và form thêm/sửa](03-man-hinh-va-giao-dien.md#m11-danh-sách-hàng-hoá-và-form-thêmsửa) · [M12 Sổ quỹ 3 tab](03-man-hinh-va-giao-dien.md#m12-sổ-quỹ-3-tab) · [M13 Chi tiết quỹ và tài khoản](03-man-hinh-va-giao-dien.md#m13-chi-tiết-quỹ-và-tài-khoản) · [M14 Tạo phiếu thu/chi/chuyển quỹ](03-man-hinh-va-giao-dien.md#m14-tạo-phiếu-thuchichuyển-quỹ) · [M20 Cài đặt](03-man-hinh-va-giao-dien.md#m20-cài-đặt) |
 | Khách nợ, kho | [M21 Khách hàng và công nợ](03-man-hinh-va-giao-dien.md#m21-khách-hàng-và-công-nợ) · [M22 Thu nợ](03-man-hinh-va-giao-dien.md#m22-thu-nợ) · [M23 Tồn kho](03-man-hinh-va-giao-dien.md#m23-tồn-kho) · [M24 Phiếu kho](03-man-hinh-va-giao-dien.md#m24-phiếu-nhập-hàng-kiểm-kho-tồn-ban-đầu) |
-| Báo cáo | [M15 Báo cáo theo thư mục (cấp 1)](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-thư-mục-cấp-1) · [M16 Báo cáo theo hàng hoá (cấp 2)](03-man-hinh-va-giao-dien.md#m16-báo-cáo-theo-hàng-hoá-cấp-2) · [M17 Các hoá đơn chứa một hàng hoá (cấp 3)](03-man-hinh-va-giao-dien.md#m17-các-hoá-đơn-chứa-một-hàng-hoá-cấp-3) · [M18 Bộ chọn thời gian](03-man-hinh-va-giao-dien.md#m18-bộ-chọn-thời-gian) · [M19 Xuất báo cáo](03-man-hinh-va-giao-dien.md#m19-xuất-báo-cáo) |
+| Báo cáo | [M15 Báo cáo theo danh mục (cấp 1)](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-danh-mục-cấp-1) · [M16 Báo cáo theo hàng hoá (cấp 2)](03-man-hinh-va-giao-dien.md#m16-báo-cáo-theo-hàng-hoá-cấp-2) · [M17 Các hoá đơn chứa một hàng hoá (cấp 3)](03-man-hinh-va-giao-dien.md#m17-các-hoá-đơn-chứa-một-hàng-hoá-cấp-3) · [M18 Bộ chọn thời gian](03-man-hinh-va-giao-dien.md#m18-bộ-chọn-thời-gian) · [M19 Xuất báo cáo](03-man-hinh-va-giao-dien.md#m19-xuất-báo-cáo) |
 | Dữ liệu | [ERD](04-du-lieu-va-bao-cao.md#92-sơ-đồ-erd) · [Các bảng](04-du-lieu-va-bao-cao.md#93-chi-tiết-các-bảng) · [Dữ liệu ban đầu](04-du-lieu-va-bao-cao.md#95-dữ-liệu-ban-đầu) |
 | Kế hoạch, đối chiếu | [Giai đoạn](05-van-hanh-va-ke-hoach.md#131-bản-đầu) · [Bảng đối chiếu](05-van-hanh-va-ke-hoach.md#14-bảng-đối-chiếu) · [Trường hợp đặc biệt](05-van-hanh-va-ke-hoach.md#12-trường-hợp-đặc-biệt-và-cách-xử-lý-lỗi) |
 | Công nghệ, máy chủ | [Công nghệ](06-cong-nghe-va-trien-khai.md#161-công-nghệ) · [Điểm dễ sai](06-cong-nghe-va-trien-khai.md#162-điểm-dễ-sai-khi-lập-trình-đx) · [Máy cá nhân](06-cong-nghe-va-trien-khai.md#163-giai-đoạn-a-máy-tính-cá-nhân) · [VPS, cloud](06-cong-nghe-va-trien-khai.md#164-giai-đoạn-b-vps-hoặc-cloud) · [Ngân sách](06-cong-nghe-va-trien-khai.md#167-ngân-sách-vận-hành) |
@@ -32,7 +32,9 @@ Phiên bản 1.30 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
 
-**Thay đổi ở phiên bản 1.30** (08/12/2026): file xuất báo cáo theo thư mục không lặp số: thư mục có con thì không xuất dòng cha, chỉ xuất các con và dòng "Trực tiếp", để cộng cột ra đúng dòng tổng (mục 10.5). Người dùng chốt ngày 08/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.30)*.
+**Thay đổi ở phiên bản 1.31** (08/12/2026): đổi tên gọi "thư mục" (nhóm hàng hoá) thành "danh mục" trong toàn bộ tài liệu và trên app, theo yêu cầu người dùng ngày 08/12/2026. Chỉ đổi tên gọi, không đổi quy tắc. Các phiên bản trước viết "thư mục" thì đọc là "danh mục".
+
+**Thay đổi ở phiên bản 1.30** (08/12/2026): file xuất báo cáo theo danh mục không lặp số: danh mục có con thì không xuất dòng cha, chỉ xuất các con và dòng "Trực tiếp", để cộng cột ra đúng dòng tổng (mục 10.5). Người dùng chốt ngày 08/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.30)*.
 
 **Thay đổi ở phiên bản 1.29** (07/12/2026): nút Tạo đơn màu cam ở mọi nơi; máy tính bỏ nút Tạo đơn hàng lớn ở M02 (mục 8.1, M02); gọi "hàng hoá" thay "sản phẩm" trong toàn bộ tài liệu và trên giao diện (mục 8.7); menu dưới có biểu tượng, nhãn "Tài khoản tôi" ở menu dưới rút còn "Tài khoản" (mục 3.2). Người dùng chốt ngày 07/12/2026, khi rà giao diện ([rà soát](../work/2026-12-07-ra-soat-giao-dien.md)). Chỗ sửa có ghi chú *(Sửa ở 1.29)* hoặc *(Thêm ở 1.29)*; chữ "hàng hoá" thay ở mọi chỗ, không ghi chú từng chỗ.
 
@@ -43,7 +45,7 @@ Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để 
 | # | Thay đổi | Vì sao | Ở đâu |
 |---|---|---|---|
 | T51 | Đơn ngoại tuyến có giờ bán trước lần xoá dữ liệu thử gần nhất là đơn **bị vướng**, vào Chờ xử lý để chủ tiệm bỏ | Phiên kết thúc mà không tự đăng xuất (người khác đăng nhập trên máy, bị khoá, đổi mật khẩu, bỏ không 30 ngày) thì máy vẫn giữ đơn bán thử. Gửi lên sau khi xoá, đơn sẽ thành hoá đơn thật | Mục 4.7 bước 5, 4.10 quy tắc 5 |
-| T52 | Lệnh xoá dữ liệu thử vẫn chạy lại được, nhưng in tên tiệm, tên cơ sở dữ liệu, số hoá đơn sẽ xoá và bắt gõ lại tên cơ sở dữ liệu | Lệnh ở bộ thử và bộ thật giống hệt nhau, gõ nhầm thư mục là xoá dữ liệu thật | Mục 4.7 bước 5 |
+| T52 | Lệnh xoá dữ liệu thử vẫn chạy lại được, nhưng in tên tiệm, tên cơ sở dữ liệu, số hoá đơn sẽ xoá và bắt gõ lại tên cơ sở dữ liệu | Lệnh ở bộ thử và bộ thật giống hệt nhau, gõ nhầm danh mục là xoá dữ liệu thật | Mục 4.7 bước 5 |
 
 **Thay đổi ở phiên bản 1.26** (07/12/2026): PDF lưu từ bản in của app, không dùng thư viện PDF. Người dùng cho tự chốt theo đề xuất ngày 07/12/2026 khi làm giai đoạn 4 ([kế hoạch](../work/2026-12-07-ke-hoach-giai-doan-4.md), D1); **cần người dùng xem lại**. Chỗ sửa có ghi chú *(Sửa ở 1.26)* hoặc *(Thêm ở 1.26)*.
 
@@ -107,12 +109,12 @@ Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để 
 | T34 | Bật **Nhập giá khi bán** thì giảm giá mặc định bị xoá khi lưu | Giảm giá ẩn mà vẫn áp dụng thì người bán không biết vì sao giá bị giảm | Mục 5.2 |
 | T35 | Công tắc **Theo dõi tồn kho** ở M11 chỉ hiện từ giai đoạn 3 | Bật công tắc phải mở M24 nhập tồn ban đầu, mà M24 làm ở giai đoạn 3 | M11 |
 
-**Thay đổi ở phiên bản 1.17** (05/12/2026): sắp xếp và ẩn thư mục ở M10. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 8 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-8-thu-muc.md)). Chỗ sửa có ghi chú *(Sửa ở 1.17)*.
+**Thay đổi ở phiên bản 1.17** (05/12/2026): sắp xếp và ẩn danh mục ở M10. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 8 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-8-thu-muc.md)). Chỗ sửa có ghi chú *(Sửa ở 1.17)*.
 
 | # | Thay đổi | Vì sao | Ở đâu |
 |---|---|---|---|
-| T32 | Sắp xếp thư mục bằng Lên trên, Xuống dưới trong menu ⋯, thay cho kéo ☰ | Kéo trên điện thoại dễ nhầm với cuộn; người dùng trình đọc màn hình không kéo được; không cần thêm thư viện | M10 |
-| T33 | Ẩn thư mục cha thì con không hiện ở M03, nhưng mỗi con giữ trạng thái ẩn riêng; hiện lại cha thì con trở về như trước | Hiện lại cha không phải hiện từng con bằng tay, và con đã tự ẩn trước đó vẫn ẩn | M10 |
+| T32 | Sắp xếp danh mục bằng Lên trên, Xuống dưới trong menu ⋯, thay cho kéo ☰ | Kéo trên điện thoại dễ nhầm với cuộn; người dùng trình đọc màn hình không kéo được; không cần thêm thư viện | M10 |
+| T33 | Ẩn danh mục cha thì con không hiện ở M03, nhưng mỗi con giữ trạng thái ẩn riêng; hiện lại cha thì con trở về như trước | Hiện lại cha không phải hiện từng con bằng tay, và con đã tự ẩn trước đó vẫn ẩn | M10 |
 
 **Thay đổi ở phiên bản 1.16** (05/12/2026): làm rõ quản lý người dùng và nhật ký ở M20. Người dùng chốt ngày 05/12/2026, khi lên kế hoạch bước 7 giai đoạn 1 ([kế hoạch](../work/2026-12-05-buoc-7-cai-dat-nguoi-dung.md)). Chỗ sửa có ghi chú *(Thêm ở 1.16)*.
 
@@ -183,7 +185,7 @@ Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để 
 
 **Thay đổi ở phiên bản 1.5:** bán khi mất mạng (F48, F49, M25, NT21–NT23); bán thật trên máy cá nhân; chốt X3, X14–X17, N8, N10–N19; thêm đề xuất N20–N23.
 
-**Thay đổi ở phiên bản 1.4:** thêm thư mục con, khách nợ, tồn kho và giá vốn (F39–F47, M21–M24, NT15–NT20); đổi trạng thái "Đã thanh toán" thành "Hoàn tất"; thêm ngân sách vận hành.
+**Thay đổi ở phiên bản 1.4:** thêm danh mục con, khách nợ, tồn kho và giá vốn (F39–F47, M21–M24, NT15–NT20); đổi trạng thái "Đã thanh toán" thành "Hoàn tất"; thêm ngân sách vận hành.
 
 **Thay đổi ở phiên bản 1.3:** chốt C#, React và hướng triển khai; thêm phần 6; thêm câu hỏi X14, X15.
 

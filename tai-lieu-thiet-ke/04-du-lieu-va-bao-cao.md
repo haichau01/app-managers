@@ -45,7 +45,7 @@ erDiagram
     DON_HANG |o--o{ BIEN_DONG_KHO : "tạo ra"
     PHIEU_KHO |o--o| GIAO_DICH_QUY : "trả tiền hàng"
     SAN_PHAM ||--o{ DONG_DON_HANG : "được bán"
-    THU_MUC ||--o{ DONG_DON_HANG : "thư mục lúc bán"
+    THU_MUC ||--o{ DONG_DON_HANG : "danh mục lúc bán"
     DON_HANG ||--|{ DONG_DON_HANG : "gồm"
     DON_HANG ||--o{ KHOAN_THANH_TOAN : "được trả bằng"
     HINH_THUC_THANH_TOAN ||--o{ KHOAN_THANH_TOAN : "dùng"
@@ -199,12 +199,12 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | dung_lan_cuoi | thời gian | Có | Quá 30 ngày thì phiên hết hạn |
 | ket_thuc_luc | thời gian | Không | Có khi đăng xuất. Đổi hoặc đặt lại mật khẩu, khoá người dùng: kết thúc mọi phiên của người đó |
 
-**thu_muc: Thư mục**
+**thu_muc: Danh mục**
 
 | Trường | Kiểu | BB | Ghi chú |
 |---|---|:---:|---|
-| cha_id | FK thu_muc | Không | Trống là thư mục cha. Thư mục được trỏ tới phải không có cha, nên tối đa 2 cấp |
-| ten | chuỗi 50 | Có | Không trùng trong cùng thư mục cha và mảng kinh doanh |
+| cha_id | FK thu_muc | Không | Trống là danh mục cha. Danh mục được trỏ tới phải không có cha, nên tối đa 2 cấp |
+| ten | chuỗi 50 | Có | Không trùng trong cùng danh mục cha và mảng kinh doanh |
 | thu_tu | số nguyên | Có | Thứ tự tab |
 | dang_an | có/không | Có | Mặc định không |
 | mang_kinh_doanh | chuỗi 30 | Có | Mặc định RUA_XE, xem 9.4 |
@@ -431,19 +431,19 @@ Chỉ thêm, không sửa, không xoá.
 
 ### 9.4 Chuẩn bị cho mở rộng `[ĐX]`
 
-- `mang_kinh_doanh` có ở thư mục, khách hàng, đơn hàng và quỹ. Bản đầu luôn là `RUA_XE`, không hiện trên màn hình. Sau này thêm `CA_PHE` hoặc `GIA_DUNG` thì doanh thu và quỹ tách sẵn.
+- `mang_kinh_doanh` có ở danh mục, khách hàng, đơn hàng và quỹ. Bản đầu luôn là `RUA_XE`, không hiện trên màn hình. Sau này thêm `CA_PHE` hoặc `GIA_DUNG` thì doanh thu và quỹ tách sẵn.
 - Không làm thêm gì khác cho cà phê và thiết bị gia dụng ở bản đầu.
 - Để sau này chuyển dữ liệu cũ từ Excel: có thể thêm trường "nguồn dữ liệu" và "mã cũ" vào đơn hàng khi cần. Bản đầu chưa tạo.
 
 ### 9.5 Dữ liệu ban đầu
 
-**8 thư mục**, đều là thư mục cha, chưa có thư mục con, theo thứ tự: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác.
+**8 danh mục**, đều là danh mục cha, chưa có danh mục con, theo thứ tự: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác.
 
 **Hình thức và quỹ:** Tiền mặt, Chuyển khoản; 1 quỹ Tiền mặt. Chưa có tài khoản, chủ tiệm tự thêm.
 
 **Hàng hoá mẫu.** Giá là giá bình quân suy ra từ ảnh 11; **chủ tiệm phải kiểm tra trước khi dùng thật**.
 
-| Thư mục | Hàng hoá/dịch vụ | Giá | Đơn vị | SL lẻ | Nhập giá khi bán |
+| Danh mục | Hàng hoá/dịch vụ | Giá | Đơn vị | SL lẻ | Nhập giá khi bán |
 |---|---|---:|---|:---:|:---:|
 | Rửa xe | Trọn gói 4 | 80.000đ | lần | – | – |
 | Rửa xe | Trọn gói 4 Taxi | 60.000đ | lần | – | – |
@@ -462,7 +462,7 @@ Chỉ thêm, không sửa, không xoá.
 | Nước mát | Nước kính | Chủ tiệm nhập | lít | Có | – |
 | Dịch vụ khác | Công việc phát sinh | 10.000đ (gợi ý) | lần | – | Có |
 
-- **"Dịch vụ khác" 10.000đ** trong ảnh 11 nằm ở nhóm Rửa xe. Theo câu trả lời A3, `[ĐX]` đưa nó sang thư mục Dịch vụ khác và đặt tên "Công việc phát sinh" để không trùng tên thư mục.
+- **"Dịch vụ khác" 10.000đ** trong ảnh 11 nằm ở nhóm Rửa xe. Theo câu trả lời A3, `[ĐX]` đưa nó sang danh mục Dịch vụ khác và đặt tên "Công việc phát sinh" để không trùng tên danh mục.
 - Hàng hoá chưa có giá thì để **Ngừng bán** cho đến khi chủ tiệm nhập giá.
 - Nhớt (lít) và Nước kính là hàng có tồn kho, nhưng nạp sẵn với theo dõi tồn kho **tắt**. Khi có phần kho (giai đoạn 3), chủ tiệm bật theo dõi và nhập tồn, giá vốn ban đầu. *(Sửa ở 1.11, trước là bật sẵn)*
 - Còn 2 dịch vụ rửa xe bị khuất trong ảnh 11 (tổng 3 lần bán, 70.000đ) chưa biết tên.
@@ -486,7 +486,7 @@ File luôn xuất **toàn bộ** dữ liệu theo bộ lọc, không chỉ trang
 
 PDF tạo từ bản in của app: người dùng chọn "Lưu thành PDF" trong hộp thoại in của trình duyệt. Số trang do trình duyệt in ở chân trang; tên file PDF gợi ý theo tên file Excel ở dưới *(Thêm ở 1.26)*.
 
-Tên file: `BaoCaoQuy_2026-12-01_2026-12-01.xlsx`, `DoanhThuThuMuc_...`, `DoanhThuHangHoa_...`, `HoaDonTheoHang_SP000014_...`.
+Tên file: `BaoCaoQuy_2026-12-01_2026-12-01.xlsx`, `DoanhThuDanhMuc_...`, `DoanhThuHangHoa_...`, `HoaDonTheoHang_SP000014_...`.
 
 ### 10.2 Báo cáo quỹ
 
@@ -528,11 +528,11 @@ Dưới bảng là:
 
 Phiếu đã huỷ không có trong file. Giao dịch xếp từ cũ đến mới để dễ đối chiếu.
 
-### 10.3 Báo cáo doanh thu theo thư mục
+### 10.3 Báo cáo doanh thu theo danh mục
 
-| Thư mục | SL bán | Doanh thu thuần |
+| Danh mục | SL bán | Doanh thu thuần |
 |---|---:|---:|
-| **Số thư mục: 2** | **6,5** | **1.500.000** |
+| **Số danh mục: 2** | **6,5** | **1.500.000** |
 | Nhớt | 5,5 | 1.414.286 |
 | Rửa xe | 1 | 85.714 |
 
@@ -555,7 +555,7 @@ Hàng hoá: Nhớt (lít)
 
 Các cột SL trả, Giá trị trả và Doanh thu trước khi trừ hàng trả chỉ thêm nếu sau này Q9 đổi thành Có.
 
-Thư mục có con thì không xuất dòng cha, chỉ xuất các con và dòng "Trực tiếp" (bán ở cha), tên dạng "Nhớt > Nhớt hộp", "Nhớt > Trực tiếp"; mỗi phần doanh thu chỉ ở một dòng nên cộng cột ra đúng dòng tổng *(Sửa ở 1.30)*. Bật "Hiện lợi nhuận" thì 10.3–10.5 thêm cột Giá vốn và Lợi nhuận gộp.
+Danh mục có con thì không xuất dòng cha, chỉ xuất các con và dòng "Trực tiếp" (bán ở cha), tên dạng "Nhớt > Nhớt hộp", "Nhớt > Trực tiếp"; mỗi phần doanh thu chỉ ở một dòng nên cộng cột ra đúng dòng tổng *(Sửa ở 1.30)*. Bật "Hiện lợi nhuận" thì 10.3–10.5 thêm cột Giá vốn và Lợi nhuận gộp.
 
 ### 10.6 Công nợ và tồn kho `[ĐX]`
 

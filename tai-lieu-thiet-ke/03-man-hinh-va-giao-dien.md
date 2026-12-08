@@ -55,11 +55,11 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Chọn hàng nhanh; cả hai vai trò |
-| Bố cục | Thanh tiêu đề → tìm kiếm → tab thư mục cha cuộn ngang → hàng nút thư mục con, chỉ hiện khi thư mục đang chọn có con, mặc định Tất cả → danh sách → thanh giỏ hàng cố định dưới |
-| Dữ liệu | Thư mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; hàng hoá đang bán: ảnh hoặc biểu tượng, tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
+| Bố cục | Thanh tiêu đề → tìm kiếm → tab danh mục cha cuộn ngang → hàng nút danh mục con, chỉ hiện khi danh mục đang chọn có con, mặc định Tất cả → danh sách → thanh giỏ hàng cố định dưới |
+| Dữ liệu | Danh mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; hàng hoá đang bán: ảnh hoặc biểu tượng, tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
 | Nút | Xem bảng nút bên dưới |
 | Kiểm tra | Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu |
-| Trạng thái riêng | Thư mục trống: "Chưa có hàng hoá" và nút Thêm mới (chủ tiệm). Tìm không thấy: "Không tìm thấy 'abc'". Mất mạng: vẫn chọn được từ danh sách đã tải |
+| Trạng thái riêng | Danh mục trống: "Chưa có hàng hoá" và nút Thêm mới (chủ tiệm). Tìm không thấy: "Không tìm thấy 'abc'". Mất mạng: vẫn chọn được từ danh sách đã tải |
 | Máy tính | Hai cột: hàng hoá dạng lưới bên trái, giỏ hàng M04 luôn hiện bên phải |
 
 **Nút và kết quả:**
@@ -295,27 +295,27 @@ Cách lấy thời gian của từng tab:
 | Trạng thái riêng | Quỹ sẽ âm sau khi hoàn: cảnh báo, vẫn cho xác nhận. Người khác vừa huỷ: "Đơn đã được huỷ trước đó", không tạo phiếu chi lần hai. Đã huỷ: dải đỏ trên cùng, không còn nút |
 | Máy tính | Hai cột: hàng hoá bên trái, tiền và lịch sử bên phải |
 
-### M10: Quản lý thư mục
+### M10: Quản lý danh mục
 
 | Mục | Nội dung |
 |---|---|
-| Mục đích, người dùng | Thêm, đổi tên, sắp xếp, ẩn, xoá thư mục; chủ tiệm |
-| Bố cục | Tiêu đề → danh sách thư mục → nút **Thêm thư mục** cố định dưới |
+| Mục đích, người dùng | Thêm, đổi tên, sắp xếp, ẩn, xoá danh mục; chủ tiệm |
+| Bố cục | Tiêu đề → danh sách danh mục → nút **Thêm danh mục** cố định dưới |
 | Dữ liệu | Tên, số hàng hoá đang bán, trạng thái ẩn |
-| Nút | **Thêm thư mục** → nhập tên, chọn thư mục cha nếu là thư mục con. **Dòng** → M11 lọc thư mục đó. **⋯** → Đổi tên / Chuyển thư mục cha / Ẩn hoặc Hiện / Xoá / Lên trên / Xuống dưới. Sắp xếp bằng Lên trên, Xuống dưới trong nhóm cùng cha, không kéo thả *(Sửa ở 1.17)* |
-| Kiểm tra | Tên 1–50 ký tự, không trùng thư mục cùng cha (không phân biệt hoa thường). Thư mục đang có con thì không đặt làm con của thư mục khác và không xoá được. Ẩn cha thì các con không hiện ở M03; mỗi con giữ trạng thái ẩn riêng, hiện lại cha thì con trở về như trước *(Sửa ở 1.17)* |
-| Trạng thái riêng | Xoá khi còn hàng hoá: "Thư mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
-| Máy tính | Bảng; thư mục bên trái, hàng hoá M11 bên phải |
+| Nút | **Thêm danh mục** → nhập tên, chọn danh mục cha nếu là danh mục con. **Dòng** → M11 lọc danh mục đó. **⋯** → Đổi tên / Chuyển danh mục cha / Ẩn hoặc Hiện / Xoá / Lên trên / Xuống dưới. Sắp xếp bằng Lên trên, Xuống dưới trong nhóm cùng cha, không kéo thả *(Sửa ở 1.17)* |
+| Kiểm tra | Tên 1–50 ký tự, không trùng danh mục cùng cha (không phân biệt hoa thường). Danh mục đang có con thì không đặt làm con của danh mục khác và không xoá được. Ẩn cha thì các con không hiện ở M03; mỗi con giữ trạng thái ẩn riêng, hiện lại cha thì con trở về như trước *(Sửa ở 1.17)* |
+| Trạng thái riêng | Xoá khi còn hàng hoá: "Danh mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
+| Máy tính | Bảng; danh mục bên trái, hàng hoá M11 bên phải |
 
 ### M11: Danh sách hàng hoá và form thêm/sửa
 
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Quản lý hàng hoá/dịch vụ và giá; chủ tiệm |
-| Bố cục danh sách | Tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới hàng hoá** |
-| Bố cục form | Tên* → Thư mục* → Giá bán* → Giảm giá (VNĐ/%) → Giá sau giảm → Đơn vị → Cho phép số lượng lẻ → Nhập giá khi bán → Theo dõi tồn kho → Giá vốn → Ảnh → Trạng thái → **Lưu** cố định dưới |
+| Bố cục danh sách | Tìm kiếm → tab danh mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới hàng hoá** |
+| Bố cục form | Tên* → Danh mục* → Giá bán* → Giảm giá (VNĐ/%) → Giá sau giảm → Đơn vị → Cho phép số lượng lẻ → Nhập giá khi bán → Theo dõi tồn kho → Giá vốn → Ảnh → Trạng thái → **Lưu** cố định dưới |
 | Dữ liệu | Mã, tên, giá, giảm giá, đơn vị, trạng thái |
-| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ thư mục. **Ngừng bán/Bán lại**. **Xoá**: chỉ hiện khi chưa có trong đơn nào |
+| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ danh mục. **Ngừng bán/Bán lại**. **Xoá**: chỉ hiện khi chưa có trong đơn nào |
 | Kiểm tra | Theo bảng ở mục 5.2. Giá vốn từ 0; hàng theo dõi kho thì chỉ xem, tự tính. Bật theo dõi: mở M24 nhập tồn ban đầu. Chỉ tắt được khi tồn bằng 0. Công tắc Theo dõi tồn kho chỉ hiện từ giai đoạn 3 *(Thêm ở 1.18)* |
 | Trạng thái riêng | Trùng tên: cảnh báo vàng, vẫn lưu được. Thoát khi chưa lưu: hỏi lại. Đổi giá: ghi chú "Chỉ áp dụng khi thêm vào đơn từ bây giờ" |
 | Máy tính | Danh sách dạng bảng; form là khung bên phải |
@@ -380,14 +380,14 @@ Cách lấy thời gian của từng tab:
 | Trạng thái riêng | Chi làm quỹ âm: cảnh báo, vẫn cho lưu. Ghi lùi ngày: "Số dư từ ngày này trở đi sẽ thay đổi". Phiếu tự tạo từ đơn: không có nút Huỷ phiếu, ghi "Muốn huỷ, hãy huỷ hoá đơn". Mất kết nối khi gửi: tự hỏi lại bằng mã chống trùng như M22 |
 | Máy tính | Hộp thoại |
 
-### M15: Báo cáo theo thư mục (cấp 1)
+### M15: Báo cáo theo danh mục (cấp 1)
 
 | Mục | Nội dung |
 |---|---|
-| Mục đích, người dùng | Xem doanh thu từng thư mục; chủ tiệm |
-| Bố cục | Chuyển Theo thư mục / Theo hàng hoá → thời gian → đường dẫn → bảng có **dòng tổng ở đầu** |
-| Dữ liệu | Thư mục, SL bán, Doanh thu thuần. Chỉ hiện thư mục có bán trong kỳ. Thư mục có con: mũi tên ▸ mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha. Dòng tổng chỉ cộng thư mục cha. Công tắc **Hiện lợi nhuận** (mặc định tắt) thêm cột Giá vốn và Lợi nhuận gộp, dùng chung cho M15–M17 và file xuất |
-| Nút | **Thư mục** → M16 lọc thư mục đó; thư mục cha gồm cả các con. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
+| Mục đích, người dùng | Xem doanh thu từng danh mục; chủ tiệm |
+| Bố cục | Chuyển Theo danh mục / Theo hàng hoá → thời gian → đường dẫn → bảng có **dòng tổng ở đầu** |
+| Dữ liệu | Danh mục, SL bán, Doanh thu thuần. Chỉ hiện danh mục có bán trong kỳ. Danh mục có con: mũi tên ▸ mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha. Dòng tổng chỉ cộng danh mục cha. Công tắc **Hiện lợi nhuận** (mặc định tắt) thêm cột Giá vốn và Lợi nhuận gộp, dùng chung cho M15–M17 và file xuất |
+| Nút | **Danh mục** → M16 lọc danh mục đó; danh mục cha gồm cả các con. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Chỉ có bộ lọc thời gian |
 | Trạng thái riêng | Không có: "Không có doanh thu trong thời gian này" |
 | Máy tính | Bộ lọc bên trái, bảng bên phải. Điện thoại: bộ lọc ở trên, bảng 3 cột |
@@ -395,10 +395,10 @@ Cách lấy thời gian của từng tab:
 ```text
 Máy tính:
 +------------------+-----------------------------------------+
-| BÁO CÁO          | Báo cáo > Theo thư mục     [Xuất] [In]  |
-| (•) Theo thư mục | Từ 01/12/2026 đến 01/12/2026            |
+| BÁO CÁO          | Báo cáo > Theo danh mục     [Xuất] [In]  |
+| (•) Theo danh mục | Từ 01/12/2026 đến 01/12/2026            |
 | ( ) Theo hàng hoá+---------------+---------+---------------+
-|                  | Thư mục       | SL bán  | DT thuần  v   |
+|                  | Danh mục       | SL bán  | DT thuần  v   |
 | THỜI GIAN        +---------------+---------+---------------+
 | [ Hôm nay     v] | Tổng: 2       |     6,5 |   1.500.000đ  |
 | Từ [01/12/2026]  +---------------+---------+---------------+
@@ -412,21 +412,21 @@ Máy tính:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Xem doanh thu từng hàng hoá/dịch vụ; chủ tiệm |
-| Bố cục | Như M15, thêm bộ lọc thư mục và ô tìm kiếm |
+| Bố cục | Như M15, thêm bộ lọc danh mục và ô tìm kiếm |
 | Dữ liệu | Mã hàng, Tên hàng, SL bán, Doanh thu thuần |
 | Nút | **Hàng hoá** → M17. **Đường dẫn** → về cấp 1. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Tìm theo mã hoặc tên; khi tìm, dòng tổng ghi "Tổng theo bộ lọc" |
-| Trạng thái riêng | Mở trực tiếp: thư mục là "Tất cả". Hàng hoá từng bán ở hai thư mục: mở theo "Tất cả" chỉ có một dòng gộp |
+| Trạng thái riêng | Mở trực tiếp: danh mục là "Tất cả". Hàng hoá từng bán ở hai danh mục: mở theo "Tất cả" chỉ có một dòng gộp |
 | Máy tính | Như M15. Điện thoại: mã hàng nằm dưới tên hàng |
 
 ```text
 +------------------+-----------------------------------------------+
 | BÁO CÁO          | Báo cáo > Nhớt                  [Xuất] [In]   |
-| ( ) Theo thư mục | Từ 01/12/2026 đến 01/12/2026                  |
+| ( ) Theo danh mục | Từ 01/12/2026 đến 01/12/2026                  |
 | (•) Theo hàng hoá+----------+---------------+--------+-----------+
 | THỜI GIAN        | Mã hàng  | Tên hàng      | SL bán | DT thuần v|
 | [ Hôm nay     v] +----------+---------------+--------+-----------+
-| THƯ MỤC          | Tổng: 1  |               |    5,5 | 1.414.286đ|
+| DANH MỤC          | Tổng: 1  |               |    5,5 | 1.414.286đ|
 | [ Nhớt        v] +----------+---------------+--------+-----------+
 | [ Tìm...       ] | SP000014 | Nhớt (lít)  > |    5,5 | 1.414.286đ|
 +------------------+----------+---------------+--------+-----------+
@@ -513,7 +513,7 @@ Máy tính:
 | Nút | **Thêm/Sửa** → form. **Khoá/Mở khoá** người dùng. **Đặt lại mật khẩu**. **Ngừng dùng** hình thức. **Tài khoản và quỹ** → M13. Sửa người dùng chỉ đổi họ tên và vai trò; tên đăng nhập không đổi sau khi tạo. Đặt lại mật khẩu: chủ tiệm gõ mật khẩu mới hai lần, mọi phiên của người đó kết thúc *(Thêm ở 1.16)* |
 | Kiểm tra | Tên tiệm bắt buộc. Tên đăng nhập 4–30 ký tự, không dấu, không trùng. Tên người dùng bắt buộc, họ và tên đệm không bắt buộc, mỗi ô tối đa 50 ký tự *(Thêm ở 1.15)*. Mật khẩu từ 8 ký tự. Hình thức: tên không trùng; loại Tiền mặt hoặc Chuyển khoản, không đổi loại sau khi đã dùng |
 | Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Nhật ký chỉ xem. Chủ tiệm không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình ở đây; đổi mật khẩu của mình dùng Đổi mật khẩu. Không hạ được chủ tiệm cuối cùng xuống thu ngân. Nhật ký mới nhất trước, lọc theo khoảng ngày và người *(Thêm ở 1.16)* |
-| Máy tính | Danh mục bên trái, nội dung bên phải |
+| Máy tính | Menu cài đặt bên trái, nội dung bên phải |
 
 ### M21: Khách hàng và công nợ
 
@@ -544,7 +544,7 @@ Máy tính:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Xem còn bao nhiêu hàng; chủ tiệm. Thu ngân xem số tồn ở M03 |
-| Bố cục | Tìm kiếm → thư mục → lọc Tất cả / Hết hoặc âm → tổng giá trị tồn → danh sách → **Nhập hàng**, **Kiểm kho** |
+| Bố cục | Tìm kiếm → danh mục → lọc Tất cả / Hết hoặc âm → tổng giá trị tồn → danh sách → **Nhập hàng**, **Kiểm kho** |
 | Dữ liệu | Mã, tên, tồn, đơn vị, giá vốn, giá trị tồn = làm tròn(tồn × giá vốn) |
 | Nút | **Hàng hoá** → lịch sử nhập xuất. **Nhập hàng**, **Kiểm kho** → M24. **Xuất** → M19 |
 | Kiểm tra | Không có ô nhập ngoài tìm kiếm và lọc |

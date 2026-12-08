@@ -48,7 +48,7 @@ Ngoại lệ: `products` có cột tồn và giá vốn. Với hàng đang theo 
 | Giá vốn của dòng, lợi nhuận gộp | `CostAmount`, `GrossProfit` | 6.6 quy tắc 2, 3; chỉ chủ tiệm |
 | Chênh lệch (niêm yết − doanh thu thuần) | `Difference` | 6.1 quy tắc 7, M17 |
 | Chưa có giá vốn | `HasMissingCost` | 6.6 quy tắc 3 |
-| Bán trực tiếp ở thư mục cha | `IsDirect` | Dòng "Trực tiếp" ở M15 |
+| Bán trực tiếp ở danh mục cha | `IsDirect` | Dòng "Trực tiếp" ở M15 |
 | Xuất báo cáo, file xuất | `Export`, `ExportDocument` | M19; một mô hình cho cả Excel và bản in. Phần (sheet) là `ExportSection` |
 | Khách còn nợ ở báo cáo công nợ | `Debtor` | Mục 10.6 |
 | Bán khi mất mạng, đơn ngoại tuyến | `Offline`, `OfflineSale` | Mục 4.10 |
@@ -84,9 +84,9 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 |---|---|---|---|
 | Khoá, mở khoá người dùng | `Lock`, `Unlock` | `/lock`, `/unlock` | Chủ tiệm khoá (M20), khác khoá tạm khi sai mật khẩu |
 | Đặt lại mật khẩu | `ResetPassword` | `/reset-password` | |
-| Đổi tên thư mục | `Rename` | `PUT /name` | |
-| Chuyển thư mục cha | `Move` | `PUT /parent` | |
-| Ẩn, hiện thư mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
+| Đổi tên danh mục | `Rename` | `PUT /name` | |
+| Chuyển danh mục cha | `Move` | `PUT /parent` | |
+| Ẩn, hiện danh mục | `Hide`, `Show` | `/hide`, `/show` | Ẩn ở M03, không xoá (F39) |
 | Lên trên, xuống dưới | `MoveUp`, `MoveDown` | `/move-up`, `/move-down` | Thứ tự trong nhóm cùng cha (T32) |
 | Ngừng bán, bán lại | `Discontinue`, `Resume` | `/discontinue`, `/resume` | Đổi trạng thái hàng hoá `ON_SALE` ↔ `DISCONTINUED` |
 | Bật, tắt theo dõi kho | `StartStockTracking`, `StopStockTracking` | `/start-stock-tracking`, `/stop-stock-tracking` | M11; chỉ tắt được khi tồn bằng 0 |
@@ -106,8 +106,8 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Lịch sử nhập xuất (F44) | `ListStockMovements` | `GET /stock/{productId}/movements?page` | Chỉ chủ tiệm; mới nhất trước |
 | Danh sách khách (M21) | `ListCustomers` | `GET /customers?search&filter=ALL|OWING&page` | Cả hai vai trò; tổng nợ chỉ chủ tiệm |
 | Cảnh báo trùng số điện thoại (M21) | `ListPhoneMatches` | `GET /customers/phone-matches?phone&exceptCustomerId` | Cả hai vai trò |
-| Báo cáo theo thư mục (M15) | `GetCategoryReport` | `GET /reports/categories?from&to` | Chỉ chủ tiệm; có giá vốn, lợi nhuận |
-| Báo cáo theo hàng hoá (M16) | `GetProductReport` | `GET /reports/products?from&to&categoryId&search` | Chỉ chủ tiệm; thư mục lúc bán, thư mục cha gồm con |
+| Báo cáo theo danh mục (M15) | `GetCategoryReport` | `GET /reports/categories?from&to` | Chỉ chủ tiệm; có giá vốn, lợi nhuận |
+| Báo cáo theo hàng hoá (M16) | `GetProductReport` | `GET /reports/products?from&to&categoryId&search` | Chỉ chủ tiệm; danh mục lúc bán, danh mục cha gồm con |
 | Tổng quan (M02) | `GetOverview` | `GET /overview?from&to` | Cả hai vai trò; thu ngân chỉ hôm nay; cùng truy vấn với M08 |
 | Hoá đơn chứa một hàng hoá (M17) | `ListProductInvoices` | `GET /reports/products/{productId}/invoices?from&to&categoryId&sort&direction&page` | Chỉ chủ tiệm; tổng của mọi trang |
 | Xuất báo cáo quỹ (M19) | `ExportFunds` | `GET /exports/funds?from&to&parts=CASH,BANK_ACCOUNTS,TOTAL&format=XLSX|JSON` | Chỉ chủ tiệm; JSON cho bản in |
@@ -163,19 +163,19 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Lệnh `reset-password` với tên đăng nhập không có | `USER_NOT_FOUND` | `NotFound` |
 | Lệnh `reset-test-data` khi chưa chạy `init` | `SHOP_NOT_INITIALIZED` | `NotFound` |
 | Lệnh `reset-test-data` khi còn người đăng nhập (mục 4.7 bước 5) | `OPEN_SESSIONS_EXIST` | `Conflict` |
-| Tên (tiệm, người dùng, thư mục, hàng hoá, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
+| Tên (tiệm, người dùng, danh mục, hàng hoá, quỹ, hình thức thanh toán) trống hoặc quá dài | `INVALID_NAME` | `Invalid` |
 | Địa chỉ tiệm quá dài | `INVALID_ADDRESS` | `Invalid` |
 | Số điện thoại tiệm quá dài hoặc có ký tự khác số, dấu cách, `+ . -`; số điện thoại khách không phải 9–11 chữ số (M04, M21) | `INVALID_PHONE` | `Invalid` |
 | Thêm người dùng với tên đăng nhập đã có (M20) | `USERNAME_TAKEN` | `Conflict` |
 | Khoá hoặc hạ vai trò chủ tiệm đang hoạt động cuối cùng (M20, T28) | `LAST_OWNER` | `Conflict` |
 | Chủ tiệm tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình ở M20 (T29) | `CANNOT_CHANGE_SELF` | `Forbidden` |
 | Lọc nhật ký, danh sách đơn với ngày bắt đầu sau ngày kết thúc, hoặc chọn ngày tương lai (M18) | `INVALID_DATE_RANGE` | `Invalid` |
-| Thư mục không có (M10) | `CATEGORY_NOT_FOUND` | `NotFound` |
-| Tên thư mục trùng thư mục khác cùng cha, không phân biệt hoa thường (M10) | `CATEGORY_NAME_TAKEN` | `Conflict` |
-| Thư mục cha là thư mục con, thư mục đang có con thành con, hoặc tự làm cha mình (F39) | `INVALID_PARENT_CATEGORY` | `Invalid` |
-| Xoá thư mục còn thư mục con (M10) | `CATEGORY_HAS_CHILDREN` | `Conflict` |
-| Xoá thư mục còn hàng hoá, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
-| Xoá thư mục đã từng có hàng bán (F04) | `CATEGORY_HAS_SALES` | `Conflict` |
+| Danh mục không có (M10) | `CATEGORY_NOT_FOUND` | `NotFound` |
+| Tên danh mục trùng danh mục khác cùng cha, không phân biệt hoa thường (M10) | `CATEGORY_NAME_TAKEN` | `Conflict` |
+| Danh mục cha là danh mục con, danh mục đang có con thành con, hoặc tự làm cha mình (F39) | `INVALID_PARENT_CATEGORY` | `Invalid` |
+| Xoá danh mục còn danh mục con (M10) | `CATEGORY_HAS_CHILDREN` | `Conflict` |
+| Xoá danh mục còn hàng hoá, kể cả ngừng bán (M10) | `CATEGORY_HAS_PRODUCTS` | `Conflict` |
+| Xoá danh mục đã từng có hàng bán (F04) | `CATEGORY_HAS_SALES` | `Conflict` |
 | Hàng hoá không có (M11) | `PRODUCT_NOT_FOUND` | `NotFound` |
 | Giá bán ngoài 0–999.999.999, giá vốn âm hoặc quá 4 số lẻ (mục 5.2, 9.3) | `INVALID_PRICE` | `Invalid` |
 | Giảm VNĐ âm hoặc lớn hơn giá bán; giảm % ngoài 0–100 hoặc quá 2 số lẻ (mục 5.2) | `INVALID_DISCOUNT` | `Invalid` |
@@ -274,10 +274,10 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa họ tên, vai trò người dùng (M20) | `UPDATE_USER` |
 | Khoá người dùng (M20) | `LOCK_USER` |
 | Mở khoá người dùng (M20) | `UNLOCK_USER` |
-| Thêm thư mục (M10) | `CREATE_CATEGORY` |
-| Đổi tên, chuyển thư mục cha, ẩn, hiện thư mục (M10) | `UPDATE_CATEGORY` |
-| Đưa thư mục lên trên hoặc xuống dưới một bậc trong nhóm cùng cha (M10, T32) | `REORDER_CATEGORY` |
-| Xoá thư mục (M10) | `DELETE_CATEGORY` |
+| Thêm danh mục (M10) | `CREATE_CATEGORY` |
+| Đổi tên, chuyển danh mục cha, ẩn, hiện danh mục (M10) | `UPDATE_CATEGORY` |
+| Đưa danh mục lên trên hoặc xuống dưới một bậc trong nhóm cùng cha (M10, T32) | `REORDER_CATEGORY` |
+| Xoá danh mục (M10) | `DELETE_CATEGORY` |
 | Thêm hàng hoá (M11) | `CREATE_PRODUCT` |
 | Sửa hàng hoá, ngừng bán, bán lại (M11) | `UPDATE_PRODUCT` |
 | Xoá hàng hoá (M11) | `DELETE_PRODUCT` |

@@ -13,7 +13,7 @@ Bạn chỉ cần đọc trang này. Đánh dấu vào ô ☐ hoặc trả lời
 | N9 | Huỷ và tạo lại hoá đơn sai | Có, chỉ chủ tiệm; doanh thu tính vào ngày thanh toán lại |
 | X2 | Công nghệ, máy chủ | C#, React; admin vận hành; ban đầu máy cá nhân, sau đó cloud hoặc VPS |
 | X2 | Ngân sách | Dưới 3.000.000đ/năm nếu thuê cloud |
-| Q4 | Thư mục con | Có |
+| Q4 | Danh mục con | Có |
 | Q7 | Khách nợ | Có |
 | Q8 | Tồn kho, giá vốn | Có |
 | Q9 | Trả hàng từng phần | Không; huỷ cả đơn và tạo lại |
@@ -212,17 +212,17 @@ Xem tiền vào, ra và còn lại. Chi tiết: [M12](03-man-hinh-va-giao-dien.m
 
 ☐ Đồng ý  ☐ Cần sửa: ................................
 
-### M15: Báo cáo theo thư mục (cấp 1)
+### M15: Báo cáo theo danh mục (cấp 1)
 
-Xem doanh thu từng thư mục; bấm vào để xem sâu hơn. Chi tiết: [M15](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-thư-mục-cấp-1).
+Xem doanh thu từng danh mục; bấm vào để xem sâu hơn. Chi tiết: [M15](03-man-hinh-va-giao-dien.md#m15-báo-cáo-theo-danh-mục-cấp-1).
 
 ```text
 Máy tính:
 +------------------+-----------------------------------------+
-| BÁO CÁO          | Báo cáo > Theo thư mục     [Xuất] [In]  |
-| (•) Theo thư mục | Từ 01/12/2026 đến 01/12/2026            |
+| BÁO CÁO          | Báo cáo > Theo danh mục     [Xuất] [In]  |
+| (•) Theo danh mục | Từ 01/12/2026 đến 01/12/2026            |
 | ( ) Theo hàng hoá+---------------+---------+---------------+
-|                  | Thư mục       | SL bán  | DT thuần  v   |
+|                  | Danh mục       | SL bán  | DT thuần  v   |
 | THỜI GIAN        +---------------+---------+---------------+
 | [ Hôm nay     v] | Tổng: 2       |     6,5 |   1.500.000đ  |
 | Từ [01/12/2026]  +---------------+---------+---------------+
@@ -238,7 +238,7 @@ Máy tính:
 | # | Câu hỏi | Đang làm theo | Trả lời |
 |---|---|---|---|
 | X4 | Két và tài khoản rửa xe có tách khỏi cà phê không? | Tách riêng; nếu chung thì số dư app không khớp thực tế | ........ |
-| X5 | Nước kính để ở thư mục nào? | Nước mát | ........ |
+| X5 | Nước kính để ở danh mục nào? | Nước mát | ........ |
 | X6 | Nước kính và nước mát bán theo lít, chai hay cả hai? | Nước kính theo lít | ........ |
 | X7 | Phụ thu: mỗi lần tự nhập giá có đúng không? | Có, gợi ý 10.000đ | ........ |
 | X8 | 13 giá rửa xe ở [mục 9.5](04-du-lieu-va-bao-cao.md#95-dữ-liệu-ban-đầu) có đúng không? Còn 2 dịch vụ nào? | Giá suy ra từ ảnh báo cáo | ........ |
