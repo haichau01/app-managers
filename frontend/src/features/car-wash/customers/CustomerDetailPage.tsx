@@ -6,7 +6,7 @@ import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
-import { BackLink } from '../../../shared/BackLink'
+import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { formatDate, formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
@@ -39,7 +39,8 @@ export function CustomerDetailPage() {
   const [notice] = useNoticeFromPreviousPage()
   return (
     <div className="customers-page">
-      <BackLink to=".." label="Khách hàng" />
+      {/* Đang tải hoặc lỗi chưa có tên khách, vẫn cần đường quay lại */}
+      {customerQuery.data === undefined && <BackToCustomersButton />}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -53,6 +54,21 @@ export function CustomerDetailPage() {
         {(customer) => <CustomerView customer={customer} />}
       </ScreenStateView>
     </div>
+  )
+}
+
+function BackToCustomersButton() {
+  return (
+    <Link
+      className="customer-back-button"
+      to=".."
+      relative="path"
+      aria-label="Quay lại danh sách khách hàng"
+    >
+      <StrokeIcon>
+        <path d="M15 5l-7 7 7 7" />
+      </StrokeIcon>
+    </Link>
   )
 }
 
@@ -72,7 +88,11 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
 
   return (
     <>
-      <PageHeading title={customer.name} />
+      {/* Nút quay lại tròn cạnh tên khách: dễ thấy, dễ bấm bằng ngón cái (8.3) */}
+      <div className="customer-heading">
+        <BackToCustomersButton />
+        <PageHeading title={customer.name} />
+      </div>
       <CustomerLabels customer={customer} />
       <dl className="customer-details fact-rows">
         <div>
