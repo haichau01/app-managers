@@ -84,7 +84,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 
 ### 08/12/2026
 
-- Demo trên Render: `render.yaml` một dịch vụ Docker (backend phục vụ React), cơ sở dữ liệu Neon; app nhận `ReverseProxy:TrustedNetworks` (dải địa chỉ, ví dụ 10.0.0.0/8) vì proxy của Render không có IP cố định
+- Demo trên Render: `render.yaml` một dịch vụ Docker (backend phục vụ React), cơ sở dữ liệu Neon; app nhận `ReverseProxy:TrustedNetworks` (dải địa chỉ, ví dụ 10.0.0.0/8) vì proxy của Render không có IP cố định. Các bước: [huong-dan-demo-render.md](huong-dan-demo-render.md)
 - Chủ tiệm trả lời Q1–Q3 (tài liệu 1.29): nút Tạo đơn màu cam ở mọi nơi, máy tính bỏ nút lớn ở M02; đổi "sản phẩm" thành "hàng hoá" trong tài liệu và giao diện; menu dưới có biểu tượng, nhãn "Tài khoản"
 - M13 Chi tiết quỹ: bỏ chữ tiêu đề và nút quay lại "Sổ quỹ" (tiêu đề vẫn còn cho trình đọc màn hình); nút "Thêm, sửa tài khoản" lên thanh trên cùng cạnh Kỳ và Xuất, máy tính dồn phải, điện thoại hẹp xuống dòng
 - Máy tính: mọi trang (form, chi tiết, cài đặt như Hình thức thanh toán, Thông tin tiệm, Tài khoản và quỹ, chi tiết khách) rộng bằng menu ngang, không còn chừa nửa phải trống; số tiền ở bảng nhãn đứng sát nhãn. M08: nút Chờ đồng bộ ở bên phải ô tìm, như nút Thêm ở M11
