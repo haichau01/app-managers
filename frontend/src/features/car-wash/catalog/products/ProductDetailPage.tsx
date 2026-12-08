@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { useId, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
 import { BackLink } from '../../../../shared/BackLink'
@@ -53,6 +54,7 @@ function ProductDetail({ product }: { product: ProductSummary }) {
   return (
     <div className="product-detail">
       <ProductFacts product={product} />
+      <StockCard product={product} onNotice={setNotice} />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
@@ -81,7 +83,6 @@ function ProductDetail({ product }: { product: ProductSummary }) {
         />
       )}
       <StatusControl product={product} onNotice={setNotice} />
-      <StockTrackingControl product={product} onNotice={setNotice} />
       <Link className="button-primary full-width sticky-action" to="edit">
         Sửa
       </Link>
@@ -89,41 +90,81 @@ function ProductDetail({ product }: { product: ProductSummary }) {
   )
 }
 
+/** Thông tin chia thẻ có tiêu đề, giống thẻ khách hàng (M22), để không thành một cột chữ dài. */
 function ProductFacts({ product }: { product: ProductSummary }) {
   const categoriesQuery = useCategories()
   const categoryName =
     categoriesQuery.data?.find((category) => category.id === product.categoryId)?.name ?? '…'
 
   return (
-    <dl className="product-facts">
-      <dt>Mã</dt>
-      <dd>{product.code}</dd>
-      <dt>Danh mục</dt>
-      <dd>{categoryName}</dd>
-      <dt>Giá bán</dt>
-      <dd>
-        {formatMoney(product.salePrice)}
-        {product.requiresPriceAtSale && ' (giá gợi ý, nhập giá khi bán)'}
-      </dd>
-      <dt>Giảm giá</dt>
-      <dd>{discountText(product)}</dd>
-      <dt>Giá sau giảm</dt>
-      <dd>{formatMoney(product.discountedPrice)}</dd>
-      <dt>Đơn vị</dt>
-      <dd>{product.unit ?? 'Không có'}</dd>
-      <dt>Số lượng lẻ</dt>
-      <dd>{product.allowsFractionalQuantity ? 'Cho phép' : 'Không'}</dd>
-      <dt>Theo dõi tồn kho</dt>
-      <dd>
+    <>
+      <FactCard title="Thông tin">
+        <Fact label="Mã">{product.code}</Fact>
+        <Fact label="Danh mục">{categoryName}</Fact>
+        <Fact label="Đơn vị">{product.unit ?? 'Không có'}</Fact>
+        <Fact label="Số lượng lẻ">{product.allowsFractionalQuantity ? 'Cho phép' : 'Không'}</Fact>
+        <Fact label="Trạng thái">{productStatusLabel(product.status)}</Fact>
+      </FactCard>
+      <FactCard title="Giá">
+        <Fact label="Giá bán">
+          {formatMoney(product.salePrice)}
+          {product.requiresPriceAtSale && ' (giá gợi ý, nhập giá khi bán)'}
+        </Fact>
+        <Fact label="Giảm giá">{discountText(product)}</Fact>
+        <Fact label="Giá sau giảm">{formatMoney(product.discountedPrice)}</Fact>
+        <Fact label="Giá vốn">{formatDecimal(product.costPrice)}đ</Fact>
+      </FactCard>
+    </>
+  )
+}
+
+/** Tồn kho và nút bật, tắt theo dõi chung một thẻ, để thấy nút đổi số nào. */
+function StockCard({
+  product,
+  onNotice,
+}: {
+  product: ProductSummary
+  onNotice: (notice: string) => void
+}) {
+  return (
+    <FactCard
+      title="Tồn kho"
+      footer={<StockTrackingControl product={product} onNotice={onNotice} />}
+    >
+      <Fact label="Theo dõi tồn kho">
         {product.isStockTracked
           ? `Đang theo dõi, tồn ${formatStockQuantity(product.stockQuantity, product.unit)}`
           : 'Không'}
-      </dd>
-      <dt>Giá vốn</dt>
-      <dd>{formatDecimal(product.costPrice)}đ</dd>
-      <dt>Trạng thái</dt>
-      <dd>{productStatusLabel(product.status)}</dd>
-    </dl>
+      </Fact>
+    </FactCard>
+  )
+}
+
+function FactCard({
+  title,
+  footer,
+  children,
+}: {
+  title: string
+  footer?: ReactNode
+  children: ReactNode
+}) {
+  const titleId = useId()
+  return (
+    <section className="product-card" aria-labelledby={titleId}>
+      <h2 id={titleId}>{title}</h2>
+      <dl className="product-facts fact-rows">{children}</dl>
+      {footer}
+    </section>
+  )
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }
 

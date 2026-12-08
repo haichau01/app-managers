@@ -219,11 +219,41 @@
   font-weight: 600;
 }
 
-.product-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.5rem 1rem;
+/* Thẻ thông tin như thẻ khách hàng (M22): tiêu đề nhỏ, các dòng nhãn và giá trị */
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.product-card h2 {
   margin: 0;
+  font-size: var(--font-size-body);
+}
+
+/* Nút của thẻ tách khỏi thông tin bằng đường kẻ */
+.product-card > .product-status-control {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Điện thoại: nhãn bên trái, giá trị bên phải; chữ to thì giá trị xuống dòng */
+.product-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.product-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
 }
 
 .product-facts dt {
@@ -232,6 +262,8 @@
 
 .product-facts dd {
   margin: 0;
+  font-weight: 600;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 
