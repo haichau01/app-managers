@@ -75,7 +75,7 @@ export function LoginPage({ shopName, notice, onLoggedIn }: LoginPageProps) {
   }
 
   return (
-    <div className="app-layout">
+    <div className="app-layout login-screen">
       <OfflineBanner />
       <main className="login-page">
         <img className="login-app-icon" src="/icon.svg" alt="" width="64" height="64" />
