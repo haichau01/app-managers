@@ -613,6 +613,8 @@ select.text-input {
       .order-detail-page,
       .sync-page,
       .product-detail,
+      .product-form,
+      .category-detail,
       .category-list,
       .category-form,
       .categories-add,
