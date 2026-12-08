@@ -24,25 +24,24 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
         var stamp = await stamps.CreateAsync(createdByName, cancellationToken);
         var report = await reportService.GetCategoryReportAsync(filter.From, filter.To, cancellationToken);
 
-        var rows = new List<IReadOnlyList<object?>>();
-        foreach (var parent in report.Rows)
-        {
-            rows.Add(FigureRow(filter, [parent.Name], parent.Quantity, parent.NetRevenue, parent.CostAmount, parent.GrossProfit));
-            foreach (var child in parent.Children)
-            {
-                // Thư mục con ngay dưới thư mục cha, tên dạng "Nhớt > Nhớt hộp" (mục 10.5)
-                var childName = $"{parent.Name} > {(child.IsDirect ? DirectRowName : child.Name)}";
-                rows.Add(FigureRow(filter, [childName], child.Quantity, child.NetRevenue, child.CostAmount, child.GrossProfit));
-            }
-        }
-
+        var rows = CategoryExportRows(report.Rows)
+            .Select(row => FigureRow(filter, [row.Name], row.Figures.Quantity, row.Figures.NetRevenue, row.Figures.CostAmount, row.Figures.GrossProfit));
         var table = new ExportTable(
             FigureColumns(filter, [new("Thư mục", ExportColumnTypes.Text)]),
             FigureRow(filter, [CountLabel("Số thư mục", report.CategoryCount)], report.Quantity, report.NetRevenue, report.CostAmount, report.GrossProfit),
-            rows,
+            [.. rows],
             Notes(filter, report.HasMissingCost));
         return Document($"DoanhThuThuMuc_{FileDates(report.From, report.To)}", "Doanh thu theo thư mục", stamp, [ExportStamp.PeriodLine(report.From, report.To)], table);
     }
+
+    /// <summary>
+    /// Dòng của file M15: thư mục có con thì thay dòng cha bằng các con và dòng "Trực tiếp", tên dạng "Nhớt > Nhớt hộp",
+    /// để mỗi phần doanh thu chỉ ở một dòng và cộng cột ra đúng dòng tổng (mục 10.5).
+    /// </summary>
+    public static List<(string Name, CategoryReportRow Figures)> CategoryExportRows(IReadOnlyList<CategoryReportRow> parents) =>
+        [.. parents.SelectMany(parent => parent.Children.Count == 0
+            ? [(parent.Name, parent)]
+            : parent.Children.Select(child => ($"{parent.Name} > {(child.IsDirect ? DirectRowName : child.Name)}", child)))];
 
     /// <param name="categoryId">Thư mục lúc bán như M16; trống là "Tất cả".</param>
     /// <param name="search">Mã hoặc tên hàng như M16.</param>
