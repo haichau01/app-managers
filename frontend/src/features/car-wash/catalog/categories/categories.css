@@ -31,6 +31,35 @@
   margin-left: 1.5rem;
 }
 
+/* Đường nối kiểu cây từ cha xuống từng con, để nhìn là biết con thuộc cha nào */
+.category-child::before,
+.category-child:has(+ .category-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(-1rem - 1px);
+  width: 0.75rem;
+  border-left: 2px solid var(--color-border);
+  pointer-events: none;
+}
+
+/* Hình └ đi từ đáy thẻ phía trên vào giữa thẻ con */
+.category-child::before {
+  top: calc(-1 * var(--touch-gap) - 1px);
+  bottom: 50%;
+  border-bottom: 2px solid var(--color-border);
+  border-bottom-left-radius: 6px;
+}
+
+/* Còn con phía dưới thì kéo đường dọc tiếp xuống */
+.category-child:has(+ .category-child)::after {
+  top: 50%;
+  bottom: -1px;
+}
+
+.category-child .category-name {
+  font-weight: 400;
+}
+
 .category-text {
   display: flex;
   flex: 1;
@@ -96,7 +125,8 @@
   .category-columns,
   .category-item {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.5fr) var(--touch-target);
+    /* Cột số và trạng thái rộng cố định: con thụt cả thẻ mà các cột vẫn thẳng với cha */
+    grid-template-columns: minmax(0, 1fr) 10rem 12rem var(--touch-target);
     column-gap: 0.75rem;
     align-items: center;
   }
@@ -121,16 +151,6 @@
 
   .category-actions-link {
     grid-column: 4;
-  }
-
-  /* Con thụt tên vào chứ không thụt cả hàng, để các cột vẫn thẳng với cha */
-  .category-child {
-    margin-left: 0;
-  }
-
-  .category-child .category-name {
-    padding-left: 1.5rem;
-    font-weight: 400;
   }
 
   /* Mọi dòng cao bằng nhau (bằng nút ⋯) để tính số dòng vừa một màn; tên đủ ở trang danh mục */
