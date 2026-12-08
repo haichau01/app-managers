@@ -1,6 +1,6 @@
 import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query'
 import { useState } from 'react'
-import { PageHeading } from '../../../shared/PageHeading'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { errorMessageForCode, errorMessageOf } from '../../../shared/api/errorMessages'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
@@ -29,7 +29,7 @@ export function AuditLogsPage() {
 
   return (
     <>
-      <PageHeading title="Nhật ký" />
+      <BreadcrumbHeading to=".." parentLabel="Cài đặt" title="Nhật ký" />
       <AuditLogFilters
         filter={filter}
         users={users.data ?? []}

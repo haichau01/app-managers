@@ -8,8 +8,16 @@ afterEach(() => {
   cleanup()
 })
 
-// jsdom không có cuộn trang; ScrollRestoration gọi scrollTo mỗi lần đổi trang nên thay bằng hàm không làm gì.
 // Test chạy trong môi trường Node (eslint.boundaries.test.ts) không có window
 if (typeof window !== 'undefined') {
+  // jsdom không có cuộn trang; ScrollRestoration gọi scrollTo mỗi lần đổi trang nên thay bằng hàm không làm gì.
   window.scrollTo = () => undefined
+  // jsdom không có matchMedia; test chạy như điện thoại (màn hẹp), không khớp truy vấn nào
+  // Ép kiểu: app chỉ đọc matches, không cần các hàm cũ addListener, removeListener của kiểu đầy đủ
+  window.matchMedia = (query) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media: query,
+      onchange: null,
+    }) as MediaQueryList
 }

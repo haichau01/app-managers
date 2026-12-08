@@ -39,6 +39,17 @@ describe('tạo đơn hàng', () => {
     expect(within(cart()).getByText('KHÁCH PHẢI TRẢ').nextSibling).toHaveTextContent('100.000đ')
   })
 
+  it('màn rộng mở trang giỏ hàng thì về M03, nơi giỏ hàng là cột phải', async () => {
+    fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList)
+
+    const router = renderApp('CASHIER', '/orders/new/cart')
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/orders/new')
+    })
+  })
+
   it('thanh Xem đơn chỉ hiện khi đơn đã có hàng', async () => {
     fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
     renderApp('CASHIER', '/orders/new')

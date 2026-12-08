@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
-import { PageHeading } from '../../shared/PageHeading'
+import { BreadcrumbHeading } from '../../shared/BreadcrumbHeading'
 import { ApiError } from '../../shared/api/ApiError'
 import { errorMessageOf } from '../../shared/api/errorMessages'
 import { emptyToNull } from '../../shared/form/emptyToNull'
@@ -37,7 +37,7 @@ export function ShopSettingsPage() {
 
   return (
     <>
-      <PageHeading title="Thông tin tiệm" />
+      <BreadcrumbHeading to=".." parentLabel="Cài đặt" title="Thông tin tiệm" />
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""

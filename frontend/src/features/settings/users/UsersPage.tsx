@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { PageHeading } from '../../../shared/PageHeading'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { roleLabels, statusLabels } from './userLabels'
@@ -12,7 +12,7 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeading title="Người dùng" />
+      <BreadcrumbHeading to=".." parentLabel="Cài đặt" title="Người dùng" />
       <ScreenStateView
         state={queryScreenState(query, (users) => users.length === 0)}
         emptyMessage="Chưa có người dùng"

@@ -3,7 +3,7 @@ import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../shared/PageHeading'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -25,7 +25,7 @@ export function PaymentMethodsPage() {
 
   return (
     <div className="cashbook-settings">
-      <PageHeading title="Hình thức thanh toán" />
+      <BreadcrumbHeading to=".." parentLabel="Cài đặt" title="Hình thức thanh toán" />
       <ScreenStateView
         state={state}
         emptyMessage=""

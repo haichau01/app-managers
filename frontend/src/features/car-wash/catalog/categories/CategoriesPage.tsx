@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { BackLink } from '../../../../shared/BackLink'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { SearchIcon } from '../../../../shared/SearchIcon'
@@ -34,9 +34,12 @@ export function CategoriesPage() {
 
   return (
     <>
-      {opensFromOrder && <BackLink to={newOrderPath} label="Đơn đang nhập" />}
-      {/* Máy tính: menu trên đã tô đậm "Danh mục"; bỏ chữ tiêu đề cho gọn như M11 */}
-      <PageHeading title="Danh mục" className="visually-hidden-on-desktop" />
+      {opensFromOrder ? (
+        <BreadcrumbHeading to={newOrderPath} parentLabel="Đơn đang nhập" title="Danh mục" />
+      ) : (
+        // Máy tính: menu trên đã tô đậm "Danh mục"; bỏ chữ tiêu đề cho gọn như M11
+        <PageHeading title="Danh mục" className="visually-hidden-on-desktop" />
+      )}
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
