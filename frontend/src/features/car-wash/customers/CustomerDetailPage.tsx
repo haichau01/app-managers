@@ -89,77 +89,82 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
         <PageHeading title={customer.name} />
       </div>
       <CustomerLabels customer={customer} />
-      <dl className="customer-details fact-rows">
-        <div>
-          <dt>Số điện thoại</dt>
-          <dd>{customer.phone ?? 'Chưa có'}</dd>
-        </div>
-        <div>
-          <dt>Biển số</dt>
-          <dd>{customer.licensePlate ?? 'Chưa có'}</dd>
-        </div>
-        <div>
-          <dt>Còn nợ</dt>
-          <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>
-        </div>
-      </dl>
-      {customer.remainingDebt > 0 && (
-        <Link className="button-primary full-width" to={collectDebtPath(customer.id, null)}>
-          Thu nợ
-        </Link>
-      )}
-      {action.error && (
-        <p className="form-error" role="alert">
-          {errorMessageOf(action.error)}
-        </p>
-      )}
-      <OfflineSaveNote isOnline={isOnline} />
-      <div className="customer-actions">
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            setIsEditing(true)
-          }}
-        >
-          Sửa
-        </button>
-        {user.role === 'OWNER' && (
-          <>
-            <button
-              type="button"
-              className="button"
-              disabled={!isOnline || action.isPending}
-              onClick={() => {
-                action.mutate(customer.canOweDebt ? 'disallow-debt' : 'allow-debt')
-              }}
-            >
-              {labelWhileSending(
-                isSending(['allow-debt', 'disallow-debt']),
-                customer.canOweDebt ? 'Không cho nợ nữa' : 'Cho phép nợ',
-              )}
-            </button>
-            {/* Ngừng dùng là nút nguy hiểm, đặt xa và hỏi lại (8.3, C17); Dùng lại không cần hỏi */}
-            <button
-              type="button"
-              className={customer.isActive ? 'button button-danger customer-deactivate' : 'button'}
-              disabled={!isOnline || action.isPending}
-              onClick={() => {
-                if (customer.isActive) {
-                  setIsConfirmingDeactivate(true)
-                  return
-                }
-                action.mutate('activate')
-              }}
-            >
-              {labelWhileSending(
-                isSending(['activate', 'deactivate']),
-                customer.isActive ? 'Ngừng dùng' : 'Dùng lại',
-              )}
-            </button>
-          </>
+      {/* Thông tin và các nút gom trong một thẻ để không trôi giữa nền trang */}
+      <section className="customer-card" aria-label="Thông tin khách">
+        <dl className="customer-details fact-rows">
+          <div>
+            <dt>Số điện thoại</dt>
+            <dd>{customer.phone ?? 'Chưa có'}</dd>
+          </div>
+          <div>
+            <dt>Biển số</dt>
+            <dd>{customer.licensePlate ?? 'Chưa có'}</dd>
+          </div>
+          <div>
+            <dt>Còn nợ</dt>
+            <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>
+          </div>
+        </dl>
+        {customer.remainingDebt > 0 && (
+          <Link className="button-primary full-width" to={collectDebtPath(customer.id, null)}>
+            Thu nợ
+          </Link>
         )}
-      </div>
+        {action.error && (
+          <p className="form-error" role="alert">
+            {errorMessageOf(action.error)}
+          </p>
+        )}
+        <OfflineSaveNote isOnline={isOnline} />
+        <div className="customer-actions">
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              setIsEditing(true)
+            }}
+          >
+            Sửa
+          </button>
+          {user.role === 'OWNER' && (
+            <>
+              <button
+                type="button"
+                className="button"
+                disabled={!isOnline || action.isPending}
+                onClick={() => {
+                  action.mutate(customer.canOweDebt ? 'disallow-debt' : 'allow-debt')
+                }}
+              >
+                {labelWhileSending(
+                  isSending(['allow-debt', 'disallow-debt']),
+                  customer.canOweDebt ? 'Không cho nợ nữa' : 'Cho phép nợ',
+                )}
+              </button>
+              {/* Ngừng dùng là nút nguy hiểm, đặt xa và hỏi lại (8.3, C17); Dùng lại không cần hỏi */}
+              <button
+                type="button"
+                className={
+                  customer.isActive ? 'button button-danger customer-deactivate' : 'button'
+                }
+                disabled={!isOnline || action.isPending}
+                onClick={() => {
+                  if (customer.isActive) {
+                    setIsConfirmingDeactivate(true)
+                    return
+                  }
+                  action.mutate('activate')
+                }}
+              >
+                {labelWhileSending(
+                  isSending(['activate', 'deactivate']),
+                  customer.isActive ? 'Ngừng dùng' : 'Dùng lại',
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </section>
       {isConfirmingDeactivate && (
         <ConfirmPanel
           label="Ngừng dùng khách"

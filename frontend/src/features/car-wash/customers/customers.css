@@ -225,12 +225,13 @@
   margin: 0;
 }
 
-/* Tiêu đề dạng đường dẫn "Khách hàng › Chị Lan"; tên dài thì xuống dòng, không vỡ ở 360 px */
+/* Tiêu đề dạng đường dẫn "Khách hàng › Chị Lan": cùng cỡ chữ để đọc liền một câu; tên dài thì xuống dòng */
 .customer-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  column-gap: 0.25rem;
+  font-size: var(--font-size-title);
 }
 
 .customer-title h1 {
@@ -238,28 +239,66 @@
 }
 
 .customer-title-separator {
+  /* Liên kết bên trái đã có 0,5rem lề trong; thêm bên phải cho dấu › cách đều hai bên */
+  margin-right: 0.5rem;
   color: var(--color-text-muted);
-  font-size: var(--font-size-title);
 }
 
-/* Phần "Khách hàng" là nút nền xanh nhạt, cao 48 px (8.3): nhìn là biết bấm được */
+/* "Khách hàng" là liên kết chữ xanh, không khối nền để tên khách vẫn nổi nhất.
+   Vùng bấm 48 px (8.3); lề âm để chữ thẳng mép với nội dung bên dưới */
 .customer-back-button {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   min-height: var(--touch-target);
-  padding: 0 1rem;
+  margin-left: -0.5rem;
+  padding: 0 0.5rem;
   border-radius: var(--radius);
-  background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.customer-title .customer-back-button {
-  align-self: center;
+.customer-back-button:hover {
+  background: var(--color-primary-soft);
 }
 
-.customer-back-button:hover {
-  background: #cfe6fb;
+/* Đang tải hoặc lỗi: nút đứng một mình, giữ cỡ chữ như lúc có tiêu đề */
+.customers-page > .customer-back-button {
+  align-self: flex-start;
+  font-size: var(--font-size-title);
+}
+
+/* Thẻ thông tin khách: thông tin ở trên, hàng nút ở dưới cách bằng đường kẻ */
+.customer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.customer-card .customer-actions {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Máy tính: ba thông tin xếp ngang, nhãn trên giá trị dưới, lấp chỗ trống của màn rộng */
+@media (min-width: 1200px) {
+  .customer-card {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .customer-card .fact-rows {
+    grid-template-rows: auto auto;
+    grid-template-columns: none;
+    grid-auto-columns: minmax(10rem, max-content);
+    grid-auto-flow: column;
+    gap: 0.25rem 4rem;
+  }
+
+  .customer-card .fact-rows dd {
+    font-size: 1.125rem;
+  }
 }
