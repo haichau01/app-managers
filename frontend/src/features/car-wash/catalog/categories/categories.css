@@ -1,7 +1,8 @@
-/* Nút Thêm danh mục rộng bằng danh sách, không trải hết màn máy tính */
-.categories-add {
+.categories-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   max-width: 40rem;
-  margin-top: 1rem;
 }
 
 /* Danh sách danh mục dạng thẻ; danh mục con thụt vào dưới cha (F39). Mỗi thẻ cao từ 48 px (8.3) */
@@ -9,7 +10,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--touch-gap);
-  max-width: 40rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -89,6 +89,49 @@
   color: var(--color-text);
   font-size: 1.5rem;
   text-decoration: none;
+}
+
+/* Máy tính: mỗi danh mục một hàng, các cột thẳng hàng như M11 (B3) */
+@media (min-width: 75rem) {
+  .category-columns,
+  .category-item {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1.5fr) var(--touch-target);
+    column-gap: 0.75rem;
+    align-items: center;
+  }
+
+  /* Thẻ chỉ có 0,5rem lề phải (nút ⋯ đã có vùng bấm riêng); tiêu đề theo đúng để cột thẳng */
+  .category-columns {
+    padding-right: 0.5rem;
+  }
+
+  /* Tên, số hàng hoá, trạng thái thành ô riêng của lưới */
+  .category-text {
+    display: contents;
+  }
+
+  .category-product-count {
+    grid-column: 2;
+  }
+
+  .category-hidden {
+    grid-column: 3;
+  }
+
+  .category-actions-link {
+    grid-column: 4;
+  }
+
+  /* Con thụt tên vào chứ không thụt cả hàng, để các cột vẫn thẳng với cha */
+  .category-child {
+    margin-left: 0;
+  }
+
+  .category-child .category-name {
+    padding-left: 1.5rem;
+    font-weight: 400;
+  }
 }
 
 .category-detail,

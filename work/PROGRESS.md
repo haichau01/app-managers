@@ -104,6 +104,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - M15 bỏ gạch chân tên danh mục, chỉ giữ màu xanh liên kết (người dùng chọn)
 - M15 bỏ thanh tỉ lệ % doanh thu (người dùng chọn); cột doanh thu dùng lại `FigureCells` như M16. Phần "Khác tài liệu" về thanh tỉ lệ ở trên không còn
 - M17 đường dẫn giống tiêu đề chi tiết khách hàng: cấp trên chữ xanh không viền, dấu ›, cỡ chữ tiêu đề (người dùng chọn). **Khác tài liệu** M17 (1.32: cấp trên là nút viền bo tròn): chờ người dùng đồng ý sửa tài liệu
+- M10 giống các trang danh sách khác: máy tính ẩn chữ tiêu đề, nút **Thêm danh mục** góc phải trên cùng, danh sách rộng hết trang, mỗi danh mục một hàng có tiêu đề cột (Danh mục, Hàng hoá đang bán, Trạng thái); con thụt tên vào, chữ thường. Điện thoại giữ thẻ như cũ. Chưa xem bằng trình duyệt
 - File xuất M15 không lặp số: thư mục có con chỉ xuất các con và dòng "Trực tiếp", không xuất dòng cha (tài liệu 1.30, mục 10.5)
 
 ### 07/12/2026

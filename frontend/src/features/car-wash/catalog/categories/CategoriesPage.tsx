@@ -20,30 +20,44 @@ export function CategoriesPage() {
   return (
     <>
       {opensFromOrder && <BackLink to={newOrderPath} label="Đơn đang nhập" />}
-      <PageHeading title="Danh mục" />
+      {/* Máy tính: menu trên đã tô đậm "Danh mục"; bỏ chữ tiêu đề cho gọn như M11 */}
+      <PageHeading title="Danh mục" className="visually-hidden-on-desktop" />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
       </p>
-      <ScreenStateView
-        state={queryScreenState(query, (categories) => categories.length === 0)}
-        emptyMessage="Chưa có danh mục"
-        onRetry={() => {
-          void query.refetch()
-        }}
-      >
-        {(categories) => (
-          <ul className="category-list" aria-label="Danh sách danh mục">
-            {toCategoryRows(categories).map((row) => (
-              <CategoryListItem key={row.category.id} row={row} />
-            ))}
-          </ul>
-        )}
-      </ScreenStateView>
-      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3) */}
-      <Link className="button-primary full-width sticky-action categories-add" to="new">
-        Thêm danh mục
-      </Link>
+      <div className="categories-page list-page">
+        <ScreenStateView
+          state={queryScreenState(query, (categories) => categories.length === 0)}
+          emptyMessage="Chưa có danh mục"
+          onRetry={() => {
+            void query.refetch()
+          }}
+        >
+          {(categories) => (
+            <>
+              {/* Tiêu đề cột chỉ có trên máy tính, như M11 (B3) */}
+              <div className="list-columns-header category-columns" aria-hidden="true">
+                <span>Danh mục</span>
+                <span>Hàng hoá đang bán</span>
+                <span>Trạng thái</span>
+              </div>
+              <ul className="category-list" aria-label="Danh sách danh mục">
+                {toCategoryRows(categories).map((row) => (
+                  <CategoryListItem key={row.category.id} row={row} />
+                ))}
+              </ul>
+            </>
+          )}
+        </ScreenStateView>
+        {/* Nút chính cố định dưới màn trên điện thoại (8.3), góc phải trên cùng ở máy tính như M11 */}
+        <Link
+          className="button-primary full-width sticky-action categories-add list-page-action"
+          to="new"
+        >
+          Thêm danh mục
+        </Link>
+      </div>
     </>
   )
 }
@@ -63,7 +77,11 @@ function CategoryListItem({ row }: { row: CategoryRow }) {
         >
           {category.name}
         </Link>
-        <span className="note">{category.onSaleProductCount} hàng hoá đang bán</span>
+        {/* Máy tính: tiêu đề cột đã nói "Hàng hoá đang bán", chỉ hiện số */}
+        <span className="note category-product-count">
+          {category.onSaleProductCount}
+          <span className="visually-hidden-on-desktop"> hàng hoá đang bán</span>
+        </span>
         {visibility !== 'VISIBLE' && (
           <span className="category-hidden">{visibilityLabels[visibility]}</span>
         )}
