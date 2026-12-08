@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { roundedDivision } from '../../../calculations/money'
-import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import type { CategoryReport, CategoryReportRow, SoldFigures } from './reportsApi'
+import type { CategoryReport, CategoryReportRow } from './reportsApi'
 import { productReportPath, wholeCategory, type ReportContext } from './reportsPaths'
-import { ProfitCells, ReportToolbar, RevenueNote, SortHeader } from './ReportParts'
+import { FigureCells, ReportToolbar, RevenueNote, SortHeader } from './ReportParts'
 import { useCategoryReport } from './useReports'
 import { useReportContext } from './useReportContext'
 import { readSort, sortedBy, writeSort, type FigureSortKey } from './reportSort'
@@ -142,12 +140,7 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
             <th scope="row">
               <span className="report-tree-name">Tổng: {report.categoryCount}</span>
             </th>
-            {/* Thanh 100% giữ số tiền dòng tổng thẳng cột với các dòng dưới */}
-            <CategoryFigureCells
-              figures={report}
-              totalRevenue={report.netRevenue}
-              showsProfit={context.showsProfit}
-            />
+            <FigureCells figures={report} showsProfit={context.showsProfit} />
           </tr>
         </thead>
         <tbody>
@@ -155,7 +148,6 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
             <CategoryRows
               key={row.categoryId}
               row={row}
-              totalRevenue={report.netRevenue}
               context={context}
               sort={sort}
               isOpen={openIds.has(row.categoryId)}
@@ -172,7 +164,6 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
 
 interface CategoryRowsProps {
   row: CategoryReportRow
-  totalRevenue: number
   context: ReportContext
   sort: CategoryTableProps['sort']
   isOpen: boolean
@@ -180,7 +171,7 @@ interface CategoryRowsProps {
 }
 
 /** Danh mục cha; có con thì mũi tên bên trái mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha (M15). */
-function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: CategoryRowsProps) {
+function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProps) {
   const hasChildren = row.children.length > 0
   return (
     <>
@@ -208,11 +199,7 @@ function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: Ca
             </Link>
           </span>
         </th>
-        <CategoryFigureCells
-          figures={row}
-          totalRevenue={totalRevenue}
-          showsProfit={context.showsProfit}
-        />
+        <FigureCells figures={row} showsProfit={context.showsProfit} />
       </tr>
       {isOpen &&
         sortedBy(row.children, sort, (child) => child.name).map((child) => (
@@ -235,60 +222,9 @@ function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: Ca
                 )}
               </span>
             </th>
-            <CategoryFigureCells
-              figures={child}
-              totalRevenue={totalRevenue}
-              showsProfit={context.showsProfit}
-            />
+            <FigureCells figures={child} showsProfit={context.showsProfit} />
           </tr>
         ))}
     </>
   )
-}
-
-interface CategoryFigureCellsProps {
-  figures: SoldFigures
-  totalRevenue: number
-  showsProfit: boolean
-}
-
-/** Như FigureCells, thêm thanh tỉ lệ trên tổng doanh thu dưới số tiền để so các danh mục bằng mắt. */
-function CategoryFigureCells({ figures, totalRevenue, showsProfit }: CategoryFigureCellsProps) {
-  const share = revenueSharePercent(figures.netRevenue, totalRevenue)
-  return (
-    <>
-      <td className="report-number">{formatDecimal(figures.quantity)}</td>
-      <td className="report-number">
-        <span className="report-amount-with-share">
-          {formatMoney(figures.netRevenue)}
-          {share !== null && (
-            <span className="report-share" title={`${String(share)}% doanh thu`}>
-              <ShareBar percent={share} />
-              <span className="visually-hidden">{share}% doanh thu</span>
-            </span>
-          )}
-        </span>
-      </td>
-      {showsProfit && <ProfitCells figures={figures} />}
-    </>
-  )
-}
-
-/** Vẽ bằng SVG vì CSP chặn thuộc tính style nội tuyến; số % đọc cho trình đọc màn hình nên thanh chỉ để nhìn. */
-function ShareBar({ percent }: { percent: number }) {
-  return (
-    <svg className="report-share-bar" aria-hidden="true" focusable="false">
-      <rect className="report-share-track" width="100%" height="100%" rx="3" />
-      <rect className="report-share-fill" width={`${String(percent)}%`} height="100%" rx="3" />
-    </svg>
-  )
-}
-
-/** Phần trăm doanh thu (làm tròn số nguyên) để vẽ thanh; tổng không dương thì không có tỉ lệ. */
-function revenueSharePercent(part: number, total: number): number | null {
-  if (total <= 0) {
-    return null
-  }
-  const percent = Number(roundedDivision(BigInt(Math.max(part, 0)) * 100n, BigInt(total)))
-  return Math.min(percent, 100)
 }

@@ -144,8 +144,8 @@ describe('báo cáo theo danh mục', () => {
 
     const total = await screen.findByRole('rowheader', { name: 'Tổng: 2' })
     expect(total.closest('tr')).toHaveTextContent('1.500.000đ')
-    // Thanh tỉ lệ: 1.414.286 / 1.500.000 = 94,3%, làm tròn 94%
-    expect(screen.getAllByRole('row')[2]).toHaveTextContent('1.414.286đ94%')
+    expect(screen.getAllByRole('row')[2]).toHaveTextContent('1.414.286đ')
+    expect(screen.getAllByRole('row')[2]).not.toHaveTextContent('%')
     expect(screen.getByRole('link', { name: 'Nhớt' })).toHaveAttribute(
       'href',
       '/reports/products?period=TODAY&category=2',

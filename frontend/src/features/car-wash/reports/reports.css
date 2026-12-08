@@ -357,44 +357,10 @@
   color: var(--color-text-muted);
 }
 
-/* Số tiền rồi thanh tỉ lệ ngay bên phải, để so các danh mục bằng mắt */
-.report-amount-with-share {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-
-.report-share {
-  display: inline-flex;
-}
-
-.report-share-bar {
-  width: 2.5rem;
-  height: 0.375rem;
-}
-
 @media (min-width: 1200px) {
-  .report-share-bar {
-    width: 4rem;
-  }
-
   .report-tree .report-number {
     width: 12rem;
   }
-}
-
-.report-share-track {
-  fill: var(--color-page);
-  stroke: var(--color-border);
-  stroke-width: 1;
-}
-
-.report-share-fill {
-  fill: var(--color-primary);
-}
-
-.report-child .report-share-fill {
-  opacity: 0.55;
 }
 
 /* Doanh thu tổng là số chính của báo cáo: to hơn các dòng */

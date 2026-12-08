@@ -102,6 +102,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - M15 nút Mở tất cả / Thu gọn tất cả đổi thành nút biểu tượng mũi tên đôi trong ô tiêu đề cột Thư mục, cùng cột với mũi tên từng dòng (xoay xuống khi đã mở hết; tên nút đọc cho trình đọc màn hình và hiện khi rê chuột)
 - Đổi tên gọi "thư mục" thành "danh mục" trên toàn app (màn hình, thông báo lỗi máy chủ, nhật ký, file xuất `DoanhThuDanhMuc_...`), test, chú thích và tài liệu thiết kế (v1.31, người dùng chọn đổi toàn bộ). Giữ "thư mục" ở chỗ nghĩa là thư mục chứa file. Menu cài đặt M20 ghi "Menu cài đặt bên trái" để không lẫn với danh mục hàng hoá
 - M15 bỏ gạch chân tên danh mục, chỉ giữ màu xanh liên kết (người dùng chọn)
+- M15 bỏ thanh tỉ lệ % doanh thu (người dùng chọn); cột doanh thu dùng lại `FigureCells` như M16. Phần "Khác tài liệu" về thanh tỉ lệ ở trên không còn
 - File xuất M15 không lặp số: thư mục có con chỉ xuất các con và dòng "Trực tiếp", không xuất dòng cha (tài liệu 1.30, mục 10.5)
 
 ### 07/12/2026
