@@ -67,7 +67,7 @@ describe('tồn kho', () => {
     expect(glassRow).toHaveTextContent('Hãy nhập hàng hoặc kiểm kho')
   })
 
-  it('lọc Hết hoặc âm và thư mục gửi lên máy chủ', async () => {
+  it('lọc Hết hoặc âm và danh mục gửi lên máy chủ', async () => {
     const fetchMock = fakeApi({
       [categoriesPath]: () => jsonResponse(200, [oilCategory]),
       [stockPath]: () => jsonResponse(200, stockPage([oil, glassWater], 2_070_000)),

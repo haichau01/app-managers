@@ -27,15 +27,15 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
         var rows = CategoryExportRows(report.Rows)
             .Select(row => FigureRow(filter, [row.Name], row.Figures.Quantity, row.Figures.NetRevenue, row.Figures.CostAmount, row.Figures.GrossProfit));
         var table = new ExportTable(
-            FigureColumns(filter, [new("Thư mục", ExportColumnTypes.Text)]),
-            FigureRow(filter, [CountLabel("Số thư mục", report.CategoryCount)], report.Quantity, report.NetRevenue, report.CostAmount, report.GrossProfit),
+            FigureColumns(filter, [new("Danh mục", ExportColumnTypes.Text)]),
+            FigureRow(filter, [CountLabel("Số danh mục", report.CategoryCount)], report.Quantity, report.NetRevenue, report.CostAmount, report.GrossProfit),
             [.. rows],
             Notes(filter, report.HasMissingCost));
-        return Document($"DoanhThuThuMuc_{FileDates(report.From, report.To)}", "Doanh thu theo thư mục", stamp, [ExportStamp.PeriodLine(report.From, report.To)], table);
+        return Document($"DoanhThuDanhMuc_{FileDates(report.From, report.To)}", "Doanh thu theo danh mục", stamp, [ExportStamp.PeriodLine(report.From, report.To)], table);
     }
 
     /// <summary>
-    /// Dòng của file M15: thư mục có con thì thay dòng cha bằng các con và dòng "Trực tiếp", tên dạng "Nhớt > Nhớt hộp",
+    /// Dòng của file M15: danh mục có con thì thay dòng cha bằng các con và dòng "Trực tiếp", tên dạng "Nhớt > Nhớt hộp",
     /// để mỗi phần doanh thu chỉ ở một dòng và cộng cột ra đúng dòng tổng (mục 10.5).
     /// </summary>
     public static List<(string Name, CategoryReportRow Figures)> CategoryExportRows(IReadOnlyList<CategoryReportRow> parents) =>
@@ -43,7 +43,7 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
             ? [(parent.Name, parent)]
             : parent.Children.Select(child => ($"{parent.Name} > {(child.IsDirect ? DirectRowName : child.Name)}", child)))];
 
-    /// <param name="categoryId">Thư mục lúc bán như M16; trống là "Tất cả".</param>
+    /// <param name="categoryId">Danh mục lúc bán như M16; trống là "Tất cả".</param>
     /// <param name="search">Mã hoặc tên hàng như M16.</param>
     public async Task<ExportDocument> ProductsAsync(
         SalesExportFilter filter,
@@ -59,7 +59,7 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
         var filterLines = new List<string> { ExportStamp.PeriodLine(report.From, report.To) };
         if (report.CategoryName is { } categoryName)
         {
-            filterLines.Add($"Thư mục: {categoryName}");
+            filterLines.Add($"Danh mục: {categoryName}");
         }
 
         if (report.IsFiltered)
@@ -75,7 +75,7 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
         return Document($"DoanhThuHangHoa_{FileDates(report.From, report.To)}", "Doanh thu theo hàng hoá", stamp, filterLines, table);
     }
 
-    /// <param name="categoryId">Đi từ M15: thư mục lúc bán.</param>
+    /// <param name="categoryId">Đi từ M15: danh mục lúc bán.</param>
     /// <param name="sort">Cột sắp xếp như M17, là <see cref="ProductInvoiceSorts"/>.</param>
     /// <param name="direction">Chiều sắp xếp, là <see cref="SortDirections"/>.</param>
     public async Task<ExportDocument> ProductInvoicesAsync(
@@ -95,7 +95,7 @@ public sealed class SalesReportExporter(SalesReportService reportService, Export
         var filterLines = new List<string> { ExportStamp.PeriodLine(report.From, report.To), $"Hàng hoá: {report.ProductName}" };
         if (report.CategoryName is { } categoryName)
         {
-            filterLines.Add($"Thư mục: {categoryName}");
+            filterLines.Add($"Danh mục: {categoryName}");
         }
 
         var totals = report.Totals;

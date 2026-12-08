@@ -10,7 +10,7 @@ public sealed class NameRulesTests
     {
         var decomposed = "Nhớt".Normalize(NormalizationForm.FormD);
 
-        var name = NameRules.RequireName(decomposed, maxLength: 50, "Tên thư mục");
+        var name = NameRules.RequireName(decomposed, maxLength: 50, "Tên danh mục");
 
         Assert.Equal("Nhớt".Normalize(NormalizationForm.FormC), name);
     }
@@ -40,7 +40,7 @@ public sealed class NameRulesTests
     [Fact]
     public void BlankRequiredNameIsRejected()
     {
-        var exception = Assert.Throws<BusinessRuleException>(() => NameRules.RequireName("   ", maxLength: 50, "Tên thư mục"));
+        var exception = Assert.Throws<BusinessRuleException>(() => NameRules.RequireName("   ", maxLength: 50, "Tên danh mục"));
 
         Assert.Equal(NameRules.InvalidNameCode, exception.Code);
     }

@@ -90,13 +90,13 @@ internal static class ProductEndpoints
         return Results.NoContent();
     }
 
-    // Thư mục và giá bán không có giá trị mặc định: lỡ thiếu trường thì không được thành giá 0đ
+    // Danh mục và giá bán không có giá trị mặc định: lỡ thiếu trường thì không được thành giá 0đ
     private static IResult? MissingRequiredFields(long? categoryId, long? salePrice)
     {
         var errors = new Dictionary<string, string[]>();
         if (categoryId is null)
         {
-            errors["categoryId"] = ["Chọn thư mục."];
+            errors["categoryId"] = ["Chọn danh mục."];
         }
 
         if (salePrice is null)

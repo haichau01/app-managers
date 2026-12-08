@@ -4,20 +4,20 @@ using CarWash.Domain.Common;
 namespace CarWash.Domain.Catalog;
 
 /// <summary>
-/// Thư mục, tối đa 2 cấp (mục 9.3, thu_muc; F39). Quy tắc cần đọc thư mục khác (2 cấp, không trùng tên)
+/// Danh mục, tối đa 2 cấp (mục 9.3, thu_muc; F39). Quy tắc cần đọc danh mục khác (2 cấp, không trùng tên)
 /// nằm ở <see cref="CategoryTree"/>, nên mọi thay đổi đi qua đó.
 /// </summary>
 public sealed class Category
 {
     public const int MaxNameLength = 50;
 
-    private const string NameDescription = "Tên thư mục";
+    private const string NameDescription = "Tên danh mục";
 
     private Category()
     {
     }
 
-    /// <summary>Thư mục cha (cấp 1), hiện trên menu bán hàng. Dùng cho dữ liệu ban đầu (9.5).</summary>
+    /// <summary>Danh mục cha (cấp 1), hiện trên menu bán hàng. Dùng cho dữ liệu ban đầu (9.5).</summary>
     public static Category CreateTopLevel(string name, int sortOrder, DateTimeOffset now) => Create(name, parentId: null, sortOrder, now);
 
     public long Id { get; private set; }

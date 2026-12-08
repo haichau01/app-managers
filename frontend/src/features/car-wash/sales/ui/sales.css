@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  /* Không để hàng tab thư mục cuộn ngang đẩy cả trang rộng hơn màn hình */
+  /* Không để hàng tab danh mục cuộn ngang đẩy cả trang rộng hơn màn hình */
   min-width: 0;
 }
 

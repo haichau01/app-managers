@@ -74,7 +74,7 @@ describe('httpClient', () => {
     expect(error.fieldErrors).toEqual({ name: ['Tên không được trống'] })
   })
 
-  // Lỗi nghiệp vụ có thể kèm số liệu để ghép câu, ví dụ "Thư mục còn 5 hàng hoá" (M10)
+  // Lỗi nghiệp vụ có thể kèm số liệu để ghép câu, ví dụ "Danh mục còn 5 hàng hoá" (M10)
   it('giữ dữ liệu kèm lỗi nghiệp vụ', async () => {
     respondWith(jsonResponse(409, { status: 409, code: 'CATEGORY_HAS_PRODUCTS', productCount: 5 }))
 

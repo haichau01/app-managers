@@ -42,7 +42,7 @@ const sortKeys: readonly ProductSortKey[] = [
 ]
 const defaultSort = { key: 'netRevenue', direction: 'DESC' } as const
 
-/** M16: doanh thu từng hàng hoá (F31), chỉ chủ tiệm. Mở trực tiếp thì thư mục là "Tất cả"; bấm hàng ra M17. */
+/** M16: doanh thu từng hàng hoá (F31), chỉ chủ tiệm. Mở trực tiếp thì danh mục là "Tất cả"; bấm hàng ra M17. */
 export function ProductReportPage() {
   const { context, today, searchParams, changeParams } = useReportContext()
   const sort = readSort(searchParams, sortKeys, defaultSort)
@@ -141,7 +141,7 @@ export function ProductReportPage() {
   )
 }
 
-/** Thư mục: Tất cả, rồi cây 2 cấp; con thụt vào. Thư mục cha gồm cả các con. */
+/** Danh mục: Tất cả, rồi cây 2 cấp; con thụt vào. Danh mục cha gồm cả các con. */
 function CategorySelect({
   selectedId,
   onSelect,
@@ -154,7 +154,7 @@ function CategorySelect({
   return (
     <div className="report-category">
       <label className="visually-hidden" htmlFor="report-category">
-        Thư mục
+        Danh mục
       </label>
       <select
         id="report-category"
@@ -164,7 +164,7 @@ function CategorySelect({
           onSelect(event.target.value === '' ? null : Number(event.target.value))
         }}
       >
-        <option value="">Tất cả thư mục</option>
+        <option value="">Tất cả danh mục</option>
         {rows.map((row) => (
           <option key={row.category.id} value={row.category.id}>
             {row.parent === null ? row.category.name : `${row.parent.name} > ${row.category.name}`}
@@ -252,7 +252,7 @@ function productExportParams(context: ReportContext, search: string): Record<str
 function productFilterLines(categoryName: string | null | undefined, search: string): string[] {
   const lines: string[] = []
   if (categoryName) {
-    lines.push(`Thư mục: ${categoryName}`)
+    lines.push(`Danh mục: ${categoryName}`)
   }
   if (search.trim() !== '') {
     lines.push(`Tìm: ${search.trim()}`)

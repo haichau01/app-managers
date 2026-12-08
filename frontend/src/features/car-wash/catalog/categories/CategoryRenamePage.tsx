@@ -19,14 +19,14 @@ import {
 
 const fieldOrder: readonly CategoryField[] = ['name']
 
-/** M10: đổi tên thư mục (F04). Báo cáo kỳ trước giữ tên lúc bán (NT10). */
+/** M10: đổi tên danh mục (F04). Báo cáo kỳ trước giữ tên lúc bán (NT10). */
 export function CategoryRenamePage() {
   const { state, retry } = useCategoryFromRoute()
 
   return (
     <>
-      <BackLink to=".." label="Thư mục" />
-      <PageHeading title="Đổi tên thư mục" />
+      <BackLink to=".." label="Danh mục" />
+      <PageHeading title="Đổi tên danh mục" />
       <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
         {({ row }) => <RenameForm category={row.category} />}
       </ScreenStateView>
@@ -48,7 +48,7 @@ function RenameForm({ category }: { category: CategorySummary }) {
       await refreshCategories()
       await navigate('..', {
         relative: 'path',
-        state: { notice: 'Đã đổi tên thư mục.' } satisfies NoticeState,
+        state: { notice: 'Đã đổi tên danh mục.' } satisfies NoticeState,
       })
     },
     onError: (error) => {

@@ -20,7 +20,7 @@ public sealed record SoldAmounts(decimal Quantity, long NetRevenue, long CostAmo
 }
 
 /// <summary>
-/// Dòng hàng đã bán trong kỳ, gộp theo thư mục và thư mục cha lưu lúc bán (6.1 quy tắc 21). Tên là tên ở lần bán cuối trong
+/// Dòng hàng đã bán trong kỳ, gộp theo danh mục và danh mục cha lưu lúc bán (6.1 quy tắc 21). Tên là tên ở lần bán cuối trong
 /// kỳ trong nhóm; <see cref="LastSoldAt"/> để chọn tên cha khi cha có nhiều nhóm.
 /// </summary>
 public sealed record CategorySalesGroup(
@@ -32,8 +32,8 @@ public sealed record CategorySalesGroup(
     SoldAmounts Amounts);
 
 /// <summary>
-/// Một dòng ở M15. Thư mục cha có con thì có <see cref="Children"/>, kèm dòng <see cref="IsDirect"/> ("Trực tiếp") nếu có bán
-/// ở chính thư mục cha.
+/// Một dòng ở M15. Danh mục cha có con thì có <see cref="Children"/>, kèm dòng <see cref="IsDirect"/> ("Trực tiếp") nếu có bán
+/// ở chính danh mục cha.
 /// </summary>
 public sealed record CategoryReportRow(
     long CategoryId,
@@ -46,7 +46,7 @@ public sealed record CategoryReportRow(
     bool HasMissingCost,
     IReadOnlyList<CategoryReportRow> Children);
 
-/// <summary>Báo cáo theo thư mục (M15, F30). Dòng tổng chỉ cộng thư mục cha (NT15); <see cref="CategoryCount"/> là số thư mục cha.</summary>
+/// <summary>Báo cáo theo danh mục (M15, F30). Dòng tổng chỉ cộng danh mục cha (NT15); <see cref="CategoryCount"/> là số danh mục cha.</summary>
 public sealed record CategoryReport(
     DateOnly From,
     DateOnly To,
@@ -73,7 +73,7 @@ public sealed record ProductReportRow(
     bool HasMissingCost);
 
 /// <summary>
-/// Báo cáo theo hàng hoá (M16, F31). <see cref="CategoryName"/> có khi lọc thư mục, cho đường dẫn. <see cref="IsFiltered"/> khi
+/// Báo cáo theo hàng hoá (M16, F31). <see cref="CategoryName"/> có khi lọc danh mục, cho đường dẫn. <see cref="IsFiltered"/> khi
 /// tìm: app ghi "Tổng theo bộ lọc".
 /// </summary>
 public sealed record ProductReport(
@@ -113,7 +113,7 @@ public static class SortDirections
     public static bool IsKnown(string direction) => direction is Ascending or Descending;
 }
 
-/// <summary>Bộ lọc M17: hàng hoá, thư mục lúc bán nếu đi từ M15 (thư mục cha gồm con), cột sắp xếp.</summary>
+/// <summary>Bộ lọc M17: hàng hoá, danh mục lúc bán nếu đi từ M15 (danh mục cha gồm con), cột sắp xếp.</summary>
 public sealed record ProductInvoiceFilter(
     long ProductId,
     DateOnly From,

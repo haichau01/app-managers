@@ -133,7 +133,7 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 line.LineAmount))]);
     }
 
-    // M23: tìm tên không dấu hoặc mã như M03 (F10); thư mục cha gồm cả thư mục con như tab ở M03
+    // M23: tìm tên không dấu hoặc mã như M03 (F10); danh mục cha gồm cả danh mục con như tab ở M03
     private IQueryable<Product> Filtered(IQueryable<Product> products, StockListFilter filter)
     {
         var text = NameRules.Normalize(filter.Search);

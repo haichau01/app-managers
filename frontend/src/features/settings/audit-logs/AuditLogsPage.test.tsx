@@ -142,8 +142,8 @@ describe('AuditLogsPage', () => {
     expect(phoneCard).toHaveTextContent('Số điện thoại: (trống) → 0901 234 567')
   })
 
-  // M10: thư mục cha trống nghĩa là thư mục cấp 1; ẩn, hiện ghi bằng chữ
-  it('việc với thư mục ghi tên thư mục cha và trạng thái bằng chữ', async () => {
+  // M10: danh mục cha trống nghĩa là danh mục cấp 1; ẩn, hiện ghi bằng chữ
+  it('việc với danh mục ghi tên danh mục cha và trạng thái bằng chữ', async () => {
     fakeApi({
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([categoryMovedAndHidden], null),
@@ -151,8 +151,8 @@ describe('AuditLogsPage', () => {
     renderApp('OWNER', '/settings/audit-logs')
 
     const card = await screen.findByRole('article')
-    expect(card).toHaveTextContent('Sửa thư mục · Nguyễn Thị Lan')
-    expect(card).toHaveTextContent('Thư mục cha: Không có, là thư mục cấp 1 → Rửa xe')
+    expect(card).toHaveTextContent('Sửa danh mục · Nguyễn Thị Lan')
+    expect(card).toHaveTextContent('Danh mục cha: Không có, là danh mục cấp 1 → Rửa xe')
     expect(card).toHaveTextContent('Trạng thái: Đang hiện → Đã ẩn')
   })
 

@@ -1,4 +1,4 @@
-// Tạo dữ liệu mẫu trên BỘ THỬ để xem mọi màn hình có số liệu: thư mục 2 cấp, hàng hoá, kho, khách nợ, đơn 7 ngày qua,
+// Tạo dữ liệu mẫu trên BỘ THỬ để xem mọi màn hình có số liệu: danh mục 2 cấp, hàng hoá, kho, khách nợ, đơn 7 ngày qua,
 // đơn lưu tạm, hoá đơn huỷ, đơn chờ xử lý (M25), thu nợ, phiếu quỹ, thu ngân.
 // Chỉ gọi API như app thật, nên máy chủ tự tính tiền, kho, nợ và quỹ theo đúng quy tắc.
 // Đơn những ngày trước gửi như đơn bán khi mất mạng (mục 4.10), vì đơn trực tuyến luôn lấy giờ máy chủ.
@@ -203,7 +203,7 @@ async function main() {
   const transfer = (amount) => [{ paymentMethodId: transferMethod.id, fundId: bankFund.id, amount }]
   console.log('✓ Số dư ban đầu của quỹ')
 
-  // --- Thư mục cấp 2 (M10) ---
+  // --- Danh mục cấp 2 (M10) ---
   const categories = await owner.get(`${api}/categories`)
   const categoryId = (name) => categories.find((category) => category.name === name).id
   const airFilters = await owner.post(`${api}/categories`, {
@@ -211,9 +211,9 @@ async function main() {
     parentId: categoryId('Phụ tùng'),
   })
   await owner.post(`${api}/categories`, { name: 'Gạt mưa', parentId: categoryId('Phụ tùng') })
-  console.log('✓ Thư mục con')
+  console.log('✓ Danh mục con')
 
-  // --- Hàng hoá (M11): [thư mục, tên, giá bán, đơn vị, giá vốn, giảm giá, theo dõi kho] ---
+  // --- Hàng hoá (M11): [danh mục, tên, giá bán, đơn vị, giá vốn, giảm giá, theo dõi kho] ---
   const newProducts = [
     [categoryId('Nước hoa'), 'Nước hoa treo xe', 150_000, 'chai', null, null, true],
     [

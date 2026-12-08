@@ -45,7 +45,7 @@ public sealed class SalesCatalogEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Equal(categoryId, product.GetProperty("categoryId").GetInt64());
     }
 
-    // F04, T33: thư mục ẩn và con của nó không hiện; F06: hàng hoá ngừng bán không hiện
+    // F04, T33: danh mục ẩn và con của nó không hiện; F06: hàng hoá ngừng bán không hiện
     [Fact]
     public async Task HiddenCategoriesAndDiscontinuedProductsAreLeftOut()
     {

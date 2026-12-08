@@ -5,7 +5,7 @@ import type { CategoryFilter } from './reportsApi'
 export const reportsPath = '/reports'
 
 /**
- * Tham số trên địa chỉ trang. Kỳ, công tắc lợi nhuận và thư mục đi theo khi xuống, lên cấp (NT06; mục 3.3 giữ khoảng thời
+ * Tham số trên địa chỉ trang. Kỳ, công tắc lợi nhuận và danh mục đi theo khi xuống, lên cấp (NT06; mục 3.3 giữ khoảng thời
  * gian).
  */
 export const reportParams = {
@@ -17,18 +17,18 @@ export const reportParams = {
   direction: 'dir',
 } as const
 
-/** Thư mục đi qua ở M15; trống là "Tất cả". Thư mục cha chỉ có khi mở dòng thư mục con. */
+/** Danh mục đi qua ở M15; trống là "Tất cả". Danh mục cha chỉ có khi mở dòng danh mục con. */
 export interface ReportContext extends CategoryFilter {
   readonly period: Period
   readonly showsProfit: boolean
 }
 
-/** Chọn cả thư mục, hoặc "Tất cả" khi trống. */
+/** Chọn cả danh mục, hoặc "Tất cả" khi trống. */
 export function wholeCategory(categoryId: number | null): CategoryFilter {
   return { categoryId, parentCategoryId: null }
 }
 
-/** Tham số thư mục gửi API và file xuất. */
+/** Tham số danh mục gửi API và file xuất. */
 export function categoryQuery(filter: CategoryFilter): Record<string, string> {
   const query: Record<string, string> = {}
   if (filter.categoryId === null) {
@@ -60,7 +60,7 @@ export function categoryReportPath(context: ReportContext): string {
   return `${reportsPath}?${contextSearch({ ...context, ...wholeCategory(null) })}`
 }
 
-/** M16; thư mục trống là mở trực tiếp ("Tất cả"). */
+/** M16; danh mục trống là mở trực tiếp ("Tất cả"). */
 export function productReportPath(context: ReportContext): string {
   return `${reportsPath}/products?${contextSearch(context)}`
 }
@@ -70,7 +70,7 @@ export function productInvoicesPath(context: ReportContext, productId: number): 
   return `${reportsPath}/products/${String(productId)}?${contextSearch(context)}`
 }
 
-/** Đọc thư mục, công tắc lợi nhuận từ địa chỉ trang. */
+/** Đọc danh mục, công tắc lợi nhuận từ địa chỉ trang. */
 export function readReportOptions(params: URLSearchParams) {
   const categoryId = readId(params, reportParams.categoryId)
   return {

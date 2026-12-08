@@ -3,7 +3,7 @@ using System.Text;
 namespace AppManagers.Shared.Common;
 
 /// <summary>
-/// Tên (tiệm, người dùng, thư mục...): bỏ khoảng trắng hai đầu, đưa về dạng chữ tổ hợp sẵn (NFC), không quá độ dài cột.
+/// Tên (tiệm, người dùng, danh mục...): bỏ khoảng trắng hai đầu, đưa về dạng chữ tổ hợp sẵn (NFC), không quá độ dài cột.
 /// </summary>
 public static class NameRules
 {

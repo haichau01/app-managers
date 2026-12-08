@@ -98,7 +98,7 @@ function ProductFacts({ product }: { product: ProductSummary }) {
     <dl className="product-facts">
       <dt>Mã</dt>
       <dd>{product.code}</dd>
-      <dt>Thư mục</dt>
+      <dt>Danh mục</dt>
       <dd>{categoryName}</dd>
       <dt>Giá bán</dt>
       <dd>

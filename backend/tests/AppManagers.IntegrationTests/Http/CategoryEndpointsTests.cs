@@ -10,8 +10,8 @@ using Npgsql;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Thư mục qua HTTP với PostgreSQL thật (M10; F03, F04, F39). Các test trong lớp dùng chung cơ sở dữ liệu,
-/// nên mỗi test đặt tên thư mục riêng.
+/// Danh mục qua HTTP với PostgreSQL thật (M10; F03, F04, F39). Các test trong lớp dùng chung cơ sở dữ liệu,
+/// nên mỗi test đặt tên danh mục riêng.
 /// </summary>
 public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
@@ -137,7 +137,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Contains("DELETE_CATEGORY", await AuditActionsAsync(categoryId));
     }
 
-    // M10: "Thư mục còn 5 hàng hoá..."; hàng hoá ngừng bán cũng tính vì vẫn trỏ tới thư mục
+    // M10: "Danh mục còn 5 hàng hoá..."; hàng hoá ngừng bán cũng tính vì vẫn trỏ tới danh mục
     [Fact]
     public async Task CategoryWithProductsIsNotDeletedAndTellsHowMany()
     {
@@ -181,7 +181,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal("CATEGORY_HAS_SALES", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // Dòng hàng bán ở thư mục con cũng giữ bản sao thư mục cha, báo cáo cấp 1 gộp theo đó (NT15)
+    // Dòng hàng bán ở danh mục con cũng giữ bản sao danh mục cha, báo cáo cấp 1 gộp theo đó (NT15)
     [Fact]
     public async Task ParentOfASoldCategoryIsNotDeleted()
     {
@@ -207,7 +207,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal("CATEGORY_NOT_FOUND", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // Bảng 2.2: thêm, sửa thư mục chỉ chủ tiệm; gọi thẳng API cũng bị chặn
+    // Bảng 2.2: thêm, sửa danh mục chỉ chủ tiệm; gọi thẳng API cũng bị chặn
     [Fact]
     public async Task CashierCannotListOrCreateCategories()
     {
@@ -241,7 +241,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         }
     }
 
-    // F39: máy A đặt X làm con của P cùng lúc máy B thêm con vào X. Thiếu khoá cây thư mục thì cả hai được, thành 3 cấp
+    // F39: máy A đặt X làm con của P cùng lúc máy B thêm con vào X. Thiếu khoá cây danh mục thì cả hai được, thành 3 cấp
     [Fact]
     public async Task MovingAndAddingAChildAtOnceNeverMakesThreeLevels()
     {
@@ -295,7 +295,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
                 false, false, 0, 0, '{status}', now(), now())
             """);
 
-    // Một đơn lưu tạm có một dòng hàng; dòng hàng giữ bản sao thư mục và thư mục cha lúc bán (mục 9.3)
+    // Một đơn lưu tạm có một dòng hàng; dòng hàng giữ bản sao danh mục và danh mục cha lúc bán (mục 9.3)
     private async Task InsertSoldLineAsync(long categoryId, long? parentCategoryId)
     {
         var key = Guid.NewGuid().ToString("N");
@@ -311,7 +311,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
             INSERT INTO order_lines (order_id, product_id, sort_order, category_id, category_name, parent_category_id,
                 parent_category_name, product_code, product_name, quantity, unit_price, discounted_price, list_amount,
                 line_amount, allocated_order_discount, net_revenue, unit_cost_price, cost_amount, created_at, updated_at)
-            SELECT new_order.id, (SELECT max(id) FROM products WHERE category_id = {categoryId}), 1, {categoryId}, 'Thư mục',
+            SELECT new_order.id, (SELECT max(id) FROM products WHERE category_id = {categoryId}), 1, {categoryId}, 'Danh mục',
                 {parentCategoryId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "NULL"}, NULL, 'SP', 'Thử', 1, 10000, 10000, 10000,
                 10000, 0, 10000, 0, 0, now(), now()
             FROM new_order
@@ -336,7 +336,7 @@ public sealed class CategoryEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         return [.. actions];
     }
 
-    // Màn nhật ký hiện tên thư mục cha, không chỉ id
+    // Màn nhật ký hiện tên danh mục cha, không chỉ id
     private async Task<string?> LoggedNewParentNameAsync(long categoryId)
     {
         await using var connection = new NpgsqlConnection(_database.ConnectionString);

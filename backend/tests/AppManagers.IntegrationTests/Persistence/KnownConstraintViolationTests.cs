@@ -34,7 +34,7 @@ public sealed class KnownConstraintViolationTests(MigratedDatabaseFixture databa
     [Fact]
     public async Task DuplicateCategoryNameBecomesCategoryNameTaken()
     {
-        var name = $"Thư mục {Guid.NewGuid():N}";
+        var name = $"Danh mục {Guid.NewGuid():N}";
         await InsertCategoryAsync(name);
 
         var error = await Assert.ThrowsAsync<BusinessRuleException>(() => InsertCategoryAsync(name));
@@ -81,10 +81,10 @@ public sealed class KnownConstraintViolationTests(MigratedDatabaseFixture databa
         var code = $"T{Random.Shared.Next(1, 9_999_999):D7}";
         await RunWriteAsync($"""
             INSERT INTO categories (name, sort_order, is_hidden, business_line, created_at, updated_at)
-            VALUES ('Thư mục {code}', 1, false, 'CAR_WASH', now(), now());
+            VALUES ('Danh mục {code}', 1, false, 'CAR_WASH', now(), now());
             INSERT INTO products (code, category_id, name, unaccented_name, sale_price, allows_fractional_quantity,
                 requires_price_at_sale, is_stock_tracked, stock_quantity, cost_price, status, created_at, updated_at)
-            VALUES ('{code}', (SELECT id FROM categories WHERE name = 'Thư mục {code}'), 'Rửa {code}', 'rua {code}', 30000,
+            VALUES ('{code}', (SELECT id FROM categories WHERE name = 'Danh mục {code}'), 'Rửa {code}', 'rua {code}', 30000,
                 false, false, false, 0, 0, 'ON_SALE', now(), now());
             """);
         var productId = await _services.RunAsync(services => services.GetRequiredService<AppDbContext>().Database
@@ -110,7 +110,7 @@ public sealed class KnownConstraintViolationTests(MigratedDatabaseFixture databa
             INSERT INTO order_lines (order_id, product_id, sort_order, category_id, category_name, parent_category_id,
                 parent_category_name, product_code, product_name, quantity, unit_price, discounted_price, list_amount,
                 line_amount, allocated_order_discount, net_revenue, unit_cost_price, cost_amount, created_at, updated_at)
-            SELECT new_order.id, {productId}, 1, (SELECT category_id FROM products WHERE id = {productId}), 'Thư mục', NULL,
+            SELECT new_order.id, {productId}, 1, (SELECT category_id FROM products WHERE id = {productId}), 'Danh mục', NULL,
                 NULL, '{code}', 'Thử', 1, 10000, 10000, 10000, 10000, 0, 10000, 0, 0, now(), now()
             FROM new_order
             """);

@@ -20,7 +20,7 @@ const pageSearchParam = 'page'
 // Điện thoại: 50 dòng mỗi trang như M15, M21. Máy tính: vừa một màn, không cuộn
 const productsPerPageOnMobile = 50
 
-/** M11: tìm kiếm → tab thư mục → lọc Đang bán/Ngừng bán → danh sách → Thêm mới hàng hoá. */
+/** M11: tìm kiếm → tab danh mục → lọc Đang bán/Ngừng bán → danh sách → Thêm mới hàng hoá. */
 export function ProductsPage() {
   const { state, retry } = useCatalog()
   const [notice] = useNoticeFromPreviousPage()
@@ -43,7 +43,7 @@ export function ProductsPage() {
 function ProductCatalog({ catalog }: { catalog: Catalog }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [search, setSearch] = useState('')
-  // Thư mục, trạng thái trên đường dẫn: M10 mở M11 lọc sẵn, quay lại từ trang hàng hoá vẫn giữ lọc
+  // Danh mục, trạng thái trên đường dẫn: M10 mở M11 lọc sẵn, quay lại từ trang hàng hoá vẫn giữ lọc
   const categoryId = categoryIdParam(searchParams, catalog.categories)
   const status: ProductStatus =
     searchParams.get(statusSearchParam) === 'DISCONTINUED' ? 'DISCONTINUED' : 'ON_SALE'
@@ -137,7 +137,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
         itemName="hàng hoá"
         onChange={changePage}
       />
-      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), cùng hàng ô tìm trên máy tính; tự điền thư mục đang mở (5.2) */}
+      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3), cùng hàng ô tìm trên máy tính; tự điền danh mục đang mở (5.2) */}
       <Link
         className="button-primary full-width sticky-action products-add list-page-action"
         to={{
@@ -193,7 +193,7 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
       <div className="list-columns-header product-columns" aria-hidden="true">
         <span>Hàng hoá</span>
         <span>Mã</span>
-        <span>Thư mục</span>
+        <span>Danh mục</span>
         <span>Đơn vị</span>
         <span />
         <span>Giá bán</span>

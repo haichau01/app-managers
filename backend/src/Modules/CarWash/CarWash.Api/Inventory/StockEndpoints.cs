@@ -20,7 +20,7 @@ internal static class StockEndpoints
     }
 
     /// <param name="search">Tên hoặc mã.</param>
-    /// <param name="categoryId">Thư mục; thư mục cha gồm cả thư mục con.</param>
+    /// <param name="categoryId">Danh mục; danh mục cha gồm cả danh mục con.</param>
     /// <param name="filter">ALL (mặc định) hoặc OUT_OF_STOCK (Hết hoặc âm).</param>
     /// <param name="page">Trang, từ 1.</param>
     /// <param name="pageSize">Số dòng mỗi trang, mặc định 50; máy tính gửi số dòng vừa một màn.</param>

@@ -44,7 +44,7 @@ internal static class ResetTestDataCommand
         Console.WriteLine("Số dòng sẽ bị XOÁ HẲN:");
         WriteRows(preview.RowsToErase);
         Console.WriteLine("Số dư quỹ, tồn và giá vốn hàng theo dõi kho về 0; mã đơn, hoá đơn, phiếu bắt đầu lại từ số 1.");
-        Console.WriteLine("Giữ thư mục, hàng hoá, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký.");
+        Console.WriteLine("Giữ danh mục, hàng hoá, khách hàng, người dùng, thiết bị, hình thức, tài khoản và nhật ký.");
         Console.WriteLine("Chỉ chạy khi chưa bán thật, đã sao lưu, mọi máy đã đồng bộ hết và đăng xuất.");
 
         var answer = ConsolePrompt.Ask($"Gõ tên cơ sở dữ liệu \"{databaseName}\" để xoá: ");

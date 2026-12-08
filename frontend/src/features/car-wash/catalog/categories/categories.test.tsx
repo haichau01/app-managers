@@ -43,12 +43,12 @@ afterEach(() => {
 })
 
 // M10 (F03, F04, F39, T32, T33)
-describe('danh sách thư mục', () => {
-  it('hiện thư mục cha, con ngay dưới, số hàng hoá đang bán và trạng thái ẩn', async () => {
+describe('danh sách danh mục', () => {
+  it('hiện danh mục cha, con ngay dưới, số hàng hoá đang bán và trạng thái ẩn', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories')
 
-    const list = await screen.findByRole('list', { name: 'Danh sách thư mục' })
+    const list = await screen.findByRole('list', { name: 'Danh sách danh mục' })
     const items = within(list).getAllByRole('listitem')
     expect(items.map((item) => item.querySelector('.category-name')?.textContent)).toEqual([
       'Rửa xe',
@@ -57,17 +57,17 @@ describe('danh sách thư mục', () => {
     ])
     expect(items[0]).toHaveTextContent('13 hàng hoá đang bán')
     expect(items[2]).toHaveTextContent('Đã ẩn')
-    expect(screen.getByRole('link', { name: 'Việc với thư mục Xe máy' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Việc với danh mục Xe máy' })).toHaveAttribute(
       'href',
       '/categories/11',
     )
-    expect(screen.getByRole('link', { name: 'Thêm thư mục' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Thêm danh mục' })).toHaveAttribute(
       'href',
       '/categories/new',
     )
   })
 
-  it('bấm tên thư mục mở danh sách hàng hoá lọc thư mục đó (M10)', async () => {
+  it('bấm tên danh mục mở danh sách hàng hoá lọc danh mục đó (M10)', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories')
 
@@ -87,14 +87,14 @@ describe('danh sách thư mục', () => {
     )
   })
 
-  it('con của thư mục đã ẩn ghi "Ẩn theo thư mục cha" (T33)', async () => {
+  it('con của danh mục đã ẩn ghi "Ẩn theo danh mục cha" (T33)', async () => {
     fakeApi({
       [`GET ${listPath}`]: () => jsonResponse(200, [{ ...carWash, isHidden: true }, motorbike]),
     })
     renderApp('OWNER', '/categories')
 
     const child = (await screen.findByText('Xe máy')).closest('li')
-    expect(child).toHaveTextContent('Ẩn theo thư mục cha')
+    expect(child).toHaveTextContent('Ẩn theo danh mục cha')
   })
 
   it('thu ngân mở thì thấy không có quyền, không gọi API', async () => {
@@ -106,44 +106,44 @@ describe('danh sách thư mục', () => {
   })
 })
 
-describe('thêm thư mục', () => {
-  it('gửi tên và thư mục cha, xong về danh sách có câu báo', async () => {
+describe('thêm danh mục', () => {
+  it('gửi tên và danh mục cha, xong về danh sách có câu báo', async () => {
     const fetchMock = fakeApi({
       [`GET ${listPath}`]: listCategories,
       [`POST ${listPath}`]: () => jsonResponse(201, { id: 30 }),
     })
     const router = renderApp('OWNER', '/categories/new')
 
-    fireEvent.change(await screen.findByLabelText(/^Tên thư mục/), {
+    fireEvent.change(await screen.findByLabelText(/^Tên danh mục/), {
       target: { value: 'Xe tải' },
     })
-    fireEvent.change(screen.getByLabelText('Thư mục cha'), { target: { value: '1' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm thư mục' }))
+    fireEvent.change(screen.getByLabelText('Danh mục cha'), { target: { value: '1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm danh mục' }))
 
-    expect(await screen.findByText('Đã thêm thư mục Xe tải.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã thêm danh mục Xe tải.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/categories')
     expect(sentBody(fetchMock, 'POST', listPath)).toEqual({ name: 'Xe tải', parentId: 1 })
   })
 
-  it('chỉ cho chọn thư mục cấp 1 làm thư mục cha (F39)', async () => {
+  it('chỉ cho chọn danh mục cấp 1 làm danh mục cha (F39)', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories/new')
 
-    const parentSelect = await screen.findByLabelText('Thư mục cha')
+    const parentSelect = await screen.findByLabelText('Danh mục cha')
     expect(
       within(parentSelect)
         .getAllByRole('option')
         .map((option) => option.textContent),
-    ).toEqual(['Không có, là thư mục cấp 1', 'Rửa xe', 'Nhớt'])
+    ).toEqual(['Không có, là danh mục cấp 1', 'Rửa xe', 'Nhớt'])
   })
 
   it('tên trống thì báo dưới ô, không gửi', async () => {
     const fetchMock = fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories/new')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Thêm thư mục' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm danh mục' }))
 
-    expect(await screen.findByText('Nhập tên thư mục')).toBeInTheDocument()
+    expect(await screen.findByText('Nhập tên danh mục')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', listPath)).toBeUndefined()
   })
 
@@ -154,16 +154,16 @@ describe('thêm thư mục', () => {
     })
     renderApp('OWNER', '/categories/new')
 
-    const nameInput = await screen.findByLabelText(/^Tên thư mục/)
+    const nameInput = await screen.findByLabelText(/^Tên danh mục/)
     fireEvent.change(nameInput, { target: { value: 'nhớt' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm thư mục' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm danh mục' }))
 
-    expect(await screen.findByText('Đã có thư mục cùng tên ở đây')).toBeInTheDocument()
+    expect(await screen.findByText('Đã có danh mục cùng tên ở đây')).toBeInTheDocument()
     expect(nameInput).toHaveAttribute('aria-invalid', 'true')
   })
 })
 
-describe('việc với một thư mục', () => {
+describe('việc với một danh mục', () => {
   it('đứng đầu nhóm thì Lên trên mờ; Xuống dưới gửi yêu cầu và báo đã đưa xuống', async () => {
     const fetchMock = fakeApi({
       [`GET ${listPath}`]: listCategories,
@@ -178,16 +178,16 @@ describe('việc với một thư mục', () => {
     expect(fetchMock).toHaveBeenCalledWith(`${listPath}/1/move-down`, expect.anything())
   })
 
-  it('ẩn thư mục đang hiện', async () => {
+  it('ẩn danh mục đang hiện', async () => {
     const fetchMock = fakeApi({
       [`GET ${listPath}`]: listCategories,
       [`POST ${listPath}/1/hide`]: noContentResponse,
     })
     renderApp('OWNER', '/categories/1')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Ẩn thư mục' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Ẩn danh mục' }))
 
-    expect(await screen.findByText('Đã ẩn thư mục.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã ẩn danh mục.')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(`${listPath}/1/hide`, expect.anything())
   })
 
@@ -198,12 +198,12 @@ describe('việc với một thư mục', () => {
     })
     const router = renderApp('OWNER', '/categories/2')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá thư mục' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá danh mục' }))
     const confirm = screen.getByRole('region', { name: 'Xác nhận xoá' })
     expect(fetchMock).not.toHaveBeenCalledWith(`${listPath}/2`, expect.anything())
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá thư mục' }))
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá danh mục' }))
 
-    expect(await screen.findByText('Đã xoá thư mục Nhớt.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã xoá danh mục Nhớt.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/categories')
   })
 
@@ -215,69 +215,69 @@ describe('việc với một thư mục', () => {
     })
     renderApp('OWNER', '/categories/2')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá thư mục' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá danh mục' }))
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Xác nhận xoá' })).getByRole('button', {
-        name: 'Xoá thư mục',
+        name: 'Xoá danh mục',
       }),
     )
 
     expect(
-      await screen.findByText('Thư mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục'),
+      await screen.findByText('Danh mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục'),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Xoá thư mục' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Xoá danh mục' })).toHaveFocus()
   })
 
-  it('không tìm thấy thư mục thì báo, không vỡ trang', async () => {
+  it('không tìm thấy danh mục thì báo, không vỡ trang', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories/999')
 
     expect(
-      await screen.findByText('Không tìm thấy thư mục này. Có thể máy khác vừa xoá.'),
+      await screen.findByText('Không tìm thấy danh mục này. Có thể máy khác vừa xoá.'),
     ).toBeInTheDocument()
   })
 })
 
-describe('chuyển thư mục cha', () => {
-  it('chọn "Không có" thì gửi parentId trống, thành thư mục cấp 1', async () => {
+describe('chuyển danh mục cha', () => {
+  it('chọn "Không có" thì gửi parentId trống, thành danh mục cấp 1', async () => {
     const fetchMock = fakeApi({
       [`GET ${listPath}`]: listCategories,
       [`PUT ${listPath}/11/parent`]: noContentResponse,
     })
     const router = renderApp('OWNER', '/categories/11/move')
 
-    fireEvent.change(await screen.findByLabelText('Thư mục cha'), { target: { value: '' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Chuyển thư mục' }))
+    fireEvent.change(await screen.findByLabelText('Danh mục cha'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Chuyển danh mục' }))
 
-    expect(await screen.findByText('Đã chuyển thư mục.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã chuyển danh mục.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/categories/11')
     expect(sentBody(fetchMock, 'PUT', `${listPath}/11/parent`)).toEqual({ parentId: null })
   })
 
-  // M10: thư mục đang có con không đặt làm con của thư mục khác
-  it('thư mục đang có con thì giải thích, không có form', async () => {
+  // M10: danh mục đang có con không đặt làm con của danh mục khác
+  it('danh mục đang có con thì giải thích, không có form', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories/1/move')
 
-    expect(await screen.findByText(/đang có thư mục con nên phải là thư mục/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Chuyển thư mục' })).not.toBeInTheDocument()
+    expect(await screen.findByText(/đang có danh mục con nên phải là danh mục/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Chuyển danh mục' })).not.toBeInTheDocument()
   })
 })
 
 describe('đổi tên', () => {
-  it('gửi tên mới, xong về trang thư mục có câu báo', async () => {
+  it('gửi tên mới, xong về trang danh mục có câu báo', async () => {
     const fetchMock = fakeApi({
       [`GET ${listPath}`]: listCategories,
       [`PUT ${listPath}/2/name`]: noContentResponse,
     })
     renderApp('OWNER', '/categories/2/rename')
 
-    const nameInput = await screen.findByLabelText(/^Tên thư mục/)
+    const nameInput = await screen.findByLabelText(/^Tên danh mục/)
     expect(nameInput).toHaveValue('Nhớt')
     fireEvent.change(nameInput, { target: { value: 'Nhớt xe' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu tên mới' }))
 
-    expect(await screen.findByText('Đã đổi tên thư mục.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã đổi tên danh mục.')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'PUT', `${listPath}/2/name`)).toEqual({ name: 'Nhớt xe' })
   })
 })

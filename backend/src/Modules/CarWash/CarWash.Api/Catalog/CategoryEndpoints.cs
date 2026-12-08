@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CarWash.Api.Catalog;
 
-/// <summary>Quản lý thư mục (M10; F03, F04, F39): chỉ chủ tiệm (bảng 2.2).</summary>
+/// <summary>Quản lý danh mục (M10; F03, F04, F39): chỉ chủ tiệm (bảng 2.2).</summary>
 internal static class CategoryEndpoints
 {
     public static IEndpointRouteBuilder MapCategoryEndpoints(this IEndpointRouteBuilder endpoints)
@@ -31,7 +31,7 @@ internal static class CategoryEndpoints
 
     private static async Task<IResult> CreateAsync(CreateCategoryBody body, CategoryAdministrationService service, CancellationToken cancellationToken)
     {
-        // Thiếu tên thì coi như để trống: miền báo "Tên thư mục không được trống"
+        // Thiếu tên thì coi như để trống: miền báo "Tên danh mục không được trống"
         var categoryId = await service.CreateAsync(body.Name ?? "", body.ParentId, cancellationToken);
         return Results.Created($"/api/car-wash/categories/{categoryId}", new CreatedCategoryResponse(categoryId));
     }
@@ -44,7 +44,7 @@ internal static class CategoryEndpoints
 
     private static async Task<IResult> MoveAsync(long categoryId, MoveCategoryBody body, CategoryAdministrationService service, CancellationToken cancellationToken)
     {
-        // parentId trống: thành thư mục cấp 1
+        // parentId trống: thành danh mục cấp 1
         await service.MoveAsync(categoryId, body.ParentId, cancellationToken);
         return Results.NoContent();
     }

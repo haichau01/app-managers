@@ -135,7 +135,7 @@ public sealed class ReportEndpointsTests : IClassFixture<MigratedDatabaseFixture
         Assert.Single(invoices.GetProperty("items").EnumerateArray());
     }
 
-    // NT10: đổi tên, giá, thư mục của hàng hoá không đổi báo cáo đã bán
+    // NT10: đổi tên, giá, danh mục của hàng hoá không đổi báo cáo đã bán
     [Fact]
     public async Task EditingAProductKeepsTheSoldNameAndCategory()
     {

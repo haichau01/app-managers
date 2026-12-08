@@ -5,7 +5,7 @@ import type { ScreenState } from '../../../../shared/screen-state/ScreenState'
 import { categoriesApi, categoriesQueryKey, type CategorySummary } from './categoriesApi'
 import { toCategoryRows, type CategoryRow } from './categoryTree'
 
-/** Mọi thư mục; trang chi tiết lấy một thư mục từ đây vì máy chủ không có API riêng cho một thư mục. */
+/** Mọi danh mục; trang chi tiết lấy một danh mục từ đây vì máy chủ không có API riêng cho một danh mục. */
 export function useCategories() {
   return useQuery({
     queryKey: categoriesQueryKey,
@@ -24,7 +24,7 @@ export interface CategoryOnRoute {
   readonly categories: readonly CategorySummary[]
 }
 
-/** Thư mục theo `:categoryId` trên đường dẫn. Không có thì là trạng thái trống ("không tìm thấy"). */
+/** Danh mục theo `:categoryId` trên đường dẫn. Không có thì là trạng thái trống ("không tìm thấy"). */
 export function useCategoryFromRoute(): { state: ScreenState<CategoryOnRoute>; retry: () => void } {
   const { categoryId } = useParams()
   const query = useCategories()
@@ -46,4 +46,4 @@ export function useCategoryFromRoute(): { state: ScreenState<CategoryOnRoute>; r
   }
 }
 
-export const categoryNotFoundMessage = 'Không tìm thấy thư mục này. Có thể máy khác vừa xoá.'
+export const categoryNotFoundMessage = 'Không tìm thấy danh mục này. Có thể máy khác vừa xoá.'

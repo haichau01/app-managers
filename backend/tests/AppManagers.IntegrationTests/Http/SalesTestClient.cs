@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AppManagers.IntegrationTests.Http;
 
-/// <summary>Đăng nhập và tạo thư mục, hàng hoá, đơn qua API cho các test bán hàng; mỗi lần gọi đặt tên riêng.</summary>
+/// <summary>Đăng nhập và tạo danh mục, hàng hoá, đơn qua API cho các test bán hàng; mỗi lần gọi đặt tên riêng.</summary>
 internal sealed class SalesTestClient(WebApplicationFactory<Program> app, AuthTestServices auth, string connectionString)
 {
     public const string DraftsPath = "/api/car-wash/orders/drafts";

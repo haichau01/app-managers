@@ -143,7 +143,7 @@ function NewOrderHeader({
         <Link
           className="button icon-button"
           to={`/categories?${returnToOrderParam}`}
-          aria-label="Quản lý thư mục"
+          aria-label="Quản lý danh mục"
         >
           ⚙
         </Link>
@@ -226,7 +226,7 @@ interface ProductPickerProps {
   onOpenLine: (productId: number) => void
 }
 
-/** Tìm kiếm → tab thư mục cha → nút thư mục con → danh sách hàng hoá (M03). */
+/** Tìm kiếm → tab danh mục cha → nút danh mục con → danh sách hàng hoá (M03). */
 function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps) {
   const { user } = useSession()
   const [search, setSearch] = useState('')
@@ -264,7 +264,7 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
         ref={scrollHorizontallyWithWheel}
         className="filter-buttons filter-scroll"
         role="group"
-        aria-label="Thư mục"
+        aria-label="Danh mục"
       >
         <CategoryButton
           label="Tất cả"
@@ -289,7 +289,7 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
           ref={scrollHorizontallyWithWheel}
           className="filter-buttons filter-scroll"
           role="group"
-          aria-label="Thư mục con"
+          aria-label="Danh mục con"
         >
           <CategoryButton
             label="Tất cả"

@@ -5,7 +5,7 @@ import { useOnlineStatus } from './network/useOnlineStatus'
 import './DeleteWithConfirm.css'
 
 interface DeleteWithConfirmProps {
-  /** Chữ trên nút Xoá và nút xác nhận, ví dụ "Xoá thư mục". */
+  /** Chữ trên nút Xoá và nút xác nhận, ví dụ "Xoá danh mục". */
   buttonLabel: string
   /** Câu hỏi lại: xoá gì, không lấy lại được, và cách thay cho xoá nếu có. */
   question: ReactNode
@@ -16,7 +16,7 @@ interface DeleteWithConfirmProps {
 }
 
 /**
- * Xoá hỏi xác nhận vì không lấy lại được. Máy chủ có thể chặn (thư mục còn hàng hoá, hàng hoá đã bán...);
+ * Xoá hỏi xác nhận vì không lấy lại được. Máy chủ có thể chặn (danh mục còn hàng hoá, hàng hoá đã bán...);
  * khi đó báo lý do ngay dưới nút.
  */
 export function DeleteWithConfirm({

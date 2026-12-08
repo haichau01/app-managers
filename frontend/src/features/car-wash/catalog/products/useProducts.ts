@@ -33,7 +33,7 @@ export function useRefreshProducts() {
 
 export const productNotFoundMessage = 'Không tìm thấy hàng hoá này. Có thể máy khác vừa xoá.'
 
-/** Hàng hoá và thư mục: danh sách, form M11 cần cả hai (tab thư mục, ô chọn thư mục, cảnh báo trùng tên). */
+/** Hàng hoá và danh mục: danh sách, form M11 cần cả hai (tab danh mục, ô chọn danh mục, cảnh báo trùng tên). */
 export interface Catalog {
   readonly products: readonly ProductSummary[]
   readonly categories: readonly CategorySummary[]

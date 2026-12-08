@@ -11,7 +11,7 @@ namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
 /// Hàng hoá qua HTTP với PostgreSQL thật (M11; F05–F08). Các test trong lớp dùng chung cơ sở dữ liệu,
-/// nên mỗi test tạo thư mục riêng.
+/// nên mỗi test tạo danh mục riêng.
 /// </summary>
 public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
@@ -68,7 +68,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal(CodeNumber(first.Code) + 1, CodeNumber(second.Code));
     }
 
-    // 5.2: trùng tên trong thư mục chỉ cảnh báo, vẫn lưu được
+    // 5.2: trùng tên trong danh mục chỉ cảnh báo, vẫn lưu được
     [Fact]
     public async Task SameNameInTheSameCategoryIsSaved()
     {
@@ -243,7 +243,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
     }
 
-    // Thêm hàng hoá cùng lúc xoá thư mục: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 của khoá ngoại
+    // Thêm hàng hoá cùng lúc xoá danh mục: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 của khoá ngoại
     [Fact]
     public async Task AddingAProductWhileDeletingItsCategoryNeverFailsWithAServerError()
     {
@@ -301,7 +301,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
 
     private static async Task<long> CreateCategoryAsync(ApiTestClient owner)
     {
-        var response = await owner.SendAsync(HttpMethod.Post, CategoriesPath, new { name = $"Thư mục {Guid.NewGuid():N}"[..40] });
+        var response = await owner.SendAsync(HttpMethod.Post, CategoriesPath, new { name = $"Danh mục {Guid.NewGuid():N}"[..40] });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var created = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         return created.GetProperty("id").GetInt64();
@@ -337,7 +337,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
             INSERT INTO order_lines (order_id, product_id, sort_order, category_id, category_name, parent_category_id,
                 parent_category_name, product_code, product_name, quantity, unit_price, discounted_price, list_amount,
                 line_amount, allocated_order_discount, net_revenue, unit_cost_price, cost_amount, created_at, updated_at)
-            SELECT new_order.id, {productId}, 1, {categoryId}, 'Thư mục', NULL, NULL, 'SP', 'Thử', 1, 10000, 10000, 10000,
+            SELECT new_order.id, {productId}, 1, {categoryId}, 'Danh mục', NULL, NULL, 'SP', 'Thử', 1, 10000, 10000, 10000,
                 10000, 0, 10000, 0, 0, now(), now()
             FROM new_order
             """);

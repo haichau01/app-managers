@@ -137,8 +137,8 @@ afterEach(() => {
 })
 
 // M15 (F30, F47; NT15)
-describe('báo cáo theo thư mục', () => {
-  it('dòng tổng ở đầu, thư mục bấm sang hàng hoá cùng kỳ', async () => {
+describe('báo cáo theo danh mục', () => {
+  it('dòng tổng ở đầu, danh mục bấm sang hàng hoá cùng kỳ', async () => {
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
 
@@ -153,11 +153,11 @@ describe('báo cáo theo thư mục', () => {
     expect(screen.queryByRole('columnheader', { name: /Giá vốn/ })).not.toBeInTheDocument()
   })
 
-  it('mở thư mục cha thì thấy con và dòng Trực tiếp', async () => {
+  it('mở danh mục cha thì thấy con và dòng Trực tiếp', async () => {
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Mở thư mục con của Nhớt' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Mở danh mục con của Nhớt' }))
 
     // Mục 4.5: con gom theo cha lúc bán, nên M16 của con chỉ lấy phần bán dưới cha này
     expect(screen.getByRole('link', { name: 'Nhớt hộp' })).toHaveAttribute(
@@ -169,7 +169,7 @@ describe('báo cáo theo thư mục', () => {
     )
   })
 
-  it('Mở tất cả mở mọi thư mục có con, bấm lần nữa thì thu gọn', async () => {
+  it('Mở tất cả mở mọi danh mục có con, bấm lần nữa thì thu gọn', async () => {
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
 
@@ -263,7 +263,7 @@ describe('báo cáo theo hàng hoá', () => {
     expect(screen.queryByText('Hàng 50')).not.toBeInTheDocument()
   })
 
-  it('mở từ dòng thư mục con thì gửi cả thư mục cha', async () => {
+  it('mở từ dòng danh mục con thì gửi cả danh mục cha', async () => {
     fakeApi({
       [catalogCategoriesPath]: () => jsonResponse(200, []),
       [`GET /api/car-wash/reports/products?${range}&categoryId=5&parentCategoryId=2`]: () =>

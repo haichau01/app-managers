@@ -8,7 +8,7 @@ interface CategoryTabsProps {
   onSelect: (categoryId: number | null) => void
 }
 
-/** Tab thư mục cấp 1; chọn thư mục có con thì hiện thêm hàng chọn thư mục con (F39). */
+/** Tab danh mục cấp 1; chọn danh mục có con thì hiện thêm hàng chọn danh mục con (F39). */
 export function CategoryTabs({ categories, selectedId, onSelect }: CategoryTabsProps) {
   const ordered = toCategoryRows(categories).map((row) => row.category)
   const parents = ordered.filter((category) => category.parentId === null)
@@ -24,7 +24,7 @@ export function CategoryTabs({ categories, selectedId, onSelect }: CategoryTabsP
         ref={scrollHorizontallyWithWheel}
         className="filter-buttons filter-scroll"
         role="group"
-        aria-label="Thư mục"
+        aria-label="Danh mục"
       >
         <FilterButton
           label="Tất cả"
@@ -49,10 +49,10 @@ export function CategoryTabs({ categories, selectedId, onSelect }: CategoryTabsP
           ref={scrollHorizontallyWithWheel}
           className="filter-buttons filter-scroll"
           role="group"
-          aria-label="Thư mục con"
+          aria-label="Danh mục con"
         >
           <FilterButton
-            label="Cả thư mục"
+            label="Cả danh mục"
             isPressed={selectedId === openParentId}
             onClick={() => {
               onSelect(openParentId)

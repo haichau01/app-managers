@@ -5,7 +5,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Catalog;
 
-/// <summary>Chủ tiệm quản lý thư mục ở M10 (F03, F04, F39).</summary>
+/// <summary>Chủ tiệm quản lý danh mục ở M10 (F03, F04, F39).</summary>
 public sealed class CategoryAdministrationService(
     IUnitOfWork unitOfWork,
     CategoryTreeLock treeLock,
@@ -19,7 +19,7 @@ public sealed class CategoryAdministrationService(
     public Task<IReadOnlyList<CategorySummary>> ListAsync(CancellationToken cancellationToken) =>
         catalogQueries.ListCategorySummariesAsync(CurrentBusinessLine, cancellationToken);
 
-    /// <returns>Id của thư mục mới.</returns>
+    /// <returns>Id của danh mục mới.</returns>
     public Task<long> CreateAsync(string name, long? parentId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
@@ -59,8 +59,8 @@ public sealed class CategoryAdministrationService(
         ReorderAsync(categoryId, (tree, now) => tree.MoveDown(categoryId, now), cancellationToken);
 
     /// <summary>
-    /// F04: chỉ xoá thư mục chưa từng có hàng bán, không còn thư mục con và hàng hoá. Xoá hẳn dòng vì thư mục không
-    /// phải hoá đơn hay phiếu; dòng hàng đã bán giữ bản sao tên thư mục, nhật ký giữ tên.
+    /// F04: chỉ xoá danh mục chưa từng có hàng bán, không còn danh mục con và hàng hoá. Xoá hẳn dòng vì danh mục không
+    /// phải hoá đơn hay phiếu; dòng hàng đã bán giữ bản sao tên danh mục, nhật ký giữ tên.
     /// </summary>
     public Task DeleteAsync(long categoryId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
@@ -92,7 +92,7 @@ public sealed class CategoryAdministrationService(
             },
             cancellationToken);
 
-    // Đổi tên, chuyển thư mục cha, ẩn, hiện: nhật ký ghi trước và sau chỉ các trường đổi
+    // Đổi tên, chuyển danh mục cha, ẩn, hiện: nhật ký ghi trước và sau chỉ các trường đổi
     private Task UpdateAsync(long categoryId, Action<CategoryTree, DateTimeOffset> change, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
@@ -134,7 +134,7 @@ public sealed class CategoryAdministrationService(
             },
             cancellationToken);
 
-    // Nhật ký ghi cả tên thư mục cha để màn nhật ký đọc được; id giữ để tra cứu khi tên đã đổi
+    // Nhật ký ghi cả tên danh mục cha để màn nhật ký đọc được; id giữ để tra cứu khi tên đã đổi
     private static string? ParentNameOf(CategoryTree tree, long? parentId) => parentId is { } id ? tree.Get(id).Name : null;
 
     private Task<CategoryTree> LockTreeAsync(CancellationToken transactionToken) =>

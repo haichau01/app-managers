@@ -21,21 +21,21 @@ import {
 
 const fieldOrder: readonly CategoryField[] = ['parentId']
 
-/** M10: chuyển thư mục cha (F39). Thư mục chuyển tới đứng cuối nhóm mới; báo cáo kỳ trước không đổi (NT15). */
+/** M10: chuyển danh mục cha (F39). Danh mục chuyển tới đứng cuối nhóm mới; báo cáo kỳ trước không đổi (NT15). */
 export function CategoryMovePage() {
   const { state, retry } = useCategoryFromRoute()
 
   return (
     <>
-      <BackLink to=".." label="Thư mục" />
-      <PageHeading title="Chuyển thư mục cha" />
+      <BackLink to=".." label="Danh mục" />
+      <PageHeading title="Chuyển danh mục cha" />
       <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
         {(categoryOnRoute) =>
-          // M10: thư mục đang có con không đặt làm con của thư mục khác, nếu không con của nó thành cấp 3
+          // M10: danh mục đang có con không đặt làm con của danh mục khác, nếu không con của nó thành cấp 3
           categoryOnRoute.row.childCount > 0 ? (
             <p className="note">
-              Thư mục {categoryOnRoute.row.category.name} đang có thư mục con nên phải là thư mục
-              cấp 1. Hãy chuyển các thư mục con đi trước.
+              Danh mục {categoryOnRoute.row.category.name} đang có danh mục con nên phải là danh mục
+              cấp 1. Hãy chuyển các danh mục con đi trước.
             </p>
           ) : (
             <MoveForm categoryOnRoute={categoryOnRoute} />
@@ -61,12 +61,12 @@ function MoveForm({ categoryOnRoute }: { categoryOnRoute: CategoryOnRoute }) {
       await refreshCategories()
       await navigate('..', {
         relative: 'path',
-        state: { notice: 'Đã chuyển thư mục.' } satisfies NoticeState,
+        state: { notice: 'Đã chuyển danh mục.' } satisfies NoticeState,
       })
     },
     onError: (error) => {
       const { field, message } = categoryFormError(error)
-      // Trùng tên ở nhóm mới cũng báo dưới ô thư mục cha: đó là ô vừa đổi
+      // Trùng tên ở nhóm mới cũng báo dưới ô danh mục cha: đó là ô vừa đổi
       if (field) {
         showFieldErrors({ parentId: message })
         return
@@ -85,7 +85,7 @@ function MoveForm({ categoryOnRoute }: { categoryOnRoute: CategoryOnRoute }) {
   return (
     <form className="form category-form" noValidate onSubmit={handleSubmit}>
       <p>
-        Thư mục: <strong>{row.category.name}</strong>
+        Danh mục: <strong>{row.category.name}</strong>
       </p>
       <ParentCategoryField
         id="move-category-parent"
@@ -104,7 +104,7 @@ function MoveForm({ categoryOnRoute }: { categoryOnRoute: CategoryOnRoute }) {
         className="button-primary full-width"
         disabled={!isOnline || move.isPending}
       >
-        {move.isPending ? 'Đang chuyển…' : 'Chuyển thư mục'}
+        {move.isPending ? 'Đang chuyển…' : 'Chuyển danh mục'}
       </button>
     </form>
   )

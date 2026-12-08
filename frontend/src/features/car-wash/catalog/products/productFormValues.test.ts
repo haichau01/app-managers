@@ -81,12 +81,12 @@ describe('giá sau giảm ở form M11', () => {
 })
 
 describe('kiểm tra form M11 (mục 5.2)', () => {
-  it('thiếu tên, thư mục, giá bán thì báo dưới từng ô', () => {
+  it('thiếu tên, danh mục, giá bán thì báo dưới từng ô', () => {
     const errors = validateProductForm(form({ name: ' ', categoryId: null, salePrice: '' }))
 
     expect(errors).toEqual({
       name: 'Nhập tên hàng hoá',
-      categoryId: 'Chọn thư mục',
+      categoryId: 'Chọn danh mục',
       salePrice: 'Nhập giá bán',
     })
   })

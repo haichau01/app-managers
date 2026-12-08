@@ -8,12 +8,12 @@ export function toUnaccentedLowercase(text: string): string {
 
 export interface ProductFilter {
   readonly search: string
-  /** Trống là mọi thư mục. Chọn thư mục cha thì gồm cả hàng hoá ở thư mục con (F39). */
+  /** Trống là mọi danh mục. Chọn danh mục cha thì gồm cả hàng hoá ở danh mục con (F39). */
   readonly categoryId: number | null
   readonly status: ProductStatus
 }
 
-/** Danh sách M11 sau khi tìm theo tên không dấu hoặc mã, lọc thư mục và trạng thái. */
+/** Danh sách M11 sau khi tìm theo tên không dấu hoặc mã, lọc danh mục và trạng thái. */
 export function filterProducts(
   products: readonly ProductSummary[],
   categories: readonly CategorySummary[],
@@ -43,7 +43,7 @@ function categoryWithChildren(
   return new Set([categoryId, ...children.map((child) => child.id)])
 }
 
-/** 5.2: trùng tên trong cùng thư mục chỉ cảnh báo. So không phân biệt hoa thường, bỏ khoảng trắng hai đầu. */
+/** 5.2: trùng tên trong cùng danh mục chỉ cảnh báo. So không phân biệt hoa thường, bỏ khoảng trắng hai đầu. */
 export function hasSameNameInCategory(
   products: readonly ProductSummary[],
   candidate: { readonly name: string; readonly categoryId: number | null; readonly id?: number },
@@ -64,10 +64,10 @@ function normalizeName(name: string): string {
   return name.normalize('NFC').trim().toLocaleLowerCase('vi')
 }
 
-/** Thư mục trên đường dẫn `?category=`: M10 mở M11 lọc theo thư mục, Thêm mới tự điền thư mục đang mở. */
+/** Danh mục trên đường dẫn `?category=`: M10 mở M11 lọc theo danh mục, Thêm mới tự điền danh mục đang mở. */
 export const categorySearchParam = 'category'
 
-/** Thư mục đọc từ đường dẫn; không có hoặc đã bị xoá thì là mọi thư mục. */
+/** Danh mục đọc từ đường dẫn; không có hoặc đã bị xoá thì là mọi danh mục. */
 export function categoryIdParam(
   searchParams: URLSearchParams,
   categories: readonly CategorySummary[],

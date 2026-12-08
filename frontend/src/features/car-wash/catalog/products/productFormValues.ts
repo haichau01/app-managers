@@ -48,7 +48,7 @@ export const productFieldOrder: readonly ProductField[] = [
   'costPrice',
 ]
 
-/** Form trống; thư mục tự điền thư mục đang mở (5.2). */
+/** Form trống; danh mục tự điền danh mục đang mở (5.2). */
 export function emptyProductForm(categoryId: number | null): ProductFormValues {
   return {
     categoryId,
@@ -128,7 +128,7 @@ export function validateProductForm(
     errors.name = 'Nhập tên hàng hoá'
   }
   if (values.categoryId === null) {
-    errors.categoryId = 'Chọn thư mục'
+    errors.categoryId = 'Chọn danh mục'
   }
   if (values.salePrice === '') {
     errors.salePrice = 'Nhập giá bán'

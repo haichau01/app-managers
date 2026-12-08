@@ -34,8 +34,8 @@ internal static class ReportEndpoints
         return Results.Ok(await service.GetCategoryReportAsync(fromDate, toDate, cancellationToken));
     }
 
-    /// <param name="categoryId">Thư mục lúc bán; thư mục cha gồm các con. Trống là "Tất cả".</param>
-    /// <param name="parentCategoryId">Có khi mở dòng thư mục con ở M15.</param>
+    /// <param name="categoryId">Danh mục lúc bán; danh mục cha gồm các con. Trống là "Tất cả".</param>
+    /// <param name="parentCategoryId">Có khi mở dòng danh mục con ở M15.</param>
     /// <param name="search">Mã hoặc tên hàng.</param>
     private static async Task<IResult> GetProductReportAsync(
         DateOnly? from,
@@ -54,7 +54,7 @@ internal static class ReportEndpoints
         return Results.Ok(await service.GetProductReportAsync(fromDate, toDate, categoryId, parentCategoryId, search, cancellationToken));
     }
 
-    /// <param name="categoryId">Đi từ M15: thư mục lúc bán.</param>
+    /// <param name="categoryId">Đi từ M15: danh mục lúc bán.</param>
     /// <param name="sort">COMPLETED_AT (mặc định), QUANTITY, LIST_AMOUNT, NET_REVENUE, DIFFERENCE, COST_AMOUNT, GROSS_PROFIT.</param>
     /// <param name="direction">DESC (mặc định) hoặc ASC.</param>
     /// <param name="page">Trang, từ 1.</param>

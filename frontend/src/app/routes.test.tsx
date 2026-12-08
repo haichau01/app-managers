@@ -72,7 +72,7 @@ describe('menu', () => {
       .getAllByRole('link')
       .map((link) => link.textContent)
     expect(items).toEqual([
-      'Thư mục',
+      'Danh mục',
       'Hàng hoá',
       'Khách hàng',
       'Tồn kho',

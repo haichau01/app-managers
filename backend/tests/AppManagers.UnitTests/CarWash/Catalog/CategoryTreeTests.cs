@@ -165,7 +165,7 @@ public sealed class CategoryTreeTests
         Assert.Equal(CarWashId, byId[OilId].ParentId);
     }
 
-    // M10: thư mục đang có con không đặt làm con của thư mục khác, nếu không con của nó thành cấp 3
+    // M10: danh mục đang có con không đặt làm con của danh mục khác, nếu không con của nó thành cấp 3
     [Fact]
     public void CategoryWithChildrenCannotBecomeAChild()
     {
@@ -251,7 +251,7 @@ public sealed class CategoryTreeTests
         Assert.Null(SampleTree().MoveDown(CarId, Now));
     }
 
-    // Thứ tự có chỗ trống sau khi chuyển hay xoá thư mục; đổi chỗ thì đánh số lại cả nhóm từ 1
+    // Thứ tự có chỗ trống sau khi chuyển hay xoá danh mục; đổi chỗ thì đánh số lại cả nhóm từ 1
     [Fact]
     public void ReorderingRenumbersTheGroupFromOne()
     {
@@ -323,7 +323,7 @@ public sealed class CategoryTreeTests
         return [.. byId.Values, extra];
     }
 
-    // Id, thư mục cha do cơ sở dữ liệu và CategoryTree đặt; test tạo sẵn thư mục "đã lưu" để kiểm tra quy tắc
+    // Id, danh mục cha do cơ sở dữ liệu và CategoryTree đặt; test tạo sẵn danh mục "đã lưu" để kiểm tra quy tắc
     private static Category Saved(long id, string name, long? parentId, int sortOrder)
     {
         var category = Category.CreateTopLevel(name, sortOrder, Now);

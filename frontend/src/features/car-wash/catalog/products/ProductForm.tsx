@@ -24,7 +24,7 @@ interface ProductFormProps {
   idPrefix: string
   initialValues: ProductFormValues
   categories: readonly CategorySummary[]
-  /** Để cảnh báo trùng tên trong thư mục (5.2). */
+  /** Để cảnh báo trùng tên trong danh mục (5.2). */
   products: readonly ProductSummary[]
   /** Hàng hoá đang sửa; trống khi thêm. */
   productId?: number

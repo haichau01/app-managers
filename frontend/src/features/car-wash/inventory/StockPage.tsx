@@ -22,7 +22,7 @@ const searchDelayMs = 400
 
 const productsPath = '/products'
 
-/** M23: tìm → thư mục → lọc hết hoặc âm (nút bật tắt) → tổng giá trị tồn → danh sách (F44). Chỉ chủ tiệm. */
+/** M23: tìm → danh mục → lọc hết hoặc âm (nút bật tắt) → tổng giá trị tồn → danh sách (F44). Chỉ chủ tiệm. */
 export function StockPage() {
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState<number | null>(null)
@@ -71,7 +71,7 @@ export function StockPage() {
             />
           )}
         </div>
-        {/* Một nút bật tắt thay cho cặp Tất cả / Hết hoặc âm: tránh hai nút Tất cả cạnh nhau với hàng thư mục */}
+        {/* Một nút bật tắt thay cho cặp Tất cả / Hết hoặc âm: tránh hai nút Tất cả cạnh nhau với hàng danh mục */}
         <div className="filter-buttons filter-row-side">
           <button
             type="button"
@@ -205,7 +205,7 @@ function emptyMessageOf(filter: StockListFilter): string {
     return 'Không có hàng nào hết hoặc âm'
   }
   if (filter.categoryId !== null) {
-    return 'Thư mục này chưa có hàng nào theo dõi tồn kho'
+    return 'Danh mục này chưa có hàng nào theo dõi tồn kho'
   }
   return 'Chưa có hàng nào theo dõi tồn kho'
 }

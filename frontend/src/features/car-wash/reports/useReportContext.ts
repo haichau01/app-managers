@@ -3,7 +3,7 @@ import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { periodFromParams } from '../../../shared/period/period'
 import { readReportOptions, type ReportContext } from './reportsPaths'
 
-/** Kỳ, công tắc lợi nhuận, thư mục đọc từ địa chỉ trang, và cách đổi chúng mà giữ tham số khác. */
+/** Kỳ, công tắc lợi nhuận, danh mục đọc từ địa chỉ trang, và cách đổi chúng mà giữ tham số khác. */
 export function useReportContext() {
   const [searchParams, setSearchParams] = useSearchParams()
   const today = vietnamDateOf(new Date())

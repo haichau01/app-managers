@@ -11,7 +11,7 @@ interface CategoryNameFieldProps {
   onChange: (name: string) => void
 }
 
-/** Tên thư mục: 1–50 ký tự, không trùng thư mục cùng cha (M10). Máy chủ kiểm tra trùng tên. */
+/** Tên danh mục: 1–50 ký tự, không trùng danh mục cùng cha (M10). Máy chủ kiểm tra trùng tên. */
 export function CategoryNameField({
   id,
   value,
@@ -22,8 +22,8 @@ export function CategoryNameField({
   return (
     <RequiredField
       id={id}
-      label="Tên thư mục"
-      hint="Tối đa 50 ký tự, không trùng thư mục khác cùng thư mục cha"
+      label="Tên danh mục"
+      hint="Tối đa 50 ký tự, không trùng danh mục khác cùng danh mục cha"
       error={error}
     >
       {(describedBy) => (

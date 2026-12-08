@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Sales;
 
-/// <summary>Dòng đơn hàng (mục 9.3, dong_don_hang). Tên, mã, thư mục là bản sao lúc bán.</summary>
+/// <summary>Dòng đơn hàng (mục 9.3, dong_don_hang). Tên, mã, danh mục là bản sao lúc bán.</summary>
 public sealed class OrderLine
 {
     private OrderLine()

@@ -1,12 +1,12 @@
 import { FieldLayout } from '../../../../shared/form/FieldLayout'
 import type { CategorySummary } from './categoriesApi'
 
-// Giá trị của lựa chọn "không có thư mục cha"; select chỉ giữ chuỗi
+// Giá trị của lựa chọn "không có danh mục cha"; select chỉ giữ chuỗi
 const noParentValue = ''
 
 interface ParentCategoryFieldProps {
   id: string
-  /** Chỉ thư mục cấp 1 (F39), xem parentChoices. */
+  /** Chỉ danh mục cấp 1 (F39), xem parentChoices. */
   choices: readonly CategorySummary[]
   value: number | null
   error?: string
@@ -14,7 +14,7 @@ interface ParentCategoryFieldProps {
   onChange: (parentId: number | null) => void
 }
 
-/** Chọn thư mục cha; để "Không có" là thư mục cấp 1, hiện thành tab ở màn bán hàng. */
+/** Chọn danh mục cha; để "Không có" là danh mục cấp 1, hiện thành tab ở màn bán hàng. */
 export function ParentCategoryField({
   id,
   choices,
@@ -26,8 +26,8 @@ export function ParentCategoryField({
   return (
     <FieldLayout
       id={id}
-      label="Thư mục cha"
-      hint="Chỉ có 2 cấp: thư mục con không chứa thư mục khác"
+      label="Danh mục cha"
+      hint="Chỉ có 2 cấp: danh mục con không chứa danh mục khác"
       error={error}
     >
       {(describedBy) => (
@@ -43,7 +43,7 @@ export function ParentCategoryField({
             onChange(selected === noParentValue ? null : Number(selected))
           }}
         >
-          <option value={noParentValue}>Không có, là thư mục cấp 1</option>
+          <option value={noParentValue}>Không có, là danh mục cấp 1</option>
           {choices.map((choice) => (
             <option key={choice.id} value={String(choice.id)}>
               {choice.name}

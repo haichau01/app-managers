@@ -1,6 +1,6 @@
 namespace CarWash.Application.Catalog;
 
-/// <summary>Tên việc nhật ký về thư mục (.claude/glossary.md).</summary>
+/// <summary>Tên việc nhật ký về danh mục (.claude/glossary.md).</summary>
 internal static class CategoryAudit
 {
     public const string CategoriesTable = "categories";

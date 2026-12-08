@@ -20,7 +20,7 @@ import {
 export function ProductEditPage() {
   const productQuery = useProductFromRoute()
   const { state: catalogState, retry } = useCatalog()
-  // Form sửa cần hàng hoá (đọc mới) và danh sách thư mục, hàng hoá
+  // Form sửa cần hàng hoá (đọc mới) và danh sách danh mục, hàng hoá
   const state = combineScreenStates(
     queryScreenState(productQuery),
     catalogState,

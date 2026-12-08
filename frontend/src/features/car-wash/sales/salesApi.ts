@@ -7,7 +7,7 @@ export type OrderStatus = 'DRAFT' | 'COMPLETED' | 'CANCELLED'
 export type PaymentMethodKind = 'CASH' | 'BANK_TRANSFER'
 export type OrderListTab = 'INVOICES' | 'DRAFTS' | 'CANCELLED'
 
-/** Thư mục đang hiện ở M03, đúng `SalesCategory`. */
+/** Danh mục đang hiện ở M03, đúng `SalesCategory`. */
 export interface SalesCategory {
   readonly id: number
   readonly parentId: number | null

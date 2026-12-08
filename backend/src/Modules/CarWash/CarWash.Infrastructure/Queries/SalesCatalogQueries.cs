@@ -19,7 +19,7 @@ internal sealed class SalesCatalogQueries(AppDbContext dbContext) : ISalesCatalo
             .ToListAsync(cancellationToken);
         var hiddenIds = categories.Where(category => category.IsHidden).Select(category => category.Id).ToHashSet();
 
-        // T33: thư mục cha ẩn thì thư mục con cũng không hiện ở M03, dù con không tự ẩn
+        // T33: danh mục cha ẩn thì danh mục con cũng không hiện ở M03, dù con không tự ẩn
         var visible = categories
             .Where(category => !category.IsHidden && !(category.ParentId is { } parentId && hiddenIds.Contains(parentId)))
             .OrderBy(category => category.SortOrder)

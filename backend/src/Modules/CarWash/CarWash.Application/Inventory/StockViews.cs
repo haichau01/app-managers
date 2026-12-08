@@ -12,7 +12,7 @@ public static class StockFilters
 }
 
 /// <summary>
-/// Bộ lọc M23. <see cref="Search"/>: tên không dấu hoặc mã. <see cref="CategoryId"/>: thư mục cha gồm cả thư mục con.
+/// Bộ lọc M23. <see cref="Search"/>: tên không dấu hoặc mã. <see cref="CategoryId"/>: danh mục cha gồm cả danh mục con.
 /// <see cref="Filter"/> là <see cref="StockFilters"/>. <see cref="Page"/> bắt đầu từ 1.
 /// </summary>
 public sealed record StockListFilter(string? Search, long? CategoryId, string Filter, PageRequest Page);

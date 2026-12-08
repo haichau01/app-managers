@@ -6,7 +6,7 @@ import './SettingsLayout.css'
 
 /**
  * M20 Cài đặt. Điện thoại: trang danh sách mục, bấm vào mở trang của mục, có nút quay lại.
- * Máy tính: danh mục bên trái, nội dung bên phải (M20).
+ * Máy tính: menu cài đặt bên trái, nội dung bên phải (M20).
  */
 export function SettingsLayout() {
   const isIndex = useMatch(settingsPath) !== null

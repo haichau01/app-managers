@@ -75,13 +75,13 @@ describe('lọc hàng hoá ở M11', () => {
     expect(found).toEqual([scooter])
   })
 
-  it('chọn thư mục cha thì gồm cả hàng hoá ở thư mục con (F39)', () => {
+  it('chọn danh mục cha thì gồm cả hàng hoá ở danh mục con (F39)', () => {
     const found = filterProducts(all, categories, { search: '', categoryId: 1, status: 'ON_SALE' })
 
     expect(found).toEqual([package7, scooter])
   })
 
-  it('chọn thư mục con thì chỉ hàng hoá của thư mục đó', () => {
+  it('chọn danh mục con thì chỉ hàng hoá của danh mục đó', () => {
     const found = filterProducts(all, categories, { search: '', categoryId: 11, status: 'ON_SALE' })
 
     expect(found).toEqual([scooter])
@@ -99,11 +99,11 @@ describe('lọc hàng hoá ở M11', () => {
 })
 
 describe('cảnh báo trùng tên (mục 5.2)', () => {
-  it('cùng thư mục, khác hoa thường là trùng', () => {
+  it('cùng danh mục, khác hoa thường là trùng', () => {
     expect(hasSameNameInCategory(all, { name: ' trọn GÓI 7 ', categoryId: 1 })).toBe(true)
   })
 
-  it('khác thư mục thì không trùng', () => {
+  it('khác danh mục thì không trùng', () => {
     expect(hasSameNameInCategory(all, { name: 'Trọn gói 7', categoryId: 2 })).toBe(false)
   })
 

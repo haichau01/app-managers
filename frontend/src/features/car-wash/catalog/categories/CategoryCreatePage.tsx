@@ -18,15 +18,15 @@ import { useCategories, useRefreshCategories } from './useCategories'
 
 const fieldOrder: readonly CategoryField[] = ['name', 'parentId']
 
-/** M10: thêm thư mục (F03), chọn thư mục cha nếu là thư mục con (F39). Thư mục mới đứng cuối nhóm. */
+/** M10: thêm danh mục (F03), chọn danh mục cha nếu là danh mục con (F39). Danh mục mới đứng cuối nhóm. */
 export function CategoryCreatePage() {
   const query = useCategories()
 
   return (
     <>
-      <BackLink to=".." label="Thư mục" />
-      <PageHeading title="Thêm thư mục" />
-      {/* Cần danh sách để chọn thư mục cha */}
+      <BackLink to=".." label="Danh mục" />
+      <PageHeading title="Thêm danh mục" />
+      {/* Cần danh sách để chọn danh mục cha */}
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""
@@ -53,10 +53,10 @@ function CategoryCreateForm({ categories }: { categories: readonly CategorySumma
     mutationFn: () => categoriesApi.create(name, parentId),
     onSuccess: async () => {
       await refreshCategories()
-      // Về danh sách để thấy thư mục mới nằm đúng chỗ
+      // Về danh sách để thấy danh mục mới nằm đúng chỗ
       await navigate('..', {
         relative: 'path',
-        state: { notice: `Đã thêm thư mục ${name.trim()}.` } satisfies NoticeState,
+        state: { notice: `Đã thêm danh mục ${name.trim()}.` } satisfies NoticeState,
       })
     },
     onError: (error) => {
@@ -106,7 +106,7 @@ function CategoryCreateForm({ categories }: { categories: readonly CategorySumma
         className="button-primary full-width"
         disabled={!isOnline || create.isPending}
       >
-        {create.isPending ? 'Đang thêm…' : 'Thêm thư mục'}
+        {create.isPending ? 'Đang thêm…' : 'Thêm danh mục'}
       </button>
     </form>
   )

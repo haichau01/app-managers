@@ -286,7 +286,7 @@ public sealed class Order
         return normalized.Length == 0 ? null : normalized;
     }
 
-    // Hoàn tất: tính lại tiền, chép tên, thư mục, giá vốn lúc hoàn tất (6.1 quy tắc 11), ghi các khoản thanh toán
+    // Hoàn tất: tính lại tiền, chép tên, danh mục, giá vốn lúc hoàn tất (6.1 quy tắc 11), ghi các khoản thanh toán
     private void Complete(
         string invoiceCode,
         string paymentAttemptId,

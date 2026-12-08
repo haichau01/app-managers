@@ -1,7 +1,7 @@
 import { toUnaccentedLowercase } from '../../catalog/products/productFilters'
 import type { SalesCatalog, SalesCategory, SalesProduct } from '../salesApi'
 
-/** Lựa chọn ở M03: thư mục cha đang mở (trống là Tất cả) và thư mục con (trống là Tất cả của thư mục cha). */
+/** Lựa chọn ở M03: danh mục cha đang mở (trống là Tất cả) và danh mục con (trống là Tất cả của danh mục cha). */
 export interface CategorySelection {
   readonly parentId: number | null
   readonly childId: number | null
@@ -15,7 +15,7 @@ export function parentCategories(catalog: SalesCatalog): SalesCategory[] {
   return sortedCategories(catalog.categories.filter((category) => category.parentId === null))
 }
 
-/** Hàng nút thư mục con chỉ hiện khi thư mục đang chọn có con (M03). */
+/** Hàng nút danh mục con chỉ hiện khi danh mục đang chọn có con (M03). */
 export function childCategories(catalog: SalesCatalog, parentId: number | null): SalesCategory[] {
   if (parentId === null) {
     return []
@@ -24,8 +24,8 @@ export function childCategories(catalog: SalesCatalog, parentId: number | null):
 }
 
 /**
- * Hàng hoá hiện ở M03. Đang tìm thì tìm trong mọi thư mục theo tên không dấu hoặc mã, không phân biệt hoa thường (F10);
- * không tìm thì theo thư mục đang chọn, thư mục cha gồm cả các con (F39).
+ * Hàng hoá hiện ở M03. Đang tìm thì tìm trong mọi danh mục theo tên không dấu hoặc mã, không phân biệt hoa thường (F10);
+ * không tìm thì theo danh mục đang chọn, danh mục cha gồm cả các con (F39).
  */
 export function visibleProducts(
   catalog: SalesCatalog,

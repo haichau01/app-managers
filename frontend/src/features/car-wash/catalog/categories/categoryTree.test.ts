@@ -18,7 +18,7 @@ const motorbike = category(11, 'Xe máy', 1, 1)
 const car = category(12, 'Ô tô', 1, 2)
 
 describe('toCategoryRows', () => {
-  it('xếp thư mục cấp 1 theo thứ tự, con ngay dưới cha (F39)', () => {
+  it('xếp danh mục cấp 1 theo thứ tự, con ngay dưới cha (F39)', () => {
     const rows = toCategoryRows([car, oil, motorbike, carWash])
 
     expect(rows.map((row) => row.category.name)).toEqual(['Rửa xe', 'Xe máy', 'Ô tô', 'Nhớt'])
@@ -45,7 +45,7 @@ describe('toCategoryRows', () => {
 
 describe('visibilityOf', () => {
   // T33: con giữ trạng thái riêng, nhưng cha ẩn thì con cũng không hiện ở màn bán hàng
-  it('con đang hiện của cha đã ẩn là "ẩn theo thư mục cha"', () => {
+  it('con đang hiện của cha đã ẩn là "ẩn theo danh mục cha"', () => {
     const hiddenParent = { ...carWash, isHidden: true }
     const rows = toCategoryRows([hiddenParent, motorbike])
 
@@ -60,7 +60,7 @@ describe('visibilityOf', () => {
 })
 
 describe('parentChoices', () => {
-  it('chỉ có thư mục cấp 1, trừ thư mục đang chuyển', () => {
+  it('chỉ có danh mục cấp 1, trừ danh mục đang chuyển', () => {
     expect(parentChoices([carWash, oil, motorbike], oil.id).map((choice) => choice.name)).toEqual([
       'Rửa xe',
     ])

@@ -5,7 +5,7 @@ import { CategoryDetailPage } from './CategoryDetailPage'
 import { CategoryMovePage } from './CategoryMovePage'
 import { CategoryRenamePage } from './CategoryRenamePage'
 
-/** Trang con của M10; app gắn dưới đường dẫn của mục Thư mục. */
+/** Trang con của M10; app gắn dưới đường dẫn của mục Danh mục. */
 export const categoriesRoutes: RouteObject[] = [
   { index: true, element: <CategoriesPage /> },
   { path: 'new', element: <CategoryCreatePage /> },

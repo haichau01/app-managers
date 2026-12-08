@@ -10,11 +10,11 @@ const fieldByCode: Readonly<Record<string, CategoryField>> = {
   INVALID_PARENT_CATEGORY: 'parentId',
 }
 
-const invalidNameMessage = 'Nhập tên thư mục, tối đa 50 ký tự'
+const invalidNameMessage = 'Nhập tên danh mục, tối đa 50 ký tự'
 
-export const emptyNameMessage = 'Nhập tên thư mục'
+export const emptyNameMessage = 'Nhập tên danh mục'
 
-/** Lỗi khi lưu thư mục: thuộc ô nào thì báo dưới ô đó, còn lại báo chung cho form. */
+/** Lỗi khi lưu danh mục: thuộc ô nào thì báo dưới ô đó, còn lại báo chung cho form. */
 export function categoryFormError(
   error: unknown,
 ): { field: CategoryField; message: string } | { field: null; message: string } {
@@ -26,12 +26,12 @@ export function categoryFormError(
   return { field, message }
 }
 
-/** M10: "Thư mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục". Máy chủ gửi kèm số hàng hoá. */
+/** M10: "Danh mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục". Máy chủ gửi kèm số hàng hoá. */
 export function deleteErrorMessage(error: unknown): string {
   if (error instanceof ApiError && error.code === 'CATEGORY_HAS_PRODUCTS') {
     const productCount = error.problem.productCount
     if (typeof productCount === 'number') {
-      return `Thư mục còn ${String(productCount)} hàng hoá. Hãy chuyển hàng hoá hoặc ẩn thư mục`
+      return `Danh mục còn ${String(productCount)} hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục`
     }
   }
   return errorMessageOf(error)

@@ -180,7 +180,7 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
         return current is null ? null : (current.Code, current.Name);
     }
 
-    // Thư mục cha gồm các con: lọc theo thư mục và thư mục cha lưu lúc bán (4.5), nên tổng khớp dù hàng hoá đã chuyển thư mục.
+    // Danh mục cha gồm các con: lọc theo danh mục và danh mục cha lưu lúc bán (4.5), nên tổng khớp dù hàng hoá đã chuyển danh mục.
     // Dòng con ở M15 gom theo cặp (con, cha lúc bán): con đã chuyển sang cha khác thì chỉ lấy phần bán dưới cha đang mở
     private static IQueryable<SoldLine> InCategory(IQueryable<SoldLine> lines, long? categoryId, long? parentCategoryId)
     {

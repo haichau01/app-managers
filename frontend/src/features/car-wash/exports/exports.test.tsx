@@ -27,9 +27,9 @@ const emptyCategoryReport: CategoryReport = {
 
 // Ví dụ mục 10.3: đơn mẫu 6.2
 const categoryDocument: ExportDocument = {
-  fileName: 'DoanhThuThuMuc_2026-12-01_2026-12-01',
+  fileName: 'DoanhThuDanhMuc_2026-12-01_2026-12-01',
   shopName: 'Rửa xe Minh',
-  title: 'Doanh thu theo thư mục',
+  title: 'Doanh thu theo danh mục',
   headerLines: [
     'Từ ngày 01/12/2026 đến ngày 01/12/2026',
     'Lập lúc 02/12/2026 21:14, người lập: Nguyễn Thị Lan',
@@ -37,15 +37,15 @@ const categoryDocument: ExportDocument = {
   isLandscape: false,
   sections: [
     {
-      name: 'Doanh thu theo thư mục',
+      name: 'Doanh thu theo danh mục',
       tables: [
         {
           columns: [
-            { header: 'Thư mục', type: 'TEXT' },
+            { header: 'Danh mục', type: 'TEXT' },
             { header: 'SL bán', type: 'NUMBER' },
             { header: 'Doanh thu thuần', type: 'MONEY' },
           ],
-          totalRow: ['Số thư mục: 2', '6.5', 1_500_000],
+          totalRow: ['Số danh mục: 2', '6.5', 1_500_000],
           rows: [
             ['Nhớt', '5.5', 1_414_286],
             ['Rửa xe', '1', 85_714],
@@ -86,7 +86,8 @@ describe('xuất báo cáo', () => {
       [`GET /api/car-wash/exports/report-categories?${range}&profit=true&format=XLSX`]: () =>
         new Response('xlsx', {
           headers: {
-            'Content-Disposition': 'attachment; filename=DoanhThuThuMuc_2026-12-01_2026-12-01.xlsx',
+            'Content-Disposition':
+              'attachment; filename=DoanhThuDanhMuc_2026-12-01_2026-12-01.xlsx',
           },
         }),
     })
@@ -150,16 +151,16 @@ describe('bản in', () => {
     renderApp('OWNER', `/reports/print?${range}&report=report-categories`)
 
     expect(
-      await screen.findByRole('heading', { name: 'Doanh thu theo thư mục' }),
+      await screen.findByRole('heading', { name: 'Doanh thu theo danh mục' }),
     ).toBeInTheDocument()
-    const totalRow = screen.getByText('Số thư mục: 2').closest('tr')
+    const totalRow = screen.getByText('Số danh mục: 2').closest('tr')
     expect(totalRow).toHaveTextContent('6,5')
     expect(totalRow).toHaveTextContent('1.500.000')
     expect(
       screen.getByText('Lập lúc 02/12/2026 21:14, người lập: Nguyễn Thị Lan'),
     ).toBeInTheDocument()
     expect(print).toHaveBeenCalledTimes(1)
-    expect(document.title).toBe('DoanhThuThuMuc_2026-12-01_2026-12-01')
+    expect(document.title).toBe('DoanhThuDanhMuc_2026-12-01_2026-12-01')
   })
 
   it('báo cáo lạ trên địa chỉ trang thì không gọi máy chủ', () => {

@@ -4,7 +4,7 @@ using CarWash.Domain.Catalog;
 namespace CarWash.Application.Catalog;
 
 /// <summary>
-/// Mục 9.5: 8 thư mục cha và hàng hoá mẫu. Giá suy ra từ ảnh 11, chủ tiệm phải kiểm tra trước khi dùng thật.
+/// Mục 9.5: 8 danh mục cha và hàng hoá mẫu. Giá suy ra từ ảnh 11, chủ tiệm phải kiểm tra trước khi dùng thật.
 /// </summary>
 public sealed class CatalogInitialDataSeeder(
     ICategoryRepository categories,
@@ -69,7 +69,7 @@ public sealed class CatalogInitialDataSeeder(
             categories.Add(category);
         }
 
-        // Lưu để có id thư mục cho hàng hoá
+        // Lưu để có id danh mục cho hàng hoá
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return added.ToDictionary(category => category.Name, category => category.Id, StringComparer.Ordinal);
     }

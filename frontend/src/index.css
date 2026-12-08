@@ -412,7 +412,7 @@ select.text-input {
   margin: 0;
 }
 
-/* Khung hỏi lại trước việc khó lấy lại (khoá người dùng, xoá thư mục): viền đỏ, nút xếp xuống hàng khi chật */
+/* Khung hỏi lại trước việc khó lấy lại (khoá người dùng, xoá danh mục): viền đỏ, nút xếp xuống hàng khi chật */
 .confirm-panel {
   padding: 1rem;
   border: 1px solid var(--color-danger);
@@ -442,7 +442,7 @@ select.text-input {
   text-align: right;
 }
 
-/* Nút lọc (thư mục, trạng thái): cao 48 px (8.3); đang chọn có nền và viền đậm, không chỉ đổi màu chữ (8.1) */
+/* Nút lọc (danh mục, trạng thái): cao 48 px (8.3); đang chọn có nền và viền đậm, không chỉ đổi màu chữ (8.1) */
 .filter-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -486,7 +486,7 @@ select.text-input {
   white-space: normal;
 }
 
-/* Nhiều thư mục thì cuộn ngang, không đẩy danh sách xuống quá xa trên điện thoại */
+/* Nhiều danh mục thì cuộn ngang, không đẩy danh sách xuống quá xa trên điện thoại */
 .filter-scroll {
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -526,7 +526,7 @@ select.text-input {
   }
 }
 
-/* Hàng lọc: thư mục (.filter-row-main) và lọc phụ (.filter-row-side). Điện thoại mỗi nhóm một hàng */
+/* Hàng lọc: danh mục (.filter-row-main) và lọc phụ (.filter-row-side). Điện thoại mỗi nhóm một hàng */
 .filter-row,
 .filter-row-main {
   display: flex;
@@ -535,7 +535,7 @@ select.text-input {
   min-width: 0;
 }
 
-/* Máy tính: lọc phụ cùng hàng thư mục, bên phải; vạch ngăn như phần tài khoản trên menu ngang */
+/* Máy tính: lọc phụ cùng hàng danh mục, bên phải; vạch ngăn như phần tài khoản trên menu ngang */
 @media (min-width: 1200px) {
   .filter-row {
     flex-direction: row;

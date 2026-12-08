@@ -41,7 +41,7 @@ const catalog: SalesCatalog = {
 
 describe('visibleProducts', () => {
   // TC F10: tìm không dấu "nhot" ra "Nhớt"
-  it('tìm không dấu trong mọi thư mục', () => {
+  it('tìm không dấu trong mọi danh mục', () => {
     expect(
       visibleProducts(catalog, { parentId: 1, childId: null }, 'nhot').map((p) => p.id),
     ).toEqual([12])
@@ -53,20 +53,20 @@ describe('visibleProducts', () => {
     ).toEqual([11])
   })
 
-  // F39: thư mục cha gồm cả các con
-  it('thư mục cha gồm hàng hoá của thư mục con', () => {
+  // F39: danh mục cha gồm cả các con
+  it('danh mục cha gồm hàng hoá của danh mục con', () => {
     expect(visibleProducts(catalog, { parentId: 1, childId: null }, '').map((p) => p.id)).toEqual([
       10, 11,
     ])
   })
 
-  it('chọn thư mục con chỉ lấy hàng hoá của con', () => {
+  it('chọn danh mục con chỉ lấy hàng hoá của con', () => {
     expect(visibleProducts(catalog, { parentId: 1, childId: 3 }, '').map((p) => p.id)).toEqual([10])
   })
 })
 
 describe('childCategories', () => {
-  it('chỉ có khi thư mục đang chọn có con', () => {
+  it('chỉ có khi danh mục đang chọn có con', () => {
     expect(childCategories(catalog, 1).map((c) => c.id)).toEqual([3])
     expect(childCategories(catalog, 2)).toEqual([])
   })

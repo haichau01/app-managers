@@ -15,8 +15,8 @@ describe('DeleteWithConfirm', () => {
     render(
       <QueryClientProvider client={createQueryClient()}>
         <DeleteWithConfirm
-          buttonLabel="Xoá thư mục"
-          question="Xoá thư mục này?"
+          buttonLabel="Xoá danh mục"
+          question="Xoá danh mục này?"
           remove={() => Promise.resolve()}
           errorMessageOf={() => ''}
           onAsk={() => undefined}
@@ -25,7 +25,7 @@ describe('DeleteWithConfirm', () => {
       </QueryClientProvider>,
     )
 
-    expect(screen.getByRole('button', { name: 'Xoá thư mục' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Xoá danh mục' })).toBeDisabled()
     expect(screen.getByText(/Mất mạng: chưa lưu được/)).toBeInTheDocument()
   })
 })

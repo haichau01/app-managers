@@ -12,7 +12,7 @@ import { productsApi } from './productsApi'
 import { ProductStatusField } from './ProductStatusField'
 import { useCatalog, useRefreshProducts, type Catalog } from './useProducts'
 
-/** M11: Thêm mới hàng hoá (F05). Thư mục tự điền thư mục đang mở (5.2). */
+/** M11: Thêm mới hàng hoá (F05). Danh mục tự điền danh mục đang mở (5.2). */
 export function ProductCreatePage() {
   const { state, retry } = useCatalog()
   const [searchParams] = useSearchParams()
@@ -58,7 +58,7 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
           await navigate(newOrderPath, { state: notice })
           return null
         }
-        // Về danh sách, giữ thư mục đang lọc
+        // Về danh sách, giữ danh mục đang lọc
         await navigate(
           { pathname: '..', search: searchParams.toString() },
           { relative: 'path', state: notice },
@@ -72,7 +72,7 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
       isPrimary: false,
       save: async (values) => {
         setLastAdded(await create(values))
-        // M11: form trống, giữ thư mục
+        // M11: form trống, giữ danh mục
         return emptyProductForm(values.categoryId)
       },
     },

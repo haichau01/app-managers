@@ -17,12 +17,12 @@
   flex: 1 1 14rem;
 }
 
-/* Ô chọn thư mục trông như nút chọn kỳ: chữ đậm; mũi tên chung của select.text-input */
+/* Ô chọn danh mục trông như nút chọn kỳ: chữ đậm; mũi tên chung của select.text-input */
 .report-category select {
   font-weight: 600;
 }
 
-/* Máy tính: ô thư mục rộng vừa đủ, phần còn lại cho ô tìm */
+/* Máy tính: ô danh mục rộng vừa đủ, phần còn lại cho ô tìm */
 @media (min-width: 1200px) {
   .report-filters > .report-category {
     flex: 0 0 18rem;
@@ -249,14 +249,14 @@
   gap: 1rem;
 }
 
-/* Ô mũi tên rộng 1,75rem đứng đầu mọi dòng; dòng tổng và tên thư mục cùng bắt đầu sau ô này */
+/* Ô mũi tên rộng 1,75rem đứng đầu mọi dòng; dòng tổng và tên danh mục cùng bắt đầu sau ô này */
 .report-tree-cell {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
-/* Tiêu đề cột Thư mục: nút mở, thu gọn tất cả đứng trong ô mũi tên, tên cột thẳng với tên thư mục */
+/* Tiêu đề cột Danh mục: nút mở, thu gọn tất cả đứng trong ô mũi tên, tên cột thẳng với tên danh mục */
 .report-sort-with-leading {
   display: flex;
   align-items: center;
@@ -319,7 +319,7 @@
   }
 }
 
-/* Thư mục cha chữ đậm, con chữ thường thụt vào; tên màu liên kết như số hoá đơn, gạch chân để biết bấm được */
+/* Danh mục cha chữ đậm, con chữ thường thụt vào; tên màu liên kết như số hoá đơn, gạch chân để biết bấm được */
 .report-tree tbody a {
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -342,7 +342,7 @@
   color: var(--color-text-muted);
 }
 
-/* Số tiền rồi thanh tỉ lệ ngay bên phải, để so các thư mục bằng mắt */
+/* Số tiền rồi thanh tỉ lệ ngay bên phải, để so các danh mục bằng mắt */
 .report-amount-with-share {
   display: inline-flex;
   align-items: center;

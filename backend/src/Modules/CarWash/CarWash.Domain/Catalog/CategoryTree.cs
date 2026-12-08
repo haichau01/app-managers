@@ -1,8 +1,8 @@
 namespace CarWash.Domain.Catalog;
 
 /// <summary>
-/// Mọi thư mục của một mảng, nạp sau khi đã khoá cây thư mục (mục 3 kế hoạch bước 8). Giữ các quy tắc phải đọc
-/// thư mục khác: tối đa 2 cấp (F39) và không trùng tên trong cùng thư mục cha, không phân biệt hoa thường (M10).
+/// Mọi danh mục của một mảng, nạp sau khi đã khoá cây danh mục (mục 3 kế hoạch bước 8). Giữ các quy tắc phải đọc
+/// danh mục khác: tối đa 2 cấp (F39) và không trùng tên trong cùng danh mục cha, không phân biệt hoa thường (M10).
 /// </summary>
 public sealed class CategoryTree(IReadOnlyList<Category> categories)
 {
@@ -17,7 +17,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
 
     public bool HasChildren(long categoryId) => categories.Any(category => category.ParentId == categoryId);
 
-    /// <summary>Thư mục mới đứng cuối nhóm cùng cha. Người gọi thêm thư mục trả về vào repository.</summary>
+    /// <summary>Danh mục mới đứng cuối nhóm cùng cha. Người gọi thêm danh mục trả về vào repository.</summary>
     public Category Add(string name, long? parentId, DateTimeOffset now)
     {
         var validName = Category.ValidName(name);
@@ -43,7 +43,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
         category.Rename(validName, now);
     }
 
-    /// <summary>Chuyển sang thư mục cha khác, hoặc thành thư mục cấp 1 khi <paramref name="parentId"/> trống; đứng cuối nhóm mới.</summary>
+    /// <summary>Chuyển sang danh mục cha khác, hoặc thành danh mục cấp 1 khi <paramref name="parentId"/> trống; đứng cuối nhóm mới.</summary>
     public void MoveTo(long categoryId, long? parentId, DateTimeOffset now)
     {
         var category = Get(categoryId);
@@ -61,7 +61,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
 
             EnsureCanBeParent(id);
 
-            // Thư mục có con mà thành con thì con của nó thành cấp 3
+            // Danh mục có con mà thành con thì con của nó thành cấp 3
             if (HasChildren(category.Id))
             {
                 throw CategoryErrors.ParentHasChildren();
@@ -81,7 +81,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
             return false;
         }
 
-        // T33: không đụng thư mục con; con coi như ẩn khi cha ẩn, hiện lại cha thì con trở về như trước
+        // T33: không đụng danh mục con; con coi như ẩn khi cha ẩn, hiện lại cha thì con trở về như trước
         category.Hide(now);
         return true;
     }
@@ -99,7 +99,7 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
         return true;
     }
 
-    /// <summary>Thư mục còn con thì không xoá (M10). Hàng hoá và hàng đã bán do use case kiểm tra.</summary>
+    /// <summary>Danh mục còn con thì không xoá (M10). Hàng hoá và hàng đã bán do use case kiểm tra.</summary>
     public Category GetDeletable(long categoryId)
     {
         var category = Get(categoryId);
@@ -111,11 +111,11 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
         return category;
     }
 
-    /// <summary>Đổi chỗ với thư mục đứng ngay trên trong nhóm cùng cha (T32). Đã đứng đầu thì không đổi.</summary>
-    /// <returns>Thứ tự cũ và mới của thư mục được chuyển, để ghi nhật ký; trống nếu không đổi.</returns>
+    /// <summary>Đổi chỗ với danh mục đứng ngay trên trong nhóm cùng cha (T32). Đã đứng đầu thì không đổi.</summary>
+    /// <returns>Thứ tự cũ và mới của danh mục được chuyển, để ghi nhật ký; trống nếu không đổi.</returns>
     public SortOrderChange? MoveUp(long categoryId, DateTimeOffset now) => SwapWithNeighbour(categoryId, offset: -1, now);
 
-    /// <summary>Đổi chỗ với thư mục đứng ngay dưới trong nhóm cùng cha (T32). Đã đứng cuối thì không đổi.</summary>
+    /// <summary>Đổi chỗ với danh mục đứng ngay dưới trong nhóm cùng cha (T32). Đã đứng cuối thì không đổi.</summary>
     /// <returns>Như <see cref="MoveUp"/>.</returns>
     public SortOrderChange? MoveDown(long categoryId, DateTimeOffset now) => SwapWithNeighbour(categoryId, offset: 1, now);
 

@@ -43,7 +43,7 @@ public sealed class CategoryReportBuilderTests
         Assert.DoesNotContain(oil.Children, child => child.IsDirect);
     }
 
-    // Quy tắc 21: tên là tên ở lần bán cuối trong kỳ, kể cả khi lần đó bán qua thư mục con
+    // Quy tắc 21: tên là tên ở lần bán cuối trong kỳ, kể cả khi lần đó bán qua danh mục con
     [Fact]
     public void ParentNameComesFromTheLatestSale()
     {

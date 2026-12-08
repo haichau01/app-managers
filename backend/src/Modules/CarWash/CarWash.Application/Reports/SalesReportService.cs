@@ -31,8 +31,8 @@ public sealed class SalesReportService(IReportQueries queries, TimeProvider time
             rows);
     }
 
-    /// <param name="categoryId">Đi từ M15: thư mục lúc bán, thư mục cha gồm các con. Mở trực tiếp: trống, là "Tất cả".</param>
-    /// <param name="parentCategoryId">Có khi mở dòng thư mục con ở M15: chỉ phần bán khi con nằm dưới cha này.</param>
+    /// <param name="categoryId">Đi từ M15: danh mục lúc bán, danh mục cha gồm các con. Mở trực tiếp: trống, là "Tất cả".</param>
+    /// <param name="parentCategoryId">Có khi mở dòng danh mục con ở M15: chỉ phần bán khi con nằm dưới cha này.</param>
     /// <param name="search">Mã hoặc tên hàng.</param>
     public async Task<ProductReport> GetProductReportAsync(
         DateOnly from,

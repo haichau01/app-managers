@@ -65,10 +65,10 @@ export function ProductFormFields({
                 change({ name: event.target.value })
               }}
             />
-            {/* 5.2: trùng tên trong thư mục chỉ cảnh báo vàng, vẫn lưu được */}
+            {/* 5.2: trùng tên trong danh mục chỉ cảnh báo vàng, vẫn lưu được */}
             {hasSameName && (
               <p className="product-warning" role="status">
-                Đã có hàng hoá cùng tên trong thư mục này. Vẫn lưu được.
+                Đã có hàng hoá cùng tên trong danh mục này. Vẫn lưu được.
               </p>
             )}
           </>
@@ -209,7 +209,7 @@ interface CategoryFieldProps {
 // Giá trị của lựa chọn "chưa chọn"; select chỉ giữ chuỗi
 const noCategoryValue = ''
 
-/** Thư mục cha hoặc con đều đặt hàng hoá được (F39); con ghi kèm tên cha để phân biệt con trùng tên. */
+/** Danh mục cha hoặc con đều đặt hàng hoá được (F39); con ghi kèm tên cha để phân biệt con trùng tên. */
 function CategoryField({ id, categories, value, error, inputRef, onChange }: CategoryFieldProps) {
   const nameById = new Map(categories.map((category) => [category.id, category.name]))
   const labelOf = (category: CategorySummary) =>
@@ -218,7 +218,7 @@ function CategoryField({ id, categories, value, error, inputRef, onChange }: Cat
       : `${nameById.get(category.parentId) ?? ''} › ${category.name}`
 
   return (
-    <RequiredField id={id} label="Thư mục" error={error}>
+    <RequiredField id={id} label="Danh mục" error={error}>
       {(describedBy) => (
         <select
           ref={inputRef}
@@ -233,7 +233,7 @@ function CategoryField({ id, categories, value, error, inputRef, onChange }: Cat
             onChange(selected === noCategoryValue ? null : Number(selected))
           }}
         >
-          <option value={noCategoryValue}>Chọn thư mục</option>
+          <option value={noCategoryValue}>Chọn danh mục</option>
           {toCategoryRows(categories).map(({ category }) => (
             <option key={category.id} value={String(category.id)}>
               {labelOf(category)}

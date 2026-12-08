@@ -170,7 +170,7 @@ public sealed class ProductAdministrationService(
         }
     }
 
-    // Nhật ký ghi cả tên thư mục để màn nhật ký đọc được; id giữ để tra cứu khi tên đã đổi
+    // Nhật ký ghi cả tên danh mục để màn nhật ký đọc được; id giữ để tra cứu khi tên đã đổi
     private sealed record AuditSnapshot(
         string Code,
         string Name,

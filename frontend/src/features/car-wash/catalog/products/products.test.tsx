@@ -194,7 +194,7 @@ describe('danh sách hàng hoá', () => {
     expect(pageInput()).toHaveValue('4')
   })
 
-  it('M10 mở M11 lọc thư mục cha: gồm cả thư mục con, nút Thêm tự điền thư mục', async () => {
+  it('M10 mở M11 lọc danh mục cha: gồm cả danh mục con, nút Thêm tự điền danh mục', async () => {
     catalogApi()
     renderApp('OWNER', '/products?category=1')
 
@@ -207,7 +207,7 @@ describe('danh sách hàng hoá', () => {
     )
 
     fireEvent.click(
-      within(screen.getByRole('group', { name: 'Thư mục con' })).getByRole('button', {
+      within(screen.getByRole('group', { name: 'Danh mục con' })).getByRole('button', {
         name: 'Xe máy',
       }),
     )
@@ -307,7 +307,7 @@ describe('thêm hàng hoá', () => {
     )
   })
 
-  it('trùng tên trong thư mục: cảnh báo vàng, vẫn lưu được (5.2)', async () => {
+  it('trùng tên trong danh mục: cảnh báo vàng, vẫn lưu được (5.2)', async () => {
     catalogApi()
     renderApp('OWNER', '/products/new?category=1')
 
@@ -316,7 +316,7 @@ describe('thêm hàng hoá', () => {
     })
 
     expect(
-      screen.getByText('Đã có hàng hoá cùng tên trong thư mục này. Vẫn lưu được.'),
+      screen.getByText('Đã có hàng hoá cùng tên trong danh mục này. Vẫn lưu được.'),
     ).toBeInTheDocument()
   })
 
@@ -329,7 +329,7 @@ describe('thêm hàng hoá', () => {
     expect(screen.queryByText('Giảm giá')).not.toBeInTheDocument()
   })
 
-  it('Lưu và thêm tiếp: form trống, giữ thư mục', async () => {
+  it('Lưu và thêm tiếp: form trống, giữ danh mục', async () => {
     catalogApi({ [`POST ${productsPath}`]: () => jsonResponse(201, { id: 9, code: 'SP000009' }) })
     const router = renderApp('OWNER', '/products/new?category=2')
 
@@ -343,7 +343,7 @@ describe('thêm hàng hoá', () => {
       await screen.findByText('Đã thêm SP000009 Nhớt Xanh. Nhập hàng hoá tiếp theo.'),
     ).toBeInTheDocument()
     expect(screen.getByLabelText(/^Tên hàng hoá/)).toHaveValue('')
-    expect(screen.getByLabelText(/^Thư mục/)).toHaveValue('2')
+    expect(screen.getByLabelText(/^Danh mục/)).toHaveValue('2')
     expect(router.state.location.pathname).toBe('/products/new')
   })
 

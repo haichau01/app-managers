@@ -1,15 +1,15 @@
 namespace CarWash.Application.Sales;
 
 /// <summary>
-/// Dữ liệu để bán ở M03 cho cả hai vai trò: thư mục đang hiện và hàng hoá đang bán. Không có giá vốn (NT20, mục 2.2).
+/// Dữ liệu để bán ở M03 cho cả hai vai trò: danh mục đang hiện và hàng hoá đang bán. Không có giá vốn (NT20, mục 2.2).
 /// </summary>
 public sealed record SalesCatalog(IReadOnlyList<SalesCategory> Categories, IReadOnlyList<SalesProduct> Products);
 
-/// <summary>Thư mục hiện ở M03: không ẩn, và thư mục cha cũng không ẩn (T33). Theo thứ tự tab.</summary>
+/// <summary>Danh mục hiện ở M03: không ẩn, và danh mục cha cũng không ẩn (T33). Theo thứ tự tab.</summary>
 public sealed record SalesCategory(long Id, long? ParentId, string Name, int SortOrder);
 
 /// <summary>
-/// Hàng hoá đang bán trong thư mục đang hiện. Kiểu giảm là <c>DiscountTypes</c> hoặc trống; giá sau giảm do máy chủ tính
+/// Hàng hoá đang bán trong danh mục đang hiện. Kiểu giảm là <c>DiscountTypes</c> hoặc trống; giá sau giảm do máy chủ tính
 /// (6.1 quy tắc 1) để M03 hiện "90.000đ (gốc 100.000đ)". Hàng theo dõi kho có số tồn (hàng khác để trống) để M03 ghi "Còn 24,5 lít", không có giá vốn.
 /// </summary>
 public sealed record SalesProduct(

@@ -51,8 +51,8 @@ interface Sort {
 }
 
 /**
- * M17: hoá đơn chứa một hàng hoá (F32), chỉ chủ tiệm. Chỉ phần tiền của hàng đang xem; đi qua thư mục nào thì chỉ lấy lần
- * bán thuộc thư mục đó lúc bán (4.5). Tổng là của mọi trang.
+ * M17: hoá đơn chứa một hàng hoá (F32), chỉ chủ tiệm. Chỉ phần tiền của hàng đang xem; đi qua danh mục nào thì chỉ lấy lần
+ * bán thuộc danh mục đó lúc bán (4.5). Tổng là của mọi trang.
  */
 export function ProductInvoicesPage() {
   const productId = Number(useParams().productId)
@@ -312,7 +312,7 @@ function invoiceFilterLines(header: ProductInvoicePage | undefined): string[] {
   }
   const lines = [`Hàng hoá: ${header.productName}`]
   if (header.categoryName) {
-    lines.push(`Thư mục: ${header.categoryName}`)
+    lines.push(`Danh mục: ${header.categoryName}`)
   }
   return lines
 }

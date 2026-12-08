@@ -27,7 +27,7 @@ const sortKeys: readonly CategorySortKey[] = [
 ]
 const defaultSort = { key: 'netRevenue', direction: 'DESC' } as const
 
-/** M15: doanh thu từng thư mục (F30), chỉ chủ tiệm. Chỉ hiện thư mục có bán trong kỳ; bấm thư mục ra M16. */
+/** M15: doanh thu từng danh mục (F30), chỉ chủ tiệm. Chỉ hiện danh mục có bán trong kỳ; bấm danh mục ra M16. */
 export function CategoryReportPage() {
   const { context, today, searchParams, changeParams } = useReportContext()
   const sort = readSort(searchParams, sortKeys, defaultSort)
@@ -35,11 +35,11 @@ export function CategoryReportPage() {
 
   return (
     <div className="report-page list-page">
-      {/* Tab đã nói đang xem báo cáo nào: không thêm đường dẫn "Báo cáo › Theo thư mục" (C13) */}
-      <PageHeading title="Báo cáo theo thư mục" className="visually-hidden-on-desktop" />
+      {/* Tab đã nói đang xem báo cáo nào: không thêm đường dẫn "Báo cáo › Theo danh mục" (C13) */}
+      <PageHeading title="Báo cáo theo danh mục" className="visually-hidden-on-desktop" />
       <ReportToolbar view="CATEGORIES" context={context} today={today} changeParams={changeParams}>
         <ExportButton
-          title="Doanh thu theo thư mục"
+          title="Doanh thu theo danh mục"
           target={{ report: 'report-categories', params: reportExportParams(context) }}
           filterLines={reportFilterLines(context, [])}
         />
@@ -103,10 +103,10 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
           <tr>
             <SortHeader
               sortKey="name"
-              label="Thư mục"
+              label="Danh mục"
               isNumber={false}
               {...headerProps}
-              // Cùng cột với mũi tên từng dòng: mũi tên đôi mở, thu gọn mọi thư mục có con
+              // Cùng cột với mũi tên từng dòng: mũi tên đôi mở, thu gọn mọi danh mục có con
               leading={
                 <span className="report-expand-slot">
                   {parentIds.length > 0 && (
@@ -137,7 +137,7 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
               </>
             )}
           </tr>
-          {/* Dòng tổng ngay dưới tiêu đề cột; chỉ cộng thư mục cha (NT15) */}
+          {/* Dòng tổng ngay dưới tiêu đề cột; chỉ cộng danh mục cha (NT15) */}
           <tr className="report-total">
             <th scope="row">
               <span className="report-tree-name">Tổng: {report.categoryCount}</span>
@@ -179,7 +179,7 @@ interface CategoryRowsProps {
   onToggle: () => void
 }
 
-/** Thư mục cha; có con thì mũi tên bên trái mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha (M15). */
+/** Danh mục cha; có con thì mũi tên bên trái mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha (M15). */
 function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: CategoryRowsProps) {
   const hasChildren = row.children.length > 0
   return (
@@ -187,14 +187,14 @@ function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: Ca
       <tr className="report-parent">
         <th scope="row">
           <span className="report-tree-cell">
-            {/* Ô mũi tên luôn chiếm chỗ để tên thư mục có con và không có con thẳng hàng */}
+            {/* Ô mũi tên luôn chiếm chỗ để tên danh mục có con và không có con thẳng hàng */}
             <span className="report-expand-slot">
               {hasChildren && (
                 <button
                   type="button"
                   className="report-expand"
                   aria-expanded={isOpen}
-                  aria-label={`${isOpen ? 'Thu gọn' : 'Mở'} thư mục con của ${row.name}`}
+                  aria-label={`${isOpen ? 'Thu gọn' : 'Mở'} danh mục con của ${row.name}`}
                   onClick={onToggle}
                 >
                   <StrokeIcon>
@@ -252,7 +252,7 @@ interface CategoryFigureCellsProps {
   showsProfit: boolean
 }
 
-/** Như FigureCells, thêm thanh tỉ lệ trên tổng doanh thu dưới số tiền để so các thư mục bằng mắt. */
+/** Như FigureCells, thêm thanh tỉ lệ trên tổng doanh thu dưới số tiền để so các danh mục bằng mắt. */
 function CategoryFigureCells({ figures, totalRevenue, showsProfit }: CategoryFigureCellsProps) {
   const share = revenueSharePercent(figures.netRevenue, totalRevenue)
   return (

@@ -14,7 +14,7 @@ export interface SoldFigures {
   readonly hasMissingCost: boolean
 }
 
-/** Một dòng M15. Thư mục cha có con thì có `children`, kèm dòng `isDirect` ("Trực tiếp"). */
+/** Một dòng M15. Danh mục cha có con thì có `children`, kèm dòng `isDirect` ("Trực tiếp"). */
 export interface CategoryReportRow extends SoldFigures {
   readonly categoryId: number
   readonly name: string
@@ -22,7 +22,7 @@ export interface CategoryReportRow extends SoldFigures {
   readonly children: readonly CategoryReportRow[]
 }
 
-/** M15. Dòng tổng chỉ cộng thư mục cha (NT15). */
+/** M15. Dòng tổng chỉ cộng danh mục cha (NT15). */
 export interface CategoryReport extends SoldFigures {
   readonly from: string
   readonly to: string
@@ -101,8 +101,8 @@ export interface DateRange {
 }
 
 /**
- * Thư mục lúc bán; cha gồm các con. Có thư mục cha khi mở dòng thư mục con ở M15: chỉ lấy phần bán khi con nằm dưới cha đó,
- * để tổng khớp M15 dù thư mục đã chuyển (4.5).
+ * Danh mục lúc bán; cha gồm các con. Có danh mục cha khi mở dòng danh mục con ở M15: chỉ lấy phần bán khi con nằm dưới cha đó,
+ * để tổng khớp M15 dù danh mục đã chuyển (4.5).
  */
 export interface CategoryFilter {
   readonly categoryId: number | null

@@ -1,8 +1,8 @@
 namespace CarWash.Application.Reports;
 
 /// <summary>
-/// Dựng cây M15 từ các nhóm (thư mục, thư mục cha) lúc bán. Thư mục cha = bán trực tiếp ở cha + các con; dòng tổng chỉ cộng
-/// thư mục cha (NT15). Gộp theo mã lưu trong dòng hàng nên chuyển con sang cha khác không đổi báo cáo kỳ trước.
+/// Dựng cây M15 từ các nhóm (danh mục, danh mục cha) lúc bán. Danh mục cha = bán trực tiếp ở cha + các con; dòng tổng chỉ cộng
+/// danh mục cha (NT15). Gộp theo mã lưu trong dòng hàng nên chuyển con sang cha khác không đổi báo cáo kỳ trước.
 /// </summary>
 public static class CategoryReportBuilder
 {

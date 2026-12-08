@@ -115,7 +115,7 @@ public sealed class ExportEndpointsTests : IClassFixture<MigratedDatabaseFixture
 
         Assert.Equal(report.GetProperty("netRevenue").GetInt64(), withProfit.GetProperty("totalRow")[2].GetInt64());
         Assert.Equal(report.GetProperty("grossProfit").GetInt64(), withProfit.GetProperty("totalRow")[4].GetInt64());
-        Assert.Equal(["Thư mục", "SL bán", "Doanh thu thuần"], Headers(withoutProfit));
+        Assert.Equal(["Danh mục", "SL bán", "Doanh thu thuần"], Headers(withoutProfit));
         Assert.Equal(invoices.GetProperty("totals").GetProperty("invoiceCount").GetInt32(), invoiceExport.GetProperty("rows").GetArrayLength());
         Assert.Equal(invoices.GetProperty("totals").GetProperty("netRevenue").GetInt64(), invoiceExport.GetProperty("totalRow")[4].GetInt64());
     }

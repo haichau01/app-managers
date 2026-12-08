@@ -1,10 +1,10 @@
-/* Nút Thêm thư mục rộng bằng danh sách, không trải hết màn máy tính */
+/* Nút Thêm danh mục rộng bằng danh sách, không trải hết màn máy tính */
 .categories-add {
   max-width: 40rem;
   margin-top: 1rem;
 }
 
-/* Danh sách thư mục dạng thẻ; thư mục con thụt vào dưới cha (F39). Mỗi thẻ cao từ 48 px (8.3) */
+/* Danh sách danh mục dạng thẻ; danh mục con thụt vào dưới cha (F39). Mỗi thẻ cao từ 48 px (8.3) */
 .category-list {
   display: flex;
   flex-direction: column;
@@ -46,7 +46,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Cả thẻ bấm được để mở M11 (8.4), không chỉ chữ tên; tên liên kết vẫn là tên thư mục */
+/* Cả thẻ bấm được để mở M11 (8.4), không chỉ chữ tên; tên liên kết vẫn là tên danh mục */
 .category-name::after {
   content: '';
   position: absolute;

@@ -9,7 +9,7 @@ import { toCategoryRows, visibilityLabels, visibilityOf, type CategoryRow } from
 import { useCategories } from './useCategories'
 import './categories.css'
 
-/** M10: thư mục cấp 1, các con thụt vào ngay dưới; ⋯ mở các việc với thư mục đó. */
+/** M10: danh mục cấp 1, các con thụt vào ngay dưới; ⋯ mở các việc với danh mục đó. */
 export function CategoriesPage() {
   const query = useCategories()
   const [notice] = useNoticeFromPreviousPage()
@@ -20,20 +20,20 @@ export function CategoriesPage() {
   return (
     <>
       {opensFromOrder && <BackLink to={newOrderPath} label="Đơn đang nhập" />}
-      <PageHeading title="Thư mục" />
+      <PageHeading title="Danh mục" />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
       </p>
       <ScreenStateView
         state={queryScreenState(query, (categories) => categories.length === 0)}
-        emptyMessage="Chưa có thư mục"
+        emptyMessage="Chưa có danh mục"
         onRetry={() => {
           void query.refetch()
         }}
       >
         {(categories) => (
-          <ul className="category-list" aria-label="Danh sách thư mục">
+          <ul className="category-list" aria-label="Danh sách danh mục">
             {toCategoryRows(categories).map((row) => (
               <CategoryListItem key={row.category.id} row={row} />
             ))}
@@ -42,7 +42,7 @@ export function CategoriesPage() {
       </ScreenStateView>
       {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3) */}
       <Link className="button-primary full-width sticky-action categories-add" to="new">
-        Thêm thư mục
+        Thêm danh mục
       </Link>
     </>
   )
@@ -55,7 +55,7 @@ function CategoryListItem({ row }: { row: CategoryRow }) {
   return (
     <li className={row.parent ? 'category-item category-child' : 'category-item'}>
       <div className="category-text">
-        {/* M10: bấm dòng mở M11 lọc thư mục đó. M11 là mục cùng cấp với Thư mục trên menu */}
+        {/* M10: bấm dòng mở M11 lọc danh mục đó. M11 là mục cùng cấp với Danh mục trên menu */}
         <Link
           className="category-name"
           to={`../products?category=${String(category.id)}`}
@@ -71,7 +71,7 @@ function CategoryListItem({ row }: { row: CategoryRow }) {
       <Link
         className="category-actions-link"
         to={String(category.id)}
-        aria-label={`Việc với thư mục ${category.name}`}
+        aria-label={`Việc với danh mục ${category.name}`}
       >
         <span aria-hidden="true">⋯</span>
       </Link>

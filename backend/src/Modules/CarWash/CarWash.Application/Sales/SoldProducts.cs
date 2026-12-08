@@ -5,7 +5,7 @@ using CarWash.Domain.Sales;
 
 namespace CarWash.Application.Sales;
 
-/// <summary>Hàng hoá của các dòng đơn, kèm bản sao thư mục để chép vào dòng hàng (6.1 quy tắc 11).</summary>
+/// <summary>Hàng hoá của các dòng đơn, kèm bản sao danh mục để chép vào dòng hàng (6.1 quy tắc 11).</summary>
 public sealed class SoldProducts(IProductRepository products, ICategoryRepository categories)
 {
     /// <summary>Gọi sau khi đã khoá các hàng hoá. Hàng hoá không có thì báo lỗi.</summary>

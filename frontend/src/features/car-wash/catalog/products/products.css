@@ -9,7 +9,7 @@
 
 .product-catalog {
   max-width: none;
-  /* Không để hàng tab thư mục cuộn ngang đẩy cả trang rộng hơn màn hình */
+  /* Không để hàng tab danh mục cuộn ngang đẩy cả trang rộng hơn màn hình */
   min-width: 0;
 }
 
@@ -104,7 +104,7 @@
     text-align: right;
   }
 
-  /* Mã, thư mục, đơn vị thành ô riêng của lưới (B3) */
+  /* Mã, danh mục, đơn vị thành ô riêng của lưới (B3) */
   .product-meta {
     display: contents;
   }

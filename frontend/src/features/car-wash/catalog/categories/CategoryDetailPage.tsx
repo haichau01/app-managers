@@ -22,15 +22,15 @@ import {
   useRefreshCategories,
 } from './useCategories'
 
-/** M10, menu ⋯ của một thư mục: Đổi tên, Chuyển thư mục cha, Ẩn/Hiện, Xoá, Lên trên, Xuống dưới (T32). */
+/** M10, menu ⋯ của một danh mục: Đổi tên, Chuyển danh mục cha, Ẩn/Hiện, Xoá, Lên trên, Xuống dưới (T32). */
 export function CategoryDetailPage() {
   const { state, retry } = useCategoryFromRoute()
-  // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem thư mục nào
-  const title = state.kind === 'ready' ? `Thư mục: ${state.data.row.category.name}` : 'Thư mục'
+  // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem danh mục nào
+  const title = state.kind === 'ready' ? `Danh mục: ${state.data.row.category.name}` : 'Danh mục'
 
   return (
     <>
-      <BackLink to=".." label="Thư mục" />
+      <BackLink to=".." label="Danh mục" />
       <PageHeading title={title} />
       <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
         {({ row }) => <CategoryDetail row={row} />}
@@ -47,8 +47,8 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
   return (
     <div className="category-detail">
       <dl className="category-facts">
-        <dt>Thư mục cha</dt>
-        <dd>{row.parent?.name ?? 'Không có, là thư mục cấp 1'}</dd>
+        <dt>Danh mục cha</dt>
+        <dd>{row.parent?.name ?? 'Không có, là danh mục cấp 1'}</dd>
         <dt>Hàng hoá đang bán</dt>
         <dd>{category.onSaleProductCount}</dd>
         <dt>Trạng thái</dt>
@@ -64,11 +64,11 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
       </p>
       {/* Xoá đặt trên các nút khác, xa nút chính Đổi tên ở cuối trang, để khó bấm nhầm (8.3) */}
       <DeleteWithConfirm
-        buttonLabel="Xoá thư mục"
+        buttonLabel="Xoá danh mục"
         question={
           <>
-            Xoá thư mục <strong>{category.name}</strong>? Không lấy lại được. Nếu chỉ muốn thư mục
-            không hiện ở màn bán hàng, hãy ẩn thư mục.
+            Xoá danh mục <strong>{category.name}</strong>? Không lấy lại được. Nếu chỉ muốn danh mục
+            không hiện ở màn bán hàng, hãy ẩn danh mục.
           </>
         }
         remove={() => categoriesApi.remove(category.id)}
@@ -79,14 +79,14 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
         onDeleted={async () => {
           await navigate('..', {
             relative: 'path',
-            state: { notice: `Đã xoá thư mục ${category.name}.` } satisfies NoticeState,
+            state: { notice: `Đã xoá danh mục ${category.name}.` } satisfies NoticeState,
           })
         }}
       />
       <SortControls row={row} onNotice={setNotice} />
       <VisibilityControl row={row} onNotice={setNotice} />
       <Link className="button full-width" to="move">
-        Chuyển thư mục cha
+        Chuyển danh mục cha
       </Link>
       <Link className="button-primary full-width sticky-action" to="rename">
         Đổi tên
@@ -184,7 +184,7 @@ function VisibilityControl({
       category.isHidden ? categoriesApi.show(category.id) : categoriesApi.hide(category.id),
     onSuccess: async () => {
       await refreshCategories()
-      onNotice(category.isHidden ? 'Đã hiện thư mục.' : 'Đã ẩn thư mục.')
+      onNotice(category.isHidden ? 'Đã hiện danh mục.' : 'Đã ẩn danh mục.')
     },
   })
 
@@ -199,13 +199,13 @@ function VisibilityControl({
           change.mutate()
         }}
       >
-        {labelWhileSending(change.isPending, category.isHidden ? 'Hiện thư mục' : 'Ẩn thư mục')}
+        {labelWhileSending(change.isPending, category.isHidden ? 'Hiện danh mục' : 'Ẩn danh mục')}
       </button>
       <OfflineSaveNote isOnline={isOnline} />
       <p className="note">
         {row.parent === null
-          ? 'Thư mục ẩn và các thư mục con không hiện ở màn bán hàng, vẫn có trong báo cáo.'
-          : 'Thư mục ẩn không hiện ở màn bán hàng, vẫn có trong báo cáo.'}
+          ? 'Danh mục ẩn và các danh mục con không hiện ở màn bán hàng, vẫn có trong báo cáo.'
+          : 'Danh mục ẩn không hiện ở màn bán hàng, vẫn có trong báo cáo.'}
       </p>
       <p className="form-error" role="alert">
         {change.isError ? errorMessageOf(change.error) : ''}

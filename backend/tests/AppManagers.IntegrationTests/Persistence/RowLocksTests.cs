@@ -74,7 +74,7 @@ public sealed class RowLocksTests(MigratedDatabaseFixture database) : IClassFixt
     [Fact]
     public async Task ParallelSubmissionsWithSameKeyWriteOnce()
     {
-        var name = $"Thư mục {Guid.NewGuid():N}";
+        var name = $"Danh mục {Guid.NewGuid():N}";
 
         Task<bool> SubmitAsync() => RunInTransactionAsync(async (rowLocks, dbContext, cancellationToken) =>
         {

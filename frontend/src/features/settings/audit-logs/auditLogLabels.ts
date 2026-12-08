@@ -15,10 +15,10 @@ const actionLabels: Readonly<Record<string, string>> = {
   RESET_PASSWORD: 'Đặt lại mật khẩu',
   LOGIN: 'Đăng nhập',
   TEMPORARILY_LOCK_USER: 'Khoá tạm vì sai mật khẩu 5 lần',
-  CREATE_CATEGORY: 'Thêm thư mục',
-  UPDATE_CATEGORY: 'Sửa thư mục',
-  REORDER_CATEGORY: 'Đổi thứ tự thư mục',
-  DELETE_CATEGORY: 'Xoá thư mục',
+  CREATE_CATEGORY: 'Thêm danh mục',
+  UPDATE_CATEGORY: 'Sửa danh mục',
+  REORDER_CATEGORY: 'Đổi thứ tự danh mục',
+  DELETE_CATEGORY: 'Xoá danh mục',
   CREATE_PRODUCT: 'Thêm hàng hoá',
   UPDATE_PRODUCT: 'Sửa hàng hoá',
   DELETE_PRODUCT: 'Xoá hàng hoá',
@@ -64,7 +64,7 @@ interface FieldLabel {
   readonly label: string
   /** Đổi giá trị mã (OWNER, LOCKED) sang chữ trên màn. */
   readonly valueLabels?: Readonly<Record<string, string>>
-  /** Chữ khi trường trống, nếu trống có nghĩa riêng (thư mục cha trống là thư mục cấp 1). */
+  /** Chữ khi trường trống, nếu trống có nghĩa riêng (danh mục cha trống là danh mục cấp 1). */
   readonly emptyLabel?: string
   /** Đổi giá trị sang cách viết trên màn, ví dụ tiền 280000 thành 280.000đ (8.5). */
   readonly format?: (text: string) => string
@@ -105,11 +105,11 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     deviceCode: { label: 'Mã máy' },
     lockedUntil: { label: 'Khoá đến', format: formatDateTime },
   },
-  // Thư mục (M10); bảng của car-wash nhưng chỉ là tên trường, không import car-wash
+  // Danh mục (M10); bảng của car-wash nhưng chỉ là tên trường, không import car-wash
   categories: {
-    name: { label: 'Tên thư mục' },
-    parentId: { label: 'Mã thư mục cha', emptyLabel: 'Không có' },
-    parentName: { label: 'Thư mục cha', emptyLabel: 'Không có, là thư mục cấp 1' },
+    name: { label: 'Tên danh mục' },
+    parentId: { label: 'Mã danh mục cha', emptyLabel: 'Không có' },
+    parentName: { label: 'Danh mục cha', emptyLabel: 'Không có, là danh mục cấp 1' },
     isHidden: { label: 'Trạng thái', valueLabels: { true: 'Đã ẩn', false: 'Đang hiện' } },
     sortOrder: { label: 'Thứ tự' },
   },
@@ -117,8 +117,8 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
   products: {
     code: { label: 'Mã' },
     name: { label: 'Tên hàng hoá' },
-    categoryId: { label: 'Mã thư mục' },
-    categoryName: { label: 'Thư mục' },
+    categoryId: { label: 'Mã danh mục' },
+    categoryName: { label: 'Danh mục' },
     salePrice: moneyField('Giá bán'),
     discountType: {
       label: 'Kiểu giảm',

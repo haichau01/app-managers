@@ -14,8 +14,8 @@ public interface IReportQueries
         DateTimeOffset periodEnd,
         CancellationToken cancellationToken);
 
-    /// <param name="categoryId">Thư mục lúc bán; thư mục cha gồm các con. Trống là mọi thư mục.</param>
-    /// <param name="parentCategoryId">Có khi mở dòng thư mục con ở M15: chỉ phần bán khi con nằm dưới cha này.</param>
+    /// <param name="categoryId">Danh mục lúc bán; danh mục cha gồm các con. Trống là mọi danh mục.</param>
+    /// <param name="parentCategoryId">Có khi mở dòng danh mục con ở M15: chỉ phần bán khi con nằm dưới cha này.</param>
     Task<IReadOnlyList<ProductSalesGroup>> ListProductSalesAsync(
         BusinessLine businessLine,
         DateTimeOffset periodStart,
@@ -31,7 +31,7 @@ public interface IReportQueries
         ProductInvoiceFilter filter,
         CancellationToken cancellationToken);
 
-    /// <summary>Tên thư mục ở lần bán cuối trước <paramref name="before"/>; chưa bán lần nào thì tên hiện tại; không có thì trống.</summary>
+    /// <summary>Tên danh mục ở lần bán cuối trước <paramref name="before"/>; chưa bán lần nào thì tên hiện tại; không có thì trống.</summary>
     Task<string?> FindCategoryNameAsync(BusinessLine businessLine, long categoryId, DateTimeOffset before, CancellationToken cancellationToken);
 
     /// <summary>Mã, tên hàng ở lần bán cuối trước <paramref name="before"/>; chưa bán lần nào thì hiện tại; không có thì trống.</summary>

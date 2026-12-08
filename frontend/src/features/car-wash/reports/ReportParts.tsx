@@ -23,7 +23,7 @@ interface ReportToolbarProps {
   children?: ReactNode
 }
 
-/** Chuyển Theo thư mục / Theo hàng hoá → thời gian → Hiện lợi nhuận (M15, M16). Không cần mạng để chọn (M18). */
+/** Chuyển Theo danh mục / Theo hàng hoá → thời gian → Hiện lợi nhuận (M15, M16). Không cần mạng để chọn (M18). */
 export function ReportToolbar({
   view,
   context,
@@ -39,7 +39,7 @@ export function ReportToolbar({
           aria-current={view === 'CATEGORIES' ? 'page' : undefined}
           to={categoryReportPath(context)}
         >
-          Theo thư mục
+          Theo danh mục
         </Link>
         <Link
           className="filter-button"
