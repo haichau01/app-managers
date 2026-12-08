@@ -6,7 +6,6 @@ import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
-import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { formatDate, formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
@@ -60,11 +59,6 @@ export function CustomerDetailPage() {
 function BackToCustomersButton() {
   return (
     <Link className="customer-back-button" to=".." relative="path">
-      <span className="customer-back-icon">
-        <StrokeIcon>
-          <path d="M15 5l-7 7 7 7" />
-        </StrokeIcon>
-      </span>
       Khách hàng
     </Link>
   )
@@ -86,28 +80,24 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
 
   return (
     <>
-      <header className="customer-hero">
+      {/* Đường dẫn làm tiêu đề: bấm "Khách hàng" để quay lại danh sách */}
+      <div className="customer-title">
         <BackToCustomersButton />
+        <span className="customer-title-separator" aria-hidden="true">
+          ›
+        </span>
         <PageHeading title={customer.name} />
-        <CustomerLabels customer={customer} />
-        {customer.licensePlate !== null && (
-          <span className="license-plate">
-            <span className="visually-hidden">Biển số </span>
-            {customer.licensePlate}
-          </span>
-        )}
-      </header>
+      </div>
+      <CustomerLabels customer={customer} />
       <dl className="customer-details fact-rows">
         <div>
           <dt>Số điện thoại</dt>
           <dd>{customer.phone ?? 'Chưa có'}</dd>
         </div>
-        {customer.licensePlate === null && (
-          <div>
-            <dt>Biển số</dt>
-            <dd>Chưa có</dd>
-          </div>
-        )}
+        <div>
+          <dt>Biển số</dt>
+          <dd>{customer.licensePlate ?? 'Chưa có'}</dd>
+        </div>
         <div>
           <dt>Còn nợ</dt>
           <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>

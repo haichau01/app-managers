@@ -106,7 +106,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - Sửa giao diện Chi tiết quỹ (M13) trên máy tính theo mục "Máy tính" của M13: bảng các quỹ, hàng tiêu đề cột Đầu kỳ, Tổng thu, Tổng chi, Cuối kỳ; dòng tổng nhóm (Tổng quỹ, Tiền mặt, Ngân hàng) nền xanh nhạt, mỗi quỹ một hàng có nút bên phải; nút Thêm, sửa tài khoản không trải hết hàng. Điện thoại giữ như cũ. Chưa xem lại trên trình duyệt
 - Sửa giao diện Sổ quỹ (M12) trên máy tính theo mục "Máy tính" của M12: kỳ, Xuất và Tạo phiếu cùng hàng đầu; 4 số dư nằm ngang; Xem chi tiết nằm trong khung số dư (cả điện thoại, như wireframe); bộ lọc gọn bên trái; bảng giao dịch có tiêu đề cột. Chưa xem lại trên trình duyệt
 - Sửa giao diện báo cáo: đường dẫn "Báo cáo › ..." thẳng hàng (M16, M17); ô chọn thư mục ở M16 gọn lại, có mũi tên ▾, trên máy tính rộng 18rem. Chưa xem lại trên trình duyệt
-- Chi tiết khách (M21): bỏ dòng chữ "‹ Khách hàng". Đầu trang thành dải xanh nhạt gồm nút quay lại dạng viên thuốc (vòng xanh đậm có mũi tên, chữ "Khách hàng", cao 48 px), tên khách, nhãn, và biển số vẽ như biển thật. Không có biển số thì dòng "Biển số: Chưa có" vẫn ở bảng thông tin. Các trang khác giữ link quay lại cũ. Chưa xem lại trên trình duyệt
+- Chi tiết khách (M21): bỏ dòng chữ "‹ Khách hàng". Tiêu đề thành đường dẫn "Khách hàng › Chị Lan" (người dùng chọn trong 4 kiểu); "Khách hàng" là nút nền xanh nhạt cao 48 px để quay lại; đang tải hoặc lỗi vẫn hiện nút. Các trang khác giữ link quay lại cũ. Chưa xem lại trên trình duyệt
 
 **Rà giao diện toàn bộ 43 trang** (4 agent `ui-reviewer` theo nhóm màn; người dùng chọn sửa nặng và trung bình theo 4 commit)
 
