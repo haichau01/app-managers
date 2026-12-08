@@ -56,7 +56,7 @@
 .report-breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -71,14 +71,30 @@
 
 .report-breadcrumb li + li::before {
   content: '›';
-  margin-right: 0.25rem;
+  margin-right: 0.5rem;
   color: var(--color-text-muted);
 }
 
+/* Cấp trên là nút viền để thấy rõ bấm được; cấp đang xem chữ đậm, không viền (M17, sửa ở 1.32) */
 .report-breadcrumb a {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.report-breadcrumb a:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.report-breadcrumb [aria-current='page'] {
+  font-weight: 700;
 }
 
 /* Bảng rộng hơn màn điện thoại khi bật lợi nhuận thì cuộn ngang, không vỡ trang (8.6) */

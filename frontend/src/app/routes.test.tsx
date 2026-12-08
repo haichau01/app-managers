@@ -44,6 +44,7 @@ describe('menu', () => {
     expect(menuLabels('Menu ngang')).toEqual([
       'Tổng quan',
       'Đơn hàng',
+      'Danh mục',
       'Hàng hoá',
       'Tồn kho',
       'Khách hàng',

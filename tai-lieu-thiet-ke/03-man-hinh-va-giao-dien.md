@@ -439,7 +439,7 @@ Máy tính:
 | Mục đích, người dùng | Biết doanh thu của một hàng hoá đến từ hoá đơn nào; chủ tiệm |
 | Bố cục | Đường dẫn → tên hàng → thời gian → bảng có dòng tổng ở đầu |
 | Dữ liệu | Mã hoá đơn, Thời gian, SL, Giá trị niêm yết, Doanh thu thuần, Chênh lệch. **Chỉ phần của hàng hoá đang xem.** Một hoá đơn có nhiều dòng của cùng hàng hoá thì cộng thành một dòng |
-| Nút | **Hoá đơn** → M09. **Đường dẫn** → cấp trên. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
+| Nút | **Hoá đơn** → M09. **Đường dẫn** → cấp trên; cấp trên là nút viền bo tròn, cấp đang xem chữ đậm *(Sửa ở 1.32)*. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Chỉ có bộ lọc thời gian |
 | Trạng thái riêng | Mặc định mới nhất trước. Hoá đơn đã huỷ không hiện |
 | Máy tính | Bảng 6 cột, mỗi trang vừa một màn (8.4); tổng là của mọi trang *(Sửa ở 1.25)*. Điện thoại: mỗi hoá đơn là một thẻ |

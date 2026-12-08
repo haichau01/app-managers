@@ -94,6 +94,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
   - M03 giá gốc gạch ngang, hàng chip mờ dần ở mép khi còn cuộn được; M04 một tiêu đề, hai nút Sửa cùng kiểu; M06 trống có tiêu đề và quay lại; M13 nhóm một quỹ không lặp 4 số; M15, M16 bỏ tiêu đề lặp; M20 máy tính ẩn "‹ Cài đặt"; M21 Ngừng dùng là nút nguy hiểm có hỏi lại; M23 tên trước mã; M25 có "‹ Đơn hàng" và dấu ✓ khi trống
   - Không sửa A8, C10, C12; lý do ghi ở bản rà soát
 - 500 test React qua; lint, kiểu qua. Không đụng backend
+- Menu ngang máy tính của chủ tiệm có thêm Danh mục, trước Hàng hoá; đường dẫn M17 vẽ cấp trên thành nút viền bo tròn, cấp đang xem chữ đậm (tài liệu 1.32, người dùng chọn)
 - M15 thử kiểu thẻ tổng + danh sách xếp hạng, người dùng xem rồi chọn quay lại bảng: giữ bảng theo tài liệu, thêm thanh tỉ lệ doanh thu (vẽ SVG vì CSP chặn style nội tuyến) và % dưới số tiền, dòng con có vạch trái, tên thư mục thẳng hàng, mũi tên mở xoay
 - M15 dạng cây theo ảnh mẫu người dùng gửi: mũi tên nhỏ bên trái (vùng bấm 48 px), cha chữ đậm, con thụt vào chữ thường, tên chữ màu thường, thanh tỉ lệ ngay sau doanh thu (dòng tổng thanh 100%), nút Mở tất cả / Thu gọn tất cả. Dòng tổng báo cáo đổi nền vàng sang xanh nhạt `#EAF2FC`. **Khác tài liệu** mục 8.4 (nền `#FFF8E1`) và M15 (chưa có nút Mở tất cả, thanh tỉ lệ): chưa sửa tài liệu, chờ người dùng đồng ý
 - M15 bỏ dấu `›` sau tên thư mục (người dùng tưởng là còn thư mục con), thay bằng gạch chân để biết bấm được; rê chuột thì tên đổi màu chính

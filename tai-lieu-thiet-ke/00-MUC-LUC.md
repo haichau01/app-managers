@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.31 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.32 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,8 @@ Phiên bản 1.31 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.32** (08/12/2026): menu ngang trên máy tính của chủ tiệm có thêm Danh mục, trước Hàng hoá (mục 3.2); đường dẫn ở M17 vẽ cấp trên thành nút viền bo tròn. Người dùng chốt ngày 08/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.32)* hoặc *(thêm ở 1.32)*.
 
 **Thay đổi ở phiên bản 1.31** (08/12/2026): đổi tên gọi "thư mục" (nhóm hàng hoá) thành "danh mục" trong toàn bộ tài liệu và trên app, theo yêu cầu người dùng ngày 08/12/2026. Chỉ đổi tên gọi, không đổi quy tắc. Các phiên bản trước viết "thư mục" thì đọc là "danh mục".
 
