@@ -335,10 +335,9 @@
   }
 }
 
-/* Danh mục cha chữ đậm, con chữ thường thụt vào; tên màu liên kết như số hoá đơn, gạch chân để biết bấm được */
+/* Danh mục cha chữ đậm, con chữ thường thụt vào; tên màu liên kết như số hoá đơn */
 .report-tree tbody a {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
 }
 
 .report-tree .report-parent a {
