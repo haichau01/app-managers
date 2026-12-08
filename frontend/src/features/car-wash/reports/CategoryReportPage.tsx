@@ -191,7 +191,7 @@ function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: Ca
               )}
             </span>
             <Link to={productReportPath({ ...context, ...wholeCategory(row.categoryId) })}>
-              {row.name}&nbsp;›
+              {row.name}
             </Link>
           </span>
         </th>
@@ -217,7 +217,7 @@ function CategoryRows({ row, totalRevenue, context, sort, isOpen, onToggle }: Ca
                       parentCategoryId: row.categoryId,
                     })}
                   >
-                    {child.name}&nbsp;›
+                    {child.name}
                   </Link>
                 )}
               </span>

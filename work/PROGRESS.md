@@ -96,6 +96,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - 500 test React qua; lint, kiểu qua. Không đụng backend
 - M15 thử kiểu thẻ tổng + danh sách xếp hạng, người dùng xem rồi chọn quay lại bảng: giữ bảng theo tài liệu, thêm thanh tỉ lệ doanh thu (vẽ SVG vì CSP chặn style nội tuyến) và % dưới số tiền, dòng con có vạch trái, tên thư mục thẳng hàng, mũi tên mở xoay
 - M15 dạng cây theo ảnh mẫu người dùng gửi: mũi tên nhỏ bên trái (vùng bấm 48 px), cha chữ đậm, con thụt vào chữ thường, tên chữ màu thường, thanh tỉ lệ ngay sau doanh thu (dòng tổng thanh 100%), nút Mở tất cả / Thu gọn tất cả. Dòng tổng báo cáo đổi nền vàng sang xanh nhạt `#EAF2FC`. **Khác tài liệu** mục 8.4 (nền `#FFF8E1`) và M15 (chưa có nút Mở tất cả, thanh tỉ lệ): chưa sửa tài liệu, chờ người dùng đồng ý
+- M15 bỏ dấu `›` sau tên thư mục (người dùng tưởng là còn thư mục con), thay bằng gạch chân để biết bấm được; rê chuột thì tên đổi màu chính
 - File xuất M15 không lặp số: thư mục có con chỉ xuất các con và dòng "Trực tiếp", không xuất dòng cha (tài liệu 1.30, mục 10.5)
 
 ### 07/12/2026
