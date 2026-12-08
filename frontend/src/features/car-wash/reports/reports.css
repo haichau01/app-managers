@@ -53,13 +53,15 @@
   color: var(--color-primary);
 }
 
+/* Giống tiêu đề chi tiết khách hàng (M22): cấp trên chữ xanh không khung, cấp đang xem chữ đậm như tiêu đề */
 .report-breadcrumb ol {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  column-gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: var(--font-size-title);
 }
 
 /* Cấp đang xem cao bằng liên kết (48 px) để chữ cùng nằm trên một dòng */
@@ -69,27 +71,30 @@
   min-height: var(--touch-target);
 }
 
+/* Liên kết bên trái đã có 0,5rem lề trong; thêm bên phải cho dấu › cách đều hai bên */
 .report-breadcrumb li + li::before {
   content: '›';
   margin-right: 0.5rem;
   color: var(--color-text-muted);
 }
 
-/* Cấp trên là nút viền để thấy rõ bấm được; cấp đang xem chữ đậm, không viền (M17, sửa ở 1.32) */
+/* Vùng bấm 48 px (8.3); lề âm ở cấp đầu để chữ thẳng mép với nội dung bên dưới */
 .report-breadcrumb a {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
-  padding: 0 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-card);
-  font-weight: 600;
+  padding: 0 0.5rem;
+  border-radius: var(--radius);
+  color: var(--color-primary);
+  font-weight: 500;
   text-decoration: none;
 }
 
+.report-breadcrumb li:first-child a {
+  margin-left: -0.5rem;
+}
+
 .report-breadcrumb a:hover {
-  border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
 
