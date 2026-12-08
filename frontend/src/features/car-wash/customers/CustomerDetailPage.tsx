@@ -59,15 +59,13 @@ export function CustomerDetailPage() {
 
 function BackToCustomersButton() {
   return (
-    <Link
-      className="customer-back-button"
-      to=".."
-      relative="path"
-      aria-label="Quay lại danh sách khách hàng"
-    >
-      <StrokeIcon>
-        <path d="M15 5l-7 7 7 7" />
-      </StrokeIcon>
+    <Link className="customer-back-button" to=".." relative="path">
+      <span className="customer-back-icon">
+        <StrokeIcon>
+          <path d="M15 5l-7 7 7 7" />
+        </StrokeIcon>
+      </span>
+      Khách hàng
     </Link>
   )
 }
@@ -88,21 +86,28 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
 
   return (
     <>
-      {/* Nút quay lại tròn cạnh tên khách: dễ thấy, dễ bấm bằng ngón cái (8.3) */}
-      <div className="customer-heading">
+      <header className="customer-hero">
         <BackToCustomersButton />
         <PageHeading title={customer.name} />
-      </div>
-      <CustomerLabels customer={customer} />
+        <CustomerLabels customer={customer} />
+        {customer.licensePlate !== null && (
+          <span className="license-plate">
+            <span className="visually-hidden">Biển số </span>
+            {customer.licensePlate}
+          </span>
+        )}
+      </header>
       <dl className="customer-details fact-rows">
         <div>
           <dt>Số điện thoại</dt>
           <dd>{customer.phone ?? 'Chưa có'}</dd>
         </div>
-        <div>
-          <dt>Biển số</dt>
-          <dd>{customer.licensePlate ?? 'Chưa có'}</dd>
-        </div>
+        {customer.licensePlate === null && (
+          <div>
+            <dt>Biển số</dt>
+            <dd>Chưa có</dd>
+          </div>
+        )}
         <div>
           <dt>Còn nợ</dt>
           <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>

@@ -225,41 +225,74 @@
   margin: 0;
 }
 
-/* Tên khách cùng hàng với nút quay lại */
-.customer-heading {
+/* Đầu trang chi tiết khách: dải xanh nhạt gom nút quay lại, tên và biển số */
+.customer-hero {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.75rem;
+  padding: 0.75rem 1rem 1.25rem;
+  border-radius: 16px;
+  background: var(--color-primary-soft);
 }
 
-.customer-heading h1 {
-  margin: 0;
+.customer-hero h1 {
+  margin: 0.25rem 0 0;
 }
 
-/* Nút quay lại tròn, nền nhạt màu chính: khác hẳn nút thao tác, vùng bấm 48 px (8.3) */
+/* Nút quay lại dạng viên thuốc: vòng xanh đậm có mũi tên, chữ ghi rõ về đâu; cao 48 px (8.3) */
 .customer-back-button {
   display: inline-flex;
-  flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  align-self: flex-start;
-  width: var(--touch-target);
-  height: var(--touch-target);
-  border-radius: 50%;
-  background: var(--color-primary-soft);
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+  padding: 0.25rem 1rem 0.25rem 0.25rem;
+  border: 1px solid rgb(21 101 192 / 20%);
+  border-radius: 999px;
+  background: var(--color-card);
   color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.customer-heading .customer-back-button {
-  align-self: center;
+.customer-back-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  transition: transform 150ms ease;
+}
+
+/* Rê chuột thì mũi tên nhích sang trái, báo trước là sẽ quay lại */
+.customer-back-button:hover .customer-back-icon {
+  transform: translateX(-3px);
 }
 
 .customer-back-button:hover {
-  background: var(--color-primary);
-  color: #fff;
+  border-color: var(--color-primary);
 }
 
-.customer-back-button:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  .customer-back-icon {
+    transition: none;
+  }
+}
+
+/* Biển số vẽ như biển thật: nền trắng, viền đen đậm, chữ đậm giãn đều */
+.license-plate {
+  display: inline-block;
+  padding: 0.25rem 0.875rem;
+  border: 2px solid var(--color-text);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
