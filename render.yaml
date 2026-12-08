@@ -1,0 +1,23 @@
+# Bản demo trên Render (Blueprint). Một dịch vụ Docker: backend phục vụ luôn React, không cần CORS.
+# Cơ sở dữ liệu ở Neon. Chuỗi kết nối nhập ở trang Render, không ghi vào đây.
+services:
+  - type: web
+    name: app-managers
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      # Image chạy cổng 8080
+      - key: PORT
+        value: "8080"
+      # Tên miền Render cấp cho dịch vụ; khác tên này thì sửa ở trang Render
+      - key: AllowedHosts
+        value: app-managers.onrender.com
+      # Proxy của Render không có IP cố định: tin dải mạng nội bộ để app thấy đúng https
+      - key: ReverseProxy__TrustedNetworks__0
+        value: 10.0.0.0/8
+      # Host=...;Database=...;Username=app_managers_app;Password=...;SSL Mode=Require
+      - key: ConnectionStrings__App
+        sync: false

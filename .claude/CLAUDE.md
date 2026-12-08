@@ -42,6 +42,7 @@ Backend theo Clean Architecture `[YC]`: `CarWash.Api` → `Application` → `Dom
 AppManagers.slnx  global.json            # global.json ghim SDK 10.0.404 và chọn Microsoft.Testing.Platform
 Dockerfile                               # React + backend thành một image; chạy bằng người dùng `app`, cổng 8080
 compose.yml  .env.example                # bộ THỬ `app-managers-dev`: db (127.0.0.1:54321), app, Caddy (https 8443), migrate (profile tools); bí mật trong `.env`
+render.yaml                              # bản demo trên Render: một dịch vụ Docker, DB Neon; chuỗi kết nối nhập ở trang Render
 dotnet-tools.json                        # dotnet-ef 10.0.15; `dotnet tool restore`
 scripts/add-migration.ps1                # cách duy nhất tạo migration: luôn dựng model từ Host, không kết nối DB
 scripts/seed-demo-data.mjs               # dữ liệu mẫu cho bộ thử, chỉ qua API (Node, không cần gói)
