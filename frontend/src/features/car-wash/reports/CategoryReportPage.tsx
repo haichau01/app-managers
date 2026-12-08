@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -135,7 +136,7 @@ interface CategoryRowsProps {
   onToggle: () => void
 }
 
-/** Thư mục cha; có con thì nút ▸ mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha (M15). */
+/** Thư mục cha; có con thì nút mũi tên mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha (M15). */
 function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProps) {
   const hasChildren = row.children.length > 0
   return (
@@ -143,6 +144,8 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
       <tr>
         <th scope="row">
           <span className="report-name-cell">
+            {/* Dòng không có con vẫn giữ chỗ nút mở để tên các thư mục thẳng hàng */}
+            {!hasChildren && <span className="report-expand-space" aria-hidden="true" />}
             {hasChildren && (
               <button
                 type="button"
@@ -151,7 +154,9 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
                 aria-label={`${isOpen ? 'Thu gọn' : 'Mở'} thư mục con của ${row.name}`}
                 onClick={onToggle}
               >
-                <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                <StrokeIcon>
+                  <path d="M9 6l6 6-6 6" />
+                </StrokeIcon>
               </button>
             )}
             <Link to={productReportPath({ ...context, ...wholeCategory(row.categoryId) })}>

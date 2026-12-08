@@ -84,12 +84,14 @@
 /* Bảng rộng hơn màn điện thoại khi bật lợi nhuận thì cuộn ngang, không vỡ trang (8.6) */
 .report-table-scroll {
   overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
 }
 
 .report-table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--color-card);
 }
 
 .report-table th,
@@ -100,14 +102,23 @@
   font-weight: 400;
 }
 
-.report-table thead th {
-  font-weight: 600;
+.report-table tbody tr:last-child th,
+.report-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
-/* Số căn phải (8.2) */
+/* Tiêu đề cột nhỏ, nhạt để mắt dồn vào số liệu */
+.report-table thead tr:first-child th {
+  background: var(--color-page);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+/* Số căn phải (8.2); chữ số cùng bề rộng để các hàng thẳng cột */
 .report-table .report-number {
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Dòng tổng ngay dưới tiêu đề cột, cố định khi cuộn (10.1) */
@@ -115,6 +126,7 @@
 .report-total td {
   position: sticky;
   top: 0;
+  border-bottom: 2px solid var(--color-border);
   background: var(--color-total-background);
   font-weight: 700;
 }
@@ -128,6 +140,12 @@
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Cột đang sắp xếp tô màu chính để biết bảng đang xếp theo gì */
+.report-table th[aria-sort='ascending'] .report-sort,
+.report-table th[aria-sort='descending'] .report-sort {
+  color: var(--color-primary);
 }
 
 /* Cả dòng bấm được (8.4): liên kết tên phủ cả dòng; chữ xanh, không gạch chân như danh sách khác */
@@ -150,8 +168,9 @@
 }
 
 @media (hover: hover) {
-  .report-table tbody tr:hover {
-    background: var(--color-page);
+  .report-table tbody tr:hover th,
+  .report-table tbody tr:hover td {
+    background: var(--color-primary-soft);
   }
 }
 
@@ -161,18 +180,37 @@
   gap: 0.25rem;
 }
 
-/* Nút mở thư mục con nằm trên lớp phủ của dòng; mũi tên to, màu chính để thấy là bấm được */
+/* Nút mở thư mục con nằm trên lớp phủ của dòng; mũi tên màu chính để thấy là bấm được, mở thì xoay xuống */
 .report-expand {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: var(--touch-target);
   min-height: var(--touch-target);
+  margin-left: -0.75rem;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--color-primary);
-  font: inherit;
-  font-size: 1.25rem;
   cursor: pointer;
+}
+
+.report-expand svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 0.15s;
+}
+
+.report-expand[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.report-expand-space {
+  flex: 0 0 auto;
+  width: var(--touch-target);
+  margin-left: -0.75rem;
 }
 
 /* Máy tính bấm bằng chuột, cả dòng đã bấm được: dòng thấp hơn để thấy nhiều dòng một màn (B4).
@@ -190,12 +228,14 @@
   }
 }
 
+/* Thư mục con thụt vào dưới tên thư mục cha (nút mở rộng 48 px, trừ lề 0,75rem) */
 .report-indent {
-  padding-left: 2.5rem;
+  padding-left: calc(var(--touch-target) - 0.75rem + 1rem);
 }
 
 .report-child th,
 .report-child td {
+  background: var(--color-page);
   color: var(--color-text-muted);
 }
 
