@@ -72,3 +72,4 @@ Desktop.ini
 # Ảnh và video tham chiếu: chỉ giữ trên máy, không đưa vào Git
 /image-thamchieu/
 /video-mota/
+.neon
