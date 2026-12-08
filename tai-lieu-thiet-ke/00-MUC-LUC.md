@@ -1,6 +1,6 @@
 # Tài liệu thiết kế app quản lý rửa xe và đơn hàng
 
-Phiên bản 1.29 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
+Phiên bản 1.30 · 08/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 
 | Phần | Nội dung | Chủ tiệm | Thiết kế | Lập trình |
 |---|---|:---:|:---:|:---:|
@@ -31,6 +31,8 @@ Phiên bản 1.29 · 07/12/2026 · Trạng thái: chờ chủ tiệm xem lại
 | Ảnh tham chiếu | [Phụ lục A](05-van-hanh-va-ke-hoach.md#phụ-lục-a-ảnh-và-video-tham-chiếu) |
 
 Các sơ đồ viết bằng Mermaid (cách vẽ sơ đồ bằng chữ). Để thấy hình, mở file bằng công cụ hỗ trợ Mermaid, ví dụ GitHub.
+
+**Thay đổi ở phiên bản 1.30** (08/12/2026): file xuất báo cáo theo thư mục không lặp số: thư mục có con thì không xuất dòng cha, chỉ xuất các con và dòng "Trực tiếp", để cộng cột ra đúng dòng tổng (mục 10.5). Người dùng chốt ngày 08/12/2026. Chỗ sửa có ghi chú *(Sửa ở 1.30)*.
 
 **Thay đổi ở phiên bản 1.29** (07/12/2026): nút Tạo đơn màu cam ở mọi nơi; máy tính bỏ nút Tạo đơn hàng lớn ở M02 (mục 8.1, M02); gọi "hàng hoá" thay "sản phẩm" trong toàn bộ tài liệu và trên giao diện (mục 8.7); menu dưới có biểu tượng, nhãn "Tài khoản tôi" ở menu dưới rút còn "Tài khoản" (mục 3.2). Người dùng chốt ngày 07/12/2026, khi rà giao diện ([rà soát](../work/2026-12-07-ra-soat-giao-dien.md)). Chỗ sửa có ghi chú *(Sửa ở 1.29)* hoặc *(Thêm ở 1.29)*; chữ "hàng hoá" thay ở mọi chỗ, không ghi chú từng chỗ.
 

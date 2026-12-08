@@ -555,7 +555,7 @@ Hàng hoá: Nhớt (lít)
 
 Các cột SL trả, Giá trị trả và Doanh thu trước khi trừ hàng trả chỉ thêm nếu sau này Q9 đổi thành Có.
 
-Thư mục con xuất ngay dưới thư mục cha, tên dạng "Nhớt > Nhớt hộp". Bật "Hiện lợi nhuận" thì 10.3–10.5 thêm cột Giá vốn và Lợi nhuận gộp.
+Thư mục có con thì không xuất dòng cha, chỉ xuất các con và dòng "Trực tiếp" (bán ở cha), tên dạng "Nhớt > Nhớt hộp", "Nhớt > Trực tiếp"; mỗi phần doanh thu chỉ ở một dòng nên cộng cột ra đúng dòng tổng *(Sửa ở 1.30)*. Bật "Hiện lợi nhuận" thì 10.3–10.5 thêm cột Giá vốn và Lợi nhuận gộp.
 
 ### 10.6 Công nợ và tồn kho `[ĐX]`
 
