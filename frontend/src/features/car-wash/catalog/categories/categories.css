@@ -132,6 +132,24 @@
     padding-left: 1.5rem;
     font-weight: 400;
   }
+
+  /* Mọi dòng cao bằng nhau (bằng nút ⋯) để tính số dòng vừa một màn; tên đủ ở trang danh mục */
+  .category-item {
+    padding-block: 0;
+  }
+
+  .category-name,
+  .category-hidden {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Tên cha khi con đứng đầu trang: chữ mờ để tên con vẫn nổi */
+.category-parent-name {
+  color: var(--color-text-muted);
+  font-weight: 400;
 }
 
 .category-detail,

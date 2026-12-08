@@ -3,11 +3,17 @@ import { BackLink } from '../../../../shared/BackLink'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import { Pagination } from '../../../../shared/Pagination'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
+import { useRowsThatFitScreen } from '../../../../shared/useRowsThatFitScreen'
 import { newOrderPath, returnToParam } from '../../sales/salesPaths'
+import type { CategorySummary } from './categoriesApi'
 import { toCategoryRows, visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
 import { useCategories } from './useCategories'
 import './categories.css'
+
+const pageSearchParam = 'page'
+const rowsPerPageOnMobile = 50
 
 /** M10: danh mục cấp 1, các con thụt vào ngay dưới; ⋯ mở các việc với danh mục đó. */
 export function CategoriesPage() {
@@ -34,21 +40,7 @@ export function CategoriesPage() {
             void query.refetch()
           }}
         >
-          {(categories) => (
-            <>
-              {/* Tiêu đề cột chỉ có trên máy tính, như M11 (B3) */}
-              <div className="list-columns-header category-columns" aria-hidden="true">
-                <span>Danh mục</span>
-                <span>Hàng hoá đang bán</span>
-                <span>Trạng thái</span>
-              </div>
-              <ul className="category-list" aria-label="Danh sách danh mục">
-                {toCategoryRows(categories).map((row) => (
-                  <CategoryListItem key={row.category.id} row={row} />
-                ))}
-              </ul>
-            </>
-          )}
+          {(categories) => <CategoryList categories={categories} />}
         </ScreenStateView>
         {/* Nút chính cố định dưới màn trên điện thoại (8.3), góc phải trên cùng ở máy tính như M11 */}
         <Link
@@ -62,7 +54,57 @@ export function CategoriesPage() {
   )
 }
 
-function CategoryListItem({ row }: { row: CategoryRow }) {
+/** Chia trang như M11: máy tính vừa một màn, điện thoại 50 dòng; trang giữ trên đường dẫn để quay lại đúng chỗ. */
+function CategoryList({ categories }: { categories: readonly CategorySummary[] }) {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rows = toCategoryRows(categories)
+  const { rows: rowsPerPage, listRef } = useRowsThatFitScreen(rowsPerPageOnMobile)
+  const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage))
+  // Số lạ thì về trang gần nhất
+  const page = Math.min(Math.max(1, Number(searchParams.get(pageSearchParam)) || 1), totalPages)
+  const pageRows = rows.slice((page - 1) * rowsPerPage, page * rowsPerPage)
+
+  function changePage(nextPage: number) {
+    const next = new URLSearchParams(searchParams)
+    next.set(pageSearchParam, String(nextPage))
+    setSearchParams(next, { replace: true })
+  }
+
+  return (
+    <>
+      {/* Tiêu đề cột chỉ có trên máy tính, như M11 (B3) */}
+      <div className="list-columns-header category-columns" aria-hidden="true">
+        <span>Danh mục</span>
+        <span>Hàng hoá đang bán</span>
+        <span>Trạng thái</span>
+      </div>
+      <ul ref={listRef} className="category-list" aria-label="Danh sách danh mục">
+        {pageRows.map((row, index) => (
+          <CategoryListItem
+            key={row.category.id}
+            row={row}
+            // Con đứng đầu trang mà cha ở trang trước: ghi tên cha để biết con thuộc đâu
+            showsParentName={index === 0 && row.parent !== null}
+          />
+        ))}
+      </ul>
+      <Pagination
+        page={page}
+        pageSize={rowsPerPage}
+        totalItems={rows.length}
+        itemName="danh mục"
+        onChange={changePage}
+      />
+    </>
+  )
+}
+
+interface CategoryListItemProps {
+  row: CategoryRow
+  showsParentName: boolean
+}
+
+function CategoryListItem({ row, showsParentName }: CategoryListItemProps) {
   const { category } = row
   const visibility = visibilityOf(row)
 
@@ -75,6 +117,9 @@ function CategoryListItem({ row }: { row: CategoryRow }) {
           to={`../products?category=${String(category.id)}`}
           relative="path"
         >
+          {showsParentName && row.parent && (
+            <span className="category-parent-name">{row.parent.name} › </span>
+          )}
           {category.name}
         </Link>
         {/* Máy tính: tiêu đề cột đã nói "Hàng hoá đang bán", chỉ hiện số */}

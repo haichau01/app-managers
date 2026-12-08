@@ -67,6 +67,22 @@ describe('danh sách danh mục', () => {
     )
   })
 
+  it('chia trang 50 dòng trên điện thoại; con đầu trang ghi kèm tên cha', async () => {
+    const children = Array.from({ length: 50 }, (_, index) => ({
+      ...motorbike,
+      id: 100 + index,
+      name: `Con ${String(index + 1)}`,
+      sortOrder: index + 1,
+    }))
+    fakeApi({ [`GET ${listPath}`]: () => jsonResponse(200, [carWash, ...children]) })
+    renderApp('OWNER', '/categories?page=2')
+
+    const list = await screen.findByRole('list', { name: 'Danh sách danh mục' })
+    const items = within(list).getAllByRole('listitem')
+    expect(items).toHaveLength(1)
+    expect(items[0]?.querySelector('.category-name')).toHaveTextContent('Rửa xe › Con 50')
+  })
+
   it('bấm tên danh mục mở danh sách hàng hoá lọc danh mục đó (M10)', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories')
