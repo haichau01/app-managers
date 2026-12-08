@@ -482,11 +482,12 @@
     padding: 0.75rem 1rem;
   }
 
+  /* Tiêu đề cột rõ như chữ thường, gạch dưới để tách khỏi các hàng số (chủ tiệm thấy khó nhìn) */
   .cashbook-fund-head {
-    padding-block: 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-note);
-    font-weight: 600;
+    padding-block: 0.5rem;
+    border-bottom: 2px solid var(--color-border);
+    color: var(--color-text);
+    font-weight: 700;
   }
 
   .cashbook-fund-group {
