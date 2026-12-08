@@ -94,65 +94,78 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
     })
   }
 
+  const toggleAllLabel = isAllOpen ? 'Thu gọn tất cả' : 'Mở tất cả'
+
   return (
-    <div className="report-table-card">
-      {parentIds.length > 0 && (
-        <div className="report-table-actions">
-          <button
-            type="button"
-            className="filter-button"
-            onClick={() => {
-              setOpenIds(isAllOpen ? new Set() : new Set(parentIds))
-            }}
-          >
-            {isAllOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
-          </button>
-        </div>
-      )}
-      <div className="report-table-scroll">
-        <table className="report-table report-tree">
-          <thead>
-            <tr>
-              <SortHeader sortKey="name" label="Thư mục" isNumber={false} {...headerProps} />
-              <SortHeader sortKey="quantity" label="SL bán" {...headerProps} />
-              <SortHeader sortKey="netRevenue" label="DT thuần" {...headerProps} />
-              {context.showsProfit && (
-                <>
-                  <SortHeader sortKey="costAmount" label="Giá vốn" {...headerProps} />
-                  <SortHeader sortKey="grossProfit" label="Lợi nhuận gộp" {...headerProps} />
-                </>
-              )}
-            </tr>
-            {/* Dòng tổng ngay dưới tiêu đề cột; chỉ cộng thư mục cha (NT15) */}
-            <tr className="report-total">
-              <th scope="row">
-                <span className="report-tree-name">Tổng: {report.categoryCount}</span>
-              </th>
-              {/* Thanh 100% giữ số tiền dòng tổng thẳng cột với các dòng dưới */}
-              <CategoryFigureCells
-                figures={report}
-                totalRevenue={report.netRevenue}
-                showsProfit={context.showsProfit}
-              />
-            </tr>
-          </thead>
-          <tbody>
-            {sortedBy(report.rows, sort, (row) => row.name).map((row) => (
-              <CategoryRows
-                key={row.categoryId}
-                row={row}
-                totalRevenue={report.netRevenue}
-                context={context}
-                sort={sort}
-                isOpen={openIds.has(row.categoryId)}
-                onToggle={() => {
-                  toggle(row.categoryId)
-                }}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="report-table-scroll">
+      <table className="report-table report-tree">
+        <thead>
+          <tr>
+            <SortHeader
+              sortKey="name"
+              label="Thư mục"
+              isNumber={false}
+              {...headerProps}
+              // Cùng cột với mũi tên từng dòng: mũi tên đôi mở, thu gọn mọi thư mục có con
+              leading={
+                <span className="report-expand-slot">
+                  {parentIds.length > 0 && (
+                    <button
+                      type="button"
+                      className="report-expand"
+                      aria-expanded={isAllOpen}
+                      aria-label={toggleAllLabel}
+                      title={toggleAllLabel}
+                      onClick={() => {
+                        setOpenIds(isAllOpen ? new Set() : new Set(parentIds))
+                      }}
+                    >
+                      <StrokeIcon>
+                        <path d="M6 6l6 6-6 6M12 6l6 6-6 6" />
+                      </StrokeIcon>
+                    </button>
+                  )}
+                </span>
+              }
+            />
+            <SortHeader sortKey="quantity" label="SL bán" {...headerProps} />
+            <SortHeader sortKey="netRevenue" label="DT thuần" {...headerProps} />
+            {context.showsProfit && (
+              <>
+                <SortHeader sortKey="costAmount" label="Giá vốn" {...headerProps} />
+                <SortHeader sortKey="grossProfit" label="Lợi nhuận gộp" {...headerProps} />
+              </>
+            )}
+          </tr>
+          {/* Dòng tổng ngay dưới tiêu đề cột; chỉ cộng thư mục cha (NT15) */}
+          <tr className="report-total">
+            <th scope="row">
+              <span className="report-tree-name">Tổng: {report.categoryCount}</span>
+            </th>
+            {/* Thanh 100% giữ số tiền dòng tổng thẳng cột với các dòng dưới */}
+            <CategoryFigureCells
+              figures={report}
+              totalRevenue={report.netRevenue}
+              showsProfit={context.showsProfit}
+            />
+          </tr>
+        </thead>
+        <tbody>
+          {sortedBy(report.rows, sort, (row) => row.name).map((row) => (
+            <CategoryRows
+              key={row.categoryId}
+              row={row}
+              totalRevenue={report.netRevenue}
+              context={context}
+              sort={sort}
+              isOpen={openIds.has(row.categoryId)}
+              onToggle={() => {
+                toggle(row.categoryId)
+              }}
+            />
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }

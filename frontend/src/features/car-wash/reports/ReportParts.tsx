@@ -126,6 +126,8 @@ interface SortHeaderProps<TKey extends string> {
   current: { key: TKey; direction: SortDirection }
   onSort: (key: TKey, direction: SortDirection) => void
   isNumber?: boolean
+  /** Nút đứng trước tên cột trong cùng ô, như nút Mở tất cả của M15. */
+  leading?: ReactNode
 }
 
 /** Tiêu đề cột bấm để sắp xếp; bấm lần nữa thì đổi chiều. Cột số mặc định lớn trước. */
@@ -135,8 +137,21 @@ export function SortHeader<TKey extends string>({
   current,
   onSort,
   isNumber = true,
+  leading,
 }: SortHeaderProps<TKey>) {
   const isActive = current.key === sortKey
+  const sortButton = (
+    <button
+      type="button"
+      className="report-sort"
+      onClick={() => {
+        onSort(sortKey, nextDirectionOf(isActive, current.direction, isNumber))
+      }}
+    >
+      {label}
+      <span aria-hidden="true">{isActive ? arrowOf[current.direction] : ''}</span>
+    </button>
+  )
 
   return (
     <th
@@ -144,16 +159,14 @@ export function SortHeader<TKey extends string>({
       aria-sort={isActive ? ariaSortOf[current.direction] : 'none'}
       className={isNumber ? 'report-number' : undefined}
     >
-      <button
-        type="button"
-        className="report-sort"
-        onClick={() => {
-          onSort(sortKey, nextDirectionOf(isActive, current.direction, isNumber))
-        }}
-      >
-        {label}
-        <span aria-hidden="true">{isActive ? arrowOf[current.direction] : ''}</span>
-      </button>
+      {leading === undefined ? (
+        sortButton
+      ) : (
+        <span className="report-sort-with-leading">
+          {leading}
+          {sortButton}
+        </span>
+      )}
     </th>
   )
 }
