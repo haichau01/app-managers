@@ -15,9 +15,13 @@ services:
       # Tên miền Render cấp cho dịch vụ; khác tên này thì sửa ở trang Render
       - key: AllowedHosts
         value: app-managers-g2zc.onrender.com
-      # Proxy của Render không có IP cố định: tin dải mạng nội bộ để app thấy đúng https
+      # Proxy của Render không có IP cố định, và trên Render chỉ proxy đó gửi tới được app,
+      # nên tin mọi địa chỉ (cả IPv6, vì Kestrel nghe IPv6) để app thấy đúng https.
+      # App chỉ đọc chặng cuối, do Render tự thêm, nên người dùng không giả được.
       - key: ReverseProxy__TrustedNetworks__0
-        value: 10.0.0.0/8
+        value: 0.0.0.0/0
+      - key: ReverseProxy__TrustedNetworks__1
+        value: "::/0"
       # Host=...;Database=...;Username=app_managers_app;Password=...;SSL Mode=Require
       - key: ConnectionStrings__App
         sync: false
