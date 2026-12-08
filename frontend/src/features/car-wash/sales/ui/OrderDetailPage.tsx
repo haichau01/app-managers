@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
@@ -116,13 +116,28 @@ function StatusBanner({ order }: { order: OrderDetail }) {
   }
 }
 
+/** Nhãn bên trái, giá trị bên phải như các trang chi tiết khác (M11, M21). */
 function CustomerSection({ order }: { order: OrderDetail }) {
-  const details = [order.licensePlate, order.customerName, order.customerPhone].filter(Boolean)
+  const isWalkIn = !order.licensePlate && !order.customerName && !order.customerPhone
   return (
     <section className="order-section" aria-label="Khách">
       <h2 className="order-section-title">Khách</h2>
-      <p>{details.length === 0 ? 'Khách lẻ' : details.join(' · ')}</p>
+      <dl className="order-facts fact-rows">
+        {isWalkIn && <Fact label="Khách">Khách lẻ</Fact>}
+        {order.customerName && <Fact label="Tên khách">{order.customerName}</Fact>}
+        {order.licensePlate && <Fact label="Biển số">{order.licensePlate}</Fact>}
+        {order.customerPhone && <Fact label="Số điện thoại">{order.customerPhone}</Fact>}
+      </dl>
     </section>
+  )
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
   )
 }
 
@@ -272,28 +287,28 @@ function HistorySection({ order }: { order: OrderDetail }) {
   return (
     <section className="order-section" aria-label="Lịch sử">
       <h2 className="order-section-title">Lịch sử</h2>
-      <ul className="order-history">
-        <li>
-          Tạo lúc {formatDateTime(order.createdAt)} bởi {order.createdByName}
-        </li>
+      <dl className="order-facts fact-rows">
+        <Fact label="Tạo lúc">
+          {formatDateTime(order.createdAt)}, {order.createdByName}
+        </Fact>
         {order.completedAt && (
-          <li>
-            Thu tiền lúc {formatDateTime(order.completedAt)}
-            {order.collectedByName && ` bởi ${order.collectedByName}`}
-          </li>
+          <Fact label="Thu tiền lúc">
+            {formatDateTime(order.completedAt)}
+            {order.collectedByName && `, ${order.collectedByName}`}
+          </Fact>
         )}
         {order.cancelledAt && (
-          <li>
-            Huỷ lúc {formatDateTime(order.cancelledAt)}
-            {order.cancelledByName && ` bởi ${order.cancelledByName}`}
-          </li>
+          <Fact label="Huỷ lúc">
+            {formatDateTime(order.cancelledAt)}
+            {order.cancelledByName && `, ${order.cancelledByName}`}
+          </Fact>
         )}
         {order.recreatedFromOrderId !== null && (
-          <li>
-            Tạo lại từ <Link to={orderDetailPath(order.recreatedFromOrderId)}>đơn đã huỷ</Link>
-          </li>
+          <Fact label="Tạo lại từ">
+            <Link to={orderDetailPath(order.recreatedFromOrderId)}>Đơn đã huỷ</Link>
+          </Fact>
         )}
-      </ul>
+      </dl>
     </section>
   )
 }

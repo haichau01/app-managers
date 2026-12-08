@@ -143,8 +143,7 @@
 }
 
 .order-rows,
-.order-lines,
-.order-history {
+.order-lines {
   display: flex;
   flex-direction: column;
   gap: var(--touch-gap);
@@ -306,6 +305,32 @@
 
 .order-section p {
   margin: 0;
+}
+
+/* Điện thoại: nhãn bên trái, giá trị bên phải như chi tiết hàng hoá (M11); chữ to thì giá trị xuống dòng */
+.order-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.order-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.order-facts dt {
+  color: var(--color-text-muted);
+}
+
+.order-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .order-section-title {
