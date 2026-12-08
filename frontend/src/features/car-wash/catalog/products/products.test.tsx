@@ -415,7 +415,7 @@ describe('thêm hàng hoá', () => {
 function clickBackToProducts() {
   const backLink = screen
     .getAllByRole('link', { name: 'Hàng hoá' })
-    .find((link) => link.classList.contains('back-link'))
+    .find((link) => link.classList.contains('breadcrumb-link'))
   fireEvent.click(backLink ?? document.body)
 }
 

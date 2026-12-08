@@ -1,15 +1,14 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
-import { BackLink } from '../../../shared/BackLink'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { RequiredField } from '../../../shared/form/RequiredField'
-import { PageHeading } from '../../../shared/PageHeading'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -44,8 +43,11 @@ export function CollectDebtPage() {
 
   return (
     <div className="collect-debt-page">
-      <BackLink to={backPath} label={fromOrderId === null ? 'Khách hàng' : 'Đơn hàng'} />
-      <PageHeading title="Thu nợ" />
+      <BreadcrumbHeading
+        to={backPath}
+        parentLabel={fromOrderId === null ? 'Khách hàng' : 'Đơn hàng'}
+        title="Thu nợ"
+      />
       <ScreenStateView
         state={combineScreenStates(
           queryScreenState(customerQuery),

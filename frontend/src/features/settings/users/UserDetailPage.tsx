@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { Link } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
-import { PageHeading } from '../../../shared/PageHeading'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
@@ -17,12 +16,11 @@ import { useRefreshUsers } from './useUsers'
 export function UserDetailPage() {
   const { state, retry } = useUserFromRoute()
   // Tiêu đề có họ tên để trình đọc màn hình và tên tab nói đang xem ai
-  const title = state.kind === 'ready' ? `Người dùng: ${state.data.fullName}` : 'Người dùng'
+  const title = state.kind === 'ready' ? state.data.fullName : undefined
 
   return (
     <>
-      <BackLink to=".." label="Người dùng" />
-      <PageHeading title={title} />
+      <BreadcrumbHeading to=".." parentLabel="Người dùng" title={title} />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {(user) => <UserDetail user={user} />}
       </ScreenStateView>

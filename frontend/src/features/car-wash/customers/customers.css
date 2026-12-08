@@ -225,47 +225,9 @@
   margin: 0;
 }
 
-/* Tiêu đề dạng đường dẫn "Khách hàng › Chị Lan": cùng cỡ chữ để đọc liền một câu; tên dài thì xuống dòng */
-.customer-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.25rem;
-  font-size: var(--font-size-title);
-}
-
-.customer-title h1 {
-  margin: 0;
-}
-
-.customer-title-separator {
-  /* Liên kết bên trái đã có 0,5rem lề trong; thêm bên phải cho dấu › cách đều hai bên */
-  margin-right: 0.5rem;
-  color: var(--color-text-muted);
-}
-
-/* "Khách hàng" là liên kết chữ xanh, không khối nền để tên khách vẫn nổi nhất.
-   Vùng bấm 48 px (8.3); lề âm để chữ thẳng mép với nội dung bên dưới */
-.customer-back-button {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  margin-left: -0.5rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius);
-  color: var(--color-primary);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.customer-back-button:hover {
-  background: var(--color-primary-soft);
-}
-
-/* Đang tải hoặc lỗi: nút đứng một mình, giữ cỡ chữ như lúc có tiêu đề */
-.customers-page > .customer-back-button {
-  align-self: flex-start;
-  font-size: var(--font-size-title);
+/* Trang đã cách các khối bằng gap, không cần thêm lề dưới tiêu đề */
+.customers-page > .breadcrumb-heading {
+  margin-bottom: 0;
 }
 
 /* Thẻ thông tin khách: thông tin ở trên, hàng nút ở dưới cách bằng đường kẻ */

@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../../shared/BackLink'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../../shared/PageHeading'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
@@ -25,8 +24,7 @@ export function CategoryRenamePage() {
 
   return (
     <>
-      <BackLink to=".." label="Danh mục" />
-      <PageHeading title="Đổi tên danh mục" />
+      <BreadcrumbHeading to=".." parentLabel="Danh mục" title="Đổi tên danh mục" />
       <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
         {({ row }) => <RenameForm category={row.category} />}
       </ScreenStateView>

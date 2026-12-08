@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../../shared/BackLink'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../../shared/PageHeading'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
@@ -27,8 +26,7 @@ export function CategoryMovePage() {
 
   return (
     <>
-      <BackLink to=".." label="Danh mục" />
-      <PageHeading title="Chuyển danh mục cha" />
+      <BreadcrumbHeading to=".." parentLabel="Danh mục" title="Chuyển danh mục cha" />
       <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
         {(categoryOnRoute) =>
           // M10: danh mục đang có con không đặt làm con của danh mục khác, nếu không con của nó thành cấp 3

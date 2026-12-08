@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../../shared/BackLink'
-import { PageHeading } from '../../../../shared/PageHeading'
 import { combineScreenStates } from '../../../../shared/screen-state/combineScreenStates'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
@@ -32,8 +31,7 @@ export function ProductEditPage() {
 
   return (
     <>
-      <BackLink to=".." label="Hàng hoá" />
-      <PageHeading title="Sửa hàng hoá" />
+      <BreadcrumbHeading to=".." parentLabel="Hàng hoá" title="Sửa hàng hoá" />
       <ScreenStateView
         state={state}
         emptyMessage={productNotFoundMessage}

@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
@@ -32,7 +31,9 @@ export function StockDocumentDetailPage() {
   const documentQuery = useStockDocument(stockDocumentId)
   return (
     <div className="inventory-page">
-      <BackLink to={inventoryPath} label="Tồn kho" />
+      {documentQuery.data === undefined && (
+        <BreadcrumbHeading to={inventoryPath} parentLabel="Tồn kho" />
+      )}
       <ScreenStateView
         state={queryScreenState(documentQuery)}
         emptyMessage=""
@@ -52,7 +53,11 @@ function StockDocumentView({ document }: { document: StockDocumentDetail }) {
   const isPurchase = document.kind === 'PURCHASE'
   return (
     <>
-      <PageHeading title={`Phiếu ${document.code}`} />
+      <BreadcrumbHeading
+        to={inventoryPath}
+        parentLabel="Tồn kho"
+        title={`Phiếu ${document.code}`}
+      />
       {isCancelled && (
         <p className="inventory-warning" role="status">
           Phiếu đã huỷ. Số lượng và giá của phiếu không còn tính vào kho.

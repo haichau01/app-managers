@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
-import { PageHeading } from '../../../shared/PageHeading'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
@@ -28,8 +27,11 @@ export function UserEditPage() {
 
   return (
     <>
-      <BackLink to=".." label={state.kind === 'ready' ? state.data.fullName : 'Người dùng'} />
-      <PageHeading title="Sửa người dùng" />
+      <BreadcrumbHeading
+        to=".."
+        parentLabel={state.kind === 'ready' ? state.data.fullName : 'Người dùng'}
+        title="Sửa người dùng"
+      />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {(user) => <UserEditForm user={user} />}
       </ScreenStateView>

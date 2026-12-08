@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../../auth/session'
-import { BackLink } from '../../../../shared/BackLink'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { formatDateTime } from '../../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../../shared/PageHeading'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
@@ -31,7 +30,9 @@ export function OrderDetailPage() {
 
   return (
     <div className="order-detail-page">
-      <BackLink to={ordersPath} label="Đơn hàng" />
+      {orderQuery.data === undefined && (
+        <BreadcrumbHeading to={ordersPath} parentLabel="Đơn hàng" />
+      )}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -55,7 +56,11 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
 
   return (
     <>
-      <PageHeading title={order.invoiceCode ?? order.orderCode} />
+      <BreadcrumbHeading
+        to={ordersPath}
+        parentLabel="Đơn hàng"
+        title={order.invoiceCode ?? order.orderCode}
+      />
       <StatusBanner order={order} />
       <div className="order-detail-columns">
         <div className="order-detail-column">

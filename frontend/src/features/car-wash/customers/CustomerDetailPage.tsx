@@ -8,7 +8,7 @@ import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { formatDate, formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
@@ -39,7 +39,7 @@ export function CustomerDetailPage() {
   return (
     <div className="customers-page">
       {/* Đang tải hoặc lỗi chưa có tên khách, vẫn cần đường quay lại */}
-      {customerQuery.data === undefined && <BackToCustomersButton />}
+      {customerQuery.data === undefined && <BreadcrumbHeading to=".." parentLabel="Khách hàng" />}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -53,14 +53,6 @@ export function CustomerDetailPage() {
         {(customer) => <CustomerView customer={customer} />}
       </ScreenStateView>
     </div>
-  )
-}
-
-function BackToCustomersButton() {
-  return (
-    <Link className="customer-back-button" to=".." relative="path">
-      Khách hàng
-    </Link>
   )
 }
 
@@ -80,14 +72,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
 
   return (
     <>
-      {/* Đường dẫn làm tiêu đề: bấm "Khách hàng" để quay lại danh sách */}
-      <div className="customer-title">
-        <BackToCustomersButton />
-        <span className="customer-title-separator" aria-hidden="true">
-          ›
-        </span>
-        <PageHeading title={customer.name} />
-      </div>
+      <BreadcrumbHeading to=".." parentLabel="Khách hàng" title={customer.name} />
       <CustomerLabels customer={customer} />
       {/* Thông tin và các nút gom trong một thẻ để không trôi giữa nền trang */}
       <section className="customer-card" aria-label="Thông tin khách">

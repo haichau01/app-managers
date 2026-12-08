@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
-import { PageHeading } from '../../../shared/PageHeading'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageForCode, errorMessageOf } from '../../../shared/api/errorMessages'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
@@ -113,8 +112,7 @@ export function UserCreatePage() {
 
   return (
     <>
-      <BackLink to=".." label="Người dùng" />
-      <PageHeading title="Thêm người dùng" />
+      <BreadcrumbHeading to=".." parentLabel="Người dùng" title="Thêm người dùng" />
       <form className="form" noValidate onSubmit={handleSubmit}>
         <UserProfileFields
           idPrefix="new-user"

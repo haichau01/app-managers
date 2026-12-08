@@ -1,10 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../../shared/BackLink'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../../shared/PageHeading'
 import { useFieldErrors } from '../../../../shared/form/useFieldErrors'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -24,8 +23,7 @@ export function CategoryCreatePage() {
 
   return (
     <>
-      <BackLink to=".." label="Danh mục" />
-      <PageHeading title="Thêm danh mục" />
+      <BreadcrumbHeading to=".." parentLabel="Danh mục" title="Thêm danh mục" />
       {/* Cần danh sách để chọn danh mục cha */}
       <ScreenStateView
         state={queryScreenState(query)}

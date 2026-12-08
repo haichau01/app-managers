@@ -108,6 +108,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - M10 chia trang như M11: máy tính vừa một màn (dòng cao bằng nhau, tên dài cắt bằng "…"), điện thoại 50 dòng; trang giữ trên đường dẫn. Con đứng đầu trang ghi "Cha › Con". Chưa xem bằng trình duyệt
 - M10 con nối với cha bằng đường kẻ kiểu cây (└), cả thẻ con thụt vào trên điện thoại và máy tính; máy tính cột số và trạng thái rộng cố định để vẫn thẳng hàng. Chưa xem bằng trình duyệt
 - M11 trang chi tiết hàng hoá chia ba thẻ Thông tin, Giá, Tồn kho như thẻ khách hàng M22; nhãn trái, giá trị phải; nút bật, tắt theo dõi tồn kho nằm trong thẻ Tồn kho. Chưa xem bằng trình duyệt
+- Tiêu đề dạng đường dẫn "Trang cha › Trang này" như M22 (component chung `BreadcrumbHeading`) thay cho nút ‹ quay lại và tiêu đề riêng ở các trang chi tiết, thêm, sửa: hàng hoá, danh mục, phiếu quỹ, phiếu kho, lịch sử nhập xuất, đơn hàng, thanh toán, thu nợ, chờ đồng bộ, người dùng. Trang chi tiết bỏ phần lặp "Hàng hoá:", "Danh mục:", "Người dùng:" trước tên. Giữ nút ‹ ở Cài đặt, Danh mục mở từ đơn, Giỏ hàng (trang không có tiêu đề hiện). Chưa xem bằng trình duyệt
 - File xuất M15 không lặp số: thư mục có con chỉ xuất các con và dòng "Trực tiếp", không xuất dòng cha (tài liệu 1.30, mục 10.5)
 
 ### 07/12/2026

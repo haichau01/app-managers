@@ -1,19 +1,18 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { quantityDifference } from '../../../calculations/quantity'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
-import { BackLink } from '../../../shared/BackLink'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { selectAllOnFocus } from '../../../shared/form/selectAllOnFocus'
-import { PageHeading } from '../../../shared/PageHeading'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -76,8 +75,7 @@ export function NewStockDocumentPage() {
 
   return (
     <div className="inventory-page">
-      <BackLink to={inventoryPath} label="Tồn kho" />
-      <PageHeading title="Phiếu kho" />
+      <BreadcrumbHeading to={inventoryPath} parentLabel="Tồn kho" title="Phiếu kho" />
       <ScreenStateView
         state={state}
         emptyMessage=""

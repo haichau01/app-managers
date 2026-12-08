@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { formatDateTime } from '../../../shared/format/dateTime'
-import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
@@ -20,7 +19,9 @@ export function FundEntryDetailPage() {
   const entryQuery = useFundEntry(fundEntryId)
   return (
     <div className="cashbook-form-page">
-      <BackLink to={cashbookPath} label="Sổ quỹ" />
+      {entryQuery.data === undefined && (
+        <BreadcrumbHeading to={cashbookPath} parentLabel="Sổ quỹ" />
+      )}
       <ScreenStateView
         state={queryScreenState(entryQuery)}
         emptyMessage=""
@@ -39,7 +40,7 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
   const isCancelled = entry.status === 'CANCELLED'
   return (
     <>
-      <PageHeading title={`Phiếu ${entry.code}`} />
+      <BreadcrumbHeading to={cashbookPath} parentLabel="Sổ quỹ" title={`Phiếu ${entry.code}`} />
       {isCancelled && (
         <p className="cashbook-warning" role="status">
           Phiếu đã huỷ. Tiền của phiếu không còn tính vào quỹ.

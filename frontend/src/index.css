@@ -235,6 +235,45 @@ select.text-input {
   line-height: 1;
 }
 
+/* Tiêu đề dạng đường dẫn "Khách hàng › Chị Lan" (BreadcrumbHeading): cùng cỡ chữ để đọc liền một câu;
+   tên dài thì xuống dòng. Lề dưới bằng lề của h1 thường */
+.breadcrumb-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: var(--font-size-title);
+}
+
+.breadcrumb-heading h1 {
+  margin: 0;
+}
+
+.breadcrumb-separator {
+  /* Liên kết bên trái đã có 0,5rem lề trong; thêm bên phải cho dấu › cách đều hai bên */
+  margin-right: 0.5rem;
+  color: var(--color-text-muted);
+}
+
+/* Tên trang cha là liên kết chữ xanh, không khối nền để tên trang này vẫn nổi nhất.
+   Vùng bấm 48 px (8.3); lề âm để chữ thẳng mép với nội dung bên dưới */
+.breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  margin-left: -0.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius);
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.breadcrumb-link:hover {
+  background: var(--color-primary-soft);
+}
+
 /* Thanh chuyển trang: điện thoại câu "Đang xem" ở trên, nút ở dưới; máy tính câu bên trái, nút bên phải */
 .pagination {
   display: flex;

@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useSession } from '../../auth/session'
-import { BackLink } from '../../../shared/BackLink'
-import { PageHeading } from '../../../shared/PageHeading'
 import { ordersPath } from '../sales/salesPaths'
 import { DeviceOrdersTab } from './DeviceOrdersTab'
 import { pendingOrderCountQueryKey, offlineSyncApi } from './offlineSyncApi'
@@ -26,8 +25,7 @@ export function SyncPage() {
   return (
     <div className="sync-page">
       {/* Mở từ Đơn hàng (nút Chờ đồng bộ): có đường quay lại như các trang khác (C19) */}
-      <BackLink to={ordersPath} label="Đơn hàng" />
-      <PageHeading title="Chờ đồng bộ" />
+      <BreadcrumbHeading to={ordersPath} parentLabel="Đơn hàng" title="Chờ đồng bộ" />
       {isOwner && (
         <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn chờ">
           <button

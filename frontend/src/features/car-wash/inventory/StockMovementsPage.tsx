@@ -1,8 +1,7 @@
 import { Link } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
 import { formatDateTime } from '../../../shared/format/dateTime'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { formatDecimal } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -34,8 +33,7 @@ export function StockMovementsPage() {
 
   return (
     <div className="inventory-page">
-      <BackLink to={inventoryPath} label="Tồn kho" />
-      <PageHeading title={title} />
+      <BreadcrumbHeading to={inventoryPath} parentLabel="Tồn kho" title={title} />
       <ScreenStateView
         state={productState}
         emptyMessage={productNotFoundMessage}

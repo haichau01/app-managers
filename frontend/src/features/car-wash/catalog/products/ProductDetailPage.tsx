@@ -1,12 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useId, type ReactNode } from 'react'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { Link, useNavigate } from 'react-router'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
-import { BackLink } from '../../../../shared/BackLink'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../../shared/PageHeading'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
@@ -28,12 +27,11 @@ export function ProductDetailPage() {
   const query = useProductFromRoute()
   const state = queryScreenState(query)
   // Tiêu đề có tên để trình đọc màn hình và tên tab nói đang xem hàng hoá nào
-  const title = state.kind === 'ready' ? `Hàng hoá: ${state.data.name}` : 'Hàng hoá'
+  const title = state.kind === 'ready' ? state.data.name : undefined
 
   return (
     <>
-      <BackLink to=".." label="Hàng hoá" />
-      <PageHeading title={title} />
+      <BreadcrumbHeading to=".." parentLabel="Hàng hoá" title={title} />
       <ScreenStateView
         state={state}
         emptyMessage={productNotFoundMessage}

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { ApiError } from '../../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
-import { BackLink } from '../../../../shared/BackLink'
+import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { MoneyInput } from '../../../../shared/form/MoneyInput'
 import { formatTime } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
@@ -70,8 +70,7 @@ export function CheckoutPage() {
     // Vẫn có tiêu đề và nút quay lại như các trang khác (C8)
     return (
       <div className="checkout-page">
-        <BackLink to={cartPath} label="Giỏ hàng" />
-        <PageHeading title="Thanh toán" />
+        <BreadcrumbHeading to={cartPath} parentLabel="Giỏ hàng" title="Thanh toán" />
         <div className="screen-state">
           <p>Đơn chưa có hàng hoặc còn dòng chưa đúng.</p>
           <Link className="button" to={newOrderPath}>
@@ -84,8 +83,12 @@ export function CheckoutPage() {
 
   return (
     <div className="checkout-page">
-      {!isPaymentInFlight && <BackLink to={cartPath} label="Giỏ hàng" />}
-      <PageHeading title="Thanh toán" />
+      {/* Đang gửi thanh toán thì không cho quay lại giỏ hàng */}
+      {isPaymentInFlight ? (
+        <PageHeading title="Thanh toán" />
+      ) : (
+        <BreadcrumbHeading to={cartPath} parentLabel="Giỏ hàng" title="Thanh toán" />
+      )}
       <div className="checkout-amount-due">
         <span>KHÁCH PHẢI TRẢ</span>
         <strong className="amount">{formatMoney(pricing.price.amountDue)}</strong>

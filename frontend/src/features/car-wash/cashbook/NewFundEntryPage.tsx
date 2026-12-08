@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { showFieldErrorsInForm } from '../../../shared/form/showFieldErrorsInForm'
 import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
-import { BackLink } from '../../../shared/BackLink'
 import {
   formatDate,
   instantOfVietnamDateTimeInput,
@@ -16,7 +16,6 @@ import { formatMoney } from '../../../shared/format/money'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
-import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import {
@@ -52,8 +51,7 @@ export function NewFundEntryPage() {
   const balancesQuery = useBalances(today, today)
   return (
     <div className="cashbook-form-page">
-      <BackLink to={cashbookPath} label="Sổ quỹ" />
-      <PageHeading title="Tạo phiếu" />
+      <BreadcrumbHeading to={cashbookPath} parentLabel="Sổ quỹ" title="Tạo phiếu" />
       <ScreenStateView
         state={queryScreenState(balancesQuery)}
         emptyMessage=""

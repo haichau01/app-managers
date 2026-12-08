@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
-import { PageHeading } from '../../../shared/PageHeading'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageForCode, errorMessageOf } from '../../../shared/api/errorMessages'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
@@ -36,8 +35,11 @@ export function UserResetPasswordPage() {
 
   return (
     <>
-      <BackLink to=".." label={state.kind === 'ready' ? state.data.fullName : 'Người dùng'} />
-      <PageHeading title="Đặt lại mật khẩu" />
+      <BreadcrumbHeading
+        to=".."
+        parentLabel={state.kind === 'ready' ? state.data.fullName : 'Người dùng'}
+        title="Đặt lại mật khẩu"
+      />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {/* T29: gõ thẳng đường dẫn của chính mình thì chỉ đường, không hiện form để máy chủ từ chối */}
         {(user) =>
