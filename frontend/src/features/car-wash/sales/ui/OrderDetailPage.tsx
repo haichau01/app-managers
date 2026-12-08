@@ -69,11 +69,16 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
         </div>
         <div className="order-detail-column">
           <TotalsSection order={order} />
-          <PaymentsSection order={order} />
-          {isOwner && order.status !== 'DRAFT' && <FundEntriesSection orderId={order.id} />}
-          <HistorySection order={order} />
-          <DebtCollectionLink order={order} />
-          <OrderActions order={order} isOwner={isOwner} onCancel={setCancelMode} />
+          <div className="order-detail-scroll">
+            <PaymentsSection order={order} />
+            {isOwner && order.status !== 'DRAFT' && <FundEntriesSection orderId={order.id} />}
+            <HistorySection order={order} />
+          </div>
+          {/* Nút luôn thấy ở cuối màn, không phải cuộn xuống (như giỏ hàng M03) */}
+          <div className="order-detail-actions">
+            <DebtCollectionLink order={order} />
+            <OrderActions order={order} isOwner={isOwner} onCancel={setCancelMode} />
+          </div>
         </div>
       </div>
       {cancelMode !== null && (

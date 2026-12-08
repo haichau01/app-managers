@@ -116,6 +116,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 - M06 Thanh toán trên máy tính (từ 1200 px): hai cột như tài liệu, tóm tắt đơn chỉ xem (mã đơn, khách, dòng hàng, tổng, giảm cả đơn) bên trái, số phải trả và các khoản bên phải; điện thoại giữ một cột. Chưa xem bằng trình duyệt
 - Máy tính: chi tiết danh mục và form thêm, sửa hàng hoá cũng rộng bằng menu ngang như các trang khác. Chưa xem bằng trình duyệt
 - M03 trên máy tính: giỏ hàng bên phải cao vừa màn; tổng, Khách phải trả, Lưu tạm, Thanh toán luôn thấy; chỉ các dòng hàng cuộn, ẩn thanh cuộn theo yêu cầu chủ tiệm. Chưa xem bằng trình duyệt
+- M09 chi tiết đơn: nút (Thu nợ, Mở đơn, Huỷ và tạo lại, Huỷ đơn) luôn thấy cuối màn. Máy tính: cột phải cao vừa màn như giỏ M03, tổng tiền và nút cố định, khoản thanh toán, phiếu quỹ, lịch sử cuộn. Điện thoại: khối nút dính dưới, trên menu dưới. Chưa xem bằng trình duyệt
 
 ### 07/12/2026
 

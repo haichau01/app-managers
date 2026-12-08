@@ -286,11 +286,62 @@
   }
 }
 
-.order-detail-column {
+.order-detail-column,
+.order-detail-scroll,
+.order-detail-actions {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+}
+
+.order-detail-actions:empty {
+  display: none;
+}
+
+/* Điện thoại: nút dính dưới màn, ngay trên menu dưới (8.3). Bỏ khung cột để nút dính suốt cả trang */
+@media (max-width: 74.99rem) {
+  .order-detail-column {
+    display: contents;
+  }
+
+  .order-detail-actions {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-space) + 0.5rem);
+    z-index: 1;
+    background: var(--color-page);
+    box-shadow: 0 0 0 0.5rem var(--color-page);
+  }
+
+  /* Tab bằng bàn phím: phần tử đang focus không nằm dưới khối nút (WCAG 2.4.11) */
+  html:has(.order-detail-actions:not(:empty)) {
+    scroll-padding-bottom: calc(var(--bottom-nav-space) + 10rem);
+  }
+}
+
+/* Máy tính: cột phải cao vừa màn; tổng tiền và nút luôn thấy, chỉ phần giữa cuộn (như giỏ hàng M03) */
+@media (min-width: 75rem) {
+  .order-detail-column:last-child {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .order-detail-column:last-child > * {
+    flex-shrink: 0;
+  }
+
+  .order-detail-column:last-child > .order-detail-scroll {
+    flex-shrink: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* Ẩn thanh cuộn như giỏ hàng M03; vẫn cuộn bằng chuột, chạm, phím */
+    scrollbar-width: none;
+  }
+
+  .order-detail-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .order-section {
