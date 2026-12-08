@@ -85,6 +85,7 @@ Cập nhật lần cuối: 08/12/2026. Mục mới nhất ghi ở trên.
 ### 08/12/2026
 
 - Chủ tiệm trả lời Q1–Q3 (tài liệu 1.29): nút Tạo đơn màu cam ở mọi nơi, máy tính bỏ nút lớn ở M02; đổi "sản phẩm" thành "hàng hoá" trong tài liệu và giao diện; menu dưới có biểu tượng, nhãn "Tài khoản"
+- M13 Chi tiết quỹ: bỏ chữ tiêu đề và nút quay lại "Sổ quỹ" (tiêu đề vẫn còn cho trình đọc màn hình); nút "Thêm, sửa tài khoản" lên thanh trên cùng cạnh Kỳ và Xuất, máy tính dồn phải, điện thoại hẹp xuống dòng
 - Máy tính: mọi trang (form, chi tiết, cài đặt như Hình thức thanh toán, Thông tin tiệm, Tài khoản và quỹ, chi tiết khách) rộng bằng menu ngang, không còn chừa nửa phải trống; số tiền ở bảng nhãn đứng sát nhãn. M08: nút Chờ đồng bộ ở bên phải ô tìm, như nút Thêm ở M11
 - Sửa giao diện đợt 1–3: nhật ký M20 có chữ cho mọi việc và trường (C15); M18 không lặp tên lựa chọn; thanh đơn M03 ẩn khi trống; nút Chờ đồng bộ ghi "Đã đồng bộ hết ✓" khi không còn đơn; số lượng M23 tô màu như tiền; dải M09 ghi "từ đơn DH..."; hàng 2–4 nút luôn một hàng chia đều (A1); mọi ô chọn cùng mũi tên (A5); Xuất cạnh thẻ tổng (A3); M23 một nút bật tắt "Chỉ hàng hết hoặc âm" (A4); dòng báo cáo, thư mục bấm được cả dòng, không gạch chân (A6); trang Thêm có biểu tượng, ›, Đăng xuất đỏ tách riêng (C18); sửa hai chỗ CSS bị luật gốc đè (M02, dải ngoại tuyến)
 - Sửa giao diện xong đợt 4–6 của [rà soát giao diện](2026-12-07-ra-soat-giao-dien.md#f-kết-quả-sửa-0708122026), mỗi việc một commit, đã xem lại bằng ảnh chụp trên bộ thử:

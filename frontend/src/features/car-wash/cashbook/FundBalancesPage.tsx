@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { BackLink } from '../../../shared/BackLink'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
@@ -40,9 +39,9 @@ export function FundBalancesPage() {
 
   return (
     <div className="cashbook-page cashbook-funds-page">
-      <BackLink to={`${cashbookPath}?${periodSearch(period)}`} label="Sổ quỹ" />
-      <PageHeading title="Chi tiết quỹ" />
-      <div className="cashbook-toolbar">
+      {/* Tiêu đề chỉ cho trình đọc màn hình; trang mở từ menu Sổ quỹ nên không cần nút quay lại */}
+      <PageHeading title="Chi tiết quỹ" className="visually-hidden" />
+      <div className="cashbook-toolbar cashbook-funds-toolbar">
         <PeriodPicker
           period={period}
           today={today}
@@ -58,6 +57,9 @@ export function FundBalancesPage() {
           }}
         />
         <FundReportExportButton period={period} />
+        <Link className="button cashbook-funds-accounts" to={fundsSettingsPath}>
+          Thêm, sửa tài khoản
+        </Link>
       </div>
       <ScreenStateView
         state={queryScreenState(balancesQuery)}
@@ -68,9 +70,6 @@ export function FundBalancesPage() {
       >
         {(balances) => <FundBalanceList balances={balances} period={period} />}
       </ScreenStateView>
-      <Link className="button full-width" to={fundsSettingsPath}>
-        Thêm, sửa tài khoản
-      </Link>
     </div>
   )
 }

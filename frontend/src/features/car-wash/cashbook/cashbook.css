@@ -441,6 +441,15 @@
   gap: var(--touch-gap);
 }
 
+/* M13: thêm nút tài khoản nên cho xuống dòng ở 360 px; máy tính dồn nút về bên phải */
+.cashbook-funds-toolbar {
+  flex-wrap: wrap;
+}
+
+.cashbook-funds-accounts {
+  margin-inline-start: auto;
+}
+
 .cashbook-toolbar > .period-button {
   min-width: 0;
   padding-inline: 0.75rem;
