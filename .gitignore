@@ -73,3 +73,8 @@ Desktop.ini
 /image-thamchieu/
 /video-mota/
 .neon
+
+# Tài liệu, ghi chép và cấu hình Claude: chỉ giữ trên máy
+work/
+tai-lieu-thiet-ke/
+.claude/
