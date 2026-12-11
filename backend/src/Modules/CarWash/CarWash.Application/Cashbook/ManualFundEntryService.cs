@@ -1,4 +1,5 @@
 using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Common;
 using CarWash.Application.Abstractions;
 using CarWash.Application.Common;
 using CarWash.Domain.Cashbook;
