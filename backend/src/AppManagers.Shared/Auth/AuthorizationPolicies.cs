@@ -1,3 +1,5 @@
+using AppManagers.Shared.Auth.Domain;
+
 namespace AppManagers.Shared.Auth;
 
 /// <summary>
@@ -9,6 +11,15 @@ public static class AuthorizationPolicies
     /// <summary>Phần riêng của chủ tiệm.</summary>
     public const string Owner = "Owner";
 
+    /// <summary>
+    /// Mọi API rửa xe: chỉ vai trò của tiệm. Đặt một lần cho cả nhóm /api/car-wash, để vai trò của module khác
+    /// (quản lý khu trọ) không gọi được API rửa xe (kế hoạch module phòng trọ, L4).
+    /// </summary>
+    public const string CarWashUsers = "CarWashUsers";
+
     /// <summary>Giá trị claim vai trò của chủ tiệm, để module kiểm tra quyền theo dữ liệu (Host ghi claim theo UserRole).</summary>
-    public const string OwnerRole = "Owner";
+    public const string OwnerRole = nameof(UserRole.Owner);
+
+    /// <summary>Giá trị claim vai trò của thu ngân.</summary>
+    public const string CashierRole = nameof(UserRole.Cashier);
 }

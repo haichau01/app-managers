@@ -125,6 +125,16 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     public void OnlyListedApiRoutesAreOwnerOnly() =>
         Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(IsOwnerOnly)));
 
+    // Endpoint rửa xe thêm sau cũng nằm trong nhóm, nên không quên được chính sách (L4)
+    [Fact]
+    public void EveryCarWashApiRouteRequiresCarWashUsers()
+    {
+        var carWashRoutes = ApiRoutes(_ => true).Where(IsCarWashRoute).ToList();
+
+        Assert.NotEmpty(carWashRoutes);
+        Assert.Equal(Sorted(carWashRoutes), Sorted(ApiRoutes(RequiresCarWashUsers).Where(IsCarWashRoute)));
+    }
+
     [Fact]
     public void EveryApiRouteIsInExactlyOneList()
     {
@@ -136,6 +146,11 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
 
     private static bool IsOwnerOnly(RouteEndpoint endpoint) =>
         endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(authorize => authorize.Policy == "Owner");
+
+    private static bool RequiresCarWashUsers(RouteEndpoint endpoint) =>
+        endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(authorize => authorize.Policy == "CarWashUsers");
+
+    private static bool IsCarWashRoute(string route) => route.Contains(" /api/car-wash/", StringComparison.Ordinal);
 
     private IEnumerable<string> ApiRoutes(Func<RouteEndpoint, bool> predicate) =>
         factory.Services.GetRequiredService<EndpointDataSource>().Endpoints

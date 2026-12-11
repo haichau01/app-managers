@@ -1,3 +1,4 @@
+using AppManagers.Shared.Auth;
 using CarWash.Api.Cashbook;
 using CarWash.Api.Catalog;
 using CarWash.Api.Exports;
@@ -15,7 +16,7 @@ public static class CarWashEndpoints
 {
     public static IEndpointRouteBuilder MapCarWashEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var carWash = endpoints.MapGroup("/api/car-wash");
+        var carWash = endpoints.MapGroup("/api/car-wash").RequireAuthorization(AuthorizationPolicies.CarWashUsers);
         carWash.MapCategoryEndpoints();
         carWash.MapProductEndpoints();
         carWash.MapFundEndpoints();
