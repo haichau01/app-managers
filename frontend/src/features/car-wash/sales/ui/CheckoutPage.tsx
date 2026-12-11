@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
+import { canManageCarWash } from '../../../auth/userRole'
 import { ApiError } from '../../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
@@ -387,7 +388,7 @@ function ReceivingAccountField({ part, options, onChange }: ReceivingAccountFiel
     return (
       <div className="form-error" role="alert">
         <p>Chưa có tài khoản nhận tiền.</p>
-        {user.role === 'OWNER' && (
+        {canManageCarWash(user.role) && (
           <Link className="button" to={fundsSettingsPath}>
             Thêm tài khoản
           </Link>

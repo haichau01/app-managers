@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSession } from '../../auth/session'
+import { canManageCarWash } from '../../auth/userRole'
 import { settingsApi } from '../../settings/settingsApi'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
@@ -25,7 +26,7 @@ const ownerPresets: readonly { preset: PeriodPreset; label: string }[] = [
 /** M02: xem nhanh doanh thu và vào việc (F35), cả hai vai trò. Số hôm nay khớp M08 vì máy chủ dùng cùng truy vấn. */
 export function OverviewPage() {
   const { user } = useSession()
-  const isOwner = user.role === 'OWNER'
+  const isOwner = canManageCarWash(user.role)
   const today = vietnamDateOf(new Date())
   const [preset, setPreset] = useState<PeriodPreset>('TODAY')
   const period = presetPeriod(preset, today)

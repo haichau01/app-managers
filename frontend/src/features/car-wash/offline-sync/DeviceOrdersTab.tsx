@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { CurrentUser } from '../../auth/authApi'
 import { useSession } from '../../auth/session'
+import { canManageCarWash } from '../../auth/userRole'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
@@ -167,7 +168,9 @@ function DeviceOrderSummary({ order }: { order: OfflineOrder }) {
 
 // Đơn có ghi nợ chưa rõ kết quả đi lại bằng thanh toán thường của người bán, không gửi hộ vào đơn chờ (mục 4.10)
 function canSendOnBehalf(user: CurrentUser, order: OfflineOrder): boolean {
-  return user.role === 'OWNER' && order.sellerId !== user.userId && order.kind === 'OFFLINE_SALE'
+  return (
+    canManageCarWash(user.role) && order.sellerId !== user.userId && order.kind === 'OFFLINE_SALE'
+  )
 }
 
 /** Mục 8.3: xoá luôn hỏi lại. Đơn bỏ khỏi máy không lấy lại được, khách còn mua thì phải nhập lại. */

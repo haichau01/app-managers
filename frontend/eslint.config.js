@@ -28,6 +28,21 @@ export default defineConfig([
     },
   },
   ...importBoundaries,
+  {
+    // Hỏi vai trò qua hàm ở userRole.ts (canManageCarWash...), để thêm vai trò mới không sót chỗ
+    // (kế hoạch module phòng trọ, L5)
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/features/auth/userRole.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "BinaryExpression[operator=/^[!=]==?$/] > Literal[value='OWNER']",
+          message: 'Hỏi vai trò qua hàm ở features/auth/userRole.ts, ví dụ canManageCarWash.',
+        },
+      ],
+    },
+  },
   // Để Prettier lo định dạng; tắt luật ESLint trùng việc
   prettier,
 ])

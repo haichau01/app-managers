@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '../../auth/session'
+import { canManageCarWash } from '../../auth/userRole'
 import { visibleOfflineOrders } from './offlineOrder'
 import { offlineOrderStore } from './offlineOrderStore'
 import { pendingOrdersQueryKey } from './offlineSyncApi'
@@ -12,7 +13,7 @@ export function useOfflineOrders() {
   return useQuery({
     queryKey: offlineOrdersQueryKey,
     queryFn: () => offlineOrderStore.list(),
-    select: (orders) => visibleOfflineOrders(orders, user.userId, user.role === 'OWNER'),
+    select: (orders) => visibleOfflineOrders(orders, user.userId, canManageCarWash(user.role)),
   })
 }
 
@@ -34,7 +35,7 @@ export function useHiddenOfflineOrderCount(): number {
     queryKey: offlineOrdersQueryKey,
     queryFn: () => offlineOrderStore.list(),
     select: (orders) =>
-      orders.length - visibleOfflineOrders(orders, user.userId, user.role === 'OWNER').length,
+      orders.length - visibleOfflineOrders(orders, user.userId, canManageCarWash(user.role)).length,
   })
   return query.data ?? 0
 }

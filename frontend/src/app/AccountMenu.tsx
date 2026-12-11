@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { LogoutButton } from '../features/auth/LogoutButton'
 import { nameInitial } from '../features/auth/nameInitial'
 import { useSession } from '../features/auth/session'
+import { canManageCarWash } from '../features/auth/userRole'
 import { SignedInAs } from '../features/auth/SignedInAs'
 import { roleLabels } from '../features/settings/users/userLabels'
 import { appPages } from './pages'
@@ -89,7 +90,7 @@ export function AccountMenu() {
           </div>
         </div>
         <div className="account-menu-items">
-          {user.role === 'OWNER' && (
+          {canManageCarWash(user.role) && (
             <AccountMenuLink
               path={appPages.settings.path}
               label={appPages.settings.title}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../auth/session'
+import { canManageCarWash } from '../../auth/userRole'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PageHeading } from '../../../shared/PageHeading'
@@ -106,7 +107,7 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
     <>
       {/* Tổng nợ chỉ chủ tiệm (M21); máy chủ cũng chỉ gửi cho chủ tiệm */}
       {/* Tổng nợ, Xuất chỉ chủ tiệm (M21); máy chủ cũng chỉ gửi cho chủ tiệm. Xuất cạnh tổng, không chiếm một hàng */}
-      {user.role === 'OWNER' && (
+      {canManageCarWash(user.role) && (
         <div className="summary-row">
           {totalDebt !== null && (
             <dl className="customer-total">

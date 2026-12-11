@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useSession } from '../../auth/session'
+import { canManageCarWash } from '../../auth/userRole'
 import { ordersPath } from '../sales/salesPaths'
 import { DeviceOrdersTab } from './DeviceOrdersTab'
 import { pendingOrderCountQueryKey, offlineSyncApi } from './offlineSyncApi'
@@ -20,7 +21,7 @@ export function SyncPage() {
   const setTab = (next: SyncTab) => {
     setSearchParams(next === pendingTab ? { tab: pendingTab } : {}, { replace: true })
   }
-  const isOwner = user.role === 'OWNER'
+  const isOwner = canManageCarWash(user.role)
 
   return (
     <div className="sync-page">

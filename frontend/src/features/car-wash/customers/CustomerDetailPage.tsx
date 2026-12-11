@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../auth/session'
+import { canManageCarWash } from '../../auth/userRole'
 import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
@@ -111,7 +112,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
           >
             Sửa
           </button>
-          {user.role === 'OWNER' && (
+          {canManageCarWash(user.role) && (
             <>
               <button
                 type="button"
@@ -183,7 +184,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
         </ConfirmPanel>
       )}
       <OwedInvoices invoices={customer.owedInvoices} />
-      <DebtReceipts receipts={customer.debtReceipts} canCancel={user.role === 'OWNER'} />
+      <DebtReceipts receipts={customer.debtReceipts} canCancel={canManageCarWash(user.role)} />
       {isEditing && (
         <CustomerSheet
           customer={customer}

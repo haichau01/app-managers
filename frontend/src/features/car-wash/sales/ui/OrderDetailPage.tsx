@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../../auth/session'
+import { canManageCarWash } from '../../../auth/userRole'
 import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { formatDateTime } from '../../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
@@ -51,7 +52,7 @@ export function OrderDetailPage() {
 
 function OrderDetailView({ order }: { order: OrderDetail }) {
   const { user } = useSession()
-  const isOwner = user.role === 'OWNER'
+  const isOwner = canManageCarWash(user.role)
   const [cancelMode, setCancelMode] = useState<CancelMode | null>(null)
 
   return (

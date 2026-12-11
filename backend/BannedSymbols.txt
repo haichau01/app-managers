@@ -36,3 +36,7 @@ M:System.Math.Ceiling(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
 # Dùng DatabaseTables.QualifiedName; chỉ DatabaseTables được tắt RS0030 (kế hoạch module phòng trọ, L1)
 M:Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetTableName(Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType);Dùng DatabaseTables.QualifiedName (L1)
 M:Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchemaQualifiedTableName(Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType);Bảng không schema ra tên trần; dùng DatabaseTables.QualifiedName (L1)
+
+# Hỏi vai trò rải rác thì thêm vai trò mới dễ sót chỗ (cấp cao nhất bị coi là thu ngân).
+# Dùng hàm chung của module, như CarWashAccess.IsManager; chỉ file đó được tắt RS0030 (kế hoạch module phòng trọ, L5)
+M:System.Security.Claims.ClaimsPrincipal.IsInRole(System.String);Dùng hàm chung của module, như CarWashAccess.IsManager (L5)

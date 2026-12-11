@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSession } from '../../../auth/session'
+import { canManageCarWash } from '../../../auth/userRole'
 import { formatMoney } from '../../../../shared/format/money'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
@@ -24,7 +25,7 @@ interface DebtorPickerProps {
  */
 export function DebtorPicker({ shortfall, debtor, onChange }: DebtorPickerProps) {
   const { user } = useSession()
-  const isOwner = user.role === 'OWNER'
+  const isOwner = canManageCarWash(user.role)
   const [isAdding, setIsAdding] = useState(false)
   const [isNewCustomerUnloaded, setIsNewCustomerUnloaded] = useState(false)
   const [isNewCustomerUnidentifiable, setIsNewCustomerUnidentifiable] = useState(false)

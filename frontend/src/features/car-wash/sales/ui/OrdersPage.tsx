@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSession } from '../../../auth/session'
+import { canManageCarWash } from '../../../auth/userRole'
 import {
   formatDate,
   formatDateTime,
@@ -47,7 +48,7 @@ export function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [notice] = useNoticeFromPreviousPage()
   const today = vietnamDateOf(new Date())
-  const isOwner = user.role === 'OWNER'
+  const isOwner = canManageCarWash(user.role)
   const tab = tabs.find((candidate) => candidate.tab === searchParams.get('tab')) ?? tabs[0]
   const period = isOwner ? periodFromParams(searchParams, today) : presetPeriod('TODAY', today)
   const filter: OrderListFilter = {

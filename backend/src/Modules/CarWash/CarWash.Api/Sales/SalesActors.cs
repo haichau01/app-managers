@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.Claims;
-using AppManagers.Shared.Auth;
 using CarWash.Application.Sales;
 
 namespace CarWash.Api.Sales;
@@ -12,6 +11,6 @@ internal static class SalesActors
     {
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new InvalidOperationException("Phiên đăng nhập thiếu id người dùng.");
-        return new SalesActor(long.Parse(userId, CultureInfo.InvariantCulture), user.IsInRole(AuthorizationPolicies.OwnerRole));
+        return new SalesActor(long.Parse(userId, CultureInfo.InvariantCulture), CarWashAccess.IsManager(user));
     }
 }

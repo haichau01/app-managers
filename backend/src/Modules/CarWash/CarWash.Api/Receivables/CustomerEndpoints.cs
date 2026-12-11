@@ -50,7 +50,7 @@ internal static class CustomerEndpoints
         }
 
         // M21: tổng nợ chỉ chủ tiệm thấy
-        var list = user.IsInRole(AuthorizationPolicies.OwnerRole)
+        var list = CarWashAccess.IsManager(user)
             ? await service.ListWithTotalDebtAsync(search, selectedFilter, ListQuery.PageOf(page, pageSize), cancellationToken)
             : await service.ListAsync(search, selectedFilter, ListQuery.PageOf(page, pageSize), cancellationToken);
         return Results.Ok(list);
@@ -67,7 +67,7 @@ internal static class CustomerEndpoints
 
     // Bảng 2.2: thu ngân chỉ thấy mã, ngày, số còn nợ ở hoá đơn nợ ngày trước
     private static Task<CustomerDetail> GetAsync(long customerId, ClaimsPrincipal user, CustomerService service, CancellationToken cancellationToken) =>
-        user.IsInRole(AuthorizationPolicies.OwnerRole)
+        CarWashAccess.IsManager(user)
             ? service.GetAsync(customerId, cancellationToken)
             : service.GetForCashierAsync(customerId, cancellationToken);
 

@@ -2,6 +2,7 @@ import { scrollHorizontallyWithWheel } from '../../../../shared/scrollHorizontal
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
+import { canManageCarWash } from '../../../auth/userRole'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { ConfirmPanel } from '../../../../shared/ConfirmPanel'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
@@ -139,7 +140,7 @@ function NewOrderHeader({
         ✕
       </button>
       <PageHeading title={title} />
-      {user.role === 'OWNER' && (
+      {canManageCarWash(user.role) && (
         <Link
           className="button icon-button"
           to={`/categories?${returnToOrderParam}`}
@@ -234,7 +235,7 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
   const products = visibleProducts(catalog, selection, search)
   const children = childCategories(catalog, selection.parentId)
   const quantityByProduct = selectedQuantities(draft)
-  const isOwner = user.role === 'OWNER'
+  const isOwner = canManageCarWash(user.role)
   const addProductLink = `/products/new?${returnToOrderParam}${
     (selection.childId ?? selection.parentId)
       ? `&categoryId=${String(selection.childId ?? selection.parentId)}`
