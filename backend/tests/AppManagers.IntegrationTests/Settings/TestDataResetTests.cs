@@ -101,8 +101,8 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
 
         Assert.Equal("Tiệm thử", preview.ShopName);
         Assert.Equal(preview.RowsToErase, erasedRows);
-        Assert.True(erasedRows["orders"] > 0);
-        Assert.True(erasedRows["stock_movements"] > 0);
+        Assert.True(erasedRows["\"public\".\"orders\""] > 0);
+        Assert.True(erasedRows["\"public\".\"stock_movements\""] > 0);
         Assert.Equal(0, await CountAsync<Order>());
         Assert.Equal(0, await CountAsync<Payment>());
         Assert.Equal(0, await CountAsync<FundEntry>());

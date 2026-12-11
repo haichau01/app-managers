@@ -27,18 +27,26 @@ public static partial class DatabaseMigrator
 
         await ownerContext.Database.MigrateAsync(cancellationToken);
 
-        // Kiểm tra sau migration vì cần biết tài khoản có làm chủ bảng nào không
-        await EnsureLeastPrivilegeAsync(ownerContext, appRole, cancellationToken);
+        var model = ownerContext.GetService<IDesignTimeModel>().Model;
+        var schemas = SchemasOf(model);
 
-        var appendOnlyTables = AppendOnlyTables.In(ownerContext.GetService<IDesignTimeModel>().Model);
-        await ownerContext.Database.ExecuteSqlRawAsync(GrantDataAccessSql(appRole, appendOnlyTables), cancellationToken);
+        // Kiểm tra sau migration vì cần biết tài khoản có làm chủ bảng nào không
+        await EnsureLeastPrivilegeAsync(ownerContext, appRole, schemas, cancellationToken);
+
+        await ownerContext.Database.ExecuteSqlRawAsync(
+            GrantDataAccessSql(appRole, schemas, AppendOnlyTables.In(model)), cancellationToken);
     }
+
+    // Mỗi module có thể có schema riêng (phòng trọ: rental); bảng lịch sử migration luôn ở public
+    private static string[] SchemasOf(IModel model) =>
+        [.. model.GetEntityTypes().Select(DatabaseTables.SchemaOf).Append(DatabaseTables.DefaultSchema).Distinct().Order()];
 
     /// <summary>
     /// Chuỗi kết nối của app bị đặt nhầm (tài khoản chủ, tài khoản có quyền đặc biệt) thì dừng, không cấp quyền:
     /// nếu không, app chạy với toàn quyền mà không ai biết, và lệnh thu quyền có thể tự khoá tài khoản chủ.
     /// </summary>
-    private static async Task EnsureLeastPrivilegeAsync(AppDbContext ownerContext, string appRole, CancellationToken cancellationToken)
+    private static async Task EnsureLeastPrivilegeAsync(
+        AppDbContext ownerContext, string appRole, string[] schemas, CancellationToken cancellationToken)
     {
         var problem = await ownerContext.Database
             .SqlQuery<string>($"""
@@ -49,7 +57,7 @@ public static partial class DatabaseMigrator
                         THEN 'tài khoản có quyền đặc biệt (superuser, tạo cơ sở dữ liệu, tạo tài khoản, replication hoặc bỏ qua RLS)'
                     WHEN EXISTS (SELECT 1 FROM pg_auth_members WHERE member = role.oid)
                         THEN 'tài khoản là thành viên của vai trò khác, nên có thêm quyền của vai trò đó'
-                    WHEN EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = role.rolname)
+                    WHEN EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = ANY({schemas}) AND tableowner = role.rolname)
                         THEN 'tài khoản là chủ của bảng'
                     ELSE ''
                 END AS "Value"
@@ -64,21 +72,29 @@ public static partial class DatabaseMigrator
         }
     }
 
-    // Tên tài khoản đã kiểm tra chỉ có chữ thường, số, gạch dưới; tên bảng lấy từ model EF. Nên ghép vào câu lệnh được
-    private static string GrantDataAccessSql(string appRole, IReadOnlyList<string> appendOnlyTables)
+    // Tên tài khoản đã kiểm tra chỉ có chữ thường, số, gạch dưới; tên schema, bảng lấy từ model EF. Nên ghép vào câu lệnh được
+    private static string GrantDataAccessSql(string appRole, string[] schemas, IReadOnlyList<string> appendOnlyTables)
     {
         var revokeAppendOnly = appendOnlyTables.Count == 0
             ? string.Empty
             : $"REVOKE UPDATE, DELETE ON {string.Join(", ", appendOnlyTables)} FROM \"{appRole}\";";
 
-        return $"""
-            GRANT USAGE ON SCHEMA public TO "{appRole}";
-            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "{appRole}";
-            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "{appRole}";
+        return string.Concat(schemas.Select(schema => GrantSchemaSql(appRole, schema))) + $"""
             {revokeAppendOnly}
-            REVOKE ALL ON "__EFMigrationsHistory" FROM "{appRole}";
+            REVOKE ALL ON "{DatabaseTables.DefaultSchema}"."__EFMigrationsHistory" FROM "{appRole}";
             """;
     }
+
+    // Quyền mặc định: bảng do migration sau tạo đã có quyền ngay, kể cả khi lần migrate đó lỗi trước bước cấp quyền (L3).
+    // Bảng chỉ thêm vẫn được thu quyền sửa, xoá ở cuối mỗi lần migrate
+    private static string GrantSchemaSql(string appRole, string schema) => $"""
+        GRANT USAGE ON SCHEMA "{schema}" TO "{appRole}";
+        GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "{schema}" TO "{appRole}";
+        GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "{schema}" TO "{appRole}";
+        ALTER DEFAULT PRIVILEGES IN SCHEMA "{schema}" GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "{appRole}";
+        ALTER DEFAULT PRIVILEGES IN SCHEMA "{schema}" GRANT USAGE, SELECT ON SEQUENCES TO "{appRole}";
+
+        """;
 
     // "public" là mọi tài khoản; vai trò "pg_..." là vai trò có sẵn của PostgreSQL
     [GeneratedRegex("^(?!pg_)(?!public$)[a-z_][a-z0-9_]{0,62}$")]

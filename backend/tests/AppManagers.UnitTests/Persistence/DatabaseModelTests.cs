@@ -1,3 +1,4 @@
+using System.Text;
 using AppManagers.Infrastructure.Persistence;
 using CarWash.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,8 @@ public sealed class DatabaseModelTests
 {
     // Mục 13.1: giai đoạn 1 tạo đủ bảng của mục 9.3
     private const int TableCountInSection93 = 21;
+
+    private const int PostgreSqlMaxIdentifierBytes = 63;
 
     private static readonly IModel Model = BuildModel();
 
@@ -33,15 +36,36 @@ public sealed class DatabaseModelTests
             .GetEntityTypes()
             .SelectMany(entityType => entityType.GetProperties()
                 .Where(property => !IsNamedInGlossary(property))
-                .Select(property => $"{entityType.GetTableName()}.{property.GetColumnName()}"))
+                .Select(property => $"{DatabaseTables.QualifiedName(entityType)}.{property.GetColumnName()}"))
             .Order()
             .ToList();
 
         Assert.Empty(unknownColumns);
     }
 
+    [Fact]
+    public void ConstraintAndIndexNamesAreUniqueAndFitPostgreSqlLimit()
+    {
+        var names = ConstraintAndIndexNames().ToList();
+        var tooLongNames = names.Where(name => Encoding.UTF8.GetByteCount(name) > PostgreSqlMaxIdentifierBytes).ToList();
+        var duplicateNames = names.GroupBy(name => name).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
+
+        // PostgreSQL tự cắt tên quá 63 byte, cắt xong hai tên có thể trùng; UnitOfWork nhận diện ràng buộc theo tên (L2)
+        Assert.Empty(tooLongNames);
+        Assert.Empty(duplicateNames);
+    }
+
+    private static IEnumerable<string> ConstraintAndIndexNames() =>
+        Model.GetEntityTypes().SelectMany(entityType =>
+            entityType.GetKeys().Select(key => key.GetName()!)
+                .Concat(entityType.GetForeignKeys().Select(foreignKey => foreignKey.GetConstraintName()!))
+                .Concat(entityType.GetIndexes().Select(index => index.GetDatabaseName()!))
+                .Concat(entityType.GetCheckConstraints().Select(check => check.Name!)));
+
+#pragma warning disable RS0030 // Từ vựng ghi tên bảng không kèm schema; ở đây chỉ so tên, không ghép vào câu SQL
     private static IEnumerable<string> TableNames() =>
         Model.GetEntityTypes().Select(entityType => entityType.GetTableName()!);
+#pragma warning restore RS0030
 
     private static bool IsNamedInGlossary(IProperty property) =>
         GlossaryNames.Columns.Contains(property.GetColumnName()) || IsDefaultForeignKeyName(property);

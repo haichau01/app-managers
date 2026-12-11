@@ -48,7 +48,7 @@ public static class DatabaseNaming
         property.SetValueConverter((ValueConverter)Activator.CreateInstance(converterType)!);
         property.SetMaxLength(EnumColumnLength);
 
-        var tableName = entityType.GetTableName();
+        var tableName = DatabaseTables.ConstraintNameBase(entityType);
         var columnName = property.GetColumnName();
         var allowedValues = string.Join(", ", databaseValues.Select(value => $"'{value}'"));
         entityType.AddCheckConstraint($"ck_{tableName}_{columnName}", $"{columnName} IN ({allowedValues})");
@@ -56,7 +56,7 @@ public static class DatabaseNaming
 
     private static void NameKeysAndIndexes(IMutableEntityType entityType)
     {
-        var tableName = entityType.GetTableName();
+        var tableName = DatabaseTables.ConstraintNameBase(entityType);
 
         foreach (var key in entityType.GetKeys())
         {

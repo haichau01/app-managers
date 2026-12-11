@@ -82,9 +82,13 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
 
     private IEnumerable<string> Tables() => ErasedEntities.Select(TableOf);
 
-    private string TableOf(Type entity) =>
-        dbContext.Model.FindEntityType(entity)?.GetTableName()
-        ?? throw new InvalidOperationException($"{entity.Name} chưa có trong AppDbContext.");
+    // Tên có schema: bảng phòng trọ trùng tên (rental.funds) không bị xoá nhầm (L1)
+    private string TableOf(Type entity)
+    {
+        var entityType = dbContext.Model.FindEntityType(entity)
+            ?? throw new InvalidOperationException($"{entity.Name} chưa có trong AppDbContext.");
+        return DatabaseTables.QualifiedName(entityType);
+    }
 
     // Tên bảng lấy từ model EF, không từ người nhập, nên ghép thẳng vào câu SQL được
     private async Task<long> CountRowsAsync(string table, CancellationToken cancellationToken)

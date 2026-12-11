@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -6,8 +7,6 @@ namespace AppManagers.IntegrationTests.Database;
 /// <summary>Migration tạo đúng các bảng của mục 9.3 và khớp model hiện tại (mục 10 thiết kế source base).</summary>
 public sealed class MigrationTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>
 {
-    private const string MigrationHistoryTable = "__EFMigrationsHistory";
-
     // Mục 9.3 bo_dem: mỗi loại mã một dòng
     private static readonly string[] CodePrefixes = ["CQ", "DH", "HD", "KK", "NK", "PC", "PT", "SP", "TB", "TD", "TN"];
 
@@ -24,12 +23,15 @@ public sealed class MigrationTests(MigratedDatabaseFixture database) : IClassFix
     public async Task MigrationsCreateEveryTableOfTheModel()
     {
         await using var context = database.CreateContext();
-        var modelTables = context.Model.GetEntityTypes().Select(entityType => entityType.GetTableName()!).Order();
+        var modelTables = context.Model.GetEntityTypes().Select(DatabaseTables.QualifiedName).Order(StringComparer.Ordinal);
 
-        var databaseTables = await QueryStringsAsync(
-            "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name");
+        // Mọi schema của app, không chỉ public: bảng phòng trọ nằm ở schema rental
+        var databaseTables = await QueryStringsAsync("""
+            SELECT '"' || table_schema || '"."' || table_name || '"' FROM information_schema.tables
+            WHERE table_schema NOT IN ('pg_catalog', 'information_schema') AND table_name <> '__EFMigrationsHistory'
+            """);
 
-        Assert.Equal(modelTables, databaseTables.Where(table => table != MigrationHistoryTable));
+        Assert.Equal(modelTables, databaseTables.Order(StringComparer.Ordinal));
     }
 
     [Fact]

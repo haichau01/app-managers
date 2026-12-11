@@ -19,6 +19,6 @@ public static class AppendOnlyTables
     public static IReadOnlyList<string> In(IModel model) =>
         [.. model.GetEntityTypes()
             .Where(entityType => entityType.FindAnnotation(AnnotationName)?.Value is true)
-            .Select(entityType => entityType.GetTableName()!)
+            .Select(DatabaseTables.QualifiedName)
             .Order()];
 }
