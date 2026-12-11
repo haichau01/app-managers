@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Máy tính · Khách thuê phòng 101</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.pad{padding:14px 16px}
+.row{min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #D9DEE4;text-decoration:none;color:#1A1F26}
+.row:last-child{border-bottom:none}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.btn{min-height:52px;padding:0 20px;border:none;border-radius:12px;background:#1565C0;color:#FFF;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn2{min-height:48px;padding:0 16px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;color:#1A1F26;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;color:#1A1F26;font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#E3F2FD;border-color:#1565C0;color:#1565C0;font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ok{background:#E8F5E9;color:#1B5E20}.warn{background:#FFF3D6;color:#7A4B00}.bad{background:#FDECEA;color:#B3261E}.idle{background:#EEF1F4;color:#56606B}.info{background:#E3F2FD;color:#1565C0}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:14px;font-weight:600}
+.in{min-height:48px;border:1px solid #AEB6BF;border-radius:10px;padding:0 12px;font:inherit;color:#1A1F26;background:#FFF;display:flex;align-items:center;width:100%}
+.in.err{border:2px solid #B3261E}
+.hint{font-size:13px;color:#56606B}
+.seg{display:flex;background:#F5F7FA;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px}
+.seg span[aria-checked=true]{background:#FFF;color:#1565C0;font-weight:600;box-shadow:0 1px 2px rgba(26,31,38,.12)}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th,.t td{border-bottom:1px solid #D9DEE4;padding:11px 14px;text-align:left;vertical-align:middle}
+.t thead th{background:#F5F7FA;font-size:13px;font-weight:600;color:#56606B}
+.t tbody tr:last-child>*{border-bottom:none}
+.t tfoot td,.t tfoot th{border-top:2px solid #D9DEE4;border-bottom:none;font-weight:700}
+.kpi{display:grid;gap:10px}
+.kpi .card{padding:12px 14px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #D9DEE4}
+.line:last-child{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height:900px;position:relative;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:15px;background:#F5F7FA">
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+      <div style="min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:12px;background:#E3F2FD;color:#1565C0;font-weight:700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M14 12h.01"/></svg>Khu A</div>
+      <nav aria-label="Menu phòng trọ" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 400px">
+        <a href="D01.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Tổng quan</a>
+        <a href="D02.dc.html" aria-current="page" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1565C0;font-weight:600;background:#E3F2FD">Phòng</a>
+        <a href="D08.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Chỉ số</a>
+        <a href="D09.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Hoá đơn</a>
+        <a href="D12.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Sổ quỹ</a>
+        <a href="D13Area.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Báo cáo</a>
+        <a href="AreaAdmin.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Quản trị khu</a>
+      </nav>
+      <button type="button" aria-label="Tài khoản: Minh, Quản lý Khu A" style="min-height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;font:inherit;color:#1A1F26;cursor:pointer">
+        <span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:600">M</span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><span class="b">Minh</span><span style="font-size:12px;color:#56606B">Quản lý Khu A</span></span>
+        <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+  </header>
+  <main style="max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div><nav aria-label="Đường dẫn" class="s"><a href="D03.dc.html">Phòng 101</a> <span class="m">›</span></nav><h1 style="margin:2px 0 0;font-size:24px">Khách thuê</h1><p class="m" style="margin:4px 0 0">Phòng 101 · Khu A</p></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" class="btn">Lưu khách thuê</button></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+      <section class="card pad" style="display:flex;flex-direction:column;gap:14px;padding:20px 24px">
+        <h2 style="margin:0;font-size:17px">Khách chính</h2>
+        <div class="f"><label>Họ tên</label><div class="in">Phạm Văn Tùng</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div class="f"><label>Điện thoại</label><div class="in num">0909 123 412</div></div><div class="f"><label>Ngày sinh</label><div class="in num">12/03/1996</div></div></div>
+        <div class="f"><label>Số CCCD</label><div class="in num" style="justify-content:space-between">079 096 ••• •••<button type="button" class="chip" style="min-height:40px;border:none;color:#1565C0">Hiện</button></div></div>
+        <div class="f"><label>Người ở cùng</label><div class="in" style="justify-content:space-between">Nguyễn Thị Hằng<span class="s m">Có CCCD</span></div><a href="#" class="s b" style="min-height:44px;display:flex;align-items:center">+ Thêm người ở cùng</a></div>
+      </section>
+      <section class="card pad" style="display:flex;flex-direction:column;gap:14px;padding:20px 24px">
+        <h2 style="margin:0;font-size:17px">Ảnh CCCD hai mặt</h2>
+        <div style="display:flex;gap:12px"><div style="flex:1;aspect-ratio:1.58;border-radius:10px;background:repeating-linear-gradient(135deg,#EEF1F4 0 10px,#E4E8EC 10px 20px);border:1px solid #D9DEE4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#56606B;font-size:13px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ảnh mặt trước</div><div style="flex:1;aspect-ratio:1.58;border-radius:10px;background:repeating-linear-gradient(135deg,#EEF1F4 0 10px,#E4E8EC 10px 20px);border:1px solid #D9DEE4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#56606B;font-size:13px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ảnh mặt sau</div></div>
+        <div style="display:flex;gap:12px"><button type="button" class="btn2" style="flex:1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>Chọn lại mặt trước</button><button type="button" class="btn2" style="flex:1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg>Chọn lại mặt sau</button></div>
+        <p class="s m" style="margin:0;line-height:1.45;display:flex;gap:6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Chỉ quản lý Khu A và cấp cao nhất xem được số, ảnh CCCD. Ảnh không lưu lại trên máy.</span></p>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

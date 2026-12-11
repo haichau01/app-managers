@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Máy tính · Báo cáo các khu (cấp cao nhất)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.pad{padding:14px 16px}
+.row{min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #D9DEE4;text-decoration:none;color:#1A1F26}
+.row:last-child{border-bottom:none}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.btn{min-height:52px;padding:0 20px;border:none;border-radius:12px;background:#1565C0;color:#FFF;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn2{min-height:48px;padding:0 16px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;color:#1A1F26;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;color:#1A1F26;font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#E3F2FD;border-color:#1565C0;color:#1565C0;font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ok{background:#E8F5E9;color:#1B5E20}.warn{background:#FFF3D6;color:#7A4B00}.bad{background:#FDECEA;color:#B3261E}.idle{background:#EEF1F4;color:#56606B}.info{background:#E3F2FD;color:#1565C0}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:14px;font-weight:600}
+.in{min-height:48px;border:1px solid #AEB6BF;border-radius:10px;padding:0 12px;font:inherit;color:#1A1F26;background:#FFF;display:flex;align-items:center;width:100%}
+.in.err{border:2px solid #B3261E}
+.hint{font-size:13px;color:#56606B}
+.seg{display:flex;background:#F5F7FA;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px}
+.seg span[aria-checked=true]{background:#FFF;color:#1565C0;font-weight:600;box-shadow:0 1px 2px rgba(26,31,38,.12)}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th,.t td{border-bottom:1px solid #D9DEE4;padding:11px 14px;text-align:left;vertical-align:middle}
+.t thead th{background:#F5F7FA;font-size:13px;font-weight:600;color:#56606B}
+.t tbody tr:last-child>*{border-bottom:none}
+.t tfoot td,.t tfoot th{border-top:2px solid #D9DEE4;border-bottom:none;font-weight:700}
+.kpi{display:grid;gap:10px}
+.kpi .card{padding:12px 14px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #D9DEE4}
+.line:last-child{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height:960px;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:15px;background:#F5F7FA">
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+      <div role="tablist" aria-label="Chọn phần quản lý" style="display:flex;background:#F5F7FA;border:1px solid #D9DEE4;border-radius:12px;padding:4px;gap:4px">
+        <a href="#" role="tab" aria-selected="false" style="min-height:40px;display:flex;align-items:center;padding:0 16px;border-radius:9px;color:#56606B;text-decoration:none;font-weight:500">Rửa xe</a>
+        <a href="#" role="tab" aria-selected="true" style="min-height:40px;display:flex;align-items:center;padding:0 16px;border-radius:9px;background:#FFF;color:#1565C0;text-decoration:none;font-weight:600;box-shadow:0 1px 2px rgba(26,31,38,.12)">Phòng trọ</a>
+      </div>
+      <nav aria-label="Menu phòng trọ" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 400px">
+        <a href="D01.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Tổng quan</a>
+        <a href="D02.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Phòng</a>
+        <a href="D08.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Chỉ số</a>
+        <a href="D09.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Hoá đơn</a>
+        <a href="#" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Sổ quỹ</a>
+        <a href="D13.dc.html" aria-current="page" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1565C0;font-weight:600;background:#E3F2FD">Báo cáo</a>
+        <a href="#" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Quản trị phòng trọ</a>
+      </nav>
+      <button type="button" aria-label="Tài khoản: Hải, Cấp cao nhất" style="min-height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;font:inherit;color:#1A1F26;cursor:pointer">
+        <span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:600">H</span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><span class="b">Hải</span><span style="font-size:12px;color:#56606B">Cấp cao nhất</span></span>
+        <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+  </header>
+  <main style="max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h1 style="margin:0;font-size:24px">Báo cáo phòng trọ</h1><p class="m" style="margin:4px 0 0">Doanh thu theo tháng hoá đơn; đã thu theo ngày thu tiền. Cọc không tính doanh thu.</p></div>
+      <div style="display:flex;gap:10px"><button class="btn2">Tất cả khu ▾</button><button class="btn2">Tháng 12/2026 ▾</button><button class="btn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Xuất Excel</button></div></div>
+    <div class="kpi" style="grid-template-columns:repeat(5,1fr)"><div class="card"><div class="s m">Doanh thu 3 khu</div><div class="v">81.550.000</div></div><div class="card"><div class="s m">Đã thu</div><div class="v" style="color:#1B5E20">72.862.500</div></div><div class="card"><div class="s m">Còn nợ</div><div class="v" style="color:#B3261E">8.687.500</div></div><div class="card"><div class="s m">Chi phí</div><div class="v">4.450.000</div></div><div class="card"><div class="s m">Lợi nhuận</div><div class="v" style="color:#1B5E20">77.100.000</div></div></div>
+    <div class="card" style="overflow:hidden">
+      <table class="t">
+        <thead><tr><th>Khu</th><th class="r">Doanh thu</th><th class="r">Đã thu</th><th class="r">Còn nợ</th><th class="r">Chi phí</th><th class="r">Lợi nhuận</th><th class="r">Cọc đang giữ</th></tr></thead>
+        <tbody>
+          <tr><th><a href="#" class="b" style="text-decoration:none">Khu A</a></th><td class="r num">31.450.000</td><td class="r num">25.262.500</td><td class="r num" style="color:#B3261E">6.187.500</td><td class="r num">2.350.000</td><td class="r num">29.100.000</td><td class="r num">24.500.000</td></tr>
+          <tr><th><a href="#" class="b" style="text-decoration:none">Khu B</a></th><td class="r num">27.300.000</td><td class="r num">27.300.000</td><td class="r num">0</td><td class="r num">1.200.000</td><td class="r num">26.100.000</td><td class="r num">22.000.000</td></tr>
+          <tr><th><a href="#" class="b" style="text-decoration:none">Khu C</a></th><td class="r num">22.800.000</td><td class="r num">20.300.000</td><td class="r num" style="color:#B3261E">2.500.000</td><td class="r num">900.000</td><td class="r num">21.900.000</td><td class="r num">19.000.000</td></tr>
+        </tbody>
+        <tfoot><tr><th>Tổng</th><td class="r num">81.550.000</td><td class="r num">72.862.500</td><td class="r num">8.687.500</td><td class="r num">4.450.000</td><td class="r num">77.100.000</td><td class="r num">65.500.000</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <table class="t">
+        <thead><tr><th>Doanh thu theo khoản</th><th class="r">Khu A</th><th class="r">Khu B</th><th class="r">Khu C</th><th class="r">Tổng</th></tr></thead>
+        <tbody>
+          <tr><th style="font-weight:500">Tiền phòng</th><td class="r num">24.000.000</td><td class="r num">21.500.000</td><td class="r num">18.000.000</td><td class="r num b">63.500.000</td></tr>
+          <tr><th style="font-weight:500">Điện</th><td class="r num">4.200.000</td><td class="r num">3.200.000</td><td class="r num">2.650.000</td><td class="r num b">10.050.000</td></tr>
+          <tr><th style="font-weight:500">Nước</th><td class="r num">950.000</td><td class="r num">900.000</td><td class="r num">700.000</td><td class="r num b">2.550.000</td></tr>
+          <tr><th style="font-weight:500">Dịch vụ</th><td class="r num">1.700.000</td><td class="r num">1.500.000</td><td class="r num">1.250.000</td><td class="r num b">4.450.000</td></tr>
+          <tr><th style="font-weight:500">Khác</th><td class="r num">600.000</td><td class="r num">200.000</td><td class="r num">200.000</td><td class="r num b">1.000.000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="s m" style="margin:0">Chỉ cấp cao nhất thấy dòng Tổng và chọn được "Tất cả khu". Quản lý khu, chủ tiệm được giao khu chỉ thấy báo cáo khu của mình, cùng bố cục nhưng một cột.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

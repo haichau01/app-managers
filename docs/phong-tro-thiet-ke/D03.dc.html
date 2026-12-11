@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Máy tính · Phòng 101</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.pad{padding:14px 16px}
+.row{min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #D9DEE4;text-decoration:none;color:#1A1F26}
+.row:last-child{border-bottom:none}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.btn{min-height:52px;padding:0 20px;border:none;border-radius:12px;background:#1565C0;color:#FFF;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn2{min-height:48px;padding:0 16px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;color:#1A1F26;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;color:#1A1F26;font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#E3F2FD;border-color:#1565C0;color:#1565C0;font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ok{background:#E8F5E9;color:#1B5E20}.warn{background:#FFF3D6;color:#7A4B00}.bad{background:#FDECEA;color:#B3261E}.idle{background:#EEF1F4;color:#56606B}.info{background:#E3F2FD;color:#1565C0}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-size:14px;font-weight:600}
+.in{min-height:48px;border:1px solid #AEB6BF;border-radius:10px;padding:0 12px;font:inherit;color:#1A1F26;background:#FFF;display:flex;align-items:center;width:100%}
+.in.err{border:2px solid #B3261E}
+.hint{font-size:13px;color:#56606B}
+.seg{display:flex;background:#F5F7FA;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px}
+.seg span[aria-checked=true]{background:#FFF;color:#1565C0;font-weight:600;box-shadow:0 1px 2px rgba(26,31,38,.12)}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th,.t td{border-bottom:1px solid #D9DEE4;padding:11px 14px;text-align:left;vertical-align:middle}
+.t thead th{background:#F5F7FA;font-size:13px;font-weight:600;color:#56606B}
+.t tbody tr:last-child>*{border-bottom:none}
+.t tfoot td,.t tfoot th{border-top:2px solid #D9DEE4;border-bottom:none;font-weight:700}
+.kpi{display:grid;gap:10px}
+.kpi .card{padding:12px 14px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #D9DEE4}
+.line:last-child{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height:900px;position:relative;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:15px;background:#F5F7FA">
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+      <div style="min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:12px;background:#E3F2FD;color:#1565C0;font-weight:700"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M14 12h.01"/></svg>Khu A</div>
+      <nav aria-label="Menu phòng trọ" style="display:flex;flex-wrap:wrap;gap:4px;flex:1 1 400px">
+        <a href="D01.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Tổng quan</a>
+        <a href="D02.dc.html" aria-current="page" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1565C0;font-weight:600;background:#E3F2FD">Phòng</a>
+        <a href="D08.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Chỉ số</a>
+        <a href="D09.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Hoá đơn</a>
+        <a href="D12.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Sổ quỹ</a>
+        <a href="D13Area.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Báo cáo</a>
+        <a href="AreaAdmin.dc.html" style="min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26">Quản trị khu</a>
+      </nav>
+      <button type="button" aria-label="Tài khoản: Minh, Quản lý Khu A" style="min-height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;font:inherit;color:#1A1F26;cursor:pointer">
+        <span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:600">M</span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2"><span class="b">Minh</span><span style="font-size:12px;color:#56606B">Quản lý Khu A</span></span>
+        <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+  </header>
+  <main style="max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div><nav aria-label="Đường dẫn" class="s"><a href="D02.dc.html">Phòng</a> <span class="m">›</span></nav><h1 style="margin:2px 0 0;font-size:24px">Phòng 101</h1><p class="m" style="margin:4px 0 0">Khu A · Tầng 1 · Đang thuê</p></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><a href="D05.dc.html" class="btn2">Sửa phòng</a><a href="D11.dc.html" class="btn2">Trả phòng</a><a href="D10Pay.dc.html" class="btn">Thu 3.187.500</a></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card pad" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;font-size:17px">Khách thuê</h2><span class="tag bad">Nợ 3.187.500</span></div>
+          <div class="b" style="font-size:17px">Phạm Văn Tùng</div>
+          <div class="s m">0909 *** 412 · 2 người · 1 xe</div>
+          <a href="D06.dc.html" class="s b" style="min-height:40px;display:flex;align-items:center">Xem khách thuê và CCCD</a>
+        </section>
+        <section class="card pad">
+          <h2 style="margin:0;font-size:17px">Hợp đồng</h2>
+          <div class="line"><span><span class="m">Từ ngày</span></span><span class="num">01/06/2026</span></div>
+          <div class="line"><span><span class="m">Hết hạn</span></span><span class="num">31/05/2027</span></div>
+          <div class="line"><span><span class="m">Giá thuê</span></span><span class="num">2.500.000</span></div>
+          <div class="line"><span><span class="m">Tiền cọc đang giữ</span></span><span class="num">2.500.000</span></div>
+        </section>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card pad" style="display:flex;flex-direction:column;gap:10px">
+          <h2 style="margin:0;font-size:17px">Chỉ số gần nhất · 31/12</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><div class="s m" style="display:flex;gap:4px;align-items:center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Điện</div><div class="b num" style="font-size:20px">1.370 <span class="s m" style="font-weight:400">kWh</span></div><div class="s m">+120 kWh</div></div>
+            <div><div class="s m" style="display:flex;gap:4px;align-items:center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></svg>Nước</div><div class="b num" style="font-size:20px">91,5 <span class="s m" style="font-weight:400">m³</span></div><div class="s m">+6,5 m³</div></div>
+          </div>
+        </section>
+        <section class="card" style="overflow:hidden">
+          <div class="pad" style="border-bottom:1px solid #D9DEE4"><h2 style="margin:0;font-size:17px">Hoá đơn</h2></div>
+          <table class="t">
+            <thead><tr><th>Tháng</th><th>Mã</th><th class="r">Tổng</th><th class="r">Còn nợ</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr><th><a href="D09.dc.html">12/2026</a></th><td class="m">KA-HD00012</td><td class="r num">3.187.500</td><td class="r num b" style="color:#B3261E">3.187.500</td><td><span class="tag bad">Còn nợ</span></td></tr>
+              <tr><th><a href="D09.dc.html">11/2026</a></th><td class="m">KA-HD00002</td><td class="r num">3.105.000</td><td class="r num m">0</td><td><span class="tag ok">Đã thu</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

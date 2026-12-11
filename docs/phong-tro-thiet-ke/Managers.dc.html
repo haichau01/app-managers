@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị phòng trọ · Quản lý khu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{border-bottom:1px solid #D9DEE4;padding:12px 14px;text-align:left;vertical-align:middle}
+.t thead th{background:#F5F7FA;font-size:13px;font-weight:600;color:#56606B;position:sticky;top:0}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#F9FBFE}
+</style>
+</helmet>
+<div style="min-height: 960px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1A1F26; font-size: 15px; background: #F5F7FA">
+  <header style="background: #FFFFFF; border-bottom: 1px solid #D9DEE4">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+      <div role="tablist" aria-label="Chọn phần quản lý" style="display: flex; background: #F5F7FA; border: 1px solid #D9DEE4; border-radius: 12px; padding: 4px; gap: 4px">
+        <a href="#" role="tab" aria-selected="false" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 9px; color: #56606B; text-decoration: none; font-weight: 500">Rửa xe</a>
+        <a href="#" role="tab" aria-selected="true" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; border-radius: 9px; background: #FFFFFF; color: #1565C0; text-decoration: none; font-weight: 600; box-shadow: 0 1px 2px rgba(26,31,38,.12)">Phòng trọ</a>
+      </div>
+      <nav aria-label="Menu phòng trọ" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 400px">
+        <a href="#" style="min-height: 48px; display: flex; align-items: center; padding: 0 12px; color: #1A1F26; text-decoration: none">Tổng quan</a>
+        <a href="#" style="min-height: 48px; display: flex; align-items: center; padding: 0 12px; color: #1A1F26; text-decoration: none">Phòng</a>
+        <a href="#" style="min-height: 48px; display: flex; align-items: center; padding: 0 12px; color: #1A1F26; text-decoration: none">Hoá đơn</a>
+        <a href="#" style="min-height: 48px; display: flex; align-items: center; padding: 0 12px; color: #1A1F26; text-decoration: none">Sổ quỹ</a>
+        <a href="#" style="min-height: 48px; display: flex; align-items: center; padding: 0 12px; color: #1A1F26; text-decoration: none">Báo cáo</a>
+      </nav>
+      <button type="button" aria-label="Tài khoản: Hải, cấp cao nhất" style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1A1F26; cursor: pointer">
+        <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #1565C0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600">H</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><span style="font-weight: 600">Hải</span><span style="font-size: 12px; color: #56606B">Cấp cao nhất</span></span>
+        <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+  </header>
+
+  <main style="max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; box-sizing: border-box">
+    <aside style="flex: 1 1 220px; max-width: 260px; display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0 0 12px; font-size: 24px; font-weight: 700">Quản trị phòng trọ</h1>
+      <a href="Main.dc.html" style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; color: #1A1F26; text-decoration: none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"></path></svg>Khu trọ</a>
+      <a href="Managers.dc.html" aria-current="page" style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; background: #E3F2FD; color: #1565C0; font-weight: 600; text-decoration: none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 11l2 2 4-4"></path></svg>Quản lý khu</a>
+      <a href="Logs.dc.html" style="min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; color: #1A1F26; text-decoration: none">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"></path></svg>Nhật ký</a>
+    </aside>
+
+    <section style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+        <div>
+          <h2 style="margin: 0; font-size: 22px; font-weight: 700">Quản lý khu</h2>
+          <p style="margin: 4px 0 0; color: #56606B">Mỗi người quản lý đúng một khu, toàn quyền trong khu đó.</p>
+        </div>
+        <button type="button" style="min-height: 48px; padding: 0 16px; border: 1px solid #1565C0; border-radius: 12px; background: #FFFFFF; color: #1565C0; font: inherit; font-weight: 600; cursor: pointer">Giao khu cho chủ tiệm</button>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D9DEE4; border-radius: 12px; overflow-x: auto">
+        <table class="t" style="width: 100%; min-width: 540px">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 30%">Họ tên</th>
+              <th scope="col" style="width: 14%">Khu</th>
+              <th scope="col" style="width: 22%">Trạng thái</th>
+              <th scope="col" style="width: 34%; text-align: right">Việc</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><div style="font-weight: 600">Nguyễn Văn Minh</div><div style="font-size: 13px; color: #56606B; font-weight: 400">minh.ka</div></th>
+              <td>Khu A</td>
+              <td><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #E8F5E9; color: #1B5E20; font-size: 13px; font-weight: 600">Đang dùng</span></td>
+              <td style="text-align: right"><div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end"><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Sửa</button><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Đặt lại mật khẩu</button></div></td>
+            </tr>
+            <tr>
+              <th scope="row"><div style="font-weight: 600">Trần Thị Hoa</div><div style="font-size: 13px; color: #56606B; font-weight: 400">hoa.kb</div></th>
+              <td>Khu B</td>
+              <td><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #E8F5E9; color: #1B5E20; font-size: 13px; font-weight: 600">Đang dùng</span></td>
+              <td style="text-align: right"><div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end"><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Sửa</button><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Đặt lại mật khẩu</button></div></td>
+            </tr>
+            <tr>
+              <th scope="row"><div style="font-weight: 600">Lê Quốc Bảo</div><div style="font-size: 13px; color: #56606B; font-weight: 400">bao.kc</div></th>
+              <td>Khu C</td>
+              <td><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #FFF3D6; color: #7A4B00; font-size: 13px; font-weight: 600">Khu đang bảo trì</span></td>
+              <td style="text-align: right"><div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end"><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Sửa</button><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Đặt lại mật khẩu</button></div></td>
+            </tr>
+            <tr>
+              <th scope="row"><div style="font-weight: 600">Nguyễn Thị Lan</div><div style="font-size: 13px; color: #56606B; font-weight: 400">lan.chutiem · <span style="color: #0D3C78; font-weight: 600">Chủ tiệm rửa xe</span></div></th>
+              <td>Khu B</td>
+              <td><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #E3F2FD; color: #0D3C78; font-size: 13px; font-weight: 600">Thấy cả rửa xe</span></td>
+              <td style="text-align: right"><div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end"><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Đổi khu</button><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #C62828; border-radius: 12px; background: #FFFFFF; font: inherit; color: #C62828; cursor: pointer">Bỏ giao khu</button></div></td>
+            </tr>
+            <tr>
+              <th scope="row"><div style="font-weight: 600; color: #56606B">Phạm Thu Trang</div><div style="font-size: 13px; color: #56606B; font-weight: 400">trang.ka</div></th>
+              <td style="color: #56606B">Khu A</td>
+              <td><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; background: #ECEFF1; color: #37474F; font-size: 13px; font-weight: 600">Đã khoá</span></td>
+              <td style="text-align: right"><div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end"><button type="button" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1565C0; cursor: pointer">Mở khoá</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #56606B; line-height: 1.5">Khoá tài khoản, đổi khu hoặc bỏ giao khu: người đó bị đăng xuất khỏi mọi máy. Chủ tiệm được giao khu thấy cả rửa xe và khu đó; thu ngân không được giao khu. Mật khẩu chủ tiệm đổi ở trang rửa xe.</p>
+    </section>
+
+    <form aria-labelledby="add-title" style="flex: 1 1 320px; max-width: 380px; background: #FFFFFF; border: 1px solid #D9DEE4; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+      <h2 id="add-title" style="margin: 0; font-size: 18px; font-weight: 700">Thêm quản lý khu</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f-area" style="font-weight: 500">Khu được giao <span style="color: #C62828">*</span></label>
+        <select id="f-area" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; font: inherit; background: #FFFFFF; color: #1A1F26">
+          <option>Khu A (KA)</option><option>Khu B (KB)</option><option>Khu C (KC)</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <div style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px">
+          <label for="f-middle" style="font-weight: 500">Họ và tên đệm</label>
+          <input id="f-middle" value="Võ Thành" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; font: inherit; box-sizing: border-box">
+        </div>
+        <div style="flex: 1 1 100px; display: flex; flex-direction: column; gap: 6px">
+          <label for="f-name" style="font-weight: 500">Tên <span style="color: #C62828">*</span></label>
+          <input id="f-name" value="Long" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; font: inherit; box-sizing: border-box">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f-user" style="font-weight: 500">Tên đăng nhập <span style="color: #C62828">*</span></label>
+        <input id="f-user" value="long.kb" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; font: inherit; box-sizing: border-box">
+        <span style="font-size: 13px; color: #56606B">4–30 ký tự, không dấu. Không đổi sau khi tạo.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f-pass" style="font-weight: 500">Mật khẩu <span style="color: #C62828">*</span></label>
+        <input id="f-pass" type="password" value="12345678" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; font: inherit; box-sizing: border-box">
+        <span style="font-size: 13px; color: #56606B">Từ 8 ký tự. Gửi riêng cho người được giao.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f-pass2" style="font-weight: 500">Nhập lại mật khẩu <span style="color: #C62828">*</span></label>
+        <input id="f-pass2" type="password" value="12345678" style="min-height: 48px; padding: 0 12px; border: 1px solid #D9DEE4; border-radius: 12px; font: inherit; box-sizing: border-box">
+      </div>
+      <button type="button" style="min-height: 52px; border: none; border-radius: 12px; background: #1565C0; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Tạo tài khoản</button>
+    </form>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
