@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Endpoint /api/rental/... -->
+
+  <ItemGroup>
+    <!-- Endpoint và đăng ký DI của ASP.NET Core; có sẵn trong bản chạy, không thêm gói -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../Rental.Application/Rental.Application.csproj" />
+  </ItemGroup>
+
+</Project>

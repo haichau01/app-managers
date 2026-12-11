@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use case và interface mà use case cần. Không có EF Core, Npgsql, HttpContext. -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../Rental.Domain/Rental.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

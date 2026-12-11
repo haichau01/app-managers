@@ -265,6 +265,35 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
+      "rental.api": {
+        "type": "Project",
+        "dependencies": {
+          "AppManagers.Shared": "[1.0.0, )",
+          "Rental.Application": "[1.0.0, )"
+        }
+      },
+      "rental.application": {
+        "type": "Project",
+        "dependencies": {
+          "AppManagers.Shared": "[1.0.0, )",
+          "Rental.Domain": "[1.0.0, )"
+        }
+      },
+      "rental.domain": {
+        "type": "Project",
+        "dependencies": {
+          "AppManagers.Shared": "[1.0.0, )"
+        }
+      },
+      "rental.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "AppManagers.Infrastructure": "[1.0.0, )",
+          "AppManagers.Shared": "[1.0.0, )",
+          "Rental.Application": "[1.0.0, )",
+          "Rental.Domain": "[1.0.0, )"
+        }
+      },
       "ClosedXML": {
         "type": "CentralTransitive",
         "requested": "[0.105.1, )",

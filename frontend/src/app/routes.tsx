@@ -19,10 +19,10 @@ import {
   ForbiddenPage,
   MenuListPage,
   NotFoundPage,
-  RentalComingSoonPage,
   RouteErrorPage,
 } from './placeholderPages'
 import { SettingsIndexHint, SettingsLayout } from './settings/SettingsLayout'
+import { RentalHomePage } from '../features/rental/RentalHomePage'
 import { settingsSections } from './settings/settingsSections'
 
 // Màn đã làm; trang còn lại hiện câu báo giai đoạn sẽ có
@@ -47,7 +47,7 @@ const builtPagesWithChildren = new Map<string, RouteObject[]>([
 export function createRoutesFor(role: UserRole): RouteObject[] {
   return isCarWashRole(role)
     ? createAppRoutes(role)
-    : [{ path: '*', element: <RentalComingSoonPage />, errorElement: <RouteErrorPage /> }]
+    : [{ path: '*', element: <RentalHomePage />, errorElement: <RouteErrorPage /> }]
 }
 
 /** Mọi đường dẫn rửa xe theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */

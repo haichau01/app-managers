@@ -2,7 +2,8 @@
  * Chiều import giữa các phần của React (mục 8 thiết kế source base):
  * - shared không dùng app hay features
  * - features không dùng app (app lắp features, không có chiều ngược)
- * - phần chung (auth, settings) không dùng car-wash
+ * - phần chung (auth, settings) không dùng car-wash, rental
+ * - car-wash và rental tách rời, không dùng nhau (kế hoạch module phòng trọ, D2)
  * Luật so theo tên thư mục trong đường dẫn import, nên bắt được cả đường tương đối. Test ở eslint.boundaries.test.ts.
  */
 
@@ -18,6 +19,14 @@ const carWashFolder = {
   regex: '(^|/)car-wash(/|$)',
   message:
     'Phần chung (auth, settings) không import car-wash; app nối hai bên qua kiểu khai ở phần chung.',
+}
+const rentalFolder = {
+  regex: '(^|/)rental(/|$)',
+  message: 'Phần chung và rửa xe không import phòng trọ: hai module tách rời (D2).',
+}
+const carWashFromRental = {
+  regex: carWashFolder.regex,
+  message: 'Phòng trọ không import rửa xe: hai module tách rời (D2).',
 }
 
 /**
@@ -35,6 +44,8 @@ export const importBoundaries = [
   { files: ['src/features/**'], rules: restrictImports(appFolder) },
   {
     files: ['src/features/auth/**', 'src/features/settings/**'],
-    rules: restrictImports(appFolder, carWashFolder),
+    rules: restrictImports(appFolder, carWashFolder, rentalFolder),
   },
+  { files: ['src/features/car-wash/**'], rules: restrictImports(appFolder, rentalFolder) },
+  { files: ['src/features/rental/**'], rules: restrictImports(appFolder, carWashFromRental) },
 ]

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entity, công thức, quy tắc của phòng trọ (mục 17). Không có gói ngoài; chỉ dùng AppManagers.Shared.Common.
+       Không tham chiếu CarWash: hai module tách rời (D2). -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

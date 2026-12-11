@@ -32,6 +32,10 @@
     -->
     <ProjectReference Include="../Modules/CarWash/CarWash.Application/CarWash.Application.csproj" />
     <ProjectReference Include="../Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
+    <ProjectReference Include="../Modules/Rental/Rental.Api/Rental.Api.csproj" />
+    <ProjectReference Include="../Modules/Rental/Rental.Infrastructure/Rental.Infrastructure.csproj" />
+    <ProjectReference Include="../Modules/Rental/Rental.Application/Rental.Application.csproj" />
+    <ProjectReference Include="../Modules/Rental/Rental.Domain/Rental.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

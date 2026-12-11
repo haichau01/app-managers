@@ -14,6 +14,7 @@ using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Abstractions;
 using CarWash.Api;
 using CarWash.Infrastructure;
+using Rental.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,6 +64,7 @@ builder.Services.AddSharedUseCases();
 builder.Services.AddSessionAuthentication();
 builder.Services.AddAuthAttemptLimits();
 builder.Services.AddCarWashModule();
+builder.Services.AddRentalModule();
 
 var app = builder.Build();
 

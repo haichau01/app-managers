@@ -33,6 +33,14 @@ describe('ranh giới import (mục 8 thiết kế source base)', () => {
     ['src/features/car-wash/catalog/example.ts', '../../../app/pages', 'feature import app'],
     ['src/features/auth/example.ts', '../car-wash/sales/index', 'auth import car-wash'],
     ['src/features/settings/example.ts', '../car-wash/catalog/api', 'settings import car-wash'],
+    ['src/features/auth/example.ts', '../rental/RentalHomePage', 'auth import rental'],
+    [
+      'src/features/car-wash/sales/example.ts',
+      '../../rental/RentalHomePage',
+      'car-wash import rental',
+    ],
+    ['src/features/rental/example.ts', '../car-wash/sales/index', 'rental import car-wash'],
+    ['src/features/rental/example.ts', '../../app/pages', 'rental import app'],
   ])('chặn %s → %s (%s)', async (filePath, importPath) => {
     expect(await restrictedImportCount(filePath, importPath)).toBe(1)
   })
@@ -42,6 +50,8 @@ describe('ranh giới import (mục 8 thiết kế source base)', () => {
     ['src/app/routes.tsx', '../shared/homePath'],
     ['src/features/car-wash/catalog/example.ts', '../../../shared/api/httpClient'],
     ['src/features/car-wash/catalog/example.ts', '../../auth/userRole'],
+    ['src/features/rental/example.ts', '../auth/LogoutButton'],
+    ['src/app/routes.tsx', '../features/rental/RentalHomePage'],
     ['src/shared/api/example.ts', 'react-router'],
   ])('cho phép %s → %s', async (filePath, importPath) => {
     expect(await restrictedImportCount(filePath, importPath)).toBe(0)

@@ -47,20 +47,6 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
   )
 }
 
-/** Quản lý khu: phần phòng trọ chưa có trên app (kế hoạch phòng trọ, R2), nên chỉ cho đăng xuất. */
-export function RentalComingSoonPage() {
-  return (
-    <main className="app-content">
-      <PageHeading title="Phòng trọ" />
-      <SignedInAs className="menu-list-user" />
-      <p>Phần phòng trọ đang được xây dựng.</p>
-      <div className="menu-list menu-list-logout">
-        <LogoutButton className="menu-list-button" />
-      </div>
-    </main>
-  )
-}
-
 export function NotFoundPage() {
   return (
     <>

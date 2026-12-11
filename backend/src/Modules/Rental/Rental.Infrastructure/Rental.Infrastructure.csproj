@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cấu hình EF (bảng trong schema rental), repository, truy vấn của phòng trọ. Không có quy tắc nghiệp vụ. -->
+
+  <ItemGroup>
+    <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
+    <ProjectReference Include="../../../AppManagers.Infrastructure/AppManagers.Infrastructure.csproj" />
+    <ProjectReference Include="../Rental.Domain/Rental.Domain.csproj" />
+    <ProjectReference Include="../Rental.Application/Rental.Application.csproj" />
+  </ItemGroup>
+
+</Project>

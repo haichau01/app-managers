@@ -29,6 +29,10 @@ public sealed class ProjectReferenceTests
             "CarWash.Infrastructure",
             "CarWash.Application",
             "CarWash.Domain",
+            "Rental.Api",
+            "Rental.Infrastructure",
+            "Rental.Application",
+            "Rental.Domain",
         ],
         ["CarWash.Domain"] = ["AppManagers.Shared"],
         ["CarWash.Application"] = ["AppManagers.Shared", "CarWash.Domain"],
@@ -40,6 +44,18 @@ public sealed class ProjectReferenceTests
             "CarWash.Application",
         ],
         ["CarWash.Api"] = ["AppManagers.Shared", "CarWash.Application"],
+
+        // Phòng trọ tách rời rửa xe (D2): không module nào tham chiếu module kia
+        ["Rental.Domain"] = ["AppManagers.Shared"],
+        ["Rental.Application"] = ["AppManagers.Shared", "Rental.Domain"],
+        ["Rental.Infrastructure"] =
+        [
+            "AppManagers.Shared",
+            "AppManagers.Infrastructure",
+            "Rental.Domain",
+            "Rental.Application",
+        ],
+        ["Rental.Api"] = ["AppManagers.Shared", "Rental.Application"],
     };
 
     public static TheoryData<string> ProjectNames => [.. AllowedReferences.Keys];
