@@ -25,5 +25,10 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.FirstName).HasMaxLength(User.MaxFirstNameLength);
         builder.Ignore(user => user.FullName);
         builder.HasIndex(user => user.Username).IsUnique();
+
+        // Mục 2.1 (1.33): đúng một tài khoản cấp cao nhất; lệnh tạo kiểm tra trước, ràng buộc chặn khi chạy cùng lúc
+        builder.HasIndex(user => user.Role, "ux_users_super_admin")
+            .IsUnique()
+            .HasFilter($"role = '{EnumDatabaseValues.From(UserRole.SuperAdmin)}'");
     }
 }

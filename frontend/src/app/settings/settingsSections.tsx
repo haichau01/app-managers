@@ -5,7 +5,7 @@ import { AuditLogsPage } from '../../features/settings/audit-logs/AuditLogsPage'
 import { usersRoutes } from '../../features/settings/users/usersRoutes'
 import { FundsPage } from '../../features/car-wash/cashbook/FundsPage'
 import { PaymentMethodsPage } from '../../features/car-wash/cashbook/PaymentMethodsPage'
-import type { AppPage } from '../pages'
+import { ownerOnly, type AppPage } from '../pages'
 import { AuditLogsIcon, FundsIcon, PaymentMethodsIcon, ShopIcon, UsersIcon } from './settingsIcons'
 
 export interface SettingsSection {
@@ -43,7 +43,7 @@ function section({
 }: SectionOptions): SettingsSection {
   return {
     path,
-    page: { path: `${settingsPath}/${path}`, title, allowedRoles: ['OWNER'], readyInPhase },
+    page: { path: `${settingsPath}/${path}`, title, allowedRoles: ownerOnly, readyInPhase },
     hint,
     icon,
     element,

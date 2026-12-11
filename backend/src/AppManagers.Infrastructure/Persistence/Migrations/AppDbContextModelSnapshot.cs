@@ -137,6 +137,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_users_username");
 
+                    b.HasIndex(new[] { "Role" }, "ux_users_super_admin")
+                        .IsUnique()
+                        .HasFilter("role = 'SUPER_ADMIN'");
+
                     b.ToTable("users", null, t =>
                         {
                             t.HasCheckConstraint("ck_users_failed_login_count", "failed_login_count >= 0");
@@ -145,7 +149,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_users_last_name_not_blank", "last_name IS NULL OR btrim(last_name) <> ''");
 
-                            t.HasCheckConstraint("ck_users_role", "role IN ('OWNER', 'CASHIER')");
+                            t.HasCheckConstraint("ck_users_role", "role IN ('OWNER', 'CASHIER', 'SUPER_ADMIN', 'PROPERTY_MANAGER')");
 
                             t.HasCheckConstraint("ck_users_status", "status IN ('ACTIVE', 'LOCKED')");
 

@@ -15,8 +15,9 @@ export interface AppPage {
   readonly readyInPhase: Phase
 }
 
-const everyone: readonly UserRole[] = ['OWNER', 'CASHIER']
-const ownerOnly: readonly UserRole[] = ['OWNER']
+const everyone: readonly UserRole[] = ['OWNER', 'CASHIER', 'SUPER_ADMIN']
+// Cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2)
+export const ownerOnly: readonly UserRole[] = ['OWNER', 'SUPER_ADMIN']
 
 export const appPages = {
   overview: { path: homePath, title: 'Tổng quan', allowedRoles: everyone, readyInPhase: 4 },

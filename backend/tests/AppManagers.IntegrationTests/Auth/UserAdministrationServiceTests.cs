@@ -189,6 +189,79 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         Assert.Equal(1, await AuditLogCountAsync(userId, "RESET_PASSWORD"));
     }
 
+    // Bảng 2.2 (sửa ở 1.33): chủ tiệm chỉ tạo mới được thu ngân; cấp cao nhất tạo cả chủ tiệm
+    [Fact]
+    public async Task OwnerCannotCreateAnOwnerButSuperAdminCan()
+    {
+        var ownerRequest = new CreateUserRequest(NewUsername(), null, "Bình", AuthTestServices.Password, UserRole.Owner);
+
+        var ownerCode = await CaptureCodeAsync(() => CreateAsync(_auth, UserRole.Owner, ownerRequest));
+        var userId = await CreateAsync(_auth, UserRole.SuperAdmin, ownerRequest);
+
+        Assert.Equal(UserErrors.NoLongerOwnerCode, ownerCode);
+        Assert.Equal(UserRole.Owner, Assert.Single(await ListAsync(), user => user.Id == userId).Role);
+    }
+
+    // Mục 2.1: không tạo, không đổi vai trò sang cấp cao nhất, quản lý khu ở trang quản trị rửa xe
+    [Theory]
+    [InlineData(UserRole.SuperAdmin)]
+    [InlineData(UserRole.PropertyManager)]
+    public async Task RolesOutsideTheShopCannotBeGivenHere(UserRole role)
+    {
+        var ownerId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+        var cashierId = await CreateWithRoleAsync(_auth, UserRole.Cashier);
+
+        string?[] codes =
+        [
+            await CaptureCodeAsync(() => CreateAsync(_auth, UserRole.SuperAdmin, new CreateUserRequest(NewUsername(), null, "Bình", AuthTestServices.Password, role))),
+            await CaptureCodeAsync(() => UpdateAsync(ownerId, cashierId, new UpdateUserRequest(null, "Bình", role))),
+        ];
+
+        Assert.All(codes, code => Assert.Equal(UserErrors.NoLongerOwnerCode, code));
+    }
+
+    // Bảng 2.2: trang quản trị rửa xe không thấy cấp cao nhất, quản lý khu; chạm tới thì như không có
+    [Fact]
+    public async Task AccountsOutsideTheShopAreHiddenAndNotFound()
+    {
+        await using var auth = new AuthTestServices(await FreshDatabaseAsync());
+        var ownerId = await auth.FindUserIdAsync(await auth.CreateUserAsync());
+        var superAdminId = await CreateWithRoleAsync(auth, UserRole.SuperAdmin);
+        var managerId = await CreateWithRoleAsync(auth, UserRole.PropertyManager);
+
+        var codes = new List<string?>();
+        foreach (var targetId in new[] { superAdminId, managerId })
+        {
+            codes.Add(await CaptureCodeAsync(() => auth.UseAsync<UserAdministrationService>(service =>
+                service.UpdateAsync(ownerId, targetId, new UpdateUserRequest(null, "Bình", UserRole.Cashier), TestContext.Current.CancellationToken))));
+            codes.Add(await CaptureCodeAsync(() => auth.UseAsync<UserAdministrationService>(service => service.LockAsync(ownerId, targetId, TestContext.Current.CancellationToken))));
+            codes.Add(await CaptureCodeAsync(() => auth.UseAsync<UserAdministrationService>(service => service.UnlockAsync(ownerId, targetId, TestContext.Current.CancellationToken))));
+            codes.Add(await CaptureCodeAsync(() => auth.UseAsync<PasswordService>(service =>
+                service.ResetUserPasswordAsync(ownerId, targetId, NewPassword, TestContext.Current.CancellationToken))));
+        }
+
+        IReadOnlyList<UserSummary> listed = [];
+        await auth.UseAsync<UserAdministrationService>(async service => listed = await service.ListAsync(TestContext.Current.CancellationToken));
+        Assert.All(codes, code => Assert.Equal(UserErrors.UserNotFoundCode, code));
+        Assert.Equal([ownerId], listed.Select(user => user.Id));
+    }
+
+    // Kế hoạch phòng trọ L6: cấp cao nhất quản lý được chủ tiệm, nhưng vẫn không khoá được chủ tiệm cuối cùng (T28)
+    [Fact]
+    public async Task SuperAdminManagesOwnersButCannotLockTheLastOne()
+    {
+        await using var auth = new AuthTestServices(await FreshDatabaseAsync());
+        var superAdminId = await CreateWithRoleAsync(auth, UserRole.SuperAdmin);
+        var firstOwnerId = await auth.FindUserIdAsync(await auth.CreateUserAsync());
+        var lastOwnerId = await auth.FindUserIdAsync(await auth.CreateUserAsync());
+
+        await auth.UseAsync<UserAdministrationService>(service => service.LockAsync(superAdminId, firstOwnerId, TestContext.Current.CancellationToken));
+        var lastOwnerCode = await CaptureCodeAsync(() =>
+            auth.UseAsync<UserAdministrationService>(service => service.LockAsync(superAdminId, lastOwnerId, TestContext.Current.CancellationToken)));
+
+        Assert.Equal(UserErrors.LastOwnerCode, lastOwnerCode);
+    }
+
     [Fact]
     public async Task UnknownUserIsNotFound()
     {
@@ -211,11 +284,21 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         return fresh;
     }
 
-    private async Task<long> CreateAsync(CreateUserRequest request)
+    private Task<long> CreateAsync(CreateUserRequest request) => CreateAsync(_auth, UserRole.Owner, request);
+
+    private static async Task<long> CreateAsync(AuthTestServices auth, UserRole actorRole, CreateUserRequest request)
     {
         long userId = 0;
-        await _auth.UseAsync<UserAdministrationService>(async service => userId = await service.CreateAsync(request, TestContext.Current.CancellationToken));
+        await auth.UseAsync<UserAdministrationService>(async service =>
+            userId = await service.CreateAsync(actorRole, request, TestContext.Current.CancellationToken));
         return userId;
+    }
+
+    private static async Task<long> CreateWithRoleAsync(AuthTestServices auth, UserRole role)
+    {
+        var username = await auth.CreateUserAsync();
+        await auth.SetRoleAsync(username, role);
+        return await auth.FindUserIdAsync(username);
     }
 
     private Task UpdateAsync(long actorUserId, long userId, UpdateUserRequest request) =>

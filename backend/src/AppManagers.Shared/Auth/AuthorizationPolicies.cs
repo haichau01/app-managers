@@ -8,11 +8,11 @@ namespace AppManagers.Shared.Auth;
 /// </summary>
 public static class AuthorizationPolicies
 {
-    /// <summary>Phần riêng của chủ tiệm.</summary>
+    /// <summary>Phần riêng của chủ tiệm; cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2).</summary>
     public const string Owner = "Owner";
 
     /// <summary>
-    /// Mọi API rửa xe: chỉ vai trò của tiệm. Đặt một lần cho cả nhóm /api/car-wash, để vai trò của module khác
+    /// Mọi API rửa xe: chỉ vai trò của tiệm và cấp cao nhất. Đặt một lần cho cả nhóm /api/car-wash, để vai trò của module khác
     /// (quản lý khu trọ) không gọi được API rửa xe (kế hoạch module phòng trọ, L4).
     /// </summary>
     public const string CarWashUsers = "CarWashUsers";
@@ -22,4 +22,7 @@ public static class AuthorizationPolicies
 
     /// <summary>Giá trị claim vai trò của thu ngân.</summary>
     public const string CashierRole = nameof(UserRole.Cashier);
+
+    /// <summary>Giá trị claim vai trò của cấp cao nhất.</summary>
+    public const string SuperAdminRole = nameof(UserRole.SuperAdmin);
 }

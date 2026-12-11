@@ -16,10 +16,13 @@ internal static class AuthSetup
         services.AddAuthorizationBuilder()
             // Mặc định mọi endpoint phải đăng nhập; endpoint mở cho mọi người phải ghi rõ AllowAnonymous (mục 6)
             .SetFallbackPolicy(SignedInUnlessNoEndpoint())
-            .AddPolicy(AuthorizationPolicies.Owner, policy => policy.RequireRole(AuthorizationPolicies.OwnerRole))
+            .AddPolicy(
+                AuthorizationPolicies.Owner,
+                policy => policy.RequireRole(AuthorizationPolicies.OwnerRole, AuthorizationPolicies.SuperAdminRole))
             .AddPolicy(
                 AuthorizationPolicies.CarWashUsers,
-                policy => policy.RequireRole(AuthorizationPolicies.OwnerRole, AuthorizationPolicies.CashierRole));
+                policy => policy.RequireRole(
+                    AuthorizationPolicies.OwnerRole, AuthorizationPolicies.CashierRole, AuthorizationPolicies.SuperAdminRole));
 
         return services;
     }

@@ -17,10 +17,11 @@ public interface IUserRepository
     Task<User?> FindByIdForUpdateAsync(long userId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Khoá dòng người dùng này cùng mọi chủ tiệm đang hoạt động, theo id (bậc 7), rồi mới đếm chủ tiệm còn lại (M20).
-    /// Hai chủ tiệm khoá nhau cùng lúc: lần sau chờ lần trước xong, đọc lại thấy chỉ còn một người.
+    /// Khoá dòng người thao tác, người bị tác động cùng mọi chủ tiệm đang hoạt động, theo id (bậc 7), rồi mới đếm
+    /// chủ tiệm còn lại (M20). Hai chủ tiệm khoá nhau cùng lúc: lần sau chờ lần trước xong, đọc lại thấy chỉ còn một người.
+    /// Người thao tác có thể là cấp cao nhất, không nằm trong số chủ tiệm, nên phải khoá riêng.
     /// </summary>
-    Task<IReadOnlyList<User>> FindWithActiveOwnersForUpdateAsync(long userId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<User>> FindForAdministrationAsync(long actorUserId, long userId, CancellationToken cancellationToken);
 
     /// <param name="normalizedUsername">Đã qua <see cref="User.NormalizeUsername"/>.</param>
     Task<bool> UsernameExistsAsync(string normalizedUsername, CancellationToken cancellationToken);

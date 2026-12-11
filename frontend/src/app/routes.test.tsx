@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { UserRole } from '../features/auth/userRole'
+import type { CarWashRole, UserRole } from '../features/auth/userRole'
 import { accountMenuItems, bottomMenus, moreMenuItems, topMenus, type MenuItem } from './menus'
 import { appPages, canOpen, menuPages } from './pages'
 import { renderApp } from '../test/renderApp'
@@ -193,13 +193,24 @@ describe('tiêu đề trang', () => {
   })
 })
 
+// Mục 17.2: quản lý khu không vào rửa xe; phần phòng trọ có từ R2
+describe('quản lý khu', () => {
+  it('chỉ thấy trang phòng trọ và nút đăng xuất, không có menu rửa xe', () => {
+    renderApp('PROPERTY_MANAGER', appPages.orders.path)
+
+    expect(screen.getByRole('heading', { name: 'Phòng trọ' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+})
+
 // Quyền mở trang (pages.ts) và menu theo mục 3.2 (menus.ts) khai ở hai nơi: mục nào hiện ra thì phải mở được
 describe('menu khớp quyền mở trang', () => {
   const pageByPath = new Map<string, { readonly allowedRoles: readonly UserRole[] }>(
     [...Object.values(appPages), ...Object.values(menuPages)].map((page) => [page.path, page]),
   )
 
-  function visibleItems(role: UserRole): MenuItem[] {
+  function visibleItems(role: CarWashRole): MenuItem[] {
     const roleMenus = [bottomMenus[role], topMenus[role]]
     const items = roleMenus.flatMap((menu) => [...menu.before, menu.createOrder, ...menu.after])
     if (canOpen(menuPages.more, role)) items.push(...moreMenuItems)
@@ -207,11 +218,14 @@ describe('menu khớp quyền mở trang', () => {
     return items
   }
 
-  it.each<UserRole>(['OWNER', 'CASHIER'])('%s mở được mọi mục mình thấy', (role) => {
-    for (const item of visibleItems(role)) {
-      const page = pageByPath.get(item.path)
-      expect(page, item.path).toBeDefined()
-      expect(page && canOpen(page, role), item.label).toBe(true)
-    }
-  })
+  it.each<CarWashRole>(['OWNER', 'CASHIER', 'SUPER_ADMIN'])(
+    '%s mở được mọi mục mình thấy',
+    (role) => {
+      for (const item of visibleItems(role)) {
+        const page = pageByPath.get(item.path)
+        expect(page, item.path).toBeDefined()
+        expect(page && canOpen(page, role), item.label).toBe(true)
+      }
+    },
+  )
 })

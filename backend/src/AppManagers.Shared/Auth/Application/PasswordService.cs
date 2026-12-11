@@ -101,7 +101,7 @@ public sealed class PasswordService(
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, _) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, _) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
 
                 user.ResetPassword(newPasswordHash, timeProvider.GetUtcNow());
                 await EndSessionsAndLogAsync(user.Id, UserAudit.ResetPasswordAction, transactionToken);

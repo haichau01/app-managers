@@ -10,7 +10,7 @@ import { inventoryRoutes } from '../features/car-wash/inventory/inventoryRoutes'
 import { reportsRoutes } from '../features/car-wash/reports/reportsRoutes'
 import { newOrderRoutes } from '../features/car-wash/sales/newOrderRoutes'
 import { ordersRoutes } from '../features/car-wash/sales/ordersRoutes'
-import type { UserRole } from '../features/auth/userRole'
+import { isCarWashRole, type CarWashRole, type UserRole } from '../features/auth/userRole'
 import { AppLayout } from './AppLayout'
 import { accountMenuItems, moreMenuItems } from './menus'
 import { appPages, canOpen, menuPages } from './pages'
@@ -19,6 +19,7 @@ import {
   ForbiddenPage,
   MenuListPage,
   NotFoundPage,
+  RentalComingSoonPage,
   RouteErrorPage,
 } from './placeholderPages'
 import { SettingsIndexHint, SettingsLayout } from './settings/SettingsLayout'
@@ -42,8 +43,15 @@ const builtPagesWithChildren = new Map<string, RouteObject[]>([
   [appPages.reports.path, reportsRoutes],
 ])
 
-/** Mọi đường dẫn của app theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */
-export function createAppRoutes(role: UserRole): RouteObject[] {
+/** Đường dẫn theo vai trò: quản lý khu chỉ vào phòng trọ, không vào rửa xe (mục 17.2). */
+export function createRoutesFor(role: UserRole): RouteObject[] {
+  return isCarWashRole(role)
+    ? createAppRoutes(role)
+    : [{ path: '*', element: <RentalComingSoonPage />, errorElement: <RouteErrorPage /> }]
+}
+
+/** Mọi đường dẫn rửa xe theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */
+export function createAppRoutes(role: CarWashRole): RouteObject[] {
   const onlyFor = (page: { readonly allowedRoles: readonly UserRole[] }, element: ReactNode) =>
     canOpen(page, role) ? element : <ForbiddenPage />
 

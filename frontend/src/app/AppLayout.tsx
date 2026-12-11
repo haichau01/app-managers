@@ -1,6 +1,6 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { NavIcon } from './navIcons'
-import type { UserRole } from '../features/auth/userRole'
+import type { CarWashRole } from '../features/auth/userRole'
 import { DraftOrderProvider } from '../features/car-wash/sales/ui/DraftOrderContext'
 import { OfflineSyncRunner } from '../features/car-wash/offline-sync/OfflineSyncRunner'
 import { SyncBanner } from '../features/car-wash/offline-sync/SyncBanner'
@@ -10,7 +10,7 @@ import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
 import './AppLayout.css'
 
 /** Khung chung: dải mất mạng, menu ngang từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
-export function AppLayout({ role }: { role: UserRole }) {
+export function AppLayout({ role }: { role: CarWashRole }) {
   // Đơn đang nhập sống qua mọi trang, để đi M10, M11 rồi quay lại vẫn còn (F09, mục 3.3); menu tài khoản cần biết đơn
   // khi đăng xuất (N28)
   return (

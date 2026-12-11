@@ -1,4 +1,4 @@
-import type { UserRole } from '../features/auth/userRole'
+import type { CarWashRole } from '../features/auth/userRole'
 import { appPages, menuPages } from './pages'
 
 export interface MenuItem {
@@ -21,12 +21,16 @@ function item(
 }
 
 // Điện thoại và màn dưới 1.200 px: menu dưới, Tạo đơn là nút giữa
-export const bottomMenus: Readonly<Record<UserRole, RoleMenu>> = {
-  OWNER: {
-    before: [item(appPages.overview), item(appPages.orders)],
-    createOrder: item(appPages.newOrder, 'Tạo đơn'),
-    after: [item(appPages.cashbook), item(menuPages.more)],
-  },
+const ownerBottomMenu: RoleMenu = {
+  before: [item(appPages.overview), item(appPages.orders)],
+  createOrder: item(appPages.newOrder, 'Tạo đơn'),
+  after: [item(appPages.cashbook), item(menuPages.more)],
+}
+
+// Cấp cao nhất có mọi quyền của chủ tiệm, nên cùng menu (bảng 2.2)
+export const bottomMenus: Readonly<Record<CarWashRole, RoleMenu>> = {
+  OWNER: ownerBottomMenu,
+  SUPER_ADMIN: ownerBottomMenu,
   CASHIER: {
     before: [item(appPages.overview), item(appPages.orders)],
     createOrder: item(appPages.newOrder, 'Tạo đơn'),
@@ -36,22 +40,25 @@ export const bottomMenus: Readonly<Record<UserRole, RoleMenu>> = {
 }
 
 // Từ 1.200 px: menu ngang
-export const topMenus: Readonly<Record<UserRole, RoleMenu>> = {
-  OWNER: {
-    before: [
-      item(appPages.overview),
-      item(appPages.orders),
-      item(appPages.categories),
-      item(appPages.products),
-      item(appPages.inventory),
-      item(appPages.customers),
-      item(appPages.cashbook),
-      item(appPages.reports),
-    ],
-    createOrder: item(appPages.newOrder),
-    // Cài đặt ở nút tài khoản góc phải (mục 3.2, sửa ở 1.28); Danh mục thêm ở 1.32
-    after: [],
-  },
+const ownerTopMenu: RoleMenu = {
+  before: [
+    item(appPages.overview),
+    item(appPages.orders),
+    item(appPages.categories),
+    item(appPages.products),
+    item(appPages.inventory),
+    item(appPages.customers),
+    item(appPages.cashbook),
+    item(appPages.reports),
+  ],
+  createOrder: item(appPages.newOrder),
+  // Cài đặt ở nút tài khoản góc phải (mục 3.2, sửa ở 1.28); Danh mục thêm ở 1.32
+  after: [],
+}
+
+export const topMenus: Readonly<Record<CarWashRole, RoleMenu>> = {
+  OWNER: ownerTopMenu,
+  SUPER_ADMIN: ownerTopMenu,
   CASHIER: {
     before: [item(appPages.overview), item(appPages.orders), item(appPages.customers)],
     createOrder: item(appPages.newOrder),

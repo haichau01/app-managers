@@ -3,7 +3,10 @@ namespace AppManagers.Shared.Records;
 /// <summary>Đọc nhật ký cho M20; chỉ đọc (mục 9.3: nhật ký chỉ thêm, không sửa, không xoá).</summary>
 public interface IAuditLogQueries
 {
-    /// <summary>Mới nhất trước (id giảm dần), kèm họ tên người làm.</summary>
+    /// <summary>
+    /// Mới nhất trước (id giảm dần), kèm họ tên người làm. Chỉ phần rửa xe và tài khoản của tiệm (bảng 2.2, 1.33):
+    /// không có việc quản lý khu làm, không có dòng về tài khoản cấp cao nhất, quản lý khu.
+    /// </summary>
     /// <param name="fromInclusive">Từ lúc này trở đi; null là không giới hạn.</param>
     /// <param name="toExclusive">Trước lúc này; null là không giới hạn.</param>
     /// <param name="beforeId">Chỉ lấy dòng có id nhỏ hơn, để "Xem thêm" không trùng, không sót khi có dòng mới.</param>

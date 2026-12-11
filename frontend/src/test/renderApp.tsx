@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { createAppRoutes } from '../app/routes'
+import { createRoutesFor } from '../app/routes'
 import { SessionContext } from '../features/auth/session'
 import type { UserRole } from '../features/auth/userRole'
 import { createQueryClient } from '../shared/api/queryClient'
@@ -17,7 +17,7 @@ export function renderApp(
   path: string,
   refreshUser: () => Promise<void> = () => Promise.resolve(),
 ) {
-  const router = createMemoryRouter(createAppRoutes(role), { initialEntries: [path] })
+  const router = createMemoryRouter(createRoutesFor(role), { initialEntries: [path] })
   const session = {
     user: { userId: signedInUserId, firstName: 'Lan', fullName: 'Nguyễn Thị Lan', role },
     endAfterPasswordChange: () => undefined,

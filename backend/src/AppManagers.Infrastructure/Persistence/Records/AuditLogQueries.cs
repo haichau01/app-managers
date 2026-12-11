@@ -1,3 +1,4 @@
+using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Records;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
         int take,
         CancellationToken cancellationToken)
     {
-        var logs = dbContext.Set<AuditLog>().AsNoTracking();
+        var logs = OnlyCarWashAndShopAccounts(dbContext.Set<AuditLog>().AsNoTracking());
         if (fromInclusive is { } from)
         {
             logs = logs.Where(log => log.CreatedAt >= from);
@@ -61,6 +62,21 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
                 row.log.OldValues,
                 row.log.NewValues))
             .ToList();
+    }
+
+    // Chủ tiệm không được đọc nhật ký của phòng trọ (kế hoạch phòng trọ, L7). Việc của cấp cao nhất ở rửa xe vẫn hiện
+    private IQueryable<AuditLog> OnlyCarWashAndShopAccounts(IQueryable<AuditLog> logs)
+    {
+        var propertyManagerIds = dbContext.Set<User>()
+            .Where(user => user.Role == UserRole.PropertyManager)
+            .Select(user => user.Id);
+        var accountsOutsideShopIds = dbContext.Set<User>()
+            .Where(user => user.Role == UserRole.PropertyManager || user.Role == UserRole.SuperAdmin)
+            .Select(user => user.Id);
+
+        return logs
+            .Where(log => log.UserId == null || !propertyManagerIds.Contains(log.UserId.Value))
+            .Where(log => log.EntityType != UserAudit.UsersTable || !accountsOutsideShopIds.Contains(log.EntityId));
     }
 
     // Lọc theo created_at trước để dùng chỉ mục; người gọi chỉ hỏi trong vài ngày gần đây

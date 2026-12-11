@@ -21,11 +21,11 @@ interface UserProfileFieldsProps {
   errors: FieldErrors<ProfileField>
   onChange: (values: ProfileValues) => void
   inputRef: (field: ProfileField) => (element: HTMLElement | null) => void
+  /** Vai trò chọn được (bảng 2.2): thêm mới theo người đang dùng, sửa thì mọi tài khoản của tiệm. */
+  roles: readonly UserRole[]
   /** T29: chủ tiệm không tự đổi vai trò của mình. Có thì ô vai trò chỉ để xem, kèm câu giải thích. */
   roleLockedReason?: string
 }
-
-const roles: readonly UserRole[] = ['CASHIER', 'OWNER']
 
 /** Họ và tên đệm, Tên (M20, 1.15) và Vai trò: dùng chung cho thêm và sửa người dùng. */
 export function UserProfileFields({
@@ -34,6 +34,7 @@ export function UserProfileFields({
   errors,
   onChange,
   inputRef,
+  roles,
   roleLockedReason,
 }: UserProfileFieldsProps) {
   function renderNameInput(field: ProfileField, describedBy: string | undefined) {

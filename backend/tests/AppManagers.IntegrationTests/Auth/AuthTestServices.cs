@@ -113,10 +113,16 @@ internal sealed class AuthTestServices : IAsyncDisposable
             TestContext.Current.CancellationToken));
 
     /// <summary>Đổi vai trò bằng câu lệnh trực tiếp, để thử quyền của thu ngân.</summary>
-    public Task MakeCashierAsync(string username) =>
-        QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
-            $"UPDATE users SET role = 'CASHIER' WHERE username = {username}",
+    public Task MakeCashierAsync(string username) => SetRoleAsync(username, UserRole.Cashier);
+
+    /// <summary>Cấp cao nhất chỉ có một trong mỗi cơ sở dữ liệu: test dùng vai trò này cần cơ sở dữ liệu riêng.</summary>
+    public Task SetRoleAsync(string username, UserRole role)
+    {
+        var databaseRole = EnumDatabaseValues.From(role);
+        return QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
+            $"UPDATE users SET role = {databaseRole} WHERE username = {username}",
             TestContext.Current.CancellationToken));
+    }
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 

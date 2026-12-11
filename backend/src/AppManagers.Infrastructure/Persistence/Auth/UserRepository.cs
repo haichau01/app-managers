@@ -26,7 +26,7 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<User>> FindWithActiveOwnersForUpdateAsync(long userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<User>> FindForAdministrationAsync(long actorUserId, long userId, CancellationToken cancellationToken)
     {
         EnsureInTransaction();
 
@@ -39,7 +39,7 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
         return await dbContext.Set<User>()
             .FromSql($"""
                 SELECT * FROM users
-                WHERE id = {userId} OR (role = {ownerRole} AND status = {activeStatus})
+                WHERE id IN ({actorUserId}, {userId}) OR (role = {ownerRole} AND status = {activeStatus})
                 ORDER BY id
                 FOR NO KEY UPDATE
                 """)

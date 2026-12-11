@@ -15,6 +15,8 @@ import {
   type NewPasswordValues,
 } from '../../auth/newPassword'
 import { NewPasswordFields } from '../../auth/NewPasswordFields'
+import { useSession } from '../../auth/session'
+import { rolesCreatableBy } from '../../auth/userRole'
 import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
 import { usersApi, type NewUser } from './usersApi'
@@ -48,7 +50,8 @@ const fieldErrorByCode: Readonly<Record<string, { field: CreateField; message: s
 export function UserCreatePage() {
   const navigate = useNavigate()
   const refreshUsers = useRefreshUsers()
-  // Phần lớn người thêm mới là thu ngân, nên chọn sẵn; chủ tiệm vẫn đổi được
+  const { user: signedInUser } = useSession()
+  // Phần lớn người thêm mới là thu ngân, nên chọn sẵn; chủ tiệm chỉ tạo mới được thu ngân (bảng 2.2)
   const [profile, setProfile] = useState<ProfileValues>({
     lastName: '',
     firstName: '',
@@ -120,6 +123,7 @@ export function UserCreatePage() {
           errors={fieldErrors}
           onChange={setProfile}
           inputRef={inputRef}
+          roles={rolesCreatableBy(signedInUser.role)}
         />
         <RequiredField
           id="new-user-username"

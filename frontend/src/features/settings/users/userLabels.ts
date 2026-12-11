@@ -5,6 +5,8 @@ import type { UserStatus } from './usersApi'
 export const roleLabels: Readonly<Record<UserRole, string>> = {
   OWNER: 'Chủ tiệm',
   CASHIER: 'Thu ngân',
+  SUPER_ADMIN: 'Cấp cao nhất',
+  PROPERTY_MANAGER: 'Quản lý khu',
 }
 
 export const statusLabels: Readonly<Record<UserStatus, string>> = {

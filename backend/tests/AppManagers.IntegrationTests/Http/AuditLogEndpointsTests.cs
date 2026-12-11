@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Auth;
 using AppManagers.IntegrationTests.Database;
+using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Records;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -96,6 +97,27 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         ]);
 
         var page = await owner.GetJsonAsync($"/api/audit-logs?from=2030-02-01&to=2030-02-01&userId={ownerId}");
+
+        var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
+        Assert.Equal(["BY_OWNER"], actions);
+    }
+
+    // Kế hoạch phòng trọ L7: chủ tiệm không thấy việc quản lý khu làm, không thấy dòng về tài khoản ngoài tiệm
+    [Fact]
+    public async Task OwnerDoesNotSeeLogsOfAccountsOutsideTheShop()
+    {
+        var (owner, ownerId) = await SignInOwnerAsync();
+        var managerName = await _auth.CreateUserAsync();
+        await _auth.SetRoleAsync(managerName, UserRole.PropertyManager);
+        var managerId = await _auth.FindUserIdAsync(managerName);
+        var at = new DateTimeOffset(2030, 3, 1, 3, 0, 0, TimeSpan.Zero);
+        await AddLogsAsync([
+            UserLog(ownerId, at, action: "BY_OWNER"),
+            UserLog(managerId, at + TimeSpan.FromMinutes(1), action: "BY_MANAGER"),
+            AuditLog.Create(ActorType.User, ownerId, "ABOUT_MANAGER", "users", managerId, null, null, at + TimeSpan.FromMinutes(2)),
+        ]);
+
+        var page = await owner.GetJsonAsync("/api/audit-logs?from=2030-03-01&to=2030-03-01");
 
         var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
         Assert.Equal(["BY_OWNER"], actions);

@@ -7,7 +7,7 @@ using AppManagers.Shared.Auth.Domain;
 
 namespace AppManagers.Host.Auth;
 
-/// <summary>Quản lý người dùng (F37, M20): chỉ chủ tiệm (bảng 2.2).</summary>
+/// <summary>Quản lý tài khoản của tiệm (F37, M20): chủ tiệm và cấp cao nhất (bảng 2.2).</summary>
 internal static class UserEndpoints
 {
     public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder endpoints)
@@ -27,7 +27,11 @@ internal static class UserEndpoints
     private static Task<IReadOnlyList<UserSummary>> ListAsync(UserAdministrationService service, CancellationToken cancellationToken) =>
         service.ListAsync(cancellationToken);
 
-    private static async Task<IResult> CreateAsync(CreateUserBody body, UserAdministrationService service, CancellationToken cancellationToken)
+    private static async Task<IResult> CreateAsync(
+        CreateUserBody body,
+        ClaimsPrincipal user,
+        UserAdministrationService service,
+        CancellationToken cancellationToken)
     {
         if (body.Role is not { } role)
         {
@@ -36,7 +40,7 @@ internal static class UserEndpoints
 
         // Thiếu trường chữ thì coi như để trống: miền báo đúng lỗi của ô đó
         var request = new CreateUserRequest(body.Username ?? "", body.LastName, body.FirstName ?? "", body.Password ?? "", role);
-        var userId = await service.CreateAsync(request, cancellationToken);
+        var userId = await service.CreateAsync(SessionClaims.ReadRole(user), request, cancellationToken);
         return Results.Created($"/api/users/{userId}", new CreatedUserResponse(userId));
     }
 

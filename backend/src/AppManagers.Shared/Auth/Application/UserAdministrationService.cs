@@ -4,7 +4,10 @@ using AppManagers.Shared.Records;
 
 namespace AppManagers.Shared.Auth.Application;
 
-/// <summary>Chủ tiệm thêm, sửa, khoá, mở khoá người dùng (F37, M20). Đặt lại mật khẩu ở <see cref="PasswordService"/>.</summary>
+/// <summary>
+/// Chủ tiệm, cấp cao nhất thêm, sửa, khoá, mở khoá tài khoản của tiệm (F37, M20; phạm vi ở <see cref="UserAdministrationScope"/>).
+/// Đặt lại mật khẩu ở <see cref="PasswordService"/>.
+/// </summary>
 public sealed class UserAdministrationService(
     IUnitOfWork unitOfWork,
     IRowLocks rowLocks,
@@ -17,11 +20,17 @@ public sealed class UserAdministrationService(
     // Hai lần thêm cùng một tên đăng nhập chạy lần lượt: lần sau thấy tên đã có và nhận câu báo rõ ràng thay vì lỗi ràng buộc
     private const string UsernameLockScope = "users.username";
 
-    public Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken) => users.ListAsync(cancellationToken);
+    public async Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken) =>
+        [.. (await users.ListAsync(cancellationToken)).Where(user => UserAdministrationScope.IsCarWashAccount(user.Role))];
 
     /// <returns>Id của người dùng mới.</returns>
-    public Task<long> CreateAsync(CreateUserRequest request, CancellationToken cancellationToken)
+    public Task<long> CreateAsync(UserRole actorRole, CreateUserRequest request, CancellationToken cancellationToken)
     {
+        if (!UserAdministrationScope.CanCreate(actorRole, request.Role))
+        {
+            throw UserErrors.RoleNotAllowed();
+        }
+
         // Kiểm tra trước khi băm: sau khi băm không biết mật khẩu dài bao nhiêu
         User.EnsurePasswordAllowed(request.Password);
         var passwordHash = passwordHasher.Hash(request.Password);
@@ -52,7 +61,12 @@ public sealed class UserAdministrationService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, activeOwnerCount) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                if (!UserAdministrationScope.IsCarWashAccount(request.Role))
+                {
+                    throw UserErrors.RoleNotAllowed();
+                }
+
+                var (user, activeOwnerCount) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
 
                 // T29: tự hạ mình là mất quyền vào Cài đặt ngay; sửa họ tên của mình thì được
                 if (user.Id == actorUserId && request.Role != user.Role)
@@ -91,7 +105,7 @@ public sealed class UserAdministrationService(
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, activeOwnerCount) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, activeOwnerCount) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
                 if (user.IsLockedByOwner)
                 {
                     return;
@@ -116,7 +130,7 @@ public sealed class UserAdministrationService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, _) = await OwnerActionLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, _) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
                 if (!user.IsLockedByOwner)
                 {
                     return;

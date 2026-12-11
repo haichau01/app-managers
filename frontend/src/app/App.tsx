@@ -14,7 +14,7 @@ import { onSessionExpired } from '../shared/api/sessionExpiry'
 import { homePath } from '../shared/homePath'
 import type { ScreenState } from '../shared/screen-state/ScreenState'
 import { ScreenStateView } from '../shared/screen-state/ScreenStateView'
-import { createAppRoutes } from './routes'
+import { createRoutesFor } from './routes'
 
 const passwordChangedNotice = 'Đã đổi mật khẩu. Đăng nhập lại bằng mật khẩu mới.'
 
@@ -174,7 +174,7 @@ function SignedInApp({
   // Mỗi lần đăng nhập dựng router mới theo vai trò; đóng router cũ để không còn nghe lịch sử trình duyệt
   const [router, setRouter] = useState<DataRouter | null>(null)
   useEffect(() => {
-    const created = createBrowserRouter(createAppRoutes(user.role))
+    const created = createBrowserRouter(createRoutesFor(user.role))
     // Router là tài nguyên bên ngoài phải đóng khi thôi dùng: tạo trong render thì StrictMode chạy effect hai lần
     // sẽ đóng mất router đang dùng, nên tạo và đóng cùng trong effect
     // eslint-disable-next-line react-hooks/set-state-in-effect

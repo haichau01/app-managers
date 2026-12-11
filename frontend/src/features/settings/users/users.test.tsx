@@ -92,6 +92,18 @@ describe('thêm người dùng', () => {
     })
   })
 
+  // Bảng 2.2 (sửa ở 1.33): chủ tiệm chỉ tạo mới thu ngân; cấp cao nhất tạo cả chủ tiệm
+  it.each([
+    ['OWNER', ['Thu ngân']],
+    ['SUPER_ADMIN', ['Thu ngân', 'Chủ tiệm']],
+  ] as const)('%s chọn được vai trò %j', (role, labels) => {
+    fakeApi({})
+    renderApp(role, '/settings/users/new')
+
+    const options = screen.getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)
+    expect(options).toEqual(labels)
+  })
+
   it('nhập lại mật khẩu không giống thì báo dưới ô, không gọi máy chủ', () => {
     const fetchMock = fakeApi({})
     renderApp('OWNER', '/settings/users/new')

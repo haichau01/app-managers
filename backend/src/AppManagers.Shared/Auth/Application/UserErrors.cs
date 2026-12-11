@@ -26,6 +26,10 @@ public static class UserErrors
     internal static BusinessRuleException UserNotFound(string message = "Không có người dùng này.") =>
         new(BusinessRuleKind.NotFound, UserNotFoundCode, message);
 
+    // Bảng 2.2: chủ tiệm chỉ tạo mới được thu ngân; không đổi vai trò sang cấp cao nhất, quản lý khu (mục 2.1)
+    internal static BusinessRuleException RoleNotAllowed() =>
+        new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Bạn không chọn được vai trò này.");
+
     internal static BusinessRuleException NoLongerOwner() =>
         new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Bạn không còn quyền chủ tiệm.");
 }

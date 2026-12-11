@@ -7,6 +7,7 @@ import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
+import { shopAccountRoles } from '../../auth/userRole'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
@@ -101,6 +102,7 @@ function UserEditForm({ user }: { user: UserSummary }) {
         errors={fieldErrors}
         onChange={setProfile}
         inputRef={inputRef}
+        roles={shopAccountRoles}
         roleLockedReason={
           isSelf ? 'Không tự đổi vai trò của mình. Nhờ chủ tiệm khác làm.' : undefined
         }
