@@ -17,6 +17,7 @@ public static class SharedUseCasesSetup
         services.AddScoped<PasswordService>();
         services.AddScoped<UserAdministrationService>();
         services.AddScoped<ShopInitializer>();
+        services.AddScoped<SuperAdminCreator>();
         services.AddScoped<TestDataReset>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<AuditLogService>();

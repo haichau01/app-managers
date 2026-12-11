@@ -30,6 +30,7 @@ internal sealed class AuthTestServices : IAsyncDisposable
             .AddScoped<SessionService>()
             .AddScoped<PasswordService>()
             .AddScoped<UserAdministrationService>()
+            .AddScoped<SuperAdminCreator>()
 
             // Nhật ký cần người làm; đặt lại mật khẩu là việc của admin trên máy chủ
             .AddSingleton<ICurrentUser>(new AdminCurrentUser()));

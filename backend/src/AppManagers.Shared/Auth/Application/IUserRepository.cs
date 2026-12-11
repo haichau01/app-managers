@@ -6,6 +6,8 @@ public interface IUserRepository
 {
     Task<bool> AnyAsync(CancellationToken cancellationToken);
 
+    Task<bool> AnyWithRoleAsync(UserRole role, CancellationToken cancellationToken);
+
     /// <summary>
     /// Khoá dòng người dùng đến hết transaction (bậc 7, FOR NO KEY UPDATE), để nhiều lần đăng nhập sai gửi cùng lúc
     /// được đếm lần lượt, không lần nào ghi đè lần khác.

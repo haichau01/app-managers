@@ -8,6 +8,9 @@ internal sealed class UserRepository(AppDbContext dbContext) : IUserRepository
 {
     public Task<bool> AnyAsync(CancellationToken cancellationToken) => dbContext.Set<User>().AnyAsync(cancellationToken);
 
+    public Task<bool> AnyWithRoleAsync(UserRole role, CancellationToken cancellationToken) =>
+        dbContext.Set<User>().AnyAsync(user => user.Role == role, cancellationToken);
+
     public Task<User?> FindByUsernameForUpdateAsync(string normalizedUsername, CancellationToken cancellationToken)
     {
         EnsureInTransaction();

@@ -20,6 +20,7 @@ public static class PersistenceSetup
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(WithoutKerberos(connectionString)));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton(new KnownConstraint("ux_users_username", UserErrors.UsernameTaken));
+        services.AddSingleton(new KnownConstraint("ux_users_super_admin", SuperAdminCreator.SuperAdminExists));
         services.AddScoped<IRowLocks, RowLocks>();
         services.AddScoped<ICodeGenerator, CodeGenerator>();
         services.AddScoped<IAuditLogger, AuditLogger>();
