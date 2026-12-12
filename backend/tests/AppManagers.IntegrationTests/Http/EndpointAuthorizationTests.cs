@@ -130,6 +130,13 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/rental/properties/{propertyId:long}/service-fees",
         "POST /api/rental/properties/{propertyId:long}/service-fees",
         "PUT /api/rental/properties/{propertyId:long}/service-fees/{serviceFeeId:long}",
+        "GET /api/rental/properties/{propertyId:long}/funds",
+        "POST /api/rental/properties/{propertyId:long}/funds",
+        "PUT /api/rental/properties/{propertyId:long}/funds/{fundId:long}",
+        "GET /api/rental/properties/{propertyId:long}/fund-entries",
+        "GET /api/rental/properties/{propertyId:long}/fund-entries/{fundEntryId:long}",
+        "POST /api/rental/properties/{propertyId:long}/fund-entries",
+        "POST /api/rental/properties/{propertyId:long}/fund-entries/{fundEntryId:long}/cancel",
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
     ];
 

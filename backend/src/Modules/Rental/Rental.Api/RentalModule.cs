@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Rental.Api.Access;
 using Rental.Application.Access;
 using Rental.Application.Administration;
+using Rental.Application.Cashbook;
 using Rental.Application.Properties;
 using Rental.Application.Records;
 
@@ -32,6 +33,8 @@ public static class RentalModule
         services.AddScoped<PropertySettingsService>();
         services.AddScoped<RoomService>();
         services.AddScoped<ServiceFeeService>();
+        services.AddScoped<FundService>();
+        services.AddScoped<FundEntryService>();
         services.AddScoped<PropertyAdministrationService>();
         services.AddScoped<PropertyManagerAdministrationService>();
         services.AddScoped<RentalAuditLogService>();

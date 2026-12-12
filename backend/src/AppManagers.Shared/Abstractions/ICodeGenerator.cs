@@ -14,6 +14,12 @@ public interface ICodeGenerator
     /// <returns>Mã theo đúng thứ tự của <paramref name="prefixes"/>.</returns>
     Task<IReadOnlyList<string>> IssueAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Tạo bộ đếm còn thiếu, bắt đầu từ 0, cho loại mã chỉ biết lúc chạy như <c>KA-PT</c> của một khu trọ. Loại mã cố định thì
+    /// migration đã tạo, và <see cref="IssueAsync"/> báo lỗi khi gặp loại lạ.
+    /// </summary>
+    Task RegisterAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken);
+
     /// <summary>Đưa bộ đếm về đầu, mã cấp tiếp theo là số 1. Chỉ dùng khi xoá dữ liệu thử (mục 4.7 bước 5).</summary>
     Task ResetAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken);
 }

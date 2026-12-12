@@ -9,6 +9,10 @@ internal sealed class CodeGenerator(AppDbContext dbContext, TimeProvider timePro
     // HD000001: tiền tố và ít nhất 6 chữ số (mục 4.1); quá 999.999 thì tự dài thêm
     private const string NumberFormat = "D6";
 
+    // KA-PT00001: mã có mã khu đứng trước thì ngắn hơn một chữ số (mục 17.9)
+    private const string PropertyNumberFormat = "D5";
+    private const char PropertyCodeSeparator = '-';
+
     public async Task<IReadOnlyList<string>> IssueAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken)
     {
         // Cập nhật bộ đếm khoá dòng đến hết transaction; ngoài transaction thì máy khác cấp trùng được
@@ -36,6 +40,18 @@ internal sealed class CodeGenerator(AppDbContext dbContext, TimeProvider timePro
         }
 
         return codes;
+    }
+
+    public async Task RegisterAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        await dbContext.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO counters (prefix, last_value, created_at, updated_at)
+            SELECT DISTINCT prefix, 0, {now}, {now} FROM unnest({prefixes.ToArray()}) AS prefix ORDER BY prefix
+            ON CONFLICT (prefix) DO NOTHING
+            """,
+            cancellationToken);
     }
 
     public async Task ResetAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken)
@@ -71,5 +87,5 @@ internal sealed class CodeGenerator(AppDbContext dbContext, TimeProvider timePro
     }
 
     private static string Format(string prefix, long number) =>
-        prefix + number.ToString(NumberFormat, CultureInfo.InvariantCulture);
+        prefix + number.ToString(prefix.Contains(PropertyCodeSeparator) ? PropertyNumberFormat : NumberFormat, CultureInfo.InvariantCulture);
 }

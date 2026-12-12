@@ -1977,9 +1977,23 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("AccountNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("account_number");
+
+                    b.Property<string>("BankName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_name");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -2012,13 +2026,150 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_rental_funds");
 
+                    b.HasIndex("Name", "PropertyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_funds_name_property_id");
+
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Name", "PropertyId"), new[] { "case_insensitive" });
+
                     b.HasIndex(new[] { "PropertyId" }, "ux_rental_funds_property_id_cash")
                         .IsUnique()
                         .HasFilter("kind = 'CASH'");
 
                     b.ToTable("funds", "rental", t =>
                         {
+                            t.HasCheckConstraint("ck_rental_funds_cash_always_active", "kind <> 'CASH' OR is_active");
+
                             t.HasCheckConstraint("ck_rental_funds_kind", "kind IN ('CASH', 'BANK_ACCOUNT')");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Cashbook.FundEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<long?>("CancelledById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cancelled_by_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<long?>("CounterpartEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("counterpart_entry_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("direction");
+
+                    b.Property<long>("FundId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fund_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_fund_entries");
+
+                    b.HasIndex("CancelledById")
+                        .HasDatabaseName("ix_rental_fund_entries_cancelled_by_id");
+
+                    b.HasIndex("CounterpartEntryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_fund_entries_counterpart_entry_id");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_rental_fund_entries_created_by_id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_fund_entries_idempotency_key");
+
+                    b.HasIndex("Code", "Direction")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_fund_entries_code_direction");
+
+                    b.HasIndex("FundId", "OccurredAt")
+                        .HasDatabaseName("ix_rental_fund_entries_fund_id_occurred_at");
+
+                    b.ToTable("fund_entries", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_fund_entries_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_counterpart", "counterpart_entry_id IS NULL OR kind = 'FUND_TRANSFER'");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_direction", "direction IN ('IN', 'OUT')");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind = 'OTHER_IN' AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_idempotency_key", "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER')");
+
+                            t.HasCheckConstraint("ck_rental_fund_entries_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
                 });
 
@@ -2651,6 +2802,35 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_funds_property_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Cashbook.FundEntry", b =>
+                {
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CancelledById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_fund_entries_cancelled_by_id");
+
+                    b.HasOne("Rental.Domain.Cashbook.FundEntry", null)
+                        .WithOne()
+                        .HasForeignKey("Rental.Domain.Cashbook.FundEntry", "CounterpartEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_fund_entries_counterpart_entry_id");
+
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_fund_entries_created_by_id");
+
+                    b.HasOne("Rental.Domain.Cashbook.Fund", null)
+                        .WithMany()
+                        .HasForeignKey("FundId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_fund_entries_fund_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Properties.Room", b =>

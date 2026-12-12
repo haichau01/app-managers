@@ -1,6 +1,8 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Rental.Application.Abstractions;
+using Rental.Domain.Cashbook;
 using Rental.Domain.Common;
 using Rental.Infrastructure.Queries;
 using Rental.Infrastructure.Repositories;
@@ -17,6 +19,7 @@ public static class RentalInfrastructureSetup
         services.AddSingleton(new KnownConstraint("ux_rental_properties_code", RentalErrors.PropertyCodeTaken));
         services.AddSingleton(new KnownConstraint("ux_rental_rooms_code_property_id", RentalErrors.RoomCodeTaken));
         services.AddSingleton(new KnownConstraint("ux_rental_property_managers_user_id", RentalErrors.AccountAlreadyAssigned));
+        services.AddSingleton(new KnownConstraint("ux_rental_funds_name_property_id", CashbookErrors.FundNameTaken));
 
         services.AddScoped<IPropertyRepository, PropertyRepository>();
         services.AddScoped<IPropertyManagerRepository, PropertyManagerRepository>();
@@ -24,6 +27,9 @@ public static class RentalInfrastructureSetup
         services.AddScoped<IPropertyManagerQueries, PropertyManagerQueries>();
         services.AddScoped<IRentalAuditLogQueries, RentalAuditLogQueries>();
         services.AddScoped<IRentalAuditLogger, RentalAuditLogger>();
+        services.AddScoped<ICashbookRepository, CashbookRepository>();
+        services.AddScoped<ICashbookQueries, CashbookQueries>();
+        services.AddScoped<ITestDataEraser, RentalTestDataEraser>();
         return services;
     }
 }

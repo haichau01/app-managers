@@ -121,7 +121,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(0L, account.OpeningBalance);
         Assert.InRange(account.StartDate, today, today.AddDays(1));
         Assert.True(await context.Set<AuditLog>().AnyAsync(log => log.Action == TestDataReset.ResetTestDataAction, TestContext.Current.CancellationToken));
-        var restartedPrefixes = _adminServices.GetServices<ITestDataEraser>().SelectMany(eraser => eraser.CodePrefixes).ToList();
+        var restartedPrefixes = await ListCodePrefixesAsync();
         Assert.NotEmpty(restartedPrefixes);
         var countersNotRestarted = await context.Set<Counter>()
             .Where(counter => restartedPrefixes.Contains(counter.Prefix) && counter.LastValue != 0)
@@ -133,6 +133,33 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         using var ownerAgain = await _sales.SignInOwnerAsync();
         var firstRealInvoice = await SellSampleOrderAsync(ownerAgain, setup);
         Assert.Equal("HD000001", firstRealInvoice);
+    }
+
+    // L1: hai bảng funds, fund_entries trùng tên khác schema. Module này xoá dữ liệu thử thì module kia còn nguyên
+    [Theory]
+    [InlineData("rental")]
+    [InlineData("public")]
+    public async Task ErasingOneModuleKeepsTheOther(string erasedSchema)
+    {
+        var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await SetOpeningBalanceAsync(owner, setup.AccountId);
+        await SellSampleOrderAsync(owner, setup);
+        await LogOutAsync(owner);
+        await using var rentalApp = new RentalTestApp(_database);
+        using var superAdmin = await rentalApp.SignInSuperAdminAsync();
+        var propertyId = await RentalTestApp.CreatePropertyAsync(superAdmin);
+        await RecordRentalReceiptAsync(superAdmin, propertyId);
+        var before = await CashbookTotalsAsync();
+        Assert.All(before.Values, totals => Assert.True(totals.EntryCount > 0 && totals.OpeningTotal > 0));
+
+        await EraseOnlyAsync(erasedSchema);
+
+        var after = await CashbookTotalsAsync();
+        var keptSchema = before.Keys.Single(schema => schema != erasedSchema);
+        Assert.Equal((0L, 0L), after[erasedSchema]);
+        Assert.Equal(before[keptSchema], after[keptSchema]);
+        await superAdmin.SendAsync(HttpMethod.Post, "/api/auth/logout", new { });
     }
 
     public async ValueTask DisposeAsync()
@@ -153,11 +180,62 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         return await scope.ServiceProvider.GetRequiredService<TestDataReset>().ResetAsync(TestContext.Current.CancellationToken);
     }
 
+    private async Task<List<string>> ListCodePrefixesAsync()
+    {
+        await using var scope = _adminServices.CreateAsyncScope();
+        var prefixes = new List<string>();
+        foreach (var eraser in scope.ServiceProvider.GetServices<ITestDataEraser>())
+        {
+            prefixes.AddRange(await eraser.ListCodePrefixesAsync(TestContext.Current.CancellationToken));
+        }
+
+        return prefixes;
+    }
+
     private async Task<int> CountAsync<TEntity>()
         where TEntity : class
     {
         await using var context = _database.CreateContext();
         return await context.Set<TEntity>().CountAsync(TestContext.Current.CancellationToken);
+    }
+
+    private static async Task RecordRentalReceiptAsync(ApiTestClient superAdmin, long propertyId)
+    {
+        var path = $"/api/rental/properties/{propertyId}";
+        var fundId = (await superAdmin.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64();
+        (await superAdmin.SendAsync(HttpMethod.Put, $"{path}/funds/{fundId}", new { openingBalance = 1_000_000 })).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/fund-entries", new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(), kind = "OTHER_IN", amount = 50_000, fundId, description = "Thu thử",
+        })).EnsureSuccessStatusCode();
+    }
+
+    private async Task EraseOnlyAsync(string schema)
+    {
+        await using var scope = _adminServices.CreateAsyncScope();
+        foreach (var eraser in scope.ServiceProvider.GetServices<ITestDataEraser>())
+        {
+            var rows = await eraser.CountAsync(TestContext.Current.CancellationToken);
+            if (rows.Keys.All(table => table.StartsWith($"\"{schema}\".", StringComparison.Ordinal)))
+            {
+                await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().RunInTransactionAsync(
+                    token => eraser.EraseAsync(VietnamClock.DateOf(DateTimeOffset.UtcNow), token), TestContext.Current.CancellationToken);
+            }
+        }
+    }
+
+    private async Task<Dictionary<string, (long EntryCount, long OpeningTotal)>> CashbookTotalsAsync()
+    {
+        await using var context = _database.CreateContext();
+        return new()
+        {
+            ["public"] = (
+                await context.Set<FundEntry>().LongCountAsync(TestContext.Current.CancellationToken),
+                await context.Set<Fund>().SumAsync(fund => fund.OpeningBalance, TestContext.Current.CancellationToken)),
+            ["rental"] = (
+                await context.Set<Rental.Domain.Cashbook.FundEntry>().LongCountAsync(TestContext.Current.CancellationToken),
+                await context.Set<Rental.Domain.Cashbook.Fund>().SumAsync(fund => fund.OpeningBalance, TestContext.Current.CancellationToken)),
+        };
     }
 
     private async Task SetManualCostAsync(long productId)

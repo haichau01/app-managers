@@ -59,7 +59,7 @@ public sealed class TestDataReset(
                         erasedRows[table] = count;
                     }
 
-                    await codeGenerator.ResetAsync(eraser.CodePrefixes, transactionToken);
+                    await codeGenerator.ResetAsync(await eraser.ListCodePrefixesAsync(transactionToken), transactionToken);
                 }
 
                 auditLogger.Log(ResetTestDataAction, ShopSettingsAudit.ShopSettingsTable, shop.Id, null, erasedRows);

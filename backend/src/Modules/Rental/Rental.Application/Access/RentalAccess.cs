@@ -62,6 +62,25 @@ public sealed class RentalAccess(
         return property;
     }
 
+    /// <summary>
+    /// Khoá mọi khu của một việc ghi, theo id tăng dần: hai lần chuyển quỹ ngược chiều giữa hai khu không chờ chéo nhau. Mọi
+    /// việc ghi quỹ đều qua khoá khu, nên không cần khoá thêm từng quỹ (mục 17.9).
+    /// </summary>
+    public async Task<IReadOnlyDictionary<long, Property>> LockAllForWriteAsync(
+        IEnumerable<long> propertyIds, CancellationToken cancellationToken)
+    {
+        var locked = new Dictionary<long, Property>();
+        foreach (var propertyId in propertyIds.Distinct().Order())
+        {
+            locked[propertyId] = await LockForWriteAsync(propertyId, cancellationToken);
+        }
+
+        return locked;
+    }
+
+    public async Task<bool> IsSuperAdminAsync(CancellationToken cancellationToken) =>
+        await FindRentalUserAsync(cancellationToken) is { IsSuperAdmin: true };
+
     private async Task<RentalUser> EnsureCanOpenAsync(long propertyId, CancellationToken cancellationToken)
     {
         var user = await FindRentalUserAsync(cancellationToken);

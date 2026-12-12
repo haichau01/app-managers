@@ -7,6 +7,10 @@ namespace Rental.Domain.Properties;
 public static partial class PropertyCode
 {
     public const int MaxLength = 4;
+
+    /// <summary>Đứng giữa mã khu và loại mã: KA-PT00001.</summary>
+    public const string Separator = "-";
+
     public const string InvalidCode = "INVALID_PROPERTY_CODE";
 
     // Mã người dùng đang thấy ở rửa xe: khu tên "HD" thì "HD-HD00001" dễ đọc nhầm (kế hoạch phòng trọ, L8)

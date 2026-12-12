@@ -6,7 +6,7 @@ namespace Rental.Application.Common;
 /// <summary>
 /// Đổi enum của Domain sang chữ ở kiểu vào, ra (PER_ROOM), vì Rental.Api không tham chiếu Domain. Cùng dạng với cơ sở dữ liệu.
 /// </summary>
-internal static class EnumNames
+public static class EnumNames
 {
     private const string InvalidChoiceCode = "INVALID_CHOICE";
 

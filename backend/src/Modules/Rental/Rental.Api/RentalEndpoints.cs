@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Rental.Api.Administration;
+using Rental.Api.Cashbook;
 using Rental.Api.Properties;
 using Rental.Application.Access;
 
@@ -17,6 +18,7 @@ public static class RentalEndpoints
 
         var rental = endpoints.MapGroup("/api/rental").RequireAuthorization(RentalModule.RentalUsersPolicy);
         rental.MapPropertyEndpoints();
+        rental.MapCashbookEndpoints();
 
         var administration = rental.MapGroup("/admin").RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
         administration.MapPropertyAdministrationEndpoints();

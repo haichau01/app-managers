@@ -7,7 +7,7 @@ namespace AppManagers.Shared.Abstractions;
 public interface ITestDataEraser
 {
     /// <summary>Loại mã của dữ liệu bị xoá (đơn, hoá đơn, phiếu); bộ đếm của các mã này về đầu. Mã của dữ liệu giữ lại không có ở đây.</summary>
-    IReadOnlyList<string> CodePrefixes { get; }
+    Task<IReadOnlyList<string>> ListCodePrefixesAsync(CancellationToken cancellationToken);
 
     /// <summary>Số dòng sẽ bị xoá theo tên bảng, để admin xem trước khi xác nhận.</summary>
     Task<IReadOnlyDictionary<string, long>> CountAsync(CancellationToken cancellationToken);

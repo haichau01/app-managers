@@ -24,13 +24,15 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
     ];
 
     // Mã hàng hoá (SP) giữ nguyên vì hàng hoá được giữ
-    public IReadOnlyList<string> CodePrefixes { get; } =
+    private static readonly IReadOnlyList<string> CodePrefixes =
     [
         Order.OrderCodePrefix, Order.InvoiceCodePrefix,
         FundEntry.ReceiptCodePrefix, FundEntry.PaymentVoucherCodePrefix, FundEntry.TransferCodePrefix,
         DebtReceipt.CodePrefix,
         StockDocument.PurchaseCodePrefix, StockDocument.StocktakeCodePrefix, StockDocument.OpeningCodePrefix,
     ];
+
+    public Task<IReadOnlyList<string>> ListCodePrefixesAsync(CancellationToken cancellationToken) => Task.FromResult(CodePrefixes);
 
     public async Task<IReadOnlyDictionary<string, long>> CountAsync(CancellationToken cancellationToken)
     {

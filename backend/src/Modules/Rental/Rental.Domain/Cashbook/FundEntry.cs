@@ -1,0 +1,167 @@
+using AppManagers.Shared.Common;
+using Rental.Domain.Properties;
+
+namespace Rental.Domain.Cashbook;
+
+/// <summary>Giao dịch quỹ của khu: phiếu thu, phiếu chi, một đầu của lần chuyển quỹ (mục 17.9, giao_dich_quy_khu).</summary>
+public sealed class FundEntry
+{
+    public const string ReceiptCodeSuffix = "PT";
+    public const string PaymentCodeSuffix = "PC";
+    public const string TransferCodeSuffix = "CQ";
+    public const int MaxDescriptionLength = 200;
+    public const int MaxCancelReasonLength = 200;
+
+    private FundEntry()
+    {
+    }
+
+    /// <summary>Phiếu thu khác, ghi tay.</summary>
+    public static FundEntry CreateReceipt(
+        string code, Fund fund, long amount, string description, FundEntryOrigin origin) =>
+        Create(code, fund, FundDirection.In, FundEntryKind.OtherIn, amount, description, origin);
+
+    /// <summary>Phiếu chi ghi tay là chi phí của khu (PF17).</summary>
+    public static FundEntry CreateExpense(
+        string code, Fund fund, long amount, string description, FundEntryOrigin origin) =>
+        Create(code, fund, FundDirection.Out, FundEntryKind.Expense, amount, description, origin);
+
+    /// <summary>
+    /// Chuyển quỹ: dòng chi ở quỹ đi, dòng thu ở quỹ đến. Cùng khu thì hai dòng chung một mã; khác khu thì mỗi dòng mang mã của
+    /// khu mình (mục 17.9). Lưu xong mới gọi <see cref="LinkTransfer"/>, vì hai dòng trỏ tới id của nhau.
+    /// </summary>
+    public static (FundEntry Outgoing, FundEntry Incoming) CreateTransfer(
+        string outgoingCode, Fund fromFund, string incomingCode, Fund toFund, long amount, string? description, FundEntryOrigin origin)
+    {
+        if (fromFund.Id == toFund.Id)
+        {
+            throw CashbookErrors.SameFundTransfer();
+        }
+
+        // Mã chống trùng chỉ ở dòng chi: một lần gửi là một lần chuyển, dòng thu tìm qua dòng chi
+        var incomingOrigin = origin with { IdempotencyKey = null };
+        return (
+            Create(
+                outgoingCode, fromFund, FundDirection.Out, FundEntryKind.FundTransfer, amount,
+                OutgoingDescription(fromFund, toFund, description), origin),
+            Create(
+                incomingCode, toFund, FundDirection.In, FundEntryKind.FundTransfer, amount,
+                IncomingDescription(fromFund, toFund, description), incomingOrigin));
+    }
+
+    public static void LinkTransfer(FundEntry outgoing, FundEntry incoming)
+    {
+        outgoing.CounterpartEntryId = incoming.Id;
+        incoming.CounterpartEntryId = outgoing.Id;
+    }
+
+    /// <summary>Nội dung của dòng chi; dùng cả khi so lần gửi lại với phiếu đã ghi.</summary>
+    public static string OutgoingDescription(Fund fromFund, Fund toFund, string? description) =>
+        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Chuyển sang khu khác");
+
+    public static string RequireDescription(string? description) =>
+        NameRules.RequireName(description ?? "", MaxDescriptionLength, "Lý do");
+
+    /// <summary>Tiền tố mã phiếu của một khu: KA-PT (mục 17.9).</summary>
+    public static string CodePrefixOf(string propertyCode, string suffix) => propertyCode + PropertyCode.Separator + suffix;
+
+    public long Id { get; private set; }
+
+    public string Code { get; private set; } = null!;
+
+    public long FundId { get; private set; }
+
+    public FundDirection Direction { get; private set; }
+
+    public FundEntryKind Kind { get; private set; }
+
+    public long Amount { get; private set; }
+
+    public DateTimeOffset OccurredAt { get; private set; }
+
+    public string Description { get; private set; } = null!;
+
+    public string? IdempotencyKey { get; private set; }
+
+    /// <summary>Đầu kia của lần chuyển quỹ; null với phiếu khác.</summary>
+    public long? CounterpartEntryId { get; private set; }
+
+    public FundEntryStatus Status { get; private set; }
+
+    public string? CancelReason { get; private set; }
+
+    public long? CancelledById { get; private set; }
+
+    public DateTimeOffset? CancelledAt { get; private set; }
+
+    public long CreatedById { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>Phiếu giữ lại, bị loại khỏi quỹ ở ngày của phiếu (như 6.1 quy tắc 18). Chuyển quỹ thì gọi cho cả hai đầu.</summary>
+    public void Cancel(long cancelledById, string? reason, DateTimeOffset now)
+    {
+        if (Status == FundEntryStatus.Cancelled)
+        {
+            throw CashbookErrors.AlreadyCancelled();
+        }
+
+        CancelReason = NameRules.RequireName(reason ?? "", MaxCancelReasonLength, "Lý do huỷ");
+        Status = FundEntryStatus.Cancelled;
+        CancelledById = cancelledById;
+        CancelledAt = now;
+        UpdatedAt = now;
+    }
+
+    private static FundEntry Create(
+        string code, Fund fund, FundDirection direction, FundEntryKind kind, long amount, string description, FundEntryOrigin origin)
+    {
+        if (!fund.IsActive)
+        {
+            throw CashbookErrors.FundInactive();
+        }
+
+        if (amount is <= 0 or > Fund.MaxAmount)
+        {
+            throw CashbookErrors.InvalidAmount();
+        }
+
+        if (origin.OccurredAt > origin.Now || VietnamClock.DateOf(origin.OccurredAt) < fund.StartDate)
+        {
+            throw CashbookErrors.InvalidTime(fund.StartDate);
+        }
+
+        return new FundEntry
+        {
+            Code = code,
+            FundId = fund.Id,
+            Direction = direction,
+            Kind = kind,
+            Amount = amount,
+            OccurredAt = origin.OccurredAt,
+            Description = description,
+            IdempotencyKey = origin.IdempotencyKey,
+            Status = FundEntryStatus.Active,
+            CreatedById = origin.CreatedById,
+            CreatedAt = origin.Now,
+            UpdatedAt = origin.Now,
+        };
+    }
+
+    // Khác khu thì không ghi tên khu hay quỹ bên kia: quản lý khu đọc được nội dung này (mục 17.2)
+    private static string IncomingDescription(Fund fromFund, Fund toFund, string? description) =>
+        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Nhận từ khu khác");
+
+    private static string? OptionalDescription(string? description) => NameRules.OptionalName(description, MaxDescriptionLength, "Lý do");
+
+    private static bool IsWithinOneProperty(Fund fromFund, Fund toFund) => fromFund.PropertyId == toFund.PropertyId;
+
+    private static string NameBothFunds(Fund fromFund, Fund toFund) => $"Chuyển từ {fromFund.Name} sang {toFund.Name}";
+}
+
+/// <summary>Ai ghi, lúc nào, theo lần gửi nào; phần giống nhau của mọi phiếu ghi tay.</summary>
+/// <param name="OccurredAt">Giờ của phiếu, có thể lùi ngày nhưng không trước ngày bắt đầu của quỹ.</param>
+/// <param name="Now">Giờ máy chủ lúc ghi.</param>
+public sealed record FundEntryOrigin(string? IdempotencyKey, long CreatedById, DateTimeOffset OccurredAt, DateTimeOffset Now);
