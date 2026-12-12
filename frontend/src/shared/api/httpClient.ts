@@ -24,6 +24,10 @@ export const httpClient = {
   put<TResponse>(path: string, body: unknown): Promise<TResponse> {
     return send<TResponse>('PUT', path, body)
   },
+  /** Gửi chính nội dung file, ví dụ ảnh CCCD (PM06). */
+  async putFile(path: string, file: Blob): Promise<void> {
+    await send<undefined>('PUT', path, file)
+  },
   delete<TResponse>(path: string): Promise<TResponse> {
     return send<TResponse>('DELETE', path)
   },
@@ -72,7 +76,7 @@ async function send<TResponse>(
   const response = await fetchOrThrowNetworkError(path, {
     method,
     headers: buildHeaders(body),
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
     signal,
   })
 
@@ -99,7 +103,7 @@ function isApiPath(path: string): boolean {
 function buildHeaders(body: unknown): HeadersInit {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) {
-    headers['Content-Type'] = 'application/json'
+    headers['Content-Type'] = body instanceof Blob ? body.type : 'application/json'
   }
   return headers
 }

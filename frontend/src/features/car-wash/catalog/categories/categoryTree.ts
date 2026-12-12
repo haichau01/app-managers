@@ -1,4 +1,4 @@
-import { toUnaccentedLowercase } from '../products/productFilters'
+import { toUnaccentedLowercase } from '../../../../shared/format/search'
 import type { CategorySummary } from './categoriesApi'
 
 /** Một dòng của danh sách M10: danh mục cấp 1, rồi các con ngay dưới. */

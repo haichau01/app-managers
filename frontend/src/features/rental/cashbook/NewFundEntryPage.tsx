@@ -23,7 +23,7 @@ import { usePropertyScope } from '../properties/usePropertyScope'
 import {
   rentalApi,
   type Fund,
-  type FundEntryKind,
+  type ManualFundEntryKind,
   type NewFundEntry,
   type RentalAccess,
 } from '../rentalApi'
@@ -35,7 +35,7 @@ import { useFunds, useRefreshRental, useRentalAccess } from '../useRental'
 import { maxFundAmount, maxFundAmountMessage } from './cashbookLimits'
 import './cashbook.css'
 
-const kindLabels: Readonly<Record<FundEntryKind, string>> = {
+const kindLabels: Readonly<Record<ManualFundEntryKind, string>> = {
   EXPENSE: 'Chi',
   OTHER_IN: 'Thu',
   FUND_TRANSFER: 'Chuyển quỹ',
@@ -94,7 +94,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const [searchParams] = useSearchParams()
   // Nút "Chuyển quỹ" ở sổ quỹ mở thẳng loại phiếu này
-  const [kind, setKind] = useState<FundEntryKind>(
+  const [kind, setKind] = useState<ManualFundEntryKind>(
     searchParams.get('kind') === 'FUND_TRANSFER' ? 'FUND_TRANSFER' : 'EXPENSE',
   )
   const [values, setValues] = useState<EntryValues>({
@@ -361,7 +361,10 @@ function activeFundOf(funds: readonly Fund[], fundId: string): Fund | undefined 
   return funds.find((fund) => fund.isActive && String(fund.id) === fundId)
 }
 
-function descriptionHintOf(kind: FundEntryKind, isToOtherProperty: boolean): string | undefined {
+function descriptionHintOf(
+  kind: ManualFundEntryKind,
+  isToOtherProperty: boolean,
+): string | undefined {
   if (kind === 'EXPENSE') {
     return 'Phiếu chi tính vào chi phí của khu. Ví dụ: Sửa ống nước'
   }
@@ -371,7 +374,7 @@ function descriptionHintOf(kind: FundEntryKind, isToOtherProperty: boolean): str
 }
 
 function entryErrors(
-  kind: FundEntryKind,
+  kind: ManualFundEntryKind,
   values: EntryValues,
   fund: Fund | undefined,
   toFund: Fund | undefined,

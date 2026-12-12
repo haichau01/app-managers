@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CategorySummary } from '../categories/categoriesApi'
-import { filterProducts, hasSameNameInCategory, toUnaccentedLowercase } from './productFilters'
+import { toUnaccentedLowercase } from '../../../../shared/format/search'
+import { filterProducts, hasSameNameInCategory } from './productFilters'
 import type { ProductSummary } from './productsApi'
 
 const carWash: CategorySummary = {

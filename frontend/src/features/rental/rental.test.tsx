@@ -26,8 +26,19 @@ const rooms = [
     rent: 3000000,
     maxOccupants: 3,
     status: 'OCCUPIED',
+    lease: null,
+    currentLease: null,
   },
-  { id: 12, code: '102', floorOrWing: null, rent: 2500000, maxOccupants: 2, status: 'VACANT' },
+  {
+    id: 12,
+    code: '102',
+    floorOrWing: null,
+    rent: 2500000,
+    maxOccupants: 2,
+    status: 'VACANT',
+    lease: null,
+    currentLease: null,
+  },
 ]
 
 const settingsOfA = {
@@ -226,7 +237,7 @@ describe('phòng (PF01)', () => {
       'GET /api/rental/properties/1/rooms/12': () => jsonResponse(200, rooms[1]),
       'PUT /api/rental/properties/1/rooms/12': () => problemResponse(409, 'ROOM_CODE_TAKEN'),
     })
-    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/12')
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/12/edit')
     await screen.findByLabelText(/Mã phòng/)
 
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
@@ -243,7 +254,7 @@ describe('phòng (PF01)', () => {
       'GET /api/rental/access': () => jsonResponse(200, managerAccess),
       'GET /api/rental/properties/1/rooms/11': () => jsonResponse(200, rooms[0]),
     })
-    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/11')
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/11/edit')
 
     expect(await screen.findByText(/Trạng thái: Đang thuê/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Đang sửa' })).not.toBeInTheDocument()
@@ -261,6 +272,9 @@ describe('khu đang bảo trì (PF21)', () => {
     renderApp('PROPERTY_MANAGER', '/rental')
 
     fireEvent.click(await screen.findByRole('link', { name: /^Phòng ?102/ }))
+
+    fireEvent.click(await screen.findByRole('link', { name: /^Sửa ?phòng$/ }))
+    expect(screen.queryByRole('link', { name: 'Tạo hợp đồng' })).not.toBeInTheDocument()
 
     expect(await screen.findByRole('button', { name: 'Lưu phòng' })).toBeDisabled()
     expect(screen.getByText(/Khu đang bảo trì từ/)).toBeInTheDocument()

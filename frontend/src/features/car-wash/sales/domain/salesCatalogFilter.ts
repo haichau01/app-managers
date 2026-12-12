@@ -1,4 +1,4 @@
-import { toUnaccentedLowercase } from '../../catalog/products/productFilters'
+import { toUnaccentedLowercase } from '../../../../shared/format/search'
 import type { SalesCatalog, SalesCategory, SalesProduct } from '../salesApi'
 
 /** Lựa chọn ở M03: danh mục cha đang mở (trống là Tất cả) và danh mục con (trống là Tất cả của danh mục cha). */

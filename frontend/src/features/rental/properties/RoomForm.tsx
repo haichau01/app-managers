@@ -10,7 +10,6 @@ import type { Room, RoomInput, RoomStatus } from '../rentalApi'
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
 import { choicesOf, roomStatusLabels } from '../rentalLabels'
-import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 import { usePropertyScope } from './usePropertyScope'
 
@@ -44,12 +43,14 @@ interface RoomFormProps {
   /** Bỏ trống khi thêm phòng mới. */
   room?: Room
   savedNotice: string
+  /** Trang để về khi lưu xong hoặc bỏ dở. */
+  returnTo: string
   save: (room: RoomInput) => Promise<void>
 }
 
 /** Form phòng của PM05, dùng cho thêm và sửa (PF01). */
-export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
-  const { property, canWrite } = usePropertyScope()
+export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
+  const { canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
   const [values, setValues] = useState<Record<RoomField, string>>({
@@ -65,7 +66,7 @@ export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
     mutationFn: save,
     onSuccess: async () => {
       await refresh()
-      await navigate(rentalPaths.rooms(property.id), {
+      await navigate(returnTo, {
         state: { notice: savedNotice } satisfies NoticeState,
       })
     },
@@ -215,7 +216,7 @@ export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
         isPending={submit.isPending}
         error={errorOutsideFields(submit.error, fieldByCode)}
         isReadOnly={!canWrite}
-        cancelTo={rentalPaths.rooms(property.id)}
+        cancelTo={returnTo}
       />
     </form>
   )

@@ -1,10 +1,6 @@
+import { toUnaccentedLowercase } from '../../../../shared/format/search'
 import type { CategorySummary } from '../categories/categoriesApi'
 import type { ProductStatus, ProductSummary } from './productsApi'
-
-/** Viết thường, bỏ dấu, "đ" thành "d", như `ten_khong_dau` của máy chủ (mục 9.3), để gõ "nhot" tìm được "Nhớt". */
-export function toUnaccentedLowercase(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase().trim()
-}
 
 export interface ProductFilter {
   readonly search: string

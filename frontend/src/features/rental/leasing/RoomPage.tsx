@@ -1,0 +1,217 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { formatDate } from '../../../shared/format/dateTime'
+import { formatDecimal, formatMoney } from '../../../shared/format/money'
+import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { useIsDesktop } from '../../../shared/useIsDesktop'
+import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
+import { PropertyPageHeader } from '../properties/PropertyPageHeader'
+import { usePropertyScope } from '../properties/usePropertyScope'
+import type { Lease, RoomDetail } from '../rentalApi'
+import { ElectricityIcon, WaterIcon } from '../rentalIcons'
+import { roomStatusLabels } from '../rentalLabels'
+import { rentalPaths } from '../rentalPaths'
+import { useRoom } from '../useRental'
+import { DepositSheet } from './DepositSheet'
+import { formatDayMonth } from './leaseDates'
+import './leasing.css'
+import { maskPhone, occupancyOf } from './tenantLabels'
+
+/** PM03: hợp đồng, khách, chỉ số gần nhất của một phòng. Hoá đơn, thu tiền, trả phòng có ở các bước sau. */
+export function RoomPage() {
+  const { property } = usePropertyScope()
+  const { roomId = '' } = useParams()
+  const query = useRoom(property.id, roomId)
+
+  return (
+    <div className="rental-page">
+      {query.data === undefined && (
+        <PropertyPageHeader back={{ to: rentalPaths.rooms(property.id), label: 'Phòng' }} />
+      )}
+      <ScreenStateView
+        state={queryScreenState(query)}
+        emptyMessage=""
+        onRetry={() => {
+          void query.refetch()
+        }}
+      >
+        {(room) => <RoomView room={room} />}
+      </ScreenStateView>
+    </div>
+  )
+}
+
+function RoomView({ room }: { room: RoomDetail }) {
+  const { property, canWrite } = usePropertyScope()
+  const isDesktop = useIsDesktop()
+  const [notice] = useNoticeFromPreviousPage()
+  const lease = room.currentLease
+  const mainAction = canWrite && <MainAction room={room} />
+
+  return (
+    <>
+      <PropertyPageHeader
+        title={`Phòng ${room.code}`}
+        back={{ to: rentalPaths.rooms(property.id), label: 'Phòng' }}
+        note={[property.name, room.floorOrWing, roomStatusLabels[room.status]]
+          .filter((part) => part !== null)
+          .join(' · ')}
+        actions={
+          <>
+            <Link className="button button-plain" to="edit">
+              <span>
+                Sửa<span className="wide-only"> phòng</span>
+              </span>
+            </Link>
+            {isDesktop && mainAction}
+          </>
+        }
+      />
+      <p className="form-success" role="status">
+        {notice}
+      </p>
+      {lease ? <LeaseSections lease={lease} /> : <EmptyRoomSection room={room} />}
+      {!isDesktop && mainAction}
+    </>
+  )
+}
+
+/** Việc chính của phòng lúc này: cho thuê, hoặc nhận nốt tiền cọc còn thiếu. */
+function MainAction({ room }: { room: RoomDetail }) {
+  const [isReceivingDeposit, setIsReceivingDeposit] = useState(false)
+  const lease = room.currentLease
+  if (room.status === 'VACANT') {
+    return (
+      <Link className="button-primary sticky-action room-action" to="lease/new">
+        Tạo hợp đồng
+      </Link>
+    )
+  }
+  if (lease === null || lease.depositHeld >= lease.depositAmount) {
+    return null
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="button-primary sticky-action room-action"
+        onClick={() => {
+          setIsReceivingDeposit(true)
+        }}
+      >
+        Nhận cọc {formatMoney(lease.depositAmount - lease.depositHeld)}
+      </button>
+      {isReceivingDeposit && (
+        <DepositSheet
+          lease={lease}
+          onClose={() => {
+            setIsReceivingDeposit(false)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function EmptyRoomSection({ room }: { room: RoomDetail }) {
+  return (
+    <section className="rental-panel room-empty">
+      <p>
+        {room.status === 'VACANT'
+          ? 'Phòng đang trống, chưa có hợp đồng.'
+          : 'Phòng đang sửa. Bấm Sửa, đổi trạng thái sang Trống để cho thuê.'}
+      </p>
+      <dl className="rental-lines">
+        <Line label="Giá thuê niêm yết" value={`${formatMoney(room.rent)}/tháng`} />
+        <Line label="Số người tối đa" value={String(room.maxOccupants)} />
+      </dl>
+    </section>
+  )
+}
+
+function LeaseSections({ lease }: { lease: Lease }) {
+  const { canWrite } = usePropertyScope()
+  const missingDeposit = lease.depositAmount - lease.depositHeld
+  const reading = lease.latestReading
+
+  return (
+    <div className="room-sections">
+      <section className="room-section">
+        <h2 className="wide-only">Khách thuê</h2>
+        <div className="room-section-card room-tenant">
+          <p className="room-tenant-name">{lease.mainTenant.fullName}</p>
+          <p className="note">
+            {lease.mainTenant.phone !== null && `${maskPhone(lease.mainTenant.phone)} · `}
+            {occupancyOf(lease)}
+          </p>
+          <Link className="room-link" to={`tenants/${String(lease.mainTenant.id)}`}>
+            Xem khách thuê và CCCD
+          </Link>
+        </div>
+      </section>
+      <section className="room-section">
+        <h2>Hợp đồng</h2>
+        <div className="room-section-card">
+          <dl className="rental-lines">
+            <Line label="Từ ngày" value={formatDate(lease.startDate)} />
+            <Line
+              label="Hết hạn"
+              value={lease.endDate === null ? 'Không ghi' : formatDate(lease.endDate)}
+            />
+            <Line label="Giá thuê" value={formatMoney(lease.rent)} />
+            <Line label="Tiền cọc đang giữ" value={formatMoney(lease.depositHeld)} />
+            {missingDeposit > 0 && (
+              <Line label="Tiền cọc còn thiếu" value={formatMoney(missingDeposit)} />
+            )}
+            {lease.serviceFees.length > 0 && (
+              <Line
+                label="Phí dịch vụ"
+                value={lease.serviceFees.map((fee) => fee.name).join(', ')}
+              />
+            )}
+          </dl>
+          {canWrite && (
+            <Link className="room-link" to="lease/edit">
+              Sửa hợp đồng
+            </Link>
+          )}
+        </div>
+      </section>
+      <section className="room-section room-section-reading">
+        <h2>Chỉ số gần nhất · {formatDayMonth(reading.readOn)}</h2>
+        <div className="room-section-card room-readings">
+          <div>
+            <p className="note room-reading-label">
+              <ElectricityIcon />
+              Điện
+            </p>
+            <p className="room-reading">
+              {formatDecimal(reading.electricityReading)} <span className="note">kWh</span>
+            </p>
+          </div>
+          {reading.waterReading !== null && (
+            <div>
+              <p className="note room-reading-label">
+                <WaterIcon />
+                Nước
+              </p>
+              <p className="room-reading">
+                {formatDecimal(reading.waterReading)} <span className="note">m³</span>
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  )
+}

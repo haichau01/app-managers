@@ -11,6 +11,8 @@ interface PropertyPageHeaderProps {
   summary?: string
   /** Phần tóm tắt chỉ đủ chỗ ở máy tính, nối sau `summary`. */
   wideSummary?: string
+  /** Thay cho tên khu và tóm tắt, ví dụ "Phòng 101 · Khu A". */
+  note?: ReactNode
   actions?: ReactNode
 }
 
@@ -20,6 +22,7 @@ export function PropertyPageHeader({
   back,
   summary,
   wideSummary,
+  note,
   actions,
 }: PropertyPageHeaderProps) {
   const { property } = usePropertyScope()
@@ -31,16 +34,18 @@ export function PropertyPageHeader({
         back={back}
         actions={actions}
         note={
-          <>
-            <span className="narrow-only">{property.name}</span>
-            {summary && (
-              <>
-                <span className="narrow-only"> · </span>
-                {summary}
-                <span className="wide-only">{wideSummary}</span>
-              </>
-            )}
-          </>
+          note ?? (
+            <>
+              <span className="narrow-only">{property.name}</span>
+              {summary && (
+                <>
+                  <span className="narrow-only"> · </span>
+                  {summary}
+                  <span className="wide-only">{wideSummary}</span>
+                </>
+              )}
+            </>
+          )
         }
       />
       <PropertyNotices />

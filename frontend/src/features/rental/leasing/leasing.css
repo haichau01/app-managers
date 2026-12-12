@@ -1,0 +1,370 @@
+/* PM03, PM06, PM07: chi tiết phòng, khách thuê, hợp đồng */
+.rental-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Hai ô ngắn cạnh nhau, kể cả trên điện thoại; chữ phóng to không đủ chỗ thì xuống hàng */
+.rental-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 1rem 0.75rem;
+}
+
+/* Màn 360 px: đủ chỗ cho cả năm và nút lịch */
+.rental-pair .text-input[type='date'] {
+  padding-inline: 0.5rem 0.375rem;
+}
+
+.rental-pair .input-with-unit .text-input {
+  padding-right: 3rem;
+}
+
+/* Nhãn bên trái, số bên phải, ngăn bằng nét đứt */
+.rental-lines {
+  margin: 0;
+}
+
+.rental-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5625rem 0;
+}
+
+.rental-lines > div + div {
+  border-top: 1px dashed var(--color-border);
+}
+
+.rental-lines dt {
+  color: var(--color-text-muted);
+}
+
+.rental-lines dd {
+  margin: 0;
+  text-align: right;
+  /* Không dùng anywhere: chữ phóng to sẽ bẻ đôi số tiền */
+  overflow-wrap: break-word;
+}
+
+.room-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--touch-target);
+  font-weight: 600;
+}
+
+.room-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.room-sections p,
+.room-empty p {
+  margin: 0;
+}
+
+.room-tenant-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.room-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.75rem;
+}
+
+.room-reading-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+:is(.room-reading-label, .identity-note) svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.room-reading {
+  font-weight: 600;
+}
+
+.room-reading .note {
+  font-weight: 400;
+}
+
+.room-action {
+  width: 100%;
+}
+
+@media (max-width: 1199.98px) {
+  .room-sections .room-section > h2 {
+    margin: 0 0.25rem 0.5rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    text-transform: uppercase;
+  }
+
+  .room-section-card {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+}
+
+@media (min-width: 1200px) {
+  /* Cột trái là khách và hợp đồng, cột phải là chỉ số (sau này có hoá đơn) */
+  .room-sections {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    align-items: start;
+  }
+
+  .room-section-reading {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .room-section {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+
+  .room-sections .room-section > h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .room-reading {
+    font-size: 1.25rem;
+  }
+
+  .room-action {
+    width: auto;
+  }
+}
+
+/* --- PM07 --- */
+.lease-tenant,
+.co-occupant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.lease-tenant {
+  cursor: pointer;
+}
+
+.lease-tenant:has(+ .field-error) {
+  border-color: var(--color-danger);
+}
+
+.lease-note {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid #bbdefb;
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  color: #0d47a1;
+  font-size: var(--font-size-note);
+}
+
+.lease-layout,
+.tenant-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.lease-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 1199.98px) {
+  .lease-summary .sticky-action,
+  .tenant-submit {
+    background: var(--color-page);
+  }
+
+  .tenant-submit {
+    margin-top: 1rem;
+  }
+
+  /* Nút chính dính được theo cả trang, không chỉ trong phần tóm tắt */
+  .lease-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lease-summary {
+    display: contents;
+  }
+
+  /* Điện thoại gộp thông tin, ảnh và người ở cùng vào một thẻ */
+  .tenant-layout {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+
+  .tenant-layout > .rental-panel {
+    padding: 0;
+    border: none;
+  }
+
+  .tenant-layout + .identity-note {
+    margin: 0.75rem 0.25rem 0;
+  }
+
+  .tenant-layout .identity-photos-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 1200px) {
+  .lease-layout,
+  .tenant-layout {
+    align-items: start;
+  }
+
+  .lease-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .tenant-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :is(.lease-layout, .tenant-layout) > .rental-panel,
+  .lease-summary {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .lease-summary {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+
+  .lease-summary h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .lease-summary .rental-submit > .button-primary {
+    width: 100%;
+  }
+
+  .deposit-fund {
+    max-width: 22.5rem;
+  }
+}
+
+/* --- PM06 --- */
+.id-number .text-input {
+  padding-right: 5rem;
+}
+
+.id-number .text-input[readonly] {
+  background: var(--color-card);
+  color: var(--color-text);
+}
+
+.id-number-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 4rem;
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.identity-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+}
+
+/* Khổ thẻ CCCD 85,6 × 54 mm */
+.identity-photo {
+  width: 100%;
+  aspect-ratio: 1.58;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.identity-photo-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  background: repeating-linear-gradient(135deg, #eef1f4 0 10px, #e4e8ec 10px 20px);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.identity-photo-empty svg,
+.identity-photo-button svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.identity-photo-button {
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+}
+
+.identity-photo-button:has(:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.identity-note {
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+.identity-photos-title,
+.co-occupants-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.co-occupants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -55,6 +55,102 @@ export interface Room {
   readonly status: RoomStatus
 }
 
+/** Hợp đồng đang hiệu lực, phần đủ cho danh sách phòng (PM02). */
+export interface RoomLeaseSummary {
+  readonly mainTenantName: string
+  readonly occupantCount: number
+  readonly vehicleCount: number
+  readonly startDate: string
+  readonly endDate: string | null
+}
+
+export interface RoomListItem extends Room {
+  readonly lease: RoomLeaseSummary | null
+}
+
+export interface RoomDetail extends Room {
+  readonly currentLease: Lease | null
+}
+
+/** Khách trong danh sách: chỉ biết đã có số, ảnh CCCD chưa, không có số (mục 17.8). */
+export interface TenantSummary {
+  readonly id: number
+  readonly fullName: string
+  readonly phone: string | null
+  readonly hasIdNumber: boolean
+  readonly hasFrontPhoto: boolean
+  readonly hasBackPhoto: boolean
+  /** null khi không ở phòng nào. */
+  readonly currentRoomCode: string | null
+}
+
+export interface TenantDetail {
+  readonly id: number
+  readonly fullName: string
+  readonly phone: string | null
+  readonly birthDate: string | null
+  readonly idNumber: string | null
+  /** null khi chưa có ảnh. */
+  readonly frontPhotoUpdatedAt: string | null
+  readonly backPhotoUpdatedAt: string | null
+}
+
+export interface TenantInput {
+  readonly fullName: string
+  readonly phone: string | null
+  readonly birthDate: string | null
+  readonly idNumber: string | null
+}
+
+export type DocumentSide = 'FRONT' | 'BACK'
+
+export interface LeaseInput {
+  readonly startDate: string
+  readonly endDate: string | null
+  readonly rent: number
+  readonly depositAmount: number
+  readonly occupantCount: number
+  readonly vehicleCount: number
+  readonly serviceFeeIds: readonly number[]
+  /** Chỉ số lúc vào; số lẻ đi dạng chuỗi (K5). */
+  readonly electricityReading: string
+  /** null khi khu không tính nước theo khối. */
+  readonly waterReading: string | null
+}
+
+export interface NewLease extends LeaseInput {
+  readonly idempotencyKey: string
+  readonly mainTenantId: number
+  /** null khi không có tiền cọc. */
+  readonly depositFundId: number | null
+}
+
+export interface Lease {
+  readonly id: number
+  readonly mainTenant: TenantSummary
+  readonly coOccupants: readonly TenantSummary[]
+  readonly startDate: string
+  readonly endDate: string | null
+  readonly rent: number
+  readonly depositAmount: number
+  /** Thấp hơn `depositAmount` khi phiếu nhận cọc đã huỷ. */
+  readonly depositHeld: number
+  readonly occupantCount: number
+  readonly vehicleCount: number
+  readonly serviceFees: readonly { readonly id: number; readonly name: string }[]
+  readonly latestReading: {
+    readonly readOn: string
+    readonly electricityReading: string
+    readonly waterReading: string | null
+  }
+}
+
+export interface DepositReceipt {
+  readonly idempotencyKey: string
+  readonly amount: number
+  readonly fundId: number
+}
+
 export interface RoomInput {
   readonly code: string
   readonly floorOrWing: string
@@ -92,7 +188,9 @@ export interface Fund extends FundInput {
   readonly balance: number
 }
 
-export type FundEntryKind = 'OTHER_IN' | 'EXPENSE' | 'FUND_TRANSFER'
+/** Các loại phiếu ghi tay. */
+export type ManualFundEntryKind = 'OTHER_IN' | 'EXPENSE' | 'FUND_TRANSFER'
+export type FundEntryKind = ManualFundEntryKind | 'DEPOSIT_IN'
 export type FundDirection = 'IN' | 'OUT'
 
 export interface FundEntryFilter {
@@ -138,7 +236,7 @@ export interface FundEntryDetail extends FundEntryListItem {
 
 export interface NewFundEntry {
   readonly idempotencyKey: string
-  readonly kind: FundEntryKind
+  readonly kind: ManualFundEntryKind
   readonly amount: number
   readonly fundId: number
   readonly toFundId: number | null
@@ -198,6 +296,10 @@ interface Created {
 }
 
 const propertyPath = (propertyId: number) => `/api/rental/properties/${String(propertyId)}`
+const tenantPath = (propertyId: number, tenantId: number) =>
+  `${propertyPath(propertyId)}/tenants/${String(tenantId)}`
+const leasePath = (propertyId: number, leaseId: number) =>
+  `${propertyPath(propertyId)}/leases/${String(leaseId)}`
 const adminPropertyPath = (propertyId: number) =>
   `/api/rental/admin/properties/${String(propertyId)}`
 const managerPath = (userId: number) => `/api/rental/admin/managers/${String(userId)}`
@@ -217,13 +319,13 @@ export const rentalApi = {
     await httpClient.put<undefined>(propertyPath(propertyId), settings)
   },
 
-  listRooms(propertyId: number, signal?: AbortSignal): Promise<readonly Room[]> {
-    return httpClient.get<readonly Room[]>(`${propertyPath(propertyId)}/rooms`, signal)
+  listRooms(propertyId: number, signal?: AbortSignal): Promise<readonly RoomListItem[]> {
+    return httpClient.get<readonly RoomListItem[]>(`${propertyPath(propertyId)}/rooms`, signal)
   },
 
-  getRoom(propertyId: number, roomId: string, signal?: AbortSignal): Promise<Room> {
+  getRoom(propertyId: number, roomId: string, signal?: AbortSignal): Promise<RoomDetail> {
     const path = `${propertyPath(propertyId)}/rooms/${encodeURIComponent(roomId)}`
-    return httpClient.get<Room>(path, signal)
+    return httpClient.get<RoomDetail>(path, signal)
   },
 
   async createRoom(propertyId: number, room: RoomInput): Promise<void> {
@@ -232,6 +334,74 @@ export const rentalApi = {
 
   async updateRoom(propertyId: number, roomId: number, room: RoomInput): Promise<void> {
     await httpClient.put<undefined>(`${propertyPath(propertyId)}/rooms/${String(roomId)}`, room)
+  },
+
+  listTenants(propertyId: number, signal?: AbortSignal): Promise<readonly TenantSummary[]> {
+    return httpClient.get<readonly TenantSummary[]>(`${propertyPath(propertyId)}/tenants`, signal)
+  },
+
+  getTenant(propertyId: number, tenantId: string, signal?: AbortSignal): Promise<TenantDetail> {
+    const path = `${propertyPath(propertyId)}/tenants/${encodeURIComponent(tenantId)}`
+    return httpClient.get<TenantDetail>(path, signal)
+  },
+
+  /** @param coOccupantOfLeaseId Thêm luôn làm người ở cùng của hợp đồng này; null là khách chưa có phòng. */
+  async createTenant(
+    propertyId: number,
+    tenant: TenantInput,
+    coOccupantOfLeaseId: number | null,
+  ): Promise<number> {
+    const created = await httpClient.post<Created>(`${propertyPath(propertyId)}/tenants`, {
+      ...tenant,
+      coOccupantOfLeaseId,
+    })
+    return created.id
+  },
+
+  async updateTenant(propertyId: number, tenantId: number, tenant: TenantInput): Promise<void> {
+    await httpClient.put<undefined>(tenantPath(propertyId, tenantId), tenant)
+  },
+
+  saveTenantPhoto(
+    propertyId: number,
+    tenantId: number,
+    side: DocumentSide,
+    photo: Blob,
+  ): Promise<void> {
+    return httpClient.putFile(`${tenantPath(propertyId, tenantId)}/documents/${side}`, photo)
+  },
+
+  /** Đường dẫn cho thẻ `img`; kèm lúc đổi ảnh để thay ảnh xong thì trình duyệt tải ảnh mới. */
+  tenantPhotoUrl(
+    propertyId: number,
+    tenantId: number,
+    side: DocumentSide,
+    updatedAt: string,
+  ): string {
+    return `${tenantPath(propertyId, tenantId)}/documents/${side}?v=${encodeURIComponent(updatedAt)}`
+  },
+
+  async createLease(propertyId: number, roomId: number, lease: NewLease): Promise<void> {
+    const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/leases`
+    await httpClient.post<Created>(path, lease)
+  },
+
+  async updateLease(propertyId: number, leaseId: number, lease: LeaseInput): Promise<void> {
+    await httpClient.put<undefined>(leasePath(propertyId, leaseId), lease)
+  },
+
+  async receiveDeposit(
+    propertyId: number,
+    leaseId: number,
+    deposit: DepositReceipt,
+  ): Promise<void> {
+    await httpClient.post<Created>(`${leasePath(propertyId, leaseId)}/deposits`, deposit)
+  },
+
+  /** Người ở cùng không ở phòng nữa; hồ sơ khách vẫn giữ. */
+  async removeOccupant(propertyId: number, leaseId: number, tenantId: number): Promise<void> {
+    const path = `${leasePath(propertyId, leaseId)}/occupants/${String(tenantId)}`
+    await httpClient.delete<undefined>(path)
   },
 
   listServiceFees(propertyId: number, signal?: AbortSignal): Promise<readonly ServiceFee[]> {

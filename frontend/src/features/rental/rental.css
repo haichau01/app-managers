@@ -116,6 +116,13 @@
     background: none;
     color: var(--color-primary);
   }
+
+  .rental-header-actions .button-plain {
+    margin-right: -1rem;
+    border-color: transparent;
+    background: none;
+    font-weight: 400;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -412,6 +419,10 @@ button.rental-row {
 
 .rental-row-text .note {
   margin: 0;
+}
+
+.room-search {
+  width: 16rem;
 }
 
 /* Chữ phóng to không đủ chỗ thì nhãn xuống hàng dưới, không bẻ đôi số tiền */

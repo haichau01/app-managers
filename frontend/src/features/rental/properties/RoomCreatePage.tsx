@@ -16,6 +16,7 @@ export function RoomCreatePage() {
       />
       <RoomForm
         savedNotice="Đã thêm phòng."
+        returnTo={rentalPaths.rooms(property.id)}
         save={(room) => rentalApi.createRoom(property.id, room)}
       />
     </>

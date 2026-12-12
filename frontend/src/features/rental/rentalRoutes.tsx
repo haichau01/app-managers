@@ -13,6 +13,11 @@ import { CashbookPage } from './cashbook/CashbookPage'
 import { FundEntryDetailPage } from './cashbook/FundEntryDetailPage'
 import { FundsPage } from './cashbook/FundsPage'
 import { NewFundEntryPage } from './cashbook/NewFundEntryPage'
+import { CoOccupantCreatePage } from './leasing/CoOccupantCreatePage'
+import { LeaseCreatePage } from './leasing/LeaseCreatePage'
+import { LeaseEditPage } from './leasing/LeaseEditPage'
+import { RoomPage } from './leasing/RoomPage'
+import { TenantPage } from './leasing/TenantPage'
 import { PropertyLogsPage } from './properties/PropertyLogsPage'
 import { PropertyScope } from './properties/PropertyScope'
 import { PropertySettingsLayout } from './properties/PropertySettingsLayout'
@@ -33,7 +38,12 @@ export const rentalRoutes: RouteObject[] = [
       { index: true, element: <Navigate to="rooms" replace /> },
       { path: 'rooms', element: <RoomsPage /> },
       { path: 'rooms/new', element: <RoomCreatePage /> },
-      { path: 'rooms/:roomId', element: <RoomEditPage /> },
+      { path: 'rooms/:roomId', element: <RoomPage /> },
+      { path: 'rooms/:roomId/edit', element: <RoomEditPage /> },
+      { path: 'rooms/:roomId/lease/new', element: <LeaseCreatePage /> },
+      { path: 'rooms/:roomId/lease/edit', element: <LeaseEditPage /> },
+      { path: 'rooms/:roomId/tenants/new', element: <CoOccupantCreatePage /> },
+      { path: 'rooms/:roomId/tenants/:tenantId', element: <TenantPage /> },
       { path: 'cashbook', element: <CashbookPage /> },
       { path: 'cashbook/new', element: <NewFundEntryPage /> },
       { path: 'cashbook/:fundEntryId', element: <FundEntryDetailPage /> },
