@@ -2,29 +2,25 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { useNavigate } from 'react-router'
-import { ApiError } from '../../../shared/api/ApiError'
-import { errorMessageForCode, errorMessageOf } from '../../../shared/api/errorMessages'
+import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
-import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import {
   emptyNewPassword,
-  newPasswordErrorCodes,
   validateNewPassword,
-  type NewPasswordField,
   type NewPasswordValues,
 } from '../../auth/newPassword'
 import { NewPasswordFields } from '../../auth/NewPasswordFields'
 import { useSession } from '../../auth/session'
 import { rolesCreatableBy } from '../../auth/userRole'
 import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
-import { UserProfileFields, type ProfileField, type ProfileValues } from './UserProfileFields'
+import { newAccountFieldErrors, type NewAccountField } from './newAccountErrors'
+import { UserProfileFields, type ProfileValues } from './UserProfileFields'
+import { UsernameField } from './UsernameField'
 import { usersApi, type NewUser } from './usersApi'
 import { useRefreshUsers } from './useUsers'
 
-type CreateField = ProfileField | 'username' | NewPasswordField
-
-const fieldOrder: readonly CreateField[] = [
+const fieldOrder: readonly NewAccountField[] = [
   'lastName',
   'firstName',
   'username',
@@ -35,16 +31,6 @@ const fieldOrder: readonly CreateField[] = [
 const passwordLabel = 'Mật khẩu'
 
 const createdNotice = 'Đã thêm người dùng.'
-
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
-const fieldErrorByCode: Readonly<Record<string, { field: CreateField; message: string }>> = {
-  INVALID_NAME: { field: 'firstName', message: 'Nhập tên, tối đa 50 ký tự' },
-  INVALID_USERNAME: {
-    field: 'username',
-    message: 'Tên đăng nhập 4–30 ký tự, chỉ gồm chữ không dấu, số và . _ -',
-  },
-  USERNAME_TAKEN: { field: 'username', message: 'Tên đăng nhập này đã có người dùng' },
-}
 
 /** M20: thêm người dùng (F37). Kiểm tra tên đăng nhập, độ dài mật khẩu ở máy chủ; React chỉ ghi gợi ý. */
 export function UserCreatePage() {
@@ -73,17 +59,9 @@ export function UserCreatePage() {
       })
     },
     onError: (error) => {
-      if (!(error instanceof ApiError)) {
-        setFormError(errorMessageOf(error))
-        return
-      }
-      if (newPasswordErrorCodes.includes(error.code)) {
-        showFieldErrors({ newPassword: errorMessageForCode(error.code) })
-        return
-      }
-      const fieldError = fieldErrorByCode[error.code]
-      if (fieldError) {
-        showFieldErrors({ [fieldError.field]: fieldError.message })
+      const errors = newAccountFieldErrors(error)
+      if (errors) {
+        showFieldErrors(errors)
         return
       }
       setFormError(errorMessageOf(error))
@@ -94,7 +72,7 @@ export function UserCreatePage() {
     event.preventDefault()
     setFormError('')
 
-    const errors: FieldErrors<CreateField> = {
+    const errors: FieldErrors<NewAccountField> = {
       ...(profile.firstName.trim() === '' ? { firstName: 'Nhập tên' } : {}),
       ...(username.trim() === '' ? { username: 'Nhập tên đăng nhập' } : {}),
       ...validateNewPassword(password, passwordLabel),
@@ -125,33 +103,13 @@ export function UserCreatePage() {
           inputRef={inputRef}
           roles={rolesCreatableBy(signedInUser.role)}
         />
-        <RequiredField
+        <UsernameField
           id="new-user-username"
-          label="Tên đăng nhập"
-          hint="4–30 ký tự, chữ không dấu, số và . _ -. Không đổi được sau khi tạo"
+          value={username}
           error={fieldErrors.username}
-        >
-          {(describedBy) => (
-            <input
-              ref={inputRef('username')}
-              id="new-user-username"
-              className="text-input"
-              type="text"
-              value={username}
-              maxLength={30}
-              autoComplete="off"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              aria-describedby={describedBy}
-              aria-required="true"
-              aria-invalid={fieldErrors.username !== undefined}
-              onChange={(event) => {
-                setUsername(event.target.value)
-              }}
-            />
-          )}
-        </RequiredField>
+          inputRef={inputRef('username')}
+          onChange={setUsername}
+        />
         <NewPasswordFields
           idPrefix="new-user"
           label={passwordLabel}

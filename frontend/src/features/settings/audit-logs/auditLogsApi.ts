@@ -19,6 +19,8 @@ export interface AuditLogEntry {
   readonly entityId: number
   readonly oldValues: AuditValues | null
   readonly newValues: AuditValues | null
+  /** Nơi xảy ra, khi danh sách gồm nhiều nơi: tên khu trọ (PM14). */
+  readonly place?: string
 }
 
 export interface AuditLogPage {
@@ -34,28 +36,27 @@ export interface AuditLogFilter {
   readonly userId: string
 }
 
-export const auditLogsQueryKey = (filter: AuditLogFilter) => ['audit-logs', filter] as const
+export const auditLogsQueryKey = ['audit-logs'] as const
+
+/** Đường dẫn xem nhật ký kèm bộ lọc; ô để trống thì không gửi. */
+export function auditLogPath(
+  path: string,
+  filter: AuditLogFilter,
+  before: number | null,
+  extraParameters: Readonly<Record<string, string>> = {},
+): string {
+  const parameters = {
+    ...extraParameters,
+    ...filter,
+    before: before === null ? '' : String(before),
+  }
+  const query = new URLSearchParams(Object.entries(parameters).filter(([, value]) => value !== ''))
+  return query.size === 0 ? path : `${path}?${query.toString()}`
+}
 
 /** API xem nhật ký (F36, M20). Chỉ chủ tiệm, chỉ đọc. */
 export const auditLogsApi = {
   list(filter: AuditLogFilter, before: number | null, signal?: AbortSignal): Promise<AuditLogPage> {
-    const query = new URLSearchParams()
-    if (filter.from !== '') {
-      query.set('from', filter.from)
-    }
-    if (filter.to !== '') {
-      query.set('to', filter.to)
-    }
-    if (filter.userId !== '') {
-      query.set('userId', filter.userId)
-    }
-    if (before !== null) {
-      query.set('before', String(before))
-    }
-    const queryString = query.toString()
-    return httpClient.get<AuditLogPage>(
-      queryString === '' ? '/api/audit-logs' : `/api/audit-logs?${queryString}`,
-      signal,
-    )
+    return httpClient.get<AuditLogPage>(auditLogPath('/api/audit-logs', filter, before), signal)
   },
 }

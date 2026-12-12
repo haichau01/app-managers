@@ -42,6 +42,17 @@ const actionLabels: Readonly<Record<string, string>> = {
   CANCEL_DEBT_RECEIPT: 'Huỷ phiếu thu nợ',
   CREATE_STOCK_DOCUMENT: 'Tạo phiếu kho',
   CANCEL_STOCK_DOCUMENT: 'Huỷ phiếu nhập',
+  // Phòng trọ (PM14, PM15)
+  CREATE_PROPERTY: 'Thêm khu',
+  UPDATE_PROPERTY: 'Sửa cài đặt khu',
+  START_MAINTENANCE: 'Bật bảo trì khu',
+  END_MAINTENANCE: 'Tắt bảo trì khu',
+  CREATE_ROOM: 'Thêm phòng',
+  UPDATE_ROOM: 'Sửa phòng',
+  CREATE_SERVICE_FEE: 'Thêm phí dịch vụ',
+  UPDATE_SERVICE_FEE: 'Sửa phí dịch vụ',
+  ASSIGN_PROPERTY: 'Giao khu',
+  UNASSIGN_PROPERTY: 'Bỏ giao khu',
 }
 
 export function actionLabel(action: string): string {
@@ -96,6 +107,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
   },
   [usersEntityType]: {
     username: { label: 'Tên đăng nhập' },
+    fullName: { label: 'Họ tên' },
     lastName: { label: 'Họ và tên đệm' },
     firstName: { label: 'Tên' },
     role: { label: 'Vai trò', valueLabels: roleLabels },
@@ -228,6 +240,46 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     lines: { label: 'Hàng', countNoun: 'dòng hàng' },
     status: documentStatus,
     cancelReason,
+  },
+  // Khu, phòng, phí dịch vụ (PM04, PM05); bảng của rental nhưng chỉ là tên trường, không import rental
+  properties: {
+    id: hiddenField,
+    code: { label: 'Mã ngắn' },
+    name: { label: 'Tên khu' },
+    address: { label: 'Địa chỉ', emptyLabel: 'Không có' },
+    electricityPrice: moneyField('Giá điện'),
+    waterPricing: {
+      label: 'Cách tính nước',
+      valueLabels: {
+        PER_CUBIC_METER: 'Theo khối',
+        PER_PERSON: 'Theo người',
+        PER_ROOM: 'Khoán theo phòng',
+      },
+    },
+    waterPrice: moneyField('Giá nước'),
+    billingDay: { label: 'Ngày làm hoá đơn', emptyLabel: 'Ngày cuối tháng' },
+    underMaintenanceSince: hiddenField,
+    reason: { label: 'Lý do' },
+  },
+  rooms: {
+    id: hiddenField,
+    code: { label: 'Mã phòng' },
+    rent: moneyField('Giá thuê'),
+    maxOccupants: { label: 'Số người tối đa' },
+    status: {
+      label: 'Trạng thái',
+      valueLabels: { VACANT: 'Trống', OCCUPIED: 'Đang thuê', UNDER_REPAIR: 'Đang sửa' },
+    },
+  },
+  service_fees: {
+    id: hiddenField,
+    name: { label: 'Tên phí' },
+    basis: {
+      label: 'Tính theo',
+      valueLabels: { PER_ROOM: 'Phòng', PER_PERSON: 'Người', PER_VEHICLE: 'Xe' },
+    },
+    unitPrice: moneyField('Đơn giá'),
+    isActive: { label: 'Trạng thái', valueLabels: inUse },
   },
 }
 
