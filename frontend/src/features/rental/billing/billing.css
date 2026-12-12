@@ -342,6 +342,10 @@
   gap: var(--touch-gap);
 }
 
+.bill-share p:not(:empty) {
+  margin: 0.5rem 0 0;
+}
+
 .bill-actions > .button {
   flex: 1 1 auto;
 }

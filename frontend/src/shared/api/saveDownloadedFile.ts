@@ -1,3 +1,4 @@
+import { isTouchScreen } from '../isTouchScreen'
 import type { DownloadedFile } from './httpClient'
 
 // Trình duyệt cần thời gian bắt đầu tải trước khi bỏ địa chỉ tạm của file
@@ -22,10 +23,6 @@ export async function saveDownloadedFile({ blob, fileName }: DownloadedFile): Pr
     }
   }
   downloadThroughLink(blob, fileName)
-}
-
-function isTouchScreen(): boolean {
-  return window.matchMedia('(pointer: coarse)').matches
 }
 
 function downloadThroughLink(blob: Blob, fileName: string): void {

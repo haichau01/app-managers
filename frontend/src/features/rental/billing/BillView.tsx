@@ -12,6 +12,7 @@ import { AdjustmentsSheet } from './AdjustmentsSheet'
 import { billRowsOf } from './billLines'
 import './billing.css'
 import { CollectRentSheet } from './CollectRentSheet'
+import { ShareBill } from './ShareBill'
 
 /** Các khoản của một hoá đơn và việc làm được; dùng cho trang PM10 và khung bên phải ở PM09. */
 export function BillView({ bill }: { bill: BillDetail }) {
@@ -115,6 +116,7 @@ export function BillView({ bill }: { bill: BillDetail }) {
           )}
         </div>
       )}
+      {!isCancelled && <ShareBill bill={bill} />}
       {!isCancelled && canWrite && <CancelHint bill={bill} />}
       {openSheet === 'COLLECT' && (
         <CollectRentSheet

@@ -448,6 +448,66 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     )
   })
 
+  it('chia sẻ: điện thoại mở bảng chia sẻ, máy tính chép để dán vào Zalo (PF16)', async () => {
+    const share = vi.fn(() => Promise.resolve())
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.assign(navigator, { share, clipboard: { writeText } })
+    const isPhone = vi.fn(() => true)
+    vi.stubGlobal('matchMedia', (query: string) =>
+      Object.assign(new EventTarget(), { matches: query === '(pointer: coarse)' && isPhone() }),
+    )
+    const account = { id: 2, kind: 'BANK_ACCOUNT', name: 'VCB Khu A', bankName: 'Vietcombank' }
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, access),
+      'GET /api/rental/properties/1/bills/71': () =>
+        jsonResponse(200, {
+          ...bill,
+          paidAmount: 2000000,
+          debtAmount: 1187500,
+          previousDebt: 500000,
+        }),
+      'GET /api/rental/properties/1/funds': () =>
+        jsonResponse(200, [
+          { id: 1, kind: 'CASH', name: 'Tiền mặt', isActive: true, accountNumber: null },
+          { ...account, isActive: true, accountNumber: '0123456789' },
+          { ...account, id: 3, isActive: false, accountNumber: '999' },
+        ]),
+    })
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/bills/71')
+
+    const button = await screen.findByRole('button', { name: 'Chia sẻ hoá đơn' })
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
+    fireEvent.click(button)
+
+    const text = [
+      'Khu A - Phòng 101',
+      'Hoá đơn tháng 12/2026 (KA-HD00012)',
+      '',
+      '- Tiền phòng: 2.500.000đ (Cả tháng)',
+      '- Điện: 420.000đ (1.250 → 1.370 = 120 kWh × 3.500)',
+      '- Nước: 97.500đ (85,0 → 91,5 = 6,5 m³ × 15.000)',
+      '- Dịch vụ: 170.000đ (Wifi 50.000 · Rác 20.000 · Giữ xe 100.000 × 1)',
+      'Tổng: 3.187.500đ',
+      'Đã trả: 2.000.000đ',
+      'Nợ các tháng trước: 500.000đ',
+      '',
+      'CẦN TRẢ: 1.687.500đ',
+      'Chuyển khoản: Vietcombank 0123456789',
+    ].join('\n')
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledWith({ text })
+    })
+    expect(writeText).not.toHaveBeenCalled()
+
+    isPhone.mockReturnValue(false)
+    fireEvent.click(button)
+
+    expect(await screen.findByText(/Đã chép nội dung hoá đơn/)).toBeInTheDocument()
+    expect(writeText).toHaveBeenCalledWith(text)
+  })
+
   it('lọc hoá đơn theo còn nợ, đã thu đủ, đã huỷ', async () => {
     const paid = { ...bill, id: 72, roomCode: '102', paidAmount: 3187500, debtAmount: 0 }
     const cancelled = { ...bill, id: 73, roomCode: '103', debtAmount: 0, status: 'CANCELLED' }
