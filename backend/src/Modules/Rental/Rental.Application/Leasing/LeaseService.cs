@@ -1,0 +1,219 @@
+using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Common;
+using Rental.Application.Abstractions;
+using Rental.Application.Access;
+using Rental.Application.Cashbook;
+using Rental.Application.Records;
+using Rental.Domain.Cashbook;
+using Rental.Domain.Common;
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Application.Leasing;
+
+/// <summary>
+/// Cho thuê phòng trống, sửa hợp đồng, nhận cọc (PF09, PF10, PM07, mục 17.3). Hợp đồng, chỉ số lúc vào, phiếu thu cọc và trạng
+/// thái phòng ghi trong một transaction; gửi lại nhiều lần chỉ ghi một hợp đồng.
+/// </summary>
+public sealed class LeaseService(
+    IUnitOfWork unitOfWork,
+    RentalAccess access,
+    IPropertyRepository properties,
+    ILeasingRepository leasing,
+    ICashbookRepository cashbook,
+    ICodeGenerator codeGenerator,
+    ICurrentUser currentUser,
+    IRentalAuditLogger auditLogger,
+    TimeProvider timeProvider)
+{
+    /// <returns>Id của hợp đồng.</returns>
+    public Task<long> CreateAsync(long propertyId, long roomId, NewLeaseInput input, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                // Khoá khu cũng là khoá mã chống trùng: hai lần gửi chạy lần lượt, lần sau thấy hợp đồng đã ghi
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
+                var idempotencyKey = input.IdempotencyKey ?? "";
+                IdempotencyCheck.EnsureValidKey(idempotencyKey);
+                var room = await properties.FindRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
+                var terms = input.ToTerms();
+                if (await leasing.FindLeaseByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
+                {
+                    IdempotencyCheck.EnsureSameContent(
+                        (roomId, input.MainTenantId, terms),
+                        (recorded.RoomId, (long?)recorded.MainTenantId, TermsOf(recorded)),
+                        recorded.Id,
+                        $"hợp đồng phòng {room.Code}");
+                    return recorded.Id;
+                }
+
+                var tenant = await FindTenantAsync(propertyId, input.MainTenantId, transactionToken) ?? throw LeasingErrors.TenantNotFound();
+                var now = timeProvider.GetUtcNow();
+                var lease = Lease.Create(room, tenant.Id, terms, idempotencyKey, now);
+                leasing.Add(lease);
+
+                // Lưu để có id cho các dòng của hợp đồng
+                await unitOfWork.SaveChangesAsync(transactionToken);
+                var reading = MeterReading.CreateMoveIn(lease, property.WaterPricing, input.ElectricityReading, input.WaterReading, now);
+                leasing.Add(reading);
+                var feeNames = await SetServiceFeesAsync(propertyId, lease.Id, input.ServiceFeeIds ?? [], now, transactionToken);
+                var values = LeaseValues.Of(lease, room, tenant, reading, feeNames);
+                auditLogger.Log(propertyId, RentalAudit.CreateLease, RentalAudit.LeasesTable, lease.Id, null, values);
+                if (terms.DepositAmount > 0)
+                {
+                    await AddDepositAsync(property, room, lease, terms.DepositAmount, input.DepositFundId, idempotencyKey, now, transactionToken);
+                }
+
+                return lease.Id;
+            },
+            cancellationToken);
+
+    public Task UpdateAsync(long propertyId, long leaseId, LeaseInput input, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
+                var (lease, room) = await leasing.FindActiveLeaseAsync(propertyId, leaseId, transactionToken) ?? throw LeasingErrors.LeaseNotFound();
+                var tenant = await FindTenantAsync(propertyId, lease.MainTenantId, transactionToken) ?? throw LeasingErrors.TenantNotFound();
+                var reading = await leasing.GetMoveInReadingAsync(leaseId, transactionToken);
+                var before = LeaseValues.Of(lease, room, tenant, reading, await ListFeeNamesAsync(propertyId, leaseId, transactionToken));
+                var depositHeld = await leasing.SumDepositHeldAsync(leaseId, transactionToken);
+                var coOccupants = await leasing.ListOccupantsAsync(leaseId, transactionToken);
+                var now = timeProvider.GetUtcNow();
+
+                lease.Update(input.ToTerms(), depositHeld, coOccupants.Count, now);
+                reading.CorrectMoveIn(lease, property.WaterPricing, input.ElectricityReading, input.WaterReading, now);
+                var feeNames = await SetServiceFeesAsync(propertyId, leaseId, input.ServiceFeeIds ?? [], now, transactionToken);
+
+                var after = LeaseValues.Of(lease, room, tenant, reading, feeNames);
+                if (before != after)
+                {
+                    auditLogger.Log(propertyId, RentalAudit.UpdateLease, RentalAudit.LeasesTable, leaseId, before, after);
+                }
+            },
+            cancellationToken);
+
+    /// <summary>Nhận nốt tiền cọc còn thiếu, ví dụ sau khi huỷ phiếu nhận cọc ghi nhầm (PF10).</summary>
+    public Task<FundEntryReference> ReceiveDepositAsync(long propertyId, long leaseId, DepositInput input, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
+                var idempotencyKey = input.IdempotencyKey ?? "";
+                IdempotencyCheck.EnsureValidKey(idempotencyKey);
+                var (lease, room) = await leasing.FindActiveLeaseAsync(propertyId, leaseId, transactionToken) ?? throw LeasingErrors.LeaseNotFound();
+                var amount = input.Amount ?? 0;
+                if (await cashbook.FindByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
+                {
+                    IdempotencyCheck.EnsureSameContent(
+                        ((long?)leaseId, amount, input.FundId),
+                        (recorded.LeaseId, recorded.Amount, (long?)recorded.FundId),
+                        recorded.Id,
+                        recorded.Code);
+                    return new FundEntryReference(recorded.Id, recorded.Code);
+                }
+
+                lease.EnsureCanReceiveDeposit(amount, await leasing.SumDepositHeldAsync(leaseId, transactionToken));
+                var now = timeProvider.GetUtcNow();
+                var entry = await AddDepositAsync(property, room, lease, amount, input.FundId, idempotencyKey, now, transactionToken);
+                return new FundEntryReference(entry.Id, entry.Code);
+            },
+            cancellationToken);
+
+    private async Task<FundEntry> AddDepositAsync(
+        Property property,
+        Room room,
+        Lease lease,
+        long amount,
+        long? fundId,
+        string idempotencyKey,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var fund = (fundId is { } id ? await cashbook.FindFundAsync(property.Id, id, cancellationToken) : null) ?? throw CashbookErrors.FundNotFound();
+        string[] prefixes = [FundEntry.CodePrefixOf(property.Code, FundEntry.ReceiptCodeSuffix)];
+        await codeGenerator.RegisterAsync(prefixes, cancellationToken);
+        var code = (await codeGenerator.IssueAsync(prefixes, cancellationToken))[0];
+        var origin = new FundEntryOrigin(idempotencyKey, CurrentUserId(), now, now);
+        var entry = FundEntry.CreateDeposit(code, fund, amount, lease.Id, room.Code, origin);
+        cashbook.Add(entry);
+
+        // Lưu để có id ghi vào nhật ký và trả cho app
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var values = new { entry.Code, entry.Kind, entry.Amount, FundName = fund.Name, entry.Description, entry.OccurredAt };
+        auditLogger.Log(property.Id, RentalAudit.CreateFundEntry, RentalAudit.FundEntriesTable, entry.Id, null, values);
+        return entry;
+    }
+
+    /// <summary>Đặt lại các phí của hợp đồng. Phí đã ngừng dùng chỉ giữ lại được nếu hợp đồng đang có.</summary>
+    /// <returns>Tên các phí, để ghi nhật ký.</returns>
+    private async Task<string> SetServiceFeesAsync(
+        long propertyId, long leaseId, IReadOnlyList<long> serviceFeeIds, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var current = await leasing.ListLeaseServiceFeesAsync(leaseId, cancellationToken);
+        var currentIds = current.Select(row => row.ServiceFeeId).ToHashSet();
+        var chosen = (await leasing.ListServiceFeesAsync(propertyId, cancellationToken))
+            .Where(fee => serviceFeeIds.Contains(fee.Id) && (fee.IsActive || currentIds.Contains(fee.Id)))
+            .ToList();
+        if (chosen.Count != serviceFeeIds.Distinct().Count())
+        {
+            throw RentalErrors.ServiceFeeNotFound();
+        }
+
+        foreach (var removed in current.Where(row => !serviceFeeIds.Contains(row.ServiceFeeId)))
+        {
+            leasing.Remove(removed);
+        }
+
+        foreach (var added in chosen.Where(fee => !currentIds.Contains(fee.Id)))
+        {
+            leasing.Add(LeaseServiceFee.Create(leaseId, added.Id, now));
+        }
+
+        return JoinNames(chosen);
+    }
+
+    private async Task<string> ListFeeNamesAsync(long propertyId, long leaseId, CancellationToken cancellationToken)
+    {
+        var feeIds = (await leasing.ListLeaseServiceFeesAsync(leaseId, cancellationToken)).Select(row => row.ServiceFeeId).ToHashSet();
+        return JoinNames((await leasing.ListServiceFeesAsync(propertyId, cancellationToken)).Where(fee => feeIds.Contains(fee.Id)));
+    }
+
+    private static string JoinNames(IEnumerable<ServiceFee> fees) => string.Join(", ", fees.Select(fee => fee.Name));
+
+    private async Task<Tenant?> FindTenantAsync(long propertyId, long? tenantId, CancellationToken cancellationToken) =>
+        tenantId is { } id ? await leasing.FindTenantAsync(propertyId, id, cancellationToken) : null;
+
+    private static LeaseTerms TermsOf(Lease lease) =>
+        LeaseTerms.Create(lease.StartDate, lease.EndDate, lease.Rent, lease.DepositAmount, lease.OccupantCount, lease.VehicleCount);
+
+    private long CurrentUserId() =>
+        currentUser.UserId ?? throw new InvalidOperationException("Phiếu nhận cọc chỉ tạo từ app khi đã đăng nhập.");
+
+    private sealed record LeaseValues(
+        string RoomCode,
+        string TenantName,
+        DateOnly StartDate,
+        DateOnly? EndDate,
+        long Rent,
+        long DepositAmount,
+        int OccupantCount,
+        int VehicleCount,
+        string ServiceFees,
+        decimal ElectricityReading,
+        decimal? WaterReading)
+    {
+        public static LeaseValues Of(Lease lease, Room room, Tenant tenant, MeterReading reading, string feeNames) => new(
+            room.Code,
+            tenant.FullName,
+            lease.StartDate,
+            lease.EndDate,
+            lease.Rent,
+            lease.DepositAmount,
+            lease.OccupantCount,
+            lease.VehicleCount,
+            feeNames,
+            reading.ElectricityReading,
+            reading.WaterReading);
+    }
+}

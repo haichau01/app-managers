@@ -137,6 +137,16 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/rental/properties/{propertyId:long}/fund-entries/{fundEntryId:long}",
         "POST /api/rental/properties/{propertyId:long}/fund-entries",
         "POST /api/rental/properties/{propertyId:long}/fund-entries/{fundEntryId:long}/cancel",
+        "GET /api/rental/properties/{propertyId:long}/tenants",
+        "POST /api/rental/properties/{propertyId:long}/tenants",
+        "GET /api/rental/properties/{propertyId:long}/tenants/{tenantId:long}",
+        "PUT /api/rental/properties/{propertyId:long}/tenants/{tenantId:long}",
+        "GET /api/rental/properties/{propertyId:long}/tenants/{tenantId:long}/documents/{side}",
+        "PUT /api/rental/properties/{propertyId:long}/tenants/{tenantId:long}/documents/{side}",
+        "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/leases",
+        "PUT /api/rental/properties/{propertyId:long}/leases/{leaseId:long}",
+        "POST /api/rental/properties/{propertyId:long}/leases/{leaseId:long}/deposits",
+        "DELETE /api/rental/properties/{propertyId:long}/leases/{leaseId:long}/occupants/{tenantId:long}",
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
     ];
 

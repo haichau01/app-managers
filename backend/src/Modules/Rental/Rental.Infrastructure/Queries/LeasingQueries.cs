@@ -1,0 +1,111 @@
+using AppManagers.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Rental.Application.Abstractions;
+using Rental.Application.Leasing;
+using Rental.Domain.Cashbook;
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Infrastructure.Queries;
+
+internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
+{
+    private IQueryable<Tenant> Tenants => dbContext.Set<Tenant>().AsNoTracking();
+
+    public async Task<IReadOnlyList<TenantSummary>> ListTenantsAsync(long propertyId, CancellationToken cancellationToken) =>
+        await SummariesOf(Tenants.Where(tenant => tenant.PropertyId == propertyId).OrderBy(tenant => tenant.FullName).ThenBy(tenant => tenant.Id))
+            .ToListAsync(cancellationToken);
+
+    public Task<TenantDetail?> FindTenantAsync(long propertyId, long tenantId, CancellationToken cancellationToken) =>
+        Tenants
+            .Where(tenant => tenant.Id == tenantId && tenant.PropertyId == propertyId)
+            .Select(tenant => new TenantDetail(
+                tenant.Id,
+                tenant.FullName,
+                tenant.Phone,
+                tenant.BirthDate,
+                tenant.IdNumber,
+                dbContext.Set<TenantDocument>()
+                    .Where(document => document.TenantId == tenant.Id && document.Side == DocumentSide.Front)
+                    .Select(document => (DateTimeOffset?)document.UpdatedAt)
+                    .SingleOrDefault(),
+                dbContext.Set<TenantDocument>()
+                    .Where(document => document.TenantId == tenant.Id && document.Side == DocumentSide.Back)
+                    .Select(document => (DateTimeOffset?)document.UpdatedAt)
+                    .SingleOrDefault()))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<TenantDocumentFile?> FindDocumentAsync(
+        long propertyId, long tenantId, DocumentSide side, CancellationToken cancellationToken) =>
+        dbContext.Set<TenantDocument>()
+            .Where(document => document.TenantId == tenantId
+                && document.Side == side
+                && dbContext.Set<Tenant>().Any(tenant => tenant.Id == tenantId && tenant.PropertyId == propertyId))
+            .Select(document => new TenantDocumentFile(document.Content, document.ContentType))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<LeaseView?> FindCurrentLeaseAsync(long roomId, CancellationToken cancellationToken)
+    {
+        var lease = await dbContext.Set<Lease>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(lease => lease.RoomId == roomId && lease.Status == LeaseStatus.Active, cancellationToken);
+        if (lease is null)
+        {
+            return null;
+        }
+
+        var mainTenant = await SummariesOf(Tenants.Where(tenant => tenant.Id == lease.MainTenantId)).SingleAsync(cancellationToken);
+        var coOccupants = await SummariesOf(
+            from occupant in dbContext.Set<LeaseOccupant>()
+            join tenant in dbContext.Set<Tenant>() on occupant.TenantId equals tenant.Id
+            where occupant.LeaseId == lease.Id
+            orderby occupant.Id
+            select tenant)
+            .ToListAsync(cancellationToken);
+        var serviceFees = await (
+            from row in dbContext.Set<LeaseServiceFee>()
+            join fee in dbContext.Set<ServiceFee>() on row.ServiceFeeId equals fee.Id
+            where row.LeaseId == lease.Id
+            orderby fee.Id
+            select new LeaseServiceFeeView(fee.Id, fee.Name))
+            .ToListAsync(cancellationToken);
+        var reading = await dbContext.Set<MeterReading>()
+            .Where(reading => reading.LeaseId == lease.Id)
+            .OrderByDescending(reading => reading.ReadOn)
+            .ThenByDescending(reading => reading.Id)
+            .Select(reading => new MeterReadingView(reading.ReadOn, reading.ElectricityReading, reading.WaterReading))
+            .FirstAsync(cancellationToken);
+        var depositHeld = await dbContext.Set<FundEntry>().HeldDepositOf(lease.Id).SumAsync(entry => entry.Amount, cancellationToken);
+
+        return new LeaseView(
+            lease.Id,
+            mainTenant,
+            coOccupants,
+            lease.StartDate,
+            lease.EndDate,
+            lease.Rent,
+            lease.DepositAmount,
+            depositHeld,
+            lease.OccupantCount,
+            lease.VehicleCount,
+            serviceFees,
+            reading);
+    }
+
+    private IQueryable<TenantSummary> SummariesOf(IQueryable<Tenant> tenants) =>
+        tenants.Select(tenant => new TenantSummary(
+            tenant.Id,
+            tenant.FullName,
+            tenant.Phone,
+            tenant.IdNumber != null,
+            dbContext.Set<TenantDocument>().Any(document => document.TenantId == tenant.Id && document.Side == DocumentSide.Front),
+            dbContext.Set<TenantDocument>().Any(document => document.TenantId == tenant.Id && document.Side == DocumentSide.Back),
+            (
+                from lease in dbContext.Set<Lease>()
+                join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+                where lease.Status == LeaseStatus.Active
+                    && (lease.MainTenantId == tenant.Id
+                        || dbContext.Set<LeaseOccupant>().Any(occupant => occupant.LeaseId == lease.Id && occupant.TenantId == tenant.Id))
+                orderby lease.Id
+                select room.Code).FirstOrDefault()));
+}

@@ -49,6 +49,14 @@ internal sealed class ApiTestClient : IDisposable
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Gửi nguyên nội dung file, như app gửi ảnh CCCD.</summary>
+    public async Task<HttpResponseMessage> SendBytesAsync(HttpMethod method, string path, byte[] content)
+    {
+        using var request = new HttpRequestMessage(method, path) { Content = new ByteArrayContent(content) };
+        request.Headers.Add("Origin", SiteAddress.GetLeftPart(UriPartial.Authority));
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     public static async Task<string?> ReadErrorCodeAsync(HttpResponseMessage response)
     {
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);

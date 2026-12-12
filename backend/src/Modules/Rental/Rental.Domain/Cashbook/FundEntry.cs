@@ -26,6 +26,14 @@ public sealed class FundEntry
         string code, Fund fund, long amount, string description, FundEntryOrigin origin) =>
         Create(code, fund, FundDirection.Out, FundEntryKind.Expense, amount, description, origin);
 
+    /// <summary>Phiếu thu Nhận cọc của một hợp đồng (PF10).</summary>
+    public static FundEntry CreateDeposit(string code, Fund fund, long amount, long leaseId, string roomCode, FundEntryOrigin origin)
+    {
+        var entry = Create(code, fund, FundDirection.In, FundEntryKind.DepositIn, amount, $"Nhận cọc phòng {roomCode}", origin);
+        entry.LeaseId = leaseId;
+        return entry;
+    }
+
     /// <summary>
     /// Chuyển quỹ: dòng chi ở quỹ đi, dòng thu ở quỹ đến. Cùng khu thì hai dòng chung một mã; khác khu thì mỗi dòng mang mã của
     /// khu mình (mục 17.9). Lưu xong mới gọi <see cref="LinkTransfer"/>, vì hai dòng trỏ tới id của nhau.
@@ -85,6 +93,9 @@ public sealed class FundEntry
 
     /// <summary>Đầu kia của lần chuyển quỹ; null với phiếu khác.</summary>
     public long? CounterpartEntryId { get; private set; }
+
+    /// <summary>Hợp đồng của phiếu Nhận cọc; null với phiếu khác.</summary>
+    public long? LeaseId { get; private set; }
 
     public FundEntryStatus Status { get; private set; }
 

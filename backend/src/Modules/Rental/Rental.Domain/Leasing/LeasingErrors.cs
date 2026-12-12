@@ -1,0 +1,73 @@
+using AppManagers.Shared.Common;
+
+namespace Rental.Domain.Leasing;
+
+/// <summary>Lỗi của khách thuê, hợp đồng, tiền cọc (.claude/glossary.md, "Mã lỗi nghiệp vụ").</summary>
+public static class LeasingErrors
+{
+    public const string TenantNotFoundCode = "TENANT_NOT_FOUND";
+    public const string InvalidPhoneCode = "INVALID_PHONE";
+    public const string InvalidBirthDateCode = "INVALID_BIRTH_DATE";
+    public const string InvalidIdNumberCode = "INVALID_ID_NUMBER";
+    public const string InvalidDocumentImageCode = "INVALID_DOCUMENT_IMAGE";
+    public const string DocumentImageTooLargeCode = "DOCUMENT_IMAGE_TOO_LARGE";
+    public const string DocumentNotFoundCode = "DOCUMENT_NOT_FOUND";
+    public const string LeaseNotFoundCode = "LEASE_NOT_FOUND";
+    public const string RoomNotVacantCode = "ROOM_NOT_VACANT";
+    public const string InvalidLeaseDatesCode = "INVALID_LEASE_DATES";
+    public const string InvalidDepositCode = "INVALID_DEPOSIT";
+    public const string InvalidOccupantCountCode = "INVALID_OCCUPANT_COUNT";
+    public const string InvalidVehicleCountCode = "INVALID_VEHICLE_COUNT";
+    public const string InvalidMeterReadingCode = "INVALID_METER_READING";
+    public const string DepositExceededCode = "DEPOSIT_EXCEEDED";
+
+    /// <summary>Khách không có, hoặc là khách của khu khác: cùng một câu (mục 17.2).</summary>
+    public static BusinessRuleException TenantNotFound() =>
+        new(BusinessRuleKind.NotFound, TenantNotFoundCode, "Không tìm thấy khách thuê này trong khu.");
+
+    public static BusinessRuleException InvalidPhone() =>
+        new(BusinessRuleKind.Invalid, InvalidPhoneCode, "Số điện thoại phải có 9 đến 11 chữ số.");
+
+    public static BusinessRuleException InvalidBirthDate() =>
+        new(BusinessRuleKind.Invalid, InvalidBirthDateCode, "Ngày sinh không được ở tương lai hoặc trước năm 1900.");
+
+    public static BusinessRuleException InvalidIdNumber() =>
+        new(BusinessRuleKind.Invalid, InvalidIdNumberCode, "Số CCCD phải có 12 chữ số, hoặc 9 chữ số với CMND cũ.");
+
+    public static BusinessRuleException InvalidDocumentImage() =>
+        new(BusinessRuleKind.Invalid, InvalidDocumentImageCode, "Ảnh phải là JPEG, PNG hoặc WebP.");
+
+    public static BusinessRuleException DocumentImageTooLarge() =>
+        new(BusinessRuleKind.Invalid, DocumentImageTooLargeCode, "Ảnh không được quá 2 MB.");
+
+    public static BusinessRuleException DocumentNotFound() =>
+        new(BusinessRuleKind.NotFound, DocumentNotFoundCode, "Chưa có ảnh CCCD này.");
+
+    public static BusinessRuleException LeaseNotFound() =>
+        new(BusinessRuleKind.NotFound, LeaseNotFoundCode, "Không tìm thấy hợp đồng đang hiệu lực này.");
+
+    public static BusinessRuleException RoomNotVacant() =>
+        new(BusinessRuleKind.Conflict, RoomNotVacantCode, "Phòng không còn trống. Tải lại danh sách phòng để xem.");
+
+    public static BusinessRuleException InvalidLeaseDates() =>
+        new(BusinessRuleKind.Invalid, InvalidLeaseDatesCode, "Nhập ngày vào; ngày hết hạn không được trước ngày vào.");
+
+    public static BusinessRuleException InvalidOccupantCount() =>
+        new(
+            BusinessRuleKind.Invalid,
+            InvalidOccupantCountCode,
+            $"Số người phải từ 1 đến {LeaseTerms.MaxCount} và không ít hơn số khách đã ghi tên ở phòng.");
+
+    public static BusinessRuleException InvalidVehicleCount() =>
+        new(BusinessRuleKind.Invalid, InvalidVehicleCountCode, $"Số xe phải từ 0 đến {LeaseTerms.MaxCount}.");
+
+    public static BusinessRuleException InvalidMeterReading() =>
+        new(
+            BusinessRuleKind.Invalid,
+            InvalidMeterReadingCode,
+            "Chỉ số điện, nước phải từ 0 đến 9.999.999,9 và tối đa 1 chữ số lẻ.");
+
+    /// <summary>Nhận quá số cọc ghi ở hợp đồng, hoặc sửa số cọc thấp hơn số đang giữ.</summary>
+    public static BusinessRuleException DepositExceeded() =>
+        new(BusinessRuleKind.Conflict, DepositExceededCode, "Tiền cọc đang giữ không được quá tiền cọc ghi ở hợp đồng.");
+}

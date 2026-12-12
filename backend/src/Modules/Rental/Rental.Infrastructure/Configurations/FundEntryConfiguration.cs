@@ -2,6 +2,7 @@ using AppManagers.Shared.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rental.Domain.Cashbook;
+using Rental.Domain.Leasing;
 
 namespace Rental.Infrastructure.Configurations;
 
@@ -16,7 +17,9 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         + " OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)";
 
     private const string DirectionMatchesKind =
-        "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind = 'OTHER_IN' AND direction = 'IN') OR kind = 'FUND_TRANSFER'";
+        "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'";
+
+    private const string LeaseMatchesKind = "(kind = 'DEPOSIT_IN') = (lease_id IS NOT NULL)";
 
     // Dòng thu của lần chuyển quỹ không giữ mã, tìm qua dòng chi
     private const string HasIdempotencyKey = "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')";
@@ -27,6 +30,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         {
             table.HasCheckConstraint("ck_rental_fund_entries_amount", "amount > 0");
             table.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", DirectionMatchesKind);
+            table.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", LeaseMatchesKind);
             table.HasCheckConstraint("ck_rental_fund_entries_idempotency_key", HasIdempotencyKey);
             table.HasCheckConstraint("ck_rental_fund_entries_counterpart", "counterpart_entry_id IS NULL OR kind = 'FUND_TRANSFER'");
             table.HasCheckConstraint("ck_rental_fund_entries_cancellation", CancellationMatchesStatus);
@@ -39,6 +43,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
 
         builder.HasOne<Fund>().WithMany().HasForeignKey(entry => entry.FundId);
         builder.HasOne<FundEntry>().WithOne().HasForeignKey<FundEntry>(entry => entry.CounterpartEntryId);
+        builder.HasOne<Lease>().WithMany().HasForeignKey(entry => entry.LeaseId);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CancelledById);
 

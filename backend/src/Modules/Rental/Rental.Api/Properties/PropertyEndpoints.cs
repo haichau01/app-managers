@@ -44,10 +44,10 @@ internal static class PropertyEndpoints
         return Results.NoContent();
     }
 
-    private static Task<IReadOnlyList<RoomView>> ListRoomsAsync(long propertyId, RoomService service, CancellationToken cancellationToken) =>
+    private static Task<IReadOnlyList<RoomListItem>> ListRoomsAsync(long propertyId, RoomService service, CancellationToken cancellationToken) =>
         service.ListAsync(propertyId, cancellationToken);
 
-    private static Task<RoomView> GetRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken) =>
+    private static Task<RoomDetail> GetRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken) =>
         service.GetAsync(propertyId, roomId, cancellationToken);
 
     private static async Task<IResult> CreateRoomAsync(long propertyId, RoomInput body, RoomService service, CancellationToken cancellationToken)

@@ -9,6 +9,8 @@ internal static class RentalAudit
     public const string UsersTable = "users";
     public const string FundsTable = "funds";
     public const string FundEntriesTable = "fund_entries";
+    public const string TenantsTable = "tenants";
+    public const string LeasesTable = "leases";
 
     public const string CreateProperty = "CREATE_PROPERTY";
     public const string UpdateProperty = "UPDATE_PROPERTY";
@@ -22,6 +24,12 @@ internal static class RentalAudit
     public const string UpdateFund = "UPDATE_FUND";
     public const string CreateFundEntry = "CREATE_FUND_ENTRY";
     public const string CancelFundEntry = "CANCEL_FUND_ENTRY";
+    public const string CreateTenant = "CREATE_TENANT";
+    public const string UpdateTenant = "UPDATE_TENANT";
+    public const string SaveTenantDocument = "SAVE_TENANT_DOCUMENT";
+    public const string RemoveOccupant = "REMOVE_OCCUPANT";
+    public const string CreateLease = "CREATE_LEASE";
+    public const string UpdateLease = "UPDATE_LEASE";
     public const string CreateUser = "CREATE_USER";
     public const string UpdateUser = "UPDATE_USER";
     public const string LockUser = "LOCK_USER";

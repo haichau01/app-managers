@@ -5,13 +5,13 @@ namespace AppManagers.UnitTests.Security;
 
 /// <summary>
 /// Record tự in mọi thuộc tính khi ToString. Lỡ ghi một record vào log thì mật khẩu, mã phiên không được lộ (mục 11.3, 16.2).
-/// Record nào có thuộc tính chuỗi tên chứa Password hoặc Token phải tự viết PrintMembers để che.
+/// Record nào có thuộc tính chuỗi tên chứa Password, Token hoặc IdNumber (số CCCD, mục 17.8) phải tự viết PrintMembers để che.
 /// </summary>
 public sealed class SensitiveRecordTests
 {
     private const string Secret = "secret-value-1234";
 
-    private static readonly string[] SensitiveNameParts = ["Password", "Token"];
+    private static readonly string[] SensitiveNameParts = ["Password", "Token", "IdNumber"];
 
     private static readonly string[] AssemblyNames =
     [
@@ -47,6 +47,7 @@ public sealed class SensitiveRecordTests
 
         Assert.Contains("LoginRequest", names);
         Assert.Contains("LoginResult", names);
+        Assert.Contains("TenantDetail", names);
     }
 
     [Theory]

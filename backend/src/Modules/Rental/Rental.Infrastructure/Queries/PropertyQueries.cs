@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
 using Rental.Application.Access;
 using Rental.Application.Administration;
+using Rental.Application.Common;
 using Rental.Application.Properties;
 using Rental.Domain.Access;
+using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
 namespace Rental.Infrastructure.Queries;
@@ -29,16 +31,36 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
             ? PropertyView.Of(property)
             : null;
 
-    public async Task<IReadOnlyList<RoomView>> ListRoomsAsync(long propertyId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<RoomListItem>> ListRoomsAsync(long propertyId, CancellationToken cancellationToken)
     {
         // Mã ngắn trước mã dài, để phòng 101 đứng trước 1001
-        var rooms = await dbContext.Set<Room>()
+        var rows = await dbContext.Set<Room>()
             .AsNoTracking()
             .Where(room => room.PropertyId == propertyId)
             .OrderBy(room => room.Code.Length)
             .ThenBy(room => room.Code)
+            .Select(room => new
+            {
+                Room = room,
+                Lease = (
+                    from lease in dbContext.Set<Lease>()
+                    join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
+                    where lease.RoomId == room.Id && lease.Status == LeaseStatus.Active
+                    select new RoomLeaseSummary(
+                        tenant.FullName, lease.OccupantCount, lease.VehicleCount, lease.StartDate, lease.EndDate)).SingleOrDefault(),
+            })
             .ToListAsync(cancellationToken);
-        return [.. rooms.Select(RoomView.Of)];
+        return
+        [
+            .. rows.Select(row => new RoomListItem(
+                row.Room.Id,
+                row.Room.Code,
+                row.Room.FloorOrWing,
+                row.Room.Rent,
+                row.Room.MaxOccupants,
+                EnumNames.Of(row.Room.Status),
+                row.Lease)),
+        ];
     }
 
     public async Task<RoomView?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken)

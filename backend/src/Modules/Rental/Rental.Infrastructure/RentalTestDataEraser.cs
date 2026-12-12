@@ -3,17 +3,22 @@ using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Records;
 using Microsoft.EntityFrameworkCore;
 using Rental.Domain.Cashbook;
+using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
 namespace Rental.Infrastructure;
 
 /// <summary>
-/// Dữ liệu thử của phòng trọ: giao dịch quỹ. Giữ khu, phòng, phí dịch vụ, quỹ, việc giao khu và nhật ký. Thêm bảng chứng từ
-/// (hợp đồng, hoá đơn...) thì thêm vào danh sách ở đây. Cần tài khoản chủ cơ sở dữ liệu: app không có quyền TRUNCATE.
+/// Dữ liệu thử của phòng trọ: hợp đồng, chỉ số, giao dịch quỹ. Giữ khu, phòng, khách thuê, phí dịch vụ, quỹ, việc giao khu và
+/// nhật ký; phòng đang thuê về Trống. Thêm bảng chứng từ (hoá đơn...) thì thêm vào danh sách ở đây. Cần tài khoản chủ cơ sở dữ liệu: app không có quyền TRUNCATE.
 /// </summary>
 internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider timeProvider) : ITestDataEraser
 {
-    private static readonly Type[] ErasedEntities = [typeof(FundEntry)];
+    private static readonly Type[] ErasedEntities = 
+    [
+        typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),
+        typeof(FundEntry),
+    ];
 
     private static readonly string[] CodeSuffixes =
         [FundEntry.ReceiptCodeSuffix, FundEntry.PaymentCodeSuffix, FundEntry.TransferCodeSuffix];
@@ -62,6 +67,12 @@ internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider 
                 .SetProperty(fund => fund.StartDate, today)
                 .SetProperty(fund => fund.UpdatedAt, now),
             cancellationToken);
+
+        // Không còn hợp đồng thì phòng phải cho thuê lại được
+        await dbContext.Set<Room>()
+            .Where(room => room.Status == RoomStatus.Occupied)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(room => room.Status, RoomStatus.Vacant).SetProperty(room => room.UpdatedAt, now), cancellationToken);
         return erasedRows;
     }
 

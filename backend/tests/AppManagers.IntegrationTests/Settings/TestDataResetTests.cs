@@ -150,6 +150,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         using var superAdmin = await rentalApp.SignInSuperAdminAsync();
         var propertyId = await RentalTestApp.CreatePropertyAsync(superAdmin);
         await RecordRentalReceiptAsync(superAdmin, propertyId);
+        var leasedRoomPath = await LeaseRoomAsync(superAdmin, propertyId);
         var before = await CashbookTotalsAsync();
         Assert.All(before.Values, totals => Assert.True(totals.EntryCount > 0 && totals.OpeningTotal > 0));
 
@@ -159,6 +160,11 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         var keptSchema = before.Keys.Single(schema => schema != erasedSchema);
         Assert.Equal((0L, 0L), after[erasedSchema]);
         Assert.Equal(before[keptSchema], after[keptSchema]);
+
+        // Xoá hợp đồng thử thì phòng phải cho thuê lại được
+        Assert.Equal(
+            erasedSchema == "rental" ? "VACANT" : "OCCUPIED",
+            (await superAdmin.GetJsonAsync(leasedRoomPath)).GetProperty("status").GetString());
         await superAdmin.SendAsync(HttpMethod.Post, "/api/auth/logout", new { });
     }
 
@@ -208,6 +214,27 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         {
             idempotencyKey = Guid.NewGuid().ToString(), kind = "OTHER_IN", amount = 50_000, fundId, description = "Thu thử",
         })).EnsureSuccessStatusCode();
+    }
+
+    private static async Task<string> LeaseRoomAsync(ApiTestClient superAdmin, long propertyId)
+    {
+        var path = $"/api/rental/properties/{propertyId}";
+        var roomId = await RentalTestApp.ReadIdAsync(await RentalTestApp.CreateRoomAsync(superAdmin, propertyId, "101"));
+        var mainTenantId = await RentalTestApp.ReadIdAsync(
+            await superAdmin.SendAsync(HttpMethod.Post, $"{path}/tenants", new { fullName = "Khách thử" }));
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{roomId}/leases", new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(),
+            mainTenantId,
+            startDate = "2026-12-01",
+            rent = 2_000_000,
+            depositAmount = 0,
+            occupantCount = 1,
+            vehicleCount = 0,
+            electricityReading = "0",
+            waterReading = "0",
+        })).EnsureSuccessStatusCode();
+        return $"{path}/rooms/{roomId}";
     }
 
     private async Task EraseOnlyAsync(string schema)

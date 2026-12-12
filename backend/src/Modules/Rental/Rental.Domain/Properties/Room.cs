@@ -1,4 +1,5 @@
 using Rental.Domain.Common;
+using Rental.Domain.Leasing;
 
 namespace Rental.Domain.Properties;
 
@@ -52,6 +53,18 @@ public sealed class Room
             Status = isUnderRepair ? RoomStatus.UnderRepair : RoomStatus.Vacant;
         }
 
+        UpdatedAt = now;
+    }
+
+    /// <summary>Có hợp đồng mới. Một phòng chỉ có một hợp đồng còn hiệu lực (PF02).</summary>
+    internal void Occupy(DateTimeOffset now)
+    {
+        if (Status != RoomStatus.Vacant)
+        {
+            throw LeasingErrors.RoomNotVacant();
+        }
+
+        Status = RoomStatus.Occupied;
         UpdatedAt = now;
     }
 }

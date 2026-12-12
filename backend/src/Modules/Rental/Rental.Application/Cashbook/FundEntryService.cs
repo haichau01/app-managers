@@ -63,7 +63,7 @@ public sealed class FundEntryService(
 
                 var idempotencyKey = input.IdempotencyKey ?? "";
                 IdempotencyCheck.EnsureValidKey(idempotencyKey);
-                var kind = EnumNames.Parse<FundEntryKind>(input.Kind, "loại phiếu");
+                var kind = ParseManualKind(input.Kind);
                 var fund = await GetFundAsync(propertyId, input.FundId, transactionToken);
                 var toFund = kind == FundEntryKind.FundTransfer ? await GetFundAsync(toPropertyId, input.ToFundId, transactionToken) : null;
                 var description = toFund is null
@@ -125,6 +125,15 @@ public sealed class FundEntryService(
                 }
             },
             cancellationToken);
+
+    // Nhận cọc đi kèm hợp đồng nên chỉ ghi ở LeaseService
+    private static FundEntryKind ParseManualKind(string? name)
+    {
+        var kind = EnumNames.Parse<FundEntryKind>(name, "loại phiếu");
+        return kind is FundEntryKind.OtherIn or FundEntryKind.Expense or FundEntryKind.FundTransfer
+            ? kind
+            : EnumNames.Parse<FundEntryKind>(null, "loại phiếu");
+    }
 
     // Người không phải cấp cao nhất thì luôn tìm quỹ nhận trong khu mình: quỹ của khu khác sẽ báo "không có quỹ này"
     private async Task<long> FindDestinationPropertyIdAsync(long propertyId, long? toFundId, CancellationToken cancellationToken) =>

@@ -5,6 +5,7 @@ using Rental.Api.Access;
 using Rental.Application.Access;
 using Rental.Application.Administration;
 using Rental.Application.Cashbook;
+using Rental.Application.Leasing;
 using Rental.Application.Properties;
 using Rental.Application.Records;
 
@@ -35,6 +36,8 @@ public static class RentalModule
         services.AddScoped<ServiceFeeService>();
         services.AddScoped<FundService>();
         services.AddScoped<FundEntryService>();
+        services.AddScoped<TenantService>();
+        services.AddScoped<LeaseService>();
         services.AddScoped<PropertyAdministrationService>();
         services.AddScoped<PropertyManagerAdministrationService>();
         services.AddScoped<RentalAuditLogService>();

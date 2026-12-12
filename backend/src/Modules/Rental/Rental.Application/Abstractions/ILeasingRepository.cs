@@ -1,0 +1,47 @@
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Application.Abstractions;
+
+/// <summary>Nạp để ghi khách thuê, hợp đồng; gọi sau khi đã khoá khu. Phần đọc ở <see cref="ILeasingQueries"/>.</summary>
+public interface ILeasingRepository
+{
+    /// <summary>Khách của đúng khu này; khách của khu khác thì như không có.</summary>
+    Task<Tenant?> FindTenantAsync(long propertyId, long tenantId, CancellationToken cancellationToken);
+
+    Task<TenantDocument?> FindDocumentAsync(long tenantId, DocumentSide side, CancellationToken cancellationToken);
+
+    /// <summary>Hợp đồng còn hiệu lực của đúng khu này, kèm phòng.</summary>
+    Task<(Lease Lease, Room Room)?> FindActiveLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
+
+    Task<Lease?> FindLeaseByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken);
+
+    /// <summary>Người ở cùng, không có khách chính.</summary>
+    Task<IReadOnlyList<LeaseOccupant>> ListOccupantsAsync(long leaseId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<LeaseServiceFee>> ListLeaseServiceFeesAsync(long leaseId, CancellationToken cancellationToken);
+
+    /// <summary>Mọi phí của khu, kể cả phí đã ngừng dùng.</summary>
+    Task<IReadOnlyList<ServiceFee>> ListServiceFeesAsync(long propertyId, CancellationToken cancellationToken);
+
+    Task<MeterReading> GetMoveInReadingAsync(long leaseId, CancellationToken cancellationToken);
+
+    /// <summary>Cọc đang giữ: tổng phiếu Nhận cọc còn hiệu lực (17.5 quy tắc 19).</summary>
+    Task<long> SumDepositHeldAsync(long leaseId, CancellationToken cancellationToken);
+
+    void Add(Tenant tenant);
+
+    void Add(TenantDocument document);
+
+    void Add(Lease lease);
+
+    void Add(LeaseOccupant occupant);
+
+    void Add(LeaseServiceFee serviceFee);
+
+    void Add(MeterReading reading);
+
+    void Remove(LeaseOccupant occupant);
+
+    void Remove(LeaseServiceFee serviceFee);
+}

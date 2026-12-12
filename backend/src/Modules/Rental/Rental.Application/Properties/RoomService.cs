@@ -3,6 +3,7 @@ using AppManagers.Shared.Records;
 using Rental.Application.Abstractions;
 using Rental.Application.Access;
 using Rental.Application.Common;
+using Rental.Application.Leasing;
 using Rental.Application.Records;
 using Rental.Domain.Common;
 using Rental.Domain.Properties;
@@ -15,19 +16,23 @@ public sealed class RoomService(
     RentalAccess access,
     IPropertyRepository properties,
     IPropertyQueries queries,
+    ILeasingQueries leasingQueries,
     IRentalAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    public async Task<IReadOnlyList<RoomView>> ListAsync(long propertyId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<RoomListItem>> ListAsync(long propertyId, CancellationToken cancellationToken)
     {
         await access.EnsureCanReadAsync(propertyId, cancellationToken);
         return await queries.ListRoomsAsync(propertyId, cancellationToken);
     }
 
-    public async Task<RoomView> GetAsync(long propertyId, long roomId, CancellationToken cancellationToken)
+    /// <summary>Phòng kèm hợp đồng đang hiệu lực (PM03).</summary>
+    public async Task<RoomDetail> GetAsync(long propertyId, long roomId, CancellationToken cancellationToken)
     {
         await access.EnsureCanReadAsync(propertyId, cancellationToken);
-        return await queries.FindRoomAsync(propertyId, roomId, cancellationToken) ?? throw RentalErrors.RoomNotFound();
+        var room = await queries.FindRoomAsync(propertyId, roomId, cancellationToken) ?? throw RentalErrors.RoomNotFound();
+        var lease = await leasingQueries.FindCurrentLeaseAsync(roomId, cancellationToken);
+        return new RoomDetail(room.Id, room.Code, room.FloorOrWing, room.Rent, room.MaxOccupants, room.Status, lease);
     }
 
     /// <returns>Id của phòng mới.</returns>
@@ -79,3 +84,12 @@ public sealed record RoomView(long Id, string Code, string? FloorOrWing, long Re
     public static RoomView Of(Room room) => 
         new(room.Id, room.Code, room.FloorOrWing, room.Rent, room.MaxOccupants, EnumNames.Of(room.Status));
 }
+
+/// <param name="Lease">Hợp đồng đang hiệu lực; null khi phòng trống hoặc đang sửa.</param>
+public sealed record RoomListItem(
+    long Id, string Code, string? FloorOrWing, long Rent, int MaxOccupants, string Status, RoomLeaseSummary? Lease);
+
+public sealed record RoomLeaseSummary(string MainTenantName, int OccupantCount, int VehicleCount, DateOnly StartDate, DateOnly? EndDate);
+
+public sealed record RoomDetail(
+    long Id, string Code, string? FloorOrWing, long Rent, int MaxOccupants, string Status, LeaseView? CurrentLease);

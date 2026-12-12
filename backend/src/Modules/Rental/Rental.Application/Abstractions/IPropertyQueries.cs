@@ -14,7 +14,7 @@ public interface IPropertyQueries
 
     Task<PropertyView?> FindAsync(long propertyId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<RoomView>> ListRoomsAsync(long propertyId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<RoomListItem>> ListRoomsAsync(long propertyId, CancellationToken cancellationToken);
 
     Task<RoomView?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken);
 
