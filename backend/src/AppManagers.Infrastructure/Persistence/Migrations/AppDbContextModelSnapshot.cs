@@ -2068,6 +2068,49 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Rental.Domain.Billing.BillAllocation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("BillId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bill_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("FundEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fund_entry_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_bill_allocations");
+
+                    b.HasIndex("BillId")
+                        .HasDatabaseName("ix_rental_bill_allocations_bill_id");
+
+                    b.HasIndex("FundEntryId", "BillId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_bill_allocations_fund_entry_id_bill_id");
+
+                    b.ToTable("bill_allocations", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_bill_allocations_amount", "amount > 0");
+                        });
+
+                    b.HasAnnotation("AppManagers:AppendOnly", true);
+                });
+
             modelBuilder.Entity("Rental.Domain.Billing.BillLine", b =>
                 {
                     b.Property<long>("Id")
@@ -2355,13 +2398,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_rental_fund_entries_direction", "direction IN ('IN', 'OUT')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
+                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
 
                             t.HasCheckConstraint("ck_rental_fund_entries_idempotency_key", "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER', 'DEPOSIT_IN')");
+                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER', 'DEPOSIT_IN', 'RENT_IN')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", "(kind = 'DEPOSIT_IN') = (lease_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", "(kind IN ('DEPOSIT_IN', 'RENT_IN')) = (lease_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_rental_fund_entries_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
@@ -3382,6 +3425,23 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_rental_bills_meter_reading_id");
                 });
 
+            modelBuilder.Entity("Rental.Domain.Billing.BillAllocation", b =>
+                {
+                    b.HasOne("Rental.Domain.Billing.Bill", null)
+                        .WithMany()
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_bill_allocations_bill_id");
+
+                    b.HasOne("Rental.Domain.Cashbook.FundEntry", null)
+                        .WithMany("BillAllocations")
+                        .HasForeignKey("FundEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_bill_allocations_fund_entry_id");
+                });
+
             modelBuilder.Entity("Rental.Domain.Billing.BillLine", b =>
                 {
                     b.HasOne("Rental.Domain.Billing.Bill", null)
@@ -3582,6 +3642,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Rental.Domain.Billing.Bill", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Cashbook.FundEntry", b =>
+                {
+                    b.Navigation("BillAllocations");
                 });
 #pragma warning restore 612, 618
         }

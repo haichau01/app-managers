@@ -24,6 +24,15 @@ public interface IBillingRepository
     /// <summary>Hoá đơn của đúng khu này, kèm các dòng và mã phòng.</summary>
     Task<(Bill Bill, string RoomCode)?> FindBillAsync(long propertyId, long billId, CancellationToken cancellationToken);
 
+    /// <summary>Đã thu của một hoá đơn (17.5 quy tắc 12).</summary>
+    Task<long> SumPaidAsync(long billId, CancellationToken cancellationToken);
+
+    /// <summary>Các hoá đơn còn nợ của hợp đồng.</summary>
+    Task<IReadOnlyList<BillDebt>> ListDebtsAsync(long leaseId, CancellationToken cancellationToken);
+
+    /// <summary>Mã phòng của hợp đồng trong đúng khu này, kể cả hợp đồng đã kết thúc: khách trả phòng vẫn có thể còn nợ.</summary>
+    Task<string?> FindRoomCodeOfLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
+
     Task<bool> HasActiveBillAsync(long leaseId, CancellationToken cancellationToken);
 
     void Add(MeterReading reading);

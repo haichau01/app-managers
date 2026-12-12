@@ -1,4 +1,5 @@
 using AppManagers.Shared.Common;
+using Rental.Domain.Billing;
 using Rental.Domain.Properties;
 
 namespace Rental.Domain.Cashbook;
@@ -11,6 +12,8 @@ public sealed class FundEntry
     public const string TransferCodeSuffix = "CQ";
     public const int MaxDescriptionLength = 200;
     public const int MaxCancelReasonLength = 200;
+
+    private readonly List<BillAllocation> _billAllocations = [];
 
     private FundEntry()
     {
@@ -31,6 +34,23 @@ public sealed class FundEntry
     {
         var entry = Create(code, fund, FundDirection.In, FundEntryKind.DepositIn, amount, $"Nhận cọc phòng {roomCode}", origin);
         entry.LeaseId = leaseId;
+        return entry;
+    }
+
+    /// <summary>Phiếu thu tiền phòng, kèm phần trả vào từng hoá đơn (PF05, 17.5 quy tắc 14).</summary>
+    /// <param name="debts">Các hoá đơn còn nợ của hợp đồng.</param>
+    public static FundEntry CreateRentReceipt(
+        string code, Fund fund, long amount, long leaseId, string roomCode, IReadOnlyList<BillDebt> debts, FundEntryOrigin origin)
+    {
+        var debtsOldestFirst = debts.OrderBy(debt => debt.Period).ToList();
+        var allocations = BillAllocation.SplitOldestFirst(amount, debtsOldestFirst, origin.Now);
+        var firstMonth = $"T{debtsOldestFirst[0].Period:MM}";
+        var lastMonth = $"T{debtsOldestFirst[allocations.Count - 1].Period:MM}";
+        var months = allocations.Count == 1 ? firstMonth : $"{firstMonth}–{lastMonth}";
+
+        var entry = Create(code, fund, FundDirection.In, FundEntryKind.RentIn, amount, $"Thu hoá đơn {months} phòng {roomCode}", origin);
+        entry.LeaseId = leaseId;
+        entry._billAllocations.AddRange(allocations);
         return entry;
     }
 
@@ -94,7 +114,7 @@ public sealed class FundEntry
     /// <summary>Đầu kia của lần chuyển quỹ; null với phiếu khác.</summary>
     public long? CounterpartEntryId { get; private set; }
 
-    /// <summary>Hợp đồng của phiếu Nhận cọc; null với phiếu khác.</summary>
+    /// <summary>Hợp đồng của phiếu Nhận cọc, Thu tiền phòng; null với phiếu khác.</summary>
     public long? LeaseId { get; private set; }
 
     public FundEntryStatus Status { get; private set; }
@@ -110,6 +130,9 @@ public sealed class FundEntry
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>Phần trả vào từng hoá đơn; trống với phiếu không phải Thu tiền phòng.</summary>
+    public IReadOnlyList<BillAllocation> BillAllocations => _billAllocations;
 
     /// <summary>Phiếu giữ lại, bị loại khỏi quỹ ở ngày của phiếu (như 6.1 quy tắc 18). Chuyển quỹ thì gọi cho cả hai đầu.</summary>
     public void Cancel(long cancelledById, string? reason, DateTimeOffset now)

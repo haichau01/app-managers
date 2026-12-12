@@ -47,7 +47,13 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
                     join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
                     where lease.RoomId == room.Id && lease.Status == LeaseStatus.Active
                     select new RoomLeaseSummary(
-                        tenant.FullName, lease.OccupantCount, lease.VehicleCount, lease.StartDate, lease.EndDate)).SingleOrDefault(),
+                        tenant.FullName,
+                        lease.OccupantCount,
+                        lease.VehicleCount,
+                        lease.StartDate,
+                        lease.EndDate,
+                        BillBalances.Of(dbContext).Where(balance => balance.LeaseId == lease.Id).Sum(balance => balance.DebtAmount)))
+                    .SingleOrDefault(),
             })
             .ToListAsync(cancellationToken);
         return

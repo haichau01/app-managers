@@ -5,7 +5,7 @@ using static AppManagers.IntegrationTests.Http.RentalTestApp;
 
 namespace AppManagers.IntegrationTests.Http;
 
-/// <summary>Chốt chỉ số, hoá đơn tháng (PF03, PF04, PF20) với PostgreSQL thật.</summary>
+/// <summary>Chốt chỉ số, hoá đơn tháng, thu tiền (PF03–PF06, PF20) với PostgreSQL thật.</summary>
 public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
     private const string November = "2026-11";
@@ -186,6 +186,94 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
                 HttpMethod.Put, $"{path}/leases/{room.LeaseId}", LeaseBody(room.TenantId, startDate, electricityReading, "85", rent: 2_100_000));
     }
 
+    // PNT04: nợ cũ không cộng vào hoá đơn mới, hiện riêng và được trả trước
+    [Fact]
+    public async Task RentIsCollectedOldestBillFirst()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = PathOf(propertyId);
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var november = await CreateBillAsync(superAdmin, path, November, Reading(room.LeaseId, "1370", "91.5"));
+        await ReadIdAsync(await CollectAsync(superAdmin, path, room.LeaseId, 2_000_000));
+
+        // 2.000.000 + 30 × 3.500 + 0,5 × 20.000
+        var december = await CreateBillAsync(superAdmin, path, December, Reading(room.LeaseId, "1400", "92"));
+        AssertAmounts(await BillAsync(november), paid: 2_000_000, debt: 550_000, previousDebt: 0, leaseDebt: 2_665_000);
+        AssertAmounts(await BillAsync(december), paid: 0, debt: 2_115_000, previousDebt: 550_000, leaseDebt: 2_665_000);
+        var summary = Assert.Single((await superAdmin.GetJsonAsync($"{path}/rooms")).EnumerateArray()).GetProperty("lease");
+        Assert.Equal(2_665_000, summary.GetProperty("debtAmount").GetInt64());
+
+        await AssertErrorAsync(await CollectAsync(superAdmin, path, room.LeaseId, 2_665_001), HttpStatusCode.Conflict, "DEBT_EXCEEDED");
+        var receiptId = await ReadIdAsync(await CollectAsync(superAdmin, path, room.LeaseId, 2_665_000));
+        AssertAmounts(await BillAsync(november), paid: 2_550_000, debt: 0, previousDebt: 0, leaseDebt: 0);
+        AssertAmounts(await BillAsync(december), paid: 2_115_000, debt: 0, previousDebt: 0, leaseDebt: 0);
+        var receipt = await superAdmin.GetJsonAsync($"{path}/fund-entries/{receiptId}");
+        Assert.Equal("RENT_IN", receipt.GetProperty("kind").GetString());
+        Assert.Equal("Thu hoá đơn T11–T12 phòng 101", receipt.GetProperty("description").GetString());
+        Assert.Equal(4_665_000, await CashBalanceAsync(superAdmin, path));
+        await AssertErrorAsync(await CollectAsync(superAdmin, path, room.LeaseId, 1), HttpStatusCode.Conflict, "DEBT_EXCEEDED");
+
+        // 17.5 quy tắc 15: huỷ phiếu thu thì nợ tăng lại, tiền ra khỏi quỹ
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/fund-entries/{receiptId}/cancel", new { reason = "Nhập nhầm" })).EnsureSuccessStatusCode();
+        AssertAmounts(await BillAsync(december), paid: 0, debt: 2_115_000, previousDebt: 550_000, leaseDebt: 2_665_000);
+        Assert.Equal(2_000_000, await CashBalanceAsync(superAdmin, path));
+        var lease = (await superAdmin.GetJsonAsync(room.RoomPath)).GetProperty("currentLease");
+        Assert.Equal(2_665_000, lease.GetProperty("debtAmount").GetInt64());
+        Assert.Equal([2_115_000, 550_000], lease.GetProperty("bills").EnumerateArray().Select(bill => bill.GetProperty("debtAmount").GetInt64()));
+
+        Task<JsonElement> BillAsync(long billId) => superAdmin.GetJsonAsync($"{path}/bills/{billId}");
+    }
+
+    // PNT10
+    [Fact]
+    public async Task SameCollectionSentManyTimesIsRecordedOnce()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = PathOf(propertyId);
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var billId = await CreateBillAsync(superAdmin, path, November, Reading(room.LeaseId, "1370", "91.5"));
+        var key = Guid.NewGuid().ToString();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => CollectAsync(superAdmin, path, room.LeaseId, 1_000_000, key)));
+
+        Assert.Single((await Task.WhenAll(responses.Select(ReadIdAsync))).Distinct());
+        Assert.Equal(1_550_000, (await superAdmin.GetJsonAsync($"{path}/bills/{billId}")).GetProperty("debtAmount").GetInt64());
+        Assert.Equal(1_000_000, await CashBalanceAsync(superAdmin, path));
+        await AssertErrorAsync(
+            await CollectAsync(superAdmin, path, room.LeaseId, 900_000, key), HttpStatusCode.Conflict, "IDEMPOTENCY_KEY_REUSED");
+    }
+
+    [Fact]
+    public async Task PaidBillIsCancelledOnlyAfterItsReceipt()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = PathOf(propertyId);
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var billId = await CreateBillAsync(superAdmin, path, November, Reading(room.LeaseId, "1370", "91.5"));
+        var receiptId = await ReadIdAsync(await CollectAsync(superAdmin, path, room.LeaseId, 2_500_000));
+
+        await AssertErrorAsync(await CancelBillAsync(), HttpStatusCode.Conflict, "BILL_HAS_PAYMENTS");
+        await AssertErrorAsync(
+            await superAdmin.SendAsync(
+                HttpMethod.Put,
+                $"{path}/bills/{billId}/adjustments",
+                new { adjustments = new[] { new { kind = "DEDUCTION", description = "Bớt", amount = 50_001 } } }),
+            HttpStatusCode.Conflict,
+            "BILL_TOTAL_BELOW_PAID");
+        Assert.Equal(2_550_000, (await superAdmin.GetJsonAsync($"{path}/bills/{billId}")).GetProperty("totalAmount").GetInt64());
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/fund-entries/{receiptId}/cancel", new { reason = "Nhập nhầm" })).EnsureSuccessStatusCode();
+        (await CancelBillAsync()).EnsureSuccessStatusCode();
+
+        // Hoá đơn đã huỷ không còn nợ
+        AssertAmounts(await superAdmin.GetJsonAsync($"{path}/bills/{billId}"), paid: 0, debt: 0, previousDebt: 0, leaseDebt: 0);
+
+        Task<HttpResponseMessage> CancelBillAsync() =>
+            superAdmin.SendAsync(HttpMethod.Post, $"{path}/bills/{billId}/cancel", new { reason = "Nhập sai số" });
+    }
+
     // Mục 17.2: hợp đồng, hoá đơn của khu khác như không có
     [Fact]
     public async Task BillsStayInsideTheirProperty()
@@ -198,6 +286,11 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
 
         await AssertErrorAsync(
             await CreateBillsAsync(superAdmin, otherPath, November, Reading(room.LeaseId, "1370", "91.5")), HttpStatusCode.NotFound, "LEASE_NOT_FOUND");
+        await AssertErrorAsync(await CollectAsync(superAdmin, otherPath, room.LeaseId, 1_000), HttpStatusCode.NotFound, "LEASE_NOT_FOUND");
+        await AssertErrorAsync(
+            await CollectAsync(superAdmin, PathOf(propertyId), room.LeaseId, 1_000, fundId: await CashFundIdAsync(superAdmin, otherPath)),
+            HttpStatusCode.NotFound,
+            "FUND_NOT_FOUND");
         await AssertErrorAsync(await superAdmin.GetAsync($"{otherPath}/bills/{billId}"), HttpStatusCode.NotFound, "BILL_NOT_FOUND");
         await AssertErrorAsync(
             await superAdmin.SendAsync(HttpMethod.Post, $"{otherPath}/bills/{billId}/cancel", new { reason = "x" }), HttpStatusCode.NotFound, "BILL_NOT_FOUND");
@@ -248,6 +341,26 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         return Assert.Single(body.RootElement.EnumerateArray()).GetProperty("id").GetInt64();
     }
+
+    private static async Task<HttpResponseMessage> CollectAsync(
+        ApiTestClient client, string path, long leaseId, long amount, string? idempotencyKey = null, long? fundId = null) =>
+        await client.SendAsync(HttpMethod.Post, $"{path}/leases/{leaseId}/rent-receipts", new
+        {
+            idempotencyKey = idempotencyKey ?? Guid.NewGuid().ToString(),
+            amount,
+            fundId = fundId ?? await CashFundIdAsync(client, path),
+        });
+
+    private static async Task<long> CashFundIdAsync(ApiTestClient client, string path) =>
+        (await client.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64();
+
+    private static async Task<long> CashBalanceAsync(ApiTestClient client, string path) =>
+        (await client.GetJsonAsync($"{path}/funds"))[0].GetProperty("balance").GetInt64();
+
+    private static void AssertAmounts(JsonElement bill, long paid, long debt, long previousDebt, long leaseDebt) =>
+        Assert.Equal((paid, debt, previousDebt, leaseDebt), (Read(bill, "paidAmount"), Read(bill, "debtAmount"), Read(bill, "previousDebt"), Read(bill, "leaseDebt")));
+
+    private static long Read(JsonElement bill, string property) => bill.GetProperty(property).GetInt64();
 
     private static async Task<JsonElement> SheetRowAsync(ApiTestClient client, string path, string period, string roomCode) =>
         (await client.GetJsonAsync($"{path}/meter-sheet?period={period}")).GetProperty("rows").EnumerateArray()

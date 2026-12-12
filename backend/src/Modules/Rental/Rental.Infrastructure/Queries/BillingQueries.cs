@@ -66,14 +66,34 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
             join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
             join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
             join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
+            join balance in BillBalances.Of(dbContext) on bill.Id equals balance.BillId
             where room.PropertyId == propertyId && bill.Period == period.FirstDay
             orderby room.Code.Length, room.Code, bill.Id
-            select new { bill.Id, bill.Code, RoomCode = room.Code, MainTenantName = tenant.FullName, bill.TotalAmount, bill.Status, bill.CreatedAt })
+            select new
+            {
+                bill.Id,
+                bill.Code,
+                RoomCode = room.Code,
+                MainTenantName = tenant.FullName,
+                bill.TotalAmount,
+                balance.PaidAmount,
+                balance.DebtAmount,
+                bill.Status,
+                bill.CreatedAt,
+            })
             .ToListAsync(cancellationToken);
         return
         [
             .. rows.Select(row => new BillListItem(
-                row.Id, row.Code, row.RoomCode, row.MainTenantName, row.TotalAmount, EnumNames.Of(row.Status), row.CreatedAt)),
+                row.Id,
+                row.Code,
+                row.RoomCode,
+                row.MainTenantName,
+                row.TotalAmount,
+                row.PaidAmount,
+                row.DebtAmount,
+                EnumNames.Of(row.Status),
+                row.CreatedAt)),
         ];
     }
 
@@ -111,8 +131,13 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
             .OrderBy(line => line.Id)
             .ToListAsync(cancellationToken);
         var found = row.Bill;
+        var balances = await BillBalances.Of(dbContext)
+            .Where(balance => balance.LeaseId == found.LeaseId)
+            .ToListAsync(cancellationToken);
+        var own = balances.Single(balance => balance.BillId == billId);
         return new BillDetail(
             found.Id,
+            found.LeaseId,
             found.Code,
             BillingPeriod.Of(found.Period).ToString(),
             row.RoomId,
@@ -120,6 +145,10 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
             row.MainTenantName,
             [.. lines.Select(BillLineView.Of)],
             found.TotalAmount,
+            own.PaidAmount,
+            own.DebtAmount,
+            PreviousDebt: balances.Where(balance => balance.Period < found.Period).Sum(balance => balance.DebtAmount),
+            LeaseDebt: balances.Sum(balance => balance.DebtAmount),
             EnumNames.Of(found.Status),
             found.CreatedAt,
             User.ComposeFullName(row.CreatorLastName, row.CreatorFirstName),

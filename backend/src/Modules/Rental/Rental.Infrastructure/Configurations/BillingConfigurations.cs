@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -38,6 +39,19 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
         builder.HasIndex(bill => new { bill.LeaseId, bill.Period }, "ux_rental_bills_lease_id_period_active")
             .IsUnique()
             .HasFilter("status = 'ACTIVE'");
+    }
+}
+
+internal sealed class BillAllocationConfiguration : IEntityTypeConfiguration<BillAllocation>
+{
+    public void Configure(EntityTypeBuilder<BillAllocation> builder)
+    {
+        builder.ToTable("bill_allocations", RentalSchema.Name, table => table.HasCheckConstraint("ck_rental_bill_allocations_amount", "amount > 0"));
+        builder.IsAppendOnly();
+
+        builder.HasOne<Bill>().WithMany().HasForeignKey(allocation => allocation.BillId);
+
+        builder.HasIndex(allocation => new { allocation.FundEntryId, allocation.BillId }).IsUnique();
     }
 }
 

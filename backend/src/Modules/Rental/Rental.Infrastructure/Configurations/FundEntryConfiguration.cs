@@ -17,9 +17,9 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         + " OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)";
 
     private const string DirectionMatchesKind =
-        "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'";
+        "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'";
 
-    private const string LeaseMatchesKind = "(kind = 'DEPOSIT_IN') = (lease_id IS NOT NULL)";
+    private const string LeaseMatchesKind = "(kind IN ('DEPOSIT_IN', 'RENT_IN')) = (lease_id IS NOT NULL)";
 
     // Dòng thu của lần chuyển quỹ không giữ mã, tìm qua dòng chi
     private const string HasIdempotencyKey = "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')";
@@ -44,6 +44,8 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         builder.HasOne<Fund>().WithMany().HasForeignKey(entry => entry.FundId);
         builder.HasOne<FundEntry>().WithOne().HasForeignKey<FundEntry>(entry => entry.CounterpartEntryId);
         builder.HasOne<Lease>().WithMany().HasForeignKey(entry => entry.LeaseId);
+        builder.HasMany(entry => entry.BillAllocations).WithOne().HasForeignKey(allocation => allocation.FundEntryId);
+        builder.Navigation(entry => entry.BillAllocations).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CancelledById);
 

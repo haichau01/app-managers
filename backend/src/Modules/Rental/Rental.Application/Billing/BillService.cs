@@ -102,7 +102,7 @@ public sealed class BillService(
 
                 var adjustments = (input.Adjustments ?? []).Select(adjustment => adjustment.ToAdjustment()).ToList();
                 billing.RemoveLines([.. bill.Adjustments]);
-                bill.SetAdjustments(adjustments, timeProvider.GetUtcNow());
+                bill.SetAdjustments(adjustments, await billing.SumPaidAsync(billId, transactionToken), timeProvider.GetUtcNow());
 
                 var after = BillValues.Of(bill, roomCode);
                 if (before != after)
@@ -119,7 +119,7 @@ public sealed class BillService(
             {
                 await access.LockForWriteAsync(propertyId, transactionToken);
                 var (bill, roomCode) = await billing.FindBillAsync(propertyId, billId, transactionToken) ?? throw BillingErrors.BillNotFound();
-                bill.Cancel(CurrentUserId(), reason, timeProvider.GetUtcNow());
+                bill.Cancel(CurrentUserId(), reason, await billing.SumPaidAsync(billId, transactionToken), timeProvider.GetUtcNow());
                 auditLogger.Log(
                     propertyId,
                     RentalAudit.CancelBill,

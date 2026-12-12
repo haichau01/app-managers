@@ -18,7 +18,7 @@ internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider 
     private static readonly Type[] ErasedEntities = 
     [
         typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),
-        typeof(FundEntry), typeof(Bill), typeof(BillLine),
+        typeof(FundEntry), typeof(Bill), typeof(BillLine), typeof(BillAllocation),
     ];
 
     private static readonly string[] CodeSuffixes =

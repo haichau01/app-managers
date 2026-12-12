@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Rental.Application.Billing;
+using Rental.Application.Cashbook;
 
 namespace Rental.Api.Billing;
 
-/// <summary>Chốt chỉ số, hoá đơn tháng (PF03, PF04; PM08–PM10). Quyền theo khu do use case kiểm tra, như PropertyEndpoints.</summary>
+/// <summary>Chốt chỉ số, hoá đơn tháng, thu tiền (PF03–PF06; PM08–PM10). Quyền theo khu do use case kiểm tra, như PropertyEndpoints.</summary>
 internal static class BillingEndpoints
 {
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder endpoints)
@@ -18,6 +19,7 @@ internal static class BillingEndpoints
         property.MapGet("/bills/{billId:long}", GetBillAsync);
         property.MapPut("/bills/{billId:long}/adjustments", SetAdjustmentsAsync);
         property.MapPost("/bills/{billId:long}/cancel", CancelBillAsync);
+        property.MapPost("/leases/{leaseId:long}/rent-receipts", CollectRentAsync);
 
         return endpoints;
     }
@@ -51,6 +53,10 @@ internal static class BillingEndpoints
         await service.CancelAsync(propertyId, billId, body.Reason, cancellationToken);
         return Results.NoContent();
     }
+
+    private static Task<FundEntryReference> CollectRentAsync(
+        long propertyId, long leaseId, RentReceiptInput body, RentCollectionService service, CancellationToken cancellationToken) =>
+        service.CollectAsync(propertyId, leaseId, body, cancellationToken);
 
     internal sealed record CancelBillBody(string? Reason);
 }

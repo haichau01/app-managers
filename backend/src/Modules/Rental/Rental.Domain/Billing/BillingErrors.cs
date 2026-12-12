@@ -13,6 +13,9 @@ public static class BillingErrors
     public const string AlreadyCancelledCode = "BILL_ALREADY_CANCELLED";
     public const string InvalidAdjustmentCode = "INVALID_BILL_ADJUSTMENT";
     public const string NegativeTotalCode = "NEGATIVE_BILL_TOTAL";
+    public const string BillHasPaymentsCode = "BILL_HAS_PAYMENTS";
+    public const string TotalBelowPaidCode = "BILL_TOTAL_BELOW_PAID";
+    public const string DebtExceededCode = "DEBT_EXCEEDED";
 
     public static BusinessRuleException InvalidPeriod() =>
         new(BusinessRuleKind.Invalid, InvalidPeriodCode, "Chọn tháng làm hoá đơn, không chọn tháng ở tương lai.");
@@ -51,4 +54,20 @@ public static class BillingErrors
 
     public static BusinessRuleException NegativeTotal() =>
         new(BusinessRuleKind.Invalid, NegativeTotalCode, "Khoản trừ lớn hơn tổng các khoản khác. Tổng hoá đơn không được âm.");
+
+    /// <summary>17.5 quy tắc 15.</summary>
+    public static BusinessRuleException BillHasPayments() =>
+        new(BusinessRuleKind.Conflict, BillHasPaymentsCode, "Hoá đơn đã thu tiền. Huỷ phiếu thu ở Sổ quỹ trước, rồi mới huỷ hoá đơn.");
+
+    /// <summary>Phần đã thu không được vượt tổng hoá đơn (mục 17.9, phan_bo_thu).</summary>
+    public static BusinessRuleException TotalBelowPaid() =>
+        new(BusinessRuleKind.Conflict, TotalBelowPaidCode, "Tổng hoá đơn không được thấp hơn số đã thu. Huỷ phiếu thu ở Sổ quỹ trước.");
+
+    /// <summary>17.5 quy tắc 14; cùng mã với thu nợ của rửa xe.</summary>
+    public static BusinessRuleException DebtExceeded(long remainingDebt) =>
+        new(
+            BusinessRuleKind.Conflict,
+            DebtExceededCode,
+            "Số tiền thu lớn hơn số còn nợ. Tải lại để xem số nợ mới.",
+            new Dictionary<string, object?> { ["remainingDebt"] = remainingDebt });
 }

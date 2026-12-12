@@ -83,6 +83,9 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
             .OrderByDescending(bill => bill.Period)
             .Take(MaxBillsOfLease)
             .ToListAsync(cancellationToken);
+        var debts = await BillBalances.Of(dbContext)
+            .Where(balance => balance.LeaseId == lease.Id && balance.DebtAmount > 0)
+            .ToDictionaryAsync(balance => balance.BillId, balance => balance.DebtAmount, cancellationToken);
         var depositHeld = await dbContext.Set<FundEntry>().HeldDepositOf(lease.Id).SumAsync(entry => entry.Amount, cancellationToken);
 
         return new LeaseView(
@@ -99,7 +102,11 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
             serviceFees,
             MoveInReadingOf(readings),
             LatestReadingOf(readings),
-            [.. bills.Select(bill => new LeaseBillView(bill.Id, bill.Code, BillingPeriod.Of(bill.Period).ToString(), bill.TotalAmount))]);
+            debts.Values.Sum(),
+            [
+                .. bills.Select(bill => new LeaseBillView(
+                    bill.Id, bill.Code, BillingPeriod.Of(bill.Period).ToString(), bill.TotalAmount, debts.GetValueOrDefault(bill.Id))),
+            ]);
     }
 
     private static PreviousReadingView MoveInReadingOf(List<MeterReading> readings)

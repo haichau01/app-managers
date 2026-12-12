@@ -239,6 +239,12 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
             period = "2026-12",
             readings = new[] { new { leaseId, electricity = new { reading = "1" }, water = new { reading = "1" } } },
         })).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/leases/{leaseId}/rent-receipts", new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(),
+            amount = 1_000,
+            fundId = (await superAdmin.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64(),
+        })).EnsureSuccessStatusCode();
         return $"{path}/rooms/{roomId}";
     }
 

@@ -146,6 +146,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/leases",
         "PUT /api/rental/properties/{propertyId:long}/leases/{leaseId:long}",
         "POST /api/rental/properties/{propertyId:long}/leases/{leaseId:long}/deposits",
+        "POST /api/rental/properties/{propertyId:long}/leases/{leaseId:long}/rent-receipts",
         "DELETE /api/rental/properties/{propertyId:long}/leases/{leaseId:long}/occupants/{tenantId:long}",
         "GET /api/rental/properties/{propertyId:long}/meter-sheet",
         "GET /api/rental/properties/{propertyId:long}/bills",

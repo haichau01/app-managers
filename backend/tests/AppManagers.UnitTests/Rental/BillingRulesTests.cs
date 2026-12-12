@@ -1,5 +1,6 @@
 using AppManagers.Shared.Common;
 using Rental.Domain.Billing;
+using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
@@ -88,12 +89,12 @@ public sealed class BillingRulesTests
         var bill = NewBill(NewLease(new DateOnly(2026, 11, 1)), From(1_250m, 85m), Input(1_370m), Input(91.5m));
         BillAdjustment[] adjustments = [BillAdjustment.CreateAddition(" Sửa khoá ", 200_000), BillAdjustment.CreateDeduction("Bớt", 87_500)];
 
-        bill.SetAdjustments(adjustments, Now);
-        bill.SetAdjustments(adjustments, Now);
+        bill.SetAdjustments(adjustments, paidAmount: 3_300_000, Now);
+        bill.SetAdjustments(adjustments, paidAmount: 3_300_000, Now);
 
         Assert.Equal(3_300_000, bill.TotalAmount);
         Assert.Equal("Sửa khoá", bill.Adjustments[0].Description);
-        AssertCode(BillingErrors.NegativeTotalCode, () => bill.SetAdjustments([BillAdjustment.CreateDeduction("Bớt", 3_187_501)], Now));
+        AssertCode(BillingErrors.NegativeTotalCode, () => bill.SetAdjustments([BillAdjustment.CreateDeduction("Bớt", 3_187_501)], paidAmount: 0, Now));
         AssertCode(BillingErrors.InvalidAdjustmentCode, () => BillAdjustment.CreateAddition("", 1));
         AssertCode(BillingErrors.InvalidAdjustmentCode, () => BillAdjustment.CreateDeduction("Bớt", 0));
     }
@@ -116,10 +117,45 @@ public sealed class BillingRulesTests
     {
         var bill = NewBill(NewLease(new DateOnly(2026, 11, 1)), From(0, 0), Input(0), Input(0));
 
-        bill.Cancel(1, "Nhập sai số", Now);
+        bill.Cancel(1, "Nhập sai số", paidAmount: 0, Now);
 
-        AssertCode(BillingErrors.AlreadyCancelledCode, () => bill.Cancel(1, "Lần nữa", Now));
-        AssertCode(BillingErrors.AlreadyCancelledCode, () => bill.SetAdjustments([], Now));
+        AssertCode(BillingErrors.AlreadyCancelledCode, () => bill.Cancel(1, "Lần nữa", paidAmount: 0, Now));
+        AssertCode(BillingErrors.AlreadyCancelledCode, () => bill.SetAdjustments([], paidAmount: 0, Now));
+    }
+
+    // 17.5 quy tắc 15, mục 17.9: phần đã thu không được vượt tổng
+    [Fact]
+    public void PaidBillCannotBeCancelledNorDropBelowThePaidAmount()
+    {
+        var bill = NewBill(NewLease(new DateOnly(2026, 11, 1)), From(1_250m, 85m), Input(1_370m), Input(91.5m));
+
+        AssertCode(BillingErrors.BillHasPaymentsCode, () => bill.Cancel(1, "Nhập sai số", paidAmount: 1, Now));
+        AssertCode(
+            BillingErrors.TotalBelowPaidCode,
+            () => bill.SetAdjustments([BillAdjustment.CreateDeduction("Bớt", 87_501)], paidAmount: 3_100_000, Now));
+        Assert.Equal(BillStatus.Active, bill.Status);
+    }
+
+    // Ví dụ 4 (PNT04): nợ tháng 12 trả trước, rồi mới tới tháng 1
+    [Theory]
+    [InlineData(1_000_000, new long[] { 1_000_000 }, "Thu hoá đơn T12 phòng 101")]
+    [InlineData(1_187_500, new long[] { 1_187_500 }, "Thu hoá đơn T12 phòng 101")]
+    [InlineData(1_187_501, new long[] { 1_187_500, 1 }, "Thu hoá đơn T12–T01 phòng 101")]
+    [InlineData(4_187_500, new long[] { 1_187_500, 3_000_000 }, "Thu hoá đơn T12–T01 phòng 101")]
+    public void RentReceiptPaysTheOldestBillFirst(long amount, long[] expected, string description)
+    {
+        var receipt = NewRentReceipt(amount, ExampleFourDebts);
+
+        Assert.Equal(expected, receipt.BillAllocations.Select(allocation => allocation.Amount));
+        Assert.Equal(description, receipt.Description);
+    }
+
+    [Fact]
+    public void RentReceiptNeverExceedsTheDebt()
+    {
+        AssertCode(BillingErrors.DebtExceededCode, () => NewRentReceipt(4_187_501, ExampleFourDebts));
+        AssertCode(BillingErrors.DebtExceededCode, () => NewRentReceipt(1));
+        AssertCode(CashbookErrors.InvalidAmountCode, () => NewRentReceipt(0, ExampleFourDebts));
     }
 
     [Theory]
@@ -129,6 +165,19 @@ public sealed class BillingRulesTests
     [InlineData("2027-01")]
     public void PeriodIsAMonthThatHasStarted(string? text) =>
         AssertCode(BillingErrors.InvalidPeriodCode, () => BillingPeriod.Parse(text, new DateOnly(2026, 12, 31)));
+
+    private static readonly BillDebt[] ExampleFourDebts =
+        [new(2, new DateOnly(2027, 1, 1), 3_000_000), new(1, new DateOnly(2026, 12, 1), 1_187_500)];
+
+    private static FundEntry NewRentReceipt(long amount, params BillDebt[] debts) =>
+        FundEntry.CreateRentReceipt(
+            "KA-PT00001",
+            Fund.CreateCash(1, new DateOnly(2026, 12, 1), Now),
+            amount,
+            leaseId: 1,
+            "101",
+            debts,
+            new FundEntryOrigin(Guid.NewGuid().ToString(), 1, Now, Now));
 
     private static Bill NewBill(
         Lease lease, (decimal Electricity, decimal Water) moveIn, MeterInput electricity, MeterInput water, Property? property = null)

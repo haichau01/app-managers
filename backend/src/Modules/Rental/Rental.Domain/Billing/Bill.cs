@@ -77,7 +77,8 @@ public sealed class Bill
     public IReadOnlyList<BillLine> Adjustments => [.. _lines.Where(line => line.IsAdjustment)];
 
     /// <summary>Đặt lại toàn bộ khoản cộng, khoản trừ; gửi lại cùng danh sách thì kết quả như cũ.</summary>
-    public void SetAdjustments(IReadOnlyList<BillAdjustment> adjustments, DateTimeOffset now)
+    /// <param name="paidAmount">Đã thu: tổng mới không được thấp hơn.</param>
+    public void SetAdjustments(IReadOnlyList<BillAdjustment> adjustments, long paidAmount, DateTimeOffset now)
     {
         EnsureActive();
         if (adjustments.Count > MaxAdjustmentCount)
@@ -88,12 +89,21 @@ public sealed class Bill
         _lines.RemoveAll(line => line.IsAdjustment);
         _lines.AddRange(adjustments.Select(adjustment => BillLine.CreateAdjustment(adjustment, now)));
         UpdateTotal(now);
+        if (TotalAmount < paidAmount)
+        {
+            throw BillingErrors.TotalBelowPaid();
+        }
     }
 
-    /// <summary>Giữ lại để tra cứu; kỳ này tạo lại hoá đơn được (17.5 quy tắc 15).</summary>
-    public void Cancel(long cancelledById, string? reason, DateTimeOffset now)
+    /// <summary>Giữ lại để tra cứu; kỳ này tạo lại hoá đơn được. Đã thu đồng nào thì phải huỷ phiếu thu trước (17.5 quy tắc 15).</summary>
+    public void Cancel(long cancelledById, string? reason, long paidAmount, DateTimeOffset now)
     {
         EnsureActive();
+        if (paidAmount > 0)
+        {
+            throw BillingErrors.BillHasPayments();
+        }
+
         CancelReason = NameRules.RequireName(reason ?? "", MaxCancelReasonLength, "Lý do huỷ");
         Status = BillStatus.Cancelled;
         CancelledById = cancelledById;

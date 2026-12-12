@@ -89,7 +89,9 @@ public sealed record RoomView(long Id, string Code, string? FloorOrWing, long Re
 public sealed record RoomListItem(
     long Id, string Code, string? FloorOrWing, long Rent, int MaxOccupants, string Status, RoomLeaseSummary? Lease);
 
-public sealed record RoomLeaseSummary(string MainTenantName, int OccupantCount, int VehicleCount, DateOnly StartDate, DateOnly? EndDate);
+/// <param name="DebtAmount">Còn nợ của mọi hoá đơn của hợp đồng (PF06).</param>
+public sealed record RoomLeaseSummary(
+    string MainTenantName, int OccupantCount, int VehicleCount, DateOnly StartDate, DateOnly? EndDate, long DebtAmount);
 
 public sealed record RoomDetail(
     long Id, string Code, string? FloorOrWing, long Rent, int MaxOccupants, string Status, LeaseView? CurrentLease);

@@ -62,6 +62,23 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
         return (row.Bill, row.Code);
     }
 
+    public Task<long> SumPaidAsync(long billId, CancellationToken cancellationToken) =>
+        BillBalances.Of(dbContext).Where(balance => balance.BillId == billId).Select(balance => balance.PaidAmount).SingleAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<BillDebt>> ListDebtsAsync(long leaseId, CancellationToken cancellationToken) =>
+        await BillBalances.Of(dbContext)
+            .Where(balance => balance.LeaseId == leaseId && balance.DebtAmount > 0)
+            .Select(balance => new BillDebt(balance.BillId, balance.Period, balance.DebtAmount))
+            .ToListAsync(cancellationToken);
+
+    public Task<string?> FindRoomCodeOfLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken) =>
+        (
+            from lease in dbContext.Set<Lease>()
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            where lease.Id == leaseId && room.PropertyId == propertyId
+            select room.Code)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<bool> HasActiveBillAsync(long leaseId, CancellationToken cancellationToken) =>
         dbContext.Set<Bill>().AnyAsync(bill => bill.LeaseId == leaseId && bill.Status == BillStatus.Active, cancellationToken);
 

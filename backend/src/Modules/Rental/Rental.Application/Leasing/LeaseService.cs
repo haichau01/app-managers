@@ -23,8 +23,7 @@ public sealed class LeaseService(
     ILeasingRepository leasing,
     ICashbookRepository cashbook,
     IBillingRepository billing,
-    ICodeGenerator codeGenerator,
-    ICurrentUser currentUser,
+    LeaseReceiptRecorder receipts,
     IRentalAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
@@ -143,7 +142,7 @@ public sealed class LeaseService(
         }
     }
 
-    private async Task<FundEntry> AddDepositAsync(
+    private Task<FundEntry> AddDepositAsync(
         Property property,
         Room room,
         Lease lease,
@@ -151,22 +150,14 @@ public sealed class LeaseService(
         long? fundId,
         string idempotencyKey,
         DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        var fund = (fundId is { } id ? await cashbook.FindFundAsync(property.Id, id, cancellationToken) : null) ?? throw CashbookErrors.FundNotFound();
-        string[] prefixes = [FundEntry.CodePrefixOf(property.Code, FundEntry.ReceiptCodeSuffix)];
-        await codeGenerator.RegisterAsync(prefixes, cancellationToken);
-        var code = (await codeGenerator.IssueAsync(prefixes, cancellationToken))[0];
-        var origin = new FundEntryOrigin(idempotencyKey, CurrentUserId(), now, now);
-        var entry = FundEntry.CreateDeposit(code, fund, amount, lease.Id, room.Code, origin);
-        cashbook.Add(entry);
-
-        // Lưu để có id ghi vào nhật ký và trả cho app
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        var values = new { entry.Code, entry.Kind, entry.Amount, FundName = fund.Name, entry.Description, entry.OccurredAt };
-        auditLogger.Log(property.Id, RentalAudit.CreateFundEntry, RentalAudit.FundEntriesTable, entry.Id, null, values);
-        return entry;
-    }
+        CancellationToken cancellationToken) =>
+        receipts.RecordAsync(
+            property,
+            fundId,
+            idempotencyKey,
+            now,
+            (code, fund, origin) => FundEntry.CreateDeposit(code, fund, amount, lease.Id, room.Code, origin),
+            cancellationToken);
 
     /// <summary>Đặt lại các phí của hợp đồng. Phí đã ngừng dùng chỉ giữ lại được nếu hợp đồng đang có.</summary>
     /// <returns>Tên các phí, để ghi nhật ký.</returns>
@@ -209,9 +200,6 @@ public sealed class LeaseService(
 
     private static LeaseTerms TermsOf(Lease lease) =>
         LeaseTerms.Create(lease.StartDate, lease.EndDate, lease.Rent, lease.DepositAmount, lease.OccupantCount, lease.VehicleCount);
-
-    private long CurrentUserId() =>
-        currentUser.UserId ?? throw new InvalidOperationException("Phiếu nhận cọc chỉ tạo từ app khi đã đăng nhập.");
 
     private sealed record LeaseValues(
         string RoomCode,
