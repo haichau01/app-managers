@@ -31,6 +31,8 @@ internal static class RentalAudit
     public const string RemoveOccupant = "REMOVE_OCCUPANT";
     public const string CreateLease = "CREATE_LEASE";
     public const string UpdateLease = "UPDATE_LEASE";
+    public const string MoveOut = "MOVE_OUT";
+    public const string CancelMoveOut = "CANCEL_MOVE_OUT";
     public const string CreateBill = "CREATE_BILL";
     public const string UpdateBill = "UPDATE_BILL";
     public const string CancelBill = "CANCEL_BILL";

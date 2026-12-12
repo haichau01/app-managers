@@ -13,11 +13,12 @@ public sealed class BillLine
     {
     }
 
-    /// <summary>Quy tắc 5, 6: ở cả kỳ thì đúng giá thuê; vào giữa kỳ thì tính theo ngày, ngày vào cũng tính.</summary>
-    public static BillLine CreateRent(Lease lease, BillingPeriod period, DateTimeOffset now)
+    /// <summary>Quy tắc 5, 6: ở cả kỳ thì đúng giá thuê; vào hoặc ra giữa kỳ thì tính theo ngày, ngày vào và ngày ra đều tính.</summary>
+    /// <param name="lastDay">Ngày cuối kỳ, hoặc ngày trả phòng.</param>
+    public static BillLine CreateRent(Lease lease, BillingPeriod period, DateOnly lastDay, DateTimeOffset now)
     {
         var firstDay = lease.StartDate > period.FirstDay ? lease.StartDate : period.FirstDay;
-        var days = period.LastDay.DayNumber - firstDay.DayNumber + 1;
+        var days = lastDay.DayNumber - firstDay.DayNumber + 1;
         var amount = MoneyRounding.ToWholeDong((decimal)lease.Rent * days / period.DayCount);
         return Create(BillLineKind.Rent, "Tiền phòng", days, BillLineUnit.Day, lease.Rent, amount, now);
     }

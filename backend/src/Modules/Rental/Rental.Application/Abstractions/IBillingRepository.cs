@@ -24,7 +24,15 @@ public interface IBillingRepository
     /// <summary>Hoá đơn của đúng khu này, kèm các dòng và mã phòng.</summary>
     Task<(Bill Bill, string RoomCode)?> FindBillAsync(long propertyId, long billId, CancellationToken cancellationToken);
 
-    /// <summary>Đã thu của một hoá đơn (17.5 quy tắc 12).</summary>
+    /// <summary>Hoá đơn cuối chưa huỷ của hợp đồng và lần chốt lúc trả phòng; null khi hợp đồng chưa trả phòng.</summary>
+    Task<(Bill Bill, MeterReading Reading)?> FindFinalBillAsync(long leaseId, CancellationToken cancellationToken);
+
+    /// <summary>Kỳ mới nhất đã có hoá đơn chưa huỷ, là ngày đầu tháng.</summary>
+    Task<DateOnly?> FindLatestBilledMonthAsync(long leaseId, CancellationToken cancellationToken);
+
+    Task<DepositDeduction?> FindActiveDepositDeductionAsync(long leaseId, CancellationToken cancellationToken);
+
+    /// <summary>Đã thu và đã trừ cọc của một hoá đơn (17.5 quy tắc 12).</summary>
     Task<long> SumPaidAsync(long billId, CancellationToken cancellationToken);
 
     /// <summary>Các hoá đơn còn nợ của hợp đồng.</summary>
@@ -38,6 +46,8 @@ public interface IBillingRepository
     void Add(MeterReading reading);
 
     void Add(Bill bill);
+
+    void Add(DepositDeduction deduction);
 
     void RemoveLines(IReadOnlyList<BillLine> lines);
 }

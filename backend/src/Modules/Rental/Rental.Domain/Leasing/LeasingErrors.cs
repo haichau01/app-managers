@@ -20,6 +20,12 @@ public static class LeasingErrors
     public const string InvalidVehicleCountCode = "INVALID_VEHICLE_COUNT";
     public const string InvalidMeterReadingCode = "INVALID_METER_READING";
     public const string DepositExceededCode = "DEPOSIT_EXCEEDED";
+    public const string InvalidMoveOutDateCode = "INVALID_MOVE_OUT_DATE";
+    public const string LeaseAlreadyEndedCode = "LEASE_ALREADY_ENDED";
+    public const string MoveOutAmountChangedCode = "MOVE_OUT_AMOUNT_CHANGED";
+    public const string MoveOutAlreadyCancelledCode = "MOVE_OUT_ALREADY_CANCELLED";
+    public const string DepositRefundActiveCode = "DEPOSIT_REFUND_ACTIVE";
+    public const string RoomHasNewerLeaseCode = "ROOM_HAS_NEWER_LEASE";
 
     /// <summary>Khách không có, hoặc là khách của khu khác: cùng một câu (mục 17.2).</summary>
     public static BusinessRuleException TenantNotFound() =>
@@ -70,4 +76,25 @@ public static class LeasingErrors
     /// <summary>Nhận quá số cọc ghi ở hợp đồng, hoặc sửa số cọc thấp hơn số đang giữ.</summary>
     public static BusinessRuleException DepositExceeded() =>
         new(BusinessRuleKind.Conflict, DepositExceededCode, "Tiền cọc đang giữ không được quá tiền cọc ghi ở hợp đồng.");
+
+    public static BusinessRuleException InvalidMoveOutDate() =>
+        new(BusinessRuleKind.Invalid, InvalidMoveOutDateCode, "Ngày trả phòng không được trước ngày vào hoặc ở tương lai.");
+
+    public static BusinessRuleException LeaseAlreadyEnded() =>
+        new(BusinessRuleKind.Conflict, LeaseAlreadyEndedCode, "Hợp đồng này đã trả phòng. Tải lại để xem.");
+
+    /// <summary>Máy khác vừa thu tiền, nhận cọc hoặc đổi giá: người dùng phải thấy số mới trước khi đưa tiền cho khách.</summary>
+    public static BusinessRuleException MoveOutAmountChanged() =>
+        new(BusinessRuleKind.Conflict, MoveOutAmountChangedCode, "Số tiền quyết toán vừa thay đổi. Xem lại số mới rồi bấm lại.");
+
+    public static BusinessRuleException MoveOutAlreadyCancelled() =>
+        new(BusinessRuleKind.Conflict, MoveOutAlreadyCancelledCode, "Lần trả phòng này đã được huỷ, hợp đồng đang hiệu lực. Tải lại để xem.");
+
+    /// <summary>17.5 quy tắc 21.</summary>
+    public static BusinessRuleException DepositRefundActive() =>
+        new(BusinessRuleKind.Conflict, DepositRefundActiveCode, "Huỷ phiếu chi Trả cọc của phòng này ở Sổ quỹ trước, rồi mới huỷ trả phòng.");
+
+    /// <summary>17.5 quy tắc 21.</summary>
+    public static BusinessRuleException RoomHasNewerLease() =>
+        new(BusinessRuleKind.Conflict, RoomHasNewerLeaseCode, "Phòng đã có hợp đồng mới, không huỷ lần trả phòng này được.");
 }

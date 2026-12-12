@@ -3,8 +3,8 @@ using Rental.Domain.Cashbook;
 namespace Rental.Domain.Billing;
 
 /// <summary>
-/// Phần tiền của một phiếu thu trả vào một hoá đơn (PF05, mục 17.9, phan_bo_thu). Chỉ thêm: huỷ phiếu thu thì các phần của phiếu
-/// hết tính vào Đã thu.
+/// Phần tiền của một phiếu thu hoặc một lần trừ cọc trả vào một hoá đơn (PF05, PF11, mục 17.9, phan_bo_thu). Chỉ thêm: huỷ phiếu thu
+/// hoặc huỷ trả phòng thì các phần này hết tính vào Đã thu.
 /// </summary>
 public sealed class BillAllocation
 {
@@ -34,7 +34,11 @@ public sealed class BillAllocation
 
     public long Id { get; private set; }
 
-    public long FundEntryId { get; private set; }
+    /// <summary>Null khi là phần của lần trừ cọc.</summary>
+    public long? FundEntryId { get; private set; }
+
+    /// <summary>Null khi là phần của phiếu thu.</summary>
+    public long? DepositDeductionId { get; private set; }
 
     public long BillId { get; private set; }
 

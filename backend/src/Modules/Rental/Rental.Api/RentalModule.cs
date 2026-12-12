@@ -41,7 +41,8 @@ public static class RentalModule
         services.AddScoped<LeaseService>();
         services.AddScoped<BillService>();
         services.AddScoped<RentCollectionService>();
-        services.AddScoped<LeaseReceiptRecorder>();
+        services.AddScoped<MoveOutService>();
+        services.AddScoped<LeaseFundEntryRecorder>();
         services.AddScoped<PropertyAdministrationService>();
         services.AddScoped<PropertyManagerAdministrationService>();
         services.AddScoped<RentalAuditLogService>();

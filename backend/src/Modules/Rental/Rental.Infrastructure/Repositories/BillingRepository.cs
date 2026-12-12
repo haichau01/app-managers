@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
 using Rental.Domain.Billing;
+using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
@@ -62,6 +63,26 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
         return (row.Bill, row.Code);
     }
 
+    public async Task<(Bill Bill, MeterReading Reading)?> FindFinalBillAsync(long leaseId, CancellationToken cancellationToken)
+    {
+        var row = await (
+            from bill in dbContext.Set<Bill>()
+            join reading in dbContext.Set<MeterReading>() on bill.MeterReadingId equals reading.Id
+            where bill.LeaseId == leaseId && bill.Status == BillStatus.Active && reading.Kind == MeterReadingKind.MoveOut
+            select new { Bill = bill, Reading = reading })
+            .SingleOrDefaultAsync(cancellationToken);
+        return row is null ? null : (row.Bill, row.Reading);
+    }
+
+    public Task<DateOnly?> FindLatestBilledMonthAsync(long leaseId, CancellationToken cancellationToken) =>
+        dbContext.Set<Bill>()
+            .Where(bill => bill.LeaseId == leaseId && bill.Status == BillStatus.Active)
+            .MaxAsync(bill => (DateOnly?)bill.Period, cancellationToken);
+
+    public Task<DepositDeduction?> FindActiveDepositDeductionAsync(long leaseId, CancellationToken cancellationToken) =>
+        dbContext.Set<DepositDeduction>().SingleOrDefaultAsync(
+            deduction => deduction.LeaseId == leaseId && deduction.Status == FundEntryStatus.Active, cancellationToken);
+
     public Task<long> SumPaidAsync(long billId, CancellationToken cancellationToken) =>
         BillBalances.Of(dbContext).Where(balance => balance.BillId == billId).Select(balance => balance.PaidAmount).SingleAsync(cancellationToken);
 
@@ -85,6 +106,8 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
     public void Add(MeterReading reading) => dbContext.Add(reading);
 
     public void Add(Bill bill) => dbContext.Add(bill);
+
+    public void Add(DepositDeduction deduction) => dbContext.Add(deduction);
 
     public void RemoveLines(IReadOnlyList<BillLine> lines) => dbContext.RemoveRange(lines);
 }

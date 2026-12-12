@@ -17,6 +17,7 @@ public sealed class FundEntryService(
     IUnitOfWork unitOfWork,
     RentalAccess access,
     ICashbookRepository cashbook,
+    ILeasingRepository leasing,
     ICashbookQueries queries,
     ICodeGenerator codeGenerator,
     ICurrentUser currentUser,
@@ -106,6 +107,7 @@ public sealed class FundEntryService(
                     throw CashbookErrors.FundEntryNotFound();
                 }
 
+                await EnsureDepositNotSettledAsync(entries[0], transactionToken);
                 var now = timeProvider.GetUtcNow();
                 foreach (var entry in entries)
                 {
@@ -126,7 +128,16 @@ public sealed class FundEntryService(
             },
             cancellationToken);
 
-    // Nhận cọc đi kèm hợp đồng nên chỉ ghi ở LeaseService
+    private async Task EnsureDepositNotSettledAsync(FundEntry entry, CancellationToken cancellationToken)
+    {
+        if (entry is { Kind: FundEntryKind.DepositIn, Status: FundEntryStatus.Active, LeaseId: { } leaseId }
+            && await leasing.SumDepositHeldAsync(leaseId, cancellationToken) < entry.Amount)
+        {
+            throw CashbookErrors.DepositSettled();
+        }
+    }
+
+    // Nhận cọc, trả cọc, thu tiền phòng đi kèm hợp đồng nên chỉ ghi qua LeaseFundEntryRecorder
     private static FundEntryKind ParseManualKind(string? name)
     {
         var kind = EnumNames.Parse<FundEntryKind>(name, "loại phiếu");

@@ -1,6 +1,6 @@
 namespace Rental.Domain.Cashbook;
 
-/// <summary>Loại giao dịch quỹ khu (mục 17.9). Trả cọc thêm cùng chứng từ sinh ra nó.</summary>
+/// <summary>Loại giao dịch quỹ khu (mục 17.9).</summary>
 public enum FundEntryKind
 {
     /// <summary>Chi phí của khu: phiếu chi, trừ vào lợi nhuận (17.5 quy tắc 26).</summary>
@@ -13,4 +13,7 @@ public enum FundEntryKind
 
     /// <summary>Thu tiền hoá đơn của một hợp đồng; khác doanh thu (17.5 quy tắc 24, 25).</summary>
     RentIn,
+
+    /// <summary>Trả lại cọc thừa khi trả phòng; không phải chi phí (17.5 quy tắc 18).</summary>
+    DepositOut,
 }

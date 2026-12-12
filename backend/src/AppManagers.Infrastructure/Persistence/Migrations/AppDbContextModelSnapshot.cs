@@ -2089,7 +2089,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<long>("FundEntryId")
+                    b.Property<long?>("DepositDeductionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deposit_deduction_id");
+
+                    b.Property<long?>("FundEntryId")
                         .HasColumnType("bigint")
                         .HasColumnName("fund_entry_id");
 
@@ -2099,6 +2103,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("BillId")
                         .HasDatabaseName("ix_rental_bill_allocations_bill_id");
 
+                    b.HasIndex("DepositDeductionId", "BillId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_bill_allocations_deposit_deduction_id_bill_id");
+
                     b.HasIndex("FundEntryId", "BillId")
                         .IsUnique()
                         .HasDatabaseName("ux_rental_bill_allocations_fund_entry_id_bill_id");
@@ -2106,6 +2114,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.ToTable("bill_allocations", "rental", t =>
                         {
                             t.HasCheckConstraint("ck_rental_bill_allocations_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_rental_bill_allocations_source", "(fund_entry_id IS NULL) <> (deposit_deduction_id IS NULL)");
                         });
 
                     b.HasAnnotation("AppManagers:AppendOnly", true);
@@ -2193,6 +2203,55 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_rental_bill_lines_line_amount", "line_amount >= 0");
 
                             t.HasCheckConstraint("ck_rental_bill_lines_unit", "unit IN ('DAY', 'KILOWATT_HOUR', 'CUBIC_METER', 'PERSON', 'VEHICLE', 'ROOM')");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Billing.DepositDeduction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("LeaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("lease_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_deposit_deductions");
+
+                    b.HasIndex("LeaseId")
+                        .HasDatabaseName("ix_rental_deposit_deductions_lease_id");
+
+                    b.HasIndex(new[] { "LeaseId" }, "ux_rental_deposit_deductions_lease_id_active")
+                        .IsUnique()
+                        .HasFilter("status = 'ACTIVE'");
+
+                    b.ToTable("deposit_deductions", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_deposit_deductions_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_rental_deposit_deductions_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
                 });
 
@@ -2398,13 +2457,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_rental_fund_entries_direction", "direction IN ('IN', 'OUT')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
+                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind IN ('EXPENSE', 'DEPOSIT_OUT') AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
 
                             t.HasCheckConstraint("ck_rental_fund_entries_idempotency_key", "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER', 'DEPOSIT_IN', 'RENT_IN')");
+                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER', 'DEPOSIT_IN', 'RENT_IN', 'DEPOSIT_OUT')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", "(kind IN ('DEPOSIT_IN', 'RENT_IN')) = (lease_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", "(kind IN ('DEPOSIT_IN', 'DEPOSIT_OUT', 'RENT_IN')) = (lease_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_rental_fund_entries_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
@@ -2440,6 +2499,15 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.Property<long>("MainTenantId")
                         .HasColumnType("bigint")
                         .HasColumnName("main_tenant_id");
+
+                    b.Property<DateOnly?>("MoveOutDate")
+                        .HasColumnType("date")
+                        .HasColumnName("move_out_date");
+
+                    b.Property<string>("MoveOutKey")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)")
+                        .HasColumnName("move_out_key");
 
                     b.Property<int>("OccupantCount")
                         .HasColumnType("integer")
@@ -2495,6 +2563,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_rental_leases_counts", "occupant_count BETWEEN 1 AND 99 AND vehicle_count BETWEEN 0 AND 99");
 
                             t.HasCheckConstraint("ck_rental_leases_dates", "end_date IS NULL OR end_date >= start_date");
+
+                            t.HasCheckConstraint("ck_rental_leases_move_out", "(status = 'ENDED') = (move_out_date IS NOT NULL) AND (move_out_date IS NULL OR move_out_date >= start_date)");
 
                             t.HasCheckConstraint("ck_rental_leases_status", "status IN ('ACTIVE', 'ENDED')");
                         });
@@ -2656,11 +2726,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("meter_readings", "rental", t =>
                         {
-                            t.HasCheckConstraint("ck_rental_meter_readings_kind", "kind IN ('MOVE_IN', 'PERIODIC')");
+                            t.HasCheckConstraint("ck_rental_meter_readings_kind", "kind IN ('MOVE_IN', 'PERIODIC', 'MOVE_OUT')");
 
                             t.HasCheckConstraint("ck_rental_meter_readings_not_negative", "electricity_reading >= 0 AND (water_reading IS NULL OR water_reading >= 0)");
 
-                            t.HasCheckConstraint("ck_rental_meter_readings_period", "(kind = 'PERIODIC' AND period IS NOT NULL AND extract(day FROM period) = 1) OR (kind = 'MOVE_IN' AND period IS NULL)");
+                            t.HasCheckConstraint("ck_rental_meter_readings_period", "(kind = 'PERIODIC' AND period IS NOT NULL AND extract(day FROM period) = 1) OR (kind IN ('MOVE_IN', 'MOVE_OUT') AND period IS NULL)");
                         });
                 });
 
@@ -3434,11 +3504,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_rental_bill_allocations_bill_id");
 
+                    b.HasOne("Rental.Domain.Billing.DepositDeduction", null)
+                        .WithMany("BillAllocations")
+                        .HasForeignKey("DepositDeductionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_bill_allocations_deposit_deduction_id");
+
                     b.HasOne("Rental.Domain.Cashbook.FundEntry", null)
                         .WithMany("BillAllocations")
                         .HasForeignKey("FundEntryId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_rental_bill_allocations_fund_entry_id");
                 });
 
@@ -3450,6 +3525,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_bill_lines_bill_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Billing.DepositDeduction", b =>
+                {
+                    b.HasOne("Rental.Domain.Leasing.Lease", null)
+                        .WithMany()
+                        .HasForeignKey("LeaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_deposit_deductions_lease_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Cashbook.Fund", b =>
@@ -3642,6 +3727,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Rental.Domain.Billing.Bill", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Billing.DepositDeduction", b =>
+                {
+                    b.Navigation("BillAllocations");
                 });
 
             modelBuilder.Entity("Rental.Domain.Cashbook.FundEntry", b =>

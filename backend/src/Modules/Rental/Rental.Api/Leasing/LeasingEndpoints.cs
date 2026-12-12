@@ -2,12 +2,13 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Rental.Application.Billing;
 using Rental.Application.Cashbook;
 using Rental.Application.Leasing;
 
 namespace Rental.Api.Leasing;
 
-/// <summary>Khách thuê, ảnh CCCD, hợp đồng, nhận cọc (PF08–PF10; PM06, PM07). Quyền theo khu do use case kiểm tra.</summary>
+/// <summary>Khách thuê, ảnh CCCD, hợp đồng, nhận cọc, trả phòng (PF08–PF11; PM06, PM07, PM11). Quyền theo khu do use case kiểm tra.</summary>
 internal static class LeasingEndpoints
 {
     // Hơn mức 2 MB của ảnh một chút, để ảnh hơi quá cỡ nhận được câu báo rõ; lớn hơn nữa thì Kestrel cắt ngay
@@ -28,6 +29,9 @@ internal static class LeasingEndpoints
         property.MapPost("/rooms/{roomId:long}/leases", CreateLeaseAsync);
         property.MapPut("/leases/{leaseId:long}", UpdateLeaseAsync);
         property.MapPost("/leases/{leaseId:long}/deposits", ReceiveDepositAsync);
+        property.MapPost("/leases/{leaseId:long}/move-out/preview", PreviewMoveOutAsync);
+        property.MapPost("/leases/{leaseId:long}/move-out", MoveOutAsync);
+        property.MapPost("/leases/{leaseId:long}/move-out/cancel", CancelMoveOutAsync);
         property.MapDelete("/leases/{leaseId:long}/occupants/{tenantId:long}", RemoveOccupantAsync);
 
         return endpoints;
@@ -92,10 +96,27 @@ internal static class LeasingEndpoints
         long propertyId, long leaseId, DepositInput body, LeaseService service, CancellationToken cancellationToken) =>
         service.ReceiveDepositAsync(propertyId, leaseId, body, cancellationToken);
 
+    private static Task<MoveOutPreview> PreviewMoveOutAsync(
+        long propertyId, long leaseId, MoveOutInput body, MoveOutService service, CancellationToken cancellationToken) =>
+        service.PreviewAsync(propertyId, leaseId, body, cancellationToken);
+
+    private static Task<BillReference> MoveOutAsync(
+        long propertyId, long leaseId, NewMoveOutInput body, MoveOutService service, CancellationToken cancellationToken) =>
+        service.MoveOutAsync(propertyId, leaseId, body, cancellationToken);
+
+    private static async Task<IResult> CancelMoveOutAsync(
+        long propertyId, long leaseId, CancelMoveOutBody body, MoveOutService service, CancellationToken cancellationToken)
+    {
+        await service.CancelAsync(propertyId, leaseId, body.Reason, cancellationToken);
+        return Results.NoContent();
+    }
+
     private static async Task<IResult> RemoveOccupantAsync(
         long propertyId, long leaseId, long tenantId, TenantService service, CancellationToken cancellationToken)
     {
         await service.RemoveOccupantAsync(propertyId, leaseId, tenantId, cancellationToken);
         return Results.NoContent();
     }
+
+    internal sealed record CancelMoveOutBody(string? Reason);
 }

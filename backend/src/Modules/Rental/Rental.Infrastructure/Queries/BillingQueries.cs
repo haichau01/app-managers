@@ -112,6 +112,8 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
                 RoomId = room.Id,
                 RoomCode = room.Code,
                 MainTenantName = tenant.FullName,
+                IsFinal = dbContext.Set<MeterReading>()
+                    .Any(reading => reading.Id == bill.MeterReadingId && reading.Kind == MeterReadingKind.MoveOut),
                 CreatorLastName = creator.LastName,
                 CreatorFirstName = creator.FirstName,
                 Canceller = dbContext.Set<User>()
@@ -143,9 +145,11 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
             row.RoomId,
             row.RoomCode,
             row.MainTenantName,
+            row.IsFinal,
             [.. lines.Select(BillLineView.Of)],
             found.TotalAmount,
             own.PaidAmount,
+            own.DepositDeducted,
             own.DebtAmount,
             PreviousDebt: balances.Where(balance => balance.Period < found.Period).Sum(balance => balance.DebtAmount),
             LeaseDebt: balances.Sum(balance => balance.DebtAmount),

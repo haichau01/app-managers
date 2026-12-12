@@ -16,6 +16,8 @@ public static class BillingErrors
     public const string BillHasPaymentsCode = "BILL_HAS_PAYMENTS";
     public const string TotalBelowPaidCode = "BILL_TOTAL_BELOW_PAID";
     public const string DebtExceededCode = "DEBT_EXCEEDED";
+    public const string FinalBillCode = "FINAL_BILL";
+    public const string MoveOutMonthBilledCode = "MOVE_OUT_MONTH_BILLED";
 
     public static BusinessRuleException InvalidPeriod() =>
         new(BusinessRuleKind.Invalid, InvalidPeriodCode, "Chọn tháng làm hoá đơn, không chọn tháng ở tương lai.");
@@ -57,11 +59,22 @@ public static class BillingErrors
 
     /// <summary>17.5 quy tắc 15.</summary>
     public static BusinessRuleException BillHasPayments() =>
-        new(BusinessRuleKind.Conflict, BillHasPaymentsCode, "Hoá đơn đã thu tiền. Huỷ phiếu thu ở Sổ quỹ trước, rồi mới huỷ hoá đơn.");
+        new(BusinessRuleKind.Conflict, BillHasPaymentsCode, "Hoá đơn đã thu tiền hoặc đã trừ cọc. Huỷ phiếu thu ở Sổ quỹ, hoặc huỷ trả phòng, rồi mới huỷ hoá đơn.");
 
     /// <summary>Phần đã thu không được vượt tổng hoá đơn (mục 17.9, phan_bo_thu).</summary>
     public static BusinessRuleException TotalBelowPaid() =>
-        new(BusinessRuleKind.Conflict, TotalBelowPaidCode, "Tổng hoá đơn không được thấp hơn số đã thu. Huỷ phiếu thu ở Sổ quỹ trước.");
+        new(BusinessRuleKind.Conflict, TotalBelowPaidCode, "Tổng hoá đơn không được thấp hơn số đã thu và đã trừ cọc. Huỷ phiếu thu ở Sổ quỹ, hoặc huỷ trả phòng trước.");
+
+    /// <summary>Huỷ riêng thì hợp đồng đã kết thúc không làm lại hoá đơn được (17.5 quy tắc 22).</summary>
+    public static BusinessRuleException FinalBill() =>
+        new(BusinessRuleKind.Conflict, FinalBillCode, "Đây là hoá đơn cuối lúc trả phòng. Mở phòng và chọn Huỷ trả phòng để huỷ cùng lúc.");
+
+    /// <summary>Mỗi kỳ một hoá đơn, và hoá đơn cuối là của tháng trả phòng (17.5 quy tắc 1).</summary>
+    public static BusinessRuleException MoveOutMonthBilled(DateOnly month) =>
+        new(
+            BusinessRuleKind.Conflict,
+            MoveOutMonthBilledCode,
+            $"Phòng đã có hoá đơn tháng {month:MM/yyyy}. Huỷ hoá đơn đó, rồi trả phòng để làm hoá đơn cuối.");
 
     /// <summary>17.5 quy tắc 14; cùng mã với thu nợ của rửa xe.</summary>
     public static BusinessRuleException DebtExceeded(long remainingDebt) =>

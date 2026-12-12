@@ -37,6 +37,14 @@ public sealed class FundEntry
         return entry;
     }
 
+    /// <summary>Phiếu chi Trả cọc khi trả phòng (PF10, 17.5 quy tắc 18).</summary>
+    public static FundEntry CreateDepositRefund(string code, Fund fund, long amount, long leaseId, string roomCode, FundEntryOrigin origin)
+    {
+        var entry = Create(code, fund, FundDirection.Out, FundEntryKind.DepositOut, amount, $"Trả cọc phòng {roomCode}", origin);
+        entry.LeaseId = leaseId;
+        return entry;
+    }
+
     /// <summary>Phiếu thu tiền phòng, kèm phần trả vào từng hoá đơn (PF05, 17.5 quy tắc 14).</summary>
     /// <param name="debts">Các hoá đơn còn nợ của hợp đồng.</param>
     public static FundEntry CreateRentReceipt(
@@ -114,7 +122,7 @@ public sealed class FundEntry
     /// <summary>Đầu kia của lần chuyển quỹ; null với phiếu khác.</summary>
     public long? CounterpartEntryId { get; private set; }
 
-    /// <summary>Hợp đồng của phiếu Nhận cọc, Thu tiền phòng; null với phiếu khác.</summary>
+    /// <summary>Hợp đồng của phiếu Nhận cọc, Trả cọc, Thu tiền phòng; null với phiếu khác.</summary>
     public long? LeaseId { get; private set; }
 
     public FundEntryStatus Status { get; private set; }

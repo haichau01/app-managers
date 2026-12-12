@@ -17,7 +17,7 @@ public sealed class RentCollectionService(
     RentalAccess access,
     IBillingRepository billing,
     ICashbookRepository cashbook,
-    LeaseReceiptRecorder receipts,
+    LeaseFundEntryRecorder leaseFundEntries,
     TimeProvider timeProvider)
 {
     public Task<FundEntryReference> CollectAsync(long propertyId, long leaseId, RentReceiptInput input, CancellationToken cancellationToken) =>
@@ -41,9 +41,10 @@ public sealed class RentCollectionService(
                 }
 
                 var debts = await billing.ListDebtsAsync(leaseId, transactionToken);
-                var entry = await receipts.RecordAsync(
+                var entry = await leaseFundEntries.RecordAsync(
                     property,
                     input.FundId,
+                    FundEntry.ReceiptCodeSuffix,
                     idempotencyKey,
                     timeProvider.GetUtcNow(),
                     (code, fund, origin) => FundEntry.CreateRentReceipt(code, fund, amount, leaseId, roomCode, debts, origin),

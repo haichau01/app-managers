@@ -119,6 +119,11 @@ public sealed class BillService(
             {
                 await access.LockForWriteAsync(propertyId, transactionToken);
                 var (bill, roomCode) = await billing.FindBillAsync(propertyId, billId, transactionToken) ?? throw BillingErrors.BillNotFound();
+                if (await billing.FindFinalBillAsync(bill.LeaseId, transactionToken) is { } final && final.Bill.Id == billId)
+                {
+                    throw BillingErrors.FinalBill();
+                }
+
                 bill.Cancel(CurrentUserId(), reason, await billing.SumPaidAsync(billId, transactionToken), timeProvider.GetUtcNow());
                 auditLogger.Log(
                     propertyId,

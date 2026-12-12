@@ -34,6 +34,15 @@ public sealed class MeterReading
         return reading;
     }
 
+    /// <summary>Chốt vào ngày trả phòng. Huỷ trả phòng thì giữ lại để tra cứu, đi theo hoá đơn cuối đã huỷ.</summary>
+    public static MeterReading CreateMoveOut(
+        Lease lease, DateOnly moveOutDate, WaterPricing waterPricing, MeterInput electricity, MeterInput water, DateTimeOffset now)
+    {
+        var reading = new MeterReading { RoomId = lease.RoomId, LeaseId = lease.Id, Kind = MeterReadingKind.MoveOut, CreatedAt = now };
+        reading.SetNumbers(moveOutDate, waterPricing, electricity, water, now);
+        return reading;
+    }
+
     public long Id { get; private set; }
 
     public long RoomId { get; private set; }
@@ -42,7 +51,7 @@ public sealed class MeterReading
 
     public MeterReadingKind Kind { get; private set; }
 
-    /// <summary>Ngày đầu tháng của kỳ; null với lần chốt lúc nhận phòng.</summary>
+    /// <summary>Ngày đầu tháng của kỳ; null với lần chốt lúc nhận phòng, trả phòng.</summary>
     public DateOnly? Period { get; private set; }
 
     public DateOnly ReadOn { get; private set; }
@@ -80,8 +89,16 @@ public sealed class MeterReading
         UpdatedAt = now;
     }
 
-    /// <summary>Nước chỉ chốt khi khu tính theo khối. Số mới nhỏ hơn số cũ thì <see cref="MeterUsage"/> báo, vì cần lần chốt trước.</summary>
-    public void CorrectPeriodic(DateOnly readOn, WaterPricing waterPricing, MeterInput electricity, MeterInput water, DateTimeOffset now)
+    public void CorrectPeriodic(DateOnly readOn, WaterPricing waterPricing, MeterInput electricity, MeterInput water, DateTimeOffset now) =>
+        SetNumbers(readOn, waterPricing, electricity, water, now);
+
+    public bool HasSameNumbers(WaterPricing waterPricing, MeterInput electricity, MeterInput water) =>
+        electricity == new MeterInput(ElectricityReading, ElectricityOldMeterFinal, ElectricityNewMeterStart)
+        && (waterPricing == WaterPricing.PerCubicMeter ? water : new MeterInput(null, null, null))
+            == new MeterInput(WaterReading, WaterOldMeterFinal, WaterNewMeterStart);
+
+    // Nước chỉ chốt khi khu tính theo khối. Số mới nhỏ hơn số cũ thì MeterUsage báo, vì cần lần chốt trước
+    private void SetNumbers(DateOnly readOn, WaterPricing waterPricing, MeterInput electricity, MeterInput water, DateTimeOffset now)
     {
         var countedWater = waterPricing == WaterPricing.PerCubicMeter ? water : null;
         ElectricityReading = RequireReading(electricity.Reading ?? throw LeasingErrors.InvalidMeterReading());
@@ -98,11 +115,6 @@ public sealed class MeterReading
         ReadOn = readOn;
         UpdatedAt = now;
     }
-
-    public bool HasSameNumbers(WaterPricing waterPricing, MeterInput electricity, MeterInput water) =>
-        electricity == new MeterInput(ElectricityReading, ElectricityOldMeterFinal, ElectricityNewMeterStart)
-        && (waterPricing == WaterPricing.PerCubicMeter ? water : new MeterInput(null, null, null))
-            == new MeterInput(WaterReading, WaterOldMeterFinal, WaterNewMeterStart);
 
     // Có số cuối đồng hồ cũ thì phải có số đầu đồng hồ mới. Chiều ngược lại hợp lệ khi lần trước không chốt nước
     private static bool IsHalfReplaced(decimal? oldMeterFinal, decimal? newMeterStart) => oldMeterFinal is not null && newMeterStart is null;

@@ -61,7 +61,7 @@ public sealed record BillAdjustmentInput(string? Kind, string? Description, long
     };
 }
 
-/// <param name="PaidAmount">Đã thu, không tính phiếu thu đã huỷ.</param>
+/// <param name="PaidAmount">Đã thu và đã trừ cọc, không tính phiếu đã huỷ.</param>
 /// <param name="DebtAmount">Còn nợ (17.5 quy tắc 12); 0 khi hoá đơn đã huỷ.</param>
 /// <param name="Status">ACTIVE hoặc CANCELLED.</param>
 public sealed record BillListItem(
@@ -75,6 +75,9 @@ public sealed record BillListItem(
     string Status,
     DateTimeOffset CreatedAt);
 
+/// <param name="IsFinal">Hoá đơn cuối lúc trả phòng: chỉ huỷ cùng lần trả phòng.</param>
+/// <param name="PaidAmount">Đã thu và đã trừ cọc.</param>
+/// <param name="DepositDeducted">Phần trừ cọc trong <paramref name="PaidAmount"/>.</param>
 /// <param name="PreviousDebt">Nợ các tháng trước của hợp đồng, không cộng vào tổng (17.5 quy tắc 13).</param>
 /// <param name="LeaseDebt">Tổng còn nợ của hợp đồng: một lần thu không được quá số này (17.5 quy tắc 14).</param>
 public sealed record BillDetail(
@@ -85,9 +88,11 @@ public sealed record BillDetail(
     long RoomId,
     string RoomCode,
     string MainTenantName,
+    bool IsFinal,
     IReadOnlyList<BillLineView> Lines,
     long TotalAmount,
     long PaidAmount,
+    long DepositDeducted,
     long DebtAmount,
     long PreviousDebt,
     long LeaseDebt,

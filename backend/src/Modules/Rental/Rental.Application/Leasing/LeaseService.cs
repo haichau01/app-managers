@@ -23,7 +23,7 @@ public sealed class LeaseService(
     ILeasingRepository leasing,
     ICashbookRepository cashbook,
     IBillingRepository billing,
-    LeaseReceiptRecorder receipts,
+    LeaseFundEntryRecorder leaseFundEntries,
     IRentalAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
@@ -151,9 +151,10 @@ public sealed class LeaseService(
         string idempotencyKey,
         DateTimeOffset now,
         CancellationToken cancellationToken) =>
-        receipts.RecordAsync(
+        leaseFundEntries.RecordAsync(
             property,
             fundId,
+            FundEntry.ReceiptCodeSuffix,
             idempotencyKey,
             now,
             (code, fund, origin) => FundEntry.CreateDeposit(code, fund, amount, lease.Id, room.Code, origin),

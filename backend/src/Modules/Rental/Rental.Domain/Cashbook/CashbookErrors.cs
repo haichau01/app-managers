@@ -16,6 +16,7 @@ public static class CashbookErrors
     public const string SameFundTransferCode = "SAME_FUND_TRANSFER";
     public const string AlreadyCancelledCode = "FUND_ENTRY_ALREADY_CANCELLED";
     public const string TransferBetweenPropertiesCode = "TRANSFER_BETWEEN_PROPERTIES";
+    public const string DepositSettledCode = "DEPOSIT_SETTLED";
 
     /// <summary>Quỹ không có, hoặc là quỹ của khu khác: cùng một câu (mục 17.2).</summary>
     public static BusinessRuleException FundNotFound() =>
@@ -57,4 +58,8 @@ public static class CashbookErrors
     /// <summary>Huỷ một đầu là huỷ cả phiếu của khu kia, nên chỉ cấp cao nhất làm (mục 17.2, 17.9).</summary>
     public static BusinessRuleException TransferBetweenProperties() =>
         new(BusinessRuleKind.Forbidden, TransferBetweenPropertiesCode, "Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được.");
+
+    /// <summary>Cọc đang giữ không được âm (17.5 quy tắc 19, 20).</summary>
+    public static BusinessRuleException DepositSettled() =>
+        new(BusinessRuleKind.Conflict, DepositSettledCode, "Tiền cọc này đã trừ nợ hoặc trả lại khách lúc trả phòng. Huỷ trả phòng trước.");
 }

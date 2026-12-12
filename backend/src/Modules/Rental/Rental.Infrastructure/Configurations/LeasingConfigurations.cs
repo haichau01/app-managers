@@ -54,11 +54,15 @@ internal sealed class LeaseConfiguration : IEntityTypeConfiguration<Lease>
                 $"rent BETWEEN 0 AND {PriceRules.MaxPrice} AND deposit_amount BETWEEN 0 AND {PriceRules.MaxPrice}");
             table.HasCheckConstraint("ck_rental_leases_dates", "end_date IS NULL OR end_date >= start_date");
             table.HasCheckConstraint(
+                "ck_rental_leases_move_out",
+                "(status = 'ENDED') = (move_out_date IS NOT NULL) AND (move_out_date IS NULL OR move_out_date >= start_date)");
+            table.HasCheckConstraint(
                 "ck_rental_leases_counts",
                 $"occupant_count BETWEEN 1 AND {LeaseTerms.MaxCount} AND vehicle_count BETWEEN 0 AND {LeaseTerms.MaxCount}");
         });
 
         builder.Property(lease => lease.IdempotencyKey).HasMaxLength(IdempotencyKeyLength);
+        builder.Property(lease => lease.MoveOutKey).HasMaxLength(IdempotencyKeyLength);
         builder.HasOne<Room>().WithMany().HasForeignKey(lease => lease.RoomId);
         builder.HasOne<Tenant>().WithMany().HasForeignKey(lease => lease.MainTenantId);
         builder.HasIndex(lease => lease.IdempotencyKey).IsUnique();
@@ -103,7 +107,7 @@ internal sealed class MeterReadingConfiguration : IEntityTypeConfiguration<Meter
                 "ck_rental_meter_readings_not_negative", "electricity_reading >= 0 AND (water_reading IS NULL OR water_reading >= 0)");
             table.HasCheckConstraint(
                 "ck_rental_meter_readings_period",
-                "(kind = 'PERIODIC' AND period IS NOT NULL AND extract(day FROM period) = 1) OR (kind = 'MOVE_IN' AND period IS NULL)");
+                "(kind = 'PERIODIC' AND period IS NOT NULL AND extract(day FROM period) = 1) OR (kind IN ('MOVE_IN', 'MOVE_OUT') AND period IS NULL)");
         });
 
         // Đến 9.999.999,9
@@ -120,7 +124,7 @@ internal sealed class MeterReadingConfiguration : IEntityTypeConfiguration<Meter
         builder.HasIndex(reading => reading.LeaseId);
         builder.HasIndex(reading => reading.LeaseId, "ux_rental_meter_readings_lease_id_move_in").IsUnique().HasFilter("kind = 'MOVE_IN'");
 
-        // Một lần chốt mỗi hợp đồng mỗi kỳ; dòng lúc nhận phòng có period trống nên không vướng
+        // Một lần chốt mỗi hợp đồng mỗi kỳ; dòng lúc nhận phòng, trả phòng có period trống nên không vướng
         builder.HasIndex(reading => new { reading.LeaseId, reading.Period }).IsUnique();
     }
 }

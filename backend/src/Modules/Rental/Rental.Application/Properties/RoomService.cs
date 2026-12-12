@@ -32,7 +32,8 @@ public sealed class RoomService(
         await access.EnsureCanReadAsync(propertyId, cancellationToken);
         var room = await queries.FindRoomAsync(propertyId, roomId, cancellationToken) ?? throw RentalErrors.RoomNotFound();
         var lease = await leasingQueries.FindCurrentLeaseAsync(roomId, cancellationToken);
-        return new RoomDetail(room.Id, room.Code, room.FloorOrWing, room.Rent, room.MaxOccupants, room.Status, lease);
+        var pastLeases = await leasingQueries.ListPastLeasesAsync(roomId, cancellationToken);
+        return new RoomDetail(room.Id, room.Code, room.FloorOrWing, room.Rent, room.MaxOccupants, room.Status, lease, pastLeases);
     }
 
     /// <returns>Id của phòng mới.</returns>
@@ -93,5 +94,13 @@ public sealed record RoomListItem(
 public sealed record RoomLeaseSummary(
     string MainTenantName, int OccupantCount, int VehicleCount, DateOnly StartDate, DateOnly? EndDate, long DebtAmount);
 
+/// <param name="PastLeases">Lịch sử thuê (PM03), mới nhất trước.</param>
 public sealed record RoomDetail(
-    long Id, string Code, string? FloorOrWing, long Rent, int MaxOccupants, string Status, LeaseView? CurrentLease);
+    long Id,
+    string Code,
+    string? FloorOrWing,
+    long Rent,
+    int MaxOccupants,
+    string Status,
+    LeaseView? CurrentLease,
+    IReadOnlyList<PastLeaseView> PastLeases);

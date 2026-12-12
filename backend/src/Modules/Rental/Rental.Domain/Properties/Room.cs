@@ -67,4 +67,17 @@ public sealed class Room
         Status = RoomStatus.Occupied;
         UpdatedAt = now;
     }
+
+    internal void Vacate(DateTimeOffset now)
+    {
+        Status = RoomStatus.Vacant;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Huỷ trả phòng: khách vẫn ở, kể cả khi phòng vừa đổi sang Đang sửa.</summary>
+    internal void Reoccupy(DateTimeOffset now)
+    {
+        Status = RoomStatus.Occupied;
+        UpdatedAt = now;
+    }
 }

@@ -4,7 +4,6 @@ using Rental.Application.Abstractions;
 using Rental.Application.Billing;
 using Rental.Application.Leasing;
 using Rental.Domain.Billing;
-using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
@@ -13,6 +12,7 @@ namespace Rental.Infrastructure.Queries;
 internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
 {
     private const int MaxBillsOfLease = 12;
+    private const int MaxPastLeases = 10;
 
     private IQueryable<Tenant> Tenants => dbContext.Set<Tenant>().AsNoTracking();
 
@@ -86,7 +86,10 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
         var debts = await BillBalances.Of(dbContext)
             .Where(balance => balance.LeaseId == lease.Id && balance.DebtAmount > 0)
             .ToDictionaryAsync(balance => balance.BillId, balance => balance.DebtAmount, cancellationToken);
-        var depositHeld = await dbContext.Set<FundEntry>().HeldDepositOf(lease.Id).SumAsync(entry => entry.Amount, cancellationToken);
+        var depositHeld = await DepositBalances.Of(dbContext)
+            .Where(balance => balance.LeaseId == lease.Id)
+            .Select(balance => balance.Held)
+            .SingleAsync(cancellationToken);
 
         return new LeaseView(
             lease.Id,
@@ -108,6 +111,29 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
                     bill.Id, bill.Code, BillingPeriod.Of(bill.Period).ToString(), bill.TotalAmount, debts.GetValueOrDefault(bill.Id))),
             ]);
     }
+
+    public async Task<IReadOnlyList<PastLeaseView>> ListPastLeasesAsync(long roomId, CancellationToken cancellationToken) =>
+        await (
+            from lease in dbContext.Set<Lease>()
+            join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
+            join deposit in DepositBalances.Of(dbContext) on lease.Id equals deposit.LeaseId
+            join bill in dbContext.Set<Bill>() on lease.Id equals bill.LeaseId
+            join reading in dbContext.Set<MeterReading>() on bill.MeterReadingId equals reading.Id
+            where lease.RoomId == roomId
+                && lease.Status == LeaseStatus.Ended
+                && bill.Status == BillStatus.Active
+                && reading.Kind == MeterReadingKind.MoveOut
+            orderby lease.Id descending
+            select new PastLeaseView(
+                lease.Id,
+                tenant.FullName,
+                lease.StartDate,
+                lease.MoveOutDate!.Value,
+                bill.Id,
+                BillBalances.Of(dbContext).Where(balance => balance.LeaseId == lease.Id).Sum(balance => balance.DebtAmount),
+                deposit.Held))
+            .Take(MaxPastLeases)
+            .ToListAsync(cancellationToken);
 
     private static PreviousReadingView MoveInReadingOf(List<MeterReading> readings)
     {

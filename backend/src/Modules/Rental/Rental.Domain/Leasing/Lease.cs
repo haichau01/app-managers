@@ -36,7 +36,14 @@ public sealed class Lease
 
     public DateOnly StartDate { get; private set; }
 
+    /// <summary>Ngày hết hạn ghi ở hợp đồng; khách có thể trả phòng sớm hoặc muộn hơn.</summary>
     public DateOnly? EndDate { get; private set; }
+
+    /// <summary>Ngày trả phòng; null khi hợp đồng còn hiệu lực.</summary>
+    public DateOnly? MoveOutDate { get; private set; }
+
+    /// <summary>Mã chống trùng của lần trả phòng gần nhất; giữ cả khi đã huỷ, để lần gửi lại muộn không trả phòng thêm lần nữa.</summary>
+    public string? MoveOutKey { get; private set; }
 
     public long Rent { get; private set; }
 
@@ -83,6 +90,34 @@ public sealed class Lease
         if (amount > DepositAmount - depositHeld)
         {
             throw LeasingErrors.DepositExceeded();
+        }
+    }
+
+    /// <summary>Trả phòng: hợp đồng kết thúc, phòng về Trống (mục 17.3).</summary>
+    public void End(Room room, DateOnly moveOutDate, string moveOutKey, DateTimeOffset now)
+    {
+        Status = LeaseStatus.Ended;
+        MoveOutDate = moveOutDate;
+        MoveOutKey = moveOutKey;
+        UpdatedAt = now;
+        room.Vacate(now);
+    }
+
+    /// <summary>Huỷ trả phòng: hợp đồng về Đang hiệu lực, phòng về Đang thuê (17.5 quy tắc 22).</summary>
+    public void Reopen(Room room, DateTimeOffset now)
+    {
+        Status = LeaseStatus.Active;
+        MoveOutDate = null;
+        UpdatedAt = now;
+        room.Reoccupy(now);
+    }
+
+    /// <param name="today">Ngày trả không ở tương lai: chỉ số cuối phải là số đã đọc.</param>
+    public void EnsureCanMoveOutOn(DateOnly moveOutDate, DateOnly today)
+    {
+        if (moveOutDate < StartDate || moveOutDate > today)
+        {
+            throw LeasingErrors.InvalidMoveOutDate();
         }
     }
 

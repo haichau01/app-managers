@@ -5,7 +5,7 @@ using Rental.Domain.Properties;
 namespace Rental.Domain.Billing;
 
 /// <summary>
-/// Hoá đơn tháng của một hợp đồng (PF04, mục 17.9, hoa_don_phong). Làm cuối kỳ; đổi giá của khu sau đó không đổi hoá đơn đã tạo
+/// Hoá đơn tháng hoặc hoá đơn cuối lúc trả phòng của một hợp đồng (PF04, PF11, mục 17.9, hoa_don_phong). Làm cuối kỳ; đổi giá của khu sau đó không đổi hoá đơn đã tạo
 /// (17.5 quy tắc 2, 3).
 /// </summary>
 public sealed class Bill
@@ -22,7 +22,35 @@ public sealed class Bill
 
     /// <param name="fees">Phí áp dụng cho hợp đồng và khu còn dùng.</param>
     public static Bill CreateMonthly(
-        string code, Property property, Lease lease, MonthlyReading reading, IReadOnlyList<ServiceFee> fees, long createdById, DateTimeOffset now)
+        string code, Property property, Lease lease, MonthlyReading reading, IReadOnlyList<ServiceFee> fees, long createdById, DateTimeOffset now) =>
+        Create(code, property, lease, reading, reading.Period.LastDay, fees, createdById, now);
+
+    /// <summary>Hoá đơn cuối: tiền phòng tính đến hết ngày trả, phí dịch vụ vẫn cả tháng (17.5 quy tắc 6, 7; ví dụ 3).</summary>
+    /// <param name="adjustments">Bồi thường và khoản cộng, trừ khác.</param>
+    public static Bill CreateFinal(
+        string code,
+        Property property,
+        Lease lease,
+        MonthlyReading reading,
+        IReadOnlyList<ServiceFee> fees,
+        IReadOnlyList<BillAdjustment> adjustments,
+        long createdById,
+        DateTimeOffset now)
+    {
+        var bill = Create(code, property, lease, reading, reading.Current.ReadOn, fees, createdById, now);
+        bill.SetAdjustments(adjustments, paidAmount: 0, now);
+        return bill;
+    }
+
+    private static Bill Create(
+        string code,
+        Property property,
+        Lease lease,
+        MonthlyReading reading,
+        DateOnly lastDay,
+        IReadOnlyList<ServiceFee> fees,
+        long createdById,
+        DateTimeOffset now)
     {
         var bill = new Bill
         {
@@ -34,7 +62,7 @@ public sealed class Bill
             CreatedById = createdById,
             CreatedAt = now,
         };
-        bill._lines.Add(BillLine.CreateRent(lease, reading.Period, now));
+        bill._lines.Add(BillLine.CreateRent(lease, reading.Period, lastDay, now));
         bill._lines.Add(BillLine.CreateElectricity(reading.ElectricityUsage(), property.ElectricityPrice, now));
         bill._lines.Add(BillLine.CreateWater(
             property, lease, property.WaterPricing == WaterPricing.PerCubicMeter ? reading.WaterUsage() : null, now));
@@ -77,7 +105,7 @@ public sealed class Bill
     public IReadOnlyList<BillLine> Adjustments => [.. _lines.Where(line => line.IsAdjustment)];
 
     /// <summary>Đặt lại toàn bộ khoản cộng, khoản trừ; gửi lại cùng danh sách thì kết quả như cũ.</summary>
-    /// <param name="paidAmount">Đã thu: tổng mới không được thấp hơn.</param>
+    /// <param name="paidAmount">Đã thu và đã trừ cọc: tổng mới không được thấp hơn.</param>
     public void SetAdjustments(IReadOnlyList<BillAdjustment> adjustments, long paidAmount, DateTimeOffset now)
     {
         EnsureActive();

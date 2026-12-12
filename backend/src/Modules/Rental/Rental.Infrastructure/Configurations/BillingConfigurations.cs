@@ -46,12 +46,33 @@ internal sealed class BillAllocationConfiguration : IEntityTypeConfiguration<Bil
 {
     public void Configure(EntityTypeBuilder<BillAllocation> builder)
     {
-        builder.ToTable("bill_allocations", RentalSchema.Name, table => table.HasCheckConstraint("ck_rental_bill_allocations_amount", "amount > 0"));
+        builder.ToTable("bill_allocations", RentalSchema.Name, table =>
+        {
+            table.HasCheckConstraint("ck_rental_bill_allocations_amount", "amount > 0");
+            table.HasCheckConstraint("ck_rental_bill_allocations_source", "(fund_entry_id IS NULL) <> (deposit_deduction_id IS NULL)");
+        });
         builder.IsAppendOnly();
 
         builder.HasOne<Bill>().WithMany().HasForeignKey(allocation => allocation.BillId);
 
         builder.HasIndex(allocation => new { allocation.FundEntryId, allocation.BillId }).IsUnique();
+        builder.HasIndex(allocation => new { allocation.DepositDeductionId, allocation.BillId }).IsUnique();
+    }
+}
+
+internal sealed class DepositDeductionConfiguration : IEntityTypeConfiguration<DepositDeduction>
+{
+    public void Configure(EntityTypeBuilder<DepositDeduction> builder)
+    {
+        builder.ToTable("deposit_deductions", RentalSchema.Name, table => table.HasCheckConstraint("ck_rental_deposit_deductions_amount", "amount > 0"));
+
+        builder.HasOne<Lease>().WithMany().HasForeignKey(deduction => deduction.LeaseId);
+        builder.HasMany(deduction => deduction.BillAllocations).WithOne().HasForeignKey(allocation => allocation.DepositDeductionId);
+        builder.Navigation(deduction => deduction.BillAllocations).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        // Mỗi hợp đồng trả phòng một lần; trả lại sau khi huỷ thì dòng cũ đã huỷ
+        builder.HasIndex(deduction => deduction.LeaseId);
+        builder.HasIndex(deduction => deduction.LeaseId, "ux_rental_deposit_deductions_lease_id_active").IsUnique().HasFilter("status = 'ACTIVE'");
     }
 }
 

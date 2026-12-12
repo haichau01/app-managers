@@ -17,9 +17,9 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         + " OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)";
 
     private const string DirectionMatchesKind =
-        "(kind = 'EXPENSE' AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'";
+        "(kind IN ('EXPENSE', 'DEPOSIT_OUT') AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'";
 
-    private const string LeaseMatchesKind = "(kind IN ('DEPOSIT_IN', 'RENT_IN')) = (lease_id IS NOT NULL)";
+    private const string LeaseMatchesKind = "(kind IN ('DEPOSIT_IN', 'DEPOSIT_OUT', 'RENT_IN')) = (lease_id IS NOT NULL)";
 
     // Dòng thu của lần chuyển quỹ không giữ mã, tìm qua dòng chi
     private const string HasIdempotencyKey = "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')";

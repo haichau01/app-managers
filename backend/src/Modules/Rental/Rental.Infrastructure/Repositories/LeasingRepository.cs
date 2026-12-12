@@ -17,14 +17,28 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
 
     public async Task<(Lease Lease, Room Room)?> FindActiveLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken)
     {
+        var found = await FindLeaseAsync(propertyId, leaseId, cancellationToken);
+        return found is { Lease.Status: LeaseStatus.Active } ? found : null;
+    }
+
+    public async Task<(Lease Lease, Room Room)?> FindLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken)
+    {
         var row = await (
             from lease in dbContext.Set<Lease>()
             join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
-            where lease.Id == leaseId && lease.Status == LeaseStatus.Active && room.PropertyId == propertyId
+            where lease.Id == leaseId && room.PropertyId == propertyId
             select new { Lease = lease, Room = room })
             .SingleOrDefaultAsync(cancellationToken);
         return row is null ? null : (row.Lease, row.Room);
     }
+
+    public Task<bool> HasNewerLeaseAsync(Lease lease, CancellationToken cancellationToken) =>
+        dbContext.Set<Lease>().AnyAsync(other => other.RoomId == lease.RoomId && other.Id > lease.Id, cancellationToken);
+
+    public Task<bool> HasActiveDepositRefundAsync(long leaseId, CancellationToken cancellationToken) =>
+        dbContext.Set<FundEntry>().AnyAsync(
+            entry => entry.LeaseId == leaseId && entry.Kind == FundEntryKind.DepositOut && entry.Status == FundEntryStatus.Active,
+            cancellationToken);
 
     public Task<Lease?> FindLeaseByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
         dbContext.Set<Lease>().SingleOrDefaultAsync(
@@ -46,7 +60,7 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
             reading => reading.LeaseId == leaseId && reading.Kind == MeterReadingKind.MoveIn, cancellationToken);
 
     public Task<long> SumDepositHeldAsync(long leaseId, CancellationToken cancellationToken) =>
-        dbContext.Set<FundEntry>().HeldDepositOf(leaseId).SumAsync(entry => entry.Amount, cancellationToken);
+        DepositBalances.Of(dbContext).Where(balance => balance.LeaseId == leaseId).Select(balance => balance.Held).SingleAsync(cancellationToken);
 
     public void Add(Tenant tenant) => dbContext.Add(tenant);
 

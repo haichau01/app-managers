@@ -14,6 +14,15 @@ public interface ILeasingRepository
     /// <summary>Hợp đồng còn hiệu lực của đúng khu này, kèm phòng.</summary>
     Task<(Lease Lease, Room Room)?> FindActiveLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
 
+    /// <summary>Hợp đồng của đúng khu này, kể cả đã kết thúc, kèm phòng.</summary>
+    Task<(Lease Lease, Room Room)?> FindLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
+
+    /// <summary>Phòng đã có hợp đồng tạo sau hợp đồng này.</summary>
+    Task<bool> HasNewerLeaseAsync(Lease lease, CancellationToken cancellationToken);
+
+    /// <summary>Còn phiếu chi Trả cọc chưa huỷ của hợp đồng.</summary>
+    Task<bool> HasActiveDepositRefundAsync(long leaseId, CancellationToken cancellationToken);
+
     Task<Lease?> FindLeaseByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken);
 
     /// <summary>Người ở cùng, không có khách chính.</summary>
@@ -26,7 +35,7 @@ public interface ILeasingRepository
 
     Task<MeterReading> GetMoveInReadingAsync(long leaseId, CancellationToken cancellationToken);
 
-    /// <summary>Cọc đang giữ: tổng phiếu Nhận cọc còn hiệu lực (17.5 quy tắc 19).</summary>
+    /// <summary>Cọc đang giữ (17.5 quy tắc 19).</summary>
     Task<long> SumDepositHeldAsync(long leaseId, CancellationToken cancellationToken);
 
     void Add(Tenant tenant);

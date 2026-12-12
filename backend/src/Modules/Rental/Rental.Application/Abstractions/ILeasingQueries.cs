@@ -17,4 +17,7 @@ public interface ILeasingQueries
 
     /// <summary>Hợp đồng còn hiệu lực của phòng; null khi phòng trống.</summary>
     Task<LeaseView?> FindCurrentLeaseAsync(long roomId, CancellationToken cancellationToken);
+
+    /// <summary>Các lần thuê đã kết thúc của phòng, mới nhất trước, tối đa 10.</summary>
+    Task<IReadOnlyList<PastLeaseView>> ListPastLeasesAsync(long roomId, CancellationToken cancellationToken);
 }

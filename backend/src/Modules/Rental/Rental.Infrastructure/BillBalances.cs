@@ -6,7 +6,7 @@ using Rental.Domain.Cashbook;
 namespace Rental.Infrastructure;
 
 /// <summary>
-/// Đã thu và còn nợ của từng hoá đơn (17.5 quy tắc 12): chỉ tính phiếu thu còn hiệu lực; hoá đơn đã huỷ không còn nợ. Một chỗ tính cho
+/// Đã thu, đã trừ cọc và còn nợ của từng hoá đơn (17.5 quy tắc 12): chỉ tính phiếu thu, lần trừ cọc còn hiệu lực; hoá đơn đã huỷ không còn nợ. Một chỗ tính cho
 /// thu tiền và mọi màn xem nợ.
 /// </summary>
 internal static class BillBalances
@@ -16,9 +16,14 @@ internal static class BillBalances
             .Select(bill => new
             {
                 Bill = bill,
-                Paid = dbContext.Set<BillAllocation>()
+                Received = dbContext.Set<BillAllocation>()
                     .Where(allocation => allocation.BillId == bill.Id
                         && dbContext.Set<FundEntry>().Any(entry => entry.Id == allocation.FundEntryId && entry.Status == FundEntryStatus.Active))
+                    .Sum(allocation => allocation.Amount),
+                Deducted = dbContext.Set<BillAllocation>()
+                    .Where(allocation => allocation.BillId == bill.Id
+                        && dbContext.Set<DepositDeduction>().Any(deduction =>
+                            deduction.Id == allocation.DepositDeductionId && deduction.Status == FundEntryStatus.Active))
                     .Sum(allocation => allocation.Amount),
             })
             .Select(row => new BillBalance
@@ -26,8 +31,9 @@ internal static class BillBalances
                 BillId = row.Bill.Id,
                 LeaseId = row.Bill.LeaseId,
                 Period = row.Bill.Period,
-                PaidAmount = row.Paid,
-                DebtAmount = row.Bill.Status == BillStatus.Active ? row.Bill.TotalAmount - row.Paid : 0,
+                PaidAmount = row.Received + row.Deducted,
+                DepositDeducted = row.Deducted,
+                DebtAmount = row.Bill.Status == BillStatus.Active ? row.Bill.TotalAmount - row.Received - row.Deducted : 0,
             });
 
     internal sealed class BillBalance
@@ -38,7 +44,10 @@ internal static class BillBalances
 
         public DateOnly Period { get; init; }
 
+        /// <summary>Gồm cả phần trừ cọc.</summary>
         public long PaidAmount { get; init; }
+
+        public long DepositDeducted { get; init; }
 
         public long DebtAmount { get; init; }
     }
