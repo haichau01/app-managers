@@ -102,6 +102,11 @@ const bill: BillDetail = {
     serviceLine('Giữ xe', '1', 'VEHICLE', 100000),
   ],
   totalAmount: 3187500,
+  paidAmount: 0,
+  debtAmount: 3187500,
+  previousDebt: 0,
+  leaseDebt: 3187500,
+  leaseId: 9,
   status: 'ACTIVE',
   createdAt: '2026-12-31T01:15:00Z',
   createdByName: 'Trần Minh',
@@ -109,6 +114,19 @@ const bill: BillDetail = {
   cancelledByName: null,
   cancelledAt: null,
 }
+
+const cash = {
+  id: 31,
+  kind: 'CASH',
+  name: 'Tiền mặt Khu A',
+  bankName: null,
+  accountNumber: null,
+  openingBalance: 0,
+  startDate: '2026-12-01',
+  isActive: true,
+  balance: 0,
+}
+const bank = { ...cash, id: 32, kind: 'BANK_ACCOUNT', name: 'Vietcombank Khu A' }
 
 function serviceLine(
   description: string,
@@ -282,7 +300,8 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     expect(screen.getByText('85,0 → 91,5 = 6,5 m³ × 15.000')).toBeInTheDocument()
     expect(screen.getByText('Wifi 50.000 · Rác 20.000 · Giữ xe 100.000 × 1')).toBeInTheDocument()
     expect(screen.getByText('170.000đ')).toBeInTheDocument()
-    expect(screen.getByText('3.187.500đ')).toBeInTheDocument()
+    // Tổng và Còn nợ
+    expect(screen.getAllByText('3.187.500đ')).toHaveLength(2)
   })
 
   it('thêm khoản cộng, thiếu số tiền thì chưa gửi', async () => {
@@ -336,6 +355,90 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     expect(await screen.findByText(/Hoá đơn đã huỷ lúc 31\/12\/2026 09:00/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Huỷ hoá đơn' })).not.toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', `${api}/bills/71/cancel`)).toEqual({ reason: 'Nhập sai số' })
+  })
+
+  // Ví dụ 4 mục 17.6
+  it('không cho thu quá nợ; thu một phần gửi đúng hợp đồng, đúng quỹ', async () => {
+    const owed = { ...bill, totalAmount: 3000000, debtAmount: 3000000, previousDebt: 1187500 }
+    const receiptPath = `${api}/leases/9/rent-receipts`
+    const fetchMock = fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: ok({ ...owed, leaseDebt: 4187500 }),
+      [`GET ${api}/funds`]: ok([cash, bank]),
+      [`POST ${receiptPath}`]: ok({ id: 5, code: 'KA-PT00001' }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    expect(await screen.findByText('Nợ các tháng trước')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    const dialog = screen.getByRole('dialog', { name: 'Thu tiền phòng 101' })
+    const amount = await within(dialog).findByLabelText(/Số tiền thu/)
+    expect(amount).toHaveValue('4.187.500')
+
+    fireEvent.change(amount, { target: { value: '4187501' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Ghi phiếu thu/ }))
+    expect(within(dialog).getByText(/tối đa 4\.187\.500đ còn nợ/)).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', receiptPath)).toBeUndefined()
+
+    fireEvent.change(amount, { target: { value: '2000000' } })
+    expect(within(dialog).getByText(/Thu một phần: còn nợ 2\.187\.500đ/)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Chuyển khoản' }))
+    expect(within(dialog).getByText('Tiền vào quỹ Vietcombank Khu A.')).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ghi phiếu thu 2.000.000đ' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(sentBody(fetchMock, 'POST', receiptPath)).toEqual({
+      idempotencyKey: expect.any(String) as string,
+      amount: 2000000,
+      fundId: 32,
+    })
+  })
+
+  it('máy khác vừa thu thì báo và hiện số nợ mới', async () => {
+    let current = bill
+    fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: () => jsonResponse(200, current),
+      [`GET ${api}/funds`]: ok([cash, bank]),
+      [`POST ${api}/leases/9/rent-receipts`]: () => {
+        current = { ...bill, paidAmount: 3000000, debtAmount: 187500, leaseDebt: 187500 }
+        return problemResponse(409, 'DEBT_EXCEEDED')
+      },
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Thu tiền' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Ghi phiếu thu 3.187.500đ' }))
+
+    expect(await screen.findByText(/Số nợ đã thay đổi/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Thu đủ 187.500đ' })).toBeInTheDocument()
+  })
+
+  it('đã thu đủ thì hết nút thu, không huỷ thẳng được mà chỉ sang Sổ quỹ', async () => {
+    const paid = { ...bill, paidAmount: 3187500, debtAmount: 0, leaseDebt: 0 }
+    fakeApi({ ...accessApi, [`GET ${api}/bills/71`]: ok(paid) })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+
+    expect(await screen.findByText(/Muốn huỷ hoá đơn thì huỷ phiếu thu/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Huỷ hoá đơn' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Thu tiền' })).not.toBeInTheDocument()
+  })
+
+  it('lọc hoá đơn theo còn nợ, đã thu đủ, đã huỷ', async () => {
+    const paid = { ...bill, id: 72, roomCode: '102', paidAmount: 3187500, debtAmount: 0 }
+    const cancelled = { ...bill, id: 73, roomCode: '103', debtAmount: 0, status: 'CANCELLED' }
+    fakeApi({ ...accessApi, [`GET ${api}/bills?period=2026-12`]: ok([bill, paid, cancelled]) })
+    renderApp('PROPERTY_MANAGER', `${page}/bills?period=2026-12`)
+
+    expect(await screen.findByRole('button', { name: 'Tất cả 2' })).toBeInTheDocument()
+    for (const [filter, room] of [
+      ['Còn nợ 1', '101'],
+      ['Đã thu đủ 1', '102'],
+      ['Đã huỷ 1', '103'],
+    ]) {
+      fireEvent.click(screen.getByRole('button', { name: filter }))
+      expect(screen.getByRole('link', { name: /Phòng ?10/ })).toHaveTextContent(room ?? '')
+    }
   })
 
   it('tháng chưa có hoá đơn thì dẫn sang chốt chỉ số', async () => {

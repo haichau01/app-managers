@@ -1,15 +1,16 @@
-import { RequiredField } from '../../../shared/form/RequiredField'
-import type { Fund } from '../rentalApi'
+import { RequiredField } from '../../shared/form/RequiredField'
+import type { Fund } from './rentalApi'
 
-interface DepositFundFieldProps {
+interface ReceivingFundFieldProps {
+  label: string
   /** Các quỹ đang dùng của khu. */
   funds: readonly Fund[]
   fund: Fund
   onChange: (fund: Fund) => void
 }
 
-/** "Nhận cọc bằng" Tiền mặt hay Chuyển khoản (PM07). Khu có nhiều tài khoản thì chọn thêm tài khoản nhận. */
-export function DepositFundField({ funds, fund, onChange }: DepositFundFieldProps) {
+/** Nhận cọc, thu tiền phòng bằng Tiền mặt hay Chuyển khoản (PM07, PM10). Khu có nhiều tài khoản thì chọn thêm tài khoản nhận. */
+export function ReceivingFundField({ label, funds, fund, onChange }: ReceivingFundFieldProps) {
   const cashFund = funds.find((choice) => choice.kind === 'CASH')
   const bankAccounts = funds.filter((choice) => choice.kind === 'BANK_ACCOUNT')
   const choices = [
@@ -18,11 +19,11 @@ export function DepositFundField({ funds, fund, onChange }: DepositFundFieldProp
   ]
 
   return (
-    <div className="field deposit-fund">
-      <span id="deposit-fund-label" className="field-label">
-        Nhận cọc bằng
+    <div className="field receiving-fund">
+      <span id="receiving-fund-label" className="field-label">
+        {label}
       </span>
-      <div className="rental-segments" role="group" aria-labelledby="deposit-fund-label">
+      <div className="rental-segments" role="group" aria-labelledby="receiving-fund-label">
         {choices.map((choice) => (
           <button
             key={choice.kind}
@@ -43,10 +44,10 @@ export function DepositFundField({ funds, fund, onChange }: DepositFundFieldProp
         <p className="note">Khu chưa có tài khoản nhận tiền. Thêm ở Quản trị khu, mục Quỹ.</p>
       )}
       {fund.kind === 'BANK_ACCOUNT' && bankAccounts.length > 1 && (
-        <RequiredField id="deposit-bank-account" label="Tài khoản nhận">
+        <RequiredField id="receiving-bank-account" label="Tài khoản nhận">
           {(describedBy) => (
             <select
-              id="deposit-bank-account"
+              id="receiving-bank-account"
               className="text-input"
               value={String(fund.id)}
               aria-describedby={describedBy}

@@ -282,9 +282,13 @@
     width: 100%;
   }
 
-  .deposit-fund {
+  .receiving-fund {
     max-width: 22.5rem;
   }
+}
+
+.room-deposit {
+  margin-right: 0.75rem;
 }
 
 /* --- PM06 --- */

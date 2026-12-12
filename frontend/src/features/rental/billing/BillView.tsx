@@ -1,19 +1,22 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type BillDetail } from '../rentalApi'
+import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 import { AdjustmentsSheet } from './AdjustmentsSheet'
 import { billRowsOf } from './billLines'
 import './billing.css'
+import { CollectRentSheet } from './CollectRentSheet'
 
 /** Các khoản của một hoá đơn và việc làm được; dùng cho trang PM10 và khung bên phải ở PM09. */
 export function BillView({ bill }: { bill: BillDetail }) {
-  const { canWrite } = usePropertyScope()
-  const [openSheet, setOpenSheet] = useState<'ADJUSTMENTS' | 'CANCEL' | null>(null)
+  const { property, canWrite } = usePropertyScope()
+  const [openSheet, setOpenSheet] = useState<'COLLECT' | 'ADJUSTMENTS' | 'CANCEL' | null>(null)
   const isCancelled = bill.status === 'CANCELLED'
   const closeSheet = () => {
     setOpenSheet(null)
@@ -44,21 +47,46 @@ export function BillView({ bill }: { bill: BillDetail }) {
           <dt>Tổng</dt>
           <dd>{formatMoney(bill.totalAmount)}</dd>
         </div>
+        {!isCancelled && (
+          <>
+            <div>
+              <dt>Đã thu</dt>
+              <dd>{formatMoney(bill.paidAmount)}</dd>
+            </div>
+            <div className="bill-total">
+              <dt>Còn nợ</dt>
+              <dd className={bill.debtAmount > 0 ? 'bill-debt' : undefined}>
+                {formatMoney(bill.debtAmount)}
+              </dd>
+            </div>
+            {bill.previousDebt > 0 && (
+              <div>
+                <dt>
+                  Nợ các tháng trước
+                  <span className="note">Không cộng vào tổng hoá đơn này</span>
+                </dt>
+                <dd className="bill-debt">{formatMoney(bill.previousDebt)}</dd>
+              </div>
+            )}
+          </>
+        )}
       </dl>
       <p className="note">
         Tạo {formatDateTime(bill.createdAt)} bởi {bill.createdByName}.
       </p>
       {!isCancelled && canWrite && (
         <div className="bill-actions">
-          <button
-            type="button"
-            className="button bill-cancel"
-            onClick={() => {
-              setOpenSheet('CANCEL')
-            }}
-          >
-            Huỷ hoá đơn
-          </button>
+          {bill.paidAmount === 0 && (
+            <button
+              type="button"
+              className="button bill-cancel"
+              onClick={() => {
+                setOpenSheet('CANCEL')
+              }}
+            >
+              Huỷ hoá đơn
+            </button>
+          )}
           <button
             type="button"
             className="button"
@@ -68,7 +96,32 @@ export function BillView({ bill }: { bill: BillDetail }) {
           >
             Khoản cộng, trừ
           </button>
+          {bill.debtAmount > 0 && (
+            <button
+              type="button"
+              className="button-primary bill-collect"
+              onClick={() => {
+                setOpenSheet('COLLECT')
+              }}
+            >
+              Thu tiền
+            </button>
+          )}
         </div>
+      )}
+      {!isCancelled && canWrite && bill.paidAmount > 0 && (
+        <p className="note">
+          Muốn huỷ hoá đơn thì huỷ phiếu thu ở{' '}
+          <Link to={rentalPaths.cashbook(property.id)}>Sổ quỹ</Link> trước.
+        </p>
+      )}
+      {openSheet === 'COLLECT' && (
+        <CollectRentSheet
+          leaseId={bill.leaseId}
+          roomCode={bill.roomCode}
+          debt={bill.leaseDebt}
+          onClose={closeSheet}
+        />
       )}
       {openSheet === 'ADJUSTMENTS' && <AdjustmentsSheet bill={bill} onClose={closeSheet} />}
       {openSheet === 'CANCEL' && <CancelBillSheet bill={bill} onClose={closeSheet} />}

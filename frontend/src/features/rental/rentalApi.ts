@@ -62,6 +62,8 @@ export interface RoomLeaseSummary {
   readonly vehicleCount: number
   readonly startDate: string
   readonly endDate: string | null
+  /** Còn nợ của mọi hoá đơn (PF06). */
+  readonly debtAmount: number
 }
 
 export interface RoomListItem extends Room {
@@ -145,6 +147,8 @@ export interface Lease {
     readonly electricityUsage: string | null
     readonly waterUsage: string | null
   }
+  /** Còn nợ của mọi hoá đơn, cả hoá đơn cũ không có trong `bills`. */
+  readonly debtAmount: number
   /** Hoá đơn chưa huỷ, mới nhất trước. Có hoá đơn thì không sửa được ngày vào, chỉ số lúc vào. */
   readonly bills: readonly LeaseBill[]
 }
@@ -163,6 +167,7 @@ export interface LeaseBill {
   /** Dạng 2026-12. */
   readonly period: string
   readonly totalAmount: number
+  readonly debtAmount: number
 }
 
 /** Số của một đồng hồ; `oldMeterFinal`, `newMeterStart` chỉ có khi thay đồng hồ trong kỳ. */
@@ -211,6 +216,9 @@ export interface BillListItem {
   readonly roomCode: string
   readonly mainTenantName: string
   readonly totalAmount: number
+  readonly paidAmount: number
+  /** 0 khi đã huỷ. */
+  readonly debtAmount: number
   readonly status: 'ACTIVE' | 'CANCELLED'
   readonly createdAt: string
 }
@@ -234,6 +242,11 @@ export interface BillLine {
 }
 
 export interface BillDetail extends BillListItem {
+  readonly leaseId: number
+  /** Nợ các tháng trước, không cộng vào tổng (17.5 quy tắc 13). */
+  readonly previousDebt: number
+  /** Tổng còn nợ của hợp đồng: số tiền tối đa của một lần thu. */
+  readonly leaseDebt: number
   readonly period: string
   readonly roomId: number
   readonly lines: readonly BillLine[]
@@ -249,7 +262,8 @@ export interface BillAdjustmentInput {
   readonly amount: number
 }
 
-export interface DepositReceipt {
+/** Một lần nhận tiền của hợp đồng: nhận cọc, thu tiền phòng. */
+export interface LeaseReceipt {
   readonly idempotencyKey: string
   readonly amount: number
   readonly fundId: number
@@ -294,7 +308,7 @@ export interface Fund extends FundInput {
 
 /** Các loại phiếu ghi tay. */
 export type ManualFundEntryKind = 'OTHER_IN' | 'EXPENSE' | 'FUND_TRANSFER'
-export type FundEntryKind = ManualFundEntryKind | 'DEPOSIT_IN'
+export type FundEntryKind = ManualFundEntryKind | 'DEPOSIT_IN' | 'RENT_IN'
 export type FundDirection = 'IN' | 'OUT'
 
 export interface FundEntryFilter {
@@ -496,12 +510,12 @@ export const rentalApi = {
     await httpClient.put<undefined>(leasePath(propertyId, leaseId), lease)
   },
 
-  async receiveDeposit(
-    propertyId: number,
-    leaseId: number,
-    deposit: DepositReceipt,
-  ): Promise<void> {
+  async receiveDeposit(propertyId: number, leaseId: number, deposit: LeaseReceipt): Promise<void> {
     await httpClient.post<Created>(`${leasePath(propertyId, leaseId)}/deposits`, deposit)
+  },
+
+  async collectRent(propertyId: number, leaseId: number, receipt: LeaseReceipt): Promise<void> {
+    await httpClient.post<Created>(`${leasePath(propertyId, leaseId)}/rent-receipts`, receipt)
   },
 
   /** Người ở cùng không ở phòng nữa; hồ sơ khách vẫn giữ. */

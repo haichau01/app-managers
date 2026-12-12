@@ -79,6 +79,7 @@ const lease = {
     electricityUsage: null,
     waterUsage: null,
   },
+  debtAmount: 0,
   bills: [],
 }
 const leasedRoom = { ...vacantRoom, status: 'OCCUPIED', currentLease: lease }
@@ -254,6 +255,28 @@ describe('chi tiết phòng (PM03)', () => {
     expect(screen.getByText('31/05/2027')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Nhận cọc/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Tạo hợp đồng' })).not.toBeInTheDocument()
+  })
+
+  it('đang nợ thì nút chính là thu tổng nợ, vẫn nhận cọc còn thiếu được', async () => {
+    const bills = [
+      { id: 72, code: 'KA-HD2', period: '2026-12', totalAmount: 3000000, debtAmount: 1187500 },
+      { id: 71, code: 'KA-HD1', period: '2026-11', totalAmount: 3187500, debtAmount: 0 },
+    ]
+    fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}/rooms/14`]: ok({
+        ...leasedRoom,
+        currentLease: { ...lease, depositHeld: 1000000, debtAmount: 1187500, bills },
+      }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
+
+    expect(await screen.findByText('Nợ 1.187.500đ')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Tháng 12\/2026.*Còn nợ/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Tháng 11\/2026.*Đã thu đủ/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nhận cọc 1.500.000đ' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Thu 1.187.500đ' }))
+    expect(screen.getByRole('dialog', { name: 'Thu tiền phòng 104' })).toBeInTheDocument()
   })
 
   it('cọc còn thiếu thì nhận nốt được, không quá số còn thiếu', async () => {

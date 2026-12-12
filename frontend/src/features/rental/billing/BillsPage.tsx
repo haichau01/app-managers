@@ -14,13 +14,14 @@ import { rentalPaths } from '../rentalPaths'
 import { StatusTag } from '../StatusTag'
 import { rentalQueryKeys } from '../useRental'
 import './billing.css'
+import { BillDebtTag } from './BillDebtTag'
 import { formatPeriod, periodOrCurrent } from './billingPeriod'
 import { BillView } from './BillView'
 import { MonthPicker } from './MonthPicker'
 
 const periodParam = 'period'
 
-/** PM09: hoá đơn của một tháng. Đã thu, còn nợ và bộ lọc theo nợ có khi làm xong thu tiền. */
+/** PM09: hoá đơn của một tháng, đã thu và còn nợ, lọc theo nợ (PF06). */
 export function BillsPage() {
   const { property } = usePropertyScope()
   const isDesktop = useIsDesktop()
@@ -39,7 +40,7 @@ export function BillsPage() {
         title={isDesktop ? `Hoá đơn tháng ${formatPeriod(period)}` : 'Hoá đơn'}
         summary={
           isDesktop && activeBills
-            ? `${String(activeBills.length)} hoá đơn · tổng ${formatMoney(totalOf(activeBills))}`
+            ? `${String(activeBills.length)} hoá đơn · tổng ${formatMoney(totalOf(activeBills))} · còn nợ ${formatMoney(debtOf(activeBills))}`
             : undefined
         }
         actions={
@@ -81,6 +82,10 @@ function totalOf(bills: readonly BillListItem[]): number {
   return bills.reduce((total, bill) => total + bill.totalAmount, 0)
 }
 
+function debtOf(bills: readonly BillListItem[]): number {
+  return bills.reduce((total, bill) => total + bill.debtAmount, 0)
+}
+
 function NoBills({ period }: { period: string }) {
   const { property, canWrite } = usePropertyScope()
   return (
@@ -100,27 +105,29 @@ function NoBills({ period }: { period: string }) {
 
 function BillList({ bills, period }: { bills: readonly BillListItem[]; period: string }) {
   const isDesktop = useIsDesktop()
-  const [isShowingCancelled, setIsShowingCancelled] = useState(false)
+  const [chosenLabel, setChosenLabel] = useState('Tất cả')
   const activeBills = bills.filter(isActive)
   const cancelledBills = bills.filter((bill) => !isActive(bill))
-  const shownBills = isShowingCancelled ? cancelledBills : activeBills
   const filters = [
-    { label: 'Đang tính', count: activeBills.length, isCancelled: false },
-    { label: 'Đã huỷ', count: cancelledBills.length, isCancelled: true },
+    { label: 'Tất cả', bills: activeBills },
+    { label: 'Còn nợ', bills: activeBills.filter((bill) => bill.debtAmount > 0) },
+    { label: 'Đã thu đủ', bills: activeBills.filter((bill) => bill.debtAmount === 0) },
+    ...(cancelledBills.length > 0 ? [{ label: 'Đã huỷ', bills: cancelledBills }] : []),
   ]
-  const chips = cancelledBills.length > 0 && (
+  const shownBills = filters.find((filter) => filter.label === chosenLabel)?.bills ?? activeBills
+  const chips = (
     <div className="filter-buttons rental-chips" role="group" aria-label="Lọc hoá đơn">
       {filters.map((filter) => (
         <button
           key={filter.label}
           type="button"
           className="filter-button"
-          aria-pressed={filter.isCancelled === isShowingCancelled}
+          aria-pressed={filter.label === chosenLabel}
           onClick={() => {
-            setIsShowingCancelled(filter.isCancelled)
+            setChosenLabel(filter.label)
           }}
         >
-          {filter.label} {filter.count}
+          {filter.label} {filter.bills.length}
         </button>
       ))}
     </div>
@@ -142,6 +149,7 @@ interface NarrowBillsProps {
 
 function NarrowBills({ bills, activeBills, period, chips }: NarrowBillsProps) {
   const { property } = usePropertyScope()
+  const debt = debtOf(activeBills)
   const lastCreatedAt = activeBills
     .map((bill) => bill.createdAt)
     .sort()
@@ -149,13 +157,22 @@ function NarrowBills({ bills, activeBills, period, chips }: NarrowBillsProps) {
 
   return (
     <>
-      <section className="rental-panel bill-summary">
-        <p className="note">Tổng hoá đơn</p>
-        <p className="bill-summary-value">{formatMoney(totalOf(activeBills))}</p>
-        <p className="note">{activeBills.length} hoá đơn</p>
-      </section>
+      <div className="bill-summaries">
+        <section className="rental-panel bill-summary">
+          <p className="note">Tổng hoá đơn</p>
+          <p className="bill-summary-value">{formatMoney(totalOf(activeBills))}</p>
+          <p className="note">{activeBills.length} hoá đơn</p>
+        </section>
+        <section className="rental-panel bill-summary">
+          <p className="note">Còn nợ</p>
+          <p className={`bill-summary-value ${debt > 0 ? 'bill-debt' : ''}`}>{formatMoney(debt)}</p>
+          <p className="note">{activeBills.filter((bill) => bill.debtAmount > 0).length} hoá đơn</p>
+        </section>
+      </div>
       {chips}
-      {bills.length > 0 && (
+      {bills.length === 0 ? (
+        <p>Không có hoá đơn nào như đang lọc.</p>
+      ) : (
         <ul className="rental-rows">
           {bills.map((bill) => (
             <li key={bill.id}>
@@ -166,9 +183,9 @@ function NarrowBills({ bills, activeBills, period, chips }: NarrowBillsProps) {
                 </span>
                 <span className="rental-row-text">
                   <span>{bill.mainTenantName}</span>
-                  <span className="note">{bill.code}</span>
+                  <span className="note">{billNoteOf(bill)}</span>
                 </span>
-                <BillAmount bill={bill} />
+                <BillState bill={bill} />
               </Link>
             </li>
           ))}
@@ -188,11 +205,24 @@ function NarrowBills({ bills, activeBills, period, chips }: NarrowBillsProps) {
   )
 }
 
-function BillAmount({ bill }: { bill: BillListItem }) {
-  return (
-    <span className={`bill-row-amount ${isActive(bill) ? '' : 'bill-cancelled'}`}>
-      {formatMoney(bill.totalAmount)}
+function billNoteOf(bill: BillListItem): string {
+  return isActive(bill)
+    ? `Tổng ${formatMoney(bill.totalAmount)} · đã thu ${formatMoney(bill.paidAmount)}`
+    : bill.code
+}
+
+/** Điều cần biết nhất của một hoá đơn: còn nợ bao nhiêu, đã thu đủ, hay đã huỷ. */
+function BillState({ bill }: { bill: BillListItem }) {
+  if (!isActive(bill)) {
+    return <StatusTag tone="idle">Đã huỷ</StatusTag>
+  }
+  return bill.debtAmount > 0 ? (
+    <span className="bill-row-amount bill-debt">
+      <span className="visually-hidden">Còn nợ </span>
+      {formatMoney(bill.debtAmount)}
     </span>
+  ) : (
+    <BillDebtTag debtAmount={0} />
   )
 }
 
@@ -204,9 +234,9 @@ function WideBills({ bills, chips }: { bills: readonly BillListItem[]; chips: Re
   return (
     <div className="bill-columns">
       <section className="rental-table-frame">
-        {chips && <div className="bill-filters">{chips}</div>}
+        <div className="bill-filters">{chips}</div>
         {chosen === undefined ? (
-          <p className="bill-filters">Không còn hoá đơn nào đang tính.</p>
+          <p className="bill-filters">Không có hoá đơn nào như đang lọc.</p>
         ) : (
           <table className="rental-table">
             <thead>
@@ -215,6 +245,12 @@ function WideBills({ bills, chips }: { bills: readonly BillListItem[]; chips: Re
                 <th scope="col">Khách</th>
                 <th scope="col" className="rental-number-cell">
                   Tổng
+                </th>
+                <th scope="col" className="rental-number-cell">
+                  Đã thu
+                </th>
+                <th scope="col" className="rental-number-cell">
+                  Còn nợ
                 </th>
               </tr>
             </thead>
@@ -236,7 +272,13 @@ function WideBills({ bills, chips }: { bills: readonly BillListItem[]; chips: Re
                   </th>
                   <td>{bill.mainTenantName}</td>
                   <td className="rental-number-cell">
-                    <BillAmount bill={bill} />
+                    <span className={isActive(bill) ? undefined : 'bill-cancelled'}>
+                      {formatMoney(bill.totalAmount)}
+                    </span>
+                  </td>
+                  <td className="rental-number-cell">{formatMoney(bill.paidAmount)}</td>
+                  <td className="rental-number-cell">
+                    <BillState bill={bill} />
                   </td>
                 </tr>
               ))}
@@ -275,7 +317,11 @@ function BillPanel({ billId }: { billId: number }) {
                 </h2>
                 <p className="note">{bill.mainTenantName}</p>
               </div>
-              {!isActive(bill) && <StatusTag tone="idle">Đã huỷ</StatusTag>}
+              {isActive(bill) ? (
+                <BillDebtTag debtAmount={bill.debtAmount} />
+              ) : (
+                <StatusTag tone="idle">Đã huỷ</StatusTag>
+              )}
             </div>
             <BillView key={bill.id} bill={bill} />
           </>

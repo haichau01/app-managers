@@ -10,7 +10,7 @@ import { rentalQueryKeys } from '../useRental'
 import { formatPeriod } from './billingPeriod'
 import { BillView } from './BillView'
 
-/** PM10: chi tiết một hoá đơn. Thu tiền, số còn nợ và chia sẻ có ở các bước sau. */
+/** PM10: chi tiết một hoá đơn. Chia sẻ có ở bước sau. */
 export function BillPage() {
   const { property } = usePropertyScope()
   const { billId = '' } = useParams()

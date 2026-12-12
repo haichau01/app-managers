@@ -8,19 +8,22 @@ import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
+import { BillDebtTag } from '../billing/BillDebtTag'
 import { formatPeriod } from '../billing/billingPeriod'
+import { CollectRentSheet } from '../billing/CollectRentSheet'
 import { formatWaterReading } from '../billing/readingText'
 import type { Lease, LeaseBill, RoomDetail } from '../rentalApi'
 import { ElectricityIcon, WaterIcon } from '../rentalIcons'
 import { roomStatusLabels } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
+import { StatusTag } from '../StatusTag'
 import { useRoom } from '../useRental'
 import { DepositSheet } from './DepositSheet'
 import { formatDayMonth } from './leaseDates'
 import './leasing.css'
 import { maskPhone, occupancyOf } from './tenantLabels'
 
-/** PM03: hợp đồng, khách, chỉ số gần nhất, hoá đơn của một phòng. Thu tiền, trả phòng có ở các bước sau. */
+/** PM03: hợp đồng, khách, chỉ số gần nhất, hoá đơn và nợ của một phòng. Trả phòng có ở bước sau. */
 export function RoomPage() {
   const { property } = usePropertyScope()
   const { roomId = '' } = useParams()
@@ -79,9 +82,8 @@ function RoomView({ room }: { room: RoomDetail }) {
   )
 }
 
-/** Việc chính của phòng lúc này: cho thuê, hoặc nhận nốt tiền cọc còn thiếu. */
+/** Việc chính của phòng lúc này: cho thuê, thu nợ, hoặc nhận nốt tiền cọc còn thiếu. */
 function MainAction({ room }: { room: RoomDetail }) {
-  const [isReceivingDeposit, setIsReceivingDeposit] = useState(false)
   const lease = room.currentLease
   if (room.status === 'VACANT') {
     return (
@@ -90,14 +92,54 @@ function MainAction({ room }: { room: RoomDetail }) {
       </Link>
     )
   }
-  if (lease === null || lease.depositHeld >= lease.depositAmount) {
+  if (lease === null) {
+    return null
+  }
+  return lease.debtAmount > 0 ? (
+    <CollectRentAction roomCode={room.code} lease={lease} />
+  ) : (
+    <ReceiveDepositAction lease={lease} className="button-primary sticky-action room-action" />
+  )
+}
+
+function CollectRentAction({ roomCode, lease }: { roomCode: string; lease: Lease }) {
+  const [isCollecting, setIsCollecting] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="button-primary sticky-action room-action"
+        onClick={() => {
+          setIsCollecting(true)
+        }}
+      >
+        Thu {formatMoney(lease.debtAmount)}
+      </button>
+      {isCollecting && (
+        <CollectRentSheet
+          leaseId={lease.id}
+          roomCode={roomCode}
+          debt={lease.debtAmount}
+          onClose={() => {
+            setIsCollecting(false)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+/** Không hiện gì khi đã giữ đủ cọc. */
+function ReceiveDepositAction({ lease, className }: { lease: Lease; className: string }) {
+  const [isReceivingDeposit, setIsReceivingDeposit] = useState(false)
+  if (lease.depositHeld >= lease.depositAmount) {
     return null
   }
   return (
     <>
       <button
         type="button"
-        className="button-primary sticky-action room-action"
+        className={className}
         onClick={() => {
           setIsReceivingDeposit(true)
         }}
@@ -142,7 +184,12 @@ function LeaseSections({ lease }: { lease: Lease }) {
       <section className="room-section">
         <h2 className="wide-only">Khách thuê</h2>
         <div className="room-section-card room-tenant">
-          <p className="room-tenant-name">{lease.mainTenant.fullName}</p>
+          <p className="room-tenant-name">
+            {lease.mainTenant.fullName}{' '}
+            {lease.debtAmount > 0 && (
+              <StatusTag tone="bad">Nợ {formatMoney(lease.debtAmount)}</StatusTag>
+            )}
+          </p>
           <p className="note">
             {lease.mainTenant.phone !== null && `${maskPhone(lease.mainTenant.phone)} · `}
             {occupancyOf(lease)}
@@ -173,6 +220,10 @@ function LeaseSections({ lease }: { lease: Lease }) {
               />
             )}
           </dl>
+          {/* Đang nợ thì nút chính là thu tiền, nhận cọc nằm ở đây */}
+          {canWrite && lease.debtAmount > 0 && (
+            <ReceiveDepositAction lease={lease} className="button room-deposit" />
+          )}
           {canWrite && (
             <Link className="room-link" to="lease/edit">
               Sửa hợp đồng
@@ -230,6 +281,8 @@ function LeaseBills({ bills }: { bills: readonly LeaseBill[] }) {
               <th>Tháng</th>
               <th>Mã</th>
               <th className="rental-number-cell">Tổng</th>
+              <th className="rental-number-cell">Còn nợ</th>
+              <th>Trạng thái</th>
             </tr>
           </thead>
           <tbody>
@@ -242,6 +295,10 @@ function LeaseBills({ bills }: { bills: readonly LeaseBill[] }) {
                 </td>
                 <td className="rental-muted">{bill.code}</td>
                 <td className="rental-number-cell">{formatMoney(bill.totalAmount)}</td>
+                <td className="rental-number-cell">{formatMoney(bill.debtAmount)}</td>
+                <td>
+                  <BillDebtTag debtAmount={bill.debtAmount} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -251,8 +308,11 @@ function LeaseBills({ bills }: { bills: readonly LeaseBill[] }) {
           {bills.map((bill) => (
             <li key={bill.id}>
               <Link className="rental-row bill-row" to={rentalPaths.bill(property.id, bill.id)}>
-                <span className="rental-row-text">Tháng {formatPeriod(bill.period)}</span>
-                <span className="bill-row-amount">{formatMoney(bill.totalAmount)}</span>
+                <span className="rental-row-text">
+                  <span>Tháng {formatPeriod(bill.period)}</span>
+                  <span className="note">{formatMoney(bill.totalAmount)}</span>
+                </span>
+                <BillDebtTag debtAmount={bill.debtAmount} />
               </Link>
             </li>
           ))}

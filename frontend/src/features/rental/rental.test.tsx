@@ -112,6 +112,28 @@ describe('vào phòng trọ', () => {
     expect(screen.queryByLabelText('Khu đang xem')).not.toBeInTheDocument()
   })
 
+  it('phòng đang nợ hiện số nợ, lọc được (PF06)', async () => {
+    const lease = {
+      mainTenantName: 'Phạm Văn Tùng',
+      occupantCount: 1,
+      vehicleCount: 0,
+      startDate: '2026-01-01',
+      endDate: null,
+      debtAmount: 1187500,
+    }
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, managerAccess),
+      'GET /api/rental/properties/1/rooms': () =>
+        jsonResponse(200, [{ ...rooms[0], lease }, rooms[1]]),
+    })
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms')
+
+    expect(await screen.findByText('Nợ 1.187.500đ')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Còn nợ 1' }))
+    expect(screen.getByRole('link', { name: /^Phòng ?101/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Phòng ?102/ })).not.toBeInTheDocument()
+  })
+
   it('mở đường dẫn của khu không được giao thì báo không tìm thấy, không gọi API của khu đó (PNT09)', async () => {
     const fetchMock = fakeApi({ 'GET /api/rental/access': () => jsonResponse(200, managerAccess) })
 

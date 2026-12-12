@@ -36,6 +36,7 @@ export const fundEntryKindLabels: Readonly<Record<FundEntryKind, string>> = {
   EXPENSE: 'Chi phí',
   FUND_TRANSFER: 'Chuyển quỹ',
   DEPOSIT_IN: 'Nhận cọc',
+  RENT_IN: 'Thu tiền phòng',
 }
 
 /** Số tiền có dấu: + thu, − chi (PM12). */

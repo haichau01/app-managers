@@ -188,6 +188,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
         FUND_TRANSFER: 'Chuyển quỹ',
         EXPENSE: 'Chi phí',
         DEPOSIT_IN: 'Nhận cọc',
+        RENT_IN: 'Thu tiền phòng',
       },
     },
     amount: moneyField('Số tiền'),

@@ -171,6 +171,7 @@ function CancelFundEntrySheet({ entry, onClose }: { entry: FundEntryDetail; onCl
         Phiếu {entry.code} sẽ bị huỷ và không còn tính vào quỹ ở ngày của phiếu. Phiếu vẫn giữ lại
         để tra cứu.
         {entry.kind === 'FUND_TRANSFER' && ' Chuyển quỹ huỷ cả hai đầu.'}
+        {entry.kind === 'RENT_IN' && ' Số nợ của khách tăng lại.'}
       </p>
     </CancelReasonSheet>
   )

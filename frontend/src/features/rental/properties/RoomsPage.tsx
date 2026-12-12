@@ -23,10 +23,12 @@ const statusTones: Readonly<Record<RoomStatus, TagTone>> = {
   UNDER_REPAIR: 'warn',
 }
 
+type RoomFilter = RoomStatus | 'IN_DEBT' | null
+
 // Thứ tự ở dòng tóm tắt của bản thiết kế PM02
 const summaryStatuses: readonly RoomStatus[] = ['OCCUPIED', 'VACANT', 'UNDER_REPAIR']
 
-/** PM02: các phòng của khu và khách đang thuê, lọc theo trạng thái (PF01). Số nợ có khi làm xong hoá đơn. */
+/** PM02: các phòng của khu và khách đang thuê, lọc theo trạng thái và nợ (PF01, PF06). */
 export function RoomsPage() {
   const { property, canWrite } = usePropertyScope()
   const [notice] = useNoticeFromPreviousPage()
@@ -88,6 +90,17 @@ function countOf(rooms: readonly RoomListItem[], status: RoomStatus): number {
   return rooms.filter((room) => room.status === status).length
 }
 
+function debtOf(room: RoomListItem): number {
+  return room.lease?.debtAmount ?? 0
+}
+
+function matchesFilter(room: RoomListItem, filter: RoomFilter): boolean {
+  if (filter === 'IN_DEBT') {
+    return debtOf(room) > 0
+  }
+  return filter === null || room.status === filter
+}
+
 function statusSummaryOf(rooms: readonly RoomListItem[]): string {
   return summaryStatuses
     .map(
@@ -98,14 +111,15 @@ function statusSummaryOf(rooms: readonly RoomListItem[]): string {
 }
 
 function RoomList({ rooms, search }: { rooms: readonly RoomListItem[]; search: string }) {
-  const [status, setStatus] = useState<RoomStatus | null>(null)
+  const [chosenFilter, setChosenFilter] = useState<RoomFilter>(null)
   const shownRooms = rooms.filter(
     (room) =>
-      (status === null || room.status === status) &&
+      matchesFilter(room, chosenFilter) &&
       matchesSearch(search, room.code, room.lease?.mainTenantName ?? null),
   )
-  const filters = [
+  const filters: readonly { value: RoomFilter; label: string; count: number }[] = [
     { value: null, label: 'Tất cả', count: rooms.length },
+    { value: 'IN_DEBT', label: 'Còn nợ', count: rooms.filter((room) => debtOf(room) > 0).length },
     ...choicesOf(roomStatusLabels).map(({ value, label }) => ({
       value,
       label,
@@ -121,9 +135,9 @@ function RoomList({ rooms, search }: { rooms: readonly RoomListItem[]; search: s
             key={filter.label}
             type="button"
             className="filter-button"
-            aria-pressed={filter.value === status}
+            aria-pressed={filter.value === chosenFilter}
             onClick={() => {
-              setStatus(filter.value)
+              setChosenFilter(filter.value)
             }}
           >
             {filter.label} {filter.count}
@@ -165,9 +179,13 @@ function RoomList({ rooms, search }: { rooms: readonly RoomListItem[]; search: s
                     </>
                   )}
                 </span>
-                <StatusTag tone={statusTones[room.status]}>
-                  {roomStatusLabels[room.status]}
-                </StatusTag>
+                {debtOf(room) > 0 ? (
+                  <StatusTag tone="bad">Nợ {formatMoney(debtOf(room))}</StatusTag>
+                ) : (
+                  <StatusTag tone={statusTones[room.status]}>
+                    {roomStatusLabels[room.status]}
+                  </StatusTag>
+                )}
               </Link>
             </li>
           ))}

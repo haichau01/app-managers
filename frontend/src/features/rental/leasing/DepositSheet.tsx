@@ -9,10 +9,10 @@ import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { usePropertyScope } from '../properties/usePropertyScope'
+import { ReceivingFundField } from '../ReceivingFundField'
 import { rentalApi, type Fund, type Lease } from '../rentalApi'
 import { SubmitArea } from '../RentalFormParts'
 import { useFunds, useRefreshRental } from '../useRental'
-import { DepositFundField } from './DepositFundField'
 import { unclearResultMessageOf } from './unclearResult'
 
 interface DepositSheetProps {
@@ -103,7 +103,9 @@ function DepositForm({ lease, funds, onClose }: DepositSheetProps & { funds: rea
           />
         )}
       </RequiredField>
-      {fund !== undefined && <DepositFundField funds={funds} fund={fund} onChange={setFund} />}
+      {fund !== undefined && (
+        <ReceivingFundField label="Nhận cọc bằng" funds={funds} fund={fund} onChange={setFund} />
+      )}
       <p className="note">Tiền cọc vào quỹ, không tính doanh thu.</p>
       <p className="form-error" role="alert">
         {unclearMessage}

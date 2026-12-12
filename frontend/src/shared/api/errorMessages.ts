@@ -167,6 +167,9 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Hợp đồng đã có hoá đơn, không đổi được ngày vào và chỉ số lúc vào. Muốn sửa thì huỷ hoá đơn trước',
   BILL_NOT_FOUND: 'Không tìm thấy hoá đơn này trong khu',
   BILL_ALREADY_CANCELLED: 'Hoá đơn này đã được huỷ',
+  BILL_HAS_PAYMENTS: 'Hoá đơn đã thu tiền. Huỷ phiếu thu ở Sổ quỹ trước, rồi mới huỷ hoá đơn',
+  BILL_TOTAL_BELOW_PAID:
+    'Tổng hoá đơn không được thấp hơn số đã thu. Huỷ phiếu thu ở Sổ quỹ trước rồi sửa',
   INVALID_BILL_ADJUSTMENT:
     'Mỗi khoản cần nội dung tối đa 100 ký tự và số tiền từ 1 đến 999.999.999đ',
   NEGATIVE_BILL_TOTAL: 'Khoản trừ lớn hơn tổng các khoản khác. Tổng hoá đơn không được âm',

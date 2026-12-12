@@ -24,7 +24,7 @@ import { errorOutsideFields, hasErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useFunds, useRefreshRental, useRoom } from '../useRental'
-import { DepositFundField } from './DepositFundField'
+import { ReceivingFundField } from '../ReceivingFundField'
 import { LeaseFields } from './LeaseFields'
 import {
   leaseErrors,
@@ -242,7 +242,12 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
             maxOccupants={room.maxOccupants}
           />
           {depositAmount > 0 && depositFund !== undefined && (
-            <DepositFundField funds={activeFunds} fund={depositFund} onChange={setDepositFund} />
+            <ReceivingFundField
+              label="Nhận cọc bằng"
+              funds={activeFunds}
+              fund={depositFund}
+              onChange={setDepositFund}
+            />
           )}
         </form>
         <div className="lease-summary">
