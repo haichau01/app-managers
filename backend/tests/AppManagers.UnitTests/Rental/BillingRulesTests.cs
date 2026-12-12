@@ -98,6 +98,19 @@ public sealed class BillingRulesTests
         AssertCode(BillingErrors.InvalidAdjustmentCode, () => BillAdjustment.CreateDeduction("Bớt", 0));
     }
 
+    // Huỷ hoá đơn tháng 11 rồi sửa ngày vào thành 05/12: tháng 12 tính từ chỉ số lúc vào, không từ lần chốt tháng 11 còn sót
+    [Fact]
+    public void ReadingsBeforeTheMoveInMonthAreIgnored()
+    {
+        var lease = NewLease(new DateOnly(2026, 12, 5));
+        var moveIn = MeterReading.CreateMoveIn(lease, WaterPricing.PerRoom, 1_000m, water: null, Now);
+        var november = MeterReading.CreatePeriodic(
+            lease, new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), WaterPricing.PerRoom, Input(900m), NotRead, Now);
+
+        Assert.Same(moveIn, MonthlyReading.PreviousOf(December, [november, moveIn]));
+        Assert.Same(moveIn, MonthlyReading.PreviousOf(BillingPeriod.Of(new DateOnly(2026, 10, 1)), [november, moveIn]));
+    }
+
     [Fact]
     public void CancelledBillCannotChange()
     {

@@ -44,6 +44,7 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(0, (await manager.GetJsonAsync($"{path}/fund-entries")).GetProperty("items").GetArrayLength());
         var lease = (await manager.GetJsonAsync(first.RoomPath)).GetProperty("currentLease");
         Assert.Equal("120", lease.GetProperty("latestReading").GetProperty("electricityUsage").GetString());
+        Assert.Equal("1250", lease.GetProperty("moveInReading").GetProperty("electricityReading").GetString());
         Assert.Equal(November, Assert.Single(lease.GetProperty("bills").EnumerateArray()).GetProperty("period").GetString());
     }
 

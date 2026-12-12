@@ -76,9 +76,6 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
         var readings = await dbContext.Set<MeterReading>()
             .AsNoTracking()
             .Where(reading => reading.LeaseId == lease.Id)
-            .OrderByDescending(reading => reading.Kind == MeterReadingKind.Periodic)
-            .ThenByDescending(reading => reading.Period)
-            .Take(2)
             .ToListAsync(cancellationToken);
         var bills = await dbContext.Set<Bill>()
             .AsNoTracking()
@@ -100,15 +97,21 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
             lease.OccupantCount,
             lease.VehicleCount,
             serviceFees,
+            MoveInReadingOf(readings),
             LatestReadingOf(readings),
             [.. bills.Select(bill => new LeaseBillView(bill.Id, bill.Code, BillingPeriod.Of(bill.Period).ToString(), bill.TotalAmount))]);
     }
 
-    /// <param name="readings">Lần chốt mới nhất rồi tới lần trước nó, nếu có.</param>
+    private static PreviousReadingView MoveInReadingOf(List<MeterReading> readings)
+    {
+        var moveIn = readings.Single(reading => reading.Kind == MeterReadingKind.MoveIn);
+        return new PreviousReadingView(moveIn.ReadOn, moveIn.ElectricityReading, moveIn.WaterReading);
+    }
+
     private static MeterReadingView LatestReadingOf(List<MeterReading> readings)
     {
-        var latest = readings[0];
-        var previous = readings.ElementAtOrDefault(1);
+        var latest = MonthlyReading.PreviousOf(BillingPeriod.Of(DateOnly.MaxValue), readings);
+        var previous = latest.Period is { } period ? MonthlyReading.PreviousOf(BillingPeriod.Of(period), readings) : null;
         return new MeterReadingView(
             latest.ReadOn,
             latest.ElectricityReading,

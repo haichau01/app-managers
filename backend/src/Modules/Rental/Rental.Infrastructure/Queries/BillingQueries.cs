@@ -43,7 +43,7 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
         [
             .. rows.Select(row =>
             {
-                var readingsOfLease = readings[row.Id];
+                var readingsOfLease = readings[row.Id].ToList();
                 var previous = MonthlyReading.PreviousOf(period, readingsOfLease);
                 var current = readingsOfLease.SingleOrDefault(reading => reading.Period == period.FirstDay);
                 return new MeterSheetRow(

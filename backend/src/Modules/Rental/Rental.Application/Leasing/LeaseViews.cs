@@ -40,6 +40,7 @@ public sealed record DepositInput(string? IdempotencyKey, long? Amount, long? Fu
 /// <param name="CoOccupants">Người ở cùng đã ghi tên; có thể ít hơn số người của hợp đồng.</param>
 /// <param name="DepositAmount">Tiền cọc ghi ở hợp đồng.</param>
 /// <param name="DepositHeld">Cọc đang giữ (17.5 quy tắc 19); thấp hơn khi phiếu nhận cọc đã huỷ.</param>
+/// <param name="MoveInReading">Chỉ số lúc vào, sửa được cùng hợp đồng khi chưa có hoá đơn.</param>
 /// <param name="Bills">Hoá đơn chưa huỷ, mới nhất trước, tối đa 12 kỳ. Có hoá đơn thì không sửa được ngày vào, chỉ số lúc vào.</param>
 public sealed record LeaseView(
     long Id,
@@ -53,6 +54,7 @@ public sealed record LeaseView(
     int OccupantCount,
     int VehicleCount,
     IReadOnlyList<LeaseServiceFeeView> ServiceFees,
+    PreviousReadingView MoveInReading,
     MeterReadingView LatestReading,
     IReadOnlyList<LeaseBillView> Bills);
 

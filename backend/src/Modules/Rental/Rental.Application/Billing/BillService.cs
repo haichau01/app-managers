@@ -70,7 +70,7 @@ public sealed class BillService(
                 foreach (var row in leases)
                 {
                     var isBilled = bills.ContainsKey(row.Lease.Id);
-                    var readingsOfLease = readings[row.Lease.Id];
+                    var readingsOfLease = readings[row.Lease.Id].ToList();
                     var current = Record(property, row.Lease, row.RoomCode, period, readingsOfLease, inputs[row.Lease.Id].First(), isBilled, now);
                     if (!isBilled)
                     {
