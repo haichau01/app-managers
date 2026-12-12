@@ -136,6 +136,7 @@ function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {
         )}
         isWaterMetered={isWaterMetered}
         maxOccupants={room.maxOccupants}
+        isBilled={lease.bills.length > 0}
       />
       <SubmitArea
         label="Lưu hợp đồng"

@@ -67,6 +67,16 @@ export function WaterIcon() {
   )
 }
 
+/** Hoá đơn phòng: tờ giấy mép răng cưa. */
+export function BillIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M6 2h12v20l-3-2-3 2-3-2-3 2z" />
+      <path d="M9 7h6M9 11h6" />
+    </StrokeIcon>
+  )
+}
+
 export function LockIcon() {
   return (
     <StrokeIcon>

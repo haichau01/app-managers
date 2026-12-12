@@ -71,7 +71,15 @@ const lease = {
   occupantCount: 3,
   vehicleCount: 1,
   serviceFees: [{ id: 21, name: 'Wifi' }],
-  latestReading: { readOn: '2026-06-01', electricityReading: '1250', waterReading: '85.5' },
+  moveInReading: { readOn: '2026-06-01', electricityReading: '1250', waterReading: '85.5' },
+  latestReading: {
+    readOn: '2026-06-01',
+    electricityReading: '1250',
+    waterReading: '85.5',
+    electricityUsage: null,
+    waterUsage: null,
+  },
+  bills: [],
 }
 const leasedRoom = { ...vacantRoom, status: 'OCCUPIED', currentLease: lease }
 const cash = {
@@ -296,6 +304,46 @@ describe('chi tiết phòng (PM03)', () => {
       electricityReading: '1250',
       waterReading: '85.5',
       serviceFeeIds: [21],
+    })
+  })
+
+  // Chỉ số gần nhất đã là của tháng 11, form sửa vẫn phải gửi chỉ số lúc vào
+  it('có hoá đơn: hiện tiêu thụ và hoá đơn, sửa hợp đồng khoá ngày vào và chỉ số lúc vào', async () => {
+    const billedLease = {
+      ...lease,
+      latestReading: {
+        readOn: '2026-11-30',
+        electricityReading: '1370',
+        waterReading: '92',
+        electricityUsage: '120',
+        waterUsage: '6.5',
+      },
+      bills: [{ id: 71, code: 'KA-HD00012', period: '2026-11', totalAmount: 3187500 }],
+    }
+    const fetchMock = fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}/rooms/14`]: ok({ ...leasedRoom, currentLease: billedLease }),
+      [`PUT ${api}/leases/9`]: () => noContentResponse(),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
+
+    expect(await screen.findByText('+120 kWh')).toBeInTheDocument()
+    expect(screen.getByText('+6,5 m³')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Tháng 11\/2026/ })).toHaveAttribute(
+      'href',
+      `${page}/bills/71`,
+    )
+
+    fireEvent.click(screen.getByRole('link', { name: 'Sửa hợp đồng' }))
+    expect(await screen.findByLabelText(/Ngày vào/)).toBeDisabled()
+    expect(screen.getByLabelText(/Điện lúc vào/)).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hợp đồng' }))
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'PUT', `${api}/leases/9`)).toMatchObject({
+        startDate: '2026-06-01',
+        electricityReading: '1250',
+        waterReading: '85.5',
+      })
     })
   })
 })

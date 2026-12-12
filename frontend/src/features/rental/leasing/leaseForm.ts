@@ -86,8 +86,8 @@ export function leaseValuesOf(lease: Lease): LeaseValues {
     depositAmount: String(lease.depositAmount),
     occupantCount: String(lease.occupantCount),
     vehicleCount: String(lease.vehicleCount),
-    electricityReading: formatDecimal(lease.latestReading.electricityReading),
-    waterReading: formatDecimal(lease.latestReading.waterReading ?? ''),
+    electricityReading: formatDecimal(lease.moveInReading.electricityReading),
+    waterReading: formatDecimal(lease.moveInReading.waterReading ?? ''),
     serviceFeeIds: lease.serviceFees.map((fee) => fee.id),
   }
 }

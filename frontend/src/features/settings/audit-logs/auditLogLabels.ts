@@ -57,6 +57,9 @@ const actionLabels: Readonly<Record<string, string>> = {
   REMOVE_OCCUPANT: 'Bỏ người ở cùng',
   CREATE_LEASE: 'Tạo hợp đồng thuê',
   UPDATE_LEASE: 'Sửa hợp đồng thuê',
+  CREATE_BILL: 'Tạo hoá đơn phòng',
+  UPDATE_BILL: 'Sửa khoản cộng, trừ hoá đơn phòng',
+  CANCEL_BILL: 'Huỷ hoá đơn phòng',
   ASSIGN_PROPERTY: 'Giao khu',
   UNASSIGN_PROPERTY: 'Bỏ giao khu',
 }
@@ -306,6 +309,17 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     serviceFees: { label: 'Phí dịch vụ', emptyLabel: 'Không có' },
     electricityReading: { label: 'Điện lúc vào', format: formatDecimal },
     waterReading: { label: 'Nước lúc vào', emptyLabel: 'Không có', format: formatDecimal },
+  },
+  bills: {
+    code: { label: 'Mã hoá đơn' },
+    roomCode: { label: 'Phòng' },
+    period: { label: 'Tháng' },
+    electricityReading: { label: 'Số điện', format: formatDecimal },
+    waterReading: { label: 'Số nước', emptyLabel: 'Không chốt', format: formatDecimal },
+    totalAmount: moneyField('Tổng tiền'),
+    adjustments: { label: 'Khoản cộng, trừ', emptyLabel: 'Không có' },
+    status: documentStatus,
+    cancelReason,
   },
   service_fees: {
     id: hiddenField,

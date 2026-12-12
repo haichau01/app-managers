@@ -159,6 +159,17 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_OCCUPANT_COUNT: 'Số người từ 1 đến 99, không ít hơn số khách đã ghi tên ở phòng',
   INVALID_VEHICLE_COUNT: 'Số xe từ 0 đến 99',
   INVALID_METER_READING: 'Chỉ số từ 0 đến 9.999.999,9, tối đa 1 số lẻ',
+  INVALID_BILLING_PERIOD: 'Chọn tháng làm hoá đơn, không chọn tháng ở tương lai',
+  METER_READING_DECREASED: 'Có phòng số mới nhỏ hơn số cũ. Sửa lại số, hoặc ghi thay đồng hồ',
+  METER_READING_LOCKED:
+    'Có phòng đã có hoá đơn tháng này hoặc đã chốt tháng sau, không đổi chỉ số được. Xem lại bảng rồi lưu lại',
+  LEASE_ALREADY_BILLED:
+    'Hợp đồng đã có hoá đơn, không đổi được ngày vào và chỉ số lúc vào. Muốn sửa thì huỷ hoá đơn trước',
+  BILL_NOT_FOUND: 'Không tìm thấy hoá đơn này trong khu',
+  BILL_ALREADY_CANCELLED: 'Hoá đơn này đã được huỷ',
+  INVALID_BILL_ADJUSTMENT:
+    'Mỗi khoản cần nội dung tối đa 100 ký tự và số tiền từ 1 đến 999.999.999đ',
+  NEGATIVE_BILL_TOTAL: 'Khoản trừ lớn hơn tổng các khoản khác. Tổng hoá đơn không được âm',
   DEPOSIT_EXCEEDED: 'Tiền cọc đang giữ không được quá tiền cọc ghi ở hợp đồng',
   SERVICE_FEE_NOT_FOUND: 'Không tìm thấy phí dịch vụ này',
   INVALID_CHOICE: 'Lựa chọn không hợp lệ. Tải lại trang rồi chọn lại',

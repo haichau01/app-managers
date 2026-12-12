@@ -16,6 +16,15 @@ export const rentalPaths = {
     `${propertyRoot(propertyId)}/rooms/${String(roomId)}`,
   tenant: (propertyId: number, roomId: number, tenantId: number) =>
     `${propertyRoot(propertyId)}/rooms/${String(roomId)}/tenants/${String(tenantId)}`,
+  /** Chốt chỉ số (PM08). Không ghi tháng thì là tháng này. */
+  meterSheet: (propertyId: number, period?: string) =>
+    `${propertyRoot(propertyId)}/meter-readings${period === undefined ? '' : `/${period}`}`,
+  /** Hoá đơn tháng (PM09). */
+  bills: (propertyId: number, period?: string) =>
+    `${propertyRoot(propertyId)}/bills${period === undefined ? '' : `?period=${period}`}`,
+  /** Chi tiết hoá đơn (PM10). */
+  bill: (propertyId: number, billId: number) =>
+    `${propertyRoot(propertyId)}/bills/${String(billId)}`,
   /** Sổ quỹ khu (PM12). */
   cashbook: (propertyId: number) => `${propertyRoot(propertyId)}/cashbook`,
   newFundEntry: (propertyId: number) => `${propertyRoot(propertyId)}/cashbook/new`,

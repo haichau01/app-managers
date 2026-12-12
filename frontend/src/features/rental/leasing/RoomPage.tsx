@@ -8,7 +8,9 @@ import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
-import type { Lease, RoomDetail } from '../rentalApi'
+import { formatPeriod } from '../billing/billingPeriod'
+import { formatWaterReading } from '../billing/readingText'
+import type { Lease, LeaseBill, RoomDetail } from '../rentalApi'
 import { ElectricityIcon, WaterIcon } from '../rentalIcons'
 import { roomStatusLabels } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
@@ -18,7 +20,7 @@ import { formatDayMonth } from './leaseDates'
 import './leasing.css'
 import { maskPhone, occupancyOf } from './tenantLabels'
 
-/** PM03: hợp đồng, khách, chỉ số gần nhất của một phòng. Hoá đơn, thu tiền, trả phòng có ở các bước sau. */
+/** PM03: hợp đồng, khách, chỉ số gần nhất, hoá đơn của một phòng. Thu tiền, trả phòng có ở các bước sau. */
 export function RoomPage() {
   const { property } = usePropertyScope()
   const { roomId = '' } = useParams()
@@ -189,6 +191,9 @@ function LeaseSections({ lease }: { lease: Lease }) {
             <p className="room-reading">
               {formatDecimal(reading.electricityReading)} <span className="note">kWh</span>
             </p>
+            {reading.electricityUsage !== null && (
+              <p className="note">+{formatDecimal(reading.electricityUsage)} kWh</p>
+            )}
           </div>
           {reading.waterReading !== null && (
             <div>
@@ -197,13 +202,63 @@ function LeaseSections({ lease }: { lease: Lease }) {
                 Nước
               </p>
               <p className="room-reading">
-                {formatDecimal(reading.waterReading)} <span className="note">m³</span>
+                {formatWaterReading(reading.waterReading)} <span className="note">m³</span>
               </p>
+              {reading.waterUsage !== null && (
+                <p className="note">+{formatWaterReading(reading.waterUsage)} m³</p>
+              )}
             </div>
           )}
         </div>
       </section>
+      {lease.bills.length > 0 && <LeaseBills bills={lease.bills} />}
     </div>
+  )
+}
+
+function LeaseBills({ bills }: { bills: readonly LeaseBill[] }) {
+  const { property } = usePropertyScope()
+  const isDesktop = useIsDesktop()
+
+  return (
+    <section className="room-section room-section-bills">
+      <h2>Hoá đơn</h2>
+      {isDesktop ? (
+        <table className="rental-table">
+          <thead>
+            <tr>
+              <th>Tháng</th>
+              <th>Mã</th>
+              <th className="rental-number-cell">Tổng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bills.map((bill) => (
+              <tr key={bill.id}>
+                <td>
+                  <Link className="rental-table-link" to={rentalPaths.bill(property.id, bill.id)}>
+                    {formatPeriod(bill.period)}
+                  </Link>
+                </td>
+                <td className="rental-muted">{bill.code}</td>
+                <td className="rental-number-cell">{formatMoney(bill.totalAmount)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <ul className="rental-rows">
+          {bills.map((bill) => (
+            <li key={bill.id}>
+              <Link className="rental-row bill-row" to={rentalPaths.bill(property.id, bill.id)}>
+                <span className="rental-row-text">Tháng {formatPeriod(bill.period)}</span>
+                <span className="bill-row-amount">{formatMoney(bill.totalAmount)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 

@@ -138,11 +138,115 @@ export interface Lease {
   readonly occupantCount: number
   readonly vehicleCount: number
   readonly serviceFees: readonly { readonly id: number; readonly name: string }[]
-  readonly latestReading: {
-    readonly readOn: string
-    readonly electricityReading: string
-    readonly waterReading: string | null
+  /** Chỉ số lúc vào, sửa được cùng hợp đồng khi chưa có hoá đơn. */
+  readonly moveInReading: ReadingNumbers
+  readonly latestReading: ReadingNumbers & {
+    /** Tiêu thụ so với lần chốt trước; null khi là lần chốt lúc nhận phòng. */
+    readonly electricityUsage: string | null
+    readonly waterUsage: string | null
   }
+  /** Hoá đơn chưa huỷ, mới nhất trước. Có hoá đơn thì không sửa được ngày vào, chỉ số lúc vào. */
+  readonly bills: readonly LeaseBill[]
+}
+
+/** Một lần chốt; số lẻ đi dạng chuỗi (K5). */
+export interface ReadingNumbers {
+  readonly readOn: string
+  readonly electricityReading: string
+  /** null khi khu không tính nước theo khối. */
+  readonly waterReading: string | null
+}
+
+export interface LeaseBill {
+  readonly id: number
+  readonly code: string
+  /** Dạng 2026-12. */
+  readonly period: string
+  readonly totalAmount: number
+}
+
+/** Số của một đồng hồ; `oldMeterFinal`, `newMeterStart` chỉ có khi thay đồng hồ trong kỳ. */
+export interface MeterNumbers {
+  readonly reading: string
+  readonly oldMeterFinal: string | null
+  readonly newMeterStart: string | null
+}
+
+/** Một phòng đang thuê trong bảng chốt chỉ số (PM08). */
+export interface MeterSheetRow {
+  readonly leaseId: number
+  readonly roomId: number
+  readonly roomCode: string
+  readonly mainTenantName: string
+  readonly previous: ReadingNumbers
+  /** null khi kỳ này chưa chốt. */
+  readonly current: {
+    readonly electricity: MeterNumbers
+    readonly water: MeterNumbers | null
+  } | null
+  /** Hoá đơn chưa huỷ của kỳ; null khi chưa có. */
+  readonly billId: number | null
+  /** Không đổi số được: đã có hoá đơn, hoặc đã chốt kỳ sau. */
+  readonly isLocked: boolean
+}
+
+export interface MeterSheet {
+  readonly period: string
+  readonly electricityPrice: number
+  readonly waterPricing: WaterPricing
+  readonly waterPrice: number
+  readonly rows: readonly MeterSheetRow[]
+}
+
+export interface LeaseReadingInput {
+  readonly leaseId: number
+  readonly electricity: MeterNumbers
+  /** null khi khu không tính nước theo khối. */
+  readonly water: MeterNumbers | null
+}
+
+export interface BillListItem {
+  readonly id: number
+  readonly code: string
+  readonly roomCode: string
+  readonly mainTenantName: string
+  readonly totalAmount: number
+  readonly status: 'ACTIVE' | 'CANCELLED'
+  readonly createdAt: string
+}
+
+export type BillAdjustmentKind = 'ADDITION' | 'DEDUCTION'
+
+export interface BillLine {
+  readonly kind: 'RENT' | 'ELECTRICITY' | 'WATER' | 'SERVICE' | BillAdjustmentKind
+  readonly description: string
+  /** Ba ô này trống với khoản cộng, khoản trừ. */
+  readonly quantity: string | null
+  readonly unit: 'DAY' | 'KILOWATT_HOUR' | 'CUBIC_METER' | 'PERSON' | 'VEHICLE' | 'ROOM' | null
+  readonly unitPrice: number | null
+  /** Luôn không âm, kể cả khoản trừ. */
+  readonly lineAmount: number
+  /** Bốn số của đồng hồ, chỉ có ở dòng điện và nước theo khối. */
+  readonly previousReading: string | null
+  readonly currentReading: string | null
+  readonly oldMeterFinal: string | null
+  readonly newMeterStart: string | null
+}
+
+export interface BillDetail extends BillListItem {
+  readonly period: string
+  readonly roomId: number
+  readonly lines: readonly BillLine[]
+  readonly createdByName: string
+  readonly cancelReason: string | null
+  readonly cancelledByName: string | null
+  readonly cancelledAt: string | null
+}
+
+export interface BillAdjustmentInput {
+  readonly kind: BillAdjustmentKind
+  readonly description: string
+  readonly amount: number
 }
 
 export interface DepositReceipt {
@@ -300,6 +404,8 @@ const tenantPath = (propertyId: number, tenantId: number) =>
   `${propertyPath(propertyId)}/tenants/${String(tenantId)}`
 const leasePath = (propertyId: number, leaseId: number) =>
   `${propertyPath(propertyId)}/leases/${String(leaseId)}`
+const billPath = (propertyId: number, billId: number) =>
+  `${propertyPath(propertyId)}/bills/${String(billId)}`
 const adminPropertyPath = (propertyId: number) =>
   `/api/rental/admin/properties/${String(propertyId)}`
 const managerPath = (userId: number) => `/api/rental/admin/managers/${String(userId)}`
@@ -402,6 +508,51 @@ export const rentalApi = {
   async removeOccupant(propertyId: number, leaseId: number, tenantId: number): Promise<void> {
     const path = `${leasePath(propertyId, leaseId)}/occupants/${String(tenantId)}`
     await httpClient.delete<undefined>(path)
+  },
+
+  getMeterSheet(propertyId: number, period: string, signal?: AbortSignal): Promise<MeterSheet> {
+    return httpClient.get<MeterSheet>(
+      `${propertyPath(propertyId)}/meter-sheet?period=${period}`,
+      signal,
+    )
+  },
+
+  /** Lưu chỉ số và tạo hoá đơn cho đúng các hợp đồng gửi lên; gửi lại cùng số thì không tạo thêm. */
+  createBills(
+    propertyId: number,
+    period: string,
+    readings: readonly LeaseReadingInput[],
+  ): Promise<readonly { readonly id: number; readonly code: string }[]> {
+    return httpClient.post(`${propertyPath(propertyId)}/bills`, { period, readings })
+  },
+
+  listBills(
+    propertyId: number,
+    period: string,
+    signal?: AbortSignal,
+  ): Promise<readonly BillListItem[]> {
+    return httpClient.get<readonly BillListItem[]>(
+      `${propertyPath(propertyId)}/bills?period=${period}`,
+      signal,
+    )
+  },
+
+  getBill(propertyId: number, billId: string, signal?: AbortSignal): Promise<BillDetail> {
+    const path = `${propertyPath(propertyId)}/bills/${encodeURIComponent(billId)}`
+    return httpClient.get<BillDetail>(path, signal)
+  },
+
+  /** @param adjustments Toàn bộ khoản cộng, khoản trừ; khoản không có trong danh sách thì bị bỏ. */
+  async setBillAdjustments(
+    propertyId: number,
+    billId: number,
+    adjustments: readonly BillAdjustmentInput[],
+  ): Promise<void> {
+    await httpClient.put<undefined>(`${billPath(propertyId, billId)}/adjustments`, { adjustments })
+  },
+
+  async cancelBill(propertyId: number, billId: number, reason: string): Promise<void> {
+    await httpClient.post<undefined>(`${billPath(propertyId, billId)}/cancel`, { reason })
   },
 
   listServiceFees(propertyId: number, signal?: AbortSignal): Promise<readonly ServiceFee[]> {

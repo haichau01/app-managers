@@ -9,6 +9,9 @@ import { PropertiesPage } from './admin/PropertiesPage'
 import { PropertyCreatePage } from './admin/PropertyCreatePage'
 import { RentalAdminLayout, RentalAdminScope } from './admin/RentalAdminLayout'
 import { RentalLogsPage } from './admin/RentalLogsPage'
+import { BillPage } from './billing/BillPage'
+import { BillsPage } from './billing/BillsPage'
+import { MeterSheetPage } from './billing/MeterSheetPage'
 import { CashbookPage } from './cashbook/CashbookPage'
 import { FundEntryDetailPage } from './cashbook/FundEntryDetailPage'
 import { FundsPage } from './cashbook/FundsPage'
@@ -44,6 +47,9 @@ export const rentalRoutes: RouteObject[] = [
       { path: 'rooms/:roomId/lease/edit', element: <LeaseEditPage /> },
       { path: 'rooms/:roomId/tenants/new', element: <CoOccupantCreatePage /> },
       { path: 'rooms/:roomId/tenants/:tenantId', element: <TenantPage /> },
+      { path: 'meter-readings/:period?', element: <MeterSheetPage /> },
+      { path: 'bills', element: <BillsPage /> },
+      { path: 'bills/:billId', element: <BillPage /> },
       { path: 'cashbook', element: <CashbookPage /> },
       { path: 'cashbook/new', element: <NewFundEntryPage /> },
       { path: 'cashbook/:fundEntryId', element: <FundEntryDetailPage /> },

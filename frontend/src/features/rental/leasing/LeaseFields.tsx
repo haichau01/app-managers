@@ -16,6 +16,8 @@ interface LeaseFieldsProps {
   /** Khu tính nước theo khối thì mới cần số nước lúc vào. */
   isWaterMetered: boolean
   maxOccupants: number
+  /** Đã có hoá đơn thì khoá ngày vào và chỉ số lúc vào, vì hoá đơn tính từ các số này. */
+  isBilled?: boolean
 }
 
 const digitsOnly = (text: string) => text.replace(/\D/g, '')
@@ -29,6 +31,7 @@ export function LeaseFields({
   serviceFees,
   isWaterMetered,
   maxOccupants,
+  isBilled = false,
 }: LeaseFieldsProps) {
   const fieldProps = (field: LeaseField) => ({
     id: `lease-${field}`,
@@ -47,6 +50,7 @@ export function LeaseFields({
           {...fieldProps('startDate')}
           label="Ngày vào"
           type="date"
+          isDisabled={isBilled}
           onChange={(startDate) => {
             onChange(withStartDate(values, startDate))
           }}
@@ -87,6 +91,7 @@ export function LeaseFields({
         <LeaseInputField
           {...fieldProps('electricityReading')}
           label="Điện lúc vào"
+          isDisabled={isBilled}
           inputMode="decimal"
           unit="kWh"
         />
@@ -94,11 +99,18 @@ export function LeaseFields({
           <LeaseInputField
             {...fieldProps('waterReading')}
             label="Nước lúc vào"
+            isDisabled={isBilled}
             inputMode="decimal"
             unit="m³"
           />
         )}
       </div>
+      {isBilled && (
+        <p className="note">
+          Đã có hoá đơn nên không sửa được ngày vào và chỉ số lúc vào. Muốn sửa thì huỷ hoá đơn
+          trước.
+        </p>
+      )}
       {serviceFees.length > 0 && (
         <fieldset className="rental-choices">
           <legend className="field-label">Phí dịch vụ áp dụng</legend>
@@ -139,6 +151,7 @@ interface LeaseInputFieldProps extends FieldProps {
   maxLength?: number
   hint?: string
   unit?: string
+  isDisabled?: boolean
   /** Bỏ chữ không nhận ngay khi gõ. */
   clean?: (text: string) => string
   Field?: typeof RequiredField | typeof OptionalField
@@ -156,6 +169,7 @@ function LeaseInputField({
   maxLength,
   hint,
   unit,
+  isDisabled = false,
   clean = (text) => text,
   Field = RequiredField,
 }: LeaseInputFieldProps) {
@@ -171,6 +185,7 @@ function LeaseInputField({
             inputMode={inputMode}
             maxLength={maxLength}
             autoComplete="off"
+            disabled={isDisabled}
             value={value}
             aria-describedby={describedBy}
             aria-required={Field === RequiredField}

@@ -3,7 +3,7 @@ import { useSession } from '../features/auth/session'
 import { canManageCarWash } from '../features/auth/userRole'
 import { PropertyPicker } from '../features/rental/properties/PropertyPicker'
 import { useOpenPropertyId } from '../features/rental/properties/usePropertyScope'
-import { PropertyIcon } from '../features/rental/rentalIcons'
+import { BillIcon, ElectricityIcon, PropertyIcon } from '../features/rental/rentalIcons'
 import { rentalPath, rentalPaths } from '../features/rental/rentalPaths'
 import { useRentalAccess } from '../features/rental/useRental'
 import { roleLabels } from '../features/settings/users/userLabels'
@@ -23,12 +23,15 @@ const moreItem: MenuItem = {
   icon: <NavIcon path={menuPages.more.path} />,
 }
 
-/** Khung phòng trọ (mục 17.7): menu chỉ có mục đã làm; Tổng quan, Hoá đơn thêm khi có màn. */
+/** Khung phòng trọ (mục 17.7): menu chỉ có mục đã làm; Tổng quan, Báo cáo thêm khi có màn. */
 export function RentalLayout() {
   const { user } = useSession()
   const propertyItems = usePropertyItems()
-  const { settingsItem, adminItem } = useManagementItems()
-  const desktopItems = settingsItem ? [...propertyItems, settingsItem] : propertyItems
+  const { meterSheetItem, settingsItem, adminItem } = useManagementItems()
+  const [roomsItem, ...otherItems] = propertyItems
+  const desktopItems = [roomsItem, meterSheetItem, ...otherItems, settingsItem].filter(
+    (item) => item !== undefined,
+  )
 
   return (
     <div className="app-layout">
@@ -96,11 +99,12 @@ function RentalMenuLinks({ items }: { items: readonly MenuItem[] }) {
   )
 }
 
-/** Trang "Thêm" trên điện thoại: quản trị, sang rửa xe, tài khoản. */
+/** Trang "Thêm" trên điện thoại: chốt chỉ số, quản trị, sang rửa xe, tài khoản. */
 export function RentalMorePage() {
   const { user } = useSession()
-  const { settingsItem, adminItem } = useManagementItems()
+  const { meterSheetItem, settingsItem, adminItem } = useManagementItems()
   const items = [
+    meterSheetItem && { ...meterSheetItem, label: 'Chốt chỉ số' },
     settingsItem,
     adminItem,
     canManageCarWash(user.role) ? carWashItem : undefined,
@@ -125,14 +129,28 @@ function usePropertyItems(): readonly MenuItem[] {
   }
   return [
     { path: rentalPaths.rooms(propertyId), label: 'Phòng', icon: <RoomsIcon /> },
+    { path: rentalPaths.bills(propertyId), label: 'Hoá đơn', icon: <BillIcon /> },
     { path: rentalPaths.cashbook(propertyId), label: 'Sổ quỹ', icon: <CashbookIcon /> },
   ]
 }
 
-function useManagementItems(): { settingsItem?: MenuItem; adminItem?: MenuItem } {
+function useManagementItems(): {
+  meterSheetItem?: MenuItem
+  settingsItem?: MenuItem
+  adminItem?: MenuItem
+} {
   const propertyId = useCurrentPropertyId()
   const { data: access } = useRentalAccess()
   return {
+    // Mỗi tháng làm một lần nên điện thoại để ở trang Thêm, nhường chỗ ở menu dưới
+    meterSheetItem:
+      propertyId === undefined
+        ? undefined
+        : {
+            path: rentalPaths.meterSheet(propertyId),
+            label: 'Chỉ số',
+            icon: <ElectricityIcon />,
+          },
     settingsItem:
       propertyId === undefined
         ? undefined

@@ -1,0 +1,356 @@
+/* PM08 Chốt chỉ số, PM09, PM10 Hoá đơn tháng */
+
+/* --- Chọn tháng --- */
+.text-input.month-select {
+  width: auto;
+  margin-right: -0.5rem;
+  padding-inline: 0.5rem 1.75rem;
+  background-position: right 0.5rem center;
+  border-color: transparent;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.month-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.month-steps .filter-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.month-current {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* --- PM08 --- */
+.rental-header-actions .rental-submit {
+  max-width: 28rem;
+}
+
+.meter-progress {
+  overflow: hidden;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: #e4e8ec;
+}
+
+.meter-progress > div {
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.text-input.meter-input {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+.meter-input[readonly] {
+  border-color: transparent;
+  background: var(--color-page);
+}
+
+.meter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Thẻ đang nhập có viền xanh */
+.meter-card:has(.meter-input:not([readonly]):focus) {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.meter-card-header,
+.meter-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.meter-card :is(h2, p) {
+  margin: 0;
+}
+
+.meter-card h2 {
+  font-size: 1.0625rem;
+}
+
+.meter-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 37%);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Chữ phóng to không đủ chỗ thì số cũ xuống dưới tên đồng hồ, không bẻ đôi số */
+.meter-before {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+}
+
+.meter-name {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 4rem;
+}
+
+.meter-name svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.meter-previous b {
+  color: var(--color-text);
+}
+
+.meter-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.meter-problem p {
+  flex: 1 1 8rem;
+  margin: 0;
+}
+
+.meter-replacement p {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+
+.meter-replacement-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.meter-replacement-inputs > label {
+  flex: 1 1 8rem;
+}
+
+.meter-submit {
+  background: var(--color-page);
+}
+
+@media (min-width: 1200px) {
+  .meter-input-column {
+    width: 9.5rem;
+  }
+
+  .meter-table tbody + tbody {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .meter-table tbody tr {
+    border-top: none;
+  }
+
+  .meter-row-wrong {
+    background: #fff7f6;
+  }
+
+  .meter-details > td > div + div {
+    margin-top: 0.5rem;
+  }
+
+  .meter-details .meter-problem {
+    justify-content: flex-start;
+  }
+
+  .meter-details .meter-problem p {
+    flex: 0 1 auto;
+  }
+
+  .meter-replacement-inputs > label {
+    flex: 0 1 12rem;
+  }
+}
+
+/* --- PM09 --- */
+.bill-summary p {
+  margin: 0;
+}
+
+.bill-summary-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.bill-row-amount {
+  flex-shrink: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bill-cancelled {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.bill-created {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding-block: 0.25rem;
+}
+
+.bill-created p {
+  flex: 1 1 10rem;
+  margin: 0;
+}
+
+@media (max-width: 1199.98px) {
+  .bill-row {
+    flex-wrap: wrap;
+  }
+
+  .bill-row > .rental-row-text {
+    flex-basis: 7rem;
+  }
+
+  .bill-row > .bill-row-amount {
+    margin-left: auto;
+  }
+}
+
+.bill-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.bill-filters {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.bill-chosen {
+  background: var(--color-primary-soft);
+}
+
+/* Bấm đâu trên hàng cũng chọn được hoá đơn */
+.bill-columns .rental-table tbody tr {
+  position: relative;
+}
+
+.bill-choose {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bill-choose::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.bill-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bill-panel-header :is(h2, p) {
+  margin: 0;
+}
+
+/* --- PM10 --- */
+.bill-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bill-view p {
+  margin: 0;
+}
+
+.rental-lines.bill-lines dt {
+  color: var(--color-text);
+}
+
+.bill-lines dt .note {
+  display: block;
+}
+
+.bill-lines dd {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.bill-lines .bill-total :is(dt, dd) {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.bill-page .bill-lines {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.bill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.bill-actions > .button {
+  flex: 1 1 auto;
+}
+
+.button.bill-cancel {
+  color: var(--color-danger);
+}
+
+.bill-adjustment {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.bill-adjustment > legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}

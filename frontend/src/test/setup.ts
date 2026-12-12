@@ -1,7 +1,10 @@
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
 // Thêm các phép so như toBeInTheDocument() cho Vitest
 import '@testing-library/jest-dom/vitest'
+
+// Test đầu của mỗi file phải nạp cả app; chạy song song nhiều file thì có lúc quá 1 giây mặc định
+configure({ asyncUtilTimeout: 3000 })
 
 // Testing Library chỉ tự dọn khi Vitest bật globals; dọn tay để mỗi test bắt đầu với trang trống
 afterEach(() => {
