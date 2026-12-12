@@ -20,7 +20,7 @@ export function RentalStartPage() {
       {(access) => {
         const firstProperty = access.properties[0]
         if (firstProperty) {
-          return <Navigate to={rentalPaths.rooms(firstProperty.id)} replace />
+          return <Navigate to={rentalPaths.overview(firstProperty.id)} replace />
         }
         if (access.isSuperAdmin) {
           return <Navigate to={rentalPaths.admin} replace />

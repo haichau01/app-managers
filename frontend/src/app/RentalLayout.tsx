@@ -23,15 +23,18 @@ const moreItem: MenuItem = {
   icon: <NavIcon path={menuPages.more.path} />,
 }
 
-/** Khung phòng trọ (mục 17.7): menu chỉ có mục đã làm; Tổng quan, Báo cáo thêm khi có màn. */
+/** Khung phòng trọ (mục 17.7). */
 export function RentalLayout() {
   const { user } = useSession()
   const propertyItems = usePropertyItems()
-  const { meterSheetItem, settingsItem, adminItem } = useManagementItems()
-  const [roomsItem, ...otherItems] = propertyItems
-  const desktopItems = [roomsItem, meterSheetItem, ...otherItems, settingsItem].filter(
-    (item) => item !== undefined,
-  )
+  const { meterSheetItem, reportItem, settingsItem, adminItem } = useManagementItems()
+  const desktopItems = [
+    ...propertyItems.slice(0, 2),
+    meterSheetItem,
+    ...propertyItems.slice(2),
+    reportItem,
+    settingsItem,
+  ].filter((item) => item !== undefined)
 
   return (
     <div className="app-layout">
@@ -99,12 +102,13 @@ function RentalMenuLinks({ items }: { items: readonly MenuItem[] }) {
   )
 }
 
-/** Trang "Thêm" trên điện thoại: chốt chỉ số, quản trị, sang rửa xe, tài khoản. */
+/** Trang "Thêm" trên điện thoại: chốt chỉ số, báo cáo, quản trị, sang rửa xe, tài khoản. */
 export function RentalMorePage() {
   const { user } = useSession()
-  const { meterSheetItem, settingsItem, adminItem } = useManagementItems()
+  const { meterSheetItem, reportItem, settingsItem, adminItem } = useManagementItems()
   const items = [
     meterSheetItem && { ...meterSheetItem, label: 'Chốt chỉ số' },
+    reportItem,
     settingsItem,
     adminItem,
     canManageCarWash(user.role) ? carWashItem : undefined,
@@ -128,6 +132,11 @@ function usePropertyItems(): readonly MenuItem[] {
     return [{ path: rentalPath, label: 'Phòng', icon: <RoomsIcon /> }]
   }
   return [
+    {
+      path: rentalPaths.overview(propertyId),
+      label: appPages.overview.title,
+      icon: <NavIcon path={appPages.overview.path} />,
+    },
     { path: rentalPaths.rooms(propertyId), label: 'Phòng', icon: <RoomsIcon /> },
     { path: rentalPaths.bills(propertyId), label: 'Hoá đơn', icon: <BillIcon /> },
     { path: rentalPaths.cashbook(propertyId), label: 'Sổ quỹ', icon: <CashbookIcon /> },
@@ -136,6 +145,7 @@ function usePropertyItems(): readonly MenuItem[] {
 
 function useManagementItems(): {
   meterSheetItem?: MenuItem
+  reportItem?: MenuItem
   settingsItem?: MenuItem
   adminItem?: MenuItem
 } {
@@ -150,6 +160,14 @@ function useManagementItems(): {
             path: rentalPaths.meterSheet(propertyId),
             label: 'Chỉ số',
             icon: <ElectricityIcon />,
+          },
+    reportItem:
+      propertyId === undefined
+        ? undefined
+        : {
+            path: rentalPaths.report(propertyId),
+            label: appPages.reports.title,
+            icon: <NavIcon path={appPages.reports.path} />,
           },
     settingsItem:
       propertyId === undefined

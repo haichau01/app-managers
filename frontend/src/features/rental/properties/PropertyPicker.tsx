@@ -43,6 +43,10 @@ export function PropertyPicker({ id }: { id: string }) {
 
 function sectionPathOf(section: string | undefined, propertyId: number): string {
   switch (section) {
+    case 'overview':
+      return rentalPaths.overview(propertyId)
+    case 'report':
+      return rentalPaths.report(propertyId)
     case 'settings':
       return rentalPaths.propertySettings(propertyId)
     case 'cashbook':

@@ -66,6 +66,62 @@ export interface RoomLeaseSummary {
   readonly debtAmount: number
 }
 
+/** Doanh thu theo khoản; `other` là khoản cộng trừ khoản trừ, có thể âm. */
+export interface RevenueBreakdown {
+  readonly rent: number
+  readonly electricity: number
+  readonly water: number
+  readonly service: number
+  readonly other: number
+  readonly total: number
+}
+
+/** Số của một khu trong một tháng (PM13). */
+export interface PropertyReport {
+  readonly propertyId: number
+  readonly propertyName: string
+  readonly revenue: RevenueBreakdown
+  readonly billCount: number
+  /** Tiền phòng đã thu và phần trừ cọc, theo ngày thu trong tháng. */
+  readonly receivedAmount: number
+  /** Còn nợ tới lúc xem của các hoá đơn kỳ này. */
+  readonly debtAmount: number
+  readonly expenseAmount: number
+  /** Cọc đang giữ lúc xem, không theo tháng. */
+  readonly depositHeld: number
+  readonly profit: number
+}
+
+export interface AllPropertiesReport {
+  readonly period: string
+  readonly properties: readonly PropertyReport[]
+}
+
+/** Tổng quan khu trong tháng này và việc cần làm (PM01). */
+export interface PropertyOverview {
+  readonly period: string
+  readonly report: PropertyReport
+  readonly occupiedRoomCount: number
+  /** Không tính phòng đang sửa. */
+  readonly rentableRoomCount: number
+  readonly fundBalance: number
+  readonly unreadRoomCount: number
+  /** null là ngày cuối tháng. */
+  readonly billingDay: number | null
+  /** Phòng có hoá đơn còn nợ ở bất kỳ tháng nào, cả nợ của khách đã trả phòng. */
+  readonly indebtedRooms: readonly {
+    readonly roomId: number
+    readonly roomCode: string
+    readonly debtAmount: number
+  }[]
+  readonly expiringLeases: readonly {
+    readonly roomId: number
+    readonly roomCode: string
+    readonly endDate: string
+  }[]
+  readonly vacantRooms: readonly { readonly roomId: number; readonly roomCode: string }[]
+}
+
 export interface RoomListItem extends Room {
   readonly lease: RoomLeaseSummary | null
 }
@@ -644,6 +700,17 @@ export const rentalApi = {
     await httpClient.post<undefined>(`${billPath(propertyId, billId)}/cancel`, { reason })
   },
 
+  getOverview(propertyId: number, signal?: AbortSignal): Promise<PropertyOverview> {
+    return httpClient.get<PropertyOverview>(`${propertyPath(propertyId)}/overview`, signal)
+  },
+
+  getReport(propertyId: number, period: string, signal?: AbortSignal): Promise<PropertyReport> {
+    return httpClient.get<PropertyReport>(
+      `${propertyPath(propertyId)}/report?period=${period}`,
+      signal,
+    )
+  },
+
   listServiceFees(propertyId: number, signal?: AbortSignal): Promise<readonly ServiceFee[]> {
     return httpClient.get<readonly ServiceFee[]>(`${propertyPath(propertyId)}/service-fees`, signal)
   },
@@ -722,6 +789,10 @@ export const rentalApi = {
   },
 
   // Quản trị phòng trọ (PM14): chỉ cấp cao nhất
+
+  getAllPropertiesReport(period: string, signal?: AbortSignal): Promise<AllPropertiesReport> {
+    return httpClient.get<AllPropertiesReport>(`/api/rental/admin/report?period=${period}`, signal)
+  },
 
   listProperties(signal?: AbortSignal): Promise<readonly PropertySummary[]> {
     return httpClient.get<readonly PropertySummary[]>('/api/rental/admin/properties', signal)

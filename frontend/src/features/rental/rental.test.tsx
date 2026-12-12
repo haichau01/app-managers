@@ -100,16 +100,15 @@ afterEach(() => {
 })
 
 describe('vào phòng trọ', () => {
-  it('quản lý khu mở app là vào thẳng phòng của khu mình, không có đường sang rửa xe (PNT09)', async () => {
+  it('quản lý khu mở app là vào thẳng tổng quan của khu mình, không có đường sang rửa xe (PNT09)', async () => {
     fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, managerAccess),
-      'GET /api/rental/properties/1/rooms': () => jsonResponse(200, rooms),
     })
 
     const router = renderApp('PROPERTY_MANAGER', '/orders')
 
-    expect(await screen.findByRole('link', { name: /^Phòng ?101/ })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/rental/properties/1/rooms')
+    expect(await screen.findByRole('heading', { name: 'Tổng quan' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/rental/properties/1/overview')
     expect(screen.queryByRole('link', { name: 'Rửa xe' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Nhà trọ đang xem')).not.toBeInTheDocument()
   })
@@ -174,7 +173,7 @@ describe('vào phòng trọ', () => {
       'GET /api/rental/properties/2/rooms': () => jsonResponse(200, []),
     })
 
-    const router = renderApp('SUPER_ADMIN', '/rental')
+    const router = renderApp('SUPER_ADMIN', '/rental/properties/1/rooms')
     await screen.findByRole('link', { name: /^Phòng ?101/ })
     const pageHeader = screen.getByRole('main')
     fireEvent.change(within(pageHeader).getByLabelText('Nhà trọ đang xem'), {
@@ -224,7 +223,7 @@ describe('phòng (PF01)', () => {
       'GET /api/rental/access': () => jsonResponse(200, managerAccess),
       'GET /api/rental/properties/1/rooms': () => jsonResponse(200, rooms),
     })
-    renderApp('PROPERTY_MANAGER', '/rental')
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Trống 1' }))
 
@@ -295,7 +294,7 @@ describe('khu đang bảo trì (PF21)', () => {
       'GET /api/rental/properties/1/rooms': () => jsonResponse(200, rooms),
       'GET /api/rental/properties/1/rooms/12': () => jsonResponse(200, rooms[1]),
     })
-    renderApp('PROPERTY_MANAGER', '/rental')
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms')
 
     fireEvent.click(await screen.findByRole('link', { name: /^Phòng ?102/ }))
 
@@ -312,7 +311,7 @@ describe('khu đang bảo trì (PF21)', () => {
         jsonResponse(200, { isSuperAdmin: true, properties: [maintainedA] }),
       'GET /api/rental/properties/1/rooms': () => jsonResponse(200, rooms),
     })
-    renderApp('SUPER_ADMIN', '/rental')
+    renderApp('SUPER_ADMIN', '/rental/properties/1/rooms')
 
     expect(await screen.findByRole('link', { name: 'Thêm phòng' })).toBeInTheDocument()
   })

@@ -10,6 +10,13 @@ export const rentalPaths = {
   manager: (userId: number) => `${rentalPath}/admin/managers/${String(userId)}`,
   assignOwner: `${rentalPath}/admin/managers/assign-owner`,
   adminLogs: `${rentalPath}/admin/audit-logs`,
+  /** Báo cáo mọi khu (PM13), chỉ cấp cao nhất. */
+  allReports: (period: string) => `${rentalPath}/admin/report?period=${period}`,
+  /** Tổng quan khu (PM01). */
+  overview: (propertyId: number) => `${propertyRoot(propertyId)}/overview`,
+  /** Báo cáo tháng của khu (PM13). Không ghi tháng thì là tháng này. */
+  report: (propertyId: number, period?: string) =>
+    `${propertyRoot(propertyId)}/report${period === undefined ? '' : `?period=${period}`}`,
   rooms: (propertyId: number) => `${propertyRoot(propertyId)}/rooms`,
   /** Chi tiết phòng (PM03); các trang sửa phòng, hợp đồng, khách nằm dưới đường dẫn này. */
   room: (propertyId: number, roomId: number) =>

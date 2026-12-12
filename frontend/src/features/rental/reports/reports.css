@@ -1,0 +1,141 @@
+/* PM01 Tổng quan, PM13 Báo cáo */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.figures > .figure {
+  padding: 0.75rem;
+}
+
+.figure dd {
+  margin: 0;
+}
+
+.figure-value {
+  font-size: 1.125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.figure-good {
+  color: var(--color-success);
+}
+
+.figure-bad {
+  color: var(--color-danger);
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-debts > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.todo-debts > summary::-webkit-details-marker {
+  display: none;
+}
+
+.todo-debts[open] .rental-chevron {
+  transform: rotate(90deg);
+}
+
+.todo-debts > ul {
+  margin: 0;
+  padding: 0;
+  background: var(--color-page);
+  list-style: none;
+}
+
+.todo-debts > ul > li {
+  border-top: 1px solid var(--color-border);
+}
+
+.todo-debt {
+  color: var(--color-danger);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.all-properties-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.all-properties-summary > p {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.report-lines > dl {
+  margin: 0;
+}
+
+.report-line,
+.report-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.report-lines dd {
+  margin: 0;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-line + .report-line,
+.report-item + .report-line {
+  border-top: 1px solid var(--color-border);
+}
+
+.report-strong,
+.report-total-row {
+  font-weight: 700;
+}
+
+.report-lines .report-item-bar {
+  flex: 1 0 100%;
+}
+
+.share-bar {
+  display: block;
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: var(--color-border);
+}
+
+.share-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.report-share-cell {
+  width: 40%;
+}
+
+.report-share {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.report-share > .note {
+  min-width: 3.5rem;
+  margin: 0;
+  text-align: right;
+}

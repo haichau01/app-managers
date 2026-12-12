@@ -30,6 +30,9 @@ import { PropertySettingsPage } from './properties/PropertySettingsPage'
 import { RoomCreatePage } from './properties/RoomCreatePage'
 import { RoomEditPage } from './properties/RoomEditPage'
 import { RoomsPage } from './properties/RoomsPage'
+import { AllPropertiesReportPage } from './reports/AllPropertiesReportPage'
+import { OverviewPage } from './reports/OverviewPage'
+import { PropertyReportPage } from './reports/PropertyReportPage'
 import { RentalStartPage } from './RentalStartPage'
 import './rental.css'
 
@@ -40,7 +43,9 @@ export const rentalRoutes: RouteObject[] = [
     path: 'properties/:propertyId',
     element: <PropertyScope />,
     children: [
-      { index: true, element: <Navigate to="rooms" replace /> },
+      { index: true, element: <Navigate to="overview" replace /> },
+      { path: 'overview', element: <OverviewPage /> },
+      { path: 'report', element: <PropertyReportPage /> },
       { path: 'rooms', element: <RoomsPage /> },
       { path: 'rooms/new', element: <RoomCreatePage /> },
       { path: 'rooms/:roomId', element: <RoomPage /> },
@@ -80,6 +85,7 @@ export const rentalRoutes: RouteObject[] = [
           { path: 'audit-logs', element: <RentalLogsPage /> },
         ],
       },
+      { path: 'report', element: <AllPropertiesReportPage /> },
       { path: 'properties/new', element: <PropertyCreatePage /> },
       { path: 'managers/new', element: <ManagerCreatePage /> },
       { path: 'managers/assign-owner', element: <AssignOwnerPage /> },
