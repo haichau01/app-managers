@@ -28,6 +28,7 @@ const rooms = [
     status: 'OCCUPIED',
     lease: null,
     currentLease: null,
+    pastLeases: [],
   },
   {
     id: 12,
@@ -38,6 +39,7 @@ const rooms = [
     status: 'VACANT',
     lease: null,
     currentLease: null,
+    pastLeases: [],
   },
 ]
 

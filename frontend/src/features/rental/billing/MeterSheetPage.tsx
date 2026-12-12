@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useRef, useState, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react'
+import { useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate, useParams } from 'react-router'
 import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
@@ -19,6 +19,7 @@ import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useRefreshRental } from '../useRental'
 import { formatPeriod, periodOrCurrent, shortMonth } from './billingPeriod'
 import './billing.css'
+import { goToNextInputOnEnter } from './goToNextInputOnEnter'
 import { MeterCard } from './MeterCard'
 import type { MeterRowProps } from './MeterFields'
 import { MeterTable } from './MeterTable'
@@ -242,21 +243,4 @@ function MeterSheetForm({ sheet }: { sheet: MeterSheet }) {
       )}
     </>
   )
-}
-
-/** Enter (phím Tiếp ở điện thoại) sang ô kế, không gửi form giữa chừng; ô cuối thì đóng bàn phím. */
-function goToNextInputOnEnter(event: KeyboardEvent<HTMLFormElement>) {
-  if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) {
-    return
-  }
-  event.preventDefault()
-  const inputs = [
-    ...event.currentTarget.querySelectorAll<HTMLInputElement>('.meter-input:not([readonly])'),
-  ]
-  const next = inputs[inputs.indexOf(event.target) + 1]
-  if (next) {
-    next.focus()
-  } else {
-    event.target.blur()
-  }
 }

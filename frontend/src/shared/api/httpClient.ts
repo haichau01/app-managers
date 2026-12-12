@@ -18,8 +18,9 @@ export const httpClient = {
   get<TResponse>(path: string, signal?: AbortSignal): Promise<TResponse> {
     return send<TResponse>('GET', path, undefined, signal)
   },
-  post<TResponse>(path: string, body: unknown): Promise<TResponse> {
-    return send<TResponse>('POST', path, body)
+  /** @param signal Chỉ cho lần gửi không ghi gì, ví dụ xem trước quyết toán (PM11). */
+  post<TResponse>(path: string, body: unknown, signal?: AbortSignal): Promise<TResponse> {
+    return send<TResponse>('POST', path, body, signal)
   },
   put<TResponse>(path: string, body: unknown): Promise<TResponse> {
     return send<TResponse>('PUT', path, body)

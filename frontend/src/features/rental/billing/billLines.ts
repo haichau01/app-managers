@@ -12,7 +12,7 @@ export interface BillRow {
 }
 
 /** Các dòng để hiện: phí dịch vụ gộp làm một như bản thiết kế, còn lại mỗi khoản một dòng. */
-export function billRowsOf(bill: BillDetail): readonly BillRow[] {
+export function billRowsOf(bill: Pick<BillDetail, 'lines' | 'period'>): readonly BillRow[] {
   const services = bill.lines.filter((line) => line.kind === 'SERVICE')
   const rowsOf = (...kinds: readonly BillLine['kind'][]) =>
     bill.lines

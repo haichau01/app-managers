@@ -72,6 +72,19 @@ export interface RoomListItem extends Room {
 
 export interface RoomDetail extends Room {
   readonly currentLease: Lease | null
+  /** Các lần thuê đã trả phòng, mới nhất trước. */
+  readonly pastLeases: readonly PastLease[]
+}
+
+export interface PastLease {
+  readonly id: number
+  readonly mainTenantName: string
+  readonly startDate: string
+  readonly moveOutDate: string
+  readonly finalBillId: number
+  readonly debtAmount: number
+  /** Khác 0 khi phiếu chi Trả cọc đã bị huỷ. */
+  readonly depositHeld: number
 }
 
 /** Khách trong danh sách: chỉ biết đã có số, ảnh CCCD chưa, không có số (mục 17.8). */
@@ -243,6 +256,10 @@ export interface BillLine {
 
 export interface BillDetail extends BillListItem {
   readonly leaseId: number
+  /** Hoá đơn cuối lúc trả phòng: chỉ huỷ cùng lần trả phòng. */
+  readonly isFinal: boolean
+  /** Phần trừ cọc, đã nằm trong `paidAmount`. */
+  readonly depositDeducted: number
   /** Nợ các tháng trước, không cộng vào tổng (17.5 quy tắc 13). */
   readonly previousDebt: number
   /** Tổng còn nợ của hợp đồng: số tiền tối đa của một lần thu. */
@@ -267,6 +284,34 @@ export interface LeaseReceipt {
   readonly idempotencyKey: string
   readonly amount: number
   readonly fundId: number
+}
+
+/** Số cuối và khoản bồi thường lúc trả phòng (PM11). */
+export interface MoveOutInput {
+  readonly moveOutDate: string
+  readonly electricity: MeterNumbers
+  /** null khi khu không tính nước theo khối. */
+  readonly water: MeterNumbers | null
+  readonly adjustments: readonly BillAdjustmentInput[]
+}
+
+export interface NewMoveOut extends MoveOutInput {
+  readonly idempotencyKey: string
+  /** Số tiền trả lại khách đang hiện trên màn; máy chủ từ chối nếu đã khác. */
+  readonly refundAmount: number
+  /** null khi không trả lại đồng nào. */
+  readonly refundFundId: number | null
+}
+
+/** Quyết toán máy chủ tính thử, chưa ghi gì. */
+export interface MoveOutPreview {
+  readonly lines: readonly BillLine[]
+  readonly billTotal: number
+  readonly previousDebt: number
+  readonly depositHeld: number
+  readonly depositDeducted: number
+  readonly refundAmount: number
+  readonly remainingDebt: number
 }
 
 export interface RoomInput {
@@ -308,7 +353,7 @@ export interface Fund extends FundInput {
 
 /** Các loại phiếu ghi tay. */
 export type ManualFundEntryKind = 'OTHER_IN' | 'EXPENSE' | 'FUND_TRANSFER'
-export type FundEntryKind = ManualFundEntryKind | 'DEPOSIT_IN' | 'RENT_IN'
+export type FundEntryKind = ManualFundEntryKind | 'DEPOSIT_IN' | 'DEPOSIT_OUT' | 'RENT_IN'
 export type FundDirection = 'IN' | 'OUT'
 
 export interface FundEntryFilter {
@@ -516,6 +561,30 @@ export const rentalApi = {
 
   async collectRent(propertyId: number, leaseId: number, receipt: LeaseReceipt): Promise<void> {
     await httpClient.post<Created>(`${leasePath(propertyId, leaseId)}/rent-receipts`, receipt)
+  },
+
+  previewMoveOut(
+    propertyId: number,
+    leaseId: number,
+    moveOut: MoveOutInput,
+    signal?: AbortSignal,
+  ): Promise<MoveOutPreview> {
+    const path = `${leasePath(propertyId, leaseId)}/move-out/preview`
+    return httpClient.post<MoveOutPreview>(path, moveOut, signal)
+  },
+
+  /** Trả về hoá đơn cuối. */
+  moveOut(
+    propertyId: number,
+    leaseId: number,
+    moveOut: NewMoveOut,
+  ): Promise<{ readonly id: number; readonly code: string }> {
+    return httpClient.post(`${leasePath(propertyId, leaseId)}/move-out`, moveOut)
+  },
+
+  async cancelMoveOut(propertyId: number, leaseId: number, reason: string): Promise<void> {
+    const path = `${leasePath(propertyId, leaseId)}/move-out/cancel`
+    await httpClient.post<undefined>(path, { reason })
   },
 
   /** Người ở cùng không ở phòng nữa; hồ sơ khách vẫn giữ. */

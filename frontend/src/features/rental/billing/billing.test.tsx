@@ -107,6 +107,8 @@ const bill: BillDetail = {
   previousDebt: 0,
   leaseDebt: 3187500,
   leaseId: 9,
+  isFinal: false,
+  depositDeducted: 0,
   status: 'ACTIVE',
   createdAt: '2026-12-31T01:15:00Z',
   createdByName: 'Trần Minh',
@@ -422,6 +424,28 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     expect(await screen.findByText(/Muốn huỷ hoá đơn thì huỷ phiếu thu/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Huỷ hoá đơn' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Thu tiền' })).not.toBeInTheDocument()
+  })
+
+  it('hoá đơn cuối: tách phần trừ cọc, chỉ huỷ cùng lần trả phòng', async () => {
+    fakeApi({
+      ...listApi,
+      [`GET ${api}/bills/71`]: ok({
+        ...bill,
+        isFinal: true,
+        paidAmount: 2600000,
+        depositDeducted: 2500000,
+        debtAmount: 587500,
+      }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+
+    expect(await screen.findByText('Trừ cọc')).toBeInTheDocument()
+    expect(screen.getByText('100.000đ')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Huỷ hoá đơn' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'phòng 101' })).toHaveAttribute(
+      'href',
+      `${page}/rooms/11`,
+    )
   })
 
   it('lọc hoá đơn theo còn nợ, đã thu đủ, đã huỷ', async () => {

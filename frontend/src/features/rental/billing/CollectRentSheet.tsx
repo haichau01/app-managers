@@ -11,7 +11,7 @@ import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { unclearResultMessageOf } from '../leasing/unclearResult'
 import { usePropertyScope } from '../properties/usePropertyScope'
-import { ReceivingFundField } from '../ReceivingFundField'
+import { FundField } from '../FundField'
 import { rentalApi, type Fund } from '../rentalApi'
 import { SubmitArea } from '../RentalFormParts'
 import { useFunds, useRefreshRental } from '../useRental'
@@ -131,7 +131,7 @@ function CollectRentForm({
       </p>
       {fund !== undefined && (
         <>
-          <ReceivingFundField label="Hình thức" funds={funds} fund={fund} onChange={setFund} />
+          <FundField label="Hình thức" funds={funds} fund={fund} onChange={setFund} />
           <p className="note">Tiền vào quỹ {fund.name}.</p>
         </>
       )}

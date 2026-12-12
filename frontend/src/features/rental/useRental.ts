@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { rentalApi } from './rentalApi'
+import { rentalApi, type MoveOutInput } from './rentalApi'
 
 // Mọi dữ liệu phòng trọ nằm dưới một khoá, ghi xong thì làm mới cả nhóm
 const rentalQueryKey = ['rental'] as const
@@ -24,6 +24,13 @@ export const rentalQueryKeys = {
   ],
   bills: (propertyId: number, period: string) => [...rentalQueryKey, 'bills', propertyId, period],
   bill: (propertyId: number, billId: string) => [...rentalQueryKey, 'bill', propertyId, billId],
+  moveOutPreview: (propertyId: number, leaseId: number, moveOut: MoveOutInput | null) => [
+    ...rentalQueryKey,
+    'move-out-preview',
+    propertyId,
+    leaseId,
+    moveOut,
+  ],
   serviceFees: (propertyId: number) => [...rentalQueryKey, 'service-fees', propertyId],
   funds: (propertyId: number) => [...rentalQueryKey, 'funds', propertyId],
   fundEntries: (propertyId: number) => [...rentalQueryKey, 'fund-entries', propertyId],

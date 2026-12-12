@@ -174,6 +174,18 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Mỗi khoản cần nội dung tối đa 100 ký tự và số tiền từ 1 đến 999.999.999đ',
   NEGATIVE_BILL_TOTAL: 'Khoản trừ lớn hơn tổng các khoản khác. Tổng hoá đơn không được âm',
   DEPOSIT_EXCEEDED: 'Tiền cọc đang giữ không được quá tiền cọc ghi ở hợp đồng',
+  INVALID_MOVE_OUT_DATE: 'Ngày trả không được trước ngày vào hoặc ở tương lai',
+  LEASE_ALREADY_ENDED: 'Phòng này đã trả rồi. Mở lại phòng để xem',
+  MOVE_OUT_MONTH_BILLED:
+    'Tháng trả phòng hoặc tháng sau đã có hoá đơn. Huỷ hoá đơn đó trước, rồi trả phòng',
+  MOVE_OUT_AMOUNT_CHANGED: 'Số tiền quyết toán vừa thay đổi. Xem lại số mới rồi bấm lại',
+  MOVE_OUT_ALREADY_CANCELLED:
+    'Lần trả phòng này đã huỷ, hợp đồng đang hiệu lực. Mở lại phòng để xem',
+  DEPOSIT_REFUND_ACTIVE:
+    'Huỷ phiếu chi Trả cọc của phòng này ở Sổ quỹ trước, rồi mới huỷ trả phòng',
+  ROOM_HAS_NEWER_LEASE: 'Phòng đã có hợp đồng mới, không huỷ lần trả phòng này được',
+  DEPOSIT_SETTLED: 'Tiền cọc này đã quyết toán lúc trả phòng. Huỷ trả phòng trước',
+  FINAL_BILL: 'Đây là hoá đơn cuối lúc trả phòng. Mở phòng và bấm Huỷ trả phòng để huỷ cùng lúc',
   SERVICE_FEE_NOT_FOUND: 'Không tìm thấy phí dịch vụ này',
   INVALID_CHOICE: 'Lựa chọn không hợp lệ. Tải lại trang rồi chọn lại',
   ACCOUNT_NOT_ASSIGNABLE: 'Tài khoản này không giao nhà trọ được. Tải lại danh sách rồi chọn lại',

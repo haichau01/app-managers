@@ -1,16 +1,23 @@
 import { RequiredField } from '../../shared/form/RequiredField'
 import type { Fund } from './rentalApi'
 
-interface ReceivingFundFieldProps {
+interface FundFieldProps {
   label: string
   /** Các quỹ đang dùng của khu. */
   funds: readonly Fund[]
   fund: Fund
   onChange: (fund: Fund) => void
+  accountLabel?: string
 }
 
-/** Nhận cọc, thu tiền phòng bằng Tiền mặt hay Chuyển khoản (PM07, PM10). Khu có nhiều tài khoản thì chọn thêm tài khoản nhận. */
-export function ReceivingFundField({ label, funds, fund, onChange }: ReceivingFundFieldProps) {
+/** Nhận cọc, thu tiền phòng, trả cọc bằng Tiền mặt hay Chuyển khoản (PM07, PM10, PM11). Khu có nhiều tài khoản thì chọn thêm tài khoản. */
+export function FundField({
+  label,
+  funds,
+  fund,
+  onChange,
+  accountLabel = 'Tài khoản nhận',
+}: FundFieldProps) {
   const cashFund = funds.find((choice) => choice.kind === 'CASH')
   const bankAccounts = funds.filter((choice) => choice.kind === 'BANK_ACCOUNT')
   const choices = [
@@ -41,10 +48,10 @@ export function ReceivingFundField({ label, funds, fund, onChange }: ReceivingFu
         ))}
       </div>
       {bankAccounts.length === 0 && (
-        <p className="note">Chưa có tài khoản nhận tiền. Thêm ở Quản trị nhà trọ, mục Quỹ.</p>
+        <p className="note">Chưa có tài khoản ngân hàng. Thêm ở Quản trị nhà trọ, mục Quỹ.</p>
       )}
       {fund.kind === 'BANK_ACCOUNT' && bankAccounts.length > 1 && (
-        <RequiredField id="receiving-bank-account" label="Tài khoản nhận">
+        <RequiredField id="receiving-bank-account" label={accountLabel}>
           {(describedBy) => (
             <select
               id="receiving-bank-account"

@@ -19,6 +19,7 @@ import { NewFundEntryPage } from './cashbook/NewFundEntryPage'
 import { CoOccupantCreatePage } from './leasing/CoOccupantCreatePage'
 import { LeaseCreatePage } from './leasing/LeaseCreatePage'
 import { LeaseEditPage } from './leasing/LeaseEditPage'
+import { MoveOutPage } from './leasing/MoveOutPage'
 import { RoomPage } from './leasing/RoomPage'
 import { TenantPage } from './leasing/TenantPage'
 import { PropertyLogsPage } from './properties/PropertyLogsPage'
@@ -45,6 +46,7 @@ export const rentalRoutes: RouteObject[] = [
       { path: 'rooms/:roomId/edit', element: <RoomEditPage /> },
       { path: 'rooms/:roomId/lease/new', element: <LeaseCreatePage /> },
       { path: 'rooms/:roomId/lease/edit', element: <LeaseEditPage /> },
+      { path: 'rooms/:roomId/move-out', element: <MoveOutPage /> },
       { path: 'rooms/:roomId/tenants/new', element: <CoOccupantCreatePage /> },
       { path: 'rooms/:roomId/tenants/:tenantId', element: <TenantPage /> },
       { path: 'meter-readings/:period?', element: <MeterSheetPage /> },

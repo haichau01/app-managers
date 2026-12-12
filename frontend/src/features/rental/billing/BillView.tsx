@@ -15,7 +15,7 @@ import { CollectRentSheet } from './CollectRentSheet'
 
 /** Các khoản của một hoá đơn và việc làm được; dùng cho trang PM10 và khung bên phải ở PM09. */
 export function BillView({ bill }: { bill: BillDetail }) {
-  const { property, canWrite } = usePropertyScope()
+  const { canWrite } = usePropertyScope()
   const [openSheet, setOpenSheet] = useState<'COLLECT' | 'ADJUSTMENTS' | 'CANCEL' | null>(null)
   const isCancelled = bill.status === 'CANCELLED'
   const closeSheet = () => {
@@ -49,9 +49,15 @@ export function BillView({ bill }: { bill: BillDetail }) {
         </div>
         {!isCancelled && (
           <>
+            {bill.depositDeducted > 0 && (
+              <div>
+                <dt>Trừ cọc</dt>
+                <dd>{formatMoney(bill.depositDeducted)}</dd>
+              </div>
+            )}
             <div>
               <dt>Đã thu</dt>
-              <dd>{formatMoney(bill.paidAmount)}</dd>
+              <dd>{formatMoney(bill.paidAmount - bill.depositDeducted)}</dd>
             </div>
             <div className="bill-total">
               <dt>Còn nợ</dt>
@@ -76,7 +82,7 @@ export function BillView({ bill }: { bill: BillDetail }) {
       </p>
       {!isCancelled && canWrite && (
         <div className="bill-actions">
-          {bill.paidAmount === 0 && (
+          {bill.paidAmount === 0 && !bill.isFinal && (
             <button
               type="button"
               className="button bill-cancel"
@@ -109,12 +115,7 @@ export function BillView({ bill }: { bill: BillDetail }) {
           )}
         </div>
       )}
-      {!isCancelled && canWrite && bill.paidAmount > 0 && (
-        <p className="note">
-          Muốn huỷ hoá đơn thì huỷ phiếu thu ở{' '}
-          <Link to={rentalPaths.cashbook(property.id)}>Sổ quỹ</Link> trước.
-        </p>
-      )}
+      {!isCancelled && canWrite && <CancelHint bill={bill} />}
       {openSheet === 'COLLECT' && (
         <CollectRentSheet
           leaseId={bill.leaseId}
@@ -126,6 +127,29 @@ export function BillView({ bill }: { bill: BillDetail }) {
       {openSheet === 'ADJUSTMENTS' && <AdjustmentsSheet bill={bill} onClose={closeSheet} />}
       {openSheet === 'CANCEL' && <CancelBillSheet bill={bill} onClose={closeSheet} />}
     </div>
+  )
+}
+
+/** Vì sao không có nút Huỷ hoá đơn (17.5 quy tắc 15, 20). */
+function CancelHint({ bill }: { bill: BillDetail }) {
+  const { property } = usePropertyScope()
+  if (bill.isFinal || bill.depositDeducted > 0) {
+    return (
+      <p className="note">
+        {bill.isFinal ? 'Đây là hoá đơn cuối lúc trả phòng.' : 'Hoá đơn đã trừ cọc lúc trả phòng.'}{' '}
+        Muốn huỷ thì vào{' '}
+        <Link to={rentalPaths.room(property.id, bill.roomId)}>phòng {bill.roomCode}</Link> bấm Huỷ
+        trả phòng.
+      </p>
+    )
+  }
+  return (
+    bill.paidAmount > 0 && (
+      <p className="note">
+        Muốn huỷ hoá đơn thì huỷ phiếu thu ở{' '}
+        <Link to={rentalPaths.cashbook(property.id)}>Sổ quỹ</Link> trước.
+      </p>
+    )
   )
 }
 

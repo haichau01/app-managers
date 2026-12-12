@@ -1,0 +1,325 @@
+import { keepPreviousData, skipToken, useMutation, useQuery } from '@tanstack/react-query'
+import { useId, useRef, useState, type SubmitEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { ApiError } from '../../../shared/api/ApiError'
+import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
+import { RequiredField } from '../../../shared/form/RequiredField'
+import { useFieldErrors } from '../../../shared/form/useFieldErrors'
+import { vietnamDateOf } from '../../../shared/format/dateTime'
+import { formatMoney } from '../../../shared/format/money'
+import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
+import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
+import {
+  adjustmentErrors,
+  adjustmentFieldsOf,
+  toAdjustmentInputs,
+  type AdjustmentField,
+  type AdjustmentRow,
+} from '../billing/adjustmentForm'
+import { AdjustmentList } from '../billing/AdjustmentList'
+import { formatPeriod } from '../billing/billingPeriod'
+import { goToNextInputOnEnter } from '../billing/goToNextInputOnEnter'
+import { initialValuesOf, rowStateOf, toReadingInput, type RowValues } from '../billing/meterSheet'
+import { FundField } from '../FundField'
+import { PropertyPageHeader } from '../properties/PropertyPageHeader'
+import { usePropertyScope } from '../properties/usePropertyScope'
+import {
+  rentalApi,
+  type Fund,
+  type Lease,
+  type MoveOutInput,
+  type MoveOutPreview,
+  type RoomDetail,
+} from '../rentalApi'
+import { hasErrors } from '../rentalForm'
+import { SubmitArea } from '../RentalFormParts'
+import { rentalPaths } from '../rentalPaths'
+import { rentalQueryKeys, useFunds, useRefreshRental, useRoom } from '../useRental'
+import './leasing.css'
+import { moveOutDateError, unbilledPeriods } from './moveOut'
+import { MoveOutReadings } from './MoveOutReadings'
+import { MoveOutSummary } from './MoveOutSummary'
+import { unclearResultMessageOf } from './unclearResult'
+
+/** PM11: trả phòng, làm hoá đơn cuối, trừ cọc và trả lại khách (PF10, PF11). */
+export function MoveOutPage() {
+  const { property } = usePropertyScope()
+  const { roomId = '' } = useParams()
+  const roomQuery = useRoom(property.id, roomId)
+  const fundsQuery = useFunds(property.id)
+  const room = roomQuery.data
+  const lease = room?.currentLease
+
+  return (
+    <div className="rental-page">
+      <PropertyPageHeader
+        title={room ? `Trả phòng ${room.code}` : 'Trả phòng'}
+        note={lease && `${lease.mainTenant.fullName} · cọc ${formatMoney(lease.depositHeld)}`}
+        back={{ to: '..', label: room ? `Phòng ${room.code}` : 'Phòng' }}
+      />
+      <ScreenStateView
+        state={combineScreenStates(
+          queryScreenState(roomQuery),
+          queryScreenState(fundsQuery),
+          (loadedRoom, funds) => ({ room: loadedRoom, funds }),
+        )}
+        emptyMessage=""
+        onRetry={() => {
+          void roomQuery.refetch()
+          void fundsQuery.refetch()
+        }}
+      >
+        {(data) =>
+          data.room.currentLease === null ? (
+            <p>
+              Phòng này không có hợp đồng nào đang hiệu lực.{' '}
+              <Link to={rentalPaths.room(property.id, data.room.id)}>Xem phòng</Link>
+            </p>
+          ) : (
+            <MoveOutForm
+              room={data.room}
+              lease={data.room.currentLease}
+              funds={data.funds.filter((fund) => fund.isActive)}
+            />
+          )
+        }
+      </ScreenStateView>
+    </div>
+  )
+}
+
+interface MoveOutFormProps {
+  room: RoomDetail
+  lease: Lease
+  /** Các quỹ đang dùng của khu. */
+  funds: readonly Fund[]
+}
+
+function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
+  const { property, canWrite } = usePropertyScope()
+  const navigate = useNavigate()
+  const refresh = useRefreshRental()
+  const formId = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  // Mỗi lần mở trang một mã: bấm hay gửi lại nhiều lần chỉ trả phòng một lần
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  const today = vietnamDateOf(new Date())
+  const [moveOutDate, setMoveOutDate] = useState(today)
+  const [typedValues, setTypedValues] = useState<RowValues | null>(null)
+  const [adjustments, setAdjustments] = useState<readonly AdjustmentRow[]>([])
+  const [fund, setFund] = useState(funds[0])
+  const [isSubmitted, setIsSubmitted] = useState(false)
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<
+    'moveOutDate' | AdjustmentField
+  >(['moveOutDate', ...adjustmentFieldsOf(adjustments)])
+
+  const dateError = moveOutDateError(moveOutDate, lease.startDate, today)
+  // Ngày đang sai thì vẫn giữ các ô chỉ số của tháng này, không để màn trống
+  const period = (dateError === null ? moveOutDate : today).slice(0, 7)
+  const sheetQuery = useQuery({
+    queryKey: rentalQueryKeys.meterSheet(property.id, period),
+    queryFn: ({ signal }) => rentalApi.getMeterSheet(property.id, period, signal),
+  })
+  const sheet = sheetQuery.data
+  const row = sheet?.rows.find((candidate) => candidate.leaseId === lease.id)
+  // Chỉ số đã chốt của tháng (hoá đơn đã huỷ) không phải số cuối: để trống cho người dùng đọc lại đồng hồ
+  const values = typedValues ?? (row ? initialValuesOf({ ...row, current: null }) : null)
+  const reading =
+    sheet && row && values
+      ? { sheet, row, values, state: rowStateOf(sheet, { ...row, current: null }, values) }
+      : null
+
+  const moveOut = moveOutInputOf()
+  const previewQuery = useQuery<MoveOutPreview>({
+    queryKey: rentalQueryKeys.moveOutPreview(property.id, lease.id, moveOut),
+    queryFn:
+      moveOut === null || !canWrite
+        ? skipToken
+        : ({ signal }) => rentalApi.previewMoveOut(property.id, lease.id, moveOut, signal),
+    placeholderData: keepPreviousData,
+  })
+  const preview = moveOut === null ? undefined : previewQuery.data
+  const isCalculating = moveOut !== null && previewQuery.isFetching
+  const missingPeriods = dateError === null ? unbilledPeriods(lease, moveOutDate) : []
+
+  const save = useMutation({
+    mutationFn: ({ input, settled }: { input: MoveOutInput; settled: MoveOutPreview }) =>
+      sendUntilKnown(
+        () =>
+          rentalApi.moveOut(property.id, lease.id, {
+            ...input,
+            idempotencyKey,
+            refundAmount: settled.refundAmount,
+            refundFundId: settled.refundAmount > 0 ? (fund?.id ?? null) : null,
+          }),
+        () => undefined,
+      ),
+    onSuccess: async (bill) => {
+      // Chuyển trang trước: làm mới trước thì trang này vẽ lại với phòng đã trả
+      await navigate(rentalPaths.room(property.id, room.id), {
+        state: {
+          notice: `Đã trả phòng ${room.code}. Hoá đơn cuối ${bill.code}.`,
+        } satisfies NoticeState,
+      })
+      await refresh()
+    },
+    onError: async (error) => {
+      // Máy khác vừa thu tiền, đổi giá hoặc tạo hoá đơn: lấy số mới để người dùng xem lại
+      if (error instanceof ApiError) {
+        await refresh()
+      }
+    },
+  })
+
+  /** null khi chưa đủ ngày và chỉ số. Khoản đang nhập dở chưa tính vào, bấm Trả phòng thì mới nhắc. */
+  function moveOutInputOf(): MoveOutInput | null {
+    if (dateError !== null || reading?.state.status !== 'READY') {
+      return null
+    }
+    const { electricity, water } = toReadingInput(reading.sheet, reading.row, reading.values)
+    const complete = adjustments.filter((adjustment) => !hasErrors(adjustmentErrors([adjustment])))
+    return { moveOutDate, electricity, water, adjustments: toAdjustmentInputs(complete) }
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setIsSubmitted(true)
+    const errors = {
+      ...adjustmentErrors(adjustments),
+      ...(dateError !== null && { moveOutDate: dateError }),
+    }
+    showFieldErrors(errors)
+    if (hasErrors(errors)) {
+      return
+    }
+    if (moveOut === null) {
+      formRef.current?.querySelector<HTMLInputElement>('.meter-input[aria-invalid=true]')?.focus()
+    } else if (preview === undefined) {
+      void previewQuery.refetch()
+    } else {
+      save.mutate({ input: moveOut, settled: preview })
+    }
+  }
+
+  const unclearMessage = unclearResultMessageOf(save.error, 'lần trả phòng')
+
+  return (
+    <div className="lease-layout">
+      <form
+        ref={formRef}
+        id={formId}
+        className="rental-panel rental-form-stack"
+        noValidate
+        onSubmit={handleSubmit}
+        onKeyDown={goToNextInputOnEnter}
+      >
+        <RequiredField id="move-out-date" label="Ngày trả" error={fieldErrors.moveOutDate}>
+          {(describedBy) => (
+            <input
+              ref={inputRef('moveOutDate')}
+              id="move-out-date"
+              className="text-input move-out-date"
+              type="date"
+              min={lease.startDate}
+              max={today}
+              value={moveOutDate}
+              aria-describedby={describedBy}
+              aria-required="true"
+              aria-invalid={fieldErrors.moveOutDate !== undefined}
+              onChange={(event) => {
+                setMoveOutDate(event.target.value)
+              }}
+            />
+          )}
+        </RequiredField>
+        {missingPeriods[0] !== undefined && (
+          <div className="rental-warning move-out-missing" role="status">
+            Chưa có hoá đơn tháng {missingPeriods.map(formatPeriod).join(', ')}. Trả phòng xong thì
+            không tạo bù được, tiền phòng và dịch vụ các tháng này sẽ không được tính.
+            <Link className="room-link" to={rentalPaths.meterSheet(property.id, missingPeriods[0])}>
+              Tạo hoá đơn trước
+            </Link>
+          </div>
+        )}
+        {reading ? (
+          <MoveOutReadings {...reading} isSubmitted={isSubmitted} onChange={setTypedValues} />
+        ) : (
+          <ScreenStateView
+            state={queryScreenState(sheetQuery)}
+            emptyMessage=""
+            onRetry={() => {
+              void sheetQuery.refetch()
+            }}
+          >
+            {() => <p>Không tìm thấy số cũ của phòng này. Mở lại phòng để xem.</p>}
+          </ScreenStateView>
+        )}
+        <AdjustmentList
+          rows={adjustments}
+          addLabel="+ Thêm bồi thường, khoản trừ"
+          errors={fieldErrors}
+          inputRef={inputRef}
+          onChange={setAdjustments}
+        />
+        {preview !== undefined && preview.refundAmount > 0 && fund !== undefined && (
+          <>
+            <FundField
+              label="Chi lại bằng"
+              accountLabel="Chi từ tài khoản"
+              funds={funds}
+              fund={fund}
+              onChange={setFund}
+            />
+            {fund.balance < preview.refundAmount && (
+              <p className="rental-warning" role="status">
+                {fund.name} đang còn {formatMoney(fund.balance)}. Trả khách xong quỹ sẽ âm. Vẫn lưu
+                được.
+              </p>
+            )}
+          </>
+        )}
+      </form>
+      <div className="lease-summary">
+        <section className="move-out-summary" aria-busy={isCalculating}>
+          <h2>Quyết toán</h2>
+          {preview !== undefined && <MoveOutSummary preview={preview} period={period} />}
+          {preview === undefined && !previewQuery.isError && (
+            <p className="note">
+              {isCalculating ? 'Đang tính...' : 'Nhập đủ chỉ số cuối để xem số tiền.'}
+            </p>
+          )}
+          {moveOut !== null && previewQuery.isError && (
+            <p className="form-error" role="alert">
+              {errorMessageOf(previewQuery.error)}
+            </p>
+          )}
+        </section>
+        <p className="form-error" role="alert">
+          {unclearMessage}
+        </p>
+        <div className="sticky-action">
+          <SubmitArea
+            label={submitLabelOf(preview)}
+            formId={formId}
+            isPending={save.isPending}
+            error={unclearMessage === null ? save.error : null}
+            // Đang tính lại thì chưa cho bấm: số trên nút phải đúng với các ô đã nhập
+            isReadOnly={!canWrite || isCalculating || row?.billId != null}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function submitLabelOf(preview: MoveOutPreview | undefined): string {
+  if (preview !== undefined && preview.refundAmount > 0) {
+    return `Trả phòng, chi lại ${formatMoney(preview.refundAmount)}`
+  }
+  return preview !== undefined && preview.remainingDebt > 0
+    ? `Trả phòng, khách còn nợ ${formatMoney(preview.remainingDebt)}`
+    : 'Trả phòng'
+}

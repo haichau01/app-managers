@@ -41,6 +41,7 @@ const vacantRoom = {
   maxOccupants: 3,
   status: 'VACANT',
   currentLease: null,
+  pastLeases: [],
 }
 const khoi = {
   id: 5,

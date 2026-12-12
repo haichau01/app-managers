@@ -21,9 +21,10 @@ import { useRoom } from '../useRental'
 import { DepositSheet } from './DepositSheet'
 import { formatDayMonth } from './leaseDates'
 import './leasing.css'
+import { PastLeases } from './PastLeases'
 import { maskPhone, occupancyOf } from './tenantLabels'
 
-/** PM03: hợp đồng, khách, chỉ số gần nhất, hoá đơn và nợ của một phòng. Trả phòng có ở bước sau. */
+/** PM03: hợp đồng, khách, chỉ số gần nhất, hoá đơn, nợ và lịch sử thuê của một phòng. */
 export function RoomPage() {
   const { property } = usePropertyScope()
   const { roomId = '' } = useParams()
@@ -52,7 +53,16 @@ function RoomView({ room }: { room: RoomDetail }) {
   const isDesktop = useIsDesktop()
   const [notice] = useNoticeFromPreviousPage()
   const lease = room.currentLease
-  const mainAction = canWrite && <MainAction room={room} />
+  const actions = canWrite && (
+    <>
+      {lease && (
+        <Link className="button" to="move-out">
+          Trả phòng
+        </Link>
+      )}
+      <MainAction room={room} />
+    </>
+  )
 
   return (
     <>
@@ -69,7 +79,7 @@ function RoomView({ room }: { room: RoomDetail }) {
                 Sửa<span className="wide-only"> phòng</span>
               </span>
             </Link>
-            {isDesktop && mainAction}
+            {isDesktop && actions}
           </>
         }
       />
@@ -77,7 +87,8 @@ function RoomView({ room }: { room: RoomDetail }) {
         {notice}
       </p>
       {lease ? <LeaseSections lease={lease} /> : <EmptyRoomSection room={room} />}
-      {!isDesktop && mainAction}
+      <PastLeases room={room} />
+      {!isDesktop && actions && <div className="sticky-action room-actions">{actions}</div>}
     </>
   )
 }
@@ -87,7 +98,7 @@ function MainAction({ room }: { room: RoomDetail }) {
   const lease = room.currentLease
   if (room.status === 'VACANT') {
     return (
-      <Link className="button-primary sticky-action room-action" to="lease/new">
+      <Link className="button-primary room-action" to="lease/new">
         Tạo hợp đồng
       </Link>
     )
@@ -98,7 +109,7 @@ function MainAction({ room }: { room: RoomDetail }) {
   return lease.debtAmount > 0 ? (
     <CollectRentAction roomCode={room.code} lease={lease} />
   ) : (
-    <ReceiveDepositAction lease={lease} className="button-primary sticky-action room-action" />
+    <ReceiveDepositAction lease={lease} className="button-primary room-action" />
   )
 }
 
@@ -108,7 +119,7 @@ function CollectRentAction({ roomCode, lease }: { roomCode: string; lease: Lease
     <>
       <button
         type="button"
-        className="button-primary sticky-action room-action"
+        className="button-primary room-action"
         onClick={() => {
           setIsCollecting(true)
         }}

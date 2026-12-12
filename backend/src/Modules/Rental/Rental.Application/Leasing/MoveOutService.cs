@@ -94,8 +94,8 @@ public sealed class MoveOutService(
                 {
                     RoomCode = room.Code,
                     lease.MoveOutDate,
-                    draft.Reading.Current.ElectricityReading,
-                    draft.Reading.Current.WaterReading,
+                    FinalElectricityReading = draft.Reading.Current.ElectricityReading,
+                    FinalWaterReading = draft.Reading.Current.WaterReading,
                     BillCode = bill.Code,
                     bill.TotalAmount,
                     DepositDeducted = draft.Settlement.Deducted,

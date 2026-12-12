@@ -98,8 +98,30 @@
   font-weight: 400;
 }
 
-.room-action {
-  width: 100%;
+/* Điện thoại: Trả phòng và việc chính cạnh nhau như P03; chữ phóng to không đủ chỗ thì xuống hàng */
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  background: var(--color-page);
+}
+
+.room-actions > .button {
+  flex: 1 1 8rem;
+}
+
+.room-actions > .room-action {
+  flex: 1.4 1 10rem;
+}
+
+.room-section-past > h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.button.move-out-cancel {
+  margin-top: 0.75rem;
+  color: var(--color-danger);
 }
 
 @media (max-width: 1199.98px) {
@@ -156,10 +178,6 @@
 
   .room-reading {
     font-size: 1.25rem;
-  }
-
-  .room-action {
-    width: auto;
   }
 }
 
@@ -289,6 +307,65 @@
 
 .room-deposit {
   margin-right: 0.75rem;
+}
+
+/* --- PM11 --- */
+.move-out-readings {
+  align-items: start;
+}
+
+.move-out-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+/* Khoảng cách đã do gap của form lo */
+.rental-form-stack > .rental-warning {
+  margin: 0;
+}
+
+.move-out-missing {
+  display: flex;
+  flex-direction: column;
+}
+
+.move-out-reading .field-label .note {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.move-out-summary h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.move-out-summary p {
+  margin: 0;
+}
+
+.move-out-summary[aria-busy='true'] dd {
+  color: var(--color-text-muted);
+}
+
+.rental-lines .move-out-refund {
+  color: #1b5e20;
+}
+
+@media (max-width: 1199.98px) {
+  .move-out-summary {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+}
+
+@media (min-width: 1200px) {
+  .move-out-date {
+    max-width: 17.5rem;
+  }
 }
 
 /* --- PM06 --- */
