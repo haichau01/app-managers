@@ -152,6 +152,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_ID_NUMBER: 'Số CCCD gồm 12 chữ số, hoặc 9 chữ số với CMND cũ',
   INVALID_DOCUMENT_IMAGE: 'Ảnh phải là JPEG, PNG hoặc WebP. Chọn ảnh khác',
   DOCUMENT_IMAGE_TOO_LARGE: 'Ảnh quá 2 MB. Chọn ảnh khác',
+  TENANT_IN_ROOM: 'Khách đang ở phòng, chưa xoá ảnh CCCD được',
   LEASE_NOT_FOUND: 'Không tìm thấy hợp đồng này. Có thể khách đã trả phòng',
   ROOM_NOT_VACANT: 'Phòng không còn trống. Quay lại danh sách phòng để xem',
   INVALID_LEASE_DATES: 'Ngày hết hạn không được trước ngày vào',

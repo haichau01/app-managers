@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Database;
@@ -176,6 +177,33 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
     }
 
     public ValueTask DisposeAsync() => _app.DisposeAsync();
+
+    // Mục 17.2, 17.8: chỉ cấp cao nhất, và chỉ khi khách đã trả phòng
+    [Fact]
+    public async Task IdentityPhotosCanBeDeletedOnlyAfterTheTenantLeaves()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin);
+        var propertyId = long.Parse(stay.Path.Split('/')[^1], CultureInfo.InvariantCulture);
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        using var managerScope = manager;
+        var deletePath = $"/api/rental/admin/properties/{propertyId}/tenants/{stay.TenantId}/documents";
+        var photoPath = $"{stay.Path}/tenants/{stay.TenantId}/documents/FRONT";
+        (await superAdmin.SendBytesAsync(HttpMethod.Put, photoPath, [0xFF, 0xD8, 0xFF, 0xE0])).EnsureSuccessStatusCode();
+
+        await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Delete, deletePath), HttpStatusCode.Conflict, "TENANT_IN_ROOM");
+        await CreateNovemberBillAsync(stay);
+        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0))).EnsureSuccessStatusCode();
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await manager.SendAsync(HttpMethod.Delete, deletePath)).StatusCode);
+        (await superAdmin.GetAsync(photoPath)).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Delete, deletePath)).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Delete, deletePath)).EnsureSuccessStatusCode();
+
+        await AssertErrorAsync(await superAdmin.GetAsync(photoPath), HttpStatusCode.NotFound, "DOCUMENT_NOT_FOUND");
+        var logs = (await stay.GetAsync("/audit-logs")).GetProperty("items").EnumerateArray();
+        Assert.Single(logs, log => log.GetProperty("action").GetString() == "DELETE_TENANT_DOCUMENTS");
+    }
 
     private static string NewKey() => Guid.NewGuid().ToString();
 

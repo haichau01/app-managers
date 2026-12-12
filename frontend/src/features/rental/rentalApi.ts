@@ -546,6 +546,12 @@ export const rentalApi = {
     return `${tenantPath(propertyId, tenantId)}/documents/${side}?v=${encodeURIComponent(updatedAt)}`
   },
 
+  /** Xoá hẳn ảnh hai mặt; chỉ cấp cao nhất, khách không còn ở phòng nào (mục 17.2). */
+  async deleteTenantPhotos(propertyId: number, tenantId: number): Promise<void> {
+    const path = `${adminPropertyPath(propertyId)}/tenants/${String(tenantId)}/documents`
+    await httpClient.delete<undefined>(path)
+  },
+
   async createLease(propertyId: number, roomId: number, lease: NewLease): Promise<void> {
     const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/leases`
     await httpClient.post<Created>(path, lease)

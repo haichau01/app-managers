@@ -15,6 +15,16 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
     public Task<TenantDocument?> FindDocumentAsync(long tenantId, DocumentSide side, CancellationToken cancellationToken) =>
         dbContext.Set<TenantDocument>().SingleOrDefaultAsync(document => document.TenantId == tenantId && document.Side == side, cancellationToken);
 
+    public async Task<IReadOnlyList<TenantDocument>> ListDocumentsAsync(long tenantId, CancellationToken cancellationToken) =>
+        await dbContext.Set<TenantDocument>().Where(document => document.TenantId == tenantId).ToListAsync(cancellationToken);
+
+    public Task<bool> IsInRoomAsync(long tenantId, CancellationToken cancellationToken) =>
+        dbContext.Set<Lease>().AnyAsync(
+            lease => lease.Status == LeaseStatus.Active
+                && (lease.MainTenantId == tenantId
+                    || dbContext.Set<LeaseOccupant>().Any(occupant => occupant.LeaseId == lease.Id && occupant.TenantId == tenantId)),
+            cancellationToken);
+
     public async Task<(Lease Lease, Room Room)?> FindActiveLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken)
     {
         var found = await FindLeaseAsync(propertyId, leaseId, cancellationToken);
@@ -73,6 +83,8 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
     public void Add(LeaseServiceFee serviceFee) => dbContext.Add(serviceFee);
 
     public void Add(MeterReading reading) => dbContext.Add(reading);
+
+    public void Remove(TenantDocument document) => dbContext.Remove(document);
 
     public void Remove(LeaseOccupant occupant) => dbContext.Remove(occupant);
 

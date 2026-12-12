@@ -317,6 +317,41 @@ describe('khu đang bảo trì (PF21)', () => {
     expect(await screen.findByRole('link', { name: 'Thêm phòng' })).toBeInTheDocument()
   })
 
+  it('cấp cao nhất xoá ảnh CCCD của khách không còn ở phòng nào', async () => {
+    const tenant = {
+      id: 5,
+      fullName: 'Đỗ Thị Mai',
+      phone: null,
+      hasIdNumber: true,
+      hasFrontPhoto: true,
+      hasBackPhoto: false,
+      currentRoomCode: null,
+    }
+    let hasPhoto = true
+    const fetchMock = fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
+      'GET /api/rental/properties/1/tenants': () =>
+        jsonResponse(200, [
+          { ...tenant, hasFrontPhoto: hasPhoto },
+          { ...tenant, id: 6, fullName: 'Võ Minh Khôi', currentRoomCode: '101' },
+        ]),
+      'DELETE /api/rental/admin/properties/1/tenants/5/documents': () => {
+        hasPhoto = false
+        return noContentResponse()
+      },
+    })
+    renderApp('SUPER_ADMIN', '/rental/properties/1/settings/former-tenants')
+
+    const deleteButton = await screen.findByRole('button', { name: 'Xoá ảnh CCCD' })
+    expect(screen.queryByText('Võ Minh Khôi')).not.toBeInTheDocument()
+    fireEvent.click(deleteButton)
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá ảnh CCCD' }))
+
+    expect(await screen.findByText('Đã xoá ảnh CCCD của Đỗ Thị Mai.')).toBeInTheDocument()
+    expect(await screen.findByText('Không có khách cũ nào còn ảnh CCCD.')).toBeInTheDocument()
+  })
+
   it('bật bảo trì phải xác nhận, gửi kèm lý do', async () => {
     const fetchMock = fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),

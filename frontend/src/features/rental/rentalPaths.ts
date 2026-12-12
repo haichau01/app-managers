@@ -33,6 +33,7 @@ export const rentalPaths = {
   /** Quản trị khu (PM16). */
   propertySettings: (propertyId: number) => `${propertyRoot(propertyId)}/settings`,
   funds: (propertyId: number) => `${propertyRoot(propertyId)}/settings/funds`,
+  formerTenants: (propertyId: number) => `${propertyRoot(propertyId)}/settings/former-tenants`,
   propertyLogs: (propertyId: number) => `${propertyRoot(propertyId)}/settings/audit-logs`,
 } as const
 

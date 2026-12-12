@@ -105,6 +105,32 @@ public sealed class TenantService(
             },
             cancellationToken);
 
+    /// <summary>Xoá hẳn ảnh CCCD hai mặt của khách không còn ở phòng nào; chỉ cấp cao nhất (API chặn). Xoá lại lần nữa thì không làm gì.</summary>
+    public Task DeleteDocumentsAsync(long propertyId, long tenantId, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                await access.LockForWriteAsync(propertyId, transactionToken);
+                var tenant = await GetForWriteAsync(propertyId, tenantId, transactionToken);
+                if (await leasing.IsInRoomAsync(tenantId, transactionToken))
+                {
+                    throw LeasingErrors.TenantInRoom();
+                }
+
+                var documents = await leasing.ListDocumentsAsync(tenantId, transactionToken);
+                foreach (var document in documents)
+                {
+                    leasing.Remove(document);
+                }
+
+                if (documents.Count > 0)
+                {
+                    auditLogger.Log(
+                        propertyId, RentalAudit.DeleteTenantDocuments, RentalAudit.TenantsTable, tenantId, new { tenant.FullName }, null);
+                }
+            },
+            cancellationToken);
+
     /// <summary>Người này không ở phòng nữa; hồ sơ khách vẫn giữ để tra cứu (mục 17.8).</summary>
     public Task RemoveOccupantAsync(long propertyId, long leaseId, long tenantId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(

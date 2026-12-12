@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { FundsIcon, LogsIcon, SettingsIcon } from '../rentalIcons'
+import { FundsIcon, LockIcon, LogsIcon, SettingsIcon } from '../rentalIcons'
 import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { RentalSections } from '../RentalSections'
@@ -35,6 +35,16 @@ export function PropertySettingsLayout() {
           wideLabel: ' và tài khoản',
           icon: <FundsIcon />,
         },
+        ...(access?.isSuperAdmin === true
+          ? [
+              {
+                path: rentalPaths.formerTenants(id),
+                label: 'Khách cũ',
+                wideLabel: ', ảnh CCCD',
+                icon: <LockIcon />,
+              },
+            ]
+          : []),
         {
           path: rentalPaths.propertyLogs(id),
           label: 'Nhật ký',

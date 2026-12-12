@@ -11,6 +11,11 @@ public interface ILeasingRepository
 
     Task<TenantDocument?> FindDocumentAsync(long tenantId, DocumentSide side, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<TenantDocument>> ListDocumentsAsync(long tenantId, CancellationToken cancellationToken);
+
+    /// <summary>Là khách chính hoặc người ở cùng của một hợp đồng còn hiệu lực.</summary>
+    Task<bool> IsInRoomAsync(long tenantId, CancellationToken cancellationToken);
+
     /// <summary>Hợp đồng còn hiệu lực của đúng khu này, kèm phòng.</summary>
     Task<(Lease Lease, Room Room)?> FindActiveLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
 
@@ -49,6 +54,8 @@ public interface ILeasingRepository
     void Add(LeaseServiceFee serviceFee);
 
     void Add(MeterReading reading);
+
+    void Remove(TenantDocument document);
 
     void Remove(LeaseOccupant occupant);
 

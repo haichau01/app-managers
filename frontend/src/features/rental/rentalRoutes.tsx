@@ -22,6 +22,7 @@ import { LeaseEditPage } from './leasing/LeaseEditPage'
 import { MoveOutPage } from './leasing/MoveOutPage'
 import { RoomPage } from './leasing/RoomPage'
 import { TenantPage } from './leasing/TenantPage'
+import { FormerTenantsPage } from './properties/FormerTenantsPage'
 import { PropertyLogsPage } from './properties/PropertyLogsPage'
 import { PropertyScope } from './properties/PropertyScope'
 import { PropertySettingsLayout } from './properties/PropertySettingsLayout'
@@ -61,6 +62,7 @@ export const rentalRoutes: RouteObject[] = [
         children: [
           { index: true, element: <PropertySettingsPage /> },
           { path: 'funds', element: <FundsPage /> },
+          { path: 'former-tenants', element: <FormerTenantsPage /> },
           { path: 'audit-logs', element: <PropertyLogsPage /> },
         ],
       },

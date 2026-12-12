@@ -54,6 +54,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   CREATE_TENANT: 'Thêm khách thuê',
   UPDATE_TENANT: 'Sửa khách thuê',
   SAVE_TENANT_DOCUMENT: 'Lưu ảnh CCCD',
+  DELETE_TENANT_DOCUMENTS: 'Xoá ảnh CCCD',
   REMOVE_OCCUPANT: 'Bỏ người ở cùng',
   CREATE_LEASE: 'Tạo hợp đồng thuê',
   UPDATE_LEASE: 'Sửa hợp đồng thuê',

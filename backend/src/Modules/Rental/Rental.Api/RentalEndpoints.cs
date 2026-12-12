@@ -27,6 +27,7 @@ public static class RentalEndpoints
         var administration = rental.MapGroup("/admin").RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
         administration.MapPropertyAdministrationEndpoints();
         administration.MapPropertyManagerEndpoints();
+        administration.MapLeasingAdministrationEndpoints();
         return endpoints;
     }
 

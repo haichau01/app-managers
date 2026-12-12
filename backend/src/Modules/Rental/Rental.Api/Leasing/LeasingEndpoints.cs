@@ -37,6 +37,13 @@ internal static class LeasingEndpoints
         return endpoints;
     }
 
+    /// <summary>Phần chỉ cấp cao nhất làm được (mục 17.2); nhóm đã kiểm tra vai trò.</summary>
+    public static IEndpointRouteBuilder MapLeasingAdministrationEndpoints(this IEndpointRouteBuilder administration)
+    {
+        administration.MapDelete("/properties/{propertyId:long}/tenants/{tenantId:long}/documents", DeleteDocumentsAsync);
+        return administration;
+    }
+
     private static Task<IReadOnlyList<TenantSummary>> ListTenantsAsync(
         long propertyId, TenantService service, CancellationToken cancellationToken) =>
         service.ListAsync(propertyId, cancellationToken);
@@ -75,6 +82,13 @@ internal static class LeasingEndpoints
         using var content = new MemoryStream();
         await request.Body.CopyToAsync(content, cancellationToken);
         await service.SaveDocumentAsync(propertyId, tenantId, side, content.ToArray(), cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> DeleteDocumentsAsync(
+        long propertyId, long tenantId, TenantService service, CancellationToken cancellationToken)
+    {
+        await service.DeleteDocumentsAsync(propertyId, tenantId, cancellationToken);
         return Results.NoContent();
     }
 

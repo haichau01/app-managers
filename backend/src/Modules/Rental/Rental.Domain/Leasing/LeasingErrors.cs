@@ -12,6 +12,7 @@ public static class LeasingErrors
     public const string InvalidDocumentImageCode = "INVALID_DOCUMENT_IMAGE";
     public const string DocumentImageTooLargeCode = "DOCUMENT_IMAGE_TOO_LARGE";
     public const string DocumentNotFoundCode = "DOCUMENT_NOT_FOUND";
+    public const string TenantInRoomCode = "TENANT_IN_ROOM";
     public const string LeaseNotFoundCode = "LEASE_NOT_FOUND";
     public const string RoomNotVacantCode = "ROOM_NOT_VACANT";
     public const string InvalidLeaseDatesCode = "INVALID_LEASE_DATES";
@@ -48,6 +49,10 @@ public static class LeasingErrors
 
     public static BusinessRuleException DocumentNotFound() =>
         new(BusinessRuleKind.NotFound, DocumentNotFoundCode, "Chưa có ảnh CCCD này.");
+
+    /// <summary>Chỉ xoá ảnh CCCD của khách đã trả phòng (mục 17.2, 17.8).</summary>
+    public static BusinessRuleException TenantInRoom() =>
+        new(BusinessRuleKind.Conflict, TenantInRoomCode, "Khách đang ở phòng trọ, chưa xoá ảnh CCCD được.");
 
     public static BusinessRuleException LeaseNotFound() =>
         new(BusinessRuleKind.NotFound, LeaseNotFoundCode, "Không tìm thấy hợp đồng đang hiệu lực này.");

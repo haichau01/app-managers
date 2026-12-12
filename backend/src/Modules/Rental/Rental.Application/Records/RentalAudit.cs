@@ -28,6 +28,7 @@ internal static class RentalAudit
     public const string CreateTenant = "CREATE_TENANT";
     public const string UpdateTenant = "UPDATE_TENANT";
     public const string SaveTenantDocument = "SAVE_TENANT_DOCUMENT";
+    public const string DeleteTenantDocuments = "DELETE_TENANT_DOCUMENTS";
     public const string RemoveOccupant = "REMOVE_OCCUPANT";
     public const string CreateLease = "CREATE_LEASE";
     public const string UpdateLease = "UPDATE_LEASE";
