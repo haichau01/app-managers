@@ -26,10 +26,10 @@ export function ManagerScreen({ title, children }: ManagerScreenProps) {
       {title === undefined ? (
         <RentalPageHeader
           title={fullName}
-          back={{ to: rentalPaths.managers, label: 'Quản lý khu' }}
+          back={{ to: rentalPaths.managers, label: 'Quản lý nhà trọ' }}
         />
       ) : (
-        <RentalPageHeader title={title} back={{ to: '..', label: fullName ?? 'Quản lý khu' }} />
+        <RentalPageHeader title={title} back={{ to: '..', label: fullName ?? 'Quản lý nhà trọ' }} />
       )}
       <ScreenStateView
         state={state}

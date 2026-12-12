@@ -21,7 +21,7 @@ export function PropertyScope() {
       {(access) => {
         const property = access.properties.find((choice) => String(choice.id) === propertyId)
         if (!property) {
-          return <PageHeading title="Không tìm thấy khu này" />
+          return <PageHeading title="Không tìm thấy nhà trọ này" />
         }
         const scope: PropertyScopeValue = {
           property,

@@ -64,7 +64,7 @@ export function PropertyNotices() {
       </div>
       {property.underMaintenanceSince !== null && (
         <p className="rental-warning">
-          Khu đang bảo trì từ {formatDateTime(property.underMaintenanceSince)}
+          Nhà trọ đang bảo trì từ {formatDateTime(property.underMaintenanceSince)}
           {!canWrite && '. Chỉ xem được, liên hệ quản trị.'}
         </p>
       )}

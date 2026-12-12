@@ -75,7 +75,7 @@ export function RoomsPage() {
       </p>
       <ScreenStateView
         state={queryScreenState(query, (data) => data.length === 0)}
-        emptyMessage="Khu chưa có phòng nào"
+        emptyMessage="Chưa có phòng nào"
         onRetry={() => {
           void query.refetch()
         }}

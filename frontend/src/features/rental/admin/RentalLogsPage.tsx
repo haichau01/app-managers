@@ -30,7 +30,7 @@ export function RentalLogsPage() {
         filters={
           <div className="field">
             <label className="visually-hidden" htmlFor="rental-log-property">
-              Khu
+              Nhà trọ
             </label>
             <select
               id="rental-log-property"
@@ -40,7 +40,7 @@ export function RentalLogsPage() {
                 setPropertyId(event.target.value)
               }}
             >
-              <option value="">Mọi khu</option>
+              <option value="">Mọi nhà trọ</option>
               {(properties.data ?? []).map((property) => (
                 <option key={property.id} value={String(property.id)}>
                   {property.name}

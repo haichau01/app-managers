@@ -24,7 +24,7 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
         <dd>{manager.username}</dd>
         <dt>Vai trò</dt>
         <dd>{roleLabels[manager.role]}</dd>
-        <dt>Khu</dt>
+        <dt>Nhà trọ</dt>
         <dd>{manager.propertyName}</dd>
         <dt>Trạng thái</dt>
         <dd>{statusLabels[manager.status]}</dd>
@@ -51,7 +51,7 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
       {/* Chủ tiệm đã bị đổi thành thu ngân thì chỉ còn bỏ giao khu */}
       {manager.role !== 'CASHIER' && (
         <Link className="button-primary full-width" to="edit">
-          {manager.role === 'PROPERTY_MANAGER' ? 'Sửa' : 'Đổi khu'}
+          {manager.role === 'PROPERTY_MANAGER' ? 'Sửa' : 'Đổi nhà trọ'}
         </Link>
       )}
     </div>

@@ -19,10 +19,10 @@ public static class CashbookErrors
 
     /// <summary>Quỹ không có, hoặc là quỹ của khu khác: cùng một câu (mục 17.2).</summary>
     public static BusinessRuleException FundNotFound() =>
-        new(BusinessRuleKind.NotFound, FundNotFoundCode, "Không có quỹ này trong khu.");
+        new(BusinessRuleKind.NotFound, FundNotFoundCode, "Không có quỹ này.");
 
     public static BusinessRuleException FundNameTaken() =>
-        new(BusinessRuleKind.Conflict, FundNameTakenCode, "Khu đã có quỹ hoặc tài khoản cùng tên.");
+        new(BusinessRuleKind.Conflict, FundNameTakenCode, "Đã có quỹ hoặc tài khoản cùng tên.");
 
     public static BusinessRuleException FundInactive() =>
         new(BusinessRuleKind.Conflict, FundInactiveCode, "Quỹ này đã ngừng dùng. Hãy chọn quỹ đang dùng.");
@@ -56,5 +56,5 @@ public static class CashbookErrors
 
     /// <summary>Huỷ một đầu là huỷ cả phiếu của khu kia, nên chỉ cấp cao nhất làm (mục 17.2, 17.9).</summary>
     public static BusinessRuleException TransferBetweenProperties() =>
-        new(BusinessRuleKind.Forbidden, TransferBetweenPropertiesCode, "Phiếu chuyển quỹ với khu khác, chỉ quản trị huỷ được.");
+        new(BusinessRuleKind.Forbidden, TransferBetweenPropertiesCode, "Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được.");
 }

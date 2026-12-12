@@ -42,12 +42,12 @@ export function ManagerCreatePage() {
   return (
     <>
       <RentalPageHeader
-        title="Thêm quản lý khu"
-        back={{ to: rentalPaths.managers, label: 'Quản lý khu' }}
+        title="Thêm quản lý nhà trọ"
+        back={{ to: rentalPaths.managers, label: 'Quản lý nhà trọ' }}
       />
       <ScreenStateView
         state={queryScreenState(query, (properties) => properties.length === 0)}
-        emptyMessage="Chưa có khu trọ nào. Thêm khu trước rồi tạo quản lý khu."
+        emptyMessage="Chưa có nhà trọ nào. Thêm nhà trọ trước rồi tạo quản lý nhà trọ."
         onRetry={() => {
           void query.refetch()
         }}
@@ -84,7 +84,7 @@ export function ManagerCreateForm({ properties }: { properties: readonly Propert
     onSuccess: async (userId) => {
       await refresh()
       await navigate(rentalPaths.manager(userId), {
-        state: { notice: 'Đã thêm quản lý khu.' } satisfies NoticeState,
+        state: { notice: 'Đã thêm quản lý nhà trọ.' } satisfies NoticeState,
       })
     },
     onError: (error) => {
@@ -95,7 +95,7 @@ export function ManagerCreateForm({ properties }: { properties: readonly Propert
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const errors: FieldErrors<ManagerField> = {
-      ...(propertyId === '' ? { propertyId: 'Chọn khu' } : {}),
+      ...(propertyId === '' ? { propertyId: 'Chọn nhà trọ' } : {}),
       ...(names.firstName.trim() === '' ? { firstName: 'Nhập tên' } : {}),
       ...(username.trim() === '' ? { username: 'Nhập tên đăng nhập' } : {}),
       ...validateNewPassword(password, passwordLabel),
@@ -110,7 +110,7 @@ export function ManagerCreateForm({ properties }: { properties: readonly Propert
     <form className="form" noValidate onSubmit={handleSubmit}>
       <PropertySelect
         id="new-manager-property"
-        label="Khu được giao"
+        label="Nhà trọ được giao"
         properties={properties}
         value={propertyId}
         error={fieldErrors.propertyId}

@@ -98,7 +98,7 @@ internal static class PropertyManagerEndpoints
     }
 
     private static IResult MissingProperty() =>
-        Results.ValidationProblem(new Dictionary<string, string[]> { ["propertyId"] = ["Chọn khu."] });
+        Results.ValidationProblem(new Dictionary<string, string[]> { ["propertyId"] = ["Chọn nhà trọ."] });
 
     internal sealed record CreateManagerBody(long? PropertyId, string? Username, string? LastName, string? FirstName, string? Password)
     {

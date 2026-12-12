@@ -46,10 +46,12 @@ export function StartMaintenanceSheet({ property, onClose }: StartMaintenanceShe
       >
         <ul className="maintenance-effects">
           <li>
-            {property.managerNames.length === 0 ? 'Quản lý khu' : property.managerNames.join(', ')}{' '}
+            {property.managerNames.length === 0
+              ? 'Quản lý nhà trọ'
+              : property.managerNames.join(', ')}{' '}
             chỉ <strong>xem</strong> được {property.name}, không thu tiền, không sửa được gì.
           </li>
-          <li>Bạn vẫn sửa được mọi dữ liệu của khu.</li>
+          <li>Bạn vẫn sửa được mọi dữ liệu.</li>
           <li>
             Nhớ <strong>Tắt bảo trì</strong> khi xong để quản lý làm việc lại.
           </li>

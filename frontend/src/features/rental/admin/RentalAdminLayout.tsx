@@ -46,8 +46,8 @@ export function RentalAdminLayout() {
         />
       }
       sections={[
-        { path: rentalPaths.admin, label: 'Khu trọ', icon: <PropertyIcon /> },
-        { path: rentalPaths.managers, label: 'Quản lý khu', icon: <ManagersIcon /> },
+        { path: rentalPaths.admin, label: 'Nhà trọ', icon: <PropertyIcon /> },
+        { path: rentalPaths.managers, label: 'Quản lý nhà trọ', icon: <ManagersIcon /> },
         { path: rentalPaths.adminLogs, label: 'Nhật ký', icon: <LogsIcon /> },
       ]}
       note={

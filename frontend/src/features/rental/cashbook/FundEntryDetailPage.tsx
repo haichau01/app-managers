@@ -69,7 +69,7 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
         ))}
       </dl>
       {!isCancelled && isForSuperAdminOnly && (
-        <p className="note">Phiếu chuyển quỹ với khu khác, chỉ quản trị huỷ được.</p>
+        <p className="note">Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được.</p>
       )}
       {!isCancelled && !isForSuperAdminOnly && canWrite && (
         <button
@@ -142,7 +142,7 @@ function otherSideOf(entry: FundEntryDetail): string {
   }
   // Không phải cấp cao nhất thì máy chủ không gửi tên khu kia (mục 17.2)
   return entry.counterpartPropertyName === null
-    ? 'Khu khác'
+    ? 'Nhà trọ khác'
     : `${entry.counterpartFundName ?? ''}, ${entry.counterpartPropertyName} (${entry.counterpartCode ?? ''})`
 }
 

@@ -197,7 +197,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
       {isTransfer && access.isSuperAdmin && access.properties.length > 1 && (
         <PropertySelect
           id="entry-to-property"
-          label="Đến khu"
+          label="Đến nhà trọ"
           properties={access.properties}
           value={values.toProperty}
           error={fieldErrors.toProperty}
@@ -366,10 +366,10 @@ function descriptionHintOf(
   isToOtherProperty: boolean,
 ): string | undefined {
   if (kind === 'EXPENSE') {
-    return 'Phiếu chi tính vào chi phí của khu. Ví dụ: Sửa ống nước'
+    return 'Phiếu chi tính vào chi phí. Ví dụ: Sửa ống nước'
   }
   return kind === 'FUND_TRANSFER' && isToOtherProperty
-    ? 'Quản lý của cả hai khu đều đọc được lý do này'
+    ? 'Quản lý của cả hai nhà trọ đều đọc được lý do này'
     : undefined
 }
 
@@ -394,7 +394,7 @@ function entryErrors(
   }
   if (kind === 'FUND_TRANSFER') {
     if (values.toProperty === '') {
-      errors.toProperty = 'Chọn khu nhận'
+      errors.toProperty = 'Chọn nhà trọ nhận'
     }
     if (toFund === undefined) {
       errors.toFund = 'Chọn quỹ nhận'

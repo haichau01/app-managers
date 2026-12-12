@@ -13,7 +13,7 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
         // Khoá ngoài transaction thì mở ngay sau câu lệnh, không chặn được việc ghi song song
         if (dbContext.Database.CurrentTransaction is null)
         {
-            throw new InvalidOperationException("Khoá khu trọ phải nằm trong RunInTransactionAsync.");
+            throw new InvalidOperationException("Khoá nhà trọ phải nằm trong RunInTransactionAsync.");
         }
 
         // FOR NO KEY UPDATE: không chặn việc kiểm tra khoá ngoại của dòng trỏ tới khu

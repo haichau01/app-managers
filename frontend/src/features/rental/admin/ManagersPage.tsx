@@ -24,7 +24,7 @@ export function ManagersPage() {
   const [notice, setNotice] = useNoticeFromPreviousPage()
   const assignOwnerLink = (
     <Link className="button" to={rentalPaths.assignOwner}>
-      Giao khu cho chủ tiệm
+      Giao nhà trọ cho chủ tiệm
     </Link>
   )
   const maintainedIds = new Set(
@@ -37,8 +37,8 @@ export function ManagersPage() {
     <div className={isDesktop ? 'rental-with-side-form' : 'rental-page'}>
       <div className="rental-section">
         <SectionHeading
-          title="Quản lý khu"
-          note="Mỗi người quản lý đúng một khu, toàn quyền trong khu đó."
+          title="Quản lý nhà trọ"
+          note="Mỗi người quản lý đúng một nhà trọ, toàn quyền ở đó."
           action={isDesktop && assignOwnerLink}
         />
         <p className="form-success" role="status">
@@ -46,7 +46,7 @@ export function ManagersPage() {
         </p>
         <ScreenStateView
           state={queryScreenState(query, (managers) => managers.length === 0)}
-          emptyMessage="Chưa giao khu cho ai"
+          emptyMessage="Chưa giao nhà trọ cho ai"
           onRetry={() => {
             void query.refetch()
           }}
@@ -67,14 +67,14 @@ export function ManagersPage() {
           <>
             {assignOwnerLink}
             <Link className="button-primary sticky-action" to={rentalPaths.newManager}>
-              + Thêm quản lý khu
+              + Thêm quản lý nhà trọ
             </Link>
           </>
         )}
       </div>
       {isDesktop && properties.length > 0 && (
         <section className="rental-panel">
-          <h2>Thêm quản lý khu</h2>
+          <h2>Thêm quản lý nhà trọ</h2>
           <ManagerCreateForm properties={properties} />
         </section>
       )}
@@ -112,7 +112,7 @@ function ManagerCards({ managers, maintainedIds }: ManagerListProps) {
                   {maintainedIds.has(manager.propertyId) && (
                     <>
                       {' '}
-                      · <strong className="rental-warning-text">khu đang bảo trì</strong>
+                      · <strong className="rental-warning-text">nhà trọ đang bảo trì</strong>
                     </>
                   )}
                 </span>
@@ -125,7 +125,8 @@ function ManagerCards({ managers, maintainedIds }: ManagerListProps) {
         ))}
       </ul>
       <p className="note">
-        Chạm một người để Sửa, Đặt lại mật khẩu, Khoá hoặc Mở khoá. Mỗi người quản lý đúng một khu.
+        Chạm một người để Sửa, Đặt lại mật khẩu, Khoá hoặc Mở khoá. Mỗi người quản lý đúng một nhà
+        trọ.
       </p>
     </>
   )
@@ -143,7 +144,7 @@ function ManagerTable({ managers, maintainedIds, onNotice }: ManagerTableProps) 
           <thead>
             <tr>
               <th scope="col">Họ tên</th>
-              <th scope="col">Khu</th>
+              <th scope="col">Nhà trọ</th>
               <th scope="col">Trạng thái</th>
               <th scope="col" className="rental-number-cell">
                 Việc
@@ -178,9 +179,9 @@ function ManagerTable({ managers, maintainedIds, onNotice }: ManagerTableProps) 
         </table>
       </div>
       <p className="note">
-        Bấm tên để khoá tài khoản. Khoá hoặc đổi khu của quản lý khu thì người đó bị đăng xuất khỏi
-        mọi máy. Chủ tiệm được giao khu thấy cả rửa xe và khu đó; thu ngân không được giao khu. Mật
-        khẩu chủ tiệm đổi ở trang rửa xe.
+        Bấm tên để khoá tài khoản. Khoá hoặc đổi nhà trọ của quản lý nhà trọ thì người đó bị đăng
+        xuất khỏi mọi máy. Chủ tiệm được giao nhà trọ thấy cả rửa xe và nhà trọ đó; thu ngân không
+        được giao nhà trọ. Mật khẩu chủ tiệm đổi ở trang rửa xe.
       </p>
     </>
   )
@@ -197,7 +198,7 @@ function ManagerTag({
     return <StatusTag tone="idle">{statusLabels.LOCKED}</StatusTag>
   }
   if (isPropertyMaintained) {
-    return <StatusTag tone="warn">Khu đang bảo trì</StatusTag>
+    return <StatusTag tone="warn">Nhà trọ đang bảo trì</StatusTag>
   }
   return manager.role === 'PROPERTY_MANAGER' ? (
     <StatusTag tone="ok">{statusLabels.ACTIVE}</StatusTag>
@@ -224,7 +225,7 @@ function ManagerActions({
         {/* Chủ tiệm đã bị đổi thành thu ngân thì chỉ còn bỏ giao khu */}
         {manager.role !== 'CASHIER' && (
           <Link className="button" to={`${managerPath}/edit`}>
-            Đổi khu
+            Đổi nhà trọ
           </Link>
         )}
         <UnassignControl owner={manager} />

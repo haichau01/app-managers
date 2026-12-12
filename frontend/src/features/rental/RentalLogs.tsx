@@ -60,7 +60,7 @@ export function RentalLogs({ people, filters, queryKey, loadPage }: RentalLogsPr
       </div>
       <div className="list-columns-header" aria-hidden="true">
         <span>Lúc</span>
-        <span>Khu</span>
+        <span>Nhà trọ</span>
         <span>Người</span>
         <span>Việc</span>
       </div>

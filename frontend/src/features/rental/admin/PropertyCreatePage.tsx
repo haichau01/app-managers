@@ -58,7 +58,7 @@ export function PropertyCreatePage() {
 
   return (
     <>
-      <RentalPageHeader title="Thêm khu" back={{ to: rentalPaths.admin, label: 'Khu trọ' }} />
+      <RentalPageHeader title="Thêm nhà trọ" back={{ to: rentalPaths.admin, label: 'Nhà trọ' }} />
       <form className="form rental-wide-form" noValidate onSubmit={handleSubmit}>
         <PropertyInfoFields
           {...fields}
@@ -93,7 +93,7 @@ export function PropertyCreatePage() {
         />
         <PropertyBillingFields {...fields} />
         <SubmitArea
-          label="Thêm khu"
+          label="Thêm nhà trọ"
           isPending={create.isPending}
           cancelTo={rentalPaths.admin}
           error={errorOutsideFields(create.error, propertyFieldByCode)}

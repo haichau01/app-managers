@@ -24,7 +24,7 @@ import { ServiceFees } from './ServiceFees'
 import { usePropertyScope } from './usePropertyScope'
 
 const settingsFormId = 'property-settings-form'
-const savedNotice = 'Đã lưu cài đặt khu.'
+const savedNotice = 'Đã lưu cài đặt nhà trọ.'
 const newPriceNote = 'Giá mới chỉ áp dụng cho hoá đơn tạo sau khi lưu; hoá đơn cũ giữ giá cũ.'
 
 /** PM16, mục Cài đặt khu (PF02): máy tính là form, điện thoại là danh sách, chạm một dòng để sửa. */
@@ -96,7 +96,7 @@ function SettingsForm({ property }: { property: Property }) {
 
   return (
     <>
-      <SectionHeading title="Cài đặt khu" />
+      <SectionHeading title="Cài đặt nhà trọ" />
       <form id={settingsFormId} className="form" noValidate onSubmit={handleSubmit}>
         <PropertyInfoFields {...fields} codeField={<FixedCode code={property.code} />} />
         <PropertyBillingFields {...fields} />
@@ -138,7 +138,7 @@ function SettingsRows({ property }: { property: Property }) {
     readonly label: string
     readonly value: string
   }[] = [
-    { group: 'info', label: 'Tên khu', value: `${property.name} · ${property.code}` },
+    { group: 'info', label: 'Tên nhà trọ', value: `${property.name} · ${property.code}` },
     { group: 'info', label: 'Địa chỉ', value: property.address ?? 'Chưa có' },
     {
       group: 'billing',
@@ -217,7 +217,7 @@ function SettingsSheet({ property, group, onClose, onSaved }: SettingsSheetProps
 
   return (
     <Sheet
-      title="Sửa cài đặt khu"
+      title="Sửa cài đặt nhà trọ"
       onClose={() => {
         // Đang gửi thì không đóng: đóng rồi máy chủ báo lỗi thì không ai thấy
         if (!save.isPending) {

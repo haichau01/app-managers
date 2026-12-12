@@ -28,7 +28,7 @@ export function RentalStartPage() {
         return (
           <>
             <PageHeading title="Phòng trọ" />
-            <p>Bạn chưa được giao khu nào. Liên hệ quản trị.</p>
+            <p>Bạn chưa được giao nhà trọ nào. Liên hệ quản trị.</p>
           </>
         )
       }}

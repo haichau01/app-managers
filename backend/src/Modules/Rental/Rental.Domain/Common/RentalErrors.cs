@@ -17,19 +17,19 @@ public static class RentalErrors
 
     /// <summary>Khu không có, hoặc là khu của người khác: cùng một câu, không để lộ là có khu đó (mục 17.2).</summary>
     public static BusinessRuleException PropertyNotFound() =>
-        new(BusinessRuleKind.NotFound, PropertyNotFoundCode, "Không tìm thấy khu trọ này.");
+        new(BusinessRuleKind.NotFound, PropertyNotFoundCode, "Không tìm thấy nhà trọ này.");
 
     public static BusinessRuleException PropertyUnderMaintenance() =>
-        new(BusinessRuleKind.Forbidden, PropertyUnderMaintenanceCode, "Khu đang bảo trì, liên hệ quản trị.");
+        new(BusinessRuleKind.Forbidden, PropertyUnderMaintenanceCode, "Nhà trọ đang bảo trì, liên hệ quản trị.");
 
     public static BusinessRuleException PropertyCodeTaken() =>
-        new(BusinessRuleKind.Conflict, PropertyCodeTakenCode, "Mã ngắn này đã dùng cho khu khác.");
+        new(BusinessRuleKind.Conflict, PropertyCodeTakenCode, "Mã ngắn này đã dùng cho nhà trọ khác.");
 
     public static BusinessRuleException RoomNotFound() =>
         new(BusinessRuleKind.NotFound, RoomNotFoundCode, "Không tìm thấy phòng này.");
 
     public static BusinessRuleException RoomCodeTaken() =>
-        new(BusinessRuleKind.Conflict, RoomCodeTakenCode, "Mã phòng này đã có trong khu.");
+        new(BusinessRuleKind.Conflict, RoomCodeTakenCode, "Mã phòng này đã có.");
 
     public static BusinessRuleException RoomOccupied() =>
         new(BusinessRuleKind.Conflict, RoomOccupiedCode, "Phòng đang thuê, chỉ đổi trạng thái khi trả phòng.");
@@ -39,10 +39,10 @@ public static class RentalErrors
 
     /// <summary>Chỉ chủ tiệm được giao thêm khu; thu ngân thì không (D21).</summary>
     public static BusinessRuleException AccountNotAssignable() =>
-        new(BusinessRuleKind.Conflict, AccountNotAssignableCode, "Chỉ giao khu được cho chủ tiệm.");
+        new(BusinessRuleKind.Conflict, AccountNotAssignableCode, "Chỉ giao nhà trọ được cho chủ tiệm.");
 
     public static BusinessRuleException AccountAlreadyAssigned() =>
-        new(BusinessRuleKind.Conflict, AccountAlreadyAssignedCode, "Người này vừa được giao khu. Tải lại danh sách để xem.");
+        new(BusinessRuleKind.Conflict, AccountAlreadyAssignedCode, "Người này vừa được giao nhà trọ. Tải lại danh sách để xem.");
 
     internal static BusinessRuleException Invalid(string code, string message) => new(BusinessRuleKind.Invalid, code, message);
 }

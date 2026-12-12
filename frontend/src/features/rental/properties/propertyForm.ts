@@ -30,7 +30,7 @@ export const emptyPropertyValues: PropertyFormValues = {
 }
 
 export const requiredPropertyMessages = {
-  name: 'Nhập tên khu',
+  name: 'Nhập tên nhà trọ',
   electricityPrice: 'Nhập giá điện',
   waterPrice: 'Nhập giá nước',
 } as const

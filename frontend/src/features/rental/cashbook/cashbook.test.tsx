@@ -46,7 +46,7 @@ const transferToOther: FundEntryDetail = {
   fundName: 'Tiền mặt',
   amount: 200000,
   occurredAt: '2026-12-12T02:00:00Z',
-  description: 'Chuyển sang khu khác',
+  description: 'Chuyển sang nhà trọ khác',
   status: 'ACTIVE',
   isBetweenProperties: true,
   counterpartFundName: null,
@@ -163,7 +163,7 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Chuyển quỹ' }))
 
     type(/Số tiền/, '200.000')
-    type(/Đến khu/, '2')
+    type(/Đến nhà trọ/, '2')
     const destination = screen.getByLabelText(/Đến quỹ/)
     await within(destination).findByRole('option', { name: 'Tiền mặt' })
     type(/Đến quỹ/, '20')
@@ -184,7 +184,7 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/cashbook/new?kind=FUND_TRANSFER')
 
     expect(await screen.findByLabelText(/Đến quỹ/)).toBeInTheDocument()
-    expect(screen.queryByLabelText(/Đến khu/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Đến nhà trọ/)).not.toBeInTheDocument()
   })
 
   it('huỷ phiếu phải có lý do', async () => {
@@ -213,7 +213,7 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/cashbook/5')
 
     expect(await screen.findByText(/chỉ quản trị huỷ được/)).toBeInTheDocument()
-    expect(screen.getByText('Khu khác')).toBeInTheDocument()
+    expect(screen.getByText('Nhà trọ khác')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Huỷ phiếu' })).not.toBeInTheDocument()
   })
 })

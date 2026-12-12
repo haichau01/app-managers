@@ -108,7 +108,7 @@ export function FundSheet({ fund, onClose }: FundSheetProps) {
             <RequiredField
               id="fund-name"
               label="Tên gợi nhớ"
-              hint="Ví dụ: VCB Khu A"
+              hint="Ví dụ: Vietcombank"
               error={fieldErrors.name}
             >
               {(describedBy) => (

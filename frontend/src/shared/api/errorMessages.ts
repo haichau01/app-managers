@@ -69,7 +69,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   FUND_ENTRY_NOT_FOUND: 'Không tìm thấy phiếu này',
   FUND_ENTRY_NOT_MANUAL: 'Phiếu tự tạo từ chứng từ khác. Muốn huỷ, hãy huỷ chứng từ đó',
   FUND_ENTRY_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
-  TRANSFER_BETWEEN_PROPERTIES: 'Phiếu chuyển quỹ với khu khác, chỉ quản trị huỷ được',
+  TRANSFER_BETWEEN_PROPERTIES: 'Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được',
   IDEMPOTENCY_KEY_REUSED: 'Phiếu đã được lưu trước đó với nội dung khác',
   // Khách hàng (M21)
   CUSTOMER_NOT_FOUND: 'Không tìm thấy khách hàng này',
@@ -133,21 +133,21 @@ const messageByCode: Readonly<Record<string, string>> = {
   STOCK_DOCUMENT_NOT_PURCHASE: 'Chỉ huỷ được phiếu nhập hàng. Kiểm kho sai thì lập phiếu mới',
   STOCK_DOCUMENT_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
   // Phòng trọ (PM02, PM05, PM14, PM16)
-  PROPERTY_NOT_FOUND: 'Không tìm thấy khu này',
-  PROPERTY_UNDER_MAINTENANCE: 'Khu đang bảo trì, liên hệ quản trị',
-  PROPERTY_CODE_TAKEN: 'Đã có khu dùng mã này',
-  INVALID_PROPERTY_CODE: 'Mã khu gồm 2–4 chữ cái không dấu',
+  PROPERTY_NOT_FOUND: 'Không tìm thấy nhà trọ này',
+  PROPERTY_UNDER_MAINTENANCE: 'Nhà trọ đang bảo trì, liên hệ quản trị',
+  PROPERTY_CODE_TAKEN: 'Đã có nhà trọ dùng mã này',
+  INVALID_PROPERTY_CODE: 'Mã nhà trọ gồm 2–4 chữ cái không dấu',
   INVALID_ADDRESS: 'Địa chỉ tối đa 200 ký tự',
   INVALID_ELECTRICITY_PRICE: 'Giá điện từ 0 đến 999.999.999đ',
   INVALID_WATER_PRICE: 'Giá nước từ 0 đến 999.999.999đ',
   INVALID_BILLING_DAY: 'Chọn ngày 1–28 hoặc ngày cuối tháng',
   ROOM_NOT_FOUND: 'Không tìm thấy phòng này',
-  ROOM_CODE_TAKEN: 'Khu đã có phòng dùng mã này',
+  ROOM_CODE_TAKEN: 'Đã có phòng dùng mã này',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',
   INVALID_ROOM_CODE: 'Mã phòng từ 1 đến 20 ký tự',
   INVALID_RENT: 'Giá thuê từ 0 đến 999.999.999đ',
   INVALID_MAX_OCCUPANTS: 'Số người tối đa từ 1 đến 99',
-  TENANT_NOT_FOUND: 'Không tìm thấy khách thuê này trong khu',
+  TENANT_NOT_FOUND: 'Không tìm thấy khách thuê này',
   INVALID_BIRTH_DATE: 'Ngày sinh không được ở tương lai hoặc trước năm 1900',
   INVALID_ID_NUMBER: 'Số CCCD gồm 12 chữ số, hoặc 9 chữ số với CMND cũ',
   INVALID_DOCUMENT_IMAGE: 'Ảnh phải là JPEG, PNG hoặc WebP. Chọn ảnh khác',
@@ -165,7 +165,7 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Có phòng đã có hoá đơn tháng này hoặc đã chốt tháng sau, không đổi chỉ số được. Xem lại bảng rồi lưu lại',
   LEASE_ALREADY_BILLED:
     'Hợp đồng đã có hoá đơn, không đổi được ngày vào và chỉ số lúc vào. Muốn sửa thì huỷ hoá đơn trước',
-  BILL_NOT_FOUND: 'Không tìm thấy hoá đơn này trong khu',
+  BILL_NOT_FOUND: 'Không tìm thấy hoá đơn này',
   BILL_ALREADY_CANCELLED: 'Hoá đơn này đã được huỷ',
   BILL_HAS_PAYMENTS: 'Hoá đơn đã thu tiền. Huỷ phiếu thu ở Sổ quỹ trước, rồi mới huỷ hoá đơn',
   BILL_TOTAL_BELOW_PAID:
@@ -176,8 +176,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   DEPOSIT_EXCEEDED: 'Tiền cọc đang giữ không được quá tiền cọc ghi ở hợp đồng',
   SERVICE_FEE_NOT_FOUND: 'Không tìm thấy phí dịch vụ này',
   INVALID_CHOICE: 'Lựa chọn không hợp lệ. Tải lại trang rồi chọn lại',
-  ACCOUNT_NOT_ASSIGNABLE: 'Tài khoản này không giao khu được. Tải lại danh sách rồi chọn lại',
-  ACCOUNT_ALREADY_ASSIGNED: 'Người này đã được giao khu',
+  ACCOUNT_NOT_ASSIGNABLE: 'Tài khoản này không giao nhà trọ được. Tải lại danh sách rồi chọn lại',
+  ACCOUNT_ALREADY_ASSIGNED: 'Người này đã được giao nhà trọ',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

@@ -100,7 +100,7 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
       <RequiredField
         id="room-code"
         label="Mã phòng"
-        hint="Không trùng với phòng khác trong khu."
+        hint="Không trùng với phòng khác."
         error={fieldErrors.code}
       >
         {(describedBy) => (

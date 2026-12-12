@@ -36,7 +36,7 @@ public sealed record PropertySettings
     public static PropertySettings Create(
         string name, string? address, long? electricityPrice, WaterPricing waterPricing, long? waterPrice, int? billingDay) => new()
     {
-        Name = NameRules.RequireName(name, MaxNameLength, "Tên khu"),
+        Name = NameRules.RequireName(name, MaxNameLength, "Tên nhà trọ"),
         Address = OptionalAddress(address),
         ElectricityPrice = PriceRules.RequirePrice(electricityPrice, InvalidElectricityPriceCode, "Giá điện"),
         WaterPricing = waterPricing,

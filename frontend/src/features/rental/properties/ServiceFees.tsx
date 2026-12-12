@@ -25,7 +25,7 @@ export function ServiceFees() {
       <h2>Phí dịch vụ</h2>
       <ScreenStateView
         state={queryScreenState(query, (fees) => fees.length === 0)}
-        emptyMessage="Khu chưa có phí dịch vụ nào"
+        emptyMessage="Chưa có phí dịch vụ nào"
         onRetry={() => {
           void query.refetch()
         }}

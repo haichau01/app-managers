@@ -85,7 +85,7 @@ public sealed class FundEntry
 
     /// <summary>Nội dung của dòng chi; dùng cả khi so lần gửi lại với phiếu đã ghi.</summary>
     public static string OutgoingDescription(Fund fromFund, Fund toFund, string? description) =>
-        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Chuyển sang khu khác");
+        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Chuyển sang nhà trọ khác");
 
     public static string RequireDescription(string? description) =>
         NameRules.RequireName(description ?? "", MaxDescriptionLength, "Lý do");
@@ -186,7 +186,7 @@ public sealed class FundEntry
 
     // Khác khu thì không ghi tên khu hay quỹ bên kia: quản lý khu đọc được nội dung này (mục 17.2)
     private static string IncomingDescription(Fund fromFund, Fund toFund, string? description) =>
-        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Nhận từ khu khác");
+        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Nhận từ nhà trọ khác");
 
     private static string? OptionalDescription(string? description) => NameRules.OptionalName(description, MaxDescriptionLength, "Lý do");
 

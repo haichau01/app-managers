@@ -22,7 +22,7 @@ export function FundsPage() {
     <>
       <SectionHeading
         title="Quỹ và tài khoản"
-        note="Một quỹ tiền mặt và các tài khoản ngân hàng riêng của khu."
+        note="Một quỹ tiền mặt và các tài khoản ngân hàng riêng."
       />
       <ScreenStateView
         state={queryScreenState(query)}

@@ -21,7 +21,7 @@ export function PropertyPicker({ id }: { id: string }) {
   return (
     <div className="property-picker">
       <label className="visually-hidden" htmlFor={id}>
-        Khu đang xem
+        Nhà trọ đang xem
       </label>
       <select
         id={id}

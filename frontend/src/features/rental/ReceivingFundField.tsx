@@ -41,7 +41,7 @@ export function ReceivingFundField({ label, funds, fund, onChange }: ReceivingFu
         ))}
       </div>
       {bankAccounts.length === 0 && (
-        <p className="note">Khu chưa có tài khoản nhận tiền. Thêm ở Quản trị khu, mục Quỹ.</p>
+        <p className="note">Chưa có tài khoản nhận tiền. Thêm ở Quản trị nhà trọ, mục Quỹ.</p>
       )}
       {fund.kind === 'BANK_ACCOUNT' && bankAccounts.length > 1 && (
         <RequiredField id="receiving-bank-account" label="Tài khoản nhận">

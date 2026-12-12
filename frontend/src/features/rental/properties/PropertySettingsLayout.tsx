@@ -15,7 +15,7 @@ export function PropertySettingsLayout() {
 
   return (
     <RentalSections
-      label="Mục quản trị khu"
+      label="Mục quản trị nhà trọ"
       header={
         <RentalPageHeader
           title={`Quản trị ${name}`}
@@ -26,7 +26,7 @@ export function PropertySettingsLayout() {
         {
           path: rentalPaths.propertySettings(id),
           label: 'Cài đặt',
-          wideLabel: ' khu',
+          wideLabel: ' nhà trọ',
           icon: <SettingsIcon />,
         },
         {
@@ -38,7 +38,7 @@ export function PropertySettingsLayout() {
         {
           path: rentalPaths.propertyLogs(id),
           label: 'Nhật ký',
-          wideLabel: ' khu',
+          wideLabel: ' nhà trọ',
           icon: <LogsIcon />,
         },
       ]}

@@ -23,7 +23,7 @@ public static class LeasingErrors
 
     /// <summary>Khách không có, hoặc là khách của khu khác: cùng một câu (mục 17.2).</summary>
     public static BusinessRuleException TenantNotFound() =>
-        new(BusinessRuleKind.NotFound, TenantNotFoundCode, "Không tìm thấy khách thuê này trong khu.");
+        new(BusinessRuleKind.NotFound, TenantNotFoundCode, "Không tìm thấy khách thuê này.");
 
     public static BusinessRuleException InvalidPhone() =>
         new(BusinessRuleKind.Invalid, InvalidPhoneCode, "Số điện thoại phải có 9 đến 11 chữ số.");

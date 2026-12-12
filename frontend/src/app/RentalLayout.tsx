@@ -156,7 +156,7 @@ function useManagementItems(): {
         ? undefined
         : {
             path: rentalPaths.propertySettings(propertyId),
-            label: 'Quản trị khu',
+            label: 'Quản trị nhà trọ',
             icon: <PropertyIcon />,
           },
     adminItem: access?.isSuperAdmin

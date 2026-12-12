@@ -29,8 +29,8 @@ export function AssignOwnerPage() {
   return (
     <>
       <RentalPageHeader
-        title="Giao khu cho chủ tiệm"
-        back={{ to: rentalPaths.managers, label: 'Quản lý khu' }}
+        title="Giao nhà trọ cho chủ tiệm"
+        back={{ to: rentalPaths.managers, label: 'Quản lý nhà trọ' }}
       />
       <ScreenStateView
         state={combineScreenStates(
@@ -38,7 +38,7 @@ export function AssignOwnerPage() {
           queryScreenState(properties),
           (ownerChoices, propertyChoices) => ({ ownerChoices, propertyChoices }),
         )}
-        emptyMessage="Không còn chủ tiệm nào chưa được giao khu."
+        emptyMessage="Không còn chủ tiệm nào chưa được giao nhà trọ."
         onRetry={() => {
           void owners.refetch()
           void properties.refetch()
@@ -68,7 +68,7 @@ function AssignOwnerForm({ owners, properties }: AssignOwnerFormProps) {
     onSuccess: async () => {
       // Về danh sách trước rồi mới tải lại: người vừa giao rời khỏi ô chọn của trang này
       await navigate(rentalPaths.managers, {
-        state: { notice: 'Đã giao khu cho chủ tiệm.' } satisfies NoticeState,
+        state: { notice: 'Đã giao nhà trọ cho chủ tiệm.' } satisfies NoticeState,
       })
       await refresh()
     },
@@ -76,7 +76,10 @@ function AssignOwnerForm({ owners, properties }: AssignOwnerFormProps) {
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const errors = missingFieldErrors(values, { ownerId: 'Chọn chủ tiệm', propertyId: 'Chọn khu' })
+    const errors = missingFieldErrors(values, {
+      ownerId: 'Chọn chủ tiệm',
+      propertyId: 'Chọn nhà trọ',
+    })
     showFieldErrors(errors)
     if (!hasErrors(errors)) {
       assign.mutate()
@@ -110,7 +113,7 @@ function AssignOwnerForm({ owners, properties }: AssignOwnerFormProps) {
       </RequiredField>
       <PropertySelect
         id="assign-property"
-        label="Khu"
+        label="Nhà trọ"
         properties={properties}
         value={values.propertyId}
         error={fieldErrors.propertyId}
@@ -120,7 +123,7 @@ function AssignOwnerForm({ owners, properties }: AssignOwnerFormProps) {
         }}
       />
       <SubmitArea
-        label="Giao khu"
+        label="Giao nhà trọ"
         isPending={assign.isPending}
         error={assign.error}
         cancelTo={rentalPaths.managers}

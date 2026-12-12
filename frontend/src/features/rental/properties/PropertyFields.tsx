@@ -34,7 +34,7 @@ export function PropertyInfoFields({
 }: PropertyInfoFieldsProps) {
   return (
     <FieldGroup legend="Thông tin">
-      <RequiredField id="property-name" label="Tên khu" error={errors.name}>
+      <RequiredField id="property-name" label="Tên nhà trọ" error={errors.name}>
         {(describedBy) => (
           <input
             ref={inputRef('name')}

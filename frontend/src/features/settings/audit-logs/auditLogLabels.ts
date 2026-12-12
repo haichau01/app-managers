@@ -43,10 +43,10 @@ const actionLabels: Readonly<Record<string, string>> = {
   CREATE_STOCK_DOCUMENT: 'Tạo phiếu kho',
   CANCEL_STOCK_DOCUMENT: 'Huỷ phiếu nhập',
   // Phòng trọ (PM14, PM15)
-  CREATE_PROPERTY: 'Thêm khu',
-  UPDATE_PROPERTY: 'Sửa cài đặt khu',
-  START_MAINTENANCE: 'Bật bảo trì khu',
-  END_MAINTENANCE: 'Tắt bảo trì khu',
+  CREATE_PROPERTY: 'Thêm nhà trọ',
+  UPDATE_PROPERTY: 'Sửa cài đặt nhà trọ',
+  START_MAINTENANCE: 'Bật bảo trì nhà trọ',
+  END_MAINTENANCE: 'Tắt bảo trì nhà trọ',
   CREATE_ROOM: 'Thêm phòng',
   UPDATE_ROOM: 'Sửa phòng',
   CREATE_SERVICE_FEE: 'Thêm phí dịch vụ',
@@ -60,8 +60,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   CREATE_BILL: 'Tạo hoá đơn phòng',
   UPDATE_BILL: 'Sửa khoản cộng, trừ hoá đơn phòng',
   CANCEL_BILL: 'Huỷ hoá đơn phòng',
-  ASSIGN_PROPERTY: 'Giao khu',
-  UNASSIGN_PROPERTY: 'Bỏ giao khu',
+  ASSIGN_PROPERTY: 'Giao nhà trọ',
+  UNASSIGN_PROPERTY: 'Bỏ giao nhà trọ',
 }
 
 export function actionLabel(action: string): string {
@@ -262,7 +262,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
   properties: {
     id: hiddenField,
     code: { label: 'Mã ngắn' },
-    name: { label: 'Tên khu' },
+    name: { label: 'Tên nhà trọ' },
     address: { label: 'Địa chỉ', emptyLabel: 'Không có' },
     electricityPrice: moneyField('Giá điện'),
     waterPricing: {

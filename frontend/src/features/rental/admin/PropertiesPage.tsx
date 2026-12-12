@@ -18,14 +18,14 @@ export function PropertiesPage() {
   const [notice] = useNoticeFromPreviousPage()
   const addLink = (
     <Link className="button-primary sticky-action" to={rentalPaths.newProperty}>
-      + Thêm khu
+      + Thêm nhà trọ
     </Link>
   )
 
   return (
     <>
       <SectionHeading
-        title="Khu trọ"
+        title="Nhà trọ"
         note={query.data && totalsOf(query.data)}
         action={isDesktop && addLink}
       />
@@ -34,7 +34,7 @@ export function PropertiesPage() {
       </p>
       <ScreenStateView
         state={queryScreenState(query, (properties) => properties.length === 0)}
-        emptyMessage="Chưa có khu trọ nào"
+        emptyMessage="Chưa có nhà trọ nào"
         onRetry={() => {
           void query.refetch()
         }}
@@ -64,7 +64,7 @@ function totalsOf(properties: readonly PropertySummary[]): string {
     (total, property) => total + property.occupiedRoomCount,
     0,
   )
-  return `${String(properties.length)} khu · ${String(roomCount)} phòng · ${String(occupiedCount)} phòng đang thuê`
+  return `${String(properties.length)} nhà trọ · ${String(roomCount)} phòng · ${String(occupiedCount)} phòng đang thuê`
 }
 
 function managersOf(property: PropertySummary): string {
@@ -92,9 +92,9 @@ function PropertyCard({ property }: { property: PropertySummary }) {
         <Link
           className="button"
           to={rentalPaths.propertySettings(property.id)}
-          aria-label={`Cài đặt khu ${property.name}`}
+          aria-label={`Cài đặt nhà trọ ${property.name}`}
         >
-          Cài đặt khu
+          Cài đặt nhà trọ
         </Link>
         <MaintenanceControl property={property} />
       </div>
@@ -111,8 +111,8 @@ function PropertyTable({ properties }: { properties: readonly PropertySummary[] 
             <div key={property.id} className="rental-warning rental-warning-row" role="status">
               <span>
                 <strong>{property.name} đang bảo trì</strong> từ{' '}
-                {formatDateTime(property.underMaintenanceSince)}. Quản lý khu chỉ xem được, chưa ghi
-                được.
+                {formatDateTime(property.underMaintenanceSince)}. Quản lý nhà trọ chỉ xem được, chưa
+                ghi được.
               </span>
               <MaintenanceControl property={property} />
             </div>
@@ -123,7 +123,7 @@ function PropertyTable({ properties }: { properties: readonly PropertySummary[] 
           <thead>
             <tr>
               <th scope="col">Mã</th>
-              <th scope="col">Khu</th>
+              <th scope="col">Nhà trọ</th>
               <th scope="col" className="rental-number-cell">
                 Đang thuê
               </th>
@@ -168,15 +168,14 @@ function PropertyTable({ properties }: { properties: readonly PropertySummary[] 
       </div>
       <div className="rental-tips">
         <p className="rental-panel">
-          <span className="note">Bấm tên khu</span>
+          <span className="note">Bấm tên nhà trọ</span>
           <br />
-          Mở <strong>Cài đặt khu</strong>: tên, địa chỉ, giá điện nước, phí dịch vụ, quỹ.
+          Mở <strong>Cài đặt nhà trọ</strong>: tên, địa chỉ, giá điện nước, phí dịch vụ, quỹ.
         </p>
         <p className="rental-panel">
           <span className="note">Mã ngắn</span>
           <br />
-          2–4 chữ cái, đứng đầu mã phiếu của khu: <strong>KA-PT00012</strong>. Không đổi được sau
-          khi tạo.
+          2–4 chữ cái, đứng đầu mã phiếu: <strong>KA-PT00012</strong>. Không đổi được sau khi tạo.
         </p>
       </div>
     </>

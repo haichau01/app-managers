@@ -41,7 +41,7 @@ public static class BillingErrors
 
     /// <summary>Hoá đơn không có, hoặc của khu khác: cùng một câu (mục 17.2).</summary>
     public static BusinessRuleException BillNotFound() =>
-        new(BusinessRuleKind.NotFound, BillNotFoundCode, "Không có hoá đơn này trong khu.");
+        new(BusinessRuleKind.NotFound, BillNotFoundCode, "Không có hoá đơn này.");
 
     public static BusinessRuleException AlreadyCancelled() =>
         new(BusinessRuleKind.Conflict, AlreadyCancelledCode, "Hoá đơn này đã được huỷ.");

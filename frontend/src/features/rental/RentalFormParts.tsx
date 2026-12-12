@@ -135,7 +135,7 @@ export function PropertySelect({
             onChange(event.target.value)
           }}
         >
-          <option value="">Chọn khu</option>
+          <option value="">Chọn nhà trọ</option>
           {properties.map((property) => (
             <option key={property.id} value={String(property.id)}>
               {property.name} ({property.code})

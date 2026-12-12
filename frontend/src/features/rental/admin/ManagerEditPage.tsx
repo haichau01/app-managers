@@ -84,7 +84,7 @@ function ManagerEditForm({ manager, properties }: ManagerEditFormProps) {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const errors: FieldErrors<EditField> = {
-      ...(propertyId === '' ? { propertyId: 'Chọn khu' } : {}),
+      ...(propertyId === '' ? { propertyId: 'Chọn nhà trọ' } : {}),
       ...(names.firstName.trim() === '' ? { firstName: 'Nhập tên' } : {}),
     }
     showFieldErrors(errors)
@@ -97,7 +97,7 @@ function ManagerEditForm({ manager, properties }: ManagerEditFormProps) {
     <form className="form rental-panel rental-form" noValidate onSubmit={handleSubmit}>
       <PropertySelect
         id="edit-manager-property"
-        label="Khu được giao"
+        label="Nhà trọ được giao"
         properties={properties}
         value={propertyId}
         error={fieldErrors.propertyId}
@@ -106,7 +106,7 @@ function ManagerEditForm({ manager, properties }: ManagerEditFormProps) {
       />
       {canRename && (
         <>
-          <p className="note">Đổi khu thì người này bị đăng xuất và phải đăng nhập lại.</p>
+          <p className="note">Đổi nhà trọ thì người này bị đăng xuất và phải đăng nhập lại.</p>
           <UserNameFields
             idPrefix="edit-manager"
             values={names}

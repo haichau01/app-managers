@@ -20,7 +20,7 @@ export function UnassignControl({ owner }: { owner: PropertyManager }) {
     onSuccess: async () => {
       // Về danh sách trước rồi mới tải lại: tải lại trước thì trang này nháy câu "Không tìm thấy người này"
       await navigate(rentalPaths.managers, {
-        state: { notice: `Đã bỏ giao khu cho ${owner.fullName}.` } satisfies NoticeState,
+        state: { notice: `Đã bỏ giao nhà trọ cho ${owner.fullName}.` } satisfies NoticeState,
       })
       await refresh()
     },
@@ -35,14 +35,14 @@ export function UnassignControl({ owner }: { owner: PropertyManager }) {
           setIsConfirming(true)
         }}
       >
-        Bỏ giao khu
+        Bỏ giao nhà trọ
       </button>
     )
   }
 
   return (
     <ConfirmPanel
-      label="Xác nhận bỏ giao khu"
+      label="Xác nhận bỏ giao nhà trọ"
       question={
         <>
           Bỏ giao {owner.propertyName} cho <strong>{owner.fullName}</strong>? Người này không vào

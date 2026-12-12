@@ -10,7 +10,7 @@ export function PropertyLogsPage() {
 
   return (
     <>
-      <SectionHeading title="Nhật ký khu" note="Chỉ xem, mới nhất trước." />
+      <SectionHeading title="Nhật ký nhà trọ" note="Chỉ xem, mới nhất trước." />
       <RentalLogs
         queryKey={rentalQueryKeys.propertyLogs(property.id)}
         loadPage={(filter, before, signal) =>
