@@ -17,9 +17,6 @@ public sealed class UserAdministrationService(
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
-    // Hai lần thêm cùng một tên đăng nhập chạy lần lượt: lần sau thấy tên đã có và nhận câu báo rõ ràng thay vì lỗi ràng buộc
-    private const string UsernameLockScope = "users.username";
-
     public async Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken) =>
         [.. (await users.ListAsync(cancellationToken)).Where(user => UserAdministrationScope.IsCarWashAccount(user.Role))];
 
@@ -41,11 +38,7 @@ public sealed class UserAdministrationService(
                 // Tạo entity trước: tên sai thì báo lỗi đó, không báo "đã có"
                 var user = User.Create(request.Username, request.LastName, request.FirstName, passwordHash, request.Role, timeProvider.GetUtcNow());
 
-                await rowLocks.LockNamedAsync(UsernameLockScope, user.Username, transactionToken);
-                if (await users.UsernameExistsAsync(user.Username, transactionToken))
-                {
-                    throw UserErrors.UsernameTaken();
-                }
+                await UsernameReservation.ReserveAsync(rowLocks, users, user.Username, transactionToken);
 
                 users.Add(user);
 

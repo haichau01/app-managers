@@ -69,3 +69,7 @@ indent_size = 2
 # AM0001, AM0002 cũng bỏ qua code sinh; migration chỉ khai cấu trúc bảng, không tính tiền.
 [backend/src/AppManagers.Infrastructure/Persistence/Migrations/*.cs]
 generated_code = true
+
+# Khu trọ là Property theo bảng từ vựng; "Property" chỉ là từ khoá của Visual Basic, như "Shared" ở trên
+[backend/src/Modules/Rental/**.cs]
+dotnet_diagnostic.CA1716.severity = none

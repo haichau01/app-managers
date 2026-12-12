@@ -1,0 +1,29 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
+using Rental.Api.Administration;
+using Rental.Api.Properties;
+using Rental.Application.Access;
+
+namespace Rental.Api;
+
+/// <summary>Mọi API của module ở /api/rental/...; Host gọi một lần ở Program.cs.</summary>
+public static class RentalEndpoints
+{
+    public static IEndpointRouteBuilder MapRentalEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        // Ngoài nhóm, vì chủ tiệm chưa được giao khu cũng hỏi được "tôi vào được khu nào" (trả danh sách trống)
+        // để React biết có hiện nút Phòng trọ không. Chỉ trả quyền của chính người hỏi
+        endpoints.MapGet("/api/rental/access", GetAccessAsync).RequireAuthorization();
+
+        var rental = endpoints.MapGroup("/api/rental").RequireAuthorization(RentalModule.RentalUsersPolicy);
+        rental.MapPropertyEndpoints();
+
+        var administration = rental.MapGroup("/admin").RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
+        administration.MapPropertyAdministrationEndpoints();
+        administration.MapPropertyManagerEndpoints();
+        return endpoints;
+    }
+
+    private static Task<RentalAccessView> GetAccessAsync(RentalAccess access, CancellationToken cancellationToken) =>
+        access.GetViewAsync(cancellationToken);
+}

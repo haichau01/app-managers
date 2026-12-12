@@ -10,6 +10,19 @@ public sealed class AuditLogService(IAuditLogQueries queries)
 
     public async Task<AuditLogPage> ListAsync(AuditLogFilter filter, CancellationToken cancellationToken)
     {
+        var (fromInclusive, toExclusive) = TimeRangeOf(filter);
+
+        // Lấy thêm một dòng để biết còn trang sau mà không phải đếm
+        var rows = await queries.ListAsync(fromInclusive, toExclusive, filter.UserId, filter.BeforeId, PageSize + 1, cancellationToken);
+        var hasMore = rows.Count > PageSize;
+        var items = hasMore ? rows.Take(PageSize).ToList() : rows;
+
+        return new AuditLogPage(items, hasMore ? items[^1].Id : null);
+    }
+
+    /// <summary>Khoảng ngày của bộ lọc đổi sang giờ; dùng chung cho nhật ký của mọi module.</summary>
+    public static (DateTimeOffset? FromInclusive, DateTimeOffset? ToExclusive) TimeRangeOf(AuditLogFilter filter)
+    {
         if (filter.FromDate > filter.ToDate)
         {
             throw new BusinessRuleException(BusinessRuleKind.Invalid, InvalidDateRangeCode, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
@@ -25,11 +38,6 @@ public sealed class AuditLogService(IAuditLogQueries queries)
             ? VietnamClock.StartOf(toDate.AddDays(1))
             : (DateTimeOffset?)null;
 
-        // Lấy thêm một dòng để biết còn trang sau mà không phải đếm
-        var rows = await queries.ListAsync(fromInclusive, toExclusive, filter.UserId, filter.BeforeId, PageSize + 1, cancellationToken);
-        var hasMore = rows.Count > PageSize;
-        var items = hasMore ? rows.Take(PageSize).ToList() : rows;
-
-        return new AuditLogPage(items, hasMore ? items[^1].Id : null);
+        return (fromInclusive, toExclusive);
     }
 }

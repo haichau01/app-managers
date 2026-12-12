@@ -3,6 +3,7 @@ using AppManagers.Infrastructure.Persistence;
 using CarWash.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Rental.Infrastructure;
 
 namespace AppManagers.IntegrationTests.Database;
 
@@ -53,7 +54,12 @@ public sealed class MigratedDatabaseFixture(PostgreSqlFixture postgreSql) : IAsy
     public AppDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(ConnectionString).Options;
-        return new AppDbContext(options, [new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly)]);
+        return new AppDbContext(
+            options,
+            [
+                new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly),
+                new EntityConfigurationAssembly(typeof(RentalInfrastructureSetup).Assembly),
+            ]);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

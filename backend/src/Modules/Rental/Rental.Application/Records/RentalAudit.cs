@@ -1,0 +1,26 @@
+namespace Rental.Application.Records;
+
+/// <summary>Tên việc và tên bảng trong nhật ký phòng trọ (.claude/glossary.md, "Việc ghi nhật ký").</summary>
+internal static class RentalAudit
+{
+    public const string PropertiesTable = "properties";
+    public const string RoomsTable = "rooms";
+    public const string ServiceFeesTable = "service_fees";
+    public const string UsersTable = "users";
+
+    public const string CreateProperty = "CREATE_PROPERTY";
+    public const string UpdateProperty = "UPDATE_PROPERTY";
+    public const string StartMaintenance = "START_MAINTENANCE";
+    public const string EndMaintenance = "END_MAINTENANCE";
+    public const string CreateRoom = "CREATE_ROOM";
+    public const string UpdateRoom = "UPDATE_ROOM";
+    public const string CreateServiceFee = "CREATE_SERVICE_FEE";
+    public const string UpdateServiceFee = "UPDATE_SERVICE_FEE";
+    public const string CreateUser = "CREATE_USER";
+    public const string UpdateUser = "UPDATE_USER";
+    public const string LockUser = "LOCK_USER";
+    public const string UnlockUser = "UNLOCK_USER";
+    public const string ResetPassword = "RESET_PASSWORD";
+    public const string AssignProperty = "ASSIGN_PROPERTY";
+    public const string UnassignProperty = "UNASSIGN_PROPERTY";
+}

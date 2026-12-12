@@ -1,0 +1,48 @@
+using AppManagers.Shared.Common;
+
+namespace Rental.Domain.Common;
+
+/// <summary>Lỗi nghiệp vụ của phòng trọ (.claude/glossary.md, "Mã lỗi nghiệp vụ").</summary>
+public static class RentalErrors
+{
+    public const string PropertyNotFoundCode = "PROPERTY_NOT_FOUND";
+    public const string PropertyUnderMaintenanceCode = "PROPERTY_UNDER_MAINTENANCE";
+    public const string PropertyCodeTakenCode = "PROPERTY_CODE_TAKEN";
+    public const string RoomNotFoundCode = "ROOM_NOT_FOUND";
+    public const string RoomCodeTakenCode = "ROOM_CODE_TAKEN";
+    public const string RoomOccupiedCode = "ROOM_OCCUPIED";
+    public const string ServiceFeeNotFoundCode = "SERVICE_FEE_NOT_FOUND";
+    public const string AccountNotAssignableCode = "ACCOUNT_NOT_ASSIGNABLE";
+    public const string AccountAlreadyAssignedCode = "ACCOUNT_ALREADY_ASSIGNED";
+
+    /// <summary>Khu không có, hoặc là khu của người khác: cùng một câu, không để lộ là có khu đó (mục 17.2).</summary>
+    public static BusinessRuleException PropertyNotFound() =>
+        new(BusinessRuleKind.NotFound, PropertyNotFoundCode, "Không tìm thấy khu trọ này.");
+
+    public static BusinessRuleException PropertyUnderMaintenance() =>
+        new(BusinessRuleKind.Forbidden, PropertyUnderMaintenanceCode, "Khu đang bảo trì, liên hệ quản trị.");
+
+    public static BusinessRuleException PropertyCodeTaken() =>
+        new(BusinessRuleKind.Conflict, PropertyCodeTakenCode, "Mã ngắn này đã dùng cho khu khác.");
+
+    public static BusinessRuleException RoomNotFound() =>
+        new(BusinessRuleKind.NotFound, RoomNotFoundCode, "Không tìm thấy phòng này.");
+
+    public static BusinessRuleException RoomCodeTaken() =>
+        new(BusinessRuleKind.Conflict, RoomCodeTakenCode, "Mã phòng này đã có trong khu.");
+
+    public static BusinessRuleException RoomOccupied() =>
+        new(BusinessRuleKind.Conflict, RoomOccupiedCode, "Phòng đang thuê, chỉ đổi trạng thái khi trả phòng.");
+
+    public static BusinessRuleException ServiceFeeNotFound() =>
+        new(BusinessRuleKind.NotFound, ServiceFeeNotFoundCode, "Không tìm thấy phí dịch vụ này.");
+
+    /// <summary>Chỉ chủ tiệm được giao thêm khu; thu ngân thì không (D21).</summary>
+    public static BusinessRuleException AccountNotAssignable() =>
+        new(BusinessRuleKind.Conflict, AccountNotAssignableCode, "Chỉ giao khu được cho chủ tiệm.");
+
+    public static BusinessRuleException AccountAlreadyAssigned() =>
+        new(BusinessRuleKind.Conflict, AccountAlreadyAssignedCode, "Người này vừa được giao khu. Tải lại danh sách để xem.");
+
+    internal static BusinessRuleException Invalid(string code, string message) => new(BusinessRuleKind.Invalid, code, message);
+}

@@ -15,6 +15,7 @@ using AppManagers.Shared.Abstractions;
 using CarWash.Api;
 using CarWash.Infrastructure;
 using Rental.Api;
+using Rental.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -109,6 +110,7 @@ app.MapUserEndpoints();
 app.MapSettingsEndpoints();
 app.MapAuditLogEndpoints();
 app.MapCarWashEndpoints();
+app.MapRentalEndpoints();
 
 app.MapFrontendFallback();
 
@@ -118,4 +120,5 @@ app.Run();
 static IServiceCollection AddDatabase(IServiceCollection services, string connectionString) =>
     services
         .AddAppManagersPersistence(connectionString)
-        .AddCarWashInfrastructure();
+        .AddCarWashInfrastructure()
+        .AddRentalInfrastructure();

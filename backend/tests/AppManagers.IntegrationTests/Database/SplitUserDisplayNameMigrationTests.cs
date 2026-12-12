@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
+using Rental.Infrastructure;
 
 namespace AppManagers.IntegrationTests.Database;
 
@@ -52,7 +53,12 @@ public sealed class SplitUserDisplayNameMigrationTests(PostgreSqlFixture postgre
     private async Task MigrateToAsync(string? migration)
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(ConnectionString).Options;
-        await using var context = new AppDbContext(options, [new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly)]);
+        await using var context = new AppDbContext(
+            options,
+            [
+                new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly),
+                new EntityConfigurationAssembly(typeof(RentalInfrastructureSetup).Assembly),
+            ]);
         await context.GetService<IMigrator>().MigrateAsync(migration, TestContext.Current.CancellationToken);
     }
 

@@ -6,7 +6,7 @@ namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
 /// Quyền của mọi API theo bảng 2.2 (mục 6 thiết kế source base, F02). Mỗi API phải nằm trong đúng một danh sách:
-/// mở cho người chưa đăng nhập, cả hai vai trò, hoặc chỉ chủ tiệm. Thêm API thì phải sửa danh sách này,
+/// mở cho người chưa đăng nhập, cả hai vai trò, chỉ chủ tiệm, hoặc phòng trọ (mục 17.2). Thêm API thì phải sửa danh sách này,
 /// để quyền của nó luôn được xem xét.
 /// </summary>
 public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixture<AppFactory>
@@ -23,6 +23,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     private static readonly string[] SignedInApiRoutes =
     [
         "GET /api/auth/me",
+        "GET /api/rental/access",
         "POST /api/auth/change-password",
         "POST /api/car-wash/debt-receipts",
         "GET /api/car-wash/customers",
@@ -117,13 +118,54 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "POST /api/users/{userId:long}/reset-password",
     ];
 
+    // Vào được khu nào còn phải hỏi RentalAccess: RentalAccessEndpointsTests thử từng API với khu của người khác
+    private static readonly string[] RentalUserApiRoutes =
+    [
+        "GET /api/rental/properties/{propertyId:long}",
+        "PUT /api/rental/properties/{propertyId:long}",
+        "GET /api/rental/properties/{propertyId:long}/rooms",
+        "POST /api/rental/properties/{propertyId:long}/rooms",
+        "GET /api/rental/properties/{propertyId:long}/rooms/{roomId:long}",
+        "PUT /api/rental/properties/{propertyId:long}/rooms/{roomId:long}",
+        "GET /api/rental/properties/{propertyId:long}/service-fees",
+        "POST /api/rental/properties/{propertyId:long}/service-fees",
+        "PUT /api/rental/properties/{propertyId:long}/service-fees/{serviceFeeId:long}",
+        "GET /api/rental/properties/{propertyId:long}/audit-logs",
+    ];
+
+    private static readonly string[] RentalAdministratorApiRoutes =
+    [
+        "GET /api/rental/admin/properties",
+        "POST /api/rental/admin/properties",
+        "POST /api/rental/admin/properties/{propertyId:long}/start-maintenance",
+        "POST /api/rental/admin/properties/{propertyId:long}/end-maintenance",
+        "GET /api/rental/admin/audit-logs",
+        "GET /api/rental/admin/managers",
+        "POST /api/rental/admin/managers",
+        "PUT /api/rental/admin/managers/{userId:long}",
+        "POST /api/rental/admin/managers/{userId:long}/lock",
+        "POST /api/rental/admin/managers/{userId:long}/unlock",
+        "POST /api/rental/admin/managers/{userId:long}/reset-password",
+        "GET /api/rental/admin/assignable-owners",
+        "PUT /api/rental/admin/owners/{userId:long}/property",
+        "DELETE /api/rental/admin/owners/{userId:long}/property",
+    ];
+
     [Fact]
     public void OnlyListedApiRoutesAllowAnonymousUsers() =>
         Assert.Equal(Sorted(AnonymousApiRoutes), Sorted(ApiRoutes(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)));
 
     [Fact]
     public void OnlyListedApiRoutesAreOwnerOnly() =>
-        Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(IsOwnerOnly)));
+        Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(HasPolicy("Owner"))));
+
+    [Fact]
+    public void OnlyListedApiRoutesAreForRentalUsers() =>
+        Assert.Equal(Sorted(RentalUserApiRoutes.Concat(RentalAdministratorApiRoutes)), Sorted(ApiRoutes(HasPolicy("RentalUsers"))));
+
+    [Fact]
+    public void OnlyListedApiRoutesAreForRentalAdministrators() =>
+        Assert.Equal(Sorted(RentalAdministratorApiRoutes), Sorted(ApiRoutes(HasPolicy("RentalAdministrators"))));
 
     // Endpoint rửa xe thêm sau cũng nằm trong nhóm, nên không quên được chính sách (L4)
     [Fact]
@@ -132,23 +174,21 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         var carWashRoutes = ApiRoutes(_ => true).Where(IsCarWashRoute).ToList();
 
         Assert.NotEmpty(carWashRoutes);
-        Assert.Equal(Sorted(carWashRoutes), Sorted(ApiRoutes(RequiresCarWashUsers).Where(IsCarWashRoute)));
+        Assert.Equal(Sorted(carWashRoutes), Sorted(ApiRoutes(HasPolicy("CarWashUsers")).Where(IsCarWashRoute)));
     }
 
     [Fact]
     public void EveryApiRouteIsInExactlyOneList()
     {
-        var listed = AnonymousApiRoutes.Concat(SignedInApiRoutes).Concat(OwnerOnlyApiRoutes).ToList();
+        string[] listed =
+            [.. AnonymousApiRoutes, .. SignedInApiRoutes, .. OwnerOnlyApiRoutes, .. RentalUserApiRoutes, .. RentalAdministratorApiRoutes];
 
-        Assert.Equal(listed.Count, listed.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(listed.Length, listed.Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(Sorted(listed), Sorted(ApiRoutes(_ => true)));
     }
 
-    private static bool IsOwnerOnly(RouteEndpoint endpoint) =>
-        endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(authorize => authorize.Policy == "Owner");
-
-    private static bool RequiresCarWashUsers(RouteEndpoint endpoint) =>
-        endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(authorize => authorize.Policy == "CarWashUsers");
+    private static Func<RouteEndpoint, bool> HasPolicy(string policy) =>
+        endpoint => endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Any(authorize => authorize.Policy == policy);
 
     private static bool IsCarWashRoute(string route) => route.Contains(" /api/car-wash/", StringComparison.Ordinal);
 

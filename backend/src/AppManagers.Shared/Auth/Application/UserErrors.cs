@@ -23,7 +23,7 @@ public static class UserErrors
     internal static BusinessRuleException CannotChangeSelf() =>
         new(BusinessRuleKind.Forbidden, CannotChangeSelfCode, "Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác làm.");
 
-    internal static BusinessRuleException UserNotFound(string message = "Không có người dùng này.") =>
+    public static BusinessRuleException UserNotFound(string message = "Không có người dùng này.") =>
         new(BusinessRuleKind.NotFound, UserNotFoundCode, message);
 
     // Bảng 2.2: chủ tiệm chỉ tạo mới được thu ngân; không đổi vai trò sang cấp cao nhất, quản lý khu (mục 2.1)

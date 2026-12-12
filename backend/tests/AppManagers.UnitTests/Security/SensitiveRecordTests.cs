@@ -22,6 +22,10 @@ public sealed class SensitiveRecordTests
         "CarWash.Application",
         "CarWash.Infrastructure",
         "CarWash.Api",
+        "Rental.Domain",
+        "Rental.Application",
+        "Rental.Infrastructure",
+        "Rental.Api",
     ];
 
     public static TheoryData<string> SensitiveRecordNames()

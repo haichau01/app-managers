@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Rental.Infrastructure;
 using static AppManagers.IntegrationTests.Http.SalesTestClient;
 
 namespace AppManagers.IntegrationTests.Settings;
@@ -46,6 +47,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
             .AddLogging()
             .AddAppManagersPersistence(database.ConnectionString)
             .AddCarWashInfrastructure()
+            .AddRentalInfrastructure()
             .AddSharedUseCases()
             .AddSingleton<ICurrentUser>(new AdminCurrentUser())
             .BuildServiceProvider();

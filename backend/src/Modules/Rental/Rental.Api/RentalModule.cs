@@ -1,5 +1,11 @@
 using AppManagers.Shared.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using Rental.Api.Access;
+using Rental.Application.Access;
+using Rental.Application.Administration;
+using Rental.Application.Properties;
+using Rental.Application.Records;
 
 namespace Rental.Api;
 
@@ -12,11 +18,23 @@ public static class RentalModule
     /// </summary>
     public const string RentalUsersPolicy = "RentalUsers";
 
+    /// <summary>Trang quản trị phòng trọ (PM14): chỉ cấp cao nhất.</summary>
+    public const string RentalAdministratorsPolicy = "RentalAdministrators";
+
     public static IServiceCollection AddRentalModule(this IServiceCollection services)
     {
-        // shortcut: chỉ cấp cao nhất; thêm "có dòng giao khu" ở R2, khi có bảng rental.property_managers
         services.AddAuthorizationBuilder()
-            .AddPolicy(RentalUsersPolicy, policy => policy.RequireRole(AuthorizationPolicies.SuperAdminRole));
+            .AddPolicy(RentalUsersPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new RentalUsersRequirement()))
+            .AddPolicy(RentalAdministratorsPolicy, policy => policy.RequireRole(AuthorizationPolicies.SuperAdminRole));
+        services.AddScoped<IAuthorizationHandler, RentalUsersHandler>();
+
+        services.AddScoped<RentalAccess>();
+        services.AddScoped<PropertySettingsService>();
+        services.AddScoped<RoomService>();
+        services.AddScoped<ServiceFeeService>();
+        services.AddScoped<PropertyAdministrationService>();
+        services.AddScoped<PropertyManagerAdministrationService>();
+        services.AddScoped<RentalAuditLogService>();
         return services;
     }
 }

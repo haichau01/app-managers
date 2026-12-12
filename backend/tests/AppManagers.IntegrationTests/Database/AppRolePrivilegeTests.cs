@@ -15,6 +15,15 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
         VALUES ('SYSTEM', 'TEST', 'products', 1, now())
         """;
 
+    private const string InsertRentalAuditLog = """
+        INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+        VALUES ('manager', 'Quản', 'Lý', 'hash', 'PROPERTY_MANAGER', 'ACTIVE', 0, now(), now());
+        INSERT INTO rental.properties (code, name, electricity_price, water_pricing, water_price, created_at, updated_at)
+        VALUES ('KA', 'Khu A', 3500, 'PER_ROOM', 50000, now(), now());
+        INSERT INTO rental.audit_logs (property_id, user_id, action, entity_type, entity_id, created_at)
+        VALUES ((SELECT id FROM rental.properties), (SELECT id FROM users), 'TEST', 'properties', 1, now())
+        """;
+
     private const string InsertStockMovementWithSources = """
         INSERT INTO users (username, last_name, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
         VALUES ('owner', 'Chủ', 'Tiệm', 'hash', 'OWNER', 'ACTIVE', 0, now(), now());
@@ -52,6 +61,21 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
     public async Task AppCannotChangeAppendOnlyTables(string sql)
     {
         await AssertDeniedAsync($"{InsertAuditLog}; {sql}");
+    }
+
+    // Schema rental được cấp quyền riêng (L1): app ghi được, nhưng nhật ký vẫn chỉ thêm
+    [Fact]
+    public async Task AppCanWriteRentalData()
+    {
+        await RunAsAppAsync($"{InsertRentalAuditLog}; UPDATE rental.properties SET name = 'Khu B'; SELECT count(*) FROM rental.audit_logs");
+    }
+
+    [Theory]
+    [InlineData("UPDATE rental.audit_logs SET action = 'CHANGED'")]
+    [InlineData("DELETE FROM rental.audit_logs")]
+    public async Task AppCannotChangeRentalAuditLog(string sql)
+    {
+        await AssertDeniedAsync($"{InsertRentalAuditLog}; {sql}");
     }
 
     [Theory]

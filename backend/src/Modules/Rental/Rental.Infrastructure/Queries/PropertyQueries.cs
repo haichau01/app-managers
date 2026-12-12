@@ -1,0 +1,95 @@
+using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Auth.Domain;
+using Microsoft.EntityFrameworkCore;
+using Rental.Application.Abstractions;
+using Rental.Application.Access;
+using Rental.Application.Administration;
+using Rental.Application.Properties;
+using Rental.Domain.Access;
+using Rental.Domain.Properties;
+
+namespace Rental.Infrastructure.Queries;
+
+internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
+{
+    private IQueryable<Property> Properties => dbContext.Set<Property>().AsNoTracking();
+
+    public Task<bool> ExistsAsync(long propertyId, CancellationToken cancellationToken) =>
+        Properties.AnyAsync(property => property.Id == propertyId, cancellationToken);
+
+    public async Task<IReadOnlyList<PropertyChoice>> ListChoicesAsync(long? propertyId, CancellationToken cancellationToken) =>
+        await Properties
+            .Where(property => propertyId == null || property.Id == propertyId)
+            .OrderBy(property => property.Id)
+            .Select(property => new PropertyChoice(property.Id, property.Code, property.Name, property.UnderMaintenanceSince))
+            .ToListAsync(cancellationToken);
+
+    public async Task<PropertyView?> FindAsync(long propertyId, CancellationToken cancellationToken) =>
+        await Properties.SingleOrDefaultAsync(property => property.Id == propertyId, cancellationToken) is { } property
+            ? PropertyView.Of(property)
+            : null;
+
+    public async Task<IReadOnlyList<RoomView>> ListRoomsAsync(long propertyId, CancellationToken cancellationToken)
+    {
+        // Mã ngắn trước mã dài, để phòng 101 đứng trước 1001
+        var rooms = await dbContext.Set<Room>()
+            .AsNoTracking()
+            .Where(room => room.PropertyId == propertyId)
+            .OrderBy(room => room.Code.Length)
+            .ThenBy(room => room.Code)
+            .ToListAsync(cancellationToken);
+        return [.. rooms.Select(RoomView.Of)];
+    }
+
+    public async Task<RoomView?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken)
+    {
+        var room = await dbContext.Set<Room>()
+            .AsNoTracking()
+            .SingleOrDefaultAsync(room => room.Id == roomId && room.PropertyId == propertyId, cancellationToken);
+        return room is null ? null : RoomView.Of(room);
+    }
+
+    public async Task<IReadOnlyList<ServiceFeeView>> ListServiceFeesAsync(long propertyId, CancellationToken cancellationToken)
+    {
+        var fees = await dbContext.Set<ServiceFee>()
+            .AsNoTracking()
+            .Where(fee => fee.PropertyId == propertyId)
+            .OrderByDescending(fee => fee.IsActive)
+            .ThenBy(fee => fee.Id)
+            .ToListAsync(cancellationToken);
+        return [.. fees.Select(ServiceFeeView.Of)];
+    }
+
+    public async Task<IReadOnlyList<PropertySummary>> ListSummariesAsync(CancellationToken cancellationToken)
+    {
+        // Người vào được khu: không tính tài khoản bị khoá, chủ tiệm đã bị hạ thành thu ngân
+        var managers = await (
+            from manager in dbContext.Set<PropertyManager>()
+            join user in dbContext.Set<User>() on manager.UserId equals user.Id
+            where user.Status == UserStatus.Active && user.Role != UserRole.Cashier
+            orderby manager.Id
+            select new { manager.PropertyId, user.LastName, user.FirstName })
+            .ToListAsync(cancellationToken);
+        var managerNames = managers.ToLookup(row => row.PropertyId, row => User.ComposeFullName(row.LastName, row.FirstName));
+
+        var rows = await Properties
+            .OrderBy(property => property.Id)
+            .Select(property => new
+            {
+                property.Id,
+                property.Code,
+                property.Name,
+                property.Address,
+                property.UnderMaintenanceSince,
+                RoomCount = dbContext.Set<Room>().Count(room => room.PropertyId == property.Id),
+                OccupiedRoomCount = dbContext.Set<Room>().Count(room => room.PropertyId == property.Id && room.Status == RoomStatus.Occupied),
+            })
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. rows.Select(row => new PropertySummary(
+                row.Id, row.Code, row.Name, row.Address, row.RoomCount, row.OccupiedRoomCount, [.. managerNames[row.Id]], row.UnderMaintenanceSince)),
+        ];
+    }
+}

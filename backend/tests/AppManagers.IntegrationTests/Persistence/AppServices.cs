@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using AppManagers.IntegrationTests.Database;
 using CarWash.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Rental.Infrastructure;
 
 namespace AppManagers.IntegrationTests.Persistence;
 
@@ -19,7 +20,8 @@ internal sealed class AppServices : IAsyncDisposable
         var services = new ServiceCollection()
             .AddLogging()
             .AddAppManagersPersistence(database.AppConnectionString)
-            .AddCarWashInfrastructure();
+            .AddCarWashInfrastructure()
+            .AddRentalInfrastructure();
         replaceServices?.Invoke(services);
         _provider = services.BuildServiceProvider();
     }

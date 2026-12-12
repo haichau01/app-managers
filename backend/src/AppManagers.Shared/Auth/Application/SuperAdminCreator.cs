@@ -20,9 +20,6 @@ public sealed class SuperAdminCreator(
 {
     public const string SuperAdminExistsCode = "SUPER_ADMIN_EXISTS";
 
-    // Cùng khoá với thêm người dùng ở M20, để tên đăng nhập trùng được báo rõ thay vì lỗi ràng buộc
-    private const string UsernameLockScope = "users.username";
-
     /// <returns>Id của tài khoản cấp cao nhất.</returns>
     public Task<long> CreateAsync(CreateSuperAdminRequest request, CancellationToken cancellationToken)
     {
@@ -43,11 +40,7 @@ public sealed class SuperAdminCreator(
                     throw SuperAdminExists();
                 }
 
-                await rowLocks.LockNamedAsync(UsernameLockScope, superAdmin.Username, transactionToken);
-                if (await users.UsernameExistsAsync(superAdmin.Username, transactionToken))
-                {
-                    throw UserErrors.UsernameTaken();
-                }
+                await UsernameReservation.ReserveAsync(rowLocks, users, superAdmin.Username, transactionToken);
 
                 users.Add(superAdmin);
 

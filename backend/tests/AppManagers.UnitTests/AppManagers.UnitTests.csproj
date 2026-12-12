@@ -22,6 +22,9 @@
     <ProjectReference Include="../../src/Modules/CarWash/CarWash.Domain/CarWash.Domain.csproj" />
     <ProjectReference Include="../../src/Modules/CarWash/CarWash.Application/CarWash.Application.csproj" />
     <ProjectReference Include="../../src/Modules/CarWash/CarWash.Infrastructure/CarWash.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/Rental/Rental.Domain/Rental.Domain.csproj" />
+    <ProjectReference Include="../../src/Modules/Rental/Rental.Application/Rental.Application.csproj" />
+    <ProjectReference Include="../../src/Modules/Rental/Rental.Infrastructure/Rental.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

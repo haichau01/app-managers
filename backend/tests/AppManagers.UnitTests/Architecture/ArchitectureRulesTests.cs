@@ -23,6 +23,10 @@ public sealed class ArchitectureRulesTests
     private static readonly Assembly CarWashApplicationAssembly = LoadAssembly("CarWash.Application");
     private static readonly Assembly CarWashInfrastructureAssembly = LoadAssembly("CarWash.Infrastructure");
 
+    private static readonly Assembly RentalDomainAssembly = LoadAssembly("Rental.Domain");
+    private static readonly Assembly RentalApplicationAssembly = LoadAssembly("Rental.Application");
+    private static readonly Assembly RentalInfrastructureAssembly = LoadAssembly("Rental.Infrastructure");
+
     private static readonly ArchUnitNET.Domain.Architecture Architecture = new ArchLoader()
         .LoadAssemblies(
             HostAssembly,
@@ -30,13 +34,17 @@ public sealed class ArchitectureRulesTests
             SharedInfrastructureAssembly,
             CarWashDomainAssembly,
             CarWashApplicationAssembly,
-            CarWashInfrastructureAssembly)
+            CarWashInfrastructureAssembly,
+            RentalDomainAssembly,
+            RentalApplicationAssembly,
+            RentalInfrastructureAssembly)
         .Build();
 
     [Fact]
     public void HostUsesInfrastructureOnlyInProgramAndMigrateCommand()
     {
-        var infrastructureTypes = Types().That().ResideInAssembly(SharedInfrastructureAssembly, CarWashInfrastructureAssembly);
+        var infrastructureTypes = Types().That().ResideInAssembly(
+            SharedInfrastructureAssembly, CarWashInfrastructureAssembly, RentalInfrastructureAssembly);
 
         var rule = Types()
             .That().ResideInAssembly(HostAssembly)
@@ -48,13 +56,14 @@ public sealed class ArchitectureRulesTests
     }
 
     /// <summary>
-    /// Host tham chiếu CarWash.Application và CarWash.Domain chỉ để bản build có đủ DLL.
-    /// Host đi vào module qua CarWash.Api, không gọi thẳng use case hay entity.
+    /// Host tham chiếu Application và Domain của module chỉ để bản build có đủ DLL.
+    /// Host đi vào module qua project Api của module, không gọi thẳng use case hay entity.
     /// </summary>
     [Fact]
-    public void HostDoesNotUseCarWashApplicationOrDomain()
+    public void HostDoesNotUseModuleApplicationOrDomain()
     {
-        var moduleInnerTypes = Types().That().ResideInAssembly(CarWashApplicationAssembly, CarWashDomainAssembly);
+        var moduleInnerTypes = Types().That().ResideInAssembly(
+            CarWashApplicationAssembly, CarWashDomainAssembly, RentalApplicationAssembly, RentalDomainAssembly);
 
         var rule = Types()
             .That().ResideInAssembly(HostAssembly)
@@ -64,29 +73,29 @@ public sealed class ArchitectureRulesTests
     }
 
     [Fact]
-    public void CarWashDomainUsesOnlySharedCommon()
+    public void ModuleDomainsUseOnlySharedCommon()
     {
         var sharedTypesOutsideCommon = Types()
             .That().ResideInAssembly(SharedAssembly)
             .And().DoNotResideInNamespaceMatching(SharedCommonNamespacePattern);
 
         var rule = Types()
-            .That().ResideInAssembly(CarWashDomainAssembly)
+            .That().ResideInAssembly(CarWashDomainAssembly, RentalDomainAssembly)
             .Should().NotDependOnAny(sharedTypesOutsideCommon);
 
         ArchRuleAssert.NoViolations(rule, Architecture);
     }
 
     /// <summary>
-    /// CarWash.Api không tham chiếu Domain nên kiểu vào và ra của Application chỉ dùng chuỗi, số
+    /// Project Api của module không tham chiếu Domain nên kiểu vào và ra của Application chỉ dùng chuỗi, số
     /// (trạng thái là chuỗi hằng như "DRAFT"). Build không chặn được: Api vẫn trả được kiểu
     /// chứa enum của Domain và JSON ra số 0 (đã thử ở bước 1).
     /// </summary>
     [Fact]
-    public void CarWashApplicationPublicPropertiesDoNotUseDomainTypes()
+    public void ModuleApplicationPublicPropertiesDoNotUseDomainTypes()
     {
-        var violations = CarWashApplicationAssembly
-            .GetExportedTypes()
+        var violations = CarWashApplicationAssembly.GetExportedTypes()
+            .Concat(RentalApplicationAssembly.GetExportedTypes())
             .SelectMany(type => type
                 .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
                 .Where(property => UsesDomainType(property.PropertyType))
@@ -98,7 +107,7 @@ public sealed class ArchitectureRulesTests
 
     private static bool UsesDomainType(Type type)
     {
-        if (type.Assembly == CarWashDomainAssembly)
+        if (type.Assembly == CarWashDomainAssembly || type.Assembly == RentalDomainAssembly)
         {
             return true;
         }

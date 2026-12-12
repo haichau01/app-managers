@@ -1930,6 +1930,350 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Rental.Domain.Access.PropertyManager", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("PropertyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_property_managers");
+
+                    b.HasIndex("PropertyId")
+                        .HasDatabaseName("ix_rental_property_managers_property_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_property_managers_user_id");
+
+                    b.ToTable("property_managers", "rental");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Cashbook.Fund", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("OpeningBalance")
+                        .HasColumnType("bigint")
+                        .HasColumnName("opening_balance");
+
+                    b.Property<long>("PropertyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_funds");
+
+                    b.HasIndex(new[] { "PropertyId" }, "ux_rental_funds_property_id_cash")
+                        .IsUnique()
+                        .HasFilter("kind = 'CASH'");
+
+                    b.ToTable("funds", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_funds_kind", "kind IN ('CASH', 'BANK_ACCOUNT')");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Properties.Property", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("address");
+
+                    b.Property<int?>("BillingDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("billing_day");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("ElectricityPrice")
+                        .HasColumnType("bigint")
+                        .HasColumnName("electricity_price");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("UnderMaintenanceSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("under_maintenance_since");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("WaterPrice")
+                        .HasColumnType("bigint")
+                        .HasColumnName("water_price");
+
+                    b.Property<string>("WaterPricing")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("water_pricing");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_properties");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_properties_code");
+
+                    b.ToTable("properties", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_properties_billing_day", "billing_day IS NULL OR billing_day BETWEEN 1 AND 28");
+
+                            t.HasCheckConstraint("ck_rental_properties_code", "code ~ '^[A-Z]{2,4}$'");
+
+                            t.HasCheckConstraint("ck_rental_properties_prices", "electricity_price BETWEEN 0 AND 999999999 AND water_price BETWEEN 0 AND 999999999");
+
+                            t.HasCheckConstraint("ck_rental_properties_water_pricing", "water_pricing IN ('PER_CUBIC_METER', 'PER_PERSON', 'PER_ROOM')");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Properties.Room", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("MaxOccupants")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_occupants");
+
+                    b.Property<long>("PropertyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("property_id");
+
+                    b.Property<long>("Rent")
+                        .HasColumnType("bigint")
+                        .HasColumnName("rent");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_rooms");
+
+                    b.HasIndex("PropertyId")
+                        .HasDatabaseName("ix_rental_rooms_property_id");
+
+                    b.HasIndex("Code", "PropertyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_rooms_code_property_id");
+
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Code", "PropertyId"), new[] { "case_insensitive" });
+
+                    b.ToTable("rooms", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_rooms_max_occupants", "max_occupants BETWEEN 1 AND 99");
+
+                            t.HasCheckConstraint("ck_rental_rooms_rent", "rent BETWEEN 0 AND 999999999");
+
+                            t.HasCheckConstraint("ck_rental_rooms_status", "status IN ('VACANT', 'OCCUPIED', 'UNDER_REPAIR')");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Properties.ServiceFee", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Basis")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("basis");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("PropertyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("property_id");
+
+                    b.Property<long>("UnitPrice")
+                        .HasColumnType("bigint")
+                        .HasColumnName("unit_price");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_service_fees");
+
+                    b.HasIndex("PropertyId")
+                        .HasDatabaseName("ix_rental_service_fees_property_id");
+
+                    b.ToTable("service_fees", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_service_fees_basis", "basis IN ('PER_ROOM', 'PER_PERSON', 'PER_VEHICLE')");
+
+                            t.HasCheckConstraint("ck_rental_service_fees_unit_price", "unit_price BETWEEN 0 AND 999999999");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Records.RentalAuditLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("EntityId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("NewValues")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("new_values");
+
+                    b.Property<string>("OldValues")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("old_values");
+
+                    b.Property<long>("PropertyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("property_id");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_audit_logs");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_rental_audit_logs_user_id");
+
+                    b.HasIndex("PropertyId", "Id")
+                        .HasDatabaseName("ix_rental_audit_logs_property_id_id");
+
+                    b.ToTable("audit_logs", "rental");
+
+                    b.HasAnnotation("AppManagers:AppendOnly", true);
+                });
+
             modelBuilder.Entity("AppManagers.Shared.Auth.Domain.UserSession", b =>
                 {
                     b.HasOne("AppManagers.Shared.Auth.Domain.Device", null)
@@ -2280,6 +2624,70 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_pending_orders_sender_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Access.PropertyManager", b =>
+                {
+                    b.HasOne("Rental.Domain.Properties.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_property_managers_property_id");
+
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_property_managers_user_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Cashbook.Fund", b =>
+                {
+                    b.HasOne("Rental.Domain.Properties.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_funds_property_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Properties.Room", b =>
+                {
+                    b.HasOne("Rental.Domain.Properties.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_rooms_property_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Properties.ServiceFee", b =>
+                {
+                    b.HasOne("Rental.Domain.Properties.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_service_fees_property_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Records.RentalAuditLog", b =>
+                {
+                    b.HasOne("Rental.Domain.Properties.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_audit_logs_property_id");
+
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_audit_logs_user_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Inventory.StockDocument", b =>

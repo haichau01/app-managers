@@ -1,0 +1,258 @@
+using System.Net;
+using System.Text.Json;
+using AppManagers.IntegrationTests.Auth;
+using AppManagers.IntegrationTests.Database;
+using Microsoft.EntityFrameworkCore;
+using Rental.Domain.Cashbook;
+using static AppManagers.IntegrationTests.Http.RentalTestApp;
+
+namespace AppManagers.IntegrationTests.Http;
+
+/// <summary>Khu, phòng, phí dịch vụ, tài khoản quản lý khu, nhật ký riêng (PF01, PF02, PF13, PF14, PF21).</summary>
+public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
+{
+    private readonly RentalTestApp _app = new(database);
+
+    [Fact]
+    public async Task NewPropertyHasOneCashFund()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+
+        var funds = await _app.Auth.QueryAsync(dbContext =>
+            dbContext.Set<Fund>().Where(fund => fund.PropertyId == propertyId).ToListAsync(TestContext.Current.CancellationToken));
+
+        var fund = Assert.Single(funds);
+        Assert.Equal((FundKind.Cash, 0L), (fund.Kind, fund.OpeningBalance));
+    }
+
+    [Fact]
+    public async Task PropertyCodeIsUnique()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var code = NewPropertyCode();
+        (await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(code))).EnsureSuccessStatusCode();
+
+        // Có dấu cách thừa vẫn là mã đó
+        var response = await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody($" {code} "));
+
+        await AssertErrorAsync(response, HttpStatusCode.Conflict, "PROPERTY_CODE_TAKEN");
+    }
+
+    [Fact]
+    public async Task ManagerChangesSettingsButNotCode()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        using var managerScope = manager;
+        var before = await manager.GetJsonAsync($"/api/rental/properties/{propertyId}");
+
+        var body = new { code = "ZZ", name = "Khu mới", electricityPrice = 4_000, waterPricing = "PER_PERSON", waterPrice = 80_000, billingDay = 25 };
+        (await manager.SendAsync(HttpMethod.Put, $"/api/rental/properties/{propertyId}", body)).EnsureSuccessStatusCode();
+
+        var after = await manager.GetJsonAsync($"/api/rental/properties/{propertyId}");
+        Assert.Equal(before.GetProperty("code").GetString(), after.GetProperty("code").GetString());
+        Assert.Equal("Khu mới", after.GetProperty("name").GetString());
+        Assert.Equal(4_000, after.GetProperty("electricityPrice").GetInt64());
+        Assert.Equal("PER_PERSON", after.GetProperty("waterPricing").GetString());
+        Assert.Equal(25, after.GetProperty("billingDay").GetInt32());
+    }
+
+    [Fact]
+    public async Task RoomCodeIsUniqueInsideOneProperty()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var otherPropertyId = await CreatePropertyAsync(superAdmin);
+        (await CreateRoomAsync(superAdmin, propertyId, "A1")).EnsureSuccessStatusCode();
+
+        await AssertErrorAsync(await CreateRoomAsync(superAdmin, propertyId, "a1"), HttpStatusCode.Conflict, "ROOM_CODE_TAKEN");
+        Assert.Equal(HttpStatusCode.Created, (await CreateRoomAsync(superAdmin, otherPropertyId, "A1")).StatusCode);
+    }
+
+    [Fact]
+    public async Task RoomsAreListedByShortCodeFirstAndCanBeChanged()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        (await CreateRoomAsync(superAdmin, propertyId, "1001")).EnsureSuccessStatusCode();
+        var roomId = await ReadIdAsync(await CreateRoomAsync(superAdmin, propertyId, "101"));
+
+        var changed = new { code = "101", rent = 2_500_000, maxOccupants = 2, isUnderRepair = true };
+        (await superAdmin.SendAsync(HttpMethod.Put, $"/api/rental/properties/{propertyId}/rooms/{roomId}", changed)).EnsureSuccessStatusCode();
+
+        var rooms = (await superAdmin.GetJsonAsync($"/api/rental/properties/{propertyId}/rooms")).EnumerateArray().ToList();
+        Assert.Equal(["101", "1001"], rooms.Select(room => room.GetProperty("code").GetString()));
+        Assert.Equal("UNDER_REPAIR", rooms[0].GetProperty("status").GetString());
+        Assert.Equal(2_500_000, rooms[0].GetProperty("rent").GetInt64());
+        Assert.Equal("VACANT", rooms[1].GetProperty("status").GetString());
+    }
+
+    // Id phòng của khu khác ghép vào đường dẫn khu mình cũng không mở được
+    [Fact]
+    public async Task RoomOfAnotherPropertyIsNotFound()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var otherPropertyId = await CreatePropertyAsync(superAdmin);
+        var otherRoomId = await ReadIdAsync(await CreateRoomAsync(superAdmin, otherPropertyId, "101"));
+        var path = $"/api/rental/properties/{propertyId}/rooms/{otherRoomId}";
+        var change = new { code = "999", rent = 1, maxOccupants = 1 };
+
+        await AssertErrorAsync(await superAdmin.GetAsync(path), HttpStatusCode.NotFound, "ROOM_NOT_FOUND");
+        await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Put, path, change), HttpStatusCode.NotFound, "ROOM_NOT_FOUND");
+    }
+
+    [Fact]
+    public async Task ServiceFeeCanBeAddedAndRetired()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = $"/api/rental/properties/{propertyId}/service-fees";
+        var feeId = await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, path, new { name = "Wifi", basis = "PER_ROOM", unitPrice = 100_000 }));
+
+        var retired = new { name = "Wifi", basis = "PER_PERSON", unitPrice = 50_000, isActive = false };
+        (await superAdmin.SendAsync(HttpMethod.Put, $"{path}/{feeId}", retired)).EnsureSuccessStatusCode();
+
+        var fee = Assert.Single((await superAdmin.GetJsonAsync(path)).EnumerateArray());
+        Assert.Equal("PER_PERSON", fee.GetProperty("basis").GetString());
+        Assert.Equal(50_000, fee.GetProperty("unitPrice").GetInt64());
+        Assert.False(fee.GetProperty("isActive").GetBoolean());
+    }
+
+    [Fact]
+    public async Task OnlyOwnersCanBeAssigned()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var username = await _app.Auth.CreateUserAsync();
+        var ownerId = await _app.Auth.FindUserIdAsync(username);
+        Assert.Contains(ownerId, await AssignableOwnerIdsAsync(superAdmin));
+
+        (await AssignOwnerAsync(superAdmin, ownerId, propertyId)).EnsureSuccessStatusCode();
+        Assert.DoesNotContain(ownerId, await AssignableOwnerIdsAsync(superAdmin));
+
+        await _app.Auth.MakeCashierAsync(username);
+        await AssertErrorAsync(await AssignOwnerAsync(superAdmin, ownerId, propertyId), HttpStatusCode.Conflict, "ACCOUNT_NOT_ASSIGNABLE");
+    }
+
+    // Tài khoản chủ tiệm chỉ khoá, đặt lại mật khẩu được ở M20
+    [Fact]
+    public async Task OwnerAccountIsNotManagedHere()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var ownerId = await _app.Auth.FindUserIdAsync(await _app.Auth.CreateUserAsync());
+        (await AssignOwnerAsync(superAdmin, ownerId, propertyId)).EnsureSuccessStatusCode();
+
+        var response = await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/managers/{ownerId}/lock");
+
+        await AssertErrorAsync(response, HttpStatusCode.NotFound, "USER_NOT_FOUND");
+    }
+
+    [Fact]
+    public async Task DuplicateUsernameCreatesNothing()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var username = await _app.Auth.CreateUserAsync();
+
+        var response = await superAdmin.SendAsync(
+            HttpMethod.Post, "/api/rental/admin/managers", new { propertyId, username, firstName = "Khu", password = AuthTestServices.Password });
+
+        await AssertErrorAsync(response, HttpStatusCode.Conflict, "USERNAME_TAKEN");
+        Assert.Empty(await ManagersOfAsync(superAdmin, propertyId));
+    }
+
+    [Fact]
+    public async Task ManagerCanBeRenamedLockedAndUnlocked()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var (manager, userId) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        using var managerScope = manager;
+
+        // Chỉ đổi tên, vẫn khu đó: không bắt đăng nhập lại
+        (await superAdmin.SendAsync(
+            HttpMethod.Put, $"/api/rental/admin/managers/{userId}", new { propertyId, lastName = "Lê", firstName = "Tư" })).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync("/api/rental/access")).StatusCode);
+
+        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/managers/{userId}/lock")).EnsureSuccessStatusCode();
+        var locked = Assert.Single(await ManagersOfAsync(superAdmin, propertyId));
+        Assert.Equal(("Lê Tư", "LOCKED"), (locked.GetProperty("fullName").GetString(), locked.GetProperty("status").GetString()));
+
+        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/managers/{userId}/unlock")).EnsureSuccessStatusCode();
+        var unlocked = Assert.Single(await ManagersOfAsync(superAdmin, propertyId));
+        Assert.Equal("ACTIVE", unlocked.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task PropertyListShowsRoomsAndManagers()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        manager.Dispose();
+        (await CreateRoomAsync(superAdmin, propertyId, "101")).EnsureSuccessStatusCode();
+
+        var property = (await superAdmin.GetJsonAsync("/api/rental/admin/properties")).EnumerateArray()
+            .Single(item => item.GetProperty("id").GetInt64() == propertyId);
+
+        Assert.Equal((1, 0), (property.GetProperty("roomCount").GetInt32(), property.GetProperty("occupiedRoomCount").GetInt32()));
+        Assert.Equal("Trần Khu", Assert.Single(property.GetProperty("managerNames").EnumerateArray()).GetString());
+    }
+
+    // PF21: nhật ký phòng trọ tách khỏi rửa xe, mỗi khu chỉ thấy phần của mình
+    [Fact]
+    public async Task AuditLogStaysInsideItsProperty()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin, "Khu Alpha");
+        var otherPropertyId = await CreatePropertyAsync(superAdmin, "Khu Beta");
+        var (manager, userId) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        manager.Dispose();
+        (await superAdmin.SendAsync(
+            HttpMethod.Put,
+            $"/api/rental/admin/managers/{userId}",
+            new { propertyId = otherPropertyId, lastName = "Trần", firstName = "Khu" })).EnsureSuccessStatusCode();
+        (await CreateRoomAsync(superAdmin, propertyId, "101")).EnsureSuccessStatusCode();
+
+        var log = await superAdmin.GetJsonAsync($"/api/rental/properties/{propertyId}/audit-logs");
+        var otherLog = await superAdmin.GetJsonAsync($"/api/rental/properties/{otherPropertyId}/audit-logs");
+        var carWashLog = (await superAdmin.GetJsonAsync("/api/audit-logs")).GetRawText();
+        var wholeLog = (await superAdmin.GetJsonAsync("/api/rental/admin/audit-logs")).GetProperty("items").EnumerateArray().ToList();
+
+        Assert.Equal(["CREATE_ROOM", "UNASSIGN_PROPERTY", "CREATE_USER", "CREATE_PROPERTY"], Actions(log));
+        Assert.Equal(["ASSIGN_PROPERTY", "CREATE_PROPERTY"], Actions(otherLog));
+        Assert.DoesNotContain("Khu Beta", log.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Khu Alpha", otherLog.GetRawText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("CREATE_PROPERTY", carWashLog, StringComparison.Ordinal);
+        Assert.DoesNotContain(AuthTestServices.Password, log.GetRawText(), StringComparison.Ordinal);
+        Assert.Contains(wholeLog, entry => entry.GetProperty("propertyName").GetString() == "Khu Beta");
+
+        // Trạng thái ghi thành chữ, không phải số của enum
+        var createdRoom = log.GetProperty("items")[0].GetProperty("newValues");
+        Assert.Equal("VACANT", createdRoom.GetProperty("status").GetString());
+    }
+
+    public ValueTask DisposeAsync() => _app.DisposeAsync();
+
+    private static async Task<List<long>> AssignableOwnerIdsAsync(ApiTestClient superAdmin) =>
+        [.. (await superAdmin.GetJsonAsync("/api/rental/admin/assignable-owners")).EnumerateArray().Select(owner => owner.GetProperty("userId").GetInt64())];
+
+    private static async Task<List<JsonElement>> ManagersOfAsync(ApiTestClient superAdmin, long propertyId) =>
+    [
+        .. (await superAdmin.GetJsonAsync("/api/rental/admin/managers")).EnumerateArray()
+            .Where(manager => manager.GetProperty("propertyId").GetInt64() == propertyId),
+    ];
+
+    private static List<string?> Actions(JsonElement page) =>
+        [.. page.GetProperty("items").EnumerateArray().Select(entry => entry.GetProperty("action").GetString())];
+
+    private static async Task AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string code)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal(code, await ApiTestClient.ReadErrorCodeAsync(response));
+    }
+}
