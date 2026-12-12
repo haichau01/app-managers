@@ -9,6 +9,7 @@ using Rental.Application.Cashbook;
 using Rental.Application.Leasing;
 using Rental.Application.Properties;
 using Rental.Application.Records;
+using Rental.Application.Reports;
 
 namespace Rental.Api;
 
@@ -42,6 +43,7 @@ public static class RentalModule
         services.AddScoped<BillService>();
         services.AddScoped<RentCollectionService>();
         services.AddScoped<MoveOutService>();
+        services.AddScoped<RentalReportService>();
         services.AddScoped<LeaseFundEntryRecorder>();
         services.AddScoped<PropertyAdministrationService>();
         services.AddScoped<PropertyManagerAdministrationService>();

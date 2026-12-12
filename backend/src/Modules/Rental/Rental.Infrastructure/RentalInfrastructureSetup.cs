@@ -36,6 +36,7 @@ public static class RentalInfrastructureSetup
         services.AddScoped<ILeasingQueries, LeasingQueries>();
         services.AddScoped<IBillingRepository, BillingRepository>();
         services.AddScoped<IBillingQueries, BillingQueries>();
+        services.AddScoped<IRentalReportQueries, RentalReportQueries>();
         services.AddScoped<ITestDataEraser, RentalTestDataEraser>();
         return services;
     }
