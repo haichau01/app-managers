@@ -193,14 +193,21 @@ describe('tiêu đề trang', () => {
   })
 })
 
-// Mục 17.2: quản lý khu không vào rửa xe; phần phòng trọ có từ R2
+// Mục 17.2: quản lý khu không vào rửa xe; các màn phòng trọ test ở features/rental/rental.test.tsx
 describe('quản lý khu', () => {
-  it('chỉ thấy trang phòng trọ và nút đăng xuất, không có menu rửa xe', () => {
-    renderApp('PROPERTY_MANAGER', appPages.orders.path)
+  it('mở đường dẫn rửa xe thì về phòng trọ, không có menu rửa xe', () => {
+    const router = renderApp('PROPERTY_MANAGER', appPages.orders.path)
 
-    expect(screen.getByRole('heading', { name: 'Phòng trọ' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/rental')
+    expect(menuLabels('Menu dưới')).toEqual(['Phòng', 'Thêm'])
+  })
+
+  it('trang Thêm có đăng xuất, không có Cài đặt hay Rửa xe', () => {
+    renderApp('PROPERTY_MANAGER', '/rental/more')
+
+    const main = within(screen.getByRole('main'))
+    expect(main.getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument()
+    expect(main.getAllByRole('link').map((link) => link.textContent)).toEqual(['Đổi mật khẩu'])
   })
 })
 

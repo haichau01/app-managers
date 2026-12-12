@@ -131,6 +131,25 @@ const messageByCode: Readonly<Record<string, string>> = {
   STOCK_DOCUMENT_NOT_FOUND: 'Không tìm thấy phiếu kho này',
   STOCK_DOCUMENT_NOT_PURCHASE: 'Chỉ huỷ được phiếu nhập hàng. Kiểm kho sai thì lập phiếu mới',
   STOCK_DOCUMENT_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
+  // Phòng trọ (PM02, PM05, PM14, PM16)
+  PROPERTY_NOT_FOUND: 'Không tìm thấy khu này',
+  PROPERTY_UNDER_MAINTENANCE: 'Khu đang bảo trì, liên hệ quản trị',
+  PROPERTY_CODE_TAKEN: 'Đã có khu dùng mã này',
+  INVALID_PROPERTY_CODE: 'Mã khu gồm 2–4 chữ cái không dấu',
+  INVALID_ADDRESS: 'Địa chỉ tối đa 200 ký tự',
+  INVALID_ELECTRICITY_PRICE: 'Giá điện từ 0 đến 999.999.999đ',
+  INVALID_WATER_PRICE: 'Giá nước từ 0 đến 999.999.999đ',
+  INVALID_BILLING_DAY: 'Chọn ngày 1–28 hoặc ngày cuối tháng',
+  ROOM_NOT_FOUND: 'Không tìm thấy phòng này',
+  ROOM_CODE_TAKEN: 'Khu đã có phòng dùng mã này',
+  ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',
+  INVALID_ROOM_CODE: 'Mã phòng từ 1 đến 20 ký tự',
+  INVALID_RENT: 'Giá thuê từ 0 đến 999.999.999đ',
+  INVALID_MAX_OCCUPANTS: 'Số người tối đa từ 1 đến 99',
+  SERVICE_FEE_NOT_FOUND: 'Không tìm thấy phí dịch vụ này',
+  INVALID_CHOICE: 'Lựa chọn không hợp lệ. Tải lại trang rồi chọn lại',
+  ACCOUNT_NOT_ASSIGNABLE: 'Tài khoản này không giao khu được. Tải lại danh sách rồi chọn lại',
+  ACCOUNT_ALREADY_ASSIGNED: 'Người này đã được giao khu',
 }
 
 /** Câu báo lỗi cho người dùng. Lỗi không phải ApiError là lỗi lập trình: báo câu chung, không lộ chi tiết. */

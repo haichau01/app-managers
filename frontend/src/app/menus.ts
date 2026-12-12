@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react'
 import type { CarWashRole } from '../features/auth/userRole'
 import { appPages, menuPages } from './pages'
 
 export interface MenuItem {
   readonly path: string
   readonly label: string
+  /** Biểu tượng của mục ngoài rửa xe; bỏ trống thì lấy theo đường dẫn (NavIcon). */
+  readonly icon?: ReactNode
 }
 
 /** Menu theo vai trò và thiết bị, đúng mục 3.2. Tạo đơn tách riêng vì là nút chính (mục 8.3). */

@@ -1,0 +1,23 @@
+/** Đường dẫn phòng trọ. Id khu luôn nằm trên đường dẫn, để tải lại trang vẫn đúng khu (mục 17.2). */
+export const rentalPath = '/rental'
+
+export const rentalPaths = {
+  more: `${rentalPath}/more`,
+  admin: `${rentalPath}/admin`,
+  managers: `${rentalPath}/admin/managers`,
+  manager: (userId: number) => `${rentalPath}/admin/managers/${String(userId)}`,
+  assignOwner: `${rentalPath}/admin/managers/assign-owner`,
+  adminLogs: `${rentalPath}/admin/audit-logs`,
+  rooms: (propertyId: number) => `${propertyRoot(propertyId)}/rooms`,
+  /** Quản trị khu (PM16). */
+  propertySettings: (propertyId: number) => `${propertyRoot(propertyId)}/settings`,
+  serviceFees: (propertyId: number) => `${propertyRoot(propertyId)}/settings/service-fees`,
+  propertyLogs: (propertyId: number) => `${propertyRoot(propertyId)}/settings/audit-logs`,
+} as const
+
+/** Mẫu để đọc khu đang mở từ đường dẫn. */
+export const propertyPathPattern = `${rentalPath}/properties/:propertyId/*`
+
+function propertyRoot(propertyId: number): string {
+  return `${rentalPath}/properties/${String(propertyId)}`
+}

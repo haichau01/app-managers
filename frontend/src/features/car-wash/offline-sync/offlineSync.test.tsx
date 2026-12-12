@@ -391,3 +391,29 @@ describe('đơn chờ xử lý', () => {
     expect(JSON.parse(sent?.[1]?.body as string)).toEqual({ reason: 'Đã trả lại tiền khách' })
   })
 })
+
+// Mục 4.10, quy tắc 7: khung phòng trọ cũng phải biết đơn chờ đồng bộ của rửa xe
+describe('đăng xuất từ phòng trọ', () => {
+  it('còn đơn chờ đồng bộ thì không đăng xuất được', async () => {
+    await offlineOrderStore.save(offlineOrder())
+    const fetchMock = fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, { isSuperAdmin: true, properties: [] }),
+      [offlineCheckoutPath]: () => {
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    renderApp('SUPER_ADMIN', '/more')
+    await screen.findByText(/1 đơn chờ đồng bộ/)
+    fireEvent.click(
+      await within(screen.getByRole('main')).findByRole('link', { name: 'Phòng trọ' }),
+    )
+    await screen.findByRole('heading', { name: 'Quản trị phòng trọ' })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Thêm' }))
+    const main = within(screen.getByRole('main'))
+    fireEvent.click(main.getByRole('button', { name: 'Đăng xuất' }))
+
+    expect(main.getByRole('alert')).toHaveTextContent('Còn 1 đơn chờ đồng bộ')
+    expect(fetchMock.mock.calls.map(([input]) => input)).not.toContain('/api/auth/logout')
+  })
+})

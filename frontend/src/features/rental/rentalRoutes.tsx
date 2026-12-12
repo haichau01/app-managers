@@ -1,0 +1,65 @@
+import { Navigate, type RouteObject } from 'react-router'
+import { AssignOwnerPage } from './admin/AssignOwnerPage'
+import { ManagerCreatePage } from './admin/ManagerCreatePage'
+import { ManagerDetailPage } from './admin/ManagerDetailPage'
+import { ManagerEditPage } from './admin/ManagerEditPage'
+import { ManagerResetPasswordPage } from './admin/ManagerResetPasswordPage'
+import { ManagersPage } from './admin/ManagersPage'
+import { PropertiesPage } from './admin/PropertiesPage'
+import { PropertyCreatePage } from './admin/PropertyCreatePage'
+import { RentalAdminLayout, RentalAdminScope } from './admin/RentalAdminLayout'
+import { RentalLogsPage } from './admin/RentalLogsPage'
+import { PropertyLogsPage } from './properties/PropertyLogsPage'
+import { PropertyScope } from './properties/PropertyScope'
+import { PropertySettingsLayout } from './properties/PropertySettingsLayout'
+import { PropertySettingsPage } from './properties/PropertySettingsPage'
+import { RoomCreatePage } from './properties/RoomCreatePage'
+import { RoomEditPage } from './properties/RoomEditPage'
+import { RoomsPage } from './properties/RoomsPage'
+import { ServiceFeesPage } from './properties/ServiceFeesPage'
+import { RentalStartPage } from './RentalStartPage'
+import './rental.css'
+
+/** Các trang phòng trọ (mục 17.7); app gắn dưới `/rental` trong khung phòng trọ. */
+export const rentalRoutes: RouteObject[] = [
+  { index: true, element: <RentalStartPage /> },
+  {
+    path: 'properties/:propertyId',
+    element: <PropertyScope />,
+    children: [
+      { index: true, element: <Navigate to="rooms" replace /> },
+      { path: 'rooms', element: <RoomsPage /> },
+      { path: 'rooms/new', element: <RoomCreatePage /> },
+      { path: 'rooms/:roomId', element: <RoomEditPage /> },
+      {
+        path: 'settings',
+        element: <PropertySettingsLayout />,
+        children: [
+          { index: true, element: <PropertySettingsPage /> },
+          { path: 'service-fees', element: <ServiceFeesPage /> },
+          { path: 'audit-logs', element: <PropertyLogsPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    path: 'admin',
+    element: <RentalAdminScope />,
+    children: [
+      {
+        element: <RentalAdminLayout />,
+        children: [
+          { index: true, element: <PropertiesPage /> },
+          { path: 'managers', element: <ManagersPage /> },
+          { path: 'audit-logs', element: <RentalLogsPage /> },
+        ],
+      },
+      { path: 'properties/new', element: <PropertyCreatePage /> },
+      { path: 'managers/new', element: <ManagerCreatePage /> },
+      { path: 'managers/assign-owner', element: <AssignOwnerPage /> },
+      { path: 'managers/:userId', element: <ManagerDetailPage /> },
+      { path: 'managers/:userId/edit', element: <ManagerEditPage /> },
+      { path: 'managers/:userId/reset-password', element: <ManagerResetPasswordPage /> },
+    ],
+  },
+]

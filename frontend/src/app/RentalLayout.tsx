@@ -1,0 +1,120 @@
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { useSession } from '../features/auth/session'
+import { canManageCarWash } from '../features/auth/userRole'
+import { useOpenPropertyId } from '../features/rental/properties/usePropertyScope'
+import { rentalPath, rentalPaths } from '../features/rental/rentalPaths'
+import { useRentalAccess } from '../features/rental/useRental'
+import { homePath } from '../shared/homePath'
+import { OfflineBanner } from '../shared/network/OfflineBanner'
+import { AccountMenu } from './AccountMenu'
+import type { MenuItem } from './menus'
+import { CarWashIcon, NavIcon, PropertyIcon, RoomsIcon } from './navIcons'
+import { appPages, menuPages } from './pages'
+import { MenuListPage } from './placeholderPages'
+import './AppLayout.css'
+
+const carWashItem: MenuItem = { path: homePath, label: 'Rửa xe', icon: <CarWashIcon /> }
+const moreItem: MenuItem = {
+  path: rentalPaths.more,
+  label: menuPages.more.title,
+  icon: <NavIcon path={menuPages.more.path} />,
+}
+
+/** Khung phòng trọ (mục 17.7): menu chỉ có mục đã làm; Tổng quan, Hoá đơn, Sổ quỹ thêm khi có màn. */
+export function RentalLayout() {
+  const { user } = useSession()
+  const roomsItem = useRoomsItem()
+  const { settingsItem, adminItem } = useManagementItems()
+  const desktopItems = settingsItem ? [roomsItem, settingsItem] : [roomsItem]
+
+  return (
+    <div className="app-layout">
+      <OfflineBanner />
+      <nav className="top-menu" aria-label="Menu ngang">
+        <div className="top-menu-bar">
+          <RentalMenuLinks items={desktopItems} />
+          {canManageCarWash(user.role) && (
+            <Link className="button module-switch" to={carWashItem.path}>
+              {carWashItem.label}
+            </Link>
+          )}
+          <AccountMenu settings={adminItem} />
+        </div>
+      </nav>
+      <main className="app-content">
+        <Outlet />
+      </main>
+      <ScrollRestoration />
+      <nav className="bottom-menu" aria-label="Menu dưới">
+        <RentalMenuLinks items={[roomsItem, moreItem]} />
+      </nav>
+    </div>
+  )
+}
+
+function RentalMenuLinks({ items }: { items: readonly MenuItem[] }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.label}>
+          <NavLink className="menu-link" to={item.path}>
+            <span className="menu-icon">{item.icon}</span>
+            {item.label}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Trang "Thêm" trên điện thoại: quản trị, sang rửa xe, tài khoản. */
+export function RentalMorePage() {
+  const { user } = useSession()
+  const { settingsItem, adminItem } = useManagementItems()
+  const items = [
+    settingsItem,
+    adminItem,
+    canManageCarWash(user.role) ? carWashItem : undefined,
+    { path: appPages.changePassword.path, label: appPages.changePassword.title },
+  ].filter((item) => item !== undefined)
+
+  return <MenuListPage title={menuPages.more.title} items={items} />
+}
+
+/** Khu đang mở; ở trang không thuộc khu nào thì là khu đầu tiên của mình. */
+function useCurrentPropertyId(): number | undefined {
+  const openPropertyId = useOpenPropertyId()
+  const { data: access } = useRentalAccess()
+  return openPropertyId ?? access?.properties[0]?.id
+}
+
+function useRoomsItem(): MenuItem {
+  const propertyId = useCurrentPropertyId()
+  return {
+    path: propertyId === undefined ? rentalPath : rentalPaths.rooms(propertyId),
+    label: 'Phòng',
+    icon: <RoomsIcon />,
+  }
+}
+
+function useManagementItems(): { settingsItem?: MenuItem; adminItem?: MenuItem } {
+  const propertyId = useCurrentPropertyId()
+  const { data: access } = useRentalAccess()
+  return {
+    settingsItem:
+      propertyId === undefined
+        ? undefined
+        : {
+            path: rentalPaths.propertySettings(propertyId),
+            label: 'Quản trị khu',
+            icon: <PropertyIcon />,
+          },
+    adminItem: access?.isSuperAdmin
+      ? {
+          path: rentalPaths.admin,
+          label: 'Quản trị phòng trọ',
+          icon: <NavIcon path={appPages.settings.path} />,
+        }
+      : undefined,
+  }
+}

@@ -136,6 +136,52 @@ function PasswordIcon() {
   )
 }
 
+/** Phòng: cánh cửa có tay nắm. */
+export function RoomsIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M4 21h16" />
+      <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17" />
+      <path d="M14.5 12v1" />
+    </StrokeIcon>
+  )
+}
+
+/** Khu trọ: dãy nhà. */
+export function PropertyIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M3 21h18" />
+      <path d="M5 21V5l8-2v18" />
+      <path d="M13 9h6v12" />
+      <path d="M8.5 8h1M8.5 12h1M8.5 16h1M16 13h.5M16 17h.5" />
+    </StrokeIcon>
+  )
+}
+
+/** Sang phần phòng trọ: ngôi nhà. */
+export function RentalIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M3 11l9-8 9 8" />
+      <path d="M5 9.5V21h14V9.5" />
+      <path d="M10 21v-6h4v6" />
+    </StrokeIcon>
+  )
+}
+
+/** Sang phần rửa xe: ô tô. */
+export function CarWashIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M3 17v-4l2-1 2-5h10l2 5 2 1v4z" />
+      <path d="M5 12h14" />
+      <circle cx="7.5" cy="17" r="2" />
+      <circle cx="16.5" cy="17" r="2" />
+    </StrokeIcon>
+  )
+}
+
 export function LogoutIcon() {
   return (
     <StrokeIcon>

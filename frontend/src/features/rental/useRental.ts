@@ -1,0 +1,46 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { rentalApi } from './rentalApi'
+
+// Mọi dữ liệu phòng trọ nằm dưới một khoá, ghi xong thì làm mới cả nhóm
+const rentalQueryKey = ['rental'] as const
+
+export const rentalQueryKeys = {
+  access: [...rentalQueryKey, 'access'],
+  property: (propertyId: number) => [...rentalQueryKey, 'property', propertyId],
+  rooms: (propertyId: number) => [...rentalQueryKey, 'rooms', propertyId],
+  room: (propertyId: number, roomId: string) => [...rentalQueryKey, 'room', propertyId, roomId],
+  serviceFees: (propertyId: number) => [...rentalQueryKey, 'service-fees', propertyId],
+  propertyLogs: (propertyId: number) => [...rentalQueryKey, 'logs', propertyId],
+  allLogs: (propertyId: string) => [...rentalQueryKey, 'all-logs', propertyId],
+  properties: [...rentalQueryKey, 'properties'],
+  managers: [...rentalQueryKey, 'managers'],
+  assignableOwners: [...rentalQueryKey, 'assignable-owners'],
+} as const
+
+/** Khu tôi vào được. Hỏi lại mỗi khi mở trang: giao khu, bảo trì có thể vừa đổi (mục 17.2). */
+export function useRentalAccess(isEnabled = true) {
+  return useQuery({
+    queryKey: rentalQueryKeys.access,
+    queryFn: ({ signal }) => rentalApi.getAccess(signal),
+    enabled: isEnabled,
+  })
+}
+
+export function useProperties() {
+  return useQuery({
+    queryKey: rentalQueryKeys.properties,
+    queryFn: ({ signal }) => rentalApi.listProperties(signal),
+  })
+}
+
+export function useManagers() {
+  return useQuery({
+    queryKey: rentalQueryKeys.managers,
+    queryFn: ({ signal }) => rentalApi.listManagers(signal),
+  })
+}
+
+export function useRefreshRental() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: rentalQueryKey })
+}

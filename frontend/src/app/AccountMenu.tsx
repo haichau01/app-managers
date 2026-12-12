@@ -3,17 +3,18 @@ import { Link } from 'react-router'
 import { LogoutButton } from '../features/auth/LogoutButton'
 import { nameInitial } from '../features/auth/nameInitial'
 import { useSession } from '../features/auth/session'
-import { canManageCarWash } from '../features/auth/userRole'
 import { SignedInAs } from '../features/auth/SignedInAs'
 import { roleLabels } from '../features/settings/users/userLabels'
+import type { MenuItem } from './menus'
 import { appPages } from './pages'
 import './AccountMenu.css'
 
 /**
  * Nút tài khoản ở góc phải menu ngang, cho cả hai vai trò (mục 3.2, T27): hình tròn chữ cái đầu, tên, ▾.
  * Bấm mở họ tên đầy đủ, vai trò, Cài đặt (chủ tiệm), Đổi mật khẩu, Đăng xuất (sửa ở 1.28).
+ * @param settings Trang quản trị của khung đang mở; bỏ trống khi người này không có.
  */
-export function AccountMenu() {
+export function AccountMenu({ settings }: { settings?: MenuItem }) {
   const { user } = useSession()
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -90,12 +91,8 @@ export function AccountMenu() {
           </div>
         </div>
         <div className="account-menu-items">
-          {canManageCarWash(user.role) && (
-            <AccountMenuLink
-              path={appPages.settings.path}
-              label={appPages.settings.title}
-              onClose={close}
-            />
+          {settings && (
+            <AccountMenuLink path={settings.path} label={settings.label} onClose={close} />
           )}
           <AccountMenuLink
             path={appPages.changePassword.path}

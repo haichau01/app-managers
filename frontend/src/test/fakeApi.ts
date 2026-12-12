@@ -40,11 +40,16 @@ export function fakeApi(handlers: Readonly<Record<string, Handler>>) {
         jsonResponse(200, { deviceCode: testDeviceCode, serverTime: new Date().toISOString() }),
       )
     }
+    // Khung của chủ tiệm hỏi có vào phòng trọ không để hiện nút chuyển; không khai thì là không vào được
+    if (requestUrl(input) === rentalAccessPath && !(`GET ${rentalAccessPath}` in handlers)) {
+      return Promise.resolve(jsonResponse(200, { isSuperAdmin: false, properties: [] }))
+    }
     return fetchMock(input, init)
   })
   return fetchMock
 }
 
+export const rentalAccessPath = '/api/rental/access'
 export const syncInfoPath = '/api/car-wash/sales/sync-info'
 export const testDeviceCode = 'TB000001'
 

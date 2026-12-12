@@ -185,6 +185,12 @@ html {
     scrollbar-width: thin;
   }
 
+  /* Nút sang phần kia (Rửa xe, Phòng trọ): giữ một dòng, không bị ép nhỏ */
+  .module-switch {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   .top-menu li {
     flex-shrink: 0;
   }
@@ -206,6 +212,15 @@ html {
 
   .top-menu .menu-create-order {
     padding: 0 1.25rem;
+  }
+
+  /* Có thêm nút sang phòng trọ: thu lề các mục để đủ tám mục vẫn vừa màn 1.200 px, không phải cuộn */
+  .top-menu-bar:has(.module-switch) ul {
+    margin-left: calc(-5px - 0.5rem);
+  }
+
+  .top-menu-bar:has(.module-switch) .menu-link {
+    padding: 0 0.5rem;
   }
 
   .bottom-menu {

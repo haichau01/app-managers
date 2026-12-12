@@ -1,41 +1,42 @@
-import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { NavIcon } from './navIcons'
-import type { CarWashRole } from '../features/auth/userRole'
-import { DraftOrderProvider } from '../features/car-wash/sales/ui/DraftOrderContext'
-import { OfflineSyncRunner } from '../features/car-wash/offline-sync/OfflineSyncRunner'
+import { canManageCarWash, type CarWashRole } from '../features/auth/userRole'
 import { SyncBanner } from '../features/car-wash/offline-sync/SyncBanner'
-import { SalesLogoutGuard } from '../features/car-wash/sales/ui/SalesLogoutGuard'
 import { AccountMenu } from './AccountMenu'
 import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
+import { appPages } from './pages'
+import { useRentalMenuItem } from './useRentalMenuItem'
 import './AppLayout.css'
+
+const settingsItem: MenuItem = { path: appPages.settings.path, label: appPages.settings.title }
 
 /** Khung chung: dải mất mạng, menu ngang từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
 export function AppLayout({ role }: { role: CarWashRole }) {
-  // Đơn đang nhập sống qua mọi trang, để đi M10, M11 rồi quay lại vẫn còn (F09, mục 3.3); menu tài khoản cần biết đơn
-  // khi đăng xuất (N28)
+  const rentalItem = useRentalMenuItem()
+
   return (
-    <DraftOrderProvider>
-      <SalesLogoutGuard>
-        <div className="app-layout">
-          <OfflineSyncRunner />
-          <SyncBanner />
-          <nav className="top-menu" aria-label="Menu ngang">
-            <div className="top-menu-bar">
-              <MenuLinks menu={topMenus[role]} />
-              <AccountMenu />
-            </div>
-          </nav>
-          <main className="app-content">
-            <Outlet />
-          </main>
-          {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
-          <ScrollRestoration />
-          <nav className="bottom-menu" aria-label="Menu dưới">
-            <MenuLinks menu={bottomMenus[role]} />
-          </nav>
+    <div className="app-layout">
+      <SyncBanner />
+      <nav className="top-menu" aria-label="Menu ngang">
+        <div className="top-menu-bar">
+          <MenuLinks menu={topMenus[role]} />
+          {rentalItem && (
+            <Link className="button module-switch" to={rentalItem.path}>
+              {rentalItem.label}
+            </Link>
+          )}
+          <AccountMenu settings={canManageCarWash(role) ? settingsItem : undefined} />
         </div>
-      </SalesLogoutGuard>
-    </DraftOrderProvider>
+      </nav>
+      <main className="app-content">
+        <Outlet />
+      </main>
+      {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
+      <ScrollRestoration />
+      <nav className="bottom-menu" aria-label="Menu dưới">
+        <MenuLinks menu={bottomMenus[role]} />
+      </nav>
+    </div>
   )
 }
 

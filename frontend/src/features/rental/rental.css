@@ -1,0 +1,198 @@
+/* Phòng trọ (mục 17.7). Màu, nút, ô nhập theo src/index.css; ở đây chỉ có bố cục riêng */
+.rental-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rental-page > p,
+.rental-page h2 {
+  margin: 0;
+}
+
+.rental-page h2 {
+  font-size: 1.125rem;
+}
+
+/* Khu đang mở và nơi đổi khu (cấp cao nhất) */
+.property-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin-bottom: 1rem;
+}
+
+.property-bar .text-input {
+  max-width: 20rem;
+  font-weight: 600;
+}
+
+.property-name {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Khu đang bảo trì: có chữ, không chỉ dựa vào màu (8.1) */
+.maintenance-note {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+/* Mục trong trang quản trị: luôn một hàng, chữ dài thì xuống dòng trong nút */
+.rental-tabs {
+  display: flex;
+  gap: var(--touch-gap);
+  max-width: 32rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rental-tabs li {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rental-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.rental-tab.active {
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.rental-cards {
+  display: grid;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1200px) {
+  .rental-cards {
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+}
+
+.rental-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+button.rental-card {
+  cursor: pointer;
+}
+
+.rental-card .note {
+  margin: 0;
+}
+
+.rental-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.rental-card-title {
+  font-weight: 600;
+}
+
+.rental-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  margin-top: 0.5rem;
+}
+
+.rental-card-actions > * {
+  flex: 1 1 auto;
+}
+
+/* Trạng thái có chữ, màu chỉ để nhận nhanh (8.1) */
+.rental-status {
+  font-size: var(--font-size-note);
+  font-weight: 600;
+}
+
+.rental-status-success {
+  color: var(--color-success);
+}
+
+.rental-status-warning {
+  color: var(--color-warning-text);
+}
+
+.rental-status-danger {
+  color: var(--color-danger);
+}
+
+.rental-form {
+  max-width: 40rem;
+}
+
+.rental-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.rental-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+}
+
+.rental-choice input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.rental-log-filter {
+  max-width: 20rem;
+  margin-bottom: 0.75rem;
+}
+
+.rental-status-primary {
+  color: var(--color-primary);
+}

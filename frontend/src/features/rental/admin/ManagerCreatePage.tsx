@@ -1,0 +1,145 @@
+import { useMutation } from '@tanstack/react-query'
+import { useState, type SubmitEvent } from 'react'
+import { useNavigate } from 'react-router'
+import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { emptyToNull } from '../../../shared/form/emptyToNull'
+import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
+import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
+import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
+import {
+  emptyNewPassword,
+  validateNewPassword,
+  type NewPasswordValues,
+} from '../../auth/newPassword'
+import { NewPasswordFields } from '../../auth/NewPasswordFields'
+import { newAccountFieldErrors, type NewAccountField } from '../../settings/users/newAccountErrors'
+import { UsernameField } from '../../settings/users/UsernameField'
+import { UserNameFields, type NameValues } from '../../settings/users/UserNameFields'
+import { rentalApi, type PropertySummary } from '../rentalApi'
+import { hasErrors } from '../rentalForm'
+import { PropertySelect, SubmitArea } from '../RentalFormParts'
+import { rentalPaths } from '../rentalPaths'
+import { useProperties, useRefreshRental } from '../useRental'
+
+type ManagerField = 'propertyId' | NewAccountField
+
+const fieldOrder: readonly ManagerField[] = [
+  'propertyId',
+  'lastName',
+  'firstName',
+  'username',
+  'newPassword',
+  'confirmPassword',
+]
+
+const passwordLabel = 'Mật khẩu'
+
+/** PM14: tạo tài khoản quản lý khu và giao khu luôn (PF13). */
+export function ManagerCreatePage() {
+  const query = useProperties()
+
+  return (
+    <>
+      <BreadcrumbHeading
+        to={rentalPaths.managers}
+        parentLabel="Quản lý khu"
+        title="Thêm quản lý khu"
+      />
+      <ScreenStateView
+        state={queryScreenState(query, (properties) => properties.length === 0)}
+        emptyMessage="Chưa có khu trọ nào. Thêm khu trước rồi tạo quản lý khu."
+        onRetry={() => {
+          void query.refetch()
+        }}
+      >
+        {(properties) => <ManagerCreateForm properties={properties} />}
+      </ScreenStateView>
+    </>
+  )
+}
+
+function ManagerCreateForm({ properties }: { properties: readonly PropertySummary[] }) {
+  const navigate = useNavigate()
+  const refresh = useRefreshRental()
+  const [propertyId, setPropertyId] = useState('')
+  const [names, setNames] = useState<NameValues>({ lastName: '', firstName: '' })
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState<NewPasswordValues>(emptyNewPassword)
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
+
+  const create = useMutation({
+    mutationFn: () =>
+      rentalApi.createManager({
+        propertyId: Number(propertyId),
+        username,
+        lastName: emptyToNull(names.lastName),
+        firstName: names.firstName,
+        password: password.newPassword,
+      }),
+    onSuccess: async (userId) => {
+      await refresh()
+      await navigate(rentalPaths.manager(userId), {
+        state: { notice: 'Đã thêm quản lý khu.' } satisfies NoticeState,
+      })
+    },
+    onError: (error) => {
+      showFieldErrors(newAccountFieldErrors(error) ?? {})
+    },
+  })
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const errors: FieldErrors<ManagerField> = {
+      ...(propertyId === '' ? { propertyId: 'Chọn khu' } : {}),
+      ...(names.firstName.trim() === '' ? { firstName: 'Nhập tên' } : {}),
+      ...(username.trim() === '' ? { username: 'Nhập tên đăng nhập' } : {}),
+      ...validateNewPassword(password, passwordLabel),
+    }
+    showFieldErrors(errors)
+    if (!hasErrors(errors)) {
+      create.mutate()
+    }
+  }
+
+  return (
+    <form className="form rental-form" noValidate onSubmit={handleSubmit}>
+      <PropertySelect
+        id="new-manager-property"
+        label="Khu quản lý"
+        properties={properties}
+        value={propertyId}
+        error={fieldErrors.propertyId}
+        inputRef={inputRef('propertyId')}
+        onChange={setPropertyId}
+      />
+      <UserNameFields
+        idPrefix="new-manager"
+        values={names}
+        errors={fieldErrors}
+        onChange={setNames}
+        inputRef={inputRef}
+      />
+      <UsernameField
+        id="new-manager-username"
+        value={username}
+        error={fieldErrors.username}
+        inputRef={inputRef('username')}
+        onChange={setUsername}
+      />
+      <NewPasswordFields
+        idPrefix="new-manager"
+        label={passwordLabel}
+        values={password}
+        errors={fieldErrors}
+        onChange={setPassword}
+        inputRef={inputRef}
+      />
+      <SubmitArea
+        label="Thêm quản lý khu"
+        isPending={create.isPending}
+        error={newAccountFieldErrors(create.error) === undefined ? create.error : null}
+      />
+    </form>
+  )
+}

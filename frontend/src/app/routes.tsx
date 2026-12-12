@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Outlet, type RouteObject } from 'react-router'
+import { Navigate, Outlet, type RouteObject } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
 import { OverviewPage } from '../features/car-wash/overview/OverviewPage'
 import { cashbookRoutes } from '../features/car-wash/cashbook/cashbookRoutes'
@@ -10,9 +10,18 @@ import { inventoryRoutes } from '../features/car-wash/inventory/inventoryRoutes'
 import { reportsRoutes } from '../features/car-wash/reports/reportsRoutes'
 import { newOrderRoutes } from '../features/car-wash/sales/newOrderRoutes'
 import { ordersRoutes } from '../features/car-wash/sales/ordersRoutes'
-import { isCarWashRole, type CarWashRole, type UserRole } from '../features/auth/userRole'
+import {
+  canManageCarWash,
+  isCarWashRole,
+  type CarWashRole,
+  type UserRole,
+} from '../features/auth/userRole'
+import { rentalPath } from '../features/rental/rentalPaths'
+import { rentalRoutes } from '../features/rental/rentalRoutes'
 import { AppLayout } from './AppLayout'
-import { accountMenuItems, moreMenuItems } from './menus'
+import { CarWashShell } from './CarWashShell'
+import { accountMenuItems } from './menus'
+import { MorePage } from './MorePage'
 import { appPages, canOpen, menuPages } from './pages'
 import {
   ComingSoonPage,
@@ -21,8 +30,8 @@ import {
   NotFoundPage,
   RouteErrorPage,
 } from './placeholderPages'
+import { RentalLayout, RentalMorePage } from './RentalLayout'
 import { SettingsIndexHint, SettingsLayout } from './settings/SettingsLayout'
-import { RentalHomePage } from '../features/rental/RentalHomePage'
 import { settingsSections } from './settings/settingsSections'
 
 // Màn đã làm; trang còn lại hiện câu báo giai đoạn sẽ có
@@ -46,12 +55,46 @@ const builtPagesWithChildren = new Map<string, RouteObject[]>([
 /** Đường dẫn theo vai trò: quản lý khu chỉ vào phòng trọ, không vào rửa xe (mục 17.2). */
 export function createRoutesFor(role: UserRole): RouteObject[] {
   return isCarWashRole(role)
-    ? createAppRoutes(role)
-    : [{ path: '*', element: <RentalHomePage />, errorElement: <RouteErrorPage /> }]
+    ? [
+        {
+          element: <CarWashShell />,
+          errorElement: <RouteErrorPage />,
+          // Thu ngân không vào phòng trọ; chủ tiệm chưa được giao khu thì trang phòng trọ báo (mục 17.2)
+          children: canManageCarWash(role)
+            ? [...createAppRoutes(role), rentalTree]
+            : createAppRoutes(role),
+        },
+      ]
+    : propertyManagerRoutes
 }
 
+// Phòng trọ có khung, menu riêng (mục 17.7)
+const rentalTree: RouteObject = {
+  path: rentalPath,
+  element: <RentalLayout />,
+  children: [
+    ...rentalRoutes,
+    { path: 'more', element: <RentalMorePage /> },
+    { path: '*', element: <NotFoundPage /> },
+  ],
+}
+
+const propertyManagerRoutes: RouteObject[] = [
+  {
+    errorElement: <RouteErrorPage />,
+    children: [
+      rentalTree,
+      {
+        element: <RentalLayout />,
+        children: [{ path: appPages.changePassword.path, element: <ChangePasswordPage /> }],
+      },
+      { path: '*', element: <Navigate to={rentalPath} replace /> },
+    ],
+  },
+]
+
 /** Mọi đường dẫn rửa xe theo vai trò. Mở mục không thuộc vai trò thì báo không có quyền (mục 7.0). */
-export function createAppRoutes(role: CarWashRole): RouteObject[] {
+function createAppRoutes(role: CarWashRole): RouteObject[] {
   const onlyFor = (page: { readonly allowedRoles: readonly UserRole[] }, element: ReactNode) =>
     canOpen(page, role) ? element : <ForbiddenPage />
 
@@ -67,7 +110,6 @@ export function createAppRoutes(role: CarWashRole): RouteObject[] {
   return [
     {
       element: <AppLayout role={role} />,
-      errorElement: <RouteErrorPage />,
       children: [
         ...pagesWithoutChildren.map((page) => ({
           path: page.path,
@@ -96,10 +138,7 @@ export function createAppRoutes(role: CarWashRole): RouteObject[] {
         },
         {
           path: menuPages.more.path,
-          element: onlyFor(
-            menuPages.more,
-            <MenuListPage title={menuPages.more.title} items={moreMenuItems} />,
-          ),
+          element: onlyFor(menuPages.more, <MorePage />),
         },
         {
           path: menuPages.account.path,
