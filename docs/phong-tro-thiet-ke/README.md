@@ -1,6 +1,6 @@
 # Thiết kế màn hình module phòng trọ
 
-Bản lưu ngày 12/12/2026 của bản thiết kế "Phòng trọ · Thiết kế màn hình" (chờ chủ tiệm duyệt).
+Bản lưu ngày 12/12/2026 của bản thiết kế "Phòng trọ · Thiết kế màn hình" (chủ tiệm duyệt 12/12/2026).
 
 - Bản xem được: https://claude.ai/artifact/BJWXDtc2QMiXmVs3zuzNbq (chỉ chủ tài khoản mở được).
 - Các file `.dc.html` là mã nguồn từng màn. Chúng cần công cụ thiết kế để hiện đúng (dòng `support.js`), mở thẳng bằng trình duyệt sẽ thiếu kiểu chữ và bố cục.
