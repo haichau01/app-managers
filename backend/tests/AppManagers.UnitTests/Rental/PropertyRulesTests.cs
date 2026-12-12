@@ -41,7 +41,7 @@ public sealed class PropertyRulesTests
     public void PricesAreRequiredAndBounded(long? price)
     {
         AssertInvalid("INVALID_ELECTRICITY_PRICE", () => Settings(electricityPrice: price));
-        AssertInvalid("INVALID_RENT", () => RoomDetails.Create("101", price, maxOccupants: 2));
+        AssertInvalid("INVALID_RENT", () => RoomDetails.Create("101", null, price, maxOccupants: 2));
         AssertInvalid("INVALID_UNIT_PRICE", () => ServiceFee.Create(1, "Wifi", ServiceFeeBasis.PerRoom, price, Now));
     }
 
@@ -50,12 +50,12 @@ public sealed class PropertyRulesTests
     [InlineData(0)]
     [InlineData(100)]
     public void RoomHoldsOneTo99People(int? maxOccupants) =>
-        AssertInvalid("INVALID_MAX_OCCUPANTS", () => RoomDetails.Create("101", 2_000_000, maxOccupants));
+        AssertInvalid("INVALID_MAX_OCCUPANTS", () => RoomDetails.Create("101", null, 2_000_000, maxOccupants));
 
     [Fact]
     public void RoomSwitchesBetweenVacantAndUnderRepair()
     {
-        var details = RoomDetails.Create("101", 2_000_000, 2);
+        var details = RoomDetails.Create("101", null, 2_000_000, 2);
         var room = Room.Create(1, details, isUnderRepair: true, Now);
         Assert.Equal(RoomStatus.UnderRepair, room.Status);
 

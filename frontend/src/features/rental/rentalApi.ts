@@ -49,6 +49,7 @@ export interface NewProperty extends PropertySettings {
 export interface Room {
   readonly id: number
   readonly code: string
+  readonly floorOrWing: string | null
   readonly rent: number
   readonly maxOccupants: number
   readonly status: RoomStatus
@@ -56,6 +57,7 @@ export interface Room {
 
 export interface RoomInput {
   readonly code: string
+  readonly floorOrWing: string
   readonly rent: number
   readonly maxOccupants: number
   readonly isUnderRepair: boolean

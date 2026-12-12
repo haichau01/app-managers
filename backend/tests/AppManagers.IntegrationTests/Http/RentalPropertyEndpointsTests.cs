@@ -79,12 +79,14 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
         (await CreateRoomAsync(superAdmin, propertyId, "1001")).EnsureSuccessStatusCode();
         var roomId = await ReadIdAsync(await CreateRoomAsync(superAdmin, propertyId, "101"));
 
-        var changed = new { code = "101", rent = 2_500_000, maxOccupants = 2, isUnderRepair = true };
+        var changed = new { code = "101", floorOrWing = " Tầng 1 ", rent = 2_500_000, maxOccupants = 2, isUnderRepair = true };
         (await superAdmin.SendAsync(HttpMethod.Put, $"/api/rental/properties/{propertyId}/rooms/{roomId}", changed)).EnsureSuccessStatusCode();
 
         var rooms = (await superAdmin.GetJsonAsync($"/api/rental/properties/{propertyId}/rooms")).EnumerateArray().ToList();
         Assert.Equal(["101", "1001"], rooms.Select(room => room.GetProperty("code").GetString()));
         Assert.Equal("UNDER_REPAIR", rooms[0].GetProperty("status").GetString());
+        Assert.Equal("Tầng 1", rooms[0].GetProperty("floorOrWing").GetString());
+        Assert.Equal(JsonValueKind.Null, rooms[1].GetProperty("floorOrWing").ValueKind);
         Assert.Equal(2_500_000, rooms[0].GetProperty("rent").GetInt64());
         Assert.Equal("VACANT", rooms[1].GetProperty("status").GetString());
     }

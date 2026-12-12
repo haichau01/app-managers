@@ -271,6 +271,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     id: hiddenField,
     code: { label: 'Mã phòng' },
     rent: moneyField('Giá thuê'),
+    floorOrWing: { label: 'Tầng hoặc dãy' },
     maxOccupants: { label: 'Số người tối đa' },
     status: {
       label: 'Trạng thái',

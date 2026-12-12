@@ -41,7 +41,7 @@ public sealed class RoomService(
 
                 // Lưu để có id ghi vào nhật ký
                 await unitOfWork.SaveChangesAsync(transactionToken);
-                var values = new { room.Code, room.Rent, room.MaxOccupants, room.Status };
+                var values = new { room.Code, room.FloorOrWing, room.Rent, room.MaxOccupants, room.Status };
                 auditLogger.Log(propertyId, RentalAudit.CreateRoom, RentalAudit.RoomsTable, room.Id, null, values);
                 return room.Id;
             },
@@ -68,13 +68,14 @@ public sealed class RoomService(
 }
 
 /// <param name="IsUnderRepair">Đang sửa; không thì Trống. Đang thuê do hợp đồng đặt.</param>
-public sealed record RoomInput(string? Code, long? Rent, int? MaxOccupants, bool IsUnderRepair)
+public sealed record RoomInput(string? Code, string? FloorOrWing, long? Rent, int? MaxOccupants, bool IsUnderRepair)
 {
-    internal RoomDetails ToDetails() => RoomDetails.Create(Code ?? "", Rent, MaxOccupants);
+    internal RoomDetails ToDetails() => RoomDetails.Create(Code ?? "", FloorOrWing, Rent, MaxOccupants);
 }
 
 /// <param name="Status">VACANT, OCCUPIED hoặc UNDER_REPAIR.</param>
-public sealed record RoomView(long Id, string Code, long Rent, int MaxOccupants, string Status)
+public sealed record RoomView(long Id, string Code, string? FloorOrWing, long Rent, int MaxOccupants, string Status)
 {
-    public static RoomView Of(Room room) => new(room.Id, room.Code, room.Rent, room.MaxOccupants, EnumNames.Of(room.Status));
+    public static RoomView Of(Room room) => 
+        new(room.Id, room.Code, room.FloorOrWing, room.Rent, room.MaxOccupants, EnumNames.Of(room.Status));
 }

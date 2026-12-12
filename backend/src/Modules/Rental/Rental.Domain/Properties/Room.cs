@@ -22,6 +22,8 @@ public sealed class Room
 
     public string Code { get; private set; } = null!;
 
+    public string? FloorOrWing { get; private set; }
+
     /// <summary>Đồng mỗi tháng.</summary>
     public long Rent { get; private set; }
 
@@ -42,6 +44,7 @@ public sealed class Room
         }
 
         Code = details.Code;
+        FloorOrWing = details.FloorOrWing;
         Rent = details.Rent;
         MaxOccupants = details.MaxOccupants;
         if (Status != RoomStatus.Occupied)

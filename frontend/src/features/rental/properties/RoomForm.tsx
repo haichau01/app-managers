@@ -32,6 +32,7 @@ const fieldByCode: Readonly<Record<string, RoomField>> = {
 }
 
 const maxRoomCodeLength = 20
+const maxFloorOrWingLength = 30
 
 // "Đang thuê" tự đổi theo hợp đồng, không chọn tay
 const editableStatusLabels: Readonly<Record<Exclude<RoomStatus, 'OCCUPIED'>, string>> = {
@@ -56,6 +57,7 @@ export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
     rent: room ? String(room.rent) : '',
     maxOccupants: room ? String(room.maxOccupants) : '',
   })
+  const [floorOrWing, setFloorOrWing] = useState(room?.floorOrWing ?? '')
   const [isUnderRepair, setIsUnderRepair] = useState(room?.status === 'UNDER_REPAIR')
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
 
@@ -81,6 +83,7 @@ export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
     }
     submit.mutate({
       code: values.code,
+      floorOrWing,
       rent: Number(values.rent),
       maxOccupants: Number(values.maxOccupants),
       isUnderRepair,
@@ -117,6 +120,22 @@ export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
           />
         )}
       </RequiredField>
+      <div className="field">
+        <label htmlFor="room-floor-or-wing">
+          Tầng hoặc dãy <span className="rental-optional">(không bắt buộc)</span>
+        </label>
+        <input
+          id="room-floor-or-wing"
+          className="text-input"
+          type="text"
+          maxLength={maxFloorOrWingLength}
+          autoComplete="off"
+          value={floorOrWing}
+          onChange={(event) => {
+            setFloorOrWing(event.target.value)
+          }}
+        />
+      </div>
       <RequiredField
         id="room-rent"
         label="Giá thuê niêm yết"

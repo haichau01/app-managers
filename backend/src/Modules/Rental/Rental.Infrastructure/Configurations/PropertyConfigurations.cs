@@ -42,6 +42,7 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
         });
 
         builder.Property(room => room.Code).HasMaxLength(RoomDetails.MaxCodeLength);
+        builder.Property(room => room.FloorOrWing).HasMaxLength(RoomDetails.MaxFloorOrWingLength);
         builder.HasOne<Property>().WithMany().HasForeignKey(room => room.PropertyId);
 
         // Không trùng trong khu, "a1" và "A1" là một. Mã đứng đầu vì collation chỉ khai cho cột đầu

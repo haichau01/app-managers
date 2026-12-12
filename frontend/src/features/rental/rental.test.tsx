@@ -19,8 +19,15 @@ const managerAccess = { isSuperAdmin: false, properties: [blockA] }
 const superAdminAccess = { isSuperAdmin: true, properties: [blockA, blockB] }
 
 const rooms = [
-  { id: 11, code: '101', rent: 3000000, maxOccupants: 3, status: 'OCCUPIED' },
-  { id: 12, code: '102', rent: 2500000, maxOccupants: 2, status: 'VACANT' },
+  {
+    id: 11,
+    code: '101',
+    floorOrWing: 'Tầng 1',
+    rent: 3000000,
+    maxOccupants: 3,
+    status: 'OCCUPIED',
+  },
+  { id: 12, code: '102', floorOrWing: null, rent: 2500000, maxOccupants: 2, status: 'VACANT' },
 ]
 
 const settingsOfA = {
@@ -198,6 +205,7 @@ describe('phòng (PF01)', () => {
     await screen.findByLabelText(/Mã phòng/)
 
     type(/Mã phòng/, '103')
+    type(/Tầng hoặc dãy/, 'Tầng 1')
     type(/Giá thuê/, '3.200.000')
     type(/Số người tối đa/, '2')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
@@ -205,6 +213,7 @@ describe('phòng (PF01)', () => {
     expect(await screen.findByText('Đã thêm phòng.')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', '/api/rental/properties/1/rooms')).toEqual({
       code: '103',
+      floorOrWing: 'Tầng 1',
       rent: 3200000,
       maxOccupants: 2,
       isUnderRepair: false,

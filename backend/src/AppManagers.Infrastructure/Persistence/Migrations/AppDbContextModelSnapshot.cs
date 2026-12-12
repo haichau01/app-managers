@@ -2267,6 +2267,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("FloorOrWing")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("floor_or_wing");
+
                     b.Property<int>("MaxOccupants")
                         .HasColumnType("integer")
                         .HasColumnName("max_occupants");
