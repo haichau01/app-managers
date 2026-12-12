@@ -4,6 +4,7 @@ using Rental.Application.Abstractions;
 using Rental.Application.Access;
 using Rental.Application.Cashbook;
 using Rental.Application.Records;
+using Rental.Domain.Billing;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Common;
 using Rental.Domain.Leasing;
@@ -21,6 +22,7 @@ public sealed class LeaseService(
     IPropertyRepository properties,
     ILeasingRepository leasing,
     ICashbookRepository cashbook,
+    IBillingRepository billing,
     ICodeGenerator codeGenerator,
     ICurrentUser currentUser,
     IRentalAuditLogger auditLogger,
@@ -81,8 +83,18 @@ public sealed class LeaseService(
                 var coOccupants = await leasing.ListOccupantsAsync(leaseId, transactionToken);
                 var now = timeProvider.GetUtcNow();
 
-                lease.Update(input.ToTerms(), depositHeld, coOccupants.Count, now);
-                reading.CorrectMoveIn(lease, property.WaterPricing, input.ElectricityReading, input.WaterReading, now);
+                var terms = input.ToTerms();
+                if (await billing.HasActiveBillAsync(leaseId, transactionToken))
+                {
+                    EnsureBilledPartUnchanged(lease, reading, terms, input);
+                    lease.Update(terms, depositHeld, coOccupants.Count, now);
+                }
+                else
+                {
+                    lease.Update(terms, depositHeld, coOccupants.Count, now);
+                    reading.CorrectMoveIn(lease, property.WaterPricing, input.ElectricityReading, input.WaterReading, now);
+                }
+
                 var feeNames = await SetServiceFeesAsync(propertyId, leaseId, input.ServiceFeeIds ?? [], now, transactionToken);
 
                 var after = LeaseValues.Of(lease, room, tenant, reading, feeNames);
@@ -119,6 +131,17 @@ public sealed class LeaseService(
                 return new FundEntryReference(entry.Id, entry.Code);
             },
             cancellationToken);
+
+    // Hoá đơn đầu tiên tính tiền phòng từ ngày vào và điện nước từ chỉ số lúc vào
+    private static void EnsureBilledPartUnchanged(Lease lease, MeterReading moveIn, LeaseTerms terms, LeaseInput input)
+    {
+        if (terms.StartDate != lease.StartDate
+            || input.ElectricityReading != moveIn.ElectricityReading
+            || input.WaterReading != moveIn.WaterReading)
+        {
+            throw BillingErrors.LeaseAlreadyBilled();
+        }
+    }
 
     private async Task<FundEntry> AddDepositAsync(
         Property property,

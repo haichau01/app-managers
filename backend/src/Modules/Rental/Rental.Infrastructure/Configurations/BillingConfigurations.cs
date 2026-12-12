@@ -1,0 +1,66 @@
+using AppManagers.Shared.Auth.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Rental.Domain.Billing;
+using Rental.Domain.Leasing;
+
+namespace Rental.Infrastructure.Configurations;
+
+internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
+{
+    private const int MaxCodeLength = 20;
+
+    public void Configure(EntityTypeBuilder<Bill> builder)
+    {
+        builder.ToTable("bills", RentalSchema.Name, table =>
+        {
+            table.HasCheckConstraint("ck_rental_bills_total_amount", "total_amount >= 0");
+            table.HasCheckConstraint("ck_rental_bills_period", "extract(day FROM period) = 1");
+            table.HasCheckConstraint("ck_rental_bills_cancellation", FundEntryConfiguration.CancellationMatchesStatus);
+        });
+
+        builder.Property(bill => bill.Code).HasMaxLength(MaxCodeLength);
+        builder.Property(bill => bill.CancelReason).HasMaxLength(Bill.MaxCancelReasonLength);
+
+        builder.HasOne<Lease>().WithMany().HasForeignKey(bill => bill.LeaseId);
+        builder.HasOne<MeterReading>().WithMany().HasForeignKey(bill => bill.MeterReadingId);
+        builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CreatedById);
+        builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CancelledById);
+        builder.HasMany(bill => bill.Lines).WithOne().HasForeignKey(line => line.BillId);
+        builder.Navigation(bill => bill.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Ignore(bill => bill.Adjustments);
+
+        builder.HasIndex(bill => bill.Code).IsUnique();
+        builder.HasIndex(bill => bill.Period);
+
+        // Một hoá đơn chưa huỷ mỗi hợp đồng mỗi kỳ (17.5 quy tắc 1, 15)
+        builder.HasIndex(bill => bill.LeaseId);
+        builder.HasIndex(bill => new { bill.LeaseId, bill.Period }, "ux_rental_bills_lease_id_period_active")
+            .IsUnique()
+            .HasFilter("status = 'ACTIVE'");
+    }
+}
+
+internal sealed class BillLineConfiguration : IEntityTypeConfiguration<BillLine>
+{
+    private const string AdjustmentsHaveNoQuantity =
+        "(kind IN ('ADDITION', 'DEDUCTION')) = (quantity IS NULL AND unit IS NULL AND unit_price IS NULL)";
+
+    public void Configure(EntityTypeBuilder<BillLine> builder)
+    {
+        builder.ToTable("bill_lines", RentalSchema.Name, table =>
+        {
+            table.HasCheckConstraint("ck_rental_bill_lines_line_amount", "line_amount >= 0");
+            table.HasCheckConstraint("ck_rental_bill_lines_adjustments_have_no_quantity", AdjustmentsHaveNoQuantity);
+        });
+
+        builder.Property(line => line.Description).HasMaxLength(BillLine.MaxDescriptionLength);
+
+        // Thay đồng hồ thì tiêu thụ là tổng của hai đồng hồ, nên rộng hơn chỉ số một chữ số
+        builder.Property(line => line.Quantity).HasPrecision(9, 1);
+        builder.Property(line => line.PreviousReading).HasPrecision(8, 1);
+        builder.Property(line => line.CurrentReading).HasPrecision(8, 1);
+        builder.Property(line => line.OldMeterFinal).HasPrecision(8, 1);
+        builder.Property(line => line.NewMeterStart).HasPrecision(8, 1);
+    }
+}

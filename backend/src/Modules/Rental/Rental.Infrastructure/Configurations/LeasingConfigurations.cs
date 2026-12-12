@@ -98,17 +98,29 @@ internal sealed class MeterReadingConfiguration : IEntityTypeConfiguration<Meter
     public void Configure(EntityTypeBuilder<MeterReading> builder)
     {
         builder.ToTable("meter_readings", RentalSchema.Name, table =>
+        {
             table.HasCheckConstraint(
-                "ck_rental_meter_readings_not_negative", "electricity_reading >= 0 AND (water_reading IS NULL OR water_reading >= 0)"));
+                "ck_rental_meter_readings_not_negative", "electricity_reading >= 0 AND (water_reading IS NULL OR water_reading >= 0)");
+            table.HasCheckConstraint(
+                "ck_rental_meter_readings_period",
+                "(kind = 'PERIODIC' AND period IS NOT NULL AND extract(day FROM period) = 1) OR (kind = 'MOVE_IN' AND period IS NULL)");
+        });
 
         // Đến 9.999.999,9
         builder.Property(reading => reading.ElectricityReading).HasPrecision(8, 1);
         builder.Property(reading => reading.WaterReading).HasPrecision(8, 1);
+        builder.Property(reading => reading.ElectricityOldMeterFinal).HasPrecision(8, 1);
+        builder.Property(reading => reading.ElectricityNewMeterStart).HasPrecision(8, 1);
+        builder.Property(reading => reading.WaterOldMeterFinal).HasPrecision(8, 1);
+        builder.Property(reading => reading.WaterNewMeterStart).HasPrecision(8, 1);
         builder.HasOne<Room>().WithMany().HasForeignKey(reading => reading.RoomId);
         builder.HasOne<Lease>().WithMany().HasForeignKey(reading => reading.LeaseId);
 
         // Đúng một lần chốt lúc nhận phòng mỗi hợp đồng
         builder.HasIndex(reading => reading.LeaseId);
         builder.HasIndex(reading => reading.LeaseId, "ux_rental_meter_readings_lease_id_move_in").IsUnique().HasFilter("kind = 'MOVE_IN'");
+
+        // Một lần chốt mỗi hợp đồng mỗi kỳ; dòng lúc nhận phòng có period trống nên không vướng
+        builder.HasIndex(reading => new { reading.LeaseId, reading.Period }).IsUnique();
     }
 }

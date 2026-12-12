@@ -1,0 +1,73 @@
+using AppManagers.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Rental.Application.Abstractions;
+using Rental.Domain.Billing;
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Infrastructure.Repositories;
+
+internal sealed class BillingRepository(AppDbContext dbContext) : IBillingRepository
+{
+    public async Task<IReadOnlyList<(Lease Lease, string RoomCode)>> ListActiveLeasesAsync(
+        long propertyId, IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from lease in dbContext.Set<Lease>()
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            where leaseIds.Contains(lease.Id) && lease.Status == LeaseStatus.Active && room.PropertyId == propertyId
+            orderby room.Code.Length, room.Code
+            select new { Lease = lease, room.Code })
+            .ToListAsync(cancellationToken);
+        return [.. rows.Select(row => (row.Lease, row.Code))];
+    }
+
+    public async Task<IReadOnlyList<MeterReading>> ListReadingsAsync(IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken) =>
+        await dbContext.Set<MeterReading>().Where(reading => leaseIds.Contains(reading.LeaseId)).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Bill>> ListActiveBillsAsync(
+        IReadOnlyCollection<long> leaseIds, BillingPeriod period, CancellationToken cancellationToken) =>
+        await dbContext.Set<Bill>()
+            .Where(bill => leaseIds.Contains(bill.LeaseId) && bill.Period == period.FirstDay && bill.Status == BillStatus.Active)
+            .ToListAsync(cancellationToken);
+
+    public async Task<ILookup<long, ServiceFee>> ListActiveServiceFeesAsync(
+        IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from row in dbContext.Set<LeaseServiceFee>()
+            join fee in dbContext.Set<ServiceFee>() on row.ServiceFeeId equals fee.Id
+            where leaseIds.Contains(row.LeaseId) && fee.IsActive
+            orderby fee.Id
+            select new { row.LeaseId, Fee = fee })
+            .ToListAsync(cancellationToken);
+        return rows.ToLookup(row => row.LeaseId, row => row.Fee);
+    }
+
+    public async Task<(Bill Bill, string RoomCode)?> FindBillAsync(long propertyId, long billId, CancellationToken cancellationToken)
+    {
+        var row = await (
+            from bill in dbContext.Set<Bill>()
+            join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            where bill.Id == billId && room.PropertyId == propertyId
+            select new { Bill = bill, room.Code })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (row is null)
+        {
+            return null;
+        }
+
+        await dbContext.Entry(row.Bill).Collection(bill => bill.Lines).LoadAsync(cancellationToken);
+        return (row.Bill, row.Code);
+    }
+
+    public Task<bool> HasActiveBillAsync(long leaseId, CancellationToken cancellationToken) =>
+        dbContext.Set<Bill>().AnyAsync(bill => bill.LeaseId == leaseId && bill.Status == BillStatus.Active, cancellationToken);
+
+    public void Add(MeterReading reading) => dbContext.Add(reading);
+
+    public void Add(Bill bill) => dbContext.Add(bill);
+
+    public void RemoveLines(IReadOnlyList<BillLine> lines) => dbContext.RemoveRange(lines);
+}

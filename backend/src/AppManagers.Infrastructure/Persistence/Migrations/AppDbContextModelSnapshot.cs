@@ -1968,6 +1968,191 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.ToTable("property_managers", "rental");
                 });
 
+            modelBuilder.Entity("Rental.Domain.Billing.Bill", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<long?>("CancelledById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cancelled_by_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<long>("LeaseId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("lease_id");
+
+                    b.Property<long>("MeterReadingId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("meter_reading_id");
+
+                    b.Property<DateOnly>("Period")
+                        .HasColumnType("date")
+                        .HasColumnName("period");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<long>("TotalAmount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("total_amount");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_bills");
+
+                    b.HasIndex("CancelledById")
+                        .HasDatabaseName("ix_rental_bills_cancelled_by_id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_bills_code");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_rental_bills_created_by_id");
+
+                    b.HasIndex("LeaseId")
+                        .HasDatabaseName("ix_rental_bills_lease_id");
+
+                    b.HasIndex("MeterReadingId")
+                        .HasDatabaseName("ix_rental_bills_meter_reading_id");
+
+                    b.HasIndex("Period")
+                        .HasDatabaseName("ix_rental_bills_period");
+
+                    b.HasIndex(new[] { "LeaseId", "Period" }, "ux_rental_bills_lease_id_period_active")
+                        .IsUnique()
+                        .HasFilter("status = 'ACTIVE'");
+
+                    b.ToTable("bills", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_bills_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_rental_bills_period", "extract(day FROM period) = 1");
+
+                            t.HasCheckConstraint("ck_rental_bills_status", "status IN ('ACTIVE', 'CANCELLED')");
+
+                            t.HasCheckConstraint("ck_rental_bills_total_amount", "total_amount >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Rental.Domain.Billing.BillLine", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("BillId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bill_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal?>("CurrentReading")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("current_reading");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("LineAmount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("line_amount");
+
+                    b.Property<decimal?>("NewMeterStart")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("new_meter_start");
+
+                    b.Property<decimal?>("OldMeterFinal")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("old_meter_final");
+
+                    b.Property<decimal?>("PreviousReading")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("previous_reading");
+
+                    b.Property<decimal?>("Quantity")
+                        .HasPrecision(9, 1)
+                        .HasColumnType("numeric(9,1)")
+                        .HasColumnName("quantity");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("unit");
+
+                    b.Property<long?>("UnitPrice")
+                        .HasColumnType("bigint")
+                        .HasColumnName("unit_price");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_bill_lines");
+
+                    b.HasIndex("BillId")
+                        .HasDatabaseName("ix_rental_bill_lines_bill_id");
+
+                    b.ToTable("bill_lines", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_bill_lines_adjustments_have_no_quantity", "(kind IN ('ADDITION', 'DEDUCTION')) = (quantity IS NULL AND unit IS NULL AND unit_price IS NULL)");
+
+                            t.HasCheckConstraint("ck_rental_bill_lines_kind", "kind IN ('RENT', 'ELECTRICITY', 'WATER', 'SERVICE', 'ADDITION', 'DEDUCTION')");
+
+                            t.HasCheckConstraint("ck_rental_bill_lines_line_amount", "line_amount >= 0");
+
+                            t.HasCheckConstraint("ck_rental_bill_lines_unit", "unit IN ('DAY', 'KILOWATT_HOUR', 'CUBIC_METER', 'PERSON', 'VEHICLE', 'ROOM')");
+                        });
+                });
+
             modelBuilder.Entity("Rental.Domain.Cashbook.Fund", b =>
                 {
                     b.Property<long>("Id")
@@ -2353,6 +2538,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<decimal?>("ElectricityNewMeterStart")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("electricity_new_meter_start");
+
+                    b.Property<decimal?>("ElectricityOldMeterFinal")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("electricity_old_meter_final");
+
                     b.Property<decimal>("ElectricityReading")
                         .HasPrecision(8, 1)
                         .HasColumnType("numeric(8,1)")
@@ -2368,6 +2563,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("lease_id");
 
+                    b.Property<DateOnly?>("Period")
+                        .HasColumnType("date")
+                        .HasColumnName("period");
+
                     b.Property<DateOnly>("ReadOn")
                         .HasColumnType("date")
                         .HasColumnName("read_on");
@@ -2379,6 +2578,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.Property<decimal?>("WaterNewMeterStart")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("water_new_meter_start");
+
+                    b.Property<decimal?>("WaterOldMeterFinal")
+                        .HasPrecision(8, 1)
+                        .HasColumnType("numeric(8,1)")
+                        .HasColumnName("water_old_meter_final");
 
                     b.Property<decimal?>("WaterReading")
                         .HasPrecision(8, 1)
@@ -2394,15 +2603,21 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("RoomId")
                         .HasDatabaseName("ix_rental_meter_readings_room_id");
 
+                    b.HasIndex("LeaseId", "Period")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_meter_readings_lease_id_period");
+
                     b.HasIndex(new[] { "LeaseId" }, "ux_rental_meter_readings_lease_id_move_in")
                         .IsUnique()
                         .HasFilter("kind = 'MOVE_IN'");
 
                     b.ToTable("meter_readings", "rental", t =>
                         {
-                            t.HasCheckConstraint("ck_rental_meter_readings_kind", "kind IN ('MOVE_IN')");
+                            t.HasCheckConstraint("ck_rental_meter_readings_kind", "kind IN ('MOVE_IN', 'PERIODIC')");
 
                             t.HasCheckConstraint("ck_rental_meter_readings_not_negative", "electricity_reading >= 0 AND (water_reading IS NULL OR water_reading >= 0)");
+
+                            t.HasCheckConstraint("ck_rental_meter_readings_period", "(kind = 'PERIODIC' AND period IS NOT NULL AND extract(day FROM period) = 1) OR (kind = 'MOVE_IN' AND period IS NULL)");
                         });
                 });
 
@@ -3137,6 +3352,46 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_rental_property_managers_user_id");
                 });
 
+            modelBuilder.Entity("Rental.Domain.Billing.Bill", b =>
+                {
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CancelledById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_bills_cancelled_by_id");
+
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_bills_created_by_id");
+
+                    b.HasOne("Rental.Domain.Leasing.Lease", null)
+                        .WithMany()
+                        .HasForeignKey("LeaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_bills_lease_id");
+
+                    b.HasOne("Rental.Domain.Leasing.MeterReading", null)
+                        .WithMany()
+                        .HasForeignKey("MeterReadingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_bills_meter_reading_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Billing.BillLine", b =>
+                {
+                    b.HasOne("Rental.Domain.Billing.Bill", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_bill_lines_bill_id");
+                });
+
             modelBuilder.Entity("Rental.Domain.Cashbook.Fund", b =>
                 {
                     b.HasOne("Rental.Domain.Properties.Property", null)
@@ -3322,6 +3577,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.Navigation("Lines");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Billing.Bill", b =>
+                {
+                    b.Navigation("Lines");
                 });
 #pragma warning restore 612, 618
         }

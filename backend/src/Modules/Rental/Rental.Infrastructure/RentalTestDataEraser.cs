@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Records;
 using Microsoft.EntityFrameworkCore;
+using Rental.Domain.Billing;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
@@ -9,19 +10,19 @@ using Rental.Domain.Properties;
 namespace Rental.Infrastructure;
 
 /// <summary>
-/// Dữ liệu thử của phòng trọ: hợp đồng, chỉ số, giao dịch quỹ. Giữ khu, phòng, khách thuê, phí dịch vụ, quỹ, việc giao khu và
-/// nhật ký; phòng đang thuê về Trống. Thêm bảng chứng từ (hoá đơn...) thì thêm vào danh sách ở đây. Cần tài khoản chủ cơ sở dữ liệu: app không có quyền TRUNCATE.
+/// Dữ liệu thử của phòng trọ: hợp đồng, chỉ số, hoá đơn, giao dịch quỹ. Giữ khu, phòng, khách thuê, phí dịch vụ, quỹ, việc giao khu và
+/// nhật ký; phòng đang thuê về Trống. Thêm bảng chứng từ thì thêm vào danh sách ở đây. Cần tài khoản chủ cơ sở dữ liệu: app không có quyền TRUNCATE.
 /// </summary>
 internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider timeProvider) : ITestDataEraser
 {
     private static readonly Type[] ErasedEntities = 
     [
         typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),
-        typeof(FundEntry),
+        typeof(FundEntry), typeof(Bill), typeof(BillLine),
     ];
 
     private static readonly string[] CodeSuffixes =
-        [FundEntry.ReceiptCodeSuffix, FundEntry.PaymentCodeSuffix, FundEntry.TransferCodeSuffix];
+        [FundEntry.ReceiptCodeSuffix, FundEntry.PaymentCodeSuffix, FundEntry.TransferCodeSuffix, Bill.CodeSuffix];
 
     public async Task<IReadOnlyList<string>> ListCodePrefixesAsync(CancellationToken cancellationToken)
     {

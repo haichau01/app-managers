@@ -12,7 +12,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
     private const int IdempotencyKeyLength = 36;
 
     // So cột có thể trống phải dùng IS NULL: CHECK cho qua khi biểu thức ra NULL
-    private const string CancellationMatchesStatus =
+    internal const string CancellationMatchesStatus =
         "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL)"
         + " OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)";
 

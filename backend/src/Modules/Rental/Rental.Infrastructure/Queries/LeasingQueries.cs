@@ -1,7 +1,9 @@
 using AppManagers.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
+using Rental.Application.Billing;
 using Rental.Application.Leasing;
+using Rental.Domain.Billing;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
@@ -10,6 +12,8 @@ namespace Rental.Infrastructure.Queries;
 
 internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
 {
+    private const int MaxBillsOfLease = 12;
+
     private IQueryable<Tenant> Tenants => dbContext.Set<Tenant>().AsNoTracking();
 
     public async Task<IReadOnlyList<TenantSummary>> ListTenantsAsync(long propertyId, CancellationToken cancellationToken) =>
@@ -69,12 +73,19 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
             orderby fee.Id
             select new LeaseServiceFeeView(fee.Id, fee.Name))
             .ToListAsync(cancellationToken);
-        var reading = await dbContext.Set<MeterReading>()
+        var readings = await dbContext.Set<MeterReading>()
+            .AsNoTracking()
             .Where(reading => reading.LeaseId == lease.Id)
-            .OrderByDescending(reading => reading.ReadOn)
-            .ThenByDescending(reading => reading.Id)
-            .Select(reading => new MeterReadingView(reading.ReadOn, reading.ElectricityReading, reading.WaterReading))
-            .FirstAsync(cancellationToken);
+            .OrderByDescending(reading => reading.Kind == MeterReadingKind.Periodic)
+            .ThenByDescending(reading => reading.Period)
+            .Take(2)
+            .ToListAsync(cancellationToken);
+        var bills = await dbContext.Set<Bill>()
+            .AsNoTracking()
+            .Where(bill => bill.LeaseId == lease.Id && bill.Status == BillStatus.Active)
+            .OrderByDescending(bill => bill.Period)
+            .Take(MaxBillsOfLease)
+            .ToListAsync(cancellationToken);
         var depositHeld = await dbContext.Set<FundEntry>().HeldDepositOf(lease.Id).SumAsync(entry => entry.Amount, cancellationToken);
 
         return new LeaseView(
@@ -89,7 +100,21 @@ internal sealed class LeasingQueries(AppDbContext dbContext) : ILeasingQueries
             lease.OccupantCount,
             lease.VehicleCount,
             serviceFees,
-            reading);
+            LatestReadingOf(readings),
+            [.. bills.Select(bill => new LeaseBillView(bill.Id, bill.Code, BillingPeriod.Of(bill.Period).ToString(), bill.TotalAmount))]);
+    }
+
+    /// <param name="readings">Lần chốt mới nhất rồi tới lần trước nó, nếu có.</param>
+    private static MeterReadingView LatestReadingOf(List<MeterReading> readings)
+    {
+        var latest = readings[0];
+        var previous = readings.ElementAtOrDefault(1);
+        return new MeterReadingView(
+            latest.ReadOn,
+            latest.ElectricityReading,
+            latest.WaterReading,
+            previous is null ? null : MeterUsage.OfElectricity(previous, latest)?.Quantity,
+            previous is null ? null : MeterUsage.OfWater(previous, latest)?.Quantity);
     }
 
     private IQueryable<TenantSummary> SummariesOf(IQueryable<Tenant> tenants) =>

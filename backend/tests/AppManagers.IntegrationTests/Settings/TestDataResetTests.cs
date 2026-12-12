@@ -222,7 +222,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         var roomId = await RentalTestApp.ReadIdAsync(await RentalTestApp.CreateRoomAsync(superAdmin, propertyId, "101"));
         var mainTenantId = await RentalTestApp.ReadIdAsync(
             await superAdmin.SendAsync(HttpMethod.Post, $"{path}/tenants", new { fullName = "Khách thử" }));
-        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{roomId}/leases", new
+        var leaseId = await RentalTestApp.ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{roomId}/leases", new
         {
             idempotencyKey = Guid.NewGuid().ToString(),
             mainTenantId,
@@ -233,6 +233,11 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
             vehicleCount = 0,
             electricityReading = "0",
             waterReading = "0",
+        }));
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/bills", new
+        {
+            period = "2026-12",
+            readings = new[] { new { leaseId, electricity = new { reading = "1" }, water = new { reading = "1" } } },
         })).EnsureSuccessStatusCode();
         return $"{path}/rooms/{roomId}";
     }

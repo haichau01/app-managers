@@ -1,0 +1,130 @@
+using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Auth.Domain;
+using Microsoft.EntityFrameworkCore;
+using Rental.Application.Abstractions;
+using Rental.Application.Billing;
+using Rental.Application.Common;
+using Rental.Domain.Billing;
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Infrastructure.Queries;
+
+internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
+{
+    public async Task<IReadOnlyList<MeterSheetRow>> ListMeterSheetRowsAsync(
+        long propertyId, BillingPeriod period, DateOnly lastReadOn, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from lease in dbContext.Set<Lease>()
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
+            where room.PropertyId == propertyId && lease.Status == LeaseStatus.Active && lease.StartDate <= lastReadOn
+            orderby room.Code.Length, room.Code
+            select new
+            {
+                lease.Id,
+                lease.RoomId,
+                RoomCode = room.Code,
+                MainTenantName = tenant.FullName,
+                BillId = dbContext.Set<Bill>()
+                    .Where(bill => bill.LeaseId == lease.Id && bill.Period == period.FirstDay && bill.Status == BillStatus.Active)
+                    .Select(bill => (long?)bill.Id)
+                    .SingleOrDefault(),
+            })
+            .ToListAsync(cancellationToken);
+        var leaseIds = rows.Select(row => row.Id).ToList();
+        var readings = (await dbContext.Set<MeterReading>()
+            .AsNoTracking()
+            .Where(reading => leaseIds.Contains(reading.LeaseId))
+            .ToListAsync(cancellationToken)).ToLookup(reading => reading.LeaseId);
+
+        return
+        [
+            .. rows.Select(row =>
+            {
+                var readingsOfLease = readings[row.Id];
+                var previous = MonthlyReading.PreviousOf(period, readingsOfLease);
+                var current = readingsOfLease.SingleOrDefault(reading => reading.Period == period.FirstDay);
+                return new MeterSheetRow(
+                    row.Id,
+                    row.RoomId,
+                    row.RoomCode,
+                    row.MainTenantName,
+                    new PreviousReadingView(previous.ReadOn, previous.ElectricityReading, previous.WaterReading),
+                    current is null ? null : CurrentReadingView.Of(current),
+                    row.BillId,
+                    IsLocked: row.BillId is not null || readingsOfLease.Any(reading => reading.Period > period.FirstDay));
+            }),
+        ];
+    }
+
+    public async Task<IReadOnlyList<BillListItem>> ListBillsAsync(long propertyId, BillingPeriod period, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from bill in dbContext.Set<Bill>().AsNoTracking()
+            join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
+            where room.PropertyId == propertyId && bill.Period == period.FirstDay
+            orderby room.Code.Length, room.Code, bill.Id
+            select new { bill.Id, bill.Code, RoomCode = room.Code, MainTenantName = tenant.FullName, bill.TotalAmount, bill.Status, bill.CreatedAt })
+            .ToListAsync(cancellationToken);
+        return
+        [
+            .. rows.Select(row => new BillListItem(
+                row.Id, row.Code, row.RoomCode, row.MainTenantName, row.TotalAmount, EnumNames.Of(row.Status), row.CreatedAt)),
+        ];
+    }
+
+    public async Task<BillDetail?> FindBillAsync(long propertyId, long billId, CancellationToken cancellationToken)
+    {
+        var row = await (
+            from bill in dbContext.Set<Bill>().AsNoTracking()
+            join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            join tenant in dbContext.Set<Tenant>() on lease.MainTenantId equals tenant.Id
+            join creator in dbContext.Set<User>() on bill.CreatedById equals creator.Id
+            where bill.Id == billId && room.PropertyId == propertyId
+            select new
+            {
+                Bill = bill,
+                RoomId = room.Id,
+                RoomCode = room.Code,
+                MainTenantName = tenant.FullName,
+                CreatorLastName = creator.LastName,
+                CreatorFirstName = creator.FirstName,
+                Canceller = dbContext.Set<User>()
+                    .Where(user => user.Id == bill.CancelledById)
+                    .Select(user => new { user.LastName, user.FirstName })
+                    .FirstOrDefault(),
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (row is null)
+        {
+            return null;
+        }
+
+        var lines = await dbContext.Set<BillLine>()
+            .AsNoTracking()
+            .Where(line => line.BillId == billId)
+            .OrderBy(line => line.Id)
+            .ToListAsync(cancellationToken);
+        var found = row.Bill;
+        return new BillDetail(
+            found.Id,
+            found.Code,
+            BillingPeriod.Of(found.Period).ToString(),
+            row.RoomId,
+            row.RoomCode,
+            row.MainTenantName,
+            [.. lines.Select(BillLineView.Of)],
+            found.TotalAmount,
+            EnumNames.Of(found.Status),
+            found.CreatedAt,
+            User.ComposeFullName(row.CreatorLastName, row.CreatorFirstName),
+            found.CancelReason,
+            row.Canceller is null ? null : User.ComposeFullName(row.Canceller.LastName, row.Canceller.FirstName),
+            found.CancelledAt);
+    }
+}

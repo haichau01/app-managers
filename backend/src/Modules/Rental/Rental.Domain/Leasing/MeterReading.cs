@@ -18,6 +18,22 @@ public sealed class MeterReading
         return reading;
     }
 
+    /// <param name="readOn">Ngày chốt, nằm trong kỳ.</param>
+    public static MeterReading CreatePeriodic(
+        Lease lease, DateOnly period, DateOnly readOn, WaterPricing waterPricing, MeterInput electricity, MeterInput water, DateTimeOffset now)
+    {
+        var reading = new MeterReading
+        {
+            RoomId = lease.RoomId,
+            LeaseId = lease.Id,
+            Kind = MeterReadingKind.Periodic,
+            Period = period,
+            CreatedAt = now,
+        };
+        reading.CorrectPeriodic(readOn, waterPricing, electricity, water, now);
+        return reading;
+    }
+
     public long Id { get; private set; }
 
     public long RoomId { get; private set; }
@@ -26,6 +42,9 @@ public sealed class MeterReading
 
     public MeterReadingKind Kind { get; private set; }
 
+    /// <summary>Ngày đầu tháng của kỳ; null với lần chốt lúc nhận phòng.</summary>
+    public DateOnly? Period { get; private set; }
+
     public DateOnly ReadOn { get; private set; }
 
     /// <summary>kWh.</summary>
@@ -33,6 +52,15 @@ public sealed class MeterReading
 
     /// <summary>m³; null khi khu tính nước theo người hoặc khoán nên không chốt.</summary>
     public decimal? WaterReading { get; private set; }
+
+    /// <summary>Bốn số thay đồng hồ giữa kỳ (PF20); null khi không thay.</summary>
+    public decimal? ElectricityOldMeterFinal { get; private set; }
+
+    public decimal? ElectricityNewMeterStart { get; private set; }
+
+    public decimal? WaterOldMeterFinal { get; private set; }
+
+    public decimal? WaterNewMeterStart { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -51,6 +79,35 @@ public sealed class MeterReading
         ReadOn = lease.StartDate;
         UpdatedAt = now;
     }
+
+    /// <summary>Nước chỉ chốt khi khu tính theo khối. Số mới nhỏ hơn số cũ thì <see cref="MeterUsage"/> báo, vì cần lần chốt trước.</summary>
+    public void CorrectPeriodic(DateOnly readOn, WaterPricing waterPricing, MeterInput electricity, MeterInput water, DateTimeOffset now)
+    {
+        var countedWater = waterPricing == WaterPricing.PerCubicMeter ? water : null;
+        ElectricityReading = RequireReading(electricity.Reading ?? throw LeasingErrors.InvalidMeterReading());
+        ElectricityOldMeterFinal = OptionalReading(electricity.OldMeterFinal);
+        ElectricityNewMeterStart = OptionalReading(electricity.NewMeterStart);
+        WaterReading = countedWater is null ? null : RequireReading(countedWater.Reading ?? throw LeasingErrors.InvalidMeterReading());
+        WaterOldMeterFinal = OptionalReading(countedWater?.OldMeterFinal);
+        WaterNewMeterStart = OptionalReading(countedWater?.NewMeterStart);
+        if (IsHalfReplaced(ElectricityOldMeterFinal, ElectricityNewMeterStart) || IsHalfReplaced(WaterOldMeterFinal, WaterNewMeterStart))
+        {
+            throw LeasingErrors.InvalidMeterReading();
+        }
+
+        ReadOn = readOn;
+        UpdatedAt = now;
+    }
+
+    public bool HasSameNumbers(WaterPricing waterPricing, MeterInput electricity, MeterInput water) =>
+        electricity == new MeterInput(ElectricityReading, ElectricityOldMeterFinal, ElectricityNewMeterStart)
+        && (waterPricing == WaterPricing.PerCubicMeter ? water : new MeterInput(null, null, null))
+            == new MeterInput(WaterReading, WaterOldMeterFinal, WaterNewMeterStart);
+
+    // Có số cuối đồng hồ cũ thì phải có số đầu đồng hồ mới. Chiều ngược lại hợp lệ khi lần trước không chốt nước
+    private static bool IsHalfReplaced(decimal? oldMeterFinal, decimal? newMeterStart) => oldMeterFinal is not null && newMeterStart is null;
+
+    private static decimal? OptionalReading(decimal? value) => value is { } reading ? RequireReading(reading) : null;
 
     // Tối đa 1 chữ số lẻ (17.5 quy tắc 8)
     private static decimal RequireReading(decimal value) =>

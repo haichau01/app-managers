@@ -1,0 +1,34 @@
+using Rental.Domain.Billing;
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Application.Abstractions;
+
+/// <summary>Nạp để chốt chỉ số, ghi hoá đơn; gọi sau khi đã khoá khu. Phần đọc ở <see cref="IBillingQueries"/>.</summary>
+public interface IBillingRepository
+{
+    /// <summary>Hợp đồng còn hiệu lực của đúng khu này trong số các id, xếp theo mã phòng.</summary>
+    Task<IReadOnlyList<(Lease Lease, string RoomCode)>> ListActiveLeasesAsync(
+        long propertyId, IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken);
+
+    /// <summary>Mọi lần chốt của các hợp đồng.</summary>
+    Task<IReadOnlyList<MeterReading>> ListReadingsAsync(IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken);
+
+    /// <summary>Hoá đơn chưa huỷ của kỳ.</summary>
+    Task<IReadOnlyList<Bill>> ListActiveBillsAsync(
+        IReadOnlyCollection<long> leaseIds, BillingPeriod period, CancellationToken cancellationToken);
+
+    /// <summary>Phí khu còn dùng, theo từng hợp đồng áp dụng. Phí đã ngừng dùng thì không tính vào hoá đơn mới.</summary>
+    Task<ILookup<long, ServiceFee>> ListActiveServiceFeesAsync(IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken);
+
+    /// <summary>Hoá đơn của đúng khu này, kèm các dòng và mã phòng.</summary>
+    Task<(Bill Bill, string RoomCode)?> FindBillAsync(long propertyId, long billId, CancellationToken cancellationToken);
+
+    Task<bool> HasActiveBillAsync(long leaseId, CancellationToken cancellationToken);
+
+    void Add(MeterReading reading);
+
+    void Add(Bill bill);
+
+    void RemoveLines(IReadOnlyList<BillLine> lines);
+}

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Rental.Api.Administration;
+using Rental.Api.Billing;
 using Rental.Api.Cashbook;
 using Rental.Api.Leasing;
 using Rental.Api.Properties;
@@ -21,6 +22,7 @@ public static class RentalEndpoints
         rental.MapPropertyEndpoints();
         rental.MapCashbookEndpoints();
         rental.MapLeasingEndpoints();
+        rental.MapBillingEndpoints();
 
         var administration = rental.MapGroup("/admin").RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
         administration.MapPropertyAdministrationEndpoints();

@@ -1,0 +1,123 @@
+using AppManagers.Shared.Common;
+using Rental.Domain.Leasing;
+using Rental.Domain.Properties;
+
+namespace Rental.Domain.Billing;
+
+/// <summary>
+/// Hoá đơn tháng của một hợp đồng (PF04, mục 17.9, hoa_don_phong). Làm cuối kỳ; đổi giá của khu sau đó không đổi hoá đơn đã tạo
+/// (17.5 quy tắc 2, 3).
+/// </summary>
+public sealed class Bill
+{
+    public const string CodeSuffix = "HD";
+    public const int MaxCancelReasonLength = 200;
+    public const int MaxAdjustmentCount = 20;
+
+    private readonly List<BillLine> _lines = [];
+
+    private Bill()
+    {
+    }
+
+    /// <param name="fees">Phí áp dụng cho hợp đồng và khu còn dùng.</param>
+    public static Bill CreateMonthly(
+        string code, Property property, Lease lease, MonthlyReading reading, IReadOnlyList<ServiceFee> fees, long createdById, DateTimeOffset now)
+    {
+        var bill = new Bill
+        {
+            Code = code,
+            LeaseId = lease.Id,
+            Period = reading.Period.FirstDay,
+            MeterReadingId = reading.Current.Id,
+            Status = BillStatus.Active,
+            CreatedById = createdById,
+            CreatedAt = now,
+        };
+        bill._lines.Add(BillLine.CreateRent(lease, reading.Period, now));
+        bill._lines.Add(BillLine.CreateElectricity(reading.ElectricityUsage(), property.ElectricityPrice, now));
+        bill._lines.Add(BillLine.CreateWater(
+            property, lease, property.WaterPricing == WaterPricing.PerCubicMeter ? reading.WaterUsage() : null, now));
+
+        // Không có xe thì không ghi dòng giữ xe 0đ
+        bill._lines.AddRange(fees.Select(fee => BillLine.CreateService(fee, lease, now)).Where(line => line.Quantity > 0));
+        bill.UpdateTotal(now);
+        return bill;
+    }
+
+    public long Id { get; private set; }
+
+    public string Code { get; private set; } = null!;
+
+    public long LeaseId { get; private set; }
+
+    /// <summary>Ngày đầu của tháng.</summary>
+    public DateOnly Period { get; private set; }
+
+    public long MeterReadingId { get; private set; }
+
+    public long TotalAmount { get; private set; }
+
+    public BillStatus Status { get; private set; }
+
+    public string? CancelReason { get; private set; }
+
+    public long? CancelledById { get; private set; }
+
+    public DateTimeOffset? CancelledAt { get; private set; }
+
+    public long CreatedById { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    public IReadOnlyList<BillLine> Lines => _lines;
+
+    public IReadOnlyList<BillLine> Adjustments => [.. _lines.Where(line => line.IsAdjustment)];
+
+    /// <summary>Đặt lại toàn bộ khoản cộng, khoản trừ; gửi lại cùng danh sách thì kết quả như cũ.</summary>
+    public void SetAdjustments(IReadOnlyList<BillAdjustment> adjustments, DateTimeOffset now)
+    {
+        EnsureActive();
+        if (adjustments.Count > MaxAdjustmentCount)
+        {
+            throw BillingErrors.InvalidAdjustment();
+        }
+
+        _lines.RemoveAll(line => line.IsAdjustment);
+        _lines.AddRange(adjustments.Select(adjustment => BillLine.CreateAdjustment(adjustment, now)));
+        UpdateTotal(now);
+    }
+
+    /// <summary>Giữ lại để tra cứu; kỳ này tạo lại hoá đơn được (17.5 quy tắc 15).</summary>
+    public void Cancel(long cancelledById, string? reason, DateTimeOffset now)
+    {
+        EnsureActive();
+        CancelReason = NameRules.RequireName(reason ?? "", MaxCancelReasonLength, "Lý do huỷ");
+        Status = BillStatus.Cancelled;
+        CancelledById = cancelledById;
+        CancelledAt = now;
+        UpdatedAt = now;
+    }
+
+    private void EnsureActive()
+    {
+        if (Status == BillStatus.Cancelled)
+        {
+            throw BillingErrors.AlreadyCancelled();
+        }
+    }
+
+    private void UpdateTotal(DateTimeOffset now)
+    {
+        var total = _lines.Sum(line => line.SignedAmount);
+        if (total < 0)
+        {
+            throw BillingErrors.NegativeTotal();
+        }
+
+        TotalAmount = total;
+        UpdatedAt = now;
+    }
+}
