@@ -1,4 +1,11 @@
-import type { RoomStatus, ServiceFeeBasis, WaterPricing } from './rentalApi'
+import { formatMoney } from '../../shared/format/money'
+import type {
+  FundDirection,
+  FundEntryKind,
+  RoomStatus,
+  ServiceFeeBasis,
+  WaterPricing,
+} from './rentalApi'
 
 export const waterPricingLabels: Readonly<Record<WaterPricing, string>> = {
   PER_CUBIC_METER: 'Theo khối',
@@ -22,6 +29,26 @@ export const serviceFeeBasisLabels: Readonly<Record<ServiceFeeBasis, string>> = 
   PER_ROOM: 'Phòng',
   PER_PERSON: 'Người',
   PER_VEHICLE: 'Xe',
+}
+
+export const fundEntryKindLabels: Readonly<Record<FundEntryKind, string>> = {
+  OTHER_IN: 'Thu khác',
+  EXPENSE: 'Chi phí',
+  FUND_TRANSFER: 'Chuyển quỹ',
+}
+
+/** Số tiền có dấu: + thu, − chi (PM12). */
+export function signedAmount(direction: FundDirection, amount: number): string {
+  return `${direction === 'IN' ? '+' : '−'}${formatMoney(amount)}`
+}
+
+/** Tên ngân hàng và 4 số cuối: "Vietcombank · •••• 6688"; trống với quỹ tiền mặt. */
+export function bankAccountNote(fund: {
+  readonly bankName: string | null
+  readonly accountNumber: string | null
+}): string {
+  const lastDigits = fund.accountNumber === null ? null : `•••• ${fund.accountNumber.slice(-4)}`
+  return [fund.bankName, lastDigits].filter((part) => part !== null).join(' · ')
 }
 
 /** Các giá trị theo đúng thứ tự khai ở bảng chữ, để vẽ các lựa chọn. */

@@ -1,0 +1,120 @@
+/* PM12 Sổ quỹ khu */
+.fund-balance {
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
+
+.fund-entry-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.fund-entry-filters > * {
+  flex: 1 1 10rem;
+}
+
+/* Tên kỳ kèm ngày dài hơn hai ô lọc, nên chiếm cả hàng ở điện thoại */
+.fund-entry-filters > .period-button {
+  flex-basis: 100%;
+}
+
+.fund-entry-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Hai lớp để luôn thắng .rental-card, không phụ thuộc thứ tự nạp CSS */
+.rental-card.fund-entry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+}
+
+.fund-entry-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fund-entry-note {
+  grid-column: 1 / -1;
+}
+
+.fund-entry-cancelled :is(.fund-entry-text, .fund-entry-amount) {
+  text-decoration: line-through;
+}
+
+/* Máy tính: một dòng mỗi giao dịch, cao bằng nhau để vừa một màn (8.4) */
+@media (min-width: 1200px) {
+  .fund-entry-filters > * {
+    flex: 0 1 18rem;
+  }
+
+  .fund-entry-filters > .period-button {
+    flex-basis: auto;
+  }
+
+  .rental-card.fund-entry-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 11rem;
+    align-items: center;
+    padding-block: 0.5rem;
+  }
+
+  .fund-entry-row > * {
+    grid-row: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fund-entry-row > .fund-entry-note {
+    grid-column: 2;
+  }
+
+  .fund-entry-row > .fund-entry-amount {
+    grid-column: 3;
+    text-align: right;
+  }
+
+  .rental-cashbook > .sticky-action {
+    align-self: flex-start;
+    width: auto;
+  }
+}
+
+.fund-warning {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+
+.fund-entry-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.fund-entry-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.fund-entry-facts dt {
+  color: var(--color-text-muted);
+}
+
+.fund-entry-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

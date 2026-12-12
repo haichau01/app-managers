@@ -10,6 +10,14 @@ export const rentalQueryKeys = {
   rooms: (propertyId: number) => [...rentalQueryKey, 'rooms', propertyId],
   room: (propertyId: number, roomId: string) => [...rentalQueryKey, 'room', propertyId, roomId],
   serviceFees: (propertyId: number) => [...rentalQueryKey, 'service-fees', propertyId],
+  funds: (propertyId: number) => [...rentalQueryKey, 'funds', propertyId],
+  fundEntries: (propertyId: number) => [...rentalQueryKey, 'fund-entries', propertyId],
+  fundEntry: (propertyId: number, fundEntryId: string) => [
+    ...rentalQueryKey,
+    'fund-entry',
+    propertyId,
+    fundEntryId,
+  ],
   propertyLogs: (propertyId: number) => [...rentalQueryKey, 'logs', propertyId],
   allLogs: (propertyId: string) => [...rentalQueryKey, 'all-logs', propertyId],
   properties: [...rentalQueryKey, 'properties'],
@@ -23,6 +31,14 @@ export function useRentalAccess(isEnabled = true) {
     queryKey: rentalQueryKeys.access,
     queryFn: ({ signal }) => rentalApi.getAccess(signal),
     enabled: isEnabled,
+  })
+}
+
+/** Quỹ của một khu kèm số dư hiện tại. */
+export function useFunds(propertyId: number) {
+  return useQuery({
+    queryKey: rentalQueryKeys.funds(propertyId),
+    queryFn: ({ signal }) => rentalApi.listFunds(propertyId, signal),
   })
 }
 

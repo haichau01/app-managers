@@ -69,6 +69,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   FUND_ENTRY_NOT_FOUND: 'Không tìm thấy phiếu này',
   FUND_ENTRY_NOT_MANUAL: 'Phiếu tự tạo từ chứng từ khác. Muốn huỷ, hãy huỷ chứng từ đó',
   FUND_ENTRY_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
+  TRANSFER_BETWEEN_PROPERTIES: 'Phiếu chuyển quỹ với khu khác, chỉ quản trị huỷ được',
   IDEMPOTENCY_KEY_REUSED: 'Phiếu đã được lưu trước đó với nội dung khác',
   // Khách hàng (M21)
   CUSTOMER_NOT_FOUND: 'Không tìm thấy khách hàng này',

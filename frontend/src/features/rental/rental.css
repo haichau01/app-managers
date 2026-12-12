@@ -44,9 +44,10 @@
   font-weight: 600;
 }
 
-/* Mục trong trang quản trị: luôn một hàng, chữ dài thì xuống dòng trong nút */
+/* Mục trong trang quản trị: một hàng, chữ dài thì xuống dòng trong nút; chữ quá to mới sang hàng hai */
 .rental-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--touch-gap);
   max-width: 32rem;
   margin: 0 0 1rem;
@@ -57,7 +58,6 @@
 .rental-tabs li {
   display: flex;
   flex: 1 1 0;
-  min-width: 0;
 }
 
 .rental-tab {

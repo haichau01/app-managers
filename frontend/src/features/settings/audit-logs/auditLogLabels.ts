@@ -173,9 +173,15 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     code: { label: 'Mã phiếu' },
     kind: {
       label: 'Loại phiếu',
-      valueLabels: { OTHER_IN: 'Thu khác', OTHER_OUT: 'Chi khác', FUND_TRANSFER: 'Chuyển quỹ' },
+      valueLabels: {
+        OTHER_IN: 'Thu khác',
+        OTHER_OUT: 'Chi khác',
+        FUND_TRANSFER: 'Chuyển quỹ',
+        EXPENSE: 'Chi phí',
+      },
     },
     amount: moneyField('Số tiền'),
+    fundName: { label: 'Quỹ' },
     fundId: hiddenField,
     toFundId: hiddenField,
     description: { label: 'Lý do' },

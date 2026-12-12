@@ -9,9 +9,15 @@ export const rentalPaths = {
   assignOwner: `${rentalPath}/admin/managers/assign-owner`,
   adminLogs: `${rentalPath}/admin/audit-logs`,
   rooms: (propertyId: number) => `${propertyRoot(propertyId)}/rooms`,
+  /** Sổ quỹ khu (PM12). */
+  cashbook: (propertyId: number) => `${propertyRoot(propertyId)}/cashbook`,
+  newFundEntry: (propertyId: number) => `${propertyRoot(propertyId)}/cashbook/new`,
+  fundEntry: (propertyId: number, fundEntryId: number) =>
+    `${propertyRoot(propertyId)}/cashbook/${String(fundEntryId)}`,
   /** Quản trị khu (PM16). */
   propertySettings: (propertyId: number) => `${propertyRoot(propertyId)}/settings`,
   serviceFees: (propertyId: number) => `${propertyRoot(propertyId)}/settings/service-fees`,
+  funds: (propertyId: number) => `${propertyRoot(propertyId)}/settings/funds`,
   propertyLogs: (propertyId: number) => `${propertyRoot(propertyId)}/settings/audit-logs`,
 } as const
 

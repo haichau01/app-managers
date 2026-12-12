@@ -4,7 +4,7 @@ import { rentalPaths } from '../rentalPaths'
 import { RentalTabs } from '../RentalTabs'
 import { usePropertyScope } from './usePropertyScope'
 
-/** PM16 Quản trị khu: cài đặt khu, phí dịch vụ, nhật ký của khu. Quỹ và tài khoản có từ R3. */
+/** PM16 Quản trị khu: cài đặt khu, phí dịch vụ, quỹ và tài khoản, nhật ký của khu. */
 export function PropertySettingsLayout() {
   const scope = usePropertyScope()
 
@@ -16,6 +16,7 @@ export function PropertySettingsLayout() {
         tabs={[
           { path: rentalPaths.propertySettings(scope.property.id), label: 'Cài đặt khu' },
           { path: rentalPaths.serviceFees(scope.property.id), label: 'Phí dịch vụ' },
+          { path: rentalPaths.funds(scope.property.id), label: 'Quỹ, tài khoản' },
           { path: rentalPaths.propertyLogs(scope.property.id), label: 'Nhật ký khu' },
         ]}
       />

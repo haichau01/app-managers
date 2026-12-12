@@ -32,7 +32,7 @@ export function CreateOrderIcon() {
   )
 }
 
-function CashbookIcon() {
+export function CashbookIcon() {
   return (
     <StrokeIcon>
       <rect x="3" y="6" width="18" height="13" rx="2" />

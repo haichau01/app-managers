@@ -101,17 +101,21 @@ export function periodDates(period: Period): string {
     : `${formatDate(period.from)} – ${formatDate(period.to)}`
 }
 
-/** Đọc kỳ từ địa chỉ trang; sai hoặc thiếu thì Hôm nay. */
-export function periodFromParams(params: URLSearchParams, today: string): Period {
+/** Đọc kỳ từ địa chỉ trang; sai hoặc thiếu thì lấy `fallback`. */
+export function periodFromParams(
+  params: URLSearchParams,
+  today: string,
+  fallback: PeriodPreset = 'TODAY',
+): Period {
   const preset = periodPresets.find((candidate) => candidate === params.get('period'))
   if (preset === undefined) {
-    return presetPeriod('TODAY', today)
+    return presetPeriod(fallback, today)
   }
   if (preset !== 'CUSTOM') {
     return presetPeriod(preset, today)
   }
   const custom = customPeriod(params.get('from') ?? '', params.get('to') ?? '', today)
-  return custom.ok ? custom.period : presetPeriod('TODAY', today)
+  return custom.ok ? custom.period : presetPeriod(fallback, today)
 }
 
 export function writePeriodParams(params: URLSearchParams, period: Period): void {

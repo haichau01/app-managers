@@ -68,7 +68,8 @@ function PropertyPicker({
   current: PropertyChoice
 }) {
   const navigate = useNavigate()
-  const isInSettings = useMatch(`${rentalPath}/properties/:propertyId/settings/*`) !== null
+  // Đổi khu thì ở lại đúng mục đang xem; trang của một phòng, một phiếu thì về danh sách
+  const section = useMatch(`${rentalPath}/properties/:propertyId/:section/*`)?.params.section
 
   return (
     <div className="field">
@@ -81,9 +82,7 @@ function PropertyPicker({
         value={String(current.id)}
         onChange={(event) => {
           const nextId = Number(event.target.value)
-          void navigate(
-            isInSettings ? rentalPaths.propertySettings(nextId) : rentalPaths.rooms(nextId),
-          )
+          void navigate(sectionPathOf(section, nextId))
         }}
       >
         {properties.map((property) => (
@@ -94,4 +93,15 @@ function PropertyPicker({
       </select>
     </div>
   )
+}
+
+function sectionPathOf(section: string | undefined, propertyId: number): string {
+  switch (section) {
+    case 'settings':
+      return rentalPaths.propertySettings(propertyId)
+    case 'cashbook':
+      return rentalPaths.cashbook(propertyId)
+    default:
+      return rentalPaths.rooms(propertyId)
+  }
 }

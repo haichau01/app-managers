@@ -9,6 +9,10 @@ import { PropertiesPage } from './admin/PropertiesPage'
 import { PropertyCreatePage } from './admin/PropertyCreatePage'
 import { RentalAdminLayout, RentalAdminScope } from './admin/RentalAdminLayout'
 import { RentalLogsPage } from './admin/RentalLogsPage'
+import { CashbookPage } from './cashbook/CashbookPage'
+import { FundEntryDetailPage } from './cashbook/FundEntryDetailPage'
+import { FundsPage } from './cashbook/FundsPage'
+import { NewFundEntryPage } from './cashbook/NewFundEntryPage'
 import { PropertyLogsPage } from './properties/PropertyLogsPage'
 import { PropertyScope } from './properties/PropertyScope'
 import { PropertySettingsLayout } from './properties/PropertySettingsLayout'
@@ -31,12 +35,16 @@ export const rentalRoutes: RouteObject[] = [
       { path: 'rooms', element: <RoomsPage /> },
       { path: 'rooms/new', element: <RoomCreatePage /> },
       { path: 'rooms/:roomId', element: <RoomEditPage /> },
+      { path: 'cashbook', element: <CashbookPage /> },
+      { path: 'cashbook/new', element: <NewFundEntryPage /> },
+      { path: 'cashbook/:fundEntryId', element: <FundEntryDetailPage /> },
       {
         path: 'settings',
         element: <PropertySettingsLayout />,
         children: [
           { index: true, element: <PropertySettingsPage /> },
           { path: 'service-fees', element: <ServiceFeesPage /> },
+          { path: 'funds', element: <FundsPage /> },
           { path: 'audit-logs', element: <PropertyLogsPage /> },
         ],
       },

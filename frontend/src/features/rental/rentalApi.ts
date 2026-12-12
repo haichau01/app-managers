@@ -1,4 +1,5 @@
 import { httpClient } from '../../shared/api/httpClient'
+import { setPageParams, type PageRequest } from '../../shared/usePagedList'
 import {
   auditLogPath,
   type AuditLogEntry,
@@ -69,6 +70,79 @@ export interface ServiceFeeInput {
 
 export interface ServiceFee extends ServiceFeeInput {
   readonly id: number
+}
+
+export interface FundInput {
+  readonly name: string
+  readonly bankName: string | null
+  readonly accountNumber: string | null
+  /** Đồng, cho phép âm. */
+  readonly openingBalance: number
+  /** Ngày tiền trong quỹ đúng bằng số dư ban đầu, dạng 2026-12-01. */
+  readonly startDate: string
+  readonly isActive: boolean
+}
+
+export interface Fund extends FundInput {
+  readonly id: number
+  readonly kind: 'CASH' | 'BANK_ACCOUNT'
+  /** Số dư hiện tại, không tính phiếu huỷ. */
+  readonly balance: number
+}
+
+export type FundEntryKind = 'OTHER_IN' | 'EXPENSE' | 'FUND_TRANSFER'
+export type FundDirection = 'IN' | 'OUT'
+
+export interface FundEntryFilter {
+  readonly from: string
+  readonly to: string
+  /** Chữ của ô lọc; trống là mọi quỹ, mọi loại. */
+  readonly fundId: string
+  readonly kind: string
+}
+
+export interface FundEntryListItem {
+  readonly id: number
+  readonly code: string
+  readonly kind: FundEntryKind
+  readonly direction: FundDirection
+  readonly fundName: string
+  readonly amount: number
+  readonly occurredAt: string
+  readonly description: string
+  readonly status: 'ACTIVE' | 'CANCELLED'
+}
+
+export interface FundEntryPage {
+  readonly items: readonly FundEntryListItem[]
+  readonly totalCount: number
+  readonly page: number
+  readonly pageSize: number
+}
+
+export interface FundEntryDetail extends FundEntryListItem {
+  /** Chuyển quỹ với khu khác: chỉ cấp cao nhất huỷ được. */
+  readonly isBetweenProperties: boolean
+  /** Bên kia của lần chuyển; null khi là khu khác mà người xem không được thấy (mục 17.2). */
+  readonly counterpartFundName: string | null
+  readonly counterpartPropertyName: string | null
+  readonly counterpartCode: string | null
+  readonly createdByName: string
+  readonly createdAt: string
+  readonly cancelReason: string | null
+  readonly cancelledByName: string | null
+  readonly cancelledAt: string | null
+}
+
+export interface NewFundEntry {
+  readonly idempotencyKey: string
+  readonly kind: FundEntryKind
+  readonly amount: number
+  readonly fundId: number
+  readonly toFundId: number | null
+  readonly description: string | null
+  /** null là lúc máy chủ nhận. */
+  readonly occurredAt: string | null
 }
 
 /** Một dòng danh sách khu ở PM14. */
@@ -170,6 +244,59 @@ export const rentalApi = {
     await httpClient.put<undefined>(
       `${propertyPath(propertyId)}/service-fees/${String(feeId)}`,
       fee,
+    )
+  },
+
+  listFunds(propertyId: number, signal?: AbortSignal): Promise<readonly Fund[]> {
+    return httpClient.get<readonly Fund[]>(`${propertyPath(propertyId)}/funds`, signal)
+  },
+
+  async createBankAccount(propertyId: number, fund: FundInput): Promise<void> {
+    await httpClient.post<Created>(`${propertyPath(propertyId)}/funds`, fund)
+  },
+
+  async updateFund(propertyId: number, fundId: number, fund: FundInput): Promise<void> {
+    await httpClient.put<undefined>(`${propertyPath(propertyId)}/funds/${String(fundId)}`, fund)
+  },
+
+  listFundEntries(
+    propertyId: number,
+    filter: FundEntryFilter,
+    page: PageRequest,
+    signal?: AbortSignal,
+  ): Promise<FundEntryPage> {
+    const query = new URLSearchParams({ from: filter.from, to: filter.to })
+    if (filter.fundId !== '') {
+      query.set('fundId', filter.fundId)
+    }
+    if (filter.kind !== '') {
+      query.set('kind', filter.kind)
+    }
+    setPageParams(query, page)
+    const path = `${propertyPath(propertyId)}/fund-entries?${query.toString()}`
+    return httpClient.get<FundEntryPage>(path, signal)
+  },
+
+  getFundEntry(
+    propertyId: number,
+    fundEntryId: string,
+    signal?: AbortSignal,
+  ): Promise<FundEntryDetail> {
+    const path = `${propertyPath(propertyId)}/fund-entries/${encodeURIComponent(fundEntryId)}`
+    return httpClient.get<FundEntryDetail>(path, signal)
+  },
+
+  createFundEntry(
+    propertyId: number,
+    entry: NewFundEntry,
+  ): Promise<{ readonly id: number; readonly code: string }> {
+    return httpClient.post(`${propertyPath(propertyId)}/fund-entries`, entry)
+  },
+
+  async cancelFundEntry(propertyId: number, fundEntryId: number, reason: string): Promise<void> {
+    await httpClient.post<undefined>(
+      `${propertyPath(propertyId)}/fund-entries/${String(fundEntryId)}/cancel`,
+      { reason },
     )
   },
 

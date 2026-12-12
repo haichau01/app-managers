@@ -8,7 +8,7 @@ import { homePath } from '../shared/homePath'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
 import type { MenuItem } from './menus'
-import { CarWashIcon, NavIcon, PropertyIcon, RoomsIcon } from './navIcons'
+import { CarWashIcon, CashbookIcon, NavIcon, PropertyIcon, RoomsIcon } from './navIcons'
 import { appPages, menuPages } from './pages'
 import { MenuListPage } from './placeholderPages'
 import './AppLayout.css'
@@ -20,12 +20,12 @@ const moreItem: MenuItem = {
   icon: <NavIcon path={menuPages.more.path} />,
 }
 
-/** Khung phòng trọ (mục 17.7): menu chỉ có mục đã làm; Tổng quan, Hoá đơn, Sổ quỹ thêm khi có màn. */
+/** Khung phòng trọ (mục 17.7): menu chỉ có mục đã làm; Tổng quan, Hoá đơn thêm khi có màn. */
 export function RentalLayout() {
   const { user } = useSession()
-  const roomsItem = useRoomsItem()
+  const propertyItems = usePropertyItems()
   const { settingsItem, adminItem } = useManagementItems()
-  const desktopItems = settingsItem ? [roomsItem, settingsItem] : [roomsItem]
+  const desktopItems = settingsItem ? [...propertyItems, settingsItem] : propertyItems
 
   return (
     <div className="app-layout">
@@ -46,7 +46,7 @@ export function RentalLayout() {
       </main>
       <ScrollRestoration />
       <nav className="bottom-menu" aria-label="Menu dưới">
-        <RentalMenuLinks items={[roomsItem, moreItem]} />
+        <RentalMenuLinks items={[...propertyItems, moreItem]} />
       </nav>
     </div>
   )
@@ -88,13 +88,16 @@ function useCurrentPropertyId(): number | undefined {
   return openPropertyId ?? access?.properties[0]?.id
 }
 
-function useRoomsItem(): MenuItem {
+/** Các mục làm việc hằng ngày của khu. Chưa có khu nào thì chỉ còn trang bắt đầu. */
+function usePropertyItems(): readonly MenuItem[] {
   const propertyId = useCurrentPropertyId()
-  return {
-    path: propertyId === undefined ? rentalPath : rentalPaths.rooms(propertyId),
-    label: 'Phòng',
-    icon: <RoomsIcon />,
+  if (propertyId === undefined) {
+    return [{ path: rentalPath, label: 'Phòng', icon: <RoomsIcon /> }]
   }
+  return [
+    { path: rentalPaths.rooms(propertyId), label: 'Phòng', icon: <RoomsIcon /> },
+    { path: rentalPaths.cashbook(propertyId), label: 'Sổ quỹ', icon: <CashbookIcon /> },
+  ]
 }
 
 function useManagementItems(): { settingsItem?: MenuItem; adminItem?: MenuItem } {
