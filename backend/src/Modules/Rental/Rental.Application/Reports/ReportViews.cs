@@ -14,6 +14,7 @@ public sealed record RevenueBreakdown(long Rent, long Electricity, long Water, l
 /// <param name="DepositHeld">Cọc đang giữ lúc xem, không theo tháng.</param>
 public sealed record PropertyReport(
     long PropertyId,
+    string PropertyCode,
     string PropertyName,
     RevenueBreakdown Revenue,
     int BillCount,

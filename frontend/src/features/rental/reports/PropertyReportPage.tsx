@@ -11,6 +11,7 @@ import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type PropertyReport } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useRentalAccess } from '../useRental'
+import { ExportExcelButton } from './ExportExcelButton'
 import { Figure, Figures } from './Figures'
 import './reports.css'
 import { revenueItems, sharePercentOf } from './revenueItems'
@@ -52,9 +53,15 @@ export function PropertyReportPage() {
           void query.refetch()
         }}
       >
-        {(report) =>
-          isDesktop ? <WideReport report={report} /> : <NarrowReport report={report} />
-        }
+        {(report) => (
+          <>
+            {isDesktop ? <WideReport report={report} /> : <NarrowReport report={report} />}
+            <ExportExcelButton
+              key={period}
+              getFile={() => rentalApi.exportReport(property.id, period)}
+            />
+          </>
+        )}
       </ScreenStateView>
       {access?.isSuperAdmin && (
         <Link className="button rental-section-action" to={rentalPaths.allReports(period)}>

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
-import { fakeApi, jsonResponse } from '../../../test/fakeApi'
+import { fakeApi, jsonResponse, problemResponse } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
 import { formatPeriod, shiftPeriod } from '../billing/billingPeriod'
 
@@ -15,6 +15,7 @@ const thisMonth = vietnamDateOf(new Date()).slice(0, 7)
 // Số của bản thiết kế PM13
 const reportOfA = {
   propertyId: 1,
+  propertyCode: 'KA',
   propertyName: 'Khu A',
   revenue: {
     rent: 24000000,
@@ -33,6 +34,7 @@ const reportOfA = {
 }
 const reportOfB = {
   propertyId: 2,
+  propertyCode: 'KB',
   propertyName: 'Khu B',
   revenue: {
     rent: 21500000,
@@ -179,6 +181,36 @@ describe('báo cáo khu (PM13)', () => {
     await waitFor(() => {
       expect(valueOf('Lợi nhuận')).toBe('−10.000.000đ')
     })
+  })
+
+  it('xuất Excel đúng tháng đang xem; lỗi thì báo và bấm lại được (PF23)', async () => {
+    vi.stubGlobal(
+      'URL',
+      Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }),
+    )
+    const clickLink = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined)
+    let attempts = 0
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, managerAccess),
+      'GET /api/rental/properties/1/report?period=2026-11': () => jsonResponse(200, reportOfA),
+      'GET /api/rental/properties/1/report/excel?period=2026-11': () => {
+        attempts += 1
+        return attempts === 1 ? problemResponse(500, 'UNEXPECTED') : new Response('xlsx')
+      },
+    })
+
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/report?period=2026-11')
+    fireEvent.click(await screen.findByRole('button', { name: 'Xuất Excel' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(clickLink).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Xuất Excel' }))
+
+    await waitFor(() => {
+      expect(clickLink).toHaveBeenCalledOnce()
+    })
+    clickLink.mockRestore()
   })
 
   it('máy tính có bảng tỉ lệ từng khoản', async () => {

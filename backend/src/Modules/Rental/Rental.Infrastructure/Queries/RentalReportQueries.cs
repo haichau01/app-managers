@@ -18,7 +18,7 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
         var properties = await dbContext.Set<Property>()
             .Where(property => propertyId == null || property.Id == propertyId)
             .OrderBy(property => property.Id)
-            .Select(property => new { property.Id, property.Name })
+            .Select(property => new { property.Id, property.Code, property.Name })
             .ToListAsync(cancellationToken);
         var revenues = await ListRevenuesAsync(propertyId, period, cancellationToken);
         var bills = await ListBillTotalsAsync(propertyId, period, cancellationToken);
@@ -33,6 +33,7 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
                 var (billCount, debtAmount) = bills.GetValueOrDefault(property.Id);
                 return new PropertyReport(
                     property.Id,
+                    property.Code,
                     property.Name,
                     revenues.GetValueOrDefault(property.Id) ?? new RevenueBreakdown(0, 0, 0, 0, 0),
                     billCount,

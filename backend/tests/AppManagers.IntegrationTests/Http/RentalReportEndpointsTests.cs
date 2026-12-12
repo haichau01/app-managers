@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
+using System.Xml.Linq;
 using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Common;
 using static AppManagers.IntegrationTests.Http.RentalTestApp;
@@ -117,6 +119,35 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
         }
     }
 
+    // PF23: file có cùng số với màn hình, và chỉ có khu được xem
+    [Fact]
+    public async Task ExcelHasTheSameFiguresAsTheScreen()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var property = await CreateBilledPropertyAsync(superAdmin);
+        var code = (await property.GetAsync($"/report?period={November}")).GetProperty("propertyCode").GetString();
+
+        var single = await superAdmin.GetAsync($"{property.Path}/report/excel?period={November}");
+        Assert.Equal($"BaoCaoNhaTro_{code}_{November}.xlsx", single.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+        var (texts, numbers) = await ReadWorkbookAsync(single);
+        Assert.Contains("Tháng 11/2026", texts, StringComparison.Ordinal);
+        Assert.DoesNotContain("Tổng", texts, StringComparison.Ordinal);
+        long[] expected = [2_000_000, 420_000, 130_000, 0, 150_000, NovemberRevenue, 0, NovemberRevenue, 0, NovemberRevenue, 1_500_000];
+        Assert.Equal(expected, numbers);
+
+        await CreateBilledPropertyAsync(superAdmin);
+        var properties = (await superAdmin.GetJsonAsync($"/api/rental/admin/report?period={November}")).GetProperty("properties").EnumerateArray().ToList();
+        (texts, numbers) = await ReadWorkbookAsync(await superAdmin.GetAsync($"/api/rental/admin/report/excel?period={November}"));
+        Assert.Contains("Tổng", texts, StringComparison.Ordinal);
+        const int RevenueLine = 5;
+        var revenueRow = numbers.Skip(RevenueLine * (properties.Count + 1)).Take(properties.Count + 1);
+        var revenues = properties.Select(row => Read(row.GetProperty("revenue"), "total")).ToList();
+        Assert.Equal([.. revenues, revenues.Sum()], revenueRow);
+
+        var wrongPeriod = await superAdmin.GetAsync($"{property.Path}/report/excel?period=x");
+        Assert.Equal("INVALID_BILLING_PERIOD", await ApiTestClient.ReadErrorCodeAsync(wrongPeriod));
+    }
+
     // Mục 17.3 "Nhắc việc", PF18, PF19
     [Fact]
     public async Task OverviewListsWhatNeedsDoing()
@@ -187,6 +218,26 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
             electricityReading = "1250",
             waterReading = "85",
         }));
+    }
+
+    /// <summary>Chữ trong file và mọi ô số, từ trái sang phải, từ trên xuống.</summary>
+    private static async Task<(string Texts, IReadOnlyList<long> Numbers)> ReadWorkbookAsync(HttpResponseMessage response)
+    {
+        response.EnsureSuccessStatusCode();
+        await using var stream = await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken);
+        await using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        var texts = await ReadPartAsync("xl/sharedStrings.xml");
+        var cells = (await ReadPartAsync("xl/worksheets/sheet1.xml")).Descendants().Where(element => element.Name.LocalName == "c");
+        return (
+            texts.Root!.Value,
+            [.. cells.Where(cell => cell.Attribute("t")?.Value is null or "n").Select(cell => long.Parse(cell.Value, CultureInfo.InvariantCulture))]);
+
+        async Task<XDocument> ReadPartAsync(string name)
+        {
+            var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"File Excel thiếu {name}.");
+            await using var part = await entry.OpenAsync(TestContext.Current.CancellationToken);
+            return await XDocument.LoadAsync(part, LoadOptions.None, TestContext.Current.CancellationToken);
+        }
     }
 
     private static string NewKey() => Guid.NewGuid().ToString();

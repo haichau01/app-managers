@@ -159,6 +159,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "POST /api/rental/properties/{propertyId:long}/bills/{billId:long}/cancel",
         "GET /api/rental/properties/{propertyId:long}/overview",
         "GET /api/rental/properties/{propertyId:long}/report",
+        "GET /api/rental/properties/{propertyId:long}/report/excel",
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
     ];
 
@@ -170,6 +171,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "POST /api/rental/admin/properties/{propertyId:long}/end-maintenance",
         "DELETE /api/rental/admin/properties/{propertyId:long}/tenants/{tenantId:long}/documents",
         "GET /api/rental/admin/report",
+        "GET /api/rental/admin/report/excel",
         "GET /api/rental/admin/audit-logs",
         "GET /api/rental/admin/managers",
         "POST /api/rental/admin/managers",

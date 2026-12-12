@@ -2,11 +2,11 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { saveDownloadedFile } from '../../../shared/api/saveDownloadedFile'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { printPathOf } from './exportPaths'
 import { exportsApi, fundParts, fundsReport, type ExportTarget, type FundPart } from './exportsApi'
-import { saveDownloadedFile } from './saveDownloadedFile'
 import './exports.css'
 
 interface ExportSheetProps {

@@ -10,6 +10,7 @@ import { rentalApi, type PropertyReport } from '../rentalApi'
 import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys } from '../useRental'
+import { ExportExcelButton } from './ExportExcelButton'
 import { totalOf } from './propertyTotals'
 import './reports.css'
 import { revenueItems } from './revenueItems'
@@ -61,16 +62,22 @@ export function AllPropertiesReportPage() {
           void query.refetch()
         }}
       >
-        {({ properties }) =>
-          isDesktop ? (
-            <>
-              <PropertiesTable reports={properties} period={period} />
-              <RevenueTable reports={properties} />
-            </>
-          ) : (
-            <PropertyCards reports={properties} period={period} />
-          )
-        }
+        {({ properties }) => (
+          <>
+            {isDesktop ? (
+              <>
+                <PropertiesTable reports={properties} period={period} />
+                <RevenueTable reports={properties} />
+              </>
+            ) : (
+              <PropertyCards reports={properties} period={period} />
+            )}
+            <ExportExcelButton
+              key={period}
+              getFile={() => rentalApi.exportAllPropertiesReport(period)}
+            />
+          </>
+        )}
       </ScreenStateView>
     </div>
   )

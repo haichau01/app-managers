@@ -8,6 +8,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../../AppManagers.Shared/AppManagers.Shared.csproj" />
     <ProjectReference Include="../Rental.Application/Rental.Application.csproj" />
   </ItemGroup>

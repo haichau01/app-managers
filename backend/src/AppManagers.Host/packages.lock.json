@@ -269,6 +269,7 @@
         "type": "Project",
         "dependencies": {
           "AppManagers.Shared": "[1.0.0, )",
+          "ClosedXML": "[0.105.1, )",
           "Rental.Application": "[1.0.0, )"
         }
       },

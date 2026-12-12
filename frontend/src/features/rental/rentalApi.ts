@@ -1,4 +1,4 @@
-import { httpClient } from '../../shared/api/httpClient'
+import { httpClient, type DownloadedFile } from '../../shared/api/httpClient'
 import { setPageParams, type PageRequest } from '../../shared/usePagedList'
 import {
   auditLogPath,
@@ -79,6 +79,7 @@ export interface RevenueBreakdown {
 /** Số của một khu trong một tháng (PM13). */
 export interface PropertyReport {
   readonly propertyId: number
+  readonly propertyCode: string
   readonly propertyName: string
   readonly revenue: RevenueBreakdown
   readonly billCount: number
@@ -711,6 +712,11 @@ export const rentalApi = {
     )
   },
 
+  /** File Excel của báo cáo đang xem (PF23). */
+  exportReport(propertyId: number, period: string): Promise<DownloadedFile> {
+    return httpClient.getFile(`${propertyPath(propertyId)}/report/excel?period=${period}`)
+  },
+
   listServiceFees(propertyId: number, signal?: AbortSignal): Promise<readonly ServiceFee[]> {
     return httpClient.get<readonly ServiceFee[]>(`${propertyPath(propertyId)}/service-fees`, signal)
   },
@@ -792,6 +798,10 @@ export const rentalApi = {
 
   getAllPropertiesReport(period: string, signal?: AbortSignal): Promise<AllPropertiesReport> {
     return httpClient.get<AllPropertiesReport>(`/api/rental/admin/report?period=${period}`, signal)
+  },
+
+  exportAllPropertiesReport(period: string): Promise<DownloadedFile> {
+    return httpClient.getFile(`/api/rental/admin/report/excel?period=${period}`)
   },
 
   listProperties(signal?: AbortSignal): Promise<readonly PropertySummary[]> {

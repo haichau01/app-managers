@@ -1,4 +1,4 @@
-import type { DownloadedFile } from '../../../shared/api/httpClient'
+import type { DownloadedFile } from './httpClient'
 
 // Trình duyệt cần thời gian bắt đầu tải trước khi bỏ địa chỉ tạm của file
 const revokeDelayMilliseconds = 1_000

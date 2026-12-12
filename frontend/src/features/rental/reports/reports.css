@@ -124,6 +124,10 @@
   background: var(--color-primary);
 }
 
+.report-export > p {
+  margin: 0.5rem 0 0;
+}
+
 .report-share-cell {
   width: 40%;
 }
