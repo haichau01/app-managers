@@ -1,14 +1,17 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { useSession } from '../features/auth/session'
 import { canManageCarWash } from '../features/auth/userRole'
+import { PropertyPicker } from '../features/rental/properties/PropertyPicker'
 import { useOpenPropertyId } from '../features/rental/properties/usePropertyScope'
+import { PropertyIcon } from '../features/rental/rentalIcons'
 import { rentalPath, rentalPaths } from '../features/rental/rentalPaths'
 import { useRentalAccess } from '../features/rental/useRental'
+import { roleLabels } from '../features/settings/users/userLabels'
 import { homePath } from '../shared/homePath'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
 import type { MenuItem } from './menus'
-import { CarWashIcon, CashbookIcon, NavIcon, PropertyIcon, RoomsIcon } from './navIcons'
+import { CarWashIcon, CashbookIcon, NavIcon, RoomsIcon } from './navIcons'
 import { appPages, menuPages } from './pages'
 import { MenuListPage } from './placeholderPages'
 import './AppLayout.css'
@@ -32,13 +35,10 @@ export function RentalLayout() {
       <OfflineBanner />
       <nav className="top-menu" aria-label="Menu ngang">
         <div className="top-menu-bar">
+          {canManageCarWash(user.role) && <ModuleSegments />}
+          <OpenProperty />
           <RentalMenuLinks items={desktopItems} />
-          {canManageCarWash(user.role) && (
-            <Link className="button module-switch" to={carWashItem.path}>
-              {carWashItem.label}
-            </Link>
-          )}
-          <AccountMenu settings={adminItem} />
+          <AccountMenu settings={adminItem} subtitle={roleLabels[user.role]} />
         </div>
       </nav>
       <main className="app-content">
@@ -49,6 +49,35 @@ export function RentalLayout() {
         <RentalMenuLinks items={[...propertyItems, moreItem]} />
       </nav>
     </div>
+  )
+}
+
+/** Chuyển giữa hai phần của app ở góc trái menu ngang (17.7). */
+function ModuleSegments() {
+  return (
+    <div className="module-segments">
+      <Link to={carWashItem.path}>{carWashItem.label}</Link>
+      <span aria-current="true">Phòng trọ</span>
+    </div>
+  )
+}
+
+/** Khu đang mở trên menu ngang: ô đổi khu, hoặc chỉ tên khi người này có một khu. */
+function OpenProperty() {
+  const openPropertyId = useOpenPropertyId()
+  const { data: access } = useRentalAccess()
+  const property = access?.properties.find((choice) => choice.id === openPropertyId)
+  if (!access || !property) {
+    return null
+  }
+  if (access.properties.length > 1) {
+    return <PropertyPicker id="menu-property" />
+  }
+  return (
+    <span className="open-property">
+      <PropertyIcon />
+      {property.name}
+    </span>
   )
 }
 

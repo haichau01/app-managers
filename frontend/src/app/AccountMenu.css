@@ -55,8 +55,42 @@
   text-overflow: ellipsis;
 }
 
+.account-menu-subtitle {
+  display: block;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
 .account-menu-arrow {
   font-size: 0.75em;
+}
+
+/* Phòng trọ: nút có viền, tên đậm trên dòng vai trò (17.7) */
+.account-menu:has(.account-menu-subtitle) {
+  padding-left: 0;
+  border-left: none;
+}
+
+.account-menu-toggle:has(.account-menu-subtitle) {
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.account-menu-toggle:has(.account-menu-subtitle) .account-menu-avatar {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.account-menu-name:has(.account-menu-subtitle) {
+  font-weight: 600;
 }
 
 /* Đầu khung: hình tròn lớn, họ tên, vai trò; nền nhạt tách khỏi các mục bấm được */

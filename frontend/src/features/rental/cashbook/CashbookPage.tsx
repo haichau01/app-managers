@@ -2,13 +2,13 @@ import { Link, useSearchParams } from 'react-router'
 import { formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
-import { PageHeading } from '../../../shared/PageHeading'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
 import { periodFromParams, writePeriodParams } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { usePagedList } from '../../../shared/usePagedList'
+import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type Fund, type FundEntryFilter, type FundEntryListItem } from '../rentalApi'
 import { bankAccountNote, choicesOf, fundEntryKindLabels, signedAmount } from '../rentalLabels'
@@ -34,6 +34,8 @@ export function CashbookPage() {
     kind: searchParams.get(kindParam) ?? '',
   }
 
+  const transferPath = `${rentalPaths.newFundEntry(property.id)}?kind=FUND_TRANSFER`
+
   function changeParams(change: (params: URLSearchParams) => void) {
     const next = new URLSearchParams(searchParams)
     change(next)
@@ -42,7 +44,27 @@ export function CashbookPage() {
 
   return (
     <div className="rental-page rental-cashbook">
-      <PageHeading title="Sổ quỹ" />
+      <PropertyPageHeader
+        title="Sổ quỹ"
+        actions={
+          canWrite && (
+            <>
+              <Link className="button button-plain wide-only" to={transferPath}>
+                Chuyển quỹ
+              </Link>
+              <Link
+                className="button-primary"
+                to={rentalPaths.newFundEntry(property.id)}
+                aria-label="Thêm phiếu thu, chi"
+              >
+                <span>
+                  + Phiếu<span className="wide-only"> thu, chi</span>
+                </span>
+              </Link>
+            </>
+          )
+        }
+      />
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -53,56 +75,54 @@ export function CashbookPage() {
           void fundsQuery.refetch()
         }}
       >
-        {(funds) => (
-          <>
-            <FundBalances funds={funds} />
-            <div className="fund-entry-filters">
-              <PeriodPicker
-                period={period}
-                today={today}
-                onChange={(next) => {
-                  changeParams((params) => {
-                    writePeriodParams(params, next)
-                  })
-                }}
-              />
-              <FilterSelect
-                id="fund-filter"
-                label="Lọc theo quỹ"
-                allLabel="Mọi quỹ"
-                choices={funds.map((fund) => ({ value: String(fund.id), label: fund.name }))}
-                value={filter.fundId}
-                onChange={(value) => {
-                  changeParams((params) => {
-                    params.set(fundParam, value)
-                  })
-                }}
-              />
-              <FilterSelect
-                id="kind-filter"
-                label="Lọc theo loại phiếu"
-                allLabel="Mọi loại phiếu"
-                choices={choicesOf(fundEntryKindLabels)}
-                value={filter.kind}
-                onChange={(value) => {
-                  changeParams((params) => {
-                    params.set(kindParam, value)
-                  })
-                }}
-              />
-            </div>
-          </>
-        )}
+        {(funds) => <FundBalances funds={funds} />}
       </ScreenStateView>
-      <FundEntryList propertyId={property.id} filter={filter} />
-      {canWrite && (
-        <Link
-          className="button-primary full-width sticky-action"
-          to={rentalPaths.newFundEntry(property.id)}
-        >
-          Tạo phiếu
-        </Link>
-      )}
+      <div className="rental-panel fund-entries">
+        <div className="rental-filters rental-chips">
+          <PeriodPicker
+            period={period}
+            today={today}
+            onChange={(next) => {
+              changeParams((params) => {
+                writePeriodParams(params, next)
+              })
+            }}
+          />
+          <FilterSelect
+            id="fund-filter"
+            label="Lọc theo quỹ"
+            allLabel="Mọi quỹ"
+            choices={(fundsQuery.data ?? []).map((fund) => ({
+              value: String(fund.id),
+              label: fund.name,
+            }))}
+            value={filter.fundId}
+            onChange={(value) => {
+              changeParams((params) => {
+                params.set(fundParam, value)
+              })
+            }}
+          />
+          <FilterSelect
+            id="kind-filter"
+            label="Lọc theo loại phiếu"
+            allLabel="Mọi loại phiếu"
+            choices={choicesOf(fundEntryKindLabels)}
+            value={filter.kind}
+            onChange={(value) => {
+              changeParams((params) => {
+                params.set(kindParam, value)
+              })
+            }}
+          />
+          {canWrite && (
+            <Link className="button button-plain narrow-only" to={transferPath}>
+              Chuyển quỹ
+            </Link>
+          )}
+        </div>
+        <FundEntryList propertyId={property.id} filter={filter} />
+      </div>
     </div>
   )
 }
@@ -111,10 +131,10 @@ export function CashbookPage() {
 function FundBalances({ funds }: { funds: readonly Fund[] }) {
   const shownFunds = funds.filter((fund) => fund.isActive || fund.balance !== 0)
   return (
-    <ul className="rental-cards fund-balances" aria-label="Số dư từng quỹ">
+    <ul className="fund-balances" aria-label="Số dư từng quỹ">
       {shownFunds.map((fund) => (
-        <li key={fund.id} className="rental-card">
-          <span className="rental-card-title">{fund.name}</span>
+        <li key={fund.id}>
+          <span className="fund-balance-name">{fund.name}</span>
           <strong className={`fund-balance ${fund.balance < 0 ? 'negative-amount' : ''}`}>
             {formatMoney(fund.balance)}
           </strong>
@@ -177,13 +197,22 @@ function FundEntryList({ propertyId, filter }: { propertyId: number; filter: Fun
         onRetry={list.retry}
       >
         {(entries) => (
-          <ul ref={list.listRef} className="fund-entry-rows" aria-label="Giao dịch">
-            {entries.map((entry) => (
-              <li key={entry.id}>
-                <FundEntryRow propertyId={propertyId} entry={entry} />
-              </li>
-            ))}
-          </ul>
+          <>
+            <div className="list-columns-header fund-entry-columns" aria-hidden="true">
+              <span>Thời gian</span>
+              <span>Mã phiếu</span>
+              <span>Nội dung</span>
+              <span>Quỹ</span>
+              <span>Số tiền</span>
+            </div>
+            <ul ref={list.listRef} className="fund-entry-rows" aria-label="Giao dịch">
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <FundEntryRow propertyId={propertyId} entry={entry} />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </ScreenStateView>
       <PagedListFooter list={list} itemName="giao dịch" />
@@ -197,16 +226,22 @@ function FundEntryRow({ propertyId, entry }: { propertyId: number; entry: FundEn
   const amountClass = entry.direction === 'IN' ? 'positive-amount' : 'negative-amount'
   return (
     <Link
-      className={`rental-card fund-entry-row ${isCancelled ? 'fund-entry-cancelled' : ''}`}
+      className={`fund-entry-row fund-entry-columns ${isCancelled ? 'fund-entry-cancelled' : ''}`}
       to={rentalPaths.fundEntry(propertyId, entry.id)}
     >
-      <span className="rental-card-title fund-entry-text">{entry.description}</span>
+      <span className="fund-entry-text">
+        {isCancelled && <strong className="fund-entry-state">Đã huỷ</strong>}{' '}
+        <span>{entry.description}</span>
+      </span>
       <span className={`fund-entry-amount ${amountClass}`}>
         {signedAmount(entry.direction, entry.amount)}
       </span>
       <span className="note fund-entry-note">
-        {isCancelled && <strong>Đã huỷ · </strong>}
-        {entry.code} · {formatDateTime(entry.occurredAt)} · {entry.fundName}
+        <span className="fund-entry-code">{entry.code}</span>
+        <span className="list-separator"> · </span>
+        <span className="fund-entry-time">{formatDateTime(entry.occurredAt)}</span>
+        <span className="list-separator"> · </span>
+        <span className="fund-entry-fund">{entry.fundName}</span>
       </span>
     </Link>
   )

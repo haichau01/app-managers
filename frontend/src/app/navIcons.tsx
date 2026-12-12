@@ -147,18 +147,6 @@ export function RoomsIcon() {
   )
 }
 
-/** Khu trọ: dãy nhà. */
-export function PropertyIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M3 21h18" />
-      <path d="M5 21V5l8-2v18" />
-      <path d="M13 9h6v12" />
-      <path d="M8.5 8h1M8.5 12h1M8.5 16h1M16 13h.5M16 17h.5" />
-    </StrokeIcon>
-  )
-}
-
 /** Sang phần phòng trọ: ngôi nhà. */
 export function RentalIcon() {
   return (

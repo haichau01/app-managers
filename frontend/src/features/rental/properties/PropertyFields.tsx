@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import type { FieldErrors } from '../../../shared/form/useFieldErrors'
-import { ChoiceField } from '../RentalFormParts'
+import { ChoiceField, FieldGroup } from '../RentalFormParts'
 import { choicesOf, waterPriceUnits, waterPricingLabels } from '../rentalLabels'
 import type { PropertyField, PropertyFormValues } from './propertyForm'
 
@@ -18,10 +19,21 @@ interface PropertyFieldsProps {
   onChange: (values: PropertyFormValues) => void
 }
 
-/** Tên, địa chỉ, giá điện nước, ngày làm hoá đơn: dùng khi thêm khu (PM14) và sửa cài đặt khu (PM16). */
-export function PropertyFields({ values, errors, inputRef, onChange }: PropertyFieldsProps) {
+interface PropertyInfoFieldsProps extends PropertyFieldsProps {
+  /** Ô mã ngắn: nhập khi thêm khu, chỉ xem khi sửa. */
+  codeField: ReactNode
+}
+
+/** Tên, mã ngắn, địa chỉ: dùng khi thêm khu (PM14) và sửa cài đặt khu (PM16). */
+export function PropertyInfoFields({
+  values,
+  errors,
+  inputRef,
+  onChange,
+  codeField,
+}: PropertyInfoFieldsProps) {
   return (
-    <>
+    <FieldGroup legend="Thông tin">
       <RequiredField id="property-name" label="Tên khu" error={errors.name}>
         {(describedBy) => (
           <input
@@ -41,24 +53,35 @@ export function PropertyFields({ values, errors, inputRef, onChange }: PropertyF
           />
         )}
       </RequiredField>
-      <OptionalField id="property-address" label="Địa chỉ" error={errors.address}>
-        {(describedBy) => (
-          <input
-            ref={inputRef('address')}
-            id="property-address"
-            className="text-input"
-            type="text"
-            maxLength={maxAddressLength}
-            autoComplete="off"
-            value={values.address}
-            aria-describedby={describedBy}
-            aria-invalid={errors.address !== undefined}
-            onChange={(event) => {
-              onChange({ ...values, address: event.target.value })
-            }}
-          />
-        )}
-      </OptionalField>
+      {codeField}
+      <div className="rental-field-wide">
+        <OptionalField id="property-address" label="Địa chỉ" error={errors.address}>
+          {(describedBy) => (
+            <input
+              ref={inputRef('address')}
+              id="property-address"
+              className="text-input"
+              type="text"
+              maxLength={maxAddressLength}
+              autoComplete="off"
+              value={values.address}
+              aria-describedby={describedBy}
+              aria-invalid={errors.address !== undefined}
+              onChange={(event) => {
+                onChange({ ...values, address: event.target.value })
+              }}
+            />
+          )}
+        </OptionalField>
+      </div>
+    </FieldGroup>
+  )
+}
+
+/** Giá điện, nước và ngày làm hoá đơn (PF02). */
+export function PropertyBillingFields({ values, errors, inputRef, onChange }: PropertyFieldsProps) {
+  return (
+    <FieldGroup legend="Điện nước và hoá đơn">
       <RequiredField
         id="property-electricity-price"
         label="Giá điện (đ/kWh)"
@@ -74,34 +97,6 @@ export function PropertyFields({ values, errors, inputRef, onChange }: PropertyF
             isInvalid={errors.electricityPrice !== undefined}
             onChange={(electricityPrice) => {
               onChange({ ...values, electricityPrice })
-            }}
-          />
-        )}
-      </RequiredField>
-      <ChoiceField
-        name="property-water-pricing"
-        legend="Cách tính nước"
-        choices={choicesOf(waterPricingLabels)}
-        value={values.waterPricing}
-        onChange={(waterPricing) => {
-          onChange({ ...values, waterPricing })
-        }}
-      />
-      <RequiredField
-        id="property-water-price"
-        label={`Giá nước (${waterPriceUnits[values.waterPricing]})`}
-        error={errors.waterPrice}
-      >
-        {(describedBy) => (
-          <MoneyInput
-            id="property-water-price"
-            value={values.waterPrice}
-            inputRef={inputRef('waterPrice')}
-            describedBy={describedBy}
-            isRequired
-            isInvalid={errors.waterPrice !== undefined}
-            onChange={(waterPrice) => {
-              onChange({ ...values, waterPrice })
             }}
           />
         )}
@@ -133,6 +128,34 @@ export function PropertyFields({ values, errors, inputRef, onChange }: PropertyF
           </select>
         )}
       </OptionalField>
-    </>
+      <ChoiceField
+        name="property-water-pricing"
+        legend="Cách tính nước"
+        choices={choicesOf(waterPricingLabels)}
+        value={values.waterPricing}
+        onChange={(waterPricing) => {
+          onChange({ ...values, waterPricing })
+        }}
+      />
+      <RequiredField
+        id="property-water-price"
+        label={`Giá nước (${waterPriceUnits[values.waterPricing]})`}
+        error={errors.waterPrice}
+      >
+        {(describedBy) => (
+          <MoneyInput
+            id="property-water-price"
+            value={values.waterPrice}
+            inputRef={inputRef('waterPrice')}
+            describedBy={describedBy}
+            isRequired
+            isInvalid={errors.waterPrice !== undefined}
+            onChange={(waterPrice) => {
+              onChange({ ...values, waterPrice })
+            }}
+          />
+        )}
+      </RequiredField>
+    </FieldGroup>
   )
 }

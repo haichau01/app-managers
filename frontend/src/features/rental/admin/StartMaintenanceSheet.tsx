@@ -6,13 +6,13 @@ import { OptionalField } from '../../../shared/form/OptionalField'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { Sheet } from '../../../shared/sheet/Sheet'
-import { rentalApi } from '../rentalApi'
+import { rentalApi, type PropertySummary } from '../rentalApi'
 import { useRefreshRental } from '../useRental'
 
 const maxReasonLength = 200
 
 interface StartMaintenanceSheetProps {
-  property: { readonly id: number; readonly name: string }
+  property: PropertySummary
   onClose: () => void
 }
 
@@ -44,11 +44,17 @@ export function StartMaintenanceSheet({ property, onClose }: StartMaintenanceShe
           start.mutate()
         }}
       >
-        <p>
-          Người quản lý khu vẫn xem được nhưng không ghi được gì cho đến khi bạn tắt bảo trì. Khu
-          khác và phần rửa xe không bị ảnh hưởng.
-        </p>
-        <OptionalField id="maintenance-reason" label="Lý do">
+        <ul className="maintenance-effects">
+          <li>
+            {property.managerNames.length === 0 ? 'Quản lý khu' : property.managerNames.join(', ')}{' '}
+            chỉ <strong>xem</strong> được {property.name}, không thu tiền, không sửa được gì.
+          </li>
+          <li>Bạn vẫn sửa được mọi dữ liệu của khu.</li>
+          <li>
+            Nhớ <strong>Tắt bảo trì</strong> khi xong để quản lý làm việc lại.
+          </li>
+        </ul>
+        <OptionalField id="maintenance-reason" label="Lý do (ghi vào nhật ký)">
           {(describedBy) => (
             <input
               id="maintenance-reason"
@@ -56,6 +62,7 @@ export function StartMaintenanceSheet({ property, onClose }: StartMaintenanceShe
               type="text"
               maxLength={maxReasonLength}
               autoComplete="off"
+              placeholder="Ví dụ: sửa chỉ số điện tháng 11"
               value={reason}
               aria-describedby={describedBy}
               onChange={(event) => {
@@ -68,23 +75,21 @@ export function StartMaintenanceSheet({ property, onClose }: StartMaintenanceShe
           {start.error && errorMessageOf(start.error)}
         </p>
         <OfflineSaveNote isOnline={isOnline} />
-        <div className="sheet-actions">
-          <button
-            type="button"
-            className="button"
-            disabled={start.isPending}
-            onClick={closeUnlessSending}
-          >
-            Ở lại
-          </button>
-          <button
-            type="submit"
-            className="button button-danger"
-            disabled={start.isPending || !isOnline}
-          >
-            {start.isPending ? 'Đang lưu...' : 'Xác nhận bật bảo trì'}
-          </button>
-        </div>
+        <button
+          type="submit"
+          className="button-primary full-width"
+          disabled={start.isPending || !isOnline}
+        >
+          {start.isPending ? 'Đang lưu...' : 'Xác nhận bật bảo trì'}
+        </button>
+        <button
+          type="button"
+          className="button full-width"
+          disabled={start.isPending}
+          onClick={closeUnlessSending}
+        >
+          Ở lại
+        </button>
       </form>
     </Sheet>
   )

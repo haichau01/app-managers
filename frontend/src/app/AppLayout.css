@@ -223,6 +223,62 @@ html {
     padding: 0 0.5rem;
   }
 
+  /* Phòng trọ (17.7): góc trái là nút chuyển phần và khu đang mở, trước các mục */
+  .module-segments {
+    display: flex;
+    flex-shrink: 0;
+    padding: 2px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-page);
+  }
+
+  .module-segments > * {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 0.875rem;
+    border-radius: calc(var(--radius) - 2px);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .module-segments > [aria-current] {
+    background: var(--color-card);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+    color: var(--color-primary);
+  }
+
+  .open-property {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 14rem;
+    min-height: var(--touch-target);
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-weight: 600;
+  }
+
+  .open-property svg {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-primary);
+  }
+
+  .top-menu-bar .property-picker {
+    flex: 0 1 12rem;
+  }
+
+  .top-menu-bar:has(.module-segments, .open-property, .property-picker) ul {
+    margin-left: 0.25rem;
+  }
+
   .bottom-menu {
     display: none;
   }

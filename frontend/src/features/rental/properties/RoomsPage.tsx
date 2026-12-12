@@ -2,22 +2,26 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { rentalApi, type Room, type RoomStatus } from '../rentalApi'
 import { choicesOf, roomStatusLabels } from '../rentalLabels'
+import { StatusTag, type TagTone } from '../StatusTag'
 import { rentalQueryKeys } from '../useRental'
+import { PropertyPageHeader } from './PropertyPageHeader'
 import { usePropertyScope } from './usePropertyScope'
 
-const statusTones: Readonly<Record<RoomStatus, string>> = {
-  VACANT: 'success',
-  OCCUPIED: 'primary',
-  UNDER_REPAIR: 'warning',
+const statusTones: Readonly<Record<RoomStatus, TagTone>> = {
+  VACANT: 'idle',
+  OCCUPIED: 'ok',
+  UNDER_REPAIR: 'warn',
 }
 
-/** PM02: các phòng của khu, lọc theo trạng thái (PF01). */
+// Thứ tự ở dòng tóm tắt của bản thiết kế PM02
+const summaryStatuses: readonly RoomStatus[] = ['OCCUPIED', 'VACANT', 'UNDER_REPAIR']
+
+/** PM02: các phòng của khu, lọc theo trạng thái (PF01). Tên khách, còn nợ có khi làm xong hợp đồng, hoá đơn. */
 export function RoomsPage() {
   const { property, canWrite } = usePropertyScope()
   const [notice] = useNoticeFromPreviousPage()
@@ -25,29 +29,51 @@ export function RoomsPage() {
     queryKey: rentalQueryKeys.rooms(property.id),
     queryFn: ({ signal }) => rentalApi.listRooms(property.id, signal),
   })
+  const rooms = query.data
 
   return (
     <div className="rental-page">
-      <PageHeading title="Phòng" />
+      <PropertyPageHeader
+        title="Phòng"
+        summary={rooms && `${String(rooms.length)} phòng`}
+        wideSummary={rooms && statusSummaryOf(rooms)}
+        actions={
+          canWrite && (
+            <Link className="button-primary" to="new" aria-label="Thêm phòng">
+              <span>
+                + Thêm<span className="wide-only"> phòng</span>
+              </span>
+            </Link>
+          )
+        }
+      />
       <p className="form-success" role="status">
         {notice}
       </p>
       <ScreenStateView
-        state={queryScreenState(query, (rooms) => rooms.length === 0)}
+        state={queryScreenState(query, (data) => data.length === 0)}
         emptyMessage="Khu chưa có phòng nào"
         onRetry={() => {
           void query.refetch()
         }}
       >
-        {(rooms) => <RoomList rooms={rooms} />}
+        {(data) => <RoomList rooms={data} />}
       </ScreenStateView>
-      {canWrite && (
-        <Link className="button-primary full-width sticky-action" to="new">
-          Thêm phòng
-        </Link>
-      )}
     </div>
   )
+}
+
+function countOf(rooms: readonly Room[], status: RoomStatus): number {
+  return rooms.filter((room) => room.status === status).length
+}
+
+function statusSummaryOf(rooms: readonly Room[]): string {
+  return summaryStatuses
+    .map(
+      (status) =>
+        ` · ${String(countOf(rooms, status))} ${roomStatusLabels[status].toLocaleLowerCase('vi')}`,
+    )
+    .join('')
 }
 
 function RoomList({ rooms }: { rooms: readonly Room[] }) {
@@ -58,13 +84,13 @@ function RoomList({ rooms }: { rooms: readonly Room[] }) {
     ...choicesOf(roomStatusLabels).map(({ value, label }) => ({
       value,
       label,
-      count: rooms.filter((room) => room.status === value).length,
+      count: countOf(rooms, value),
     })),
   ]
 
   return (
     <>
-      <div className="filter-buttons" role="group" aria-label="Lọc theo trạng thái">
+      <div className="filter-buttons rental-chips" role="group" aria-label="Lọc theo trạng thái">
         {filters.map((filter) => (
           <button
             key={filter.label}
@@ -75,26 +101,34 @@ function RoomList({ rooms }: { rooms: readonly Room[] }) {
               setStatus(filter.value)
             }}
           >
-            {filter.label} ({filter.count})
+            {filter.label} {filter.count}
           </button>
         ))}
       </div>
       {shownRooms.length === 0 ? (
         <p>Không có phòng nào ở trạng thái này.</p>
       ) : (
-        <ul className="rental-cards">
+        <ul className="rental-rows room-list">
           {shownRooms.map((room) => (
             <li key={room.id}>
-              <Link className="rental-card" to={String(room.id)}>
-                <span className="rental-card-header">
-                  <span className="rental-card-title">Phòng {room.code}</span>
-                  <span className={`rental-status rental-status-${statusTones[room.status]}`}>
-                    {roomStatusLabels[room.status]}
+              <Link
+                className={`rental-row room-row ${room.status === 'OCCUPIED' ? '' : 'room-row-empty'}`}
+                to={String(room.id)}
+              >
+                <span className="room-code">
+                  <span className="visually-hidden">Phòng </span>
+                  {room.code}
+                </span>
+                <span className="rental-row-text">
+                  <span>
+                    {formatMoney(room.rent)}/<wbr />
+                    tháng
                   </span>
+                  <span className="note">Tối đa {room.maxOccupants} người</span>
                 </span>
-                <span className="note">
-                  {formatMoney(room.rent)}/tháng · tối đa {room.maxOccupants} người
-                </span>
+                <StatusTag tone={statusTones[room.status]}>
+                  {roomStatusLabels[room.status]}
+                </StatusTag>
               </Link>
             </li>
           ))}

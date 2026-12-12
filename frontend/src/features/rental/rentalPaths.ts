@@ -4,7 +4,9 @@ export const rentalPath = '/rental'
 export const rentalPaths = {
   more: `${rentalPath}/more`,
   admin: `${rentalPath}/admin`,
+  newProperty: `${rentalPath}/admin/properties/new`,
   managers: `${rentalPath}/admin/managers`,
+  newManager: `${rentalPath}/admin/managers/new`,
   manager: (userId: number) => `${rentalPath}/admin/managers/${String(userId)}`,
   assignOwner: `${rentalPath}/admin/managers/assign-owner`,
   adminLogs: `${rentalPath}/admin/audit-logs`,
@@ -16,7 +18,6 @@ export const rentalPaths = {
     `${propertyRoot(propertyId)}/cashbook/${String(fundEntryId)}`,
   /** Quản trị khu (PM16). */
   propertySettings: (propertyId: number) => `${propertyRoot(propertyId)}/settings`,
-  serviceFees: (propertyId: number) => `${propertyRoot(propertyId)}/settings/service-fees`,
   funds: (propertyId: number) => `${propertyRoot(propertyId)}/settings/funds`,
   propertyLogs: (propertyId: number) => `${propertyRoot(propertyId)}/settings/audit-logs`,
 } as const

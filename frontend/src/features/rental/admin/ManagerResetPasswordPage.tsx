@@ -8,12 +8,14 @@ export function ManagerResetPasswordPage() {
     <ManagerScreen title="Đặt lại mật khẩu">
       {(manager) =>
         manager.role === 'PROPERTY_MANAGER' ? (
-          <ResetPasswordForm
-            user={manager}
-            resetPassword={(newPassword) =>
-              rentalApi.resetManagerPassword(manager.userId, newPassword)
-            }
-          />
+          <div className="rental-panel rental-form">
+            <ResetPasswordForm
+              user={manager}
+              resetPassword={(newPassword) =>
+                rentalApi.resetManagerPassword(manager.userId, newPassword)
+              }
+            />
+          </div>
         ) : (
           <p>Tài khoản của tiệm rửa xe đặt lại mật khẩu ở Cài đặt của Rửa xe.</p>
         )

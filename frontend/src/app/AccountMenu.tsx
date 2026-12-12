@@ -13,8 +13,9 @@ import './AccountMenu.css'
  * Nút tài khoản ở góc phải menu ngang, cho cả hai vai trò (mục 3.2, T27): hình tròn chữ cái đầu, tên, ▾.
  * Bấm mở họ tên đầy đủ, vai trò, Cài đặt (chủ tiệm), Đổi mật khẩu, Đăng xuất (sửa ở 1.28).
  * @param settings Trang quản trị của khung đang mở; bỏ trống khi người này không có.
+ * @param subtitle Dòng nhỏ dưới tên trên nút; phòng trọ hiện vai trò ở đây (17.7).
  */
-export function AccountMenu({ settings }: { settings?: MenuItem }) {
+export function AccountMenu({ settings, subtitle }: { settings?: MenuItem; subtitle?: string }) {
   const { user } = useSession()
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -75,7 +76,10 @@ export function AccountMenu({ settings }: { settings?: MenuItem }) {
         <span className="account-menu-avatar" aria-hidden="true">
           {nameInitial(user.firstName)}
         </span>
-        <span className="account-menu-name">{user.firstName}</span>
+        <span className="account-menu-name">
+          {user.firstName}
+          {subtitle && <span className="account-menu-subtitle">{subtitle}</span>}
+        </span>
         <span className="account-menu-arrow" aria-hidden="true">
           ▾
         </span>

@@ -1,5 +1,6 @@
-import { AuditLogView } from '../../settings/audit-logs/AuditLogView'
 import { rentalApi } from '../rentalApi'
+import { RentalLogs } from '../RentalLogs'
+import { SectionHeading } from '../RentalSections'
 import { rentalQueryKeys } from '../useRental'
 import { usePropertyScope } from './usePropertyScope'
 
@@ -8,11 +9,14 @@ export function PropertyLogsPage() {
   const { property } = usePropertyScope()
 
   return (
-    <AuditLogView
-      queryKey={rentalQueryKeys.propertyLogs(property.id)}
-      loadPage={(filter, before, signal) =>
-        rentalApi.listPropertyLogs(property.id, filter, before, signal)
-      }
-    />
+    <>
+      <SectionHeading title="Nhật ký khu" note="Chỉ xem, mới nhất trước." />
+      <RentalLogs
+        queryKey={rentalQueryKeys.propertyLogs(property.id)}
+        loadPage={(filter, before, signal) =>
+          rentalApi.listPropertyLogs(property.id, filter, before, signal)
+        }
+      />
+    </>
   )
 }

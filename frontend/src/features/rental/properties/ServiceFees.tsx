@@ -5,12 +5,13 @@ import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { rentalApi, type ServiceFee } from '../rentalApi'
 import { serviceFeeBasisLabels } from '../rentalLabels'
+import { StatusTag } from '../StatusTag'
 import { rentalQueryKeys } from '../useRental'
 import { usePropertyScope } from './usePropertyScope'
 import { ServiceFeeSheet } from './ServiceFeeSheet'
 
-/** PM16, mục Phí dịch vụ (PF02): rác, mạng, gửi xe... thu theo phòng, người hoặc xe. */
-export function ServiceFeesPage() {
+/** Phí dịch vụ trong Cài đặt khu (PF02): rác, mạng, gửi xe... thu theo phòng, người hoặc xe. Lưu ngay từng phí. */
+export function ServiceFees() {
   const { property, canWrite } = usePropertyScope()
   // 'new' là đang thêm; null là không mở bảng
   const [openFee, setOpenFee] = useState<ServiceFee | 'new' | null>(null)
@@ -20,7 +21,8 @@ export function ServiceFeesPage() {
   })
 
   return (
-    <div className="rental-page">
+    <section className="rental-row-group rental-fees">
+      <h2>Phí dịch vụ</h2>
       <ScreenStateView
         state={queryScreenState(query, (fees) => fees.length === 0)}
         emptyMessage="Khu chưa có phí dịch vụ nào"
@@ -29,25 +31,27 @@ export function ServiceFeesPage() {
         }}
       >
         {(fees) => (
-          <ul className="rental-cards">
+          <ul className="rental-rows">
             {fees.map((fee) => (
               <li key={fee.id}>
                 <button
                   type="button"
-                  className="rental-card"
+                  className="rental-row setting-row"
                   onClick={() => {
                     setOpenFee(fee)
                   }}
                 >
-                  <span className="rental-card-header">
-                    <span className="rental-card-title">{fee.name}</span>
-                    {!fee.isActive && (
-                      <span className="rental-status rental-status-danger">Ngừng dùng</span>
-                    )}
+                  <span>
+                    {fee.name} {!fee.isActive && <StatusTag tone="idle">Ngừng dùng</StatusTag>}
                   </span>
-                  <span className="note">
-                    {formatMoney(fee.unitPrice)}/{serviceFeeBasisLabels[fee.basis].toLowerCase()}
+                  <span className="setting-value">
+                    {formatMoney(fee.unitPrice)}/
+                    {serviceFeeBasisLabels[fee.basis].toLocaleLowerCase('vi')}
                   </span>
+                  <span className="rental-chevron narrow-only" aria-hidden="true">
+                    ›
+                  </span>
+                  <span className="rental-edit-word wide-only">Sửa</span>
                 </button>
               </li>
             ))}
@@ -57,12 +61,12 @@ export function ServiceFeesPage() {
       {canWrite && (
         <button
           type="button"
-          className="button-primary full-width sticky-action"
+          className="button rental-add"
           onClick={() => {
             setOpenFee('new')
           }}
         >
-          Thêm phí dịch vụ
+          + Thêm phí
         </button>
       )}
       {openFee !== null && (
@@ -73,6 +77,6 @@ export function ServiceFeesPage() {
           }}
         />
       )}
-    </div>
+    </section>
   )
 }

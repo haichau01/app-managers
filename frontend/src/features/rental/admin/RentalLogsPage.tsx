@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useSession } from '../../auth/session'
-import { AuditLogView } from '../../settings/audit-logs/AuditLogView'
 import { rentalApi } from '../rentalApi'
+import { RentalLogs } from '../RentalLogs'
+import { SectionHeading } from '../RentalSections'
 import { rentalQueryKeys, useManagers, useProperties } from '../useRental'
 
 /** PM14, mục Nhật ký (PF14): nhật ký mọi khu, lọc theo khu, ngày và người. */
@@ -20,28 +21,34 @@ export function RentalLogsPage() {
 
   return (
     <>
-      <div className="field rental-log-filter">
-        <label className="field-label" htmlFor="rental-log-property">
-          Khu
-        </label>
-        <select
-          id="rental-log-property"
-          className="text-input"
-          value={propertyId}
-          onChange={(event) => {
-            setPropertyId(event.target.value)
-          }}
-        >
-          <option value="">Mọi khu</option>
-          {(properties.data ?? []).map((property) => (
-            <option key={property.id} value={String(property.id)}>
-              {property.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <AuditLogView
+      <SectionHeading
+        title="Nhật ký phòng trọ"
+        note="Chỉ xem. Lưu riêng với nhật ký rửa xe; chủ tiệm rửa xe không thấy."
+      />
+      <RentalLogs
         people={people}
+        filters={
+          <div className="field">
+            <label className="visually-hidden" htmlFor="rental-log-property">
+              Khu
+            </label>
+            <select
+              id="rental-log-property"
+              className="text-input"
+              value={propertyId}
+              onChange={(event) => {
+                setPropertyId(event.target.value)
+              }}
+            >
+              <option value="">Mọi khu</option>
+              {(properties.data ?? []).map((property) => (
+                <option key={property.id} value={String(property.id)}>
+                  {property.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        }
         queryKey={rentalQueryKeys.allLogs(propertyId)}
         loadPage={(filter, before, signal) =>
           rentalApi.listAllLogs(propertyId, filter, before, signal)

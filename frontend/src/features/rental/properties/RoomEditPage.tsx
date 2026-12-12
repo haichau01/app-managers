@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { rentalApi } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys } from '../useRental'
+import { PropertyPageHeader } from './PropertyPageHeader'
 import { usePropertyScope } from './usePropertyScope'
 import { RoomForm } from './RoomForm'
 
@@ -20,10 +20,9 @@ export function RoomEditPage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to={rentalPaths.rooms(property.id)}
-        parentLabel="Phòng"
+      <PropertyPageHeader
         title={query.data && `Phòng ${query.data.code}`}
+        back={{ to: rentalPaths.rooms(property.id), label: 'Phòng' }}
       />
       <ScreenStateView
         state={queryScreenState(query)}
@@ -35,7 +34,6 @@ export function RoomEditPage() {
         {(room) => (
           <RoomForm
             room={room}
-            submitLabel="Lưu"
             savedNotice={`Đã lưu phòng ${room.code}.`}
             save={(changes) => rentalApi.updateRoom(property.id, room.id, changes)}
           />

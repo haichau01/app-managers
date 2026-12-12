@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
@@ -11,6 +10,7 @@ import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { rentalApi, type AssignableOwner, type PropertySummary } from '../rentalApi'
 import { hasErrors, missingFieldErrors } from '../rentalForm'
 import { PropertySelect, SubmitArea } from '../RentalFormParts'
+import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useProperties, useRefreshRental } from '../useRental'
 
@@ -28,10 +28,9 @@ export function AssignOwnerPage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to={rentalPaths.managers}
-        parentLabel="Quản lý khu"
+      <RentalPageHeader
         title="Giao khu cho chủ tiệm"
+        back={{ to: rentalPaths.managers, label: 'Quản lý khu' }}
       />
       <ScreenStateView
         state={combineScreenStates(
@@ -85,7 +84,7 @@ function AssignOwnerForm({ owners, properties }: AssignOwnerFormProps) {
   }
 
   return (
-    <form className="form rental-form" noValidate onSubmit={handleSubmit}>
+    <form className="form rental-panel rental-form" noValidate onSubmit={handleSubmit}>
       <RequiredField id="assign-owner" label="Chủ tiệm" error={fieldErrors.ownerId}>
         {(describedBy) => (
           <select
@@ -120,7 +119,12 @@ function AssignOwnerForm({ owners, properties }: AssignOwnerFormProps) {
           setValues({ ...values, propertyId })
         }}
       />
-      <SubmitArea label="Giao khu" isPending={assign.isPending} error={assign.error} />
+      <SubmitArea
+        label="Giao khu"
+        isPending={assign.isPending}
+        error={assign.error}
+        cancelTo={rentalPaths.managers}
+      />
     </form>
   )
 }

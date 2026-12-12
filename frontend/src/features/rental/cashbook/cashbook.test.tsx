@@ -180,11 +180,10 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
 
   it('quản lý khu chuyển quỹ chỉ chọn được quỹ của khu mình', async () => {
     fakeApi(managerApi)
-    renderApp('PROPERTY_MANAGER', '/rental/properties/1/cashbook/new')
+    // Đường dẫn của nút "Chuyển quỹ" ở sổ quỹ
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/cashbook/new?kind=FUND_TRANSFER')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Chuyển quỹ' }))
-
-    expect(screen.getByLabelText(/Đến quỹ/)).toBeInTheDocument()
+    expect(await screen.findByLabelText(/Đến quỹ/)).toBeInTheDocument()
     expect(screen.queryByLabelText(/Đến khu/)).not.toBeInTheDocument()
   })
 
@@ -226,7 +225,7 @@ describe('quỹ và tài khoản của khu (PM16)', () => {
       'POST /api/rental/properties/1/funds': () => problemResponse(409, 'FUND_NAME_TAKEN'),
     })
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings/funds')
-    fireEvent.click(await screen.findByRole('button', { name: 'Thêm tài khoản' }))
+    fireEvent.click(await screen.findByRole('button', { name: '+ Thêm tài khoản' }))
 
     type(/Tên gợi nhớ/, 'VCB Khu A')
     type(/Số dư ban đầu/, '500.000')

@@ -1,24 +1,34 @@
-import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
 import { Link } from 'react-router'
-import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { formatDateTime } from '../../../shared/format/dateTime'
-import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
-import { rentalApi, type PropertySummary } from '../rentalApi'
+import type { PropertySummary } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
-import { useProperties, useRefreshRental } from '../useRental'
-import { StartMaintenanceSheet } from './StartMaintenanceSheet'
+import { SectionHeading } from '../RentalSections'
+import { StatusTag } from '../StatusTag'
+import { useProperties } from '../useRental'
+import { MaintenanceControl } from './MaintenanceControl'
 
 /** PM14, mục Khu trọ: mọi khu, mở cài đặt, bật tắt bảo trì (PF01, PF21). */
 export function PropertiesPage() {
   const query = useProperties()
+  const isDesktop = useIsDesktop()
   const [notice] = useNoticeFromPreviousPage()
+  const addLink = (
+    <Link className="button-primary sticky-action" to={rentalPaths.newProperty}>
+      + Thêm khu
+    </Link>
+  )
 
   return (
-    <div className="rental-page">
+    <>
+      <SectionHeading
+        title="Khu trọ"
+        note={query.data && totalsOf(query.data)}
+        action={isDesktop && addLink}
+      />
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -29,56 +39,55 @@ export function PropertiesPage() {
           void query.refetch()
         }}
       >
-        {(properties) => (
-          <ul className="rental-cards">
-            {properties.map((property) => (
-              <li key={property.id}>
-                <PropertyCard property={property} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {(properties) =>
+          isDesktop ? (
+            <PropertyTable properties={properties} />
+          ) : (
+            <ul className="rental-cards">
+              {properties.map((property) => (
+                <li key={property.id}>
+                  <PropertyCard property={property} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
       </ScreenStateView>
-      <Link className="button-primary full-width sticky-action" to="properties/new">
-        Thêm khu
-      </Link>
-    </div>
+      {!isDesktop && addLink}
+    </>
   )
 }
 
-function PropertyCard({ property }: { property: PropertySummary }) {
-  const refresh = useRefreshRental()
-  const isOnline = useOnlineStatus()
-  const [isStarting, setIsStarting] = useState(false)
-  const end = useMutation({
-    mutationFn: () => rentalApi.endMaintenance(property.id),
-    onSuccess: refresh,
-  })
-  const isUnderMaintenance = property.underMaintenanceSince !== null
+function totalsOf(properties: readonly PropertySummary[]): string {
+  const roomCount = properties.reduce((total, property) => total + property.roomCount, 0)
+  const occupiedCount = properties.reduce(
+    (total, property) => total + property.occupiedRoomCount,
+    0,
+  )
+  return `${String(properties.length)} khu · ${String(roomCount)} phòng · ${String(occupiedCount)} phòng đang thuê`
+}
 
+function managersOf(property: PropertySummary): string {
+  return property.managerNames.length === 0 ? 'Chưa có quản lý' : property.managerNames.join(', ')
+}
+
+function PropertyCard({ property }: { property: PropertySummary }) {
   return (
     <article className="rental-card" aria-label={property.name}>
-      <span className="rental-card-header">
-        <span className="rental-card-title">
-          {property.name} ({property.code})
-        </span>
-        <span
-          className={`rental-status rental-status-${isUnderMaintenance ? 'warning' : 'success'}`}
-        >
-          {isUnderMaintenance ? 'Đang bảo trì' : 'Đang hoạt động'}
-        </span>
-      </span>
-      {property.address !== null && <p className="note">{property.address}</p>}
-      <p className="note">
-        {property.roomCount} phòng, {property.occupiedRoomCount} đang thuê
-      </p>
-      <p className="note">
-        Người quản lý:{' '}
-        {property.managerNames.length === 0 ? 'chưa có' : property.managerNames.join(', ')}
-      </p>
-      {property.underMaintenanceSince !== null && (
-        <p className="note">Bảo trì từ {formatDateTime(property.underMaintenanceSince)}</p>
-      )}
+      <div className="rental-card-header">
+        <div>
+          <strong>{property.name}</strong> <span className="rental-muted">· {property.code}</span>
+          <p className="note">
+            {managersOf(property)} · {property.occupiedRoomCount}/{property.roomCount} phòng đang
+            thuê
+          </p>
+        </div>
+        {property.underMaintenanceSince === null ? (
+          <StatusTag tone="ok">Hoạt động</StatusTag>
+        ) : (
+          <StatusTag tone="warn">Bảo trì</StatusTag>
+        )}
+      </div>
       <div className="rental-card-actions">
         <Link
           className="button"
@@ -87,42 +96,89 @@ function PropertyCard({ property }: { property: PropertySummary }) {
         >
           Cài đặt khu
         </Link>
-        {isUnderMaintenance ? (
-          <button
-            type="button"
-            className="button"
-            disabled={end.isPending || !isOnline}
-            aria-label={`Tắt bảo trì ${property.name}`}
-            onClick={() => {
-              end.mutate()
-            }}
-          >
-            {end.isPending ? 'Đang lưu...' : 'Tắt bảo trì'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="button"
-            aria-label={`Bật bảo trì ${property.name}`}
-            onClick={() => {
-              setIsStarting(true)
-            }}
-          >
-            Bật bảo trì
-          </button>
-        )}
+        <MaintenanceControl property={property} />
       </div>
-      <p className="form-error" role="alert">
-        {end.error && errorMessageOf(end.error)}
-      </p>
-      {isStarting && (
-        <StartMaintenanceSheet
-          property={property}
-          onClose={() => {
-            setIsStarting(false)
-          }}
-        />
-      )}
     </article>
+  )
+}
+
+function PropertyTable({ properties }: { properties: readonly PropertySummary[] }) {
+  return (
+    <>
+      {properties.map(
+        (property) =>
+          property.underMaintenanceSince !== null && (
+            <div key={property.id} className="rental-warning rental-warning-row" role="status">
+              <span>
+                <strong>{property.name} đang bảo trì</strong> từ{' '}
+                {formatDateTime(property.underMaintenanceSince)}. Quản lý khu chỉ xem được, chưa ghi
+                được.
+              </span>
+              <MaintenanceControl property={property} />
+            </div>
+          ),
+      )}
+      <div className="rental-table-frame">
+        <table className="rental-table">
+          <thead>
+            <tr>
+              <th scope="col">Mã</th>
+              <th scope="col">Khu</th>
+              <th scope="col" className="rental-number-cell">
+                Đang thuê
+              </th>
+              <th scope="col">Quản lý</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col" className="rental-number-cell">
+                Bảo trì
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {properties.map((property) => (
+              <tr key={property.id}>
+                <th scope="row">{property.code}</th>
+                <td>
+                  <Link
+                    className="rental-table-link"
+                    to={rentalPaths.propertySettings(property.id)}
+                  >
+                    {property.name}
+                  </Link>
+                  {property.address !== null && <p className="note">{property.address}</p>}
+                </td>
+                <td className="rental-number-cell">
+                  {property.occupiedRoomCount} / {property.roomCount}
+                </td>
+                <td>{managersOf(property)}</td>
+                <td>
+                  {property.underMaintenanceSince === null ? (
+                    <StatusTag tone="ok">Đang hoạt động</StatusTag>
+                  ) : (
+                    <StatusTag tone="warn">Đang bảo trì</StatusTag>
+                  )}
+                </td>
+                <td className="rental-number-cell">
+                  <MaintenanceControl property={property} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="rental-tips">
+        <p className="rental-panel">
+          <span className="note">Bấm tên khu</span>
+          <br />
+          Mở <strong>Cài đặt khu</strong>: tên, địa chỉ, giá điện nước, phí dịch vụ, quỹ.
+        </p>
+        <p className="rental-panel">
+          <span className="note">Mã ngắn</span>
+          <br />
+          2–4 chữ cái, đứng đầu mã phiếu của khu: <strong>KA-PT00012</strong>. Không đổi được sau
+          khi tạo.
+        </p>
+      </div>
+    </>
   )
 }

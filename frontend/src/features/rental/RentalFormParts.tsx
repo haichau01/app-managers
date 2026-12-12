@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { errorMessageOf } from '../../shared/api/errorMessages'
 import { RequiredField } from '../../shared/form/RequiredField'
 import { OfflineSaveNote } from '../../shared/network/OfflineSaveNote'
@@ -11,26 +13,43 @@ interface SubmitAreaProps {
   error: Error | null
   /** Khu đang bảo trì mà người này chỉ xem được (mục 17.2). */
   isReadOnly?: boolean
+  /** Form nằm ngoài nút lưu: `id` của form đó. */
+  formId?: string
+  /** Trang để về khi bỏ dở; chỉ máy tính có nút, điện thoại đã có mũi tên ở đầu trang. */
+  cancelTo?: string
 }
 
 /** Cuối mọi form phòng trọ: câu lỗi và nút lưu. Phòng trọ không ghi được khi mất mạng (kế hoạch phòng trọ, mục 5). */
-export function SubmitArea({ label, isPending, error, isReadOnly = false }: SubmitAreaProps) {
+export function SubmitArea({
+  label,
+  isPending,
+  error,
+  isReadOnly = false,
+  formId,
+  cancelTo,
+}: SubmitAreaProps) {
   const isOnline = useOnlineStatus()
 
   return (
-    <>
+    <div className="rental-submit">
       <p className="form-error" role="alert">
         {error && errorMessageOf(error)}
       </p>
       <OfflineSaveNote isOnline={isOnline} />
+      {cancelTo !== undefined && (
+        <Link className="button button-plain wide-only" to={cancelTo}>
+          Huỷ
+        </Link>
+      )}
       <button
         type="submit"
-        className="button-primary full-width"
+        form={formId}
+        className="button-primary"
         disabled={isPending || isReadOnly || !isOnline}
       >
         {isPending ? 'Đang lưu...' : label}
       </button>
-    </>
+    </div>
   )
 }
 
@@ -42,7 +61,7 @@ interface ChoiceFieldProps<TValue extends string> {
   onChange: (value: TValue) => void
 }
 
-/** Vài lựa chọn loại trừ nhau, mỗi lựa chọn một dòng bấm được cao 48 px (8.3). */
+/** Vài lựa chọn loại trừ nhau, mỗi lựa chọn một ô bấm được cao 48 px (8.3). */
 export function ChoiceField<TValue extends string>({
   name,
   legend,
@@ -67,6 +86,16 @@ export function ChoiceField<TValue extends string>({
           {choice.label}
         </label>
       ))}
+    </fieldset>
+  )
+}
+
+/** Một nhóm ô của form, trong thẻ trắng có tên nhóm; máy tính xếp nhiều cột. */
+export function FieldGroup({ legend, children }: { legend: string; children: ReactNode }) {
+  return (
+    <fieldset className="rental-group">
+      <legend>{legend}</legend>
+      <div className="rental-group-fields">{children}</div>
     </fieldset>
   )
 }

@@ -129,7 +129,8 @@ interface AuditLogResultsProps extends AuditLogSource {
   filter: AuditLogFilter
 }
 
-function AuditLogResults({ filter, people = [], queryKey, loadPage }: AuditLogResultsProps) {
+/** Danh sách dòng nhật ký theo bộ lọc có sẵn, cho trang có ô lọc riêng. */
+export function AuditLogResults({ filter, people = [], queryKey, loadPage }: AuditLogResultsProps) {
   const query = useInfiniteQuery({
     queryKey: [...queryKey, filter],
     queryFn: ({ pageParam, signal }) => loadPage(filter, pageParam, signal),
@@ -193,13 +194,18 @@ function AuditLogCard({ entry, people }: { entry: AuditLogEntry; people: readonl
   return (
     <article className="audit-card">
       <p className="note audit-time">
-        {formatDateTime(entry.createdAt)}
-        {entry.place !== undefined && ` · ${entry.place}`}
+        <span>{formatDateTime(entry.createdAt)}</span>
+        {entry.place !== undefined && (
+          <>
+            <span className="audit-separator"> · </span>
+            <span className="audit-place">{entry.place}</span>
+          </>
+        )}
       </p>
       <p className="audit-summary">
-        <strong>{actionLabel(entry.action)}</strong>
-        {' · '}
-        {actorLabel(entry.actorType, entry.userFullName)}
+        <strong className="audit-action">{actionLabel(entry.action)}</strong>
+        <span className="audit-separator"> · </span>
+        <span className="audit-actor">{actorLabel(entry.actorType, entry.userFullName)}</span>
       </p>
       {affectedUser && <p className="note">Người dùng: {affectedUser.fullName}</p>}
       {changedFields.length > 0 && (

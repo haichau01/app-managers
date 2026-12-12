@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
@@ -19,6 +18,7 @@ import { UserNameFields, type NameValues } from '../../settings/users/UserNameFi
 import { rentalApi, type PropertySummary } from '../rentalApi'
 import { hasErrors } from '../rentalForm'
 import { PropertySelect, SubmitArea } from '../RentalFormParts'
+import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { useProperties, useRefreshRental } from '../useRental'
 
@@ -41,10 +41,9 @@ export function ManagerCreatePage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to={rentalPaths.managers}
-        parentLabel="Quản lý khu"
+      <RentalPageHeader
         title="Thêm quản lý khu"
+        back={{ to: rentalPaths.managers, label: 'Quản lý khu' }}
       />
       <ScreenStateView
         state={queryScreenState(query, (properties) => properties.length === 0)}
@@ -53,13 +52,18 @@ export function ManagerCreatePage() {
           void query.refetch()
         }}
       >
-        {(properties) => <ManagerCreateForm properties={properties} />}
+        {(properties) => (
+          <div className="rental-panel rental-form">
+            <ManagerCreateForm properties={properties} />
+          </div>
+        )}
       </ScreenStateView>
     </>
   )
 }
 
-function ManagerCreateForm({ properties }: { properties: readonly PropertySummary[] }) {
+/** Dùng ở trang thêm (điện thoại) và cạnh bảng quản lý khu (máy tính). */
+export function ManagerCreateForm({ properties }: { properties: readonly PropertySummary[] }) {
   const navigate = useNavigate()
   const refresh = useRefreshRental()
   const [propertyId, setPropertyId] = useState('')
@@ -103,10 +107,10 @@ function ManagerCreateForm({ properties }: { properties: readonly PropertySummar
   }
 
   return (
-    <form className="form rental-form" noValidate onSubmit={handleSubmit}>
+    <form className="form" noValidate onSubmit={handleSubmit}>
       <PropertySelect
         id="new-manager-property"
-        label="Khu quản lý"
+        label="Khu được giao"
         properties={properties}
         value={propertyId}
         error={fieldErrors.propertyId}
@@ -136,7 +140,7 @@ function ManagerCreateForm({ properties }: { properties: readonly PropertySummar
         inputRef={inputRef}
       />
       <SubmitArea
-        label="Thêm quản lý khu"
+        label="Tạo tài khoản"
         isPending={create.isPending}
         error={newAccountFieldErrors(create.error) === undefined ? create.error : null}
       />

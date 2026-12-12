@@ -20,7 +20,6 @@ import { PropertySettingsPage } from './properties/PropertySettingsPage'
 import { RoomCreatePage } from './properties/RoomCreatePage'
 import { RoomEditPage } from './properties/RoomEditPage'
 import { RoomsPage } from './properties/RoomsPage'
-import { ServiceFeesPage } from './properties/ServiceFeesPage'
 import { RentalStartPage } from './RentalStartPage'
 import './rental.css'
 
@@ -43,7 +42,6 @@ export const rentalRoutes: RouteObject[] = [
         element: <PropertySettingsLayout />,
         children: [
           { index: true, element: <PropertySettingsPage /> },
-          { path: 'service-fees', element: <ServiceFeesPage /> },
           { path: 'funds', element: <FundsPage /> },
           { path: 'audit-logs', element: <PropertyLogsPage /> },
         ],

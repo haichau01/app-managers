@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import type { ScreenState } from '../../../shared/screen-state/ScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import type { PropertyManager } from '../rentalApi'
+import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { useManagers } from '../useRental'
 
@@ -24,9 +24,12 @@ export function ManagerScreen({ title, children }: ManagerScreenProps) {
   return (
     <>
       {title === undefined ? (
-        <BreadcrumbHeading to={rentalPaths.managers} parentLabel="Quản lý khu" title={fullName} />
+        <RentalPageHeader
+          title={fullName}
+          back={{ to: rentalPaths.managers, label: 'Quản lý khu' }}
+        />
       ) : (
-        <BreadcrumbHeading to=".." parentLabel={fullName ?? 'Quản lý khu'} title={title} />
+        <RentalPageHeader title={title} back={{ to: '..', label: fullName ?? 'Quản lý khu' }} />
       )}
       <ScreenStateView
         state={state}

@@ -409,7 +409,8 @@ describe('đăng xuất từ phòng trọ', () => {
     )
     await screen.findByRole('heading', { name: 'Quản trị phòng trọ' })
 
-    fireEvent.click(screen.getByRole('link', { name: 'Thêm' }))
+    const menu = screen.getByRole('navigation', { name: 'Menu dưới' })
+    fireEvent.click(within(menu).getByRole('link', { name: 'Thêm' }))
     const main = within(screen.getByRole('main'))
     fireEvent.click(main.getByRole('button', { name: 'Đăng xuất' }))
 

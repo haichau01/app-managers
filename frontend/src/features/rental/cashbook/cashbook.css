@@ -1,88 +1,174 @@
 /* PM12 Sổ quỹ khu */
-.fund-balance {
-  font-size: var(--font-size-title);
-  font-weight: 700;
-}
-
-.fund-entry-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--touch-gap);
-}
-
-.fund-entry-filters > * {
-  flex: 1 1 10rem;
-}
-
-/* Tên kỳ kèm ngày dài hơn hai ô lọc, nên chiếm cả hàng ở điện thoại */
-.fund-entry-filters > .period-button {
-  flex-basis: 100%;
-}
-
-.fund-entry-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--touch-gap);
+.fund-balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Hai lớp để luôn thắng .rental-card, không phụ thuộc thứ tự nạp CSS */
-.rental-card.fund-entry-row {
+.fund-balances > li {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  overflow-wrap: anywhere;
+}
+
+.fund-balance-name {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+.fund-balance {
+  font-size: 1.125rem;
+}
+
+.fund-entry-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fund-entry-rows > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.fund-entry-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.125rem 0.75rem;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .fund-entry-amount {
+  grid-column: 2;
+  grid-row: 1 / 3;
   font-weight: 600;
+  text-align: right;
   white-space: nowrap;
 }
 
-.fund-entry-note {
-  grid-column: 1 / -1;
-}
-
-.fund-entry-cancelled :is(.fund-entry-text, .fund-entry-amount) {
+.fund-entry-cancelled :is(.fund-entry-text > span, .fund-entry-amount) {
   text-decoration: line-through;
 }
 
-/* Máy tính: một dòng mỗi giao dịch, cao bằng nhau để vừa một màn (8.4) */
+@media (hover: hover) {
+  .fund-entry-row:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+@media (max-width: 1199.98px) {
+  /* Điện thoại: bộ lọc nằm trên nền trang, chỉ danh sách là thẻ trắng */
+  .rental-panel.fund-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .fund-entry-rows {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+}
+
+/* Máy tính: một thẻ trắng có bộ lọc, tên cột, mỗi giao dịch một dòng cao bằng nhau để vừa một màn (8.4) */
 @media (min-width: 1200px) {
-  .fund-entry-filters > * {
-    flex: 0 1 18rem;
+  .fund-balances {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 20rem));
   }
 
-  .fund-entry-filters > .period-button {
-    flex-basis: auto;
+  .rental-panel.fund-entries {
+    padding: 0;
   }
 
-  .rental-card.fund-entry-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 11rem;
-    align-items: center;
-    padding-block: 0.5rem;
+  .fund-entries > .rental-filters {
+    padding: 0.75rem 1rem;
   }
 
-  .fund-entry-row > * {
+  .fund-entries > .screen-state {
+    padding: 1rem;
+  }
+
+  .fund-entries > .pagination {
+    padding: 0.75rem 1rem;
+  }
+
+  .fund-entry-columns {
+    grid-template-columns: 9.5rem 8rem minmax(0, 1fr) 13rem 9rem;
+  }
+
+  .fund-entries > .list-columns-header {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-block: 1px solid var(--color-border);
+    background: var(--color-page);
+  }
+
+  .fund-entries > .list-columns-header > :last-child {
+    text-align: right;
+  }
+
+  .fund-entry-row {
+    min-height: var(--touch-target);
+    padding-block: 0.25rem;
+  }
+
+  .fund-entry-row .fund-entry-note {
+    display: contents;
+  }
+
+  .fund-entry-row :is(.fund-entry-text, .fund-entry-time, .fund-entry-code, .fund-entry-fund) {
     grid-row: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .fund-entry-row > .fund-entry-note {
+  .fund-entry-time {
+    grid-column: 1;
+    color: var(--color-text-muted);
+  }
+
+  .fund-entry-code {
     grid-column: 2;
+    color: var(--color-primary);
+    font-size: var(--font-size-body);
+    text-decoration: underline;
   }
 
-  .fund-entry-row > .fund-entry-amount {
+  .fund-entry-text {
     grid-column: 3;
-    text-align: right;
   }
 
-  .rental-cashbook > .sticky-action {
-    align-self: flex-start;
-    width: auto;
+  .fund-entry-fund {
+    grid-column: 4;
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+  }
+
+  .fund-entry-row .fund-entry-amount {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  /* Chỉ một trang thì không có thanh chuyển trang để giữ yên chỗ: thẻ cao vừa nội dung */
+  .fund-entries:not(:has(> .pagination)) .fund-entry-rows {
+    min-height: 0 !important;
   }
 }
 

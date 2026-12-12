@@ -1,26 +1,54 @@
 import { Outlet } from 'react-router'
-import { PageHeading } from '../../../shared/PageHeading'
+import { FundsIcon, LogsIcon, SettingsIcon } from '../rentalIcons'
+import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
-import { RentalTabs } from '../RentalTabs'
+import { RentalSections } from '../RentalSections'
+import { useRentalAccess } from '../useRental'
+import { PropertyNotices } from './PropertyPageHeader'
 import { usePropertyScope } from './usePropertyScope'
 
-/** PM16 Quản trị khu: cài đặt khu, phí dịch vụ, quỹ và tài khoản, nhật ký của khu. */
+/** PM16 Quản trị khu: cài đặt khu kèm phí dịch vụ, quỹ và tài khoản, nhật ký của khu. */
 export function PropertySettingsLayout() {
   const scope = usePropertyScope()
+  const { data: access } = useRentalAccess()
+  const { id, name } = scope.property
 
   return (
-    <>
-      <PageHeading title="Quản trị khu" />
-      <RentalTabs
-        label="Mục quản trị khu"
-        tabs={[
-          { path: rentalPaths.propertySettings(scope.property.id), label: 'Cài đặt khu' },
-          { path: rentalPaths.serviceFees(scope.property.id), label: 'Phí dịch vụ' },
-          { path: rentalPaths.funds(scope.property.id), label: 'Quỹ, tài khoản' },
-          { path: rentalPaths.propertyLogs(scope.property.id), label: 'Nhật ký khu' },
-        ]}
-      />
+    <RentalSections
+      label="Mục quản trị khu"
+      header={
+        <RentalPageHeader
+          title={`Quản trị ${name}`}
+          back={{ to: rentalPaths.more, label: 'Thêm' }}
+        />
+      }
+      sections={[
+        {
+          path: rentalPaths.propertySettings(id),
+          label: 'Cài đặt',
+          wideLabel: ' khu',
+          icon: <SettingsIcon />,
+        },
+        {
+          path: rentalPaths.funds(id),
+          label: 'Quỹ',
+          wideLabel: ' và tài khoản',
+          icon: <FundsIcon />,
+        },
+        {
+          path: rentalPaths.propertyLogs(id),
+          label: 'Nhật ký',
+          wideLabel: ' khu',
+          icon: <LogsIcon />,
+        },
+      ]}
+      note={
+        access?.isSuperAdmin === false &&
+        `Chỉ thấy ${name}. Tài khoản do quản trị cấp cao nhất tạo; quên mật khẩu thì nhờ quản trị đặt lại.`
+      }
+    >
+      <PropertyNotices />
       <Outlet context={scope} />
-    </>
+    </RentalSections>
   )
 }

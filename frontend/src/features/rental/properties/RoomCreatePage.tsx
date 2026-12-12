@@ -1,6 +1,6 @@
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { rentalApi } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
+import { PropertyPageHeader } from './PropertyPageHeader'
 import { usePropertyScope } from './usePropertyScope'
 import { RoomForm } from './RoomForm'
 
@@ -10,13 +10,11 @@ export function RoomCreatePage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to={rentalPaths.rooms(property.id)}
-        parentLabel="Phòng"
+      <PropertyPageHeader
         title="Thêm phòng"
+        back={{ to: rentalPaths.rooms(property.id), label: 'Phòng' }}
       />
       <RoomForm
-        submitLabel="Thêm phòng"
         savedNotice="Đã thêm phòng."
         save={(room) => rentalApi.createRoom(property.id, room)}
       />

@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { ResultUnknownError, sendUntilKnown } from '../../../shared/api/sendUntilKnown'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { OptionalField } from '../../../shared/form/OptionalField'
@@ -19,6 +18,7 @@ import { formatMoney } from '../../../shared/format/money'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import {
   rentalApi,
@@ -64,10 +64,9 @@ export function NewFundEntryPage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to={rentalPaths.cashbook(property.id)}
-        parentLabel="Sổ quỹ"
+      <PropertyPageHeader
         title="Tạo phiếu"
+        back={{ to: rentalPaths.cashbook(property.id), label: 'Sổ quỹ' }}
       />
       <ScreenStateView
         state={combineScreenStates(
@@ -93,7 +92,11 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
   const refresh = useRefreshRental()
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu
   const [idempotencyKey] = useState(() => crypto.randomUUID())
-  const [kind, setKind] = useState<FundEntryKind>('EXPENSE')
+  const [searchParams] = useSearchParams()
+  // Nút "Chuyển quỹ" ở sổ quỹ mở thẳng loại phiếu này
+  const [kind, setKind] = useState<FundEntryKind>(
+    searchParams.get('kind') === 'FUND_TRANSFER' ? 'FUND_TRANSFER' : 'EXPENSE',
+  )
   const [values, setValues] = useState<EntryValues>({
     amount: '',
     // Quỹ tiền mặt luôn đứng đầu danh sách
@@ -150,13 +153,12 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
   const DescriptionField = isTransfer ? OptionalField : RequiredField
 
   return (
-    <form className="form rental-form" noValidate onSubmit={handleSubmit}>
-      <div className="filter-buttons filter-segments" role="group" aria-label="Loại phiếu">
+    <form className="form rental-panel rental-form" noValidate onSubmit={handleSubmit}>
+      <div className="rental-segments" role="group" aria-label="Loại phiếu">
         {choicesOf(kindLabels).map((choice) => (
           <button
             key={choice.value}
             type="button"
-            className="filter-button"
             aria-pressed={choice.value === kind}
             onClick={() => {
               setKind(choice.value)
@@ -274,6 +276,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
         isPending={save.isPending}
         error={isResultUnclear(save.error) ? null : save.error}
         isReadOnly={!canWrite}
+        cancelTo={rentalPaths.cashbook(property.id)}
       />
     </form>
   )

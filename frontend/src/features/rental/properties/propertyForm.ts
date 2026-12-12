@@ -6,12 +6,12 @@ export type PropertyField =
   'code' | 'name' | 'address' | 'electricityPrice' | 'waterPrice' | 'billingDay'
 
 export const propertyFieldOrder: readonly PropertyField[] = [
-  'code',
   'name',
+  'code',
   'address',
   'electricityPrice',
-  'waterPrice',
   'billingDay',
+  'waterPrice',
 ]
 
 /** Giá trị đang gõ. Mã khu chỉ đặt một lần khi thêm khu. */

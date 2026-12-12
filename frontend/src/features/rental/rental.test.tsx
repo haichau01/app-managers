@@ -1,5 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { vietnamDateOf } from '../../shared/format/dateTime'
+import { presetPeriod } from '../../shared/period/period'
 import {
   fakeApi,
   jsonResponse,
@@ -62,6 +64,17 @@ function type(label: RegExp | string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
+/** Nhật ký mở ra là 7 ngày qua. */
+function lastWeek(): string {
+  const { from, to } = presetPeriod('LAST_7_DAYS', vietnamDateOf(new Date()))
+  return `from=${from}&to=${to}`
+}
+
+/** Bật bố cục máy tính; mặc định của test là điện thoại. */
+function showDesktopLayout() {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -75,7 +88,7 @@ describe('vào phòng trọ', () => {
 
     const router = renderApp('PROPERTY_MANAGER', '/orders')
 
-    expect(await screen.findByText('Phòng 101')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /^Phòng ?101/ })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/rental/properties/1/rooms')
     expect(screen.queryByRole('link', { name: 'Rửa xe' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Khu đang xem')).not.toBeInTheDocument()
@@ -120,8 +133,9 @@ describe('vào phòng trọ', () => {
     })
 
     const router = renderApp('SUPER_ADMIN', '/rental')
-    await screen.findByText('Phòng 101')
-    type('Khu đang xem', '2')
+    await screen.findByRole('link', { name: /^Phòng ?101/ })
+    const pageHeader = screen.getByRole('main')
+    fireEvent.change(within(pageHeader).getByLabelText('Khu đang xem'), { target: { value: '2' } })
 
     expect(await screen.findByText('Khu chưa có phòng nào')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/rental/properties/2/rooms')
@@ -168,10 +182,10 @@ describe('phòng (PF01)', () => {
     })
     renderApp('PROPERTY_MANAGER', '/rental')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Trống (1)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Trống 1' }))
 
-    expect(screen.getByText('Phòng 102')).toBeInTheDocument()
-    expect(screen.queryByText('Phòng 101')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Phòng ?102/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Phòng ?101/ })).not.toBeInTheDocument()
   })
 
   it('thêm phòng gửi tiền dạng số rồi về danh sách', async () => {
@@ -186,7 +200,7 @@ describe('phòng (PF01)', () => {
     type(/Mã phòng/, '103')
     type(/Giá thuê/, '3.200.000')
     type(/Số người tối đa/, '2')
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm phòng' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
 
     expect(await screen.findByText('Đã thêm phòng.')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', '/api/rental/properties/1/rooms')).toEqual({
@@ -206,7 +220,7 @@ describe('phòng (PF01)', () => {
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/12')
     await screen.findByLabelText(/Mã phòng/)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
 
     await waitFor(() => {
       expect(screen.getByLabelText(/Mã phòng/)).toHaveAccessibleDescription(
@@ -223,7 +237,7 @@ describe('phòng (PF01)', () => {
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/11')
 
     expect(await screen.findByText(/Trạng thái: Đang thuê/)).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Đang sửa' })).not.toBeInTheDocument()
   })
 })
 
@@ -237,9 +251,9 @@ describe('khu đang bảo trì (PF21)', () => {
     })
     renderApp('PROPERTY_MANAGER', '/rental')
 
-    fireEvent.click(await screen.findByText('Phòng 102'))
+    fireEvent.click(await screen.findByRole('link', { name: /^Phòng ?102/ }))
 
-    expect(await screen.findByRole('button', { name: 'Lưu' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Lưu phòng' })).toBeDisabled()
     expect(screen.getByText(/Khu đang bảo trì từ/)).toBeInTheDocument()
   })
 
@@ -264,7 +278,9 @@ describe('khu đang bảo trì (PF21)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Bật bảo trì Khu A' }))
     const sheet = screen.getByRole('dialog', { name: 'Bật bảo trì Khu A?' })
-    fireEvent.change(within(sheet).getByLabelText('Lý do'), { target: { value: 'Sửa số liệu' } })
+    fireEvent.change(within(sheet).getByLabelText('Lý do (ghi vào nhật ký)'), {
+      target: { value: 'Sửa số liệu' },
+    })
     fireEvent.click(within(sheet).getByRole('button', { name: 'Xác nhận bật bảo trì' }))
 
     await waitFor(() => {
@@ -281,15 +297,16 @@ describe('quản trị khu (PF02)', () => {
     const fetchMock = fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, managerAccess),
       'GET /api/rental/properties/1': () => jsonResponse(200, settingsOfA),
+      'GET /api/rental/properties/1/service-fees': () => jsonResponse(200, []),
       'PUT /api/rental/properties/1': noContentResponse,
     })
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings')
-    await screen.findByLabelText(/Giá điện/)
+    fireEvent.click(await screen.findByRole('button', { name: /^Giá điện/ }))
     expect(screen.getByLabelText(/Giá nước \(đ\/người\)/)).toHaveValue('100.000')
 
     type(/Giá điện/, '4.000')
     type(/Ngày làm hoá đơn/, '')
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     expect(await screen.findByText('Đã lưu cài đặt khu.')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'PUT', '/api/rental/properties/1')).toEqual({
@@ -305,11 +322,12 @@ describe('quản trị khu (PF02)', () => {
   it('phí dịch vụ: bỏ trống đơn giá thì báo tại ô; nhập 0 vẫn gửi được', async () => {
     const fetchMock = fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, managerAccess),
+      'GET /api/rental/properties/1': () => jsonResponse(200, settingsOfA),
       'GET /api/rental/properties/1/service-fees': () => jsonResponse(200, []),
       'POST /api/rental/properties/1/service-fees': () => jsonResponse(201, { id: 5 }),
     })
-    renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings/service-fees')
-    fireEvent.click(await screen.findByRole('button', { name: 'Thêm phí dịch vụ' }))
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings')
+    fireEvent.click(await screen.findByRole('button', { name: '+ Thêm phí' }))
 
     type(/Tên phí/, 'Rác')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
@@ -333,7 +351,7 @@ describe('quản trị khu (PF02)', () => {
   it('nhật ký khu không có ô lọc theo người', async () => {
     fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, managerAccess),
-      'GET /api/rental/properties/1/audit-logs': () =>
+      [`GET /api/rental/properties/1/audit-logs?${lastWeek()}`]: () =>
         jsonResponse(200, {
           items: [
             {
@@ -359,16 +377,16 @@ describe('quản trị khu (PF02)', () => {
 })
 
 describe('quản trị phòng trọ (PM14, PF13)', () => {
-  it('thêm khu: mã trùng thì báo dưới ô mã khu', async () => {
+  it('thêm khu: mã trùng thì báo dưới ô mã ngắn', async () => {
     fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
       'POST /api/rental/admin/properties': () => problemResponse(409, 'PROPERTY_CODE_TAKEN'),
     })
     renderApp('SUPER_ADMIN', '/rental/admin/properties/new')
-    await screen.findByLabelText(/Mã khu/)
+    await screen.findByLabelText(/Mã ngắn/)
 
-    type(/Mã khu/, 'ka')
-    expect(screen.getByLabelText(/Mã khu/)).toHaveValue('KA')
+    type(/Mã ngắn/, 'ka')
+    expect(screen.getByLabelText(/Mã ngắn/)).toHaveValue('KA')
     type(/Tên khu/, 'Khu C')
     type(/Giá điện/, '3500')
     type(/Giá nước/, '20000')
@@ -385,15 +403,15 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
       'POST /api/rental/admin/managers': () => jsonResponse(201, { id: 7 }),
     })
     renderApp('SUPER_ADMIN', '/rental/admin/managers/new')
-    await screen.findByLabelText(/Khu quản lý/)
+    await screen.findByLabelText(/Khu được giao/)
 
-    type(/Khu quản lý/, '1')
+    type(/Khu được giao/, '1')
     type(/Họ và tên đệm/, 'Trần')
     type(/^Tên \*/, 'Hoa')
     type(/Tên đăng nhập/, 'hoa.tran')
     type(/^Mật khẩu/, 'matkhau-123')
     type(/Nhập lại/, 'matkhau-123')
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm quản lý khu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }))
 
     expect(await screen.findByText('Đã thêm quản lý khu.')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', '/api/rental/admin/managers')).toEqual({
@@ -452,8 +470,9 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
       'GET /api/rental/admin/properties': () => jsonResponse(200, [summaryOfA]),
       'GET /api/rental/admin/managers': () => jsonResponse(200, [propertyManager]),
-      'GET /api/rental/admin/audit-logs': () => jsonResponse(200, { items: [], nextBefore: null }),
-      'GET /api/rental/admin/audit-logs?propertyId=1': () =>
+      [`GET /api/rental/admin/audit-logs?${lastWeek()}`]: () =>
+        jsonResponse(200, { items: [], nextBefore: null }),
+      [`GET /api/rental/admin/audit-logs?propertyId=1&${lastWeek()}`]: () =>
         jsonResponse(200, { items: [], nextBefore: null }),
     })
     renderApp('SUPER_ADMIN', '/rental/admin/audit-logs')
@@ -463,8 +482,77 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
 
     await waitFor(() => {
       expect(fetchMock.mock.calls.map(([input]) => input)).toContain(
-        '/api/rental/admin/audit-logs?propertyId=1',
+        `/api/rental/admin/audit-logs?propertyId=1&${lastWeek()}`,
       )
     })
+  })
+})
+
+describe('bố cục máy tính (17.7)', () => {
+  it('cài đặt khu là một form có cả phí dịch vụ', async () => {
+    showDesktopLayout()
+    const fetchMock = fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, managerAccess),
+      'GET /api/rental/properties/1': () => jsonResponse(200, settingsOfA),
+      'GET /api/rental/properties/1/service-fees': () => jsonResponse(200, []),
+      'PUT /api/rental/properties/1': noContentResponse,
+    })
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings')
+    await screen.findByLabelText(/Giá điện/)
+    expect(screen.getByText('KA · không đổi được')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '+ Thêm phí' })).toBeInTheDocument()
+
+    type(/Tên khu/, 'Khu A1')
+    const save = screen.getByRole('button', { name: 'Lưu thay đổi' })
+    expect(save).toHaveAttribute('form', screen.getByLabelText(/Tên khu/).closest('form')?.id)
+    fireEvent.click(save)
+
+    expect(await screen.findByText('Đã lưu cài đặt khu.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'PUT', '/api/rental/properties/1')).toMatchObject({
+      name: 'Khu A1',
+      billingDay: 25,
+    })
+  })
+
+  it('bảng khu trọ có nút tắt bảo trì và báo khu đang bảo trì', async () => {
+    showDesktopLayout()
+    const end = vi.fn(noContentResponse)
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
+      'GET /api/rental/admin/properties': () =>
+        jsonResponse(200, [
+          end.mock.calls.length > 0 ? summaryOfA : { ...summaryOfA, ...maintainedA },
+        ]),
+      'POST /api/rental/admin/properties/1/end-maintenance': end,
+    })
+    renderApp('SUPER_ADMIN', '/rental/admin')
+
+    expect(await screen.findByText('Khu A đang bảo trì')).toBeInTheDocument()
+    const table = screen.getByRole('table')
+    fireEvent.click(within(table).getByRole('button', { name: 'Tắt bảo trì Khu A' }))
+
+    expect(await screen.findByText('Đang hoạt động')).toBeInTheDocument()
+    expect(screen.queryByText('Khu A đang bảo trì')).not.toBeInTheDocument()
+  })
+
+  it('bảng quản lý khu: mỗi vai trò, trạng thái có đúng việc được làm', async () => {
+    showDesktopLayout()
+    const locked = { ...propertyManager, userId: 9, fullName: 'Lý An', status: 'LOCKED' }
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
+      'GET /api/rental/admin/properties': () => jsonResponse(200, [summaryOfA]),
+      'GET /api/rental/admin/managers': () =>
+        jsonResponse(200, [propertyManager, assignedOwner, locked]),
+    })
+    renderApp('SUPER_ADMIN', '/rental/admin/managers')
+
+    const managerRow = await screen.findByRole('row', { name: /Trần Hoa/ })
+    const ownerRow = screen.getByRole('row', { name: /Lê Bình/ })
+    const lockedRow = screen.getByRole('row', { name: /Lý An/ })
+    expect(within(managerRow).getByRole('link', { name: 'Đặt lại mật khẩu' })).toBeInTheDocument()
+    expect(within(ownerRow).getByText('Thấy cả rửa xe')).toBeInTheDocument()
+    expect(within(ownerRow).queryByRole('link', { name: 'Đặt lại mật khẩu' })).toBeNull()
+    expect(within(lockedRow).getByRole('button', { name: 'Mở khoá' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tạo tài khoản' })).toBeInTheDocument()
   })
 })

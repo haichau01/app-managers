@@ -94,10 +94,10 @@ function ManagerEditForm({ manager, properties }: ManagerEditFormProps) {
   }
 
   return (
-    <form className="form rental-form" noValidate onSubmit={handleSubmit}>
+    <form className="form rental-panel rental-form" noValidate onSubmit={handleSubmit}>
       <PropertySelect
         id="edit-manager-property"
-        label="Khu quản lý"
+        label="Khu được giao"
         properties={properties}
         value={propertyId}
         error={fieldErrors.propertyId}
@@ -118,6 +118,7 @@ function ManagerEditForm({ manager, properties }: ManagerEditFormProps) {
       )}
       <SubmitArea
         label="Lưu"
+        cancelTo={rentalPaths.managers}
         isPending={save.isPending}
         error={newAccountFieldErrors(save.error) === undefined ? save.error : null}
       />

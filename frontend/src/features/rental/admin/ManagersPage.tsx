@@ -1,56 +1,256 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
+import { nameInitial } from '../../auth/nameInitial'
+import { LockControl } from '../../settings/users/LockControl'
 import { roleLabels, statusLabels } from '../../settings/users/userLabels'
-import type { UserStatus } from '../../settings/users/usersApi'
+import { rentalApi, type PropertyManager } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
-import { useManagers } from '../useRental'
-
-const statusTones: Readonly<Record<UserStatus, string>> = { ACTIVE: 'success', LOCKED: 'danger' }
+import { SectionHeading } from '../RentalSections'
+import { StatusTag } from '../StatusTag'
+import { useManagers, useProperties, useRefreshRental } from '../useRental'
+import { ManagerCreateForm } from './ManagerCreatePage'
+import { UnassignControl } from './UnassignControl'
+import '../../settings/users/users.css'
 
 /** PM14, mục Quản lý khu (PF13): người được giao khu, gồm quản lý khu và chủ tiệm. */
 export function ManagersPage() {
   const query = useManagers()
-  const [notice] = useNoticeFromPreviousPage()
+  const properties = useProperties().data ?? []
+  const isDesktop = useIsDesktop()
+  const [notice, setNotice] = useNoticeFromPreviousPage()
+  const assignOwnerLink = (
+    <Link className="button" to={rentalPaths.assignOwner}>
+      Giao khu cho chủ tiệm
+    </Link>
+  )
+  const maintainedIds = new Set(
+    properties
+      .filter((property) => property.underMaintenanceSince !== null)
+      .map((property) => property.id),
+  )
 
   return (
-    <div className="rental-page">
-      <p className="form-success" role="status">
-        {notice}
-      </p>
-      <ScreenStateView
-        state={queryScreenState(query, (managers) => managers.length === 0)}
-        emptyMessage="Chưa giao khu cho ai"
-        onRetry={() => {
-          void query.refetch()
-        }}
-      >
-        {(managers) => (
-          <ul className="rental-cards">
-            {managers.map((manager) => (
-              <li key={manager.userId}>
-                <Link className="rental-card" to={String(manager.userId)}>
-                  <span className="rental-card-header">
-                    <span className="rental-card-title">{manager.fullName}</span>
-                    <span className={`rental-status rental-status-${statusTones[manager.status]}`}>
-                      {statusLabels[manager.status]}
-                    </span>
-                  </span>
-                  <span className="note">
-                    {manager.username} · {roleLabels[manager.role]} · {manager.propertyName}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <div className={isDesktop ? 'rental-with-side-form' : 'rental-page'}>
+      <div className="rental-section">
+        <SectionHeading
+          title="Quản lý khu"
+          note="Mỗi người quản lý đúng một khu, toàn quyền trong khu đó."
+          action={isDesktop && assignOwnerLink}
+        />
+        <p className="form-success" role="status">
+          {notice}
+        </p>
+        <ScreenStateView
+          state={queryScreenState(query, (managers) => managers.length === 0)}
+          emptyMessage="Chưa giao khu cho ai"
+          onRetry={() => {
+            void query.refetch()
+          }}
+        >
+          {(managers) =>
+            isDesktop ? (
+              <ManagerTable
+                managers={managers}
+                maintainedIds={maintainedIds}
+                onNotice={setNotice}
+              />
+            ) : (
+              <ManagerCards managers={managers} maintainedIds={maintainedIds} />
+            )
+          }
+        </ScreenStateView>
+        {!isDesktop && (
+          <>
+            {assignOwnerLink}
+            <Link className="button-primary sticky-action" to={rentalPaths.newManager}>
+              + Thêm quản lý khu
+            </Link>
+          </>
         )}
-      </ScreenStateView>
-      <Link className="button full-width" to={rentalPaths.assignOwner}>
-        Giao khu cho chủ tiệm
+      </div>
+      {isDesktop && properties.length > 0 && (
+        <section className="rental-panel">
+          <h2>Thêm quản lý khu</h2>
+          <ManagerCreateForm properties={properties} />
+        </section>
+      )}
+    </div>
+  )
+}
+
+interface ManagerListProps {
+  managers: readonly PropertyManager[]
+  /** Các khu đang bảo trì. */
+  maintainedIds: ReadonlySet<number>
+}
+
+function ManagerCards({ managers, maintainedIds }: ManagerListProps) {
+  return (
+    <>
+      <ul className="rental-cards">
+        {managers.map((manager) => (
+          <li key={manager.userId}>
+            <Link className="rental-card manager-card" to={rentalPaths.manager(manager.userId)}>
+              <span className="manager-avatar" aria-hidden="true">
+                {nameInitial(manager.firstName)}
+              </span>
+              <span className="rental-row-text">
+                <strong>{manager.fullName}</strong>
+                <span className="note">
+                  {manager.username} · {manager.propertyName}
+                  {manager.role !== 'PROPERTY_MANAGER' && ` · ${roleLabels[manager.role]}`}
+                  {manager.status === 'LOCKED' && (
+                    <>
+                      {' '}
+                      · <strong>{statusLabels.LOCKED}</strong>
+                    </>
+                  )}
+                  {maintainedIds.has(manager.propertyId) && (
+                    <>
+                      {' '}
+                      · <strong className="rental-warning-text">khu đang bảo trì</strong>
+                    </>
+                  )}
+                </span>
+              </span>
+              <span className="rental-chevron" aria-hidden="true">
+                ⋮
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="note">
+        Chạm một người để Sửa, Đặt lại mật khẩu, Khoá hoặc Mở khoá. Mỗi người quản lý đúng một khu.
+      </p>
+    </>
+  )
+}
+
+interface ManagerTableProps extends ManagerListProps {
+  onNotice: (notice: string) => void
+}
+
+function ManagerTable({ managers, maintainedIds, onNotice }: ManagerTableProps) {
+  return (
+    <>
+      <div className="rental-table-frame">
+        <table className="rental-table">
+          <thead>
+            <tr>
+              <th scope="col">Họ tên</th>
+              <th scope="col">Khu</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col" className="rental-number-cell">
+                Việc
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {managers.map((manager) => (
+              <tr key={manager.userId}>
+                <th scope="row">
+                  <Link className="rental-table-link" to={rentalPaths.manager(manager.userId)}>
+                    {manager.fullName}
+                  </Link>
+                  <p className="note">
+                    {manager.username}
+                    {manager.role !== 'PROPERTY_MANAGER' && ` · ${roleLabels[manager.role]}`}
+                  </p>
+                </th>
+                <td className="rental-place-cell">{manager.propertyName}</td>
+                <td>
+                  <ManagerTag
+                    manager={manager}
+                    isPropertyMaintained={maintainedIds.has(manager.propertyId)}
+                  />
+                </td>
+                <td>
+                  <ManagerActions manager={manager} onNotice={onNotice} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">
+        Bấm tên để khoá tài khoản. Khoá hoặc đổi khu của quản lý khu thì người đó bị đăng xuất khỏi
+        mọi máy. Chủ tiệm được giao khu thấy cả rửa xe và khu đó; thu ngân không được giao khu. Mật
+        khẩu chủ tiệm đổi ở trang rửa xe.
+      </p>
+    </>
+  )
+}
+
+function ManagerTag({
+  manager,
+  isPropertyMaintained,
+}: {
+  manager: PropertyManager
+  isPropertyMaintained: boolean
+}) {
+  if (manager.status === 'LOCKED') {
+    return <StatusTag tone="idle">{statusLabels.LOCKED}</StatusTag>
+  }
+  if (isPropertyMaintained) {
+    return <StatusTag tone="warn">Khu đang bảo trì</StatusTag>
+  }
+  return manager.role === 'PROPERTY_MANAGER' ? (
+    <StatusTag tone="ok">{statusLabels.ACTIVE}</StatusTag>
+  ) : (
+    <StatusTag tone="info">Thấy cả rửa xe</StatusTag>
+  )
+}
+
+function ManagerActions({
+  manager,
+  onNotice,
+}: {
+  manager: PropertyManager
+  onNotice: (notice: string) => void
+}) {
+  const refresh = useRefreshRental()
+  // Trạng thái lúc mở bảng: mở khoá xong thì ô này vẫn giữ nút để báo kết quả, không đổi ngay dưới tay người bấm
+  const [wasLocked] = useState(manager.status === 'LOCKED')
+  const managerPath = rentalPaths.manager(manager.userId)
+
+  if (manager.role !== 'PROPERTY_MANAGER') {
+    return (
+      <div className="rental-table-actions">
+        {/* Chủ tiệm đã bị đổi thành thu ngân thì chỉ còn bỏ giao khu */}
+        {manager.role !== 'CASHIER' && (
+          <Link className="button" to={`${managerPath}/edit`}>
+            Đổi khu
+          </Link>
+        )}
+        <UnassignControl owner={manager} />
+      </div>
+    )
+  }
+  if (wasLocked) {
+    return (
+      <div className="rental-table-actions">
+        <LockControl
+          user={manager}
+          lock={() => rentalApi.lockManager(manager.userId)}
+          unlock={() => rentalApi.unlockManager(manager.userId)}
+          refresh={refresh}
+          onNotice={onNotice}
+        />
+      </div>
+    )
+  }
+  return (
+    <div className="rental-table-actions">
+      <Link className="button" to={`${managerPath}/edit`}>
+        Sửa
       </Link>
-      <Link className="button-primary full-width sticky-action" to="new">
-        Thêm quản lý khu
+      <Link className="button" to={`${managerPath}/reset-password`}>
+        Đặt lại mật khẩu
       </Link>
     </div>
   )

@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
+import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type FundEntryDetail } from '../rentalApi'
 import { fundEntryKindLabels, signedAmount } from '../rentalLabels'
@@ -23,11 +23,10 @@ export function FundEntryDetailPage() {
   })
 
   return (
-    <div className="rental-page rental-form">
-      <BreadcrumbHeading
-        to={rentalPaths.cashbook(property.id)}
-        parentLabel="Sổ quỹ"
+    <>
+      <PropertyPageHeader
         title={query.data && `Phiếu ${query.data.code}`}
+        back={{ to: rentalPaths.cashbook(property.id), label: 'Sổ quỹ' }}
       />
       <ScreenStateView
         state={queryScreenState(query)}
@@ -36,9 +35,13 @@ export function FundEntryDetailPage() {
           void query.refetch()
         }}
       >
-        {(entry) => <FundEntryView entry={entry} />}
+        {(entry) => (
+          <div className="rental-panel rental-form rental-page">
+            <FundEntryView entry={entry} />
+          </div>
+        )}
       </ScreenStateView>
-    </div>
+    </>
   )
 }
 

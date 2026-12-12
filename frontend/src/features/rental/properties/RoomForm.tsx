@@ -6,9 +6,10 @@ import { RequiredField } from '../../../shared/form/RequiredField'
 import { selectAllOnFocus } from '../../../shared/form/selectAllOnFocus'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
 import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
-import type { Room, RoomInput } from '../rentalApi'
+import type { Room, RoomInput, RoomStatus } from '../rentalApi'
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
+import { choicesOf, roomStatusLabels } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 import { usePropertyScope } from './usePropertyScope'
@@ -32,16 +33,21 @@ const fieldByCode: Readonly<Record<string, RoomField>> = {
 
 const maxRoomCodeLength = 20
 
+// "Đang thuê" tự đổi theo hợp đồng, không chọn tay
+const editableStatusLabels: Readonly<Record<Exclude<RoomStatus, 'OCCUPIED'>, string>> = {
+  VACANT: roomStatusLabels.VACANT,
+  UNDER_REPAIR: roomStatusLabels.UNDER_REPAIR,
+}
+
 interface RoomFormProps {
   /** Bỏ trống khi thêm phòng mới. */
   room?: Room
-  submitLabel: string
   savedNotice: string
   save: (room: RoomInput) => Promise<void>
 }
 
 /** Form phòng của PM05, dùng cho thêm và sửa (PF01). */
-export function RoomForm({ room, submitLabel, savedNotice, save }: RoomFormProps) {
+export function RoomForm({ room, savedNotice, save }: RoomFormProps) {
   const { property, canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
@@ -82,8 +88,17 @@ export function RoomForm({ room, submitLabel, savedNotice, save }: RoomFormProps
   }
 
   return (
-    <form className="form rental-form" noValidate onSubmit={handleSubmit}>
-      <RequiredField id="room-code" label="Mã phòng" hint="Ví dụ: 101" error={fieldErrors.code}>
+    <form
+      className="rental-panel rental-form rental-form-columns"
+      noValidate
+      onSubmit={handleSubmit}
+    >
+      <RequiredField
+        id="room-code"
+        label="Mã phòng"
+        hint="Không trùng với phòng khác trong khu."
+        error={fieldErrors.code}
+      >
         {(describedBy) => (
           <input
             ref={inputRef('code')}
@@ -102,19 +117,29 @@ export function RoomForm({ room, submitLabel, savedNotice, save }: RoomFormProps
           />
         )}
       </RequiredField>
-      <RequiredField id="room-rent" label="Giá thuê một tháng (đ)" error={fieldErrors.rent}>
+      <RequiredField
+        id="room-rent"
+        label="Giá thuê niêm yết"
+        hint="Hợp đồng có thể ghi giá khác."
+        error={fieldErrors.rent}
+      >
         {(describedBy) => (
-          <MoneyInput
-            id="room-rent"
-            value={values.rent}
-            inputRef={inputRef('rent')}
-            describedBy={describedBy}
-            isRequired
-            isInvalid={fieldErrors.rent !== undefined}
-            onChange={(rent) => {
-              setValues({ ...values, rent })
-            }}
-          />
+          <span className="input-with-unit">
+            <MoneyInput
+              id="room-rent"
+              value={values.rent}
+              inputRef={inputRef('rent')}
+              describedBy={describedBy}
+              isRequired
+              isInvalid={fieldErrors.rent !== undefined}
+              onChange={(rent) => {
+                setValues({ ...values, rent })
+              }}
+            />
+            <span className="input-unit" aria-hidden="true">
+              đ/tháng
+            </span>
+          </span>
         )}
       </RequiredField>
       <RequiredField
@@ -126,7 +151,7 @@ export function RoomForm({ room, submitLabel, savedNotice, save }: RoomFormProps
           <input
             ref={inputRef('maxOccupants')}
             id="room-max-occupants"
-            className="text-input number-input"
+            className="text-input"
             type="text"
             inputMode="numeric"
             maxLength={2}
@@ -145,22 +170,33 @@ export function RoomForm({ room, submitLabel, savedNotice, save }: RoomFormProps
       {room?.status === 'OCCUPIED' ? (
         <p className="note">Trạng thái: Đang thuê (tự đổi theo hợp đồng).</p>
       ) : (
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={isUnderRepair}
-            onChange={(event) => {
-              setIsUnderRepair(event.target.checked)
-            }}
-          />
-          Phòng đang sửa, chưa cho thuê
-        </label>
+        <div className="field">
+          <span id="room-status-label" className="field-label">
+            Trạng thái
+          </span>
+          <div className="rental-segments" role="group" aria-labelledby="room-status-label">
+            {choicesOf(editableStatusLabels).map((choice) => (
+              <button
+                key={choice.value}
+                type="button"
+                aria-pressed={isUnderRepair === (choice.value === 'UNDER_REPAIR')}
+                onClick={() => {
+                  setIsUnderRepair(choice.value === 'UNDER_REPAIR')
+                }}
+              >
+                {choice.label}
+              </button>
+            ))}
+          </div>
+          <p className="note">“Đang thuê” tự bật khi tạo hợp đồng.</p>
+        </div>
       )}
       <SubmitArea
-        label={submitLabel}
+        label="Lưu phòng"
         isPending={submit.isPending}
         error={errorOutsideFields(submit.error, fieldByCode)}
         isReadOnly={!canWrite}
+        cancelTo={rentalPaths.rooms(property.id)}
       />
     </form>
   )

@@ -1,179 +1,639 @@
-/* Phòng trọ (mục 17.7). Màu, nút, ô nhập theo src/index.css; ở đây chỉ có bố cục riêng */
-.rental-page {
+/* Phòng trọ (mục 17.7), theo bản thiết kế ở docs/phong-tro-thiet-ke. Màu, nút, ô nhập theo src/index.css. */
+
+/* Chữ chỉ hợp một cỡ màn. !important để thắng display riêng của nút, hàng */
+@media (max-width: 1199.98px) {
+  .wide-only {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .narrow-only {
+    display: none !important;
+  }
+}
+
+.rental-page,
+.rental-section,
+.rental-wide-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
 .rental-page > p,
-.rental-page h2 {
+.rental-section > p,
+:is(.rental-page, .rental-section) h2 {
   margin: 0;
 }
 
-.rental-page h2 {
+.rental-section h2,
+.rental-panel h2 {
+  margin: 0;
   font-size: 1.125rem;
 }
 
-/* Khu đang mở và nơi đổi khu (cấp cao nhất) */
-.property-bar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--touch-gap);
-  margin-bottom: 1rem;
-}
-
-.property-bar .text-input {
-  max-width: 20rem;
-  font-weight: 600;
-}
-
-.property-name {
-  margin: 0;
+.rental-muted {
   color: var(--color-text-muted);
-  font-weight: 600;
+}
+
+/* --- Đầu trang --- */
+.rental-header {
+  display: flex;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.rental-header h1,
+.rental-header p {
+  margin: 0;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-/* Khu đang bảo trì: có chữ, không chỉ dựa vào màu (8.1) */
-.maintenance-note {
-  margin: 0;
+.rental-header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rental-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--touch-gap);
+}
+
+.rental-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  text-decoration: none;
+}
+
+@media (max-width: 1199.98px) {
+  /* Thanh trắng sát mép màn: kéo ra khỏi lề 1rem của .app-content */
+  .rental-header {
+    min-height: 3.5rem;
+    margin: -1rem -1rem 1rem;
+    padding: 0.25rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-card);
+  }
+
+  .rental-page > .rental-header {
+    margin-bottom: 0;
+  }
+
+  .rental-back {
+    justify-content: center;
+    width: var(--touch-target);
+    margin-left: -0.75rem;
+    color: var(--color-text);
+  }
+
+  .rental-back::before {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: solid currentcolor;
+    border-width: 0 0 2px 2px;
+    content: '';
+    transform: rotate(45deg);
+  }
+
+  .rental-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Nút ở thanh trên là chữ xanh, không khối nền */
+  .rental-header-actions .button-primary {
+    margin-right: -1rem;
+    min-height: var(--touch-target);
+    background: none;
+    color: var(--color-primary);
+  }
+}
+
+@media (min-width: 1200px) {
+  .rental-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .rental-page > .rental-header,
+  .rental-sections-side > .rental-header {
+    margin-bottom: 0;
+  }
+
+  .rental-back {
+    grid-column: 1 / -1;
+    justify-self: start;
+    /* Vùng bấm 48 px mà dòng đường dẫn vẫn sát tiêu đề */
+    margin-block: -0.625rem;
+    font-size: var(--font-size-note);
+  }
+
+  .rental-back::after {
+    margin-left: 0.25rem;
+    content: '›';
+  }
+}
+
+.property-picker .text-input {
+  font-weight: 600;
+}
+
+.narrow-only > .property-picker {
+  margin-bottom: 1rem;
+}
+
+/* Người một khu không có ô đổi khu: không để lại khoảng trống */
+.narrow-only:empty {
+  display: none;
+}
+
+:is(.rental-page, .rental-section) > .narrow-only > .property-picker {
+  margin-bottom: 0;
+}
+
+/* Khu đang bảo trì, quỹ sẽ âm: có chữ, không chỉ dựa vào màu (8.1) */
+.rental-warning {
+  margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
   background: var(--color-warning-background);
   color: var(--color-warning-text);
-  font-weight: 600;
 }
 
-/* Mục trong trang quản trị: một hàng, chữ dài thì xuống dòng trong nút; chữ quá to mới sang hàng hai */
-.rental-tabs {
+:is(.rental-page, .rental-section) > .rental-warning {
+  margin: 0;
+}
+
+.rental-warning-text {
+  color: var(--color-warning-text);
+}
+
+/* --- Trang quản trị: hàng mục trên điện thoại, menu bên trái trên máy tính --- */
+.rental-section-links {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--touch-gap);
-  max-width: 32rem;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.rental-tabs li {
+.rental-section-link {
   display: flex;
-  flex: 1 1 0;
-}
-
-.rental-tab {
-  display: flex;
-  flex: 1;
   align-items: center;
   justify-content: center;
   min-height: var(--touch-target);
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: var(--color-card);
   color: var(--color-text);
-  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
 }
 
-.rental-tab.active {
-  border: 2px solid var(--color-primary);
+.rental-section-link.active {
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  font-weight: 600;
 }
 
-.rental-cards {
-  display: grid;
-  gap: var(--touch-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+@media (max-width: 1199.98px) {
+  .rental-sections-side {
+    margin: 0 -1rem 1rem;
+    padding: 0 1rem 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-card);
+  }
 
-@media (min-width: 1200px) {
-  .rental-cards {
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  .rental-sections-side > .rental-header {
+    margin-bottom: 0.5rem;
+  }
+
+  .rental-section-links li {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
 
-.rental-card {
+@media (min-width: 1200px) {
+  .rental-sections {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* Menu ngang đã có đường về; "Thêm" chỉ là trang của điện thoại */
+  .rental-sections-side .rental-back {
+    display: none;
+  }
+
+  .rental-section-links {
+    flex-direction: column;
+    margin: 0.75rem 0 1rem;
+  }
+
+  .rental-section-link {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0 1rem;
+    text-align: left;
+  }
+
+  .rental-section-link svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.rental-section-heading {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  width: 100%;
-  min-height: var(--touch-target);
-  padding: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rental-section-heading > :is(a, button) {
+  flex-shrink: 0;
+}
+
+.rental-section-heading h2 {
+  font-size: 1.25rem;
+}
+
+.rental-section-heading p {
+  margin: 0;
+}
+
+/* --- Thẻ trắng, hàng liền nhau --- */
+.rental-panel,
+.rental-group {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-card);
+}
+
+.rental-rows {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  list-style: none;
+}
+
+.rental-rows > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.rental-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  background: none;
   color: var(--color-text);
   font: inherit;
   text-align: left;
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
 
-button.rental-card {
+button.rental-row {
   cursor: pointer;
 }
 
-.rental-card .note {
-  margin: 0;
+/* Viền focus vẽ vào trong, không bị khung bo góc cắt mất */
+.rental-row:focus-visible,
+.fund-entry-row:focus-visible {
+  outline-offset: -3px;
 }
 
-.rental-card-header {
+@media (hover: hover) {
+  .rental-row:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+.rental-row-text {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.75rem;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.rental-card-title {
-  font-weight: 600;
+.rental-chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
-.rental-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--touch-gap);
-  margin-top: 0.5rem;
-}
-
-.rental-card-actions > * {
+.setting-row > :first-child {
   flex: 1 1 auto;
 }
 
-/* Trạng thái có chữ, màu chỉ để nhận nhanh (8.1) */
-.rental-status {
+.setting-value {
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.rental-edit-word {
+  width: 3rem;
+  color: var(--color-primary);
+  text-align: right;
+}
+
+.rental-row-group > h2 {
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 1199.98px) {
+  .rental-row-group > h2 {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-note);
+    text-transform: uppercase;
+  }
+
+  .rental-add {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .rental-fees {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+
+  .rental-add {
+    margin-top: 0.75rem;
+    border-color: var(--color-primary);
+  }
+}
+
+.rental-section-action {
+  align-self: flex-start;
+}
+
+@media (max-width: 1199.98px) {
+  .rental-section-action {
+    align-self: stretch;
+  }
+}
+
+/* --- Phòng: hàng trên điện thoại, ô vuông trên máy tính --- */
+.room-code {
+  flex: 0 0 auto;
+  min-width: 2.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.rental-row-text .note {
+  margin: 0;
+}
+
+/* Chữ phóng to không đủ chỗ thì nhãn xuống hàng dưới, không bẻ đôi số tiền */
+@media (max-width: 1199.98px) {
+  .room-row {
+    flex-wrap: wrap;
+  }
+
+  .room-row > .rental-row-text {
+    flex-basis: 6.5rem;
+  }
+
+  .room-row > .rental-tag {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .room-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    overflow: visible;
+    border: none;
+    background: none;
+  }
+
+  .room-list > li + li {
+    border-top: none;
+  }
+
+  .room-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    height: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+
+  .room-row .room-code {
+    font-size: 1.25rem;
+  }
+
+  .room-row-empty {
+    border-style: dashed;
+    background: none;
+  }
+}
+
+/* --- Nhãn trạng thái --- */
+.rental-tag {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
   font-size: var(--font-size-note);
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.rental-status-success {
-  color: var(--color-success);
+.rental-tag-ok {
+  background: #e6f4e7;
+  color: #1b5e20;
 }
 
-.rental-status-warning {
+.rental-tag-warn {
+  background: var(--color-warning-background);
   color: var(--color-warning-text);
 }
 
-.rental-status-danger {
-  color: var(--color-danger);
+.rental-tag-bad {
+  background: #fdecea;
+  color: #a61c1c;
 }
 
+.rental-tag-idle {
+  background: #eceff3;
+  color: #4a545f;
+}
+
+.rental-tag-info {
+  background: var(--color-primary-soft);
+  color: #0d4a94;
+}
+
+/* --- Bộ lọc bo tròn --- */
+.rental-chips :is(.filter-button, .button, .text-input) {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.rental-chips .filter-button[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.rental-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.rental-filters .text-input {
+  width: auto;
+  max-width: 100%;
+  padding-left: 1rem;
+}
+
+.rental-filters .field {
+  max-width: 100%;
+}
+
+/* --- Form --- */
 .rental-form {
   max-width: 40rem;
 }
 
+.rental-form-columns {
+  display: grid;
+  gap: 1rem;
+}
+
+.rental-group > legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.rental-group-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Trong bảng trượt đã có khung của bảng */
+.sheet .rental-group {
+  padding: 0;
+  border: none;
+}
+
+.sheet .rental-group > legend {
+  display: none;
+}
+
+.text-input.rental-fixed-value {
+  display: flex;
+  align-items: center;
+  border-color: transparent;
+  background: var(--color-page);
+  color: var(--color-text-muted);
+}
+
+.rental-submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--touch-gap);
+}
+
+/* Câu lỗi, câu báo mất mạng đứng riêng một hàng trên nút */
+.rental-submit > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (max-width: 1199.98px) {
+  .rental-submit > .button-primary {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .rental-form-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rental-form-columns > :is(.rental-submit, p) {
+    grid-column: 1 / -1;
+  }
+
+  .rental-group-fields {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+
+  .rental-group-fields > :is(.rental-field-wide, .rental-choices) {
+    grid-column: 1 / -1;
+  }
+
+  .sheet .rental-group-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rental-save-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .rental-save-bar p {
+    margin: 0;
+  }
+
+  .rental-save-bar > .rental-submit {
+    flex: 1 0 auto;
+  }
+}
+
 .rental-choices {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--touch-gap);
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: none;
+}
+
+.rental-choices > legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
 }
 
 .rental-choice {
@@ -181,6 +641,15 @@ button.rental-card {
   align-items: center;
   gap: 0.5rem;
   min-height: var(--touch-target);
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.rental-choice:has(:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .rental-choice input {
@@ -188,11 +657,316 @@ button.rental-card {
   height: 1.25rem;
 }
 
-.rental-log-filter {
-  max-width: 20rem;
-  margin-bottom: 0.75rem;
+/* Hai, ba lựa chọn liền một khối; đang chọn nổi lên nền trắng */
+.rental-segments {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-page);
 }
 
-.rental-status-primary {
+.rental-segments > button {
+  flex: 1 1 0;
+  min-height: var(--touch-target);
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: calc(var(--radius) - 3px);
+  background: none;
+  color: var(--color-text-muted);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.rental-segments > [aria-pressed='true'] {
+  background: var(--color-card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
   color: var(--color-primary);
+  font-weight: 600;
+}
+
+.input-with-unit {
+  position: relative;
+  display: block;
+}
+
+.input-with-unit .text-input {
+  padding-right: 5rem;
+}
+
+.input-unit {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* --- PM14: thẻ trên điện thoại, bảng trên máy tính --- */
+.rental-cards {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rental-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  color: var(--color-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.rental-card p {
+  margin: 0;
+}
+
+.rental-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rental-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.rental-card-actions > :is(a, button) {
+  flex: 1 1 auto;
+}
+
+/* Câu lỗi rỗng không chiếm chỗ; có lỗi thì một hàng riêng */
+.rental-card-actions > p {
+  flex-basis: 100%;
+}
+
+.manager-card {
+  flex-direction: row;
+  align-items: center;
+}
+
+.manager-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.button.button-warning {
+  border-color: #b26a00;
+  color: var(--color-warning-text);
+}
+
+.button.button-plain {
+  color: var(--color-text);
+}
+
+.maintenance-effects {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.maintenance-effects > li + li {
+  margin-top: 0.5rem;
+}
+
+.rental-table-frame {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.rental-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rental-table :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.rental-table thead th {
+  background: var(--color-page);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+.rental-table tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.rental-table p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.rental-table .rental-number-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rental-table-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rental-table .rental-table-link + .note {
+  margin-top: -0.625rem;
+}
+
+.rental-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--touch-gap);
+}
+
+.rental-table-actions .button.full-width {
+  width: auto;
+}
+
+/* Khung hỏi lại mở trong ô thì chiếm cả hàng */
+.rental-table-actions .confirm-panel {
+  flex-basis: 100%;
+}
+
+.rental-warning-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rental-warning-row > .button {
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.rental-tips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.rental-with-side-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+/* Chữ phóng to không đủ chỗ cho bảng thì form xuống dưới */
+.rental-with-side-form > .rental-section {
+  flex: 1 1 34rem;
+}
+
+.rental-with-side-form > .rental-panel {
+  flex: 0 1 19rem;
+}
+
+.rental-place-cell {
+  min-width: 5rem;
+}
+
+.rental-with-side-form .rental-submit > .button-primary {
+  width: 100%;
+}
+
+.rental-with-side-form .form {
+  margin-top: 1rem;
+}
+
+/* --- Nhật ký: thẻ trên điện thoại, cột trên máy tính --- */
+.rental-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 1200px) {
+  .rental-logs .list-columns-header,
+  .rental-logs .audit-card {
+    display: grid;
+    grid-template-columns: 9rem 8rem 11rem minmax(0, 1fr);
+    gap: 0 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .rental-logs .list-columns-header {
+    margin-bottom: -1rem;
+    border: 1px solid var(--color-border);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--color-page);
+  }
+
+  .rental-logs .audit-list {
+    gap: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--color-card);
+  }
+
+  .rental-logs .audit-card {
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .rental-logs .audit-list > li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .rental-logs :is(.audit-time, .audit-summary) {
+    display: contents;
+  }
+
+  .rental-logs .audit-separator {
+    display: none;
+  }
+
+  .rental-logs .audit-time > :first-child {
+    grid-column: 1;
+  }
+
+  .rental-logs .audit-place {
+    grid-column: 2;
+    color: var(--color-text);
+  }
+
+  .rental-logs .audit-actor {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .rental-logs .audit-action {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  .rental-logs .audit-card > :is(.note:not(.audit-time), .audit-changes) {
+    grid-column: 4;
+  }
 }

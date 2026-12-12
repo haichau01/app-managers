@@ -1,11 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
 import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
-import { PropertyFields } from '../properties/PropertyFields'
+import { PropertyBillingFields, PropertyInfoFields } from '../properties/PropertyFields'
 import {
   emptyPropertyValues,
   propertyFieldByCode,
@@ -16,6 +15,7 @@ import {
 import { rentalApi } from '../rentalApi'
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
+import { RentalPageHeader } from '../RentalPageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 
@@ -27,6 +27,8 @@ export function PropertyCreatePage() {
   const refresh = useRefreshRental()
   const [values, setValues] = useState(emptyPropertyValues)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(propertyFieldOrder)
+
+  const fields = { values, errors: fieldErrors, inputRef, onChange: setValues }
 
   const create = useMutation({
     mutationFn: () =>
@@ -45,7 +47,7 @@ export function PropertyCreatePage() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const errors = missingFieldErrors(values, {
-      code: 'Nhập mã khu',
+      code: 'Nhập mã ngắn',
       ...requiredPropertyMessages,
     })
     showFieldErrors(errors)
@@ -56,43 +58,44 @@ export function PropertyCreatePage() {
 
   return (
     <>
-      <BreadcrumbHeading to={rentalPaths.admin} parentLabel="Khu trọ" title="Thêm khu" />
-      <form className="form rental-form" noValidate onSubmit={handleSubmit}>
-        <RequiredField
-          id="property-code"
-          label="Mã khu"
-          hint="2–4 chữ cái, ví dụ KA. Không đổi được sau khi tạo"
-          error={fieldErrors.code}
-        >
-          {(describedBy) => (
-            <input
-              ref={inputRef('code')}
+      <RentalPageHeader title="Thêm khu" back={{ to: rentalPaths.admin, label: 'Khu trọ' }} />
+      <form className="form rental-wide-form" noValidate onSubmit={handleSubmit}>
+        <PropertyInfoFields
+          {...fields}
+          codeField={
+            <RequiredField
               id="property-code"
-              className="text-input"
-              type="text"
-              maxLength={maxCodeLength}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              value={values.code}
-              aria-describedby={describedBy}
-              aria-required="true"
-              aria-invalid={fieldErrors.code !== undefined}
-              onChange={(event) => {
-                setValues({ ...values, code: event.target.value.toUpperCase() })
-              }}
-            />
-          )}
-        </RequiredField>
-        <PropertyFields
-          values={values}
-          errors={fieldErrors}
-          inputRef={inputRef}
-          onChange={setValues}
+              label="Mã ngắn"
+              hint="2–4 chữ cái, ví dụ KA. Không đổi được sau khi tạo"
+              error={fieldErrors.code}
+            >
+              {(describedBy) => (
+                <input
+                  ref={inputRef('code')}
+                  id="property-code"
+                  className="text-input"
+                  type="text"
+                  maxLength={maxCodeLength}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  value={values.code}
+                  aria-describedby={describedBy}
+                  aria-required="true"
+                  aria-invalid={fieldErrors.code !== undefined}
+                  onChange={(event) => {
+                    setValues({ ...values, code: event.target.value.toUpperCase() })
+                  }}
+                />
+              )}
+            </RequiredField>
+          }
         />
+        <PropertyBillingFields {...fields} />
         <SubmitArea
           label="Thêm khu"
           isPending={create.isPending}
+          cancelTo={rentalPaths.admin}
           error={errorOutsideFields(create.error, propertyFieldByCode)}
         />
       </form>

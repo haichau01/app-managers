@@ -6,6 +6,8 @@ import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import type { Fund } from '../rentalApi'
 import { bankAccountNote } from '../rentalLabels'
+import { SectionHeading } from '../RentalSections'
+import { StatusTag } from '../StatusTag'
 import { useFunds } from '../useRental'
 import { FundSheet } from './FundSheet'
 
@@ -17,7 +19,11 @@ export function FundsPage() {
   const query = useFunds(property.id)
 
   return (
-    <div className="rental-page">
+    <>
+      <SectionHeading
+        title="Quỹ và tài khoản"
+        note="Một quỹ tiền mặt và các tài khoản ngân hàng riêng của khu."
+      />
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""
@@ -26,28 +32,31 @@ export function FundsPage() {
         }}
       >
         {(funds) => (
-          <ul className="rental-cards">
+          <ul className="rental-rows">
             {funds.map((fund) => (
               <li key={fund.id}>
                 <button
                   type="button"
-                  className="rental-card"
+                  className="rental-row"
                   onClick={() => {
                     setOpenFund(fund)
                   }}
                 >
-                  <span className="rental-card-header">
-                    <span className="rental-card-title">{fund.name}</span>
-                    {!fund.isActive && (
-                      <span className="rental-status rental-status-danger">Ngừng dùng</span>
+                  <span className="rental-row-text">
+                    <span>
+                      <strong>{fund.name}</strong>{' '}
+                      {!fund.isActive && <StatusTag tone="idle">Ngừng dùng</StatusTag>}
+                    </span>
+                    {bankAccountNote(fund) !== '' && (
+                      <span className="note">{bankAccountNote(fund)}</span>
                     )}
+                    <span className="note">
+                      Số dư ban đầu {formatMoney(fund.openingBalance)}, từ{' '}
+                      {formatDate(fund.startDate)}
+                    </span>
                   </span>
-                  {bankAccountNote(fund) !== '' && (
-                    <span className="note">{bankAccountNote(fund)}</span>
-                  )}
-                  <span className="note">
-                    Số dư ban đầu {formatMoney(fund.openingBalance)}, từ{' '}
-                    {formatDate(fund.startDate)}
+                  <span className="rental-chevron" aria-hidden="true">
+                    ›
                   </span>
                 </button>
               </li>
@@ -58,12 +67,12 @@ export function FundsPage() {
       {canWrite && (
         <button
           type="button"
-          className="button-primary full-width sticky-action"
+          className="button-primary sticky-action rental-section-action"
           onClick={() => {
             setOpenFund('new')
           }}
         >
-          Thêm tài khoản
+          + Thêm tài khoản
         </button>
       )}
       {openFund !== null && (
@@ -74,6 +83,6 @@ export function FundsPage() {
           }}
         />
       )}
-    </div>
+    </>
   )
 }
