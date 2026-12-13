@@ -1,3 +1,4 @@
+using System.Globalization;
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Common;
 using Rental.Application.Abstractions;
@@ -229,10 +230,12 @@ public sealed class BillService(
 
     private sealed record BillValues(string Code, string RoomCode, string Adjustments, long TotalAmount)
     {
+        private static readonly NumberFormatInfo VietnameseNumbers = new() { NumberGroupSeparator = "." };
+
         public static BillValues Of(Bill bill, string roomCode) => new(
             bill.Code,
             roomCode,
-            string.Join(", ", bill.Adjustments.Select(line => $"{line.Description} {line.SignedAmount}")),
+            string.Join(", ", bill.Adjustments.Select(line => $"{line.Description} {line.SignedAmount.ToString("#,##0đ", VietnameseNumbers)}")),
             bill.TotalAmount);
     }
 }

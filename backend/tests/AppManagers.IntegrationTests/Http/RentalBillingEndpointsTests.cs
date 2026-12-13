@@ -200,6 +200,8 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
         var bill = await superAdmin.GetJsonAsync($"{path}/bills/{billId}");
         Assert.Equal(2_700_000, bill.GetProperty("totalAmount").GetInt64());
         Assert.Equal(5, bill.GetProperty("lines").GetArrayLength());
+        var latestLog = (await superAdmin.GetJsonAsync($"{path}/audit-logs")).GetProperty("items")[0];
+        Assert.Equal("Sửa khoá 200.000đ, Bớt -50.000đ", latestLog.GetProperty("newValues").GetProperty("adjustments").GetString());
         await AssertErrorAsync(
             await SetAsync(new { kind = "DEDUCTION", description = "Bớt", amount = 9_000_000 }), HttpStatusCode.BadRequest, "NEGATIVE_BILL_TOTAL");
         await AssertErrorAsync(await SetAsync(new { kind = "RENT", description = "x", amount = 1 }), HttpStatusCode.BadRequest, "INVALID_BILL_ADJUSTMENT");
