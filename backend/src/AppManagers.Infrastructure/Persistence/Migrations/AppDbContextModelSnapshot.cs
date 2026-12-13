@@ -2196,7 +2196,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("bill_lines", "rental", t =>
                         {
-                            t.HasCheckConstraint("ck_rental_bill_lines_adjustments_have_no_quantity", "(kind IN ('ADDITION', 'DEDUCTION')) = (quantity IS NULL AND unit IS NULL AND unit_price IS NULL)");
+                            t.HasCheckConstraint("ck_rental_bill_lines_adjustments_have_no_quantity", "(kind IN ('ADDITION', 'DEDUCTION') AND num_nonnulls(quantity, unit, unit_price) = 0) OR (kind NOT IN ('ADDITION', 'DEDUCTION') AND num_nonnulls(quantity, unit, unit_price) = 3)");
 
                             t.HasCheckConstraint("ck_rental_bill_lines_kind", "kind IN ('RENT', 'ELECTRICITY', 'WATER', 'SERVICE', 'ADDITION', 'DEDUCTION')");
 

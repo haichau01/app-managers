@@ -78,8 +78,10 @@ internal sealed class DepositDeductionConfiguration : IEntityTypeConfiguration<D
 
 internal sealed class BillLineConfiguration : IEntityTypeConfiguration<BillLine>
 {
+    // Khoản cộng, trừ thì trống cả ba cột; khoản khác thì đủ cả ba, không được thiếu một
     private const string AdjustmentsHaveNoQuantity =
-        "(kind IN ('ADDITION', 'DEDUCTION')) = (quantity IS NULL AND unit IS NULL AND unit_price IS NULL)";
+        "(kind IN ('ADDITION', 'DEDUCTION') AND num_nonnulls(quantity, unit, unit_price) = 0) "
+        + "OR (kind NOT IN ('ADDITION', 'DEDUCTION') AND num_nonnulls(quantity, unit, unit_price) = 3)";
 
     public void Configure(EntityTypeBuilder<BillLine> builder)
     {
