@@ -179,13 +179,13 @@ describe('chi tiết người dùng', () => {
 })
 
 describe('sửa người dùng', () => {
-  // T29: không tự đổi vai trò của mình
-  it('sửa chính mình thì không đổi được vai trò', async () => {
+  // Bảng 2.2 (1.37): chỉ cấp cao nhất đổi vai trò
+  it.each([signedInUserId, cashier.id])('chủ tiệm không đổi được vai trò của ai', async (id) => {
     fakeApi({ 'GET /api/users': listUsers })
-    renderApp('OWNER', `/settings/users/${String(signedInUserId)}/edit`)
+    renderApp('OWNER', `/settings/users/${String(id)}/edit`)
 
     expect(await screen.findByRole('radio', { name: 'Chủ tiệm' })).toBeDisabled()
-    expect(screen.getByText(/Không tự đổi vai trò của mình/)).toBeInTheDocument()
+    expect(screen.getByText('Vai trò chỉ quản trị cấp cao nhất đổi được.')).toBeInTheDocument()
   })
 
   it('gửi họ tên và vai trò, họ trống thì gửi null', async () => {
@@ -193,7 +193,7 @@ describe('sửa người dùng', () => {
       'GET /api/users': listUsers,
       'PUT /api/users/7': () => noContentResponse(),
     })
-    const router = renderApp('OWNER', '/settings/users/7/edit')
+    const router = renderApp('SUPER_ADMIN', '/settings/users/7/edit')
 
     fireEvent.change(await screen.findByLabelText('Họ và tên đệm'), { target: { value: ' ' } })
     fireEvent.click(screen.getByRole('radio', { name: 'Chủ tiệm' }))
@@ -242,6 +242,26 @@ describe('sửa người dùng', () => {
 })
 
 describe('đặt lại mật khẩu', () => {
+  // Bảng 2.2 (1.37)
+  it.each(['/settings/users/7', '/settings/users/7/reset-password'])(
+    'chủ tiệm không đặt lại được mật khẩu của chủ tiệm khác: %s',
+    async (path) => {
+      fakeApi({ 'GET /api/users': () => jsonResponse(200, [me, { ...cashier, role: 'OWNER' }]) })
+      renderApp('OWNER', path)
+
+      expect(await screen.findByText(/chỉ quản trị cấp cao nhất đặt lại được/)).toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: 'Đặt lại mật khẩu' })).not.toBeInTheDocument()
+      expect(screen.queryByLabelText(/^Mật khẩu mới/)).not.toBeInTheDocument()
+    },
+  )
+
+  it('cấp cao nhất đặt lại được mật khẩu của chủ tiệm', async () => {
+    fakeApi({ 'GET /api/users': () => jsonResponse(200, [{ ...cashier, role: 'OWNER' }]) })
+    renderApp('SUPER_ADMIN', '/settings/users/7')
+
+    expect(await screen.findByRole('link', { name: 'Đặt lại mật khẩu' })).toBeInTheDocument()
+  })
+
   it('gửi một mật khẩu, xong về chi tiết và nhắc báo cho người đó', async () => {
     const fetchMock = fakeApi({
       'GET /api/users': listUsers,

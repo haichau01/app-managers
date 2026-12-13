@@ -87,7 +87,7 @@ public sealed class PasswordService(
             cancellationToken);
     }
 
-    /// <summary>Chủ tiệm đặt lại mật khẩu ở M20 (T30). Không tự đặt lại cho mình (T29): dùng đổi mật khẩu, có hỏi mật khẩu hiện tại.</summary>
+    /// <summary>Chủ tiệm đặt lại mật khẩu cho thu ngân, cấp cao nhất cho cả chủ tiệm, ở M20 (T30, bảng 2.2). Không tự đặt lại cho mình (T29): dùng đổi mật khẩu, có hỏi mật khẩu hiện tại.</summary>
     public Task ResetUserPasswordAsync(long actorUserId, long userId, string newPassword, CancellationToken cancellationToken)
     {
         if (userId == actorUserId)
@@ -101,7 +101,11 @@ public sealed class PasswordService(
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, _) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, actorRole, _) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                if (!UserAdministrationScope.CanResetPassword(actorRole, user.Role))
+                {
+                    throw UserErrors.SuperAdminOnly();
+                }
 
                 user.ResetPassword(newPasswordHash, timeProvider.GetUtcNow());
                 await EndSessionsAndLogAsync(user.Id, UserAudit.ResetPasswordAction, transactionToken);

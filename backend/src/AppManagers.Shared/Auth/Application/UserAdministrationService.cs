@@ -59,12 +59,17 @@ public sealed class UserAdministrationService(
                     throw UserErrors.RoleNotAllowed();
                 }
 
-                var (user, activeOwnerCount) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, actorRole, activeOwnerCount) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
 
                 // T29: tự hạ mình là mất quyền vào Cài đặt ngay; sửa họ tên của mình thì được
                 if (user.Id == actorUserId && request.Role != user.Role)
                 {
                     throw UserErrors.CannotChangeSelf();
+                }
+
+                if (request.Role != user.Role && !UserAdministrationScope.CanChangeRole(actorRole))
+                {
+                    throw UserErrors.SuperAdminOnly();
                 }
 
                 if (user.IsActiveOwner && request.Role != UserRole.Owner)
@@ -98,7 +103,7 @@ public sealed class UserAdministrationService(
         return unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, activeOwnerCount) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, _, activeOwnerCount) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
                 if (user.IsLockedByOwner)
                 {
                     return;
@@ -123,7 +128,7 @@ public sealed class UserAdministrationService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var (user, _) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
+                var (user, _, _) = await UserAdministrationLocks.LockAsync(users, actorUserId, userId, transactionToken);
                 if (!user.IsLockedByOwner)
                 {
                     return;

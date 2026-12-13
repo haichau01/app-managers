@@ -10,7 +10,7 @@ internal static class UserAdministrationLocks
     /// còn quyền. Quyền đã kiểm tra lúc yêu cầu đến, nhưng người thao tác có thể vừa bị khoá hay hạ vai trò trong lúc yêu cầu
     /// này chờ khoá dòng: khi đó không được làm tiếp, kẻo người vừa bị khoá đặt lại được mật khẩu của chủ tiệm khác.
     /// </summary>
-    public static async Task<(User User, int ActiveOwnerCount)> LockAsync(
+    public static async Task<(User User, UserRole ActorRole, int ActiveOwnerCount)> LockAsync(
         IUserRepository users,
         long actorUserId,
         long userId,
@@ -31,6 +31,6 @@ internal static class UserAdministrationLocks
             throw UserErrors.UserNotFound();
         }
 
-        return (user, lockedUsers.Count(candidate => candidate.IsActiveOwner));
+        return (user, actor.Role, lockedUsers.Count(candidate => candidate.IsActiveOwner));
     }
 }

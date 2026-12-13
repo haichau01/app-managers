@@ -21,7 +21,7 @@ public static class UserErrors
 
     // T29
     internal static BusinessRuleException CannotChangeSelf() =>
-        new(BusinessRuleKind.Forbidden, CannotChangeSelfCode, "Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác làm.");
+        new(BusinessRuleKind.Forbidden, CannotChangeSelfCode, "Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác hoặc quản trị làm.");
 
     public static BusinessRuleException UserNotFound(string message = "Không có người dùng này.") =>
         new(BusinessRuleKind.NotFound, UserNotFoundCode, message);
@@ -29,6 +29,10 @@ public static class UserErrors
     // Bảng 2.2: chủ tiệm chỉ tạo mới được thu ngân; không đổi vai trò sang cấp cao nhất, quản lý khu (mục 2.1)
     internal static BusinessRuleException RoleNotAllowed() =>
         new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Bạn không chọn được vai trò này.");
+
+    // Bảng 2.2 (1.37)
+    internal static BusinessRuleException SuperAdminOnly() =>
+        new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Chỉ tài khoản quản trị cấp cao nhất làm được việc này.");
 
     internal static BusinessRuleException NoLongerOwner() =>
         new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Bạn không còn quyền chủ tiệm.");

@@ -15,7 +15,7 @@ interface UserProfileFieldsProps {
   inputRef: (field: ProfileField) => (element: HTMLElement | null) => void
   /** Vai trò chọn được (bảng 2.2): thêm mới theo người đang dùng, sửa thì mọi tài khoản của tiệm. */
   roles: readonly UserRole[]
-  /** T29: chủ tiệm không tự đổi vai trò của mình. Có thì ô vai trò chỉ để xem, kèm câu giải thích. */
+  /** Chủ tiệm không đổi được vai trò (bảng 2.2). Có thì ô vai trò chỉ để xem, kèm câu giải thích. */
   roleLockedReason?: string
 }
 

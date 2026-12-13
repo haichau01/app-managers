@@ -21,4 +21,15 @@ public static class UserAdministrationScope
         UserRole.Owner => newRole == UserRole.Cashier,
         _ => false,
     };
+
+    /// <summary>
+    /// Chỉ cấp cao nhất đổi vai trò (bảng 2.2, 1.37). Chủ tiệm mà hạ được chủ tiệm khác thì sau đó đặt lại được mật khẩu của người đó.
+    /// </summary>
+    public static bool CanChangeRole(UserRole actorRole) => actorRole == UserRole.SuperAdmin;
+
+    /// <summary>
+    /// Chủ tiệm chỉ đặt lại mật khẩu cho thu ngân (bảng 2.2, 1.37): có mật khẩu của chủ tiệm khác là vào được phòng trọ giao cho người đó.
+    /// </summary>
+    public static bool CanResetPassword(UserRole actorRole, UserRole targetRole) =>
+        actorRole == UserRole.SuperAdmin || targetRole == UserRole.Cashier;
 }

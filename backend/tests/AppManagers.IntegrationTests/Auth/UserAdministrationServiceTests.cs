@@ -137,11 +137,46 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         Assert.Equal(0, await AuditLogCountAsync(ownerId, "UPDATE_USER"));
     }
 
+    // Bảng 2.2 (1.37): chỉ cấp cao nhất đổi vai trò. Chủ tiệm hạ được chủ tiệm khác thì sau đó đặt lại được mật khẩu người đó
+    [Fact]
+    public async Task OwnerCannotChangeRolesOrResetAnotherOwner()
+    {
+        var actorId = await CreateWithRoleAsync(_auth, UserRole.Owner);
+        var otherOwnerId = await CreateWithRoleAsync(_auth, UserRole.Owner);
+        var cashierId = await CreateWithRoleAsync(_auth, UserRole.Cashier);
+
+        string?[] codes =
+        [
+            await CaptureCodeAsync(() => UpdateAsync(actorId, cashierId, new UpdateUserRequest("Trần", "Bình", UserRole.Owner))),
+            await CaptureCodeAsync(() => UpdateAsync(actorId, otherOwnerId, new UpdateUserRequest("Trần", "Bình", UserRole.Cashier))),
+            await CaptureCodeAsync(() => ResetPasswordAsync(actorId, otherOwnerId)),
+        ];
+        await UpdateAsync(actorId, otherOwnerId, new UpdateUserRequest("Trần", "Bình", UserRole.Owner));
+
+        Assert.All(codes, code => Assert.Equal(UserErrors.NoLongerOwnerCode, code));
+        Assert.Equal(0, await AuditLogCountAsync(otherOwnerId, "RESET_PASSWORD"));
+        var users = await ListAsync();
+        Assert.Equal((UserRole.Owner, "Trần Bình"), users.Where(user => user.Id == otherOwnerId).Select(user => (user.Role, user.FullName)).Single());
+        Assert.Equal(UserRole.Cashier, users.Single(user => user.Id == cashierId).Role);
+    }
+
+    [Fact]
+    public async Task SuperAdminResetsAnOwnersPassword()
+    {
+        var superAdminId = await SuperAdminIdAsync();
+        var username = await _auth.CreateUserAsync();
+
+        await ResetPasswordAsync(superAdminId, await _auth.FindUserIdAsync(username));
+
+        Assert.NotNull(await _auth.LoginAsync(username, NewPassword, AuthTestServices.NewInstallationId()));
+    }
+
     // T28: còn chủ tiệm khác thì hạ được một chủ tiệm
     [Fact]
-    public async Task OwnerCanDemoteAnotherOwnerWhenOneRemains()
+    public async Task SuperAdminCanDemoteAnOwnerWhenOneRemains()
     {
-        var actorId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+        var actorId = await SuperAdminIdAsync();
+        await _auth.CreateUserAsync();
         var otherOwnerId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
 
         await UpdateAsync(actorId, otherOwnerId, new UpdateUserRequest("Trần", "Bình", UserRole.Cashier));
@@ -179,10 +214,11 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
     {
         var ownerId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
         var username = await _auth.CreateUserAsync();
+        await _auth.MakeCashierAsync(username);
         var userId = await _auth.FindUserIdAsync(username);
         var phone = await _auth.LoginAsync(username, AuthTestServices.Password, AuthTestServices.NewInstallationId());
 
-        await _auth.UseAsync<PasswordService>(service => service.ResetUserPasswordAsync(ownerId, userId, NewPassword, TestContext.Current.CancellationToken));
+        await ResetPasswordAsync(ownerId, userId);
 
         Assert.Null(await _auth.AuthenticateAsync(phone.SessionToken));
         Assert.NotNull(await _auth.LoginAsync(username, NewPassword, AuthTestServices.NewInstallationId()));
@@ -303,6 +339,19 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
 
     private Task UpdateAsync(long actorUserId, long userId, UpdateUserRequest request) =>
         _auth.UseAsync<UserAdministrationService>(service => service.UpdateAsync(actorUserId, userId, request, TestContext.Current.CancellationToken));
+
+    private Task ResetPasswordAsync(long actorUserId, long userId) =>
+        _auth.UseAsync<PasswordService>(service => service.ResetUserPasswordAsync(actorUserId, userId, NewPassword, TestContext.Current.CancellationToken));
+
+    // Cơ sở dữ liệu chỉ cho một cấp cao nhất, các test trong lớp dùng chung
+    private async Task<long> SuperAdminIdAsync()
+    {
+        var existing = await _auth.QueryAsync(dbContext => dbContext.Set<User>()
+            .Where(user => user.Role == UserRole.SuperAdmin)
+            .Select(user => user.Id)
+            .ToListAsync(TestContext.Current.CancellationToken));
+        return existing.Count == 0 ? await CreateWithRoleAsync(_auth, UserRole.SuperAdmin) : existing[0];
+    }
 
     private async Task<IReadOnlyList<UserSummary>> ListAsync()
     {

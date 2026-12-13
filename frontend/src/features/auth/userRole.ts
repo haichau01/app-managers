@@ -17,6 +17,16 @@ export function canManageCarWash(role: UserRole): boolean {
   return role === 'OWNER' || role === 'SUPER_ADMIN'
 }
 
+/** Đổi vai trò tài khoản của tiệm: chỉ cấp cao nhất (bảng 2.2, 1.37). */
+export function canChangeRoles(role: UserRole): boolean {
+  return role === 'SUPER_ADMIN'
+}
+
+/** Chủ tiệm chỉ đặt lại mật khẩu cho thu ngân, cấp cao nhất cho cả chủ tiệm (bảng 2.2, 1.37). */
+export function canResetPasswordOf(role: UserRole, targetRole: UserRole): boolean {
+  return role === 'SUPER_ADMIN' || targetRole === 'CASHIER'
+}
+
 /** Vai trò chọn được khi thêm tài khoản ở M20: chủ tiệm chỉ tạo mới thu ngân, cấp cao nhất tạo cả chủ tiệm (bảng 2.2). */
 export function rolesCreatableBy(role: UserRole): readonly UserRole[] {
   return role === 'SUPER_ADMIN' ? shopAccountRoles : ['CASHIER']

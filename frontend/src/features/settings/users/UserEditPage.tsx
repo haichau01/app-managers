@@ -7,7 +7,7 @@ import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
-import { shopAccountRoles } from '../../auth/userRole'
+import { canChangeRoles, shopAccountRoles } from '../../auth/userRole'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { type NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import type { ProfileField } from './UserNameFields'
@@ -105,7 +105,9 @@ function UserEditForm({ user }: { user: UserSummary }) {
         inputRef={inputRef}
         roles={shopAccountRoles}
         roleLockedReason={
-          isSelf ? 'Không tự đổi vai trò của mình. Nhờ chủ tiệm khác làm.' : undefined
+          canChangeRoles(signedInUser.role)
+            ? undefined
+            : 'Vai trò chỉ quản trị cấp cao nhất đổi được.'
         }
       />
       <p className="form-error" role="alert">

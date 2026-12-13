@@ -2,8 +2,10 @@ import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
 import { Link } from 'react-router'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
+import { canResetPasswordOf } from '../../auth/userRole'
 import { LockControl } from './LockControl'
 import { OwnAccountNote } from './OwnAccountNote'
+import { OwnerPasswordNote } from './OwnerPasswordNote'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { roleLabels, statusLabels } from './userLabels'
 import { usersApi, type UserSummary } from './usersApi'
@@ -28,7 +30,8 @@ export function UserDetailPage() {
 
 function UserDetail({ user }: { user: UserSummary }) {
   const refreshUsers = useRefreshUsers()
-  const isSelf = useSession().user.userId === user.id
+  const { user: signedInUser } = useSession()
+  const isSelf = signedInUser.userId === user.id
   const [notice, setNotice] = useNoticeFromPreviousPage()
 
   return (
@@ -60,9 +63,13 @@ function UserDetail({ user }: { user: UserSummary }) {
             refresh={refreshUsers}
             onNotice={setNotice}
           />
-          <Link className="button full-width" to="reset-password">
-            Đặt lại mật khẩu
-          </Link>
+          {canResetPasswordOf(signedInUser.role, user.role) ? (
+            <Link className="button full-width" to="reset-password">
+              Đặt lại mật khẩu
+            </Link>
+          ) : (
+            <OwnerPasswordNote />
+          )}
         </>
       )}
       <Link className="button-primary full-width sticky-action" to="edit">

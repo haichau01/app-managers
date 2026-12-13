@@ -26,7 +26,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   // Cài đặt, người dùng, nhật ký (M20)
   LAST_OWNER: 'Tiệm phải còn ít nhất một chủ tiệm đang dùng',
   CANNOT_CHANGE_SELF:
-    'Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác làm',
+    'Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác hoặc quản trị làm',
   USER_NOT_FOUND: 'Không tìm thấy người dùng này',
   INVALID_DATE_RANGE: 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc',
   // Danh mục (M10): câu theo M10
