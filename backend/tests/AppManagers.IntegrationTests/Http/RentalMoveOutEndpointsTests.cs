@@ -90,6 +90,9 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var finalBillId = await ReadIdAsync(await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: RemainingDebt)));
 
         Assert.Equal(2_500_000, await stay.CashBalanceAsync());
+
+        // 17.5 quy tắc 12: Tổng quan như danh sách phòng, chỉ tính khách đang thuê
+        Assert.Equal(0, (await stay.GetAsync("/overview")).GetProperty("indebtedRooms").GetArrayLength());
         Assert.Equal(RemainingDebt, Read((await stay.GetRoomAsync()).GetProperty("pastLeases")[0], "debtAmount"));
         var receiptId = await ReadIdAsync(await stay.PostAsync(
             $"/leases/{stay.LeaseId}/rent-receipts", new { idempotencyKey = NewKey(), amount = RemainingDebt, fundId = stay.CashFundId }));

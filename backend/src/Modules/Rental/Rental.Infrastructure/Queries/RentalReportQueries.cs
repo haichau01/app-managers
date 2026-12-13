@@ -51,7 +51,7 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
             from balance in BillBalances.Of(dbContext)
             join lease in dbContext.Set<Lease>() on balance.LeaseId equals lease.Id
             join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
-            where room.PropertyId == propertyId && balance.DebtAmount > 0
+            where room.PropertyId == propertyId && lease.Status == LeaseStatus.Active && balance.DebtAmount > 0
             select new { RoomId = room.Id, room.Code, balance.DebtAmount })
             .ToListAsync(cancellationToken);
         return

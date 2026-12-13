@@ -31,7 +31,8 @@ export function AllPropertiesSummary({ period }: { period: string }) {
               {properties.length} nhà trọ: doanh thu{' '}
               <strong>{formatMoney(totalOf(properties, (row) => row.revenue.total))}</strong>, đã
               thu <strong>{formatMoney(totalOf(properties, (row) => row.receivedAmount))}</strong>,
-              còn nợ <strong>{formatMoney(totalOf(properties, (row) => row.debtAmount))}</strong>
+              hoá đơn tháng còn nợ{' '}
+              <strong>{formatMoney(totalOf(properties, (row) => row.debtAmount))}</strong>
             </p>
             <Link className="button" to={rentalPaths.allReports(period)}>
               Xem báo cáo

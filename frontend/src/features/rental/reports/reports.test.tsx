@@ -54,7 +54,8 @@ const reportOfB = {
 
 const overviewOfA = {
   period: thisMonth,
-  report: reportOfA,
+  // Nợ của hoá đơn tháng (báo cáo) khác nợ của khách đang thuê (thẻ Còn nợ)
+  report: { ...reportOfA, debtAmount: 900000 },
   occupiedRoomCount: 9,
   rentableRoomCount: 11,
   fundBalance: 31262500,

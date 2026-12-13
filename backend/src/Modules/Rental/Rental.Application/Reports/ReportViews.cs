@@ -34,7 +34,7 @@ public sealed record AllPropertiesReport(string Period, IReadOnlyList<PropertyRe
 /// <param name="FundBalance">Tổng số dư mọi quỹ của khu.</param>
 /// <param name="UnreadRoomCount">Phòng đang thuê chưa chốt chỉ số tháng này.</param>
 /// <param name="BillingDay">Null là ngày cuối tháng.</param>
-/// <param name="IndebtedRooms">Phòng có hoá đơn còn nợ ở bất kỳ tháng nào, cả nợ của khách đã trả phòng.</param>
+/// <param name="IndebtedRooms">Phòng mà khách đang thuê còn nợ, ở bất kỳ tháng nào; khớp danh sách phòng (17.5 quy tắc 12).</param>
 /// <param name="ExpiringLeases">Hợp đồng hết hạn trong 30 ngày tới hoặc đã quá hạn mà khách còn ở.</param>
 public sealed record PropertyOverview(
     string Period,

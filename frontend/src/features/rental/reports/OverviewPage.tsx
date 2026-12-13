@@ -57,7 +57,8 @@ export function OverviewPage() {
 }
 
 function OverviewFigures({ overview }: { overview: PropertyOverview }) {
-  const { report, occupiedRoomCount, rentableRoomCount } = overview
+  const { report, occupiedRoomCount, rentableRoomCount, indebtedRooms } = overview
+  const debtAmount = indebtedRooms.reduce((total, room) => total + room.debtAmount, 0)
   const occupancy = sharePercentOf(occupiedRoomCount, rentableRoomCount)
 
   return (
@@ -75,9 +76,9 @@ function OverviewFigures({ overview }: { overview: PropertyOverview }) {
       />
       <Figure
         label="Còn nợ"
-        value={formatMoney(report.debtAmount)}
-        note="Của hoá đơn tháng này"
-        tone={report.debtAmount > 0 ? 'bad' : undefined}
+        value={formatMoney(debtAmount)}
+        note="Khách đang thuê, mọi tháng"
+        tone={debtAmount > 0 ? 'bad' : undefined}
       />
       <Figure
         label="Lấp đầy"
