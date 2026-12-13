@@ -10,6 +10,8 @@ import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { FundField } from '../FundField'
+import { occurredAtErrorOf, occurredAtToApi } from '../occurredAt'
+import { OccurredAtField } from '../OccurredAtField'
 import { receiptMutationKey, useIsSavingReceipt, useReceiptKey } from '../receiptKey'
 import { rentalApi, type Fund, type Lease } from '../rentalApi'
 import { SubmitArea } from '../RentalFormParts'
@@ -76,7 +78,8 @@ function DepositForm({
   )
   const [amount, setAmount] = useState(String(missingDeposit))
   const [fund, setFund] = useState(funds[0])
-  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(['amount'])
+  const [occurredAt, setOccurredAt] = useState('')
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(['amount', 'occurredAt'])
 
   const save = useMutation({
     mutationKey: receiptMutationKey,
@@ -87,6 +90,7 @@ function DepositForm({
             idempotencyKey,
             amount: Number(amount),
             fundId,
+            occurredAt: occurredAtToApi(occurredAt),
           }),
         () => undefined,
       ),
@@ -105,12 +109,14 @@ function DepositForm({
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const isAmountValid = Number(amount) > 0 && Number(amount) <= missingDeposit
-    showFieldErrors(
-      isAmountValid
-        ? {}
-        : { amount: `Nhập số tiền lớn hơn 0, tối đa ${formatMoney(missingDeposit)} còn thiếu` },
-    )
-    if (isAmountValid && fund !== undefined) {
+    const errors = {
+      amount: isAmountValid
+        ? undefined
+        : `Nhập số tiền lớn hơn 0, tối đa ${formatMoney(missingDeposit)} còn thiếu`,
+      occurredAt: occurredAtErrorOf(occurredAt, [fund], new Date()),
+    }
+    showFieldErrors(errors)
+    if (errors.amount === undefined && errors.occurredAt === undefined && fund !== undefined) {
       save.mutate(fund.id)
     }
   }
@@ -133,6 +139,13 @@ function DepositForm({
       {fund !== undefined && (
         <FundField label="Nhận cọc bằng" funds={funds} fund={fund} onChange={setFund} />
       )}
+      <OccurredAtField
+        id="deposit-occurred-at"
+        value={occurredAt}
+        error={fieldErrors.occurredAt}
+        inputRef={inputRef('occurredAt')}
+        onChange={setOccurredAt}
+      />
       <p className="note">Tiền cọc vào quỹ, không tính doanh thu.</p>
       <p className="form-error" role="alert">
         {unclearMessage}

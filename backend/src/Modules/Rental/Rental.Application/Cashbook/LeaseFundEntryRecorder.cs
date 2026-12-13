@@ -18,12 +18,14 @@ public sealed class LeaseFundEntryRecorder(
     IRentalAuditLogger auditLogger)
 {
     /// <param name="codeSuffix">PT với phiếu thu, PC với phiếu chi.</param>
+    /// <param name="occurredAt">Giờ nhận, trả tiền khi ghi lùi ngày; null là bây giờ.</param>
     /// <param name="createEntry">Tạo phiếu từ mã phiếu và quỹ đã chọn.</param>
     public async Task<FundEntry> RecordAsync(
         Property property,
         long? fundId,
         string codeSuffix,
         string idempotencyKey,
+        DateTimeOffset? occurredAt,
         DateTimeOffset now,
         Func<string, Fund, FundEntryOrigin, FundEntry> createEntry,
         CancellationToken cancellationToken)
@@ -32,7 +34,7 @@ public sealed class LeaseFundEntryRecorder(
         string[] prefixes = [FundEntry.CodePrefixOf(property.Code, codeSuffix)];
         await codeGenerator.RegisterAsync(prefixes, cancellationToken);
         var code = (await codeGenerator.IssueAsync(prefixes, cancellationToken))[0];
-        var entry = createEntry(code, fund, new FundEntryOrigin(idempotencyKey, CurrentUserId(), now, now));
+        var entry = createEntry(code, fund, new FundEntryOrigin(idempotencyKey, CurrentUserId(), occurredAt ?? now, now));
         cashbook.Add(entry);
 
         // Lưu để có id ghi vào nhật ký và trả cho app

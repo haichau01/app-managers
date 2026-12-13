@@ -85,6 +85,7 @@ public sealed class MoveOutService(
                         input.RefundFundId,
                         FundEntry.PaymentCodeSuffix,
                         idempotencyKey,
+                        occurredAt: null,
                         now,
                         (code, fund, origin) => FundEntry.CreateDepositRefund(code, fund, draft.Settlement.Refund, leaseId, room.Code, origin),
                         transactionToken);

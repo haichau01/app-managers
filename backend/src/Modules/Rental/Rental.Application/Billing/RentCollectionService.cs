@@ -33,8 +33,8 @@ public sealed class RentCollectionService(
                 if (await cashbook.FindByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
                 {
                     IdempotencyCheck.EnsureSameContent(
-                        (FundEntryKind.RentIn, (long?)leaseId, amount, input.FundId),
-                        (recorded.Kind, recorded.LeaseId, recorded.Amount, (long?)recorded.FundId),
+                        (FundEntryKind.RentIn, (long?)leaseId, amount, input.FundId, input.OccurredAt ?? recorded.OccurredAt),
+                        (recorded.Kind, recorded.LeaseId, recorded.Amount, (long?)recorded.FundId, recorded.OccurredAt),
                         recorded.Id,
                         recorded.Code);
                     return new FundEntryReference(recorded.Id, recorded.Code);
@@ -46,6 +46,7 @@ public sealed class RentCollectionService(
                     input.FundId,
                     FundEntry.ReceiptCodeSuffix,
                     idempotencyKey,
+                    input.OccurredAt,
                     timeProvider.GetUtcNow(),
                     (code, fund, origin) => FundEntry.CreateRentReceipt(code, fund, amount, leaseId, roomCode, debts, origin),
                     transactionToken);
@@ -54,4 +55,5 @@ public sealed class RentCollectionService(
             cancellationToken);
 }
 
-public sealed record RentReceiptInput(string? IdempotencyKey, long? Amount, long? FundId);
+/// <param name="OccurredAt">Giờ nhận tiền khi ghi lùi ngày; null là bây giờ (17.5 quy tắc 14).</param>
+public sealed record RentReceiptInput(string? IdempotencyKey, long? Amount, long? FundId, DateTimeOffset? OccurredAt);

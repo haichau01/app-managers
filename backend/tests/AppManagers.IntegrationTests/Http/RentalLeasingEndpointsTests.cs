@@ -63,6 +63,7 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
             body with { WaterReading = "51" },
             body with { ServiceFeeIds = [] },
             body with { DepositFundId = body.DepositFundId + 1 },
+            body with { DepositReceived = 1_000_000 },
         ];
         foreach (var changed in changedBodies)
         {
@@ -71,6 +72,57 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
 
         await AssertErrorAsync(
             await CreateLeaseAsync(manager, setup, body with { IdempotencyKey = NewKey() }), HttpStatusCode.Conflict, "ROOM_NOT_VACANT");
+    }
+
+    // 17.5 quy tắc 16: nhận trước một phần, ghi lùi ngày được; phần thiếu nhận sau
+    [Fact]
+    public async Task PartOfTheDepositCanBeReceivedOnAnEarlierDay()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var setup = await SetupAsync(superAdmin, await CreatePropertyAsync(superAdmin));
+        // App gửi giờ tròn phút, kèm độ lệch +07:00
+        var now = DateTimeOffset.FromUnixTimeSeconds(TimeProvider.System.GetUtcNow().ToUnixTimeSeconds()).ToOffset(TimeSpan.FromHours(7));
+        var startDate = VietnamClock.DateOf(now).AddDays(-10);
+        (await superAdmin.SendAsync(
+            HttpMethod.Put, $"{setup.Path}/funds/{setup.Lease.DepositFundId}", new { name = "Tiền mặt", openingBalance = 0, startDate })).EnsureSuccessStatusCode();
+        var body = setup.Lease with { DepositReceived = 1_000_000, DepositOccurredAt = now - TimeSpan.FromDays(2) };
+
+        await AssertErrorAsync(
+            await CreateLeaseAsync(superAdmin, setup, body with { DepositReceived = 2_500_001 }), HttpStatusCode.Conflict, "DEPOSIT_EXCEEDED");
+        await AssertErrorAsync(
+            await CreateLeaseAsync(superAdmin, setup, body with { DepositReceived = -1 }), HttpStatusCode.BadRequest, "INVALID_FUND_ENTRY_AMOUNT");
+        foreach (var wrongTime in new[] { now + TimeSpan.FromDays(1), now - TimeSpan.FromDays(12) })
+        {
+            await AssertErrorAsync(
+                await CreateLeaseAsync(superAdmin, setup, body with { DepositOccurredAt = wrongTime }), HttpStatusCode.BadRequest, "INVALID_FUND_ENTRY_TIME");
+        }
+
+        var leaseId = await ReadIdAsync(await CreateLeaseAsync(superAdmin, setup, body));
+        Assert.Equal(leaseId, await ReadIdAsync(await CreateLeaseAsync(superAdmin, setup, body)));
+        await AssertErrorAsync(
+            await CreateLeaseAsync(superAdmin, setup, body with { DepositOccurredAt = now - TimeSpan.FromDays(3) }), HttpStatusCode.Conflict, IdempotencyCheck.KeyReusedCode);
+        Assert.Equal(1_000_000, await DepositHeldAsync(superAdmin, setup));
+
+        var rest = new { idempotencyKey = NewKey(), amount = 1_500_000, fundId = setup.Lease.DepositFundId, occurredAt = now - TimeSpan.FromDays(1) };
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/leases/{leaseId}/deposits", rest)).EnsureSuccessStatusCode();
+        Assert.Equal(2_500_000, await DepositHeldAsync(superAdmin, setup));
+        var days = (await superAdmin.GetJsonAsync($"{setup.Path}/fund-entries")).GetProperty("items").EnumerateArray()
+            .Select(entry => VietnamClock.DateOf(entry.GetProperty("occurredAt").GetDateTimeOffset()));
+        Assert.Equal([VietnamClock.DateOf(now - TimeSpan.FromDays(1)), VietnamClock.DateOf(now - TimeSpan.FromDays(2))], days);
+    }
+
+    [Fact]
+    public async Task LeaseCanStartBeforeAnyDepositIsReceived()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var setup = await SetupAsync(superAdmin, await CreatePropertyAsync(superAdmin));
+        var body = setup.Lease with { DepositReceived = 0, DepositFundId = null };
+
+        await ReadIdAsync(await CreateLeaseAsync(superAdmin, setup, body));
+        await ReadIdAsync(await CreateLeaseAsync(superAdmin, setup, body));
+
+        Assert.Equal(0, await DepositHeldAsync(superAdmin, setup));
+        Assert.Equal(0, await CashBalanceAsync(superAdmin, setup));
     }
 
     [Fact]
@@ -250,7 +302,7 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
     private sealed record LeaseBody(
         string IdempotencyKey,
         long MainTenantId,
-        long DepositFundId,
+        long? DepositFundId,
         string StartDate,
         string? EndDate,
         long Rent,
@@ -259,5 +311,10 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
         int VehicleCount,
         long[] ServiceFeeIds,
         string ElectricityReading,
-        string? WaterReading);
+        string? WaterReading)
+    {
+        public long? DepositReceived { get; init; }
+
+        public DateTimeOffset? DepositOccurredAt { get; init; }
+    }
 }

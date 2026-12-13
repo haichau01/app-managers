@@ -2,6 +2,8 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useId, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
+import { MoneyInput } from '../../../shared/form/MoneyInput'
+import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
 import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
@@ -26,6 +28,8 @@ import { SubmitArea } from '../RentalFormParts'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useFunds, useRefreshRental, useRoom } from '../useRental'
 import { FundField } from '../FundField'
+import { occurredAtErrorOf, occurredAtToApi } from '../occurredAt'
+import { OccurredAtField } from '../OccurredAtField'
 import { LeaseFields } from './LeaseFields'
 import {
   leaseErrors,
@@ -132,13 +136,17 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
   const [values, setValues] = useState(initialValues)
   const [tenantId, setTenantId] = useState<number | null>(null)
   const [depositFund, setDepositFund] = useState(activeFunds[0])
-  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<LeaseField | 'tenant'>([
-    'tenant',
-    ...leaseFieldOrder,
-  ])
+  // null: nhận đủ tiền cọc, kể cả khi sửa tiền cọc sau đó
+  const [typedDepositReceived, setTypedDepositReceived] = useState<string | null>(null)
+  const [depositOccurredAt, setDepositOccurredAt] = useState('')
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<
+    LeaseField | 'tenant' | 'depositReceived' | 'depositOccurredAt'
+  >(['tenant', ...leaseFieldOrder, 'depositReceived', 'depositOccurredAt'])
   const tenant = tenants.find((candidate) => candidate.id === tenantId)
   const isWaterMetered = property.waterPricing === 'PER_CUBIC_METER'
   const depositAmount = Number(values.depositAmount)
+  const depositReceivedText = typedDepositReceived ?? values.depositAmount
+  const depositReceived = depositAmount > 0 ? Number(depositReceivedText) : 0
   const roomPath = rentalPaths.room(property.id, room.id)
   const note = `Phòng ${room.code} · ${property.name}`
 
@@ -199,11 +207,29 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
 
   const unclearMessage = unclearResultMessageOf(save.error, 'hợp đồng')
 
+  function depositReceivedErrors(): { depositReceived?: string; depositOccurredAt?: string } {
+    if (depositAmount === 0) {
+      return {}
+    }
+    if (depositReceivedText === '') {
+      return { depositReceived: 'Nhập số tiền, chưa nhận thì nhập 0' }
+    }
+    if (depositReceived > depositAmount) {
+      return { depositReceived: `Không quá tiền cọc ${formatMoney(depositAmount)}` }
+    }
+    const occurredAtError =
+      depositReceived > 0
+        ? occurredAtErrorOf(depositOccurredAt, [depositFund], new Date())
+        : undefined
+    return occurredAtError === undefined ? {} : { depositOccurredAt: occurredAtError }
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const errors = {
       ...leaseErrors(values, isWaterMetered),
       ...(tenant === undefined && { tenant: 'Chọn khách chính' }),
+      ...depositReceivedErrors(),
     }
     showFieldErrors(errors)
     if (hasErrors(errors) || tenant === undefined) {
@@ -213,7 +239,9 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
       ...toLeaseInput(values, isWaterMetered),
       idempotencyKey,
       mainTenantId: tenant.id,
-      depositFundId: depositAmount > 0 ? (depositFund?.id ?? null) : null,
+      depositReceived,
+      depositFundId: depositReceived > 0 ? (depositFund?.id ?? null) : null,
+      depositOccurredAt: depositReceived > 0 ? occurredAtToApi(depositOccurredAt) : null,
     })
   }
 
@@ -221,7 +249,14 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
     <>
       {header}
       <div className="lease-layout">
-        <UnsavedChangesPrompt hasChanges={values !== initialValues || tenantId !== null} />
+        <UnsavedChangesPrompt
+          hasChanges={
+            values !== initialValues ||
+            tenantId !== null ||
+            typedDepositReceived !== null ||
+            depositOccurredAt !== ''
+          }
+        />
         <form
           id={formId}
           className="rental-panel rental-form-stack"
@@ -247,25 +282,58 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
             isWaterMetered={isWaterMetered}
             maxOccupants={room.maxOccupants}
           />
-          {depositAmount > 0 && depositFund !== undefined && (
-            <FundField
-              label="Nhận cọc bằng"
-              funds={activeFunds}
-              fund={depositFund}
-              onChange={setDepositFund}
-            />
+          {depositAmount > 0 && (
+            <RequiredField
+              id="lease-deposit-received"
+              label="Nhận cọc lúc này"
+              hint="Chưa nhận đủ thì ghi số đã nhận, phần còn lại nhận sau ở trang phòng"
+              error={fieldErrors.depositReceived}
+            >
+              {(describedBy) => (
+                <MoneyInput
+                  id="lease-deposit-received"
+                  value={depositReceivedText}
+                  inputRef={inputRef('depositReceived')}
+                  describedBy={describedBy}
+                  isRequired
+                  isInvalid={fieldErrors.depositReceived !== undefined}
+                  onChange={setTypedDepositReceived}
+                />
+              )}
+            </RequiredField>
+          )}
+          {depositReceived > 0 && depositFund !== undefined && (
+            <>
+              <FundField
+                label="Nhận cọc bằng"
+                funds={activeFunds}
+                fund={depositFund}
+                onChange={setDepositFund}
+              />
+              <OccurredAtField
+                id="lease-deposit-occurred-at"
+                value={depositOccurredAt}
+                error={fieldErrors.depositOccurredAt}
+                inputRef={inputRef('depositOccurredAt')}
+                onChange={setDepositOccurredAt}
+              />
+            </>
           )}
         </form>
         <div className="lease-summary">
-          <LeaseSummary values={values} depositFund={depositFund} />
+          <LeaseSummary
+            values={values}
+            depositReceived={depositReceived}
+            depositFund={depositFund}
+          />
           <p className="form-error" role="alert">
             {unclearMessage}
           </p>
           <div className="sticky-action">
             <SubmitArea
               label={
-                depositAmount > 0
-                  ? `Tạo hợp đồng, nhận cọc ${formatMoney(depositAmount)}`
+                depositReceived > 0
+                  ? `Tạo hợp đồng, nhận cọc ${formatMoney(depositReceived)}`
                   : 'Tạo hợp đồng'
               }
               formId={formId}

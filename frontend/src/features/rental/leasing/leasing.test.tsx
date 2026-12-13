@@ -168,7 +168,9 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
     expect(sentBody(fetchMock, 'POST', `${api}/rooms/14/leases`)).toEqual({
       idempotencyKey: expect.any(String) as string,
       mainTenantId: 5,
+      depositReceived: 2500000,
       depositFundId: 32,
+      depositOccurredAt: null,
       startDate: '2026-12-10',
       endDate: '2027-12-09',
       rent: 2500000,
@@ -178,6 +180,34 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
       serviceFeeIds: [21],
       electricityReading: '2000',
       waterReading: '50.5',
+    })
+  })
+
+  it('nhận một phần cọc: không quá tiền cọc, nhận 0 thì không hỏi quỹ (quy tắc 16)', async () => {
+    const fetchMock = fakeApi({
+      ...leaseFormApi,
+      [`POST ${api}/rooms/14/leases`]: () => jsonResponse(201, { id: 9 }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/new`)
+    fireEvent.click(await screen.findByRole('button', { name: /Khách chính/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Võ Minh Khôi/ }))
+    type(/Điện lúc vào/, '2.000')
+    type(/Nước lúc vào/, '50,5')
+
+    type(/Nhận cọc lúc này/, '2500001')
+    fireEvent.click(screen.getByRole('button', { name: /^Tạo hợp đồng/ }))
+    expect(screen.getByText('Không quá tiền cọc 2.500.000đ')).toBeInTheDocument()
+
+    type(/Nhận cọc lúc này/, '0')
+    expect(screen.queryByRole('button', { name: 'Chuyển khoản' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tạo hợp đồng' })).toBeInTheDocument()
+
+    type(/Nhận cọc lúc này/, '1000000')
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo hợp đồng, nhận cọc 1.000.000đ' }))
+    expect(await screen.findByText('Đã tạo hợp đồng phòng 104.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', `${api}/rooms/14/leases`)).toMatchObject({
+      depositAmount: 2500000,
+      depositReceived: 1000000,
     })
   })
 

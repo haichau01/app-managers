@@ -193,8 +193,12 @@ export interface LeaseInput {
 export interface NewLease extends LeaseInput {
   readonly idempotencyKey: string
   readonly mainTenantId: number
-  /** null khi không có tiền cọc. */
+  /** Số cọc nhận lúc này, có thể ít hơn `depositAmount`. */
+  readonly depositReceived: number
+  /** null khi chưa nhận cọc. */
   readonly depositFundId: number | null
+  /** Giờ nhận cọc; null là bây giờ. */
+  readonly depositOccurredAt: string | null
 }
 
 export interface Lease {
@@ -315,12 +319,12 @@ export interface BillDetail extends BillListItem {
   readonly leaseId: number
   /** Hoá đơn cuối lúc trả phòng: chỉ huỷ cùng lần trả phòng. */
   readonly isFinal: boolean
+  /** Khách đã trả phòng: không huỷ hoá đơn nào của hợp đồng. */
+  readonly isLeaseEnded: boolean
   /** Phần trừ cọc, đã nằm trong `paidAmount`. */
   readonly depositDeducted: number
   /** Nợ các tháng trước, không cộng vào tổng (17.5 quy tắc 13). */
   readonly previousDebt: number
-  /** Khách đã trả phòng: không huỷ hoá đơn nào của hợp đồng. */
-  readonly isLeaseEnded: boolean
   /** Tổng còn nợ của hợp đồng: số tiền tối đa của một lần thu. */
   readonly leaseDebt: number
   readonly period: string
@@ -343,6 +347,8 @@ export interface LeaseReceipt {
   readonly idempotencyKey: string
   readonly amount: number
   readonly fundId: number
+  /** null là bây giờ. */
+  readonly occurredAt: string | null
 }
 
 /** Số cuối và khoản bồi thường lúc trả phòng (PM11). */

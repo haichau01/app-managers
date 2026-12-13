@@ -9,16 +9,12 @@ import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
-import {
-  formatDate,
-  instantOfVietnamDateTimeInput,
-  vietnamDateOf,
-  vietnamDateTimeInputOf,
-} from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { occurredAtErrorOf, occurredAtToApi } from '../occurredAt'
+import { OccurredAtField } from '../OccurredAtField'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import {
@@ -148,8 +144,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
       fundId: fund.id,
       toFundId: toFund?.id ?? null,
       description: emptyToNull(values.description),
-      occurredAt:
-        values.occurredAt === '' ? null : instantOfVietnamDateTimeInput(values.occurredAt),
+      occurredAt: occurredAtToApi(values.occurredAt),
     })
   }
 
@@ -258,28 +253,15 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
           />
         )}
       </DescriptionField>
-      <OptionalField
+      <OccurredAtField
         id="entry-occurred-at"
-        label="Thời gian"
-        hint="Để trống là bây giờ. Chọn ngày trước để ghi lùi ngày."
+        value={values.occurredAt}
         error={fieldErrors.occurredAt}
-      >
-        {(describedBy) => (
-          <input
-            ref={inputRef('occurredAt')}
-            id="entry-occurred-at"
-            className="text-input"
-            type="datetime-local"
-            max={vietnamDateTimeInputOf(new Date())}
-            value={values.occurredAt}
-            aria-describedby={describedBy}
-            aria-invalid={fieldErrors.occurredAt !== undefined}
-            onChange={(event) => {
-              change({ occurredAt: event.target.value })
-            }}
-          />
-        )}
-      </OptionalField>
+        inputRef={inputRef('occurredAt')}
+        onChange={(occurredAt) => {
+          change({ occurredAt })
+        }}
+      />
       {kind !== 'OTHER_IN' && fund !== undefined && amount > Math.max(fund.balance, 0) && (
         <p className="fund-warning">
           {fund.name} đang còn {formatMoney(fund.balance)}. Sau phiếu này quỹ sẽ âm. Vẫn lưu được.
@@ -424,21 +406,4 @@ function entryErrors(
     errors.occurredAt = occurredAtError
   }
   return errors
-}
-
-// Không ở tương lai, không trước ngày bắt đầu của quỹ; máy chủ kiểm tra lại
-function occurredAtErrorOf(
-  occurredAt: string,
-  funds: readonly (Fund | undefined)[],
-  now: Date,
-): string | undefined {
-  if (occurredAt > vietnamDateTimeInputOf(now)) {
-    return 'Thời gian không được ở tương lai'
-  }
-  const date = occurredAt === '' ? vietnamDateOf(now) : occurredAt.slice(0, 10)
-  const startedLater = funds.find((fund) => fund !== undefined && date < fund.startDate)
-  return (
-    startedLater &&
-    `Không ghi trước ngày bắt đầu của ${startedLater.name} (${formatDate(startedLater.startDate)})`
-  )
 }

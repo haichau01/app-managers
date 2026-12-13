@@ -19,11 +19,15 @@ public record LeaseInput(
     internal LeaseTerms ToTerms() => LeaseTerms.Create(StartDate, EndDate, Rent, DepositAmount, OccupantCount, VehicleCount);
 }
 
-/// <param name="DepositFundId">Quỹ nhận tiền cọc; bỏ trống được khi tiền cọc là 0.</param>
+/// <param name="DepositFundId">Quỹ nhận tiền cọc; bỏ trống được khi chưa nhận cọc.</param>
+/// <param name="DepositReceived">Số cọc nhận lúc tạo hợp đồng, có thể ít hơn tiền cọc (17.5 quy tắc 16); null là nhận đủ.</param>
+/// <param name="DepositOccurredAt">Giờ nhận cọc khi ghi lùi ngày; null là bây giờ.</param>
 public sealed record NewLeaseInput(
     string? IdempotencyKey,
     long? MainTenantId,
     long? DepositFundId,
+    long? DepositReceived,
+    DateTimeOffset? DepositOccurredAt,
     DateOnly? StartDate,
     DateOnly? EndDate,
     long? Rent,
@@ -35,7 +39,8 @@ public sealed record NewLeaseInput(
     decimal? WaterReading)
     : LeaseInput(StartDate, EndDate, Rent, DepositAmount, OccupantCount, VehicleCount, ServiceFeeIds, ElectricityReading, WaterReading);
 
-public sealed record DepositInput(string? IdempotencyKey, long? Amount, long? FundId);
+/// <param name="OccurredAt">Giờ nhận cọc khi ghi lùi ngày; null là bây giờ (17.5 quy tắc 16).</param>
+public sealed record DepositInput(string? IdempotencyKey, long? Amount, long? FundId, DateTimeOffset? OccurredAt);
 
 /// <param name="CoOccupants">Người ở cùng đã ghi tên; có thể ít hơn số người của hợp đồng.</param>
 /// <param name="DepositAmount">Tiền cọc ghi ở hợp đồng.</param>

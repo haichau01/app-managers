@@ -12,6 +12,8 @@ import { Sheet } from '../../../shared/sheet/Sheet'
 import { unclearResultMessageOf } from '../leasing/unclearResult'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { FundField } from '../FundField'
+import { occurredAtErrorOf, occurredAtToApi } from '../occurredAt'
+import { OccurredAtField } from '../OccurredAtField'
 import { receiptMutationKey, useIsSavingReceipt, useReceiptKey } from '../receiptKey'
 import { rentalApi, type Fund } from '../rentalApi'
 import { SubmitArea } from '../RentalFormParts'
@@ -72,14 +74,21 @@ function CollectRentForm({
   const { idempotencyKey, settle } = useReceiptKey(`rent:${String(leaseId)}:${String(debt)}`)
   const [amountText, setAmountText] = useState(String(debt))
   const [fund, setFund] = useState(funds[0])
-  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(['amount'])
+  const [occurredAt, setOccurredAt] = useState('')
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(['amount', 'occurredAt'])
   const amount = Number(amountText)
 
   const save = useMutation({
     mutationKey: receiptMutationKey,
     mutationFn: (fundId: number) =>
       sendUntilKnown(
-        () => rentalApi.collectRent(property.id, leaseId, { idempotencyKey, amount, fundId }),
+        () =>
+          rentalApi.collectRent(property.id, leaseId, {
+            idempotencyKey,
+            amount,
+            fundId,
+            occurredAt: occurredAtToApi(occurredAt),
+          }),
         () => undefined,
       ),
     onSettled: (_, error) => {
@@ -102,10 +111,14 @@ function CollectRentForm({
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const isAmountValid = amount > 0 && amount <= debt
-    showFieldErrors(
-      isAmountValid ? {} : { amount: `Nhập số tiền lớn hơn 0, tối đa ${formatMoney(debt)} còn nợ` },
-    )
-    if (isAmountValid && fund !== undefined) {
+    const errors = {
+      amount: isAmountValid
+        ? undefined
+        : `Nhập số tiền lớn hơn 0, tối đa ${formatMoney(debt)} còn nợ`,
+      occurredAt: occurredAtErrorOf(occurredAt, [fund], new Date()),
+    }
+    showFieldErrors(errors)
+    if (errors.amount === undefined && errors.occurredAt === undefined && fund !== undefined) {
       save.mutate(fund.id)
     }
   }
@@ -155,6 +168,13 @@ function CollectRentForm({
           <p className="note">Tiền vào quỹ {fund.name}.</p>
         </>
       )}
+      <OccurredAtField
+        id="rent-occurred-at"
+        value={occurredAt}
+        error={fieldErrors.occurredAt}
+        inputRef={inputRef('occurredAt')}
+        onChange={setOccurredAt}
+      />
       <p className="form-error" role="alert">
         {unclearMessage}
       </p>

@@ -38,6 +38,7 @@ public sealed class LeaseService(
                 IdempotencyCheck.EnsureValidKey(idempotencyKey);
                 var room = await properties.FindRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
                 var terms = input.ToTerms();
+                var depositReceived = input.DepositReceived ?? terms.DepositAmount;
                 if (await leasing.FindLeaseByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
                 {
                     var moveIn = await leasing.GetMoveInReadingAsync(recorded.Id, transactionToken);
@@ -51,7 +52,9 @@ public sealed class LeaseService(
                             JoinIds(input.ServiceFeeIds ?? []),
                             input.ElectricityReading,
                             moveIn.WaterReading is null ? null : input.WaterReading,
-                            terms.DepositAmount > 0 ? input.DepositFundId : null),
+                            depositReceived,
+                            depositReceived == 0 ? null : input.DepositFundId,
+                            depositReceived == 0 ? null : input.DepositOccurredAt ?? deposit?.OccurredAt),
                         (
                             recorded.RoomId,
                             (long?)recorded.MainTenantId,
@@ -59,7 +62,9 @@ public sealed class LeaseService(
                             JoinIds(fees.Select(fee => fee.ServiceFeeId)),
                             (decimal?)moveIn.ElectricityReading,
                             moveIn.WaterReading,
-                            deposit?.FundId),
+                            deposit?.Amount ?? 0,
+                            deposit?.FundId,
+                            deposit?.OccurredAt),
                         recorded.Id,
                         $"hợp đồng phòng {room.Code}");
                     return recorded.Id;
@@ -77,9 +82,11 @@ public sealed class LeaseService(
                 var feeNames = await SetServiceFeesAsync(propertyId, lease.Id, input.ServiceFeeIds ?? [], now, transactionToken);
                 var values = LeaseValues.Of(lease, room, tenant, reading, feeNames);
                 auditLogger.Log(propertyId, RentalAudit.CreateLease, RentalAudit.LeasesTable, lease.Id, null, values);
-                if (terms.DepositAmount > 0)
+                if (depositReceived != 0)
                 {
-                    await AddDepositAsync(property, room, lease, terms.DepositAmount, input.DepositFundId, idempotencyKey, now, transactionToken);
+                    lease.EnsureCanReceiveDeposit(depositReceived, depositHeld: 0);
+                    await AddDepositAsync(
+                        property, room, lease, depositReceived, input.DepositFundId, idempotencyKey, input.DepositOccurredAt, now, transactionToken);
                 }
 
                 return lease.Id;
@@ -134,8 +141,8 @@ public sealed class LeaseService(
                 if (await cashbook.FindByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
                 {
                     IdempotencyCheck.EnsureSameContent(
-                        ((long?)leaseId, amount, input.FundId),
-                        (recorded.LeaseId, recorded.Amount, (long?)recorded.FundId),
+                        ((long?)leaseId, amount, input.FundId, input.OccurredAt ?? recorded.OccurredAt),
+                        (recorded.LeaseId, recorded.Amount, (long?)recorded.FundId, recorded.OccurredAt),
                         recorded.Id,
                         recorded.Code);
                     return new FundEntryReference(recorded.Id, recorded.Code);
@@ -143,7 +150,7 @@ public sealed class LeaseService(
 
                 lease.EnsureCanReceiveDeposit(amount, await leasing.SumDepositHeldAsync(leaseId, transactionToken));
                 var now = timeProvider.GetUtcNow();
-                var entry = await AddDepositAsync(property, room, lease, amount, input.FundId, idempotencyKey, now, transactionToken);
+                var entry = await AddDepositAsync(property, room, lease, amount, input.FundId, idempotencyKey, input.OccurredAt, now, transactionToken);
                 return new FundEntryReference(entry.Id, entry.Code);
             },
             cancellationToken);
@@ -166,6 +173,7 @@ public sealed class LeaseService(
         long amount,
         long? fundId,
         string idempotencyKey,
+        DateTimeOffset? occurredAt,
         DateTimeOffset now,
         CancellationToken cancellationToken) =>
         leaseFundEntries.RecordAsync(
@@ -173,6 +181,7 @@ public sealed class LeaseService(
             fundId,
             FundEntry.ReceiptCodeSuffix,
             idempotencyKey,
+            occurredAt,
             now,
             (code, fund, origin) => FundEntry.CreateDeposit(code, fund, amount, lease.Id, room.Code, origin),
             cancellationToken);

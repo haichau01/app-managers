@@ -396,6 +396,7 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
       idempotencyKey: expect.any(String) as string,
       amount: 2000000,
       fundId: 32,
+      occurredAt: null,
     })
   })
 
@@ -520,6 +521,37 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     expect(await screen.findByText(/Khách đã trả phòng\. Muốn huỷ thì/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Huỷ hoá đơn' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeInTheDocument()
+  })
+
+  it('thu tiền ghi lùi ngày: gửi đúng giờ, không nhận giờ ở tương lai (quy tắc 14)', async () => {
+    const receiptPath = `${api}/leases/9/rent-receipts`
+    const fetchMock = fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: ok(bill),
+      [`GET ${api}/funds`]: ok([{ ...cash, startDate: '2020-01-01' }]),
+      [`POST ${receiptPath}`]: ok({ id: 5, code: 'KA-PT00001' }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Thu tiền' }))
+    const dialog = screen.getByRole('dialog')
+    const occurredAt = await within(dialog).findByLabelText(/Thời gian/)
+
+    fireEvent.change(occurredAt, { target: { value: '2999-01-01T08:00' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Ghi phiếu thu/ }))
+    expect(within(dialog).getByText('Thời gian không được ở tương lai')).toBeInTheDocument()
+
+    fireEvent.change(occurredAt, { target: { value: '2019-12-31T08:00' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Ghi phiếu thu/ }))
+    expect(within(dialog).getByText(/Không ghi trước ngày bắt đầu của/)).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', receiptPath)).toBeUndefined()
+
+    fireEvent.change(occurredAt, { target: { value: '2020-02-01T08:00' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Ghi phiếu thu/ }))
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'POST', receiptPath)).toMatchObject({
+        occurredAt: '2020-02-01T08:00:00+07:00',
+      })
+    })
   })
 
   it('chia sẻ: điện thoại mở bảng chia sẻ, máy tính chép để dán vào Zalo (PF16)', async () => {

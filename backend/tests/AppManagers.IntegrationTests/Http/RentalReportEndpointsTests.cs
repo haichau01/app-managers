@@ -54,6 +54,28 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
         Assert.Equal(0, Read(await property.GetAsync($"/report?period={ThisMonth}"), "receivedAmount"));
     }
 
+    // 17.5 quy tắc 14, 25: ghi lùi ngày thì tiền tính vào tháng của ngày nhận
+    [Fact]
+    public async Task BackdatedReceiptCountsInTheMonthItWasReceived()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var property = await CreateBilledPropertyAsync(superAdmin);
+        var lastMonth = new DateOnly(_today.Year, _today.Month, 1).AddDays(-1);
+        (await superAdmin.SendAsync(
+            HttpMethod.Put, $"{property.Path}/funds/{property.CashFundId}", new { name = "Tiền mặt", openingBalance = 0, startDate = lastMonth })).EnsureSuccessStatusCode();
+        var receipt = new
+        {
+            idempotencyKey = NewKey(), amount = 1_000_000, fundId = property.CashFundId, occurredAt = VietnamClock.StartOf(lastMonth) + TimeSpan.FromHours(9),
+        };
+
+        var receiptId = await ReadIdAsync(await property.PostAsync($"/leases/{property.LeaseId}/rent-receipts", receipt));
+        Assert.Equal(receiptId, await ReadIdAsync(await property.PostAsync($"/leases/{property.LeaseId}/rent-receipts", receipt)));
+
+        var period = lastMonth.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+        Assert.Equal(1_000_000, Read(await property.GetAsync($"/report?period={period}"), "receivedAmount"));
+        Assert.Equal(0, Read(await property.GetAsync($"/report?period={ThisMonth}"), "receivedAmount"));
+    }
+
     // 17.5 quy tắc 18, 25: trừ cọc là tiền đã thu; trả cọc thừa không phải chi phí
     [Fact]
     public async Task DeductedDepositCountsAsReceivedAndTheRefundIsNotAnExpense()
