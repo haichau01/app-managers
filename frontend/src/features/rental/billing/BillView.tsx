@@ -87,17 +87,6 @@ export function BillView({ bill }: { bill: BillDetail }) {
       </p>
       {!isCancelled && canWrite && (
         <div className="bill-actions">
-          {bill.paidAmount === 0 && !bill.isLeaseEnded && (
-            <button
-              type="button"
-              className="button bill-cancel"
-              onClick={() => {
-                setOpenSheet('CANCEL')
-              }}
-            >
-              Huỷ hoá đơn
-            </button>
-          )}
           <button
             type="button"
             className="button"
@@ -121,6 +110,18 @@ export function BillView({ bill }: { bill: BillDetail }) {
         </div>
       )}
       {!isCancelled && <ShareBill bill={bill} />}
+      {/* Đặt cuối, xa nút Thu tiền để không bấm nhầm (mục 8.3) */}
+      {!isCancelled && canWrite && bill.paidAmount === 0 && !bill.isLeaseEnded && (
+        <button
+          type="button"
+          className="button button-danger bill-cancel"
+          onClick={() => {
+            setOpenSheet('CANCEL')
+          }}
+        >
+          Huỷ hoá đơn
+        </button>
+      )}
       {!isCancelled && canWrite && <CancelHint bill={bill} />}
       {openSheet === 'COLLECT' && (
         <CollectRentSheet

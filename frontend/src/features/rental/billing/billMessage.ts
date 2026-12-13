@@ -3,6 +3,16 @@ import type { BillDetail, Fund } from '../rentalApi'
 import { formatPeriod } from './billingPeriod'
 import { billRowsOf } from './billLines'
 
+/** Số khách cần trả lúc này, gồm cả nợ các tháng trước. */
+export function amountToPayOf(bill: BillDetail): number {
+  return bill.debtAmount + bill.previousDebt
+}
+
+/** Các tài khoản ngân hàng đang dùng để khách chuyển tiền. */
+export function transferAccountsOf(funds: readonly Fund[]): readonly Fund[] {
+  return funds.filter((fund) => fund.kind === 'BANK_ACCOUNT' && fund.isActive && fund.accountNumber)
+}
+
 /**
  * Nội dung hoá đơn gửi khách qua Zalo (PF16): các khoản, số cần trả và tài khoản của khu. Khách khác có thể đọc được tin
  * nhắn nên chỉ ghi phòng, không ghi tên.
@@ -12,10 +22,7 @@ export function billMessageOf(
   propertyName: string,
   funds: readonly Fund[],
 ): string {
-  const amountToPay = bill.debtAmount + bill.previousDebt
-  const accounts = funds.filter(
-    (fund) => fund.kind === 'BANK_ACCOUNT' && fund.isActive && fund.accountNumber,
-  )
+  const amountToPay = amountToPayOf(bill)
 
   return [
     `${propertyName} - Phòng ${bill.roomCode}`,
@@ -28,7 +35,7 @@ export function billMessageOf(
     '',
     amountToPay > 0 ? `CẦN TRẢ: ${formatMoney(amountToPay)}` : 'Đã trả đủ. Cảm ơn bạn!',
     ...(amountToPay > 0
-      ? accounts.map((fund) =>
+      ? transferAccountsOf(funds).map((fund) =>
           ['Chuyển khoản:', fund.bankName ?? fund.name, fund.accountNumber].join(' '),
         )
       : []),

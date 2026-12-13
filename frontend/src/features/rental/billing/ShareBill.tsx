@@ -1,38 +1,60 @@
 import { useMutation } from '@tanstack/react-query'
-import { shareText, type ShareOutcome } from '../../../shared/shareText'
+import { saveDownloadedFile } from '../../../shared/api/saveDownloadedFile'
+import { isTouchScreen } from '../../../shared/isTouchScreen'
+import { shareText } from '../../../shared/shareText'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import type { BillDetail } from '../rentalApi'
 import { useFunds } from '../useRental'
+import { createBillImage } from './billImage'
 import { billMessageOf } from './billMessage'
 
-const outcomeMessages: Readonly<Record<ShareOutcome, string>> = {
-  SHARED: '',
-  COPIED: 'Đã chép nội dung hoá đơn. Mở Zalo rồi dán để gửi.',
-  DISMISSED: '',
-}
-
-/** Gửi hoá đơn cho khách qua Zalo (PF16). Không ghi gì nên khu đang bảo trì vẫn dùng được. */
+/**
+ * Gửi hoá đơn cho khách qua Zalo (PF16): ảnh như hoá đơn giấy, hoặc chữ để khách chép được số tài khoản. Không ghi gì nên
+ * khu đang bảo trì vẫn dùng được.
+ */
 export function ShareBill({ bill }: { bill: BillDetail }) {
   const { property } = usePropertyScope()
   const funds = useFunds(property.id)
-  // Chờ có số tài khoản rồi mới cho bấm: điện thoại chỉ mở bảng chia sẻ ngay lúc bấm, không chờ tải thêm được
+  // Chờ có số tài khoản rồi mới cho bấm: điện thoại chỉ mở bảng chia sẻ ngay sau lúc bấm, không chờ tải thêm được
+  const isReady = funds.data !== undefined
   const share = useMutation({
-    mutationFn: () => shareText(billMessageOf(bill, property.name, funds.data ?? [])),
+    mutationFn: async (format: 'IMAGE' | 'TEXT') => {
+      const accounts = funds.data ?? []
+      if (format === 'TEXT') {
+        const outcome = await shareText(billMessageOf(bill, property.name, accounts))
+        return outcome === 'COPIED' ? 'Đã chép nội dung hoá đơn. Mở Zalo rồi dán để gửi.' : ''
+      }
+      const blob = await createBillImage(bill, property.name, accounts)
+      await saveDownloadedFile({ blob, fileName: `HoaDon_${bill.code}.png` })
+      return isTouchScreen() ? '' : 'Đã tải ảnh hoá đơn về máy. Mở Zalo rồi gửi ảnh đó.'
+    },
   })
 
   return (
     <div className="bill-share">
-      <button
-        type="button"
-        className="button full-width"
-        disabled={funds.data === undefined}
-        onClick={() => {
-          share.mutate()
-        }}
-      >
-        Chia sẻ hoá đơn
-      </button>
-      {funds.isError && funds.data === undefined && (
+      <div className="bill-actions">
+        <button
+          type="button"
+          className="button"
+          disabled={!isReady || share.isPending}
+          onClick={() => {
+            share.mutate('IMAGE')
+          }}
+        >
+          Chia sẻ ảnh hoá đơn
+        </button>
+        <button
+          type="button"
+          className="button"
+          disabled={!isReady || share.isPending}
+          onClick={() => {
+            share.mutate('TEXT')
+          }}
+        >
+          Gửi bằng chữ
+        </button>
+      </div>
+      {funds.isError && !isReady && (
         <p className="form-error" role="alert">
           Chưa tải được số tài khoản nên chưa chia sẻ được.{' '}
           <button
@@ -48,11 +70,13 @@ export function ShareBill({ bill }: { bill: BillDetail }) {
       )}
       {share.isError && (
         <p className="form-error" role="alert">
-          Máy không cho chép nội dung. Thử lại bằng điện thoại.
+          {share.variables === 'IMAGE'
+            ? 'Máy không tạo được ảnh. Bấm Gửi bằng chữ.'
+            : 'Máy không cho chép nội dung. Thử lại bằng điện thoại.'}
         </p>
       )}
       <p className="form-success" role="status">
-        {share.data && outcomeMessages[share.data]}
+        {share.data}
       </p>
     </div>
   )

@@ -9,8 +9,15 @@ import {
 } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
 import type { BillDetail, BillLine } from '../rentalApi'
+import { createBillImage, wrapText } from './billImage'
 import { billRowsOf } from './billLines'
 import { shiftPeriod } from './billingPeriod'
+
+// jsdom không có canvas: hình vẽ kiểm tra bằng mắt trên trình duyệt thật
+vi.mock('./billImage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./billImage')>()),
+  createBillImage: vi.fn(() => Promise.resolve(new Blob(['ảnh'], { type: 'image/png' }))),
+}))
 
 const api = '/api/rental/properties/1'
 const page = '/rental/properties/1'
@@ -554,7 +561,45 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     })
   })
 
-  it('chia sẻ: điện thoại mở bảng chia sẻ, máy tính chép để dán vào Zalo (PF16)', async () => {
+  it('chia sẻ ảnh: điện thoại gửi file ảnh, lỗi thì chỉ sang gửi bằng chữ (PF16)', async () => {
+    const share = vi.fn<(data: ShareData) => Promise<void>>(() => Promise.resolve())
+    Object.assign(navigator, { share, canShare: () => true })
+    vi.stubGlobal('matchMedia', (query: string) =>
+      Object.assign(new EventTarget(), { matches: query === '(pointer: coarse)' }),
+    )
+    fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: ok(bill),
+      [`GET ${api}/funds`]: ok([cash]),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    const button = await screen.findByRole('button', { name: 'Chia sẻ ảnh hoá đơn' })
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
+    fireEvent.click(button)
+
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledOnce()
+    })
+    const [file] = share.mock.calls[0]?.[0].files ?? []
+    expect([file?.name, file?.type]).toEqual(['HoaDon_KA-HD00012.png', 'image/png'])
+
+    vi.mocked(createBillImage).mockRejectedValueOnce(new Error('Không có canvas'))
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
+    fireEvent.click(button)
+    expect(await screen.findByText(/Máy không tạo được ảnh/)).toBeInTheDocument()
+  })
+
+  it('chữ trên ảnh xuống dòng giữa hai từ, từ quá dài thì đứng riêng một dòng', () => {
+    const fits = (line: string) => line.length <= 8
+    expect(wrapText('Wifi 50.000 · Rác', fits)).toEqual(['Wifi', '50.000 ·', 'Rác'])
+    expect(wrapText('a bbbbbbbbbb c', fits)).toEqual(['a', 'bbbbbbbbbb', 'c'])
+  })
+
+  it('gửi bằng chữ: điện thoại mở bảng chia sẻ, máy tính chép để dán vào Zalo (PF16)', async () => {
     const share = vi.fn(() => Promise.resolve())
     const writeText = vi.fn(() => Promise.resolve())
     Object.assign(navigator, { share, clipboard: { writeText } })
@@ -581,7 +626,7 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     })
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/bills/71')
 
-    const button = await screen.findByRole('button', { name: 'Chia sẻ hoá đơn' })
+    const button = await screen.findByRole('button', { name: 'Gửi bằng chữ' })
     await waitFor(() => {
       expect(button).toBeEnabled()
     })
@@ -608,6 +653,9 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     expect(writeText).not.toHaveBeenCalled()
 
     isPhone.mockReturnValue(false)
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
     fireEvent.click(button)
 
     expect(await screen.findByText(/Đã chép nội dung hoá đơn/)).toBeInTheDocument()
