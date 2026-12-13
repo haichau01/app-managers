@@ -9,6 +9,7 @@ public static class BillingErrors
     public const string MeterReadingDecreasedCode = "METER_READING_DECREASED";
     public const string MeterReadingLockedCode = "METER_READING_LOCKED";
     public const string LeaseAlreadyBilledCode = "LEASE_ALREADY_BILLED";
+    public const string BillChangedCode = "BILL_CHANGED";
     public const string BillNotFoundCode = "BILL_NOT_FOUND";
     public const string AlreadyCancelledCode = "BILL_ALREADY_CANCELLED";
     public const string InvalidAdjustmentCode = "INVALID_BILL_ADJUSTMENT";
@@ -33,7 +34,10 @@ public static class BillingErrors
         new(
             BusinessRuleKind.Conflict,
             MeterReadingLockedCode,
-            $"Phòng {roomCode} đã có hoá đơn kỳ này hoặc đã chốt kỳ sau, không đổi chỉ số được. Muốn sửa thì huỷ hoá đơn trước.");
+            $"Phòng {roomCode} đã có hoá đơn kỳ này hoặc kỳ sau, không đổi chỉ số được. Muốn sửa thì huỷ hoá đơn trước.");
+
+    public static BusinessRuleException BillChanged() =>
+        new(BusinessRuleKind.Conflict, BillChangedCode, "Hoá đơn vừa được sửa ở máy khác. Đóng bảng này, xem lại hoá đơn rồi sửa lại.");
 
     public static BusinessRuleException LeaseAlreadyBilled() =>
         new(

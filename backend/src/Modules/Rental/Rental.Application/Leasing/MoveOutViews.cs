@@ -8,10 +8,12 @@ public record MoveOutInput(
     DateOnly? MoveOutDate, MeterView? Electricity, MeterView? Water, IReadOnlyList<BillAdjustmentInput>? Adjustments);
 
 /// <param name="RefundAmount">Tiền trả lại khách mà người dùng đang thấy; khác số máy chủ tính thì từ chối để xem lại.</param>
+/// <param name="RemainingDebt">Khách còn nợ mà người dùng đang thấy; kiểm tra như <paramref name="RefundAmount"/>.</param>
 /// <param name="RefundFundId">Quỹ chi trả cọc; bỏ trống được khi không trả lại đồng nào.</param>
 public sealed record NewMoveOutInput(
     string? IdempotencyKey,
     long? RefundAmount,
+    long? RemainingDebt,
     long? RefundFundId,
     DateOnly? MoveOutDate,
     MeterView? Electricity,

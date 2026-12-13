@@ -26,10 +26,10 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
     public async Task<IReadOnlyList<MeterReading>> ListReadingsAsync(IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken) =>
         await dbContext.Set<MeterReading>().Where(reading => leaseIds.Contains(reading.LeaseId)).ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Bill>> ListActiveBillsAsync(
+    public async Task<IReadOnlyList<Bill>> ListActiveBillsFromAsync(
         IReadOnlyCollection<long> leaseIds, BillingPeriod period, CancellationToken cancellationToken) =>
         await dbContext.Set<Bill>()
-            .Where(bill => leaseIds.Contains(bill.LeaseId) && bill.Period == period.FirstDay && bill.Status == BillStatus.Active)
+            .Where(bill => leaseIds.Contains(bill.LeaseId) && bill.Period >= period.FirstDay && bill.Status == BillStatus.Active)
             .ToListAsync(cancellationToken);
 
     public async Task<ILookup<long, ServiceFee>> ListActiveServiceFeesAsync(
@@ -59,7 +59,7 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
             return null;
         }
 
-        await dbContext.Entry(row.Bill).Collection(bill => bill.Lines).LoadAsync(cancellationToken);
+        await LoadLinesAsync(row.Bill, cancellationToken);
         return (row.Bill, row.Code);
     }
 
@@ -73,6 +73,9 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
             .SingleOrDefaultAsync(cancellationToken);
         return row is null ? null : (row.Bill, row.Reading);
     }
+
+    public Task LoadLinesAsync(Bill bill, CancellationToken cancellationToken) =>
+        dbContext.Entry(bill).Collection(loaded => loaded.Lines).LoadAsync(cancellationToken);
 
     public Task<DateOnly?> FindLatestBilledMonthAsync(long leaseId, CancellationToken cancellationToken) =>
         dbContext.Set<Bill>()

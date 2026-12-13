@@ -31,6 +31,9 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
                     .Where(bill => bill.LeaseId == lease.Id && bill.Period == period.FirstDay && bill.Status == BillStatus.Active)
                     .Select(bill => (long?)bill.Id)
                     .SingleOrDefault(),
+                // Như BillService: số của kỳ này là số cũ của kỳ sau
+                IsLocked = dbContext.Set<Bill>()
+                    .Any(bill => bill.LeaseId == lease.Id && bill.Period >= period.FirstDay && bill.Status == BillStatus.Active),
             })
             .ToListAsync(cancellationToken);
         var leaseIds = rows.Select(row => row.Id).ToList();
@@ -54,7 +57,7 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
                     new PreviousReadingView(previous.ReadOn, previous.ElectricityReading, previous.WaterReading),
                     current is null ? null : CurrentReadingView.Of(current),
                     row.BillId,
-                    IsLocked: row.BillId is not null || readingsOfLease.Any(reading => reading.Period > period.FirstDay));
+                    row.IsLocked);
             }),
         ];
     }

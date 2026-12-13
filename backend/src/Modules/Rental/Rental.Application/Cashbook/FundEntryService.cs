@@ -27,6 +27,9 @@ public sealed class FundEntryService(
     private const int DefaultPageSize = 50;
     private const int MaxPageSize = 100;
 
+    // Trang × số dòng không vượt int
+    private const int MaxPage = 1_000_000;
+
     public async Task<FundEntryPage> ListAsync(long propertyId, FundEntryFilter filter, CancellationToken cancellationToken)
     {
         await access.EnsureCanReadAsync(propertyId, cancellationToken);
@@ -37,7 +40,7 @@ public sealed class FundEntryService(
             to,
             filter.FundId,
             filter.Kind,
-            Math.Max(filter.Page ?? 1, 1),
+            Math.Clamp(filter.Page ?? 1, 1, MaxPage),
             Math.Clamp(filter.PageSize ?? DefaultPageSize, 1, MaxPageSize));
         return await queries.ListEntriesAsync(query, cancellationToken);
     }

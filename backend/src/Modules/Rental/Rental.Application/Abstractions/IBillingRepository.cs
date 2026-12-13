@@ -14,8 +14,8 @@ public interface IBillingRepository
     /// <summary>Mọi lần chốt của các hợp đồng.</summary>
     Task<IReadOnlyList<MeterReading>> ListReadingsAsync(IReadOnlyCollection<long> leaseIds, CancellationToken cancellationToken);
 
-    /// <summary>Hoá đơn chưa huỷ của kỳ.</summary>
-    Task<IReadOnlyList<Bill>> ListActiveBillsAsync(
+    /// <summary>Hoá đơn chưa huỷ từ kỳ này trở đi.</summary>
+    Task<IReadOnlyList<Bill>> ListActiveBillsFromAsync(
         IReadOnlyCollection<long> leaseIds, BillingPeriod period, CancellationToken cancellationToken);
 
     /// <summary>Phí khu còn dùng, theo từng hợp đồng áp dụng. Phí đã ngừng dùng thì không tính vào hoá đơn mới.</summary>
@@ -26,6 +26,8 @@ public interface IBillingRepository
 
     /// <summary>Hoá đơn cuối chưa huỷ của hợp đồng và lần chốt lúc trả phòng; null khi hợp đồng chưa trả phòng.</summary>
     Task<(Bill Bill, MeterReading Reading)?> FindFinalBillAsync(long leaseId, CancellationToken cancellationToken);
+
+    Task LoadLinesAsync(Bill bill, CancellationToken cancellationToken);
 
     /// <summary>Kỳ mới nhất đã có hoá đơn chưa huỷ, là ngày đầu tháng.</summary>
     Task<DateOnly?> FindLatestBilledMonthAsync(long leaseId, CancellationToken cancellationToken);

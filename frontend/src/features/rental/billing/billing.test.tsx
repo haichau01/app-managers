@@ -328,6 +328,7 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
     expect(sentBody(fetchMock, 'PUT', `${api}/bills/71/adjustments`)).toEqual({
+      totalAmount: 3187500,
       adjustments: [{ kind: 'ADDITION', description: 'Sửa khoá', amount: 200000 }],
     })
   })

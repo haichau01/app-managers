@@ -64,15 +64,16 @@ public sealed class BillService(
                 }
 
                 var readings = (await billing.ListReadingsAsync(leaseIds, transactionToken)).ToLookup(reading => reading.LeaseId);
-                var bills = (await billing.ListActiveBillsAsync(leaseIds, period, transactionToken)).ToDictionary(bill => bill.LeaseId);
+                var billsFromPeriod = await billing.ListActiveBillsFromAsync(leaseIds, period, transactionToken);
+                var bills = billsFromPeriod.Where(bill => bill.Period == period.FirstDay).ToDictionary(bill => bill.LeaseId);
+                var lockedLeaseIds = billsFromPeriod.Select(bill => bill.LeaseId).ToHashSet();
                 var now = timeProvider.GetUtcNow();
                 var unbilled = new List<(Lease Lease, MonthlyReading Reading)>();
                 foreach (var row in leases)
                 {
-                    var isBilled = bills.ContainsKey(row.Lease.Id);
                     var readingsOfLease = readings[row.Lease.Id].ToList();
-                    var current = Record(property, row.Lease, row.RoomCode, period, readingsOfLease, inputs[row.Lease.Id].First(), isBilled, now);
-                    if (!isBilled)
+                    var current = Record(property, row.Lease, row.RoomCode, period, readingsOfLease, inputs[row.Lease.Id].First(), lockedLeaseIds, now);
+                    if (!bills.ContainsKey(row.Lease.Id))
                     {
                         var previous = MonthlyReading.PreviousOf(period, readingsOfLease);
                         unbilled.Add((row.Lease, new MonthlyReading(period, row.RoomCode, previous, current)));
@@ -107,6 +108,12 @@ public sealed class BillService(
                 var after = BillValues.Of(bill, roomCode);
                 if (before != after)
                 {
+                    // Lưu là thay cả danh sách: không ghi đè khoản máy khác vừa thêm. Gửi lại đúng danh sách đã lưu thì không tới đây
+                    if (input.TotalAmount != before.TotalAmount)
+                    {
+                        throw BillingErrors.BillChanged();
+                    }
+
                     auditLogger.Log(propertyId, RentalAudit.UpdateBill, RentalAudit.BillsTable, billId, before, after);
                 }
             },
@@ -143,7 +150,7 @@ public sealed class BillService(
         BillingPeriod period,
         IEnumerable<MeterReading> readingsOfLease,
         LeaseReadingInput input,
-        bool isBilled,
+        HashSet<long> lockedLeaseIds,
         DateTimeOffset now)
     {
         var electricity = (input.Electricity ?? throw LeasingErrors.InvalidMeterReading()).ToInput();
@@ -154,8 +161,8 @@ public sealed class BillService(
             return recorded;
         }
 
-        // Số của kỳ này là số cũ của kỳ sau, nên đã chốt kỳ sau thì không đổi được nữa
-        if (isBilled || readingsOfLease.Any(reading => reading.Period > period.FirstDay))
+        // Số của kỳ này là số cũ của kỳ sau, nên kỳ sau đã có hoá đơn thì không đổi được; huỷ hoá đơn đó thì đổi được (17.5 quy tắc 15)
+        if (lockedLeaseIds.Contains(lease.Id))
         {
             throw BillingErrors.MeterReadingLocked(roomCode);
         }

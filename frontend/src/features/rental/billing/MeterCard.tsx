@@ -13,7 +13,7 @@ import { usageLabel, type RowStatus } from './meterSheet'
 const statusTags: Readonly<Record<RowStatus, { readonly tone: TagTone; readonly label: string }>> =
   {
     BILLED: { tone: 'ok', label: 'Đã có hoá đơn' },
-    CLOSED: { tone: 'idle', label: 'Đã chốt tháng sau' },
+    CLOSED: { tone: 'idle', label: 'Đã có hoá đơn tháng sau' },
     EMPTY: { tone: 'idle', label: 'Chưa nhập' },
     WRONG: { tone: 'idle', label: 'Đang nhập' },
     READY: { tone: 'ok', label: 'Đã nhập' },

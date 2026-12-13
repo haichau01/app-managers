@@ -40,9 +40,26 @@ public sealed class LeaseService(
                 var terms = input.ToTerms();
                 if (await leasing.FindLeaseByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
                 {
+                    var moveIn = await leasing.GetMoveInReadingAsync(recorded.Id, transactionToken);
+                    var fees = await leasing.ListLeaseServiceFeesAsync(recorded.Id, transactionToken);
+                    var deposit = await cashbook.FindByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken);
                     IdempotencyCheck.EnsureSameContent(
-                        (roomId, input.MainTenantId, terms),
-                        (recorded.RoomId, (long?)recorded.MainTenantId, TermsOf(recorded)),
+                        (
+                            roomId,
+                            input.MainTenantId,
+                            terms,
+                            JoinIds(input.ServiceFeeIds ?? []),
+                            input.ElectricityReading,
+                            moveIn.WaterReading is null ? null : input.WaterReading,
+                            terms.DepositAmount > 0 ? input.DepositFundId : null),
+                        (
+                            recorded.RoomId,
+                            (long?)recorded.MainTenantId,
+                            TermsOf(recorded),
+                            JoinIds(fees.Select(fee => fee.ServiceFeeId)),
+                            (decimal?)moveIn.ElectricityReading,
+                            moveIn.WaterReading,
+                            deposit?.FundId),
                         recorded.Id,
                         $"hợp đồng phòng {room.Code}");
                     return recorded.Id;
@@ -195,6 +212,8 @@ public sealed class LeaseService(
     }
 
     private static string JoinNames(IEnumerable<ServiceFee> fees) => string.Join(", ", fees.Select(fee => fee.Name));
+
+    private static string JoinIds(IEnumerable<long> ids) => string.Join(",", ids.Distinct().Order());
 
     private async Task<Tenant?> FindTenantAsync(long propertyId, long? tenantId, CancellationToken cancellationToken) =>
         tenantId is { } id ? await leasing.FindTenantAsync(propertyId, id, cancellationToken) : null;

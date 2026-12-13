@@ -21,6 +21,7 @@ public sealed class MoveOutService(
     RentalAccess access,
     ILeasingRepository leasing,
     IBillingRepository billing,
+    ICashbookRepository cashbook,
     LeaseFundEntryRecorder leaseFundEntries,
     ICodeGenerator codeGenerator,
     ICurrentUser currentUser,
@@ -65,7 +66,7 @@ public sealed class MoveOutService(
                 EnsureNotEnded(lease);
                 var now = timeProvider.GetUtcNow();
                 var draft = await DraftAsync(property, lease, room, input, now, transactionToken);
-                if (input.RefundAmount != draft.Settlement.Refund)
+                if (input.RefundAmount != draft.Settlement.Refund || input.RemainingDebt != draft.Settlement.RemainingDebt)
                 {
                     throw LeasingErrors.MoveOutAmountChanged();
                 }
@@ -146,16 +147,28 @@ public sealed class MoveOutService(
         }
     }
 
-    private async Task<BillReference> FindRecordedAsync(Property property, Lease lease, MoveOutInput input, CancellationToken cancellationToken)
+    private async Task<BillReference> FindRecordedAsync(Property property, Lease lease, NewMoveOutInput input, CancellationToken cancellationToken)
     {
         var (bill, reading) = await billing.FindFinalBillAsync(lease.Id, cancellationToken) ?? throw LeasingErrors.MoveOutAlreadyCancelled();
+
+        // Trả phòng không trả lại đồng nào thì không có phiếu chi
+        var refund = await cashbook.FindByIdempotencyKeyAsync(property.Id, lease.MoveOutKey!, cancellationToken);
+        await billing.LoadLinesAsync(bill, cancellationToken);
         IdempotencyCheck.EnsureSameContent(
-            (input.MoveOutDate, reading.HasSameNumbers(property.WaterPricing, ElectricityOf(input), WaterOf(input))),
-            (lease.MoveOutDate, true),
+            (
+                input.MoveOutDate,
+                reading.HasSameNumbers(property.WaterPricing, ElectricityOf(input), WaterOf(input)),
+                input.RefundAmount,
+                input.RefundAmount > 0 ? input.RefundFundId : null,
+                JoinAdjustments((input.Adjustments ?? []).Select(row => row.ToAdjustment()).Select(row => (row.Kind, row.Description, row.Amount)))),
+            (lease.MoveOutDate, true, (long?)(refund?.Amount ?? 0), refund?.FundId, JoinAdjustments(bill.Adjustments.Select(line => (line.Kind, line.Description, line.LineAmount)))),
             bill.Id,
             bill.Code);
         return new BillReference(bill.Id, bill.Code);
     }
+
+    private static string JoinAdjustments(IEnumerable<(BillLineKind Kind, string Description, long Amount)> adjustments) =>
+        string.Join("\n", adjustments.Order());
 
     private async Task<MoveOutDraft> DraftAsync(
         Property property, Lease lease, Room room, MoveOutInput input, DateTimeOffset now, CancellationToken cancellationToken)

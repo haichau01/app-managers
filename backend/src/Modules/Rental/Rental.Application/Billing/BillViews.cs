@@ -48,7 +48,8 @@ public sealed record LeaseReadingInput(long LeaseId, MeterView? Electricity, Met
 public sealed record BillReference(long Id, string Code);
 
 /// <param name="Adjustments">Toàn bộ khoản cộng, khoản trừ của hoá đơn; khoản không có trong danh sách thì bị bỏ.</param>
-public sealed record BillAdjustmentsInput(IReadOnlyList<BillAdjustmentInput>? Adjustments);
+/// <param name="TotalAmount">Tổng hoá đơn mà người dùng đang thấy; khác số đang lưu thì từ chối để xem lại.</param>
+public sealed record BillAdjustmentsInput(long? TotalAmount, IReadOnlyList<BillAdjustmentInput>? Adjustments);
 
 /// <param name="Kind">ADDITION hoặc DEDUCTION.</param>
 public sealed record BillAdjustmentInput(string? Kind, string? Description, long? Amount)

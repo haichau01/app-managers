@@ -56,8 +56,19 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
         var tenant = Assert.Single((await manager.GetJsonAsync($"{setup.Path}/tenants")).EnumerateArray());
         Assert.Equal("104", tenant.GetProperty("currentRoomCode").GetString());
 
-        await AssertErrorAsync(
-            await CreateLeaseAsync(manager, setup, body with { Rent = 1 }), HttpStatusCode.Conflict, IdempotencyCheck.KeyReusedCode);
+        LeaseBody[] changedBodies =
+        [
+            body with { Rent = 1 },
+            body with { ElectricityReading = "2100" },
+            body with { WaterReading = "51" },
+            body with { ServiceFeeIds = [] },
+            body with { DepositFundId = body.DepositFundId + 1 },
+        ];
+        foreach (var changed in changedBodies)
+        {
+            await AssertErrorAsync(await CreateLeaseAsync(manager, setup, changed), HttpStatusCode.Conflict, IdempotencyCheck.KeyReusedCode);
+        }
+
         await AssertErrorAsync(
             await CreateLeaseAsync(manager, setup, body with { IdempotencyKey = NewKey() }), HttpStatusCode.Conflict, "ROOM_NOT_VACANT");
     }

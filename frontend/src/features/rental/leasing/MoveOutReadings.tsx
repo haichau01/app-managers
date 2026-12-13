@@ -44,9 +44,20 @@ export function MoveOutReadings({
   if (row.billId !== null) {
     return (
       <p className="rental-warning" role="status">
-        Tháng {formatPeriod(sheet.period)} đã có hoá đơn nên chưa trả phòng được.{' '}
-        <Link to={rentalPaths.bill(property.id, row.billId)}>Mở hoá đơn</Link> để huỷ trước, rồi
-        quay lại đây làm hoá đơn cuối.
+        Tháng {formatPeriod(sheet.period)} đã có hoá đơn nên chưa trả phòng được. Huỷ hoá đơn đó
+        trước, rồi quay lại đây làm hoá đơn cuối.{' '}
+        <Link className="room-link" to={rentalPaths.bill(property.id, row.billId)}>
+          Mở hoá đơn
+        </Link>
+      </p>
+    )
+  }
+
+  if (row.isLocked) {
+    return (
+      <p className="rental-warning" role="status">
+        Phòng đã có hoá đơn của tháng sau tháng {formatPeriod(sheet.period)} nên chưa trả phòng vào
+        ngày này được. Huỷ hoá đơn đó trước, hoặc chọn ngày trả khác.
       </p>
     )
   }

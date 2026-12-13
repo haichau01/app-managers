@@ -133,6 +133,10 @@ function type(label: RegExp | string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
+function confirm() {
+  fireEvent.click(screen.getByRole('button', { name: 'Đồng ý trả phòng' }))
+}
+
 async function typeFinalReadings() {
   await screen.findByLabelText('Số mới điện phòng 103')
   type('Số mới điện phòng 103', '1.420')
@@ -173,6 +177,11 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
       expect(submit).toBeEnabled()
     })
     fireEvent.click(submit)
+    expect(
+      screen.getByText(/Trả phòng 103, chi lại 715.323đ từ Vietcombank Khu A\?/),
+    ).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', moveOutApi)).toBeUndefined()
+    confirm()
 
     expect(
       await screen.findByText('Đã trả phòng 103. Hoá đơn cuối KA-HD00020.'),
@@ -184,6 +193,7 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
       adjustments,
       idempotencyKey: expect.any(String) as string,
       refundAmount: 715323,
+      remainingDebt: 0,
       refundFundId: 32,
     })
   })
@@ -226,9 +236,11 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
       expect(submit).toBeEnabled()
     })
     fireEvent.click(submit)
+    confirm()
     await waitFor(() => {
       expect(sentBody(fetchMock, 'POST', moveOutApi)).toMatchObject({
         refundAmount: 0,
+        remainingDebt: 284677,
         refundFundId: null,
       })
     })
@@ -251,6 +263,7 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
       expect(submit).toBeEnabled()
     })
     fireEvent.click(submit)
+    confirm()
 
     expect(await screen.findByText(/Số tiền quyết toán vừa thay đổi/)).toBeInTheDocument()
     expect(

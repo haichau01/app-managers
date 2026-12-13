@@ -163,7 +163,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_BILLING_PERIOD: 'Chọn tháng làm hoá đơn, không chọn tháng ở tương lai',
   METER_READING_DECREASED: 'Có phòng số mới nhỏ hơn số cũ. Sửa lại số, hoặc ghi thay đồng hồ',
   METER_READING_LOCKED:
-    'Có phòng đã có hoá đơn tháng này hoặc đã chốt tháng sau, không đổi chỉ số được. Xem lại bảng rồi lưu lại',
+    'Có phòng đã có hoá đơn tháng này hoặc tháng sau, không đổi chỉ số được. Muốn sửa thì huỷ hoá đơn đó trước',
+  BILL_CHANGED: 'Hoá đơn vừa được sửa ở máy khác. Đóng bảng này, xem lại hoá đơn rồi sửa lại',
   LEASE_ALREADY_BILLED:
     'Hợp đồng đã có hoá đơn, không đổi được ngày vào và chỉ số lúc vào. Muốn sửa thì huỷ hoá đơn trước',
   BILL_NOT_FOUND: 'Không tìm thấy hoá đơn này',

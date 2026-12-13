@@ -84,7 +84,10 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         await CreateNovemberBillAsync(stay);
         const long RemainingDebt = 2_420_000 + FinalBillTotal - 2_500_000;
 
-        var finalBillId = await ReadIdAsync(await stay.MoveOutAsync(MoveOutBody(refundAmount: 0)));
+        // Giá vừa đổi ở máy khác thì số nợ đang thấy không còn đúng
+        await AssertErrorAsync(
+            await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: RemainingDebt - 1)), HttpStatusCode.Conflict, "MOVE_OUT_AMOUNT_CHANGED");
+        var finalBillId = await ReadIdAsync(await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: RemainingDebt)));
 
         Assert.Equal(2_500_000, await stay.CashBalanceAsync());
         Assert.Equal(RemainingDebt, Read((await stay.GetRoomAsync()).GetProperty("pastLeases")[0], "debtAmount"));
@@ -132,12 +135,59 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         (await stay.MoveOutAsync(MoveOutBody(Refund, stay.CashFundId))).EnsureSuccessStatusCode();
     }
 
+    // Mất phản hồi rồi sửa form và bấm lại: không báo thành công khi nội dung đã ghi khác với form
+    [Fact]
+    public async Task SameKeyWithAnotherFundOrAdjustmentIsRefused()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin);
+        await CreateNovemberBillAsync(stay);
+        await PayNovemberAsync(stay);
+        var accountId = await ReadIdAsync(await stay.PostAsync(
+            "/funds", new { name = "Vietcombank", bankName = "Vietcombank", accountNumber = "0123456789", openingBalance = 0 }));
+        const long Refund = 2_500_000 - FinalBillTotal;
+        var key = NewKey();
+        await ReadIdAsync(await stay.MoveOutAsync(Body(stay.CashFundId, "Hỏng khoá cửa")));
+
+        await ReadIdAsync(await stay.MoveOutAsync(Body(stay.CashFundId, "Hỏng khoá cửa")));
+        await AssertErrorAsync(await stay.MoveOutAsync(Body(accountId, "Hỏng khoá cửa")), HttpStatusCode.Conflict, "IDEMPOTENCY_KEY_REUSED");
+        await AssertErrorAsync(await stay.MoveOutAsync(Body(stay.CashFundId, "Vỡ kính")), HttpStatusCode.Conflict, "IDEMPOTENCY_KEY_REUSED");
+
+        object Body(long fundId, string damage) => new
+        {
+            idempotencyKey = key,
+            refundAmount = Refund,
+            remainingDebt = 0,
+            refundFundId = fundId,
+            moveOutDate = MoveOutDate,
+            electricity = new { reading = "1370" },
+            water = new { reading = "92" },
+            adjustments = new[] { new { kind = "ADDITION", description = damage, amount = 200_000 } },
+        };
+    }
+
+    // Hai việc đều đúng khi đứng một mình; làm cùng lúc thì việc sau phải thấy số nợ mới
+    [Fact]
+    public async Task CollectingRentWhileMovingOutRecordsOnlyOne()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin);
+        await CreateNovemberBillAsync(stay);
+
+        var responses = await Task.WhenAll(
+            stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: 2_420_000 + FinalBillTotal - 2_500_000)),
+            stay.PostAsync($"/leases/{stay.LeaseId}/rent-receipts", new { idempotencyKey = NewKey(), amount = 2_420_000, fundId = stay.CashFundId }));
+
+        Assert.Single(responses, response => response.IsSuccessStatusCode);
+        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Conflict);
+    }
+
     [Fact]
     public async Task MoveOutCannotBeCancelledAfterTheRoomIsLetAgain()
     {
         using var superAdmin = await _app.SignInSuperAdminAsync();
         var stay = await StartStayAsync(superAdmin, deposit: 0);
-        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0))).EnsureSuccessStatusCode();
+        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: FinalBillTotal))).EnsureSuccessStatusCode();
 
         await stay.LeaseAsync(MoveOutDate, deposit: 0);
 
@@ -193,7 +243,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
 
         await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Delete, deletePath), HttpStatusCode.Conflict, "TENANT_IN_ROOM");
         await CreateNovemberBillAsync(stay);
-        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0))).EnsureSuccessStatusCode();
+        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: 2_420_000 + FinalBillTotal - 2_500_000))).EnsureSuccessStatusCode();
 
         Assert.Equal(HttpStatusCode.Forbidden, (await manager.SendAsync(HttpMethod.Delete, deletePath)).StatusCode);
         (await superAdmin.GetAsync(photoPath)).EnsureSuccessStatusCode();
@@ -207,10 +257,12 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
 
     private static string NewKey() => Guid.NewGuid().ToString();
 
-    private static object MoveOutBody(long? refundAmount = null, long? refundFundId = null, string date = MoveOutDate, string electricity = "1370") => new
+    private static object MoveOutBody(
+        long? refundAmount = null, long? refundFundId = null, long remainingDebt = 0, string date = MoveOutDate, string electricity = "1370") => new
     {
         idempotencyKey = NewKey(),
         refundAmount,
+        remainingDebt,
         refundFundId,
         moveOutDate = date,
         electricity = new { reading = electricity },

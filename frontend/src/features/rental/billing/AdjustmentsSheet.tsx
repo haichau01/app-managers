@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { ApiError } from '../../../shared/api/ApiError'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { usePropertyScope } from '../properties/usePropertyScope'
@@ -29,10 +30,16 @@ export function AdjustmentsSheet({ bill, onClose }: { bill: BillDetail; onClose:
 
   const save = useMutation({
     mutationFn: (adjustments: readonly BillAdjustmentInput[]) =>
-      rentalApi.setBillAdjustments(property.id, bill.id, adjustments),
+      rentalApi.setBillAdjustments(property.id, bill.id, bill.totalAmount, adjustments),
     onSuccess: async () => {
       await refresh()
       onClose()
+    },
+    onError: async (error) => {
+      // Máy khác vừa sửa: đóng bảng là thấy hoá đơn mới
+      if (error instanceof ApiError && error.code === 'BILL_CHANGED') {
+        await refresh()
+      }
     },
   })
 

@@ -71,6 +71,7 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
             water = new { reading = "91.5" },
             adjustments = Array.Empty<object>(),
             refundAmount = 1_500_000 - FinalBillTotal,
+            remainingDebt = 0,
             refundFundId = property.CashFundId,
         })).EnsureSuccessStatusCode();
 
@@ -191,6 +192,7 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
         property = property with { BillId = Read(bills.RootElement[0], "id") };
         (await client.SendAsync(HttpMethod.Put, $"{path}/bills/{property.BillId}/adjustments", new
         {
+            totalAmount = Read(await client.GetJsonAsync($"{path}/bills/{property.BillId}"), "totalAmount"),
             adjustments = new[]
             {
                 new { kind = "ADDITION", description = "Bồi thường", amount = 200_000 },

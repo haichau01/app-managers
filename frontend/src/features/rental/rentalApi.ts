@@ -356,6 +356,8 @@ export interface NewMoveOut extends MoveOutInput {
   readonly idempotencyKey: string
   /** Số tiền trả lại khách đang hiện trên màn; máy chủ từ chối nếu đã khác. */
   readonly refundAmount: number
+  /** Khách còn nợ đang hiện trên màn; kiểm tra như `refundAmount`. */
+  readonly remainingDebt: number
   /** null khi không trả lại đồng nào. */
   readonly refundFundId: number | null
 }
@@ -688,13 +690,20 @@ export const rentalApi = {
     return httpClient.get<BillDetail>(path, signal)
   },
 
-  /** @param adjustments Toàn bộ khoản cộng, khoản trừ; khoản không có trong danh sách thì bị bỏ. */
+  /**
+   * @param totalAmount Tổng hoá đơn đang hiện trên màn; máy chủ từ chối nếu đã khác.
+   * @param adjustments Toàn bộ khoản cộng, khoản trừ; khoản không có trong danh sách thì bị bỏ.
+   */
   async setBillAdjustments(
     propertyId: number,
     billId: number,
+    totalAmount: number,
     adjustments: readonly BillAdjustmentInput[],
   ): Promise<void> {
-    await httpClient.put<undefined>(`${billPath(propertyId, billId)}/adjustments`, { adjustments })
+    await httpClient.put<undefined>(`${billPath(propertyId, billId)}/adjustments`, {
+      totalAmount,
+      adjustments,
+    })
   },
 
   async cancelBill(propertyId: number, billId: number, reason: string): Promise<void> {

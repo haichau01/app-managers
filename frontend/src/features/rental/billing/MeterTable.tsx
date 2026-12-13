@@ -94,7 +94,7 @@ function MeterTableRow(props: MeterRowProps) {
         </td>
         <td>
           <BillLink row={row} />
-          {state.status === 'CLOSED' && <span className="note">Đã chốt tháng sau</span>}
+          {state.status === 'CLOSED' && <span className="note">Đã có hoá đơn tháng sau</span>}
         </td>
       </tr>
       {hasDetails && (

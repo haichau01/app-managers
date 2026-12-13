@@ -4,10 +4,13 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
+import { ConfirmPanel } from '../../../shared/ConfirmPanel'
 import { RequiredField } from '../../../shared/form/RequiredField'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -76,7 +79,9 @@ export function MoveOutPage() {
           data.room.currentLease === null ? (
             <p>
               Phòng này không có hợp đồng nào đang hiệu lực.{' '}
-              <Link to={rentalPaths.room(property.id, data.room.id)}>Xem phòng</Link>
+              <Link className="room-link" to={rentalPaths.room(property.id, data.room.id)}>
+                Xem phòng
+              </Link>
             </p>
           ) : (
             <MoveOutForm
@@ -102,6 +107,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
   const { property, canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
+  const isOnline = useOnlineStatus()
   const formId = useId()
   const formRef = useRef<HTMLFormElement>(null)
   // Mỗi lần mở trang một mã: bấm hay gửi lại nhiều lần chỉ trả phòng một lần
@@ -112,6 +118,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
   const [adjustments, setAdjustments] = useState<readonly AdjustmentRow[]>([])
   const [fund, setFund] = useState(funds[0])
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isConfirming, setIsConfirming] = useState(false)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<
     'moveOutDate' | AdjustmentField
   >(['moveOutDate', ...adjustmentFieldsOf(adjustments)])
@@ -153,6 +160,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
             ...input,
             idempotencyKey,
             refundAmount: settled.refundAmount,
+            remainingDebt: settled.remainingDebt,
             refundFundId: settled.refundAmount > 0 ? (fund?.id ?? null) : null,
           }),
         () => undefined,
@@ -167,6 +175,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
       await refresh()
     },
     onError: async (error) => {
+      setIsConfirming(false)
       // Máy khác vừa thu tiền, đổi giá hoặc tạo hoá đơn: lấy số mới để người dùng xem lại
       if (error instanceof ApiError) {
         await refresh()
@@ -184,8 +193,8 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
     return { moveOutDate, electricity, water, adjustments: toAdjustmentInputs(complete) }
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  /** Kiểm tra và đưa tới ô còn thiếu; null khi chưa trả phòng được. */
+  function checkedMoveOut(): { input: MoveOutInput; settled: MoveOutPreview } | null {
     setIsSubmitted(true)
     const errors = {
       ...adjustmentErrors(adjustments),
@@ -193,14 +202,30 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
     }
     showFieldErrors(errors)
     if (hasErrors(errors)) {
-      return
+      return null
     }
     if (moveOut === null) {
       formRef.current?.querySelector<HTMLInputElement>('.meter-input[aria-invalid=true]')?.focus()
     } else if (preview === undefined) {
       void previewQuery.refetch()
     } else {
-      save.mutate({ input: moveOut, settled: preview })
+      return { input: moveOut, settled: preview }
+    }
+    return null
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setIsConfirming(checkedMoveOut() !== null)
+  }
+
+  function confirmMoveOut() {
+    // Có thể vừa thêm khoản mới sau khi khung hỏi hiện ra
+    const checked = checkedMoveOut()
+    if (checked === null) {
+      setIsConfirming(false)
+    } else {
+      save.mutate(checked)
     }
   }
 
@@ -216,6 +241,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
         onSubmit={handleSubmit}
         onKeyDown={goToNextInputOnEnter}
       >
+        <UnsavedChangesPrompt hasChanges={typedValues !== null || adjustments.length > 0} />
         <RequiredField id="move-out-date" label="Ngày trả" error={fieldErrors.moveOutDate}>
           {(describedBy) => (
             <input
@@ -300,19 +326,56 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
         <p className="form-error" role="alert">
           {unclearMessage}
         </p>
-        <div className="sticky-action">
-          <SubmitArea
-            label={submitLabelOf(preview)}
-            formId={formId}
-            isPending={save.isPending}
-            error={unclearMessage === null ? save.error : null}
-            // Đang tính lại thì chưa cho bấm: số trên nút phải đúng với các ô đã nhập
-            isReadOnly={!canWrite || isCalculating || row?.billId != null}
-          />
-        </div>
+        {isConfirming && preview !== undefined ? (
+          <ConfirmPanel
+            label="Xác nhận trả phòng"
+            question={`${confirmQuestionOf(room.code, preview, fund)} Hợp đồng kết thúc, phòng về Trống.`}
+          >
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="button"
+                disabled={save.isPending}
+                onClick={() => {
+                  setIsConfirming(false)
+                }}
+              >
+                Xem lại
+              </button>
+              <button
+                type="button"
+                className="button-primary"
+                disabled={save.isPending || isCalculating || !isOnline}
+                onClick={confirmMoveOut}
+              >
+                {save.isPending ? 'Đang lưu...' : 'Đồng ý trả phòng'}
+              </button>
+            </div>
+          </ConfirmPanel>
+        ) : (
+          <div className="sticky-action">
+            <SubmitArea
+              label={submitLabelOf(preview)}
+              formId={formId}
+              isPending={save.isPending}
+              error={unclearMessage === null ? save.error : null}
+              // Đang tính lại thì chưa cho bấm: số trên nút phải đúng với các ô đã nhập
+              isReadOnly={!canWrite || isCalculating || row?.billId != null || row?.isLocked}
+            />
+          </div>
+        )}
       </div>
     </div>
   )
+}
+
+function confirmQuestionOf(roomCode: string, preview: MoveOutPreview, fund?: Fund): string {
+  if (preview.refundAmount > 0) {
+    return `Trả phòng ${roomCode}, chi lại ${formatMoney(preview.refundAmount)} từ ${fund?.name ?? 'quỹ'}?`
+  }
+  return preview.remainingDebt > 0
+    ? `Trả phòng ${roomCode}, khách còn nợ ${formatMoney(preview.remainingDebt)}?`
+    : `Trả phòng ${roomCode}?`
 }
 
 function submitLabelOf(preview: MoveOutPreview | undefined): string {
