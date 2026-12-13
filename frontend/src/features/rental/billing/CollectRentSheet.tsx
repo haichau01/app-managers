@@ -12,6 +12,7 @@ import { Sheet } from '../../../shared/sheet/Sheet'
 import { unclearResultMessageOf } from '../leasing/unclearResult'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { FundField } from '../FundField'
+import { receiptMutationKey, useIsSavingReceipt, useReceiptKey } from '../receiptKey'
 import { rentalApi, type Fund } from '../rentalApi'
 import { SubmitArea } from '../RentalFormParts'
 import { useFunds, useRefreshRental } from '../useRental'
@@ -23,15 +24,28 @@ interface CollectRentSheetProps {
   /** Tổng còn nợ của hợp đồng, cả các tháng trước. */
   debt: number
   onClose: () => void
+  /** Câu báo đã ghi, hiện ở trang mở bảng này. */
+  onSaved: (notice: string) => void
 }
 
 /** Thu tiền phòng (PF05, PM10): một lần thu trả hoá đơn cũ nhất trước, không quá tổng còn nợ (17.5 quy tắc 14). */
 export function CollectRentSheet(props: CollectRentSheetProps) {
   const { property } = usePropertyScope()
   const query = useFunds(property.id)
+  const refresh = useRefreshRental()
+  const isSaving = useIsSavingReceipt()
+
+  function close() {
+    if (isSaving) {
+      return
+    }
+    props.onClose()
+    // Lần gửi chưa rõ kết quả có thể đã ghi: lấy số mới
+    void refresh()
+  }
 
   return (
-    <Sheet title={`Thu tiền phòng ${props.roomCode}`} onClose={props.onClose}>
+    <Sheet title={`Thu tiền phòng ${props.roomCode}`} onClose={close}>
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""
@@ -50,24 +64,30 @@ function CollectRentForm({
   debt,
   funds,
   onClose,
+  onSaved,
 }: CollectRentSheetProps & { funds: readonly Fund[] }) {
   const { property } = usePropertyScope()
   const refresh = useRefreshRental()
-  // Mỗi lần mở bảng một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu (PNT10)
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  // Bấm hay gửi lại nhiều lần chỉ ghi một phiếu (PNT10)
+  const { idempotencyKey, settle } = useReceiptKey(`rent:${String(leaseId)}:${String(debt)}`)
   const [amountText, setAmountText] = useState(String(debt))
   const [fund, setFund] = useState(funds[0])
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(['amount'])
   const amount = Number(amountText)
 
   const save = useMutation({
+    mutationKey: receiptMutationKey,
     mutationFn: (fundId: number) =>
       sendUntilKnown(
         () => rentalApi.collectRent(property.id, leaseId, { idempotencyKey, amount, fundId }),
         () => undefined,
       ),
+    onSettled: (_, error) => {
+      settle(error)
+    },
     onSuccess: async () => {
       await refresh()
+      onSaved(`Đã ghi phiếu thu ${formatMoney(amount)}.`)
       onClose()
     },
     onError: async (error) => {

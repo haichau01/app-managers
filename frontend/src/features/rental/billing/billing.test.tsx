@@ -398,6 +398,68 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     })
   })
 
+  // PNT10: đóng bảng rồi thu lại sau lần chưa rõ kết quả mà gửi mã mới thì khách bị ghi hai phiếu
+  it('chưa rõ kết quả: đóng, mở lại bảng rồi thu thì gửi đúng mã cũ', async () => {
+    const receiptPath = `${api}/leases/9/rent-receipts`
+    const receipt = vi.fn((): Response => {
+      // Đã hỏi lại quá 15 giây
+      vi.setSystemTime(Date.now() + 16_000)
+      return problemResponse(503, 'SERVICE_UNAVAILABLE')
+    })
+    const fetchMock = fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: ok(bill),
+      [`GET ${api}/funds`]: ok([cash, bank]),
+      [`POST ${receiptPath}`]: receipt,
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Thu tiền' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Ghi phiếu thu 3.187.500đ' }))
+    expect(await screen.findByText(/Chưa rõ phiếu thu đã lưu chưa/)).toBeInTheDocument()
+
+    receipt.mockImplementation(ok({ id: 5, code: 'KA-PT00001' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Ghi phiếu thu 3.187.500đ' }))
+
+    expect(await screen.findByText('Đã ghi phiếu thu 3.187.500đ.')).toBeInTheDocument()
+    const keys = fetchMock.mock.calls
+      .filter(([input]) => input === receiptPath)
+      .map(
+        ([, init]) =>
+          (JSON.parse(init?.body as string) as { idempotencyKey: string }).idempotencyKey,
+      )
+    expect(keys).toHaveLength(2)
+    expect(new Set(keys).size).toBe(1)
+  })
+
+  it('đang gửi phiếu thu thì không đóng bảng được', async () => {
+    let finish: (response: Response) => void = () => undefined
+    fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: ok(bill),
+      [`GET ${api}/funds`]: ok([cash, bank]),
+      [`POST ${api}/leases/9/rent-receipts`]: () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve
+        }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Thu tiền' }))
+    const submit = await screen.findByRole('button', { name: 'Ghi phiếu thu 3.187.500đ' })
+    fireEvent.click(submit)
+    await waitFor(() => {
+      expect(submit).toBeDisabled()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    finish(jsonResponse(200, { id: 5, code: 'KA-PT00001' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
   it('máy khác vừa thu thì báo và hiện số nợ mới', async () => {
     let current = bill
     fakeApi({

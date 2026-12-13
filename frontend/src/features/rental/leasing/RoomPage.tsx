@@ -51,7 +51,7 @@ export function RoomPage() {
 function RoomView({ room }: { room: RoomDetail }) {
   const { property, canWrite } = usePropertyScope()
   const isDesktop = useIsDesktop()
-  const [notice] = useNoticeFromPreviousPage()
+  const [notice, setNotice] = useNoticeFromPreviousPage()
   const lease = room.currentLease
   const actions = canWrite && (
     <>
@@ -60,7 +60,7 @@ function RoomView({ room }: { room: RoomDetail }) {
           Trả phòng
         </Link>
       )}
-      <MainAction room={room} />
+      <MainAction room={room} onSaved={setNotice} />
     </>
   )
 
@@ -86,7 +86,11 @@ function RoomView({ room }: { room: RoomDetail }) {
       <p className="form-success" role="status">
         {notice}
       </p>
-      {lease ? <LeaseSections lease={lease} /> : <EmptyRoomSection room={room} />}
+      {lease ? (
+        <LeaseSections lease={lease} onSaved={setNotice} />
+      ) : (
+        <EmptyRoomSection room={room} />
+      )}
       <PastLeases room={room} />
       {!isDesktop && actions && <div className="sticky-action room-actions">{actions}</div>}
     </>
@@ -94,7 +98,7 @@ function RoomView({ room }: { room: RoomDetail }) {
 }
 
 /** Việc chính của phòng lúc này: cho thuê, thu nợ, hoặc nhận nốt tiền cọc còn thiếu. */
-function MainAction({ room }: { room: RoomDetail }) {
+function MainAction({ room, onSaved }: { room: RoomDetail; onSaved: (notice: string) => void }) {
   const lease = room.currentLease
   if (room.status === 'VACANT') {
     return (
@@ -107,13 +111,21 @@ function MainAction({ room }: { room: RoomDetail }) {
     return null
   }
   return lease.debtAmount > 0 ? (
-    <CollectRentAction roomCode={room.code} lease={lease} />
+    <CollectRentAction roomCode={room.code} lease={lease} onSaved={onSaved} />
   ) : (
-    <ReceiveDepositAction lease={lease} className="button-primary room-action" />
+    <ReceiveDepositAction lease={lease} className="button-primary room-action" onSaved={onSaved} />
   )
 }
 
-function CollectRentAction({ roomCode, lease }: { roomCode: string; lease: Lease }) {
+function CollectRentAction({
+  roomCode,
+  lease,
+  onSaved,
+}: {
+  roomCode: string
+  lease: Lease
+  onSaved: (notice: string) => void
+}) {
   const [isCollecting, setIsCollecting] = useState(false)
   return (
     <>
@@ -134,6 +146,7 @@ function CollectRentAction({ roomCode, lease }: { roomCode: string; lease: Lease
           onClose={() => {
             setIsCollecting(false)
           }}
+          onSaved={onSaved}
         />
       )}
     </>
@@ -141,7 +154,15 @@ function CollectRentAction({ roomCode, lease }: { roomCode: string; lease: Lease
 }
 
 /** Không hiện gì khi đã giữ đủ cọc. */
-function ReceiveDepositAction({ lease, className }: { lease: Lease; className: string }) {
+function ReceiveDepositAction({
+  lease,
+  className,
+  onSaved,
+}: {
+  lease: Lease
+  className: string
+  onSaved: (notice: string) => void
+}) {
   const [isReceivingDeposit, setIsReceivingDeposit] = useState(false)
   if (lease.depositHeld >= lease.depositAmount) {
     return null
@@ -163,6 +184,7 @@ function ReceiveDepositAction({ lease, className }: { lease: Lease; className: s
           onClose={() => {
             setIsReceivingDeposit(false)
           }}
+          onSaved={onSaved}
         />
       )}
     </>
@@ -185,7 +207,7 @@ function EmptyRoomSection({ room }: { room: RoomDetail }) {
   )
 }
 
-function LeaseSections({ lease }: { lease: Lease }) {
+function LeaseSections({ lease, onSaved }: { lease: Lease; onSaved: (notice: string) => void }) {
   const { canWrite } = usePropertyScope()
   const missingDeposit = lease.depositAmount - lease.depositHeld
   const reading = lease.latestReading
@@ -233,7 +255,7 @@ function LeaseSections({ lease }: { lease: Lease }) {
           </dl>
           {/* Đang nợ thì nút chính là thu tiền, nhận cọc nằm ở đây */}
           {canWrite && lease.debtAmount > 0 && (
-            <ReceiveDepositAction lease={lease} className="button room-deposit" />
+            <ReceiveDepositAction lease={lease} className="button room-deposit" onSaved={onSaved} />
           )}
           {canWrite && (
             <Link className="room-link" to="lease/edit">
@@ -289,11 +311,15 @@ function LeaseBills({ bills }: { bills: readonly LeaseBill[] }) {
         <table className="rental-table">
           <thead>
             <tr>
-              <th>Tháng</th>
-              <th>Mã</th>
-              <th className="rental-number-cell">Tổng</th>
-              <th className="rental-number-cell">Còn nợ</th>
-              <th>Trạng thái</th>
+              <th scope="col">Tháng</th>
+              <th scope="col">Mã</th>
+              <th scope="col" className="rental-number-cell">
+                Tổng
+              </th>
+              <th scope="col" className="rental-number-cell">
+                Còn nợ
+              </th>
+              <th scope="col">Trạng thái</th>
             </tr>
           </thead>
           <tbody>

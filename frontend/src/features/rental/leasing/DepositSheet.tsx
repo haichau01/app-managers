@@ -10,6 +10,7 @@ import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { Sheet } from '../../../shared/sheet/Sheet'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { FundField } from '../FundField'
+import { receiptMutationKey, useIsSavingReceipt, useReceiptKey } from '../receiptKey'
 import { rentalApi, type Fund, type Lease } from '../rentalApi'
 import { SubmitArea } from '../RentalFormParts'
 import { useFunds, useRefreshRental } from '../useRental'
@@ -18,15 +19,28 @@ import { unclearResultMessageOf } from './unclearResult'
 interface DepositSheetProps {
   lease: Lease
   onClose: () => void
+  /** Câu báo đã ghi, hiện ở trang mở bảng này. */
+  onSaved: (notice: string) => void
 }
 
 /** Nhận nốt tiền cọc còn thiếu, ví dụ sau khi huỷ phiếu nhận cọc ghi nhầm (PF10). */
-export function DepositSheet({ lease, onClose }: DepositSheetProps) {
+export function DepositSheet({ lease, onClose, onSaved }: DepositSheetProps) {
   const { property } = usePropertyScope()
   const query = useFunds(property.id)
+  const refresh = useRefreshRental()
+  const isSaving = useIsSavingReceipt()
+
+  function close() {
+    if (isSaving) {
+      return
+    }
+    onClose()
+    // Lần gửi chưa rõ kết quả có thể đã ghi: lấy số mới
+    void refresh()
+  }
 
   return (
-    <Sheet title="Nhận cọc" onClose={onClose}>
+    <Sheet title="Nhận cọc" onClose={close}>
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""
@@ -39,6 +53,7 @@ export function DepositSheet({ lease, onClose }: DepositSheetProps) {
             lease={lease}
             funds={funds.filter((fund) => fund.isActive)}
             onClose={onClose}
+            onSaved={onSaved}
           />
         )}
       </ScreenStateView>
@@ -46,17 +61,25 @@ export function DepositSheet({ lease, onClose }: DepositSheetProps) {
   )
 }
 
-function DepositForm({ lease, funds, onClose }: DepositSheetProps & { funds: readonly Fund[] }) {
+function DepositForm({
+  lease,
+  funds,
+  onClose,
+  onSaved,
+}: DepositSheetProps & { funds: readonly Fund[] }) {
   const { property } = usePropertyScope()
   const refresh = useRefreshRental()
   const missingDeposit = lease.depositAmount - lease.depositHeld
-  // Mỗi lần mở bảng một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  // Bấm hay gửi lại nhiều lần chỉ ghi một phiếu
+  const { idempotencyKey, settle } = useReceiptKey(
+    `deposit:${String(lease.id)}:${String(missingDeposit)}`,
+  )
   const [amount, setAmount] = useState(String(missingDeposit))
   const [fund, setFund] = useState(funds[0])
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(['amount'])
 
   const save = useMutation({
+    mutationKey: receiptMutationKey,
     mutationFn: (fundId: number) =>
       sendUntilKnown(
         () =>
@@ -67,8 +90,12 @@ function DepositForm({ lease, funds, onClose }: DepositSheetProps & { funds: rea
           }),
         () => undefined,
       ),
+    onSettled: (_, error) => {
+      settle(error)
+    },
     onSuccess: async () => {
       await refresh()
+      onSaved(`Đã ghi phiếu nhận cọc ${formatMoney(Number(amount))}.`)
       onClose()
     },
   })

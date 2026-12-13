@@ -18,6 +18,7 @@ import { ShareBill } from './ShareBill'
 export function BillView({ bill }: { bill: BillDetail }) {
   const { canWrite } = usePropertyScope()
   const [openSheet, setOpenSheet] = useState<'COLLECT' | 'ADJUSTMENTS' | 'CANCEL' | null>(null)
+  const [notice, setNotice] = useState('')
   const isCancelled = bill.status === 'CANCELLED'
   const closeSheet = () => {
     setOpenSheet(null)
@@ -33,6 +34,9 @@ export function BillView({ bill }: { bill: BillDetail }) {
           . Lý do: {bill.cancelReason}
         </p>
       )}
+      <p className="form-success" role="status">
+        {notice}
+      </p>
       <dl className="rental-lines bill-lines">
         {billRowsOf(bill).map((row, index) => (
           // Hai khoản cộng có thể trùng tên
@@ -124,6 +128,7 @@ export function BillView({ bill }: { bill: BillDetail }) {
           roomCode={bill.roomCode}
           debt={bill.leaseDebt}
           onClose={closeSheet}
+          onSaved={setNotice}
         />
       )}
       {openSheet === 'ADJUSTMENTS' && <AdjustmentsSheet bill={bill} onClose={closeSheet} />}
@@ -140,8 +145,10 @@ function CancelHint({ bill }: { bill: BillDetail }) {
       <p className="note">
         {bill.isFinal ? 'Đây là hoá đơn cuối lúc trả phòng.' : 'Hoá đơn đã trừ cọc lúc trả phòng.'}{' '}
         Muốn huỷ thì vào{' '}
-        <Link to={rentalPaths.room(property.id, bill.roomId)}>phòng {bill.roomCode}</Link> bấm Huỷ
-        trả phòng.
+        <Link className="room-link" to={rentalPaths.room(property.id, bill.roomId)}>
+          phòng {bill.roomCode}
+        </Link>{' '}
+        bấm Huỷ trả phòng.
       </p>
     )
   }
@@ -149,7 +156,10 @@ function CancelHint({ bill }: { bill: BillDetail }) {
     bill.paidAmount > 0 && (
       <p className="note">
         Muốn huỷ hoá đơn thì huỷ phiếu thu ở{' '}
-        <Link to={rentalPaths.cashbook(property.id)}>Sổ quỹ</Link> trước.
+        <Link className="room-link" to={rentalPaths.cashbook(property.id)}>
+          Sổ quỹ
+        </Link>{' '}
+        trước.
       </p>
     )
   )
