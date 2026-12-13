@@ -10,6 +10,8 @@ const maxReasonLength = 200
 
 interface CancelReasonSheetProps {
   title: string
+  /** Từ trên nút và ô lý do. */
+  verb?: 'huỷ' | 'xoá'
   /** Huỷ thì điều gì xảy ra, để người dùng biết trước khi xác nhận. */
   children: ReactNode
   isPending: boolean
@@ -21,6 +23,7 @@ interface CancelReasonSheetProps {
 /** Bảng huỷ phiếu kèm lý do bắt buộc (phiếu quỹ M14, phiếu thu nợ M22). Hoá đơn có bảng riêng ở M09. */
 export function CancelReasonSheet({
   title,
+  verb = 'huỷ',
   children,
   isPending,
   error,
@@ -47,7 +50,7 @@ export function CancelReasonSheet({
           const trimmed = reason.trim()
           if (trimmed === '') {
             showFieldErrorsInForm(event.currentTarget, () => {
-              setReasonError('Nhập lý do huỷ')
+              setReasonError(`Nhập lý do ${verb}`)
             })
             return
           }
@@ -58,7 +61,7 @@ export function CancelReasonSheet({
         {children}
         <div className="field">
           <label className="field-label" htmlFor="cancel-reason">
-            Lý do huỷ{' '}
+            Lý do {verb}{' '}
             <span className="required-mark" aria-hidden="true">
               *
             </span>
@@ -93,7 +96,7 @@ export function CancelReasonSheet({
             Ở lại
           </button>
           <button type="submit" className="button button-danger" disabled={!isOnline || isPending}>
-            {isPending ? 'Đang huỷ...' : 'Xác nhận huỷ'}
+            {isPending ? `Đang ${verb}...` : `Xác nhận ${verb}`}
           </button>
         </div>
       </form>

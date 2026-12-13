@@ -20,6 +20,7 @@ import { errorOutsideFields, hasErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useRefreshRental, useRoom } from '../useRental'
+import { DeleteLease } from './DeleteLease'
 import { LeaseFields } from './LeaseFields'
 import {
   leaseErrors,
@@ -73,7 +74,7 @@ export function LeaseEditPage() {
           data.room.currentLease === null ? (
             <p>Phòng này không có hợp đồng nào đang hiệu lực.</p>
           ) : (
-            <LeaseEditForm {...data} lease={data.room.currentLease} />
+            <LeaseEditView {...data} lease={data.room.currentLease} />
           )
         }
       </ScreenStateView>
@@ -86,6 +87,16 @@ interface LeaseEditFormProps {
   lease: Lease
   settings: Property
   fees: readonly ServiceFee[]
+}
+
+function LeaseEditView(props: LeaseEditFormProps) {
+  const { canWrite } = usePropertyScope()
+  return (
+    <>
+      <LeaseEditForm {...props} />
+      {canWrite && <DeleteLease room={props.room} lease={props.lease} />}
+    </>
+  )
 }
 
 function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {

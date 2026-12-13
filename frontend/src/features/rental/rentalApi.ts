@@ -660,6 +660,11 @@ export const rentalApi = {
     return httpClient.post(`${leasePath(propertyId, leaseId)}/move-out`, moveOut)
   },
 
+  /** Xoá hợp đồng tạo nhầm: phiếu nhận cọc huỷ cùng lúc (17.5 quy tắc 23a). */
+  async cancelLease(propertyId: number, leaseId: number, reason: string): Promise<void> {
+    await httpClient.post<undefined>(`${leasePath(propertyId, leaseId)}/cancel`, { reason })
+  },
+
   async cancelMoveOut(propertyId: number, leaseId: number, reason: string): Promise<void> {
     const path = `${leasePath(propertyId, leaseId)}/move-out/cancel`
     await httpClient.post<undefined>(path, { reason })

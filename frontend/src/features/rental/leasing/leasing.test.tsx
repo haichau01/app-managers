@@ -451,6 +451,55 @@ describe('chi tiết phòng (PM03)', () => {
   })
 })
 
+describe('xoá hợp đồng tạo nhầm (17.5 quy tắc 23a)', () => {
+  it('nói rõ phiếu cọc bị huỷ, gõ đúng số phòng và lý do mới xoá, rồi về phòng trống', async () => {
+    let current: object = leasedRoom
+    const cancelPath = `${api}/leases/9/cancel`
+    const fetchMock = fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}/rooms/14`]: () => jsonResponse(200, current),
+      [`POST ${cancelPath}`]: () => {
+        current = vacantRoom
+        return noContentResponse()
+      },
+    })
+    const router = renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/edit`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hợp đồng' }))
+    const dialog = screen.getByRole('dialog', { name: 'Xoá hợp đồng phòng 104' })
+    expect(within(dialog).getByText('2.500.000đ')).toBeInTheDocument()
+    const submit = within(dialog).getByRole('button', { name: 'Xác nhận xoá' })
+
+    fireEvent.click(submit)
+    expect(within(dialog).getByText('Nhập lý do xoá')).toBeInTheDocument()
+    type(/Lý do xoá/, 'Chọn nhầm phòng')
+    type(/Gõ lại số phòng/, '103')
+    fireEvent.click(submit)
+    expect(within(dialog).getByText('Số phòng chưa đúng. Gõ 104')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/Gõ lại số phòng/)).toHaveFocus()
+    expect(sentBody(fetchMock, 'POST', cancelPath)).toBeUndefined()
+
+    type(/Gõ lại số phòng/, ' 104 ')
+    fireEvent.click(submit)
+
+    expect(await screen.findByText('Đã xoá hợp đồng. Phòng 104 đang trống.')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(`${page}/rooms/14`)
+    expect(sentBody(fetchMock, 'POST', cancelPath)).toEqual({ reason: 'Chọn nhầm phòng' })
+    expect(await screen.findByRole('link', { name: 'Tạo hợp đồng' })).toBeInTheDocument()
+  })
+
+  it('đã có hoá đơn thì không có nút xoá, nhắc huỷ hoá đơn trước', async () => {
+    const bills = [{ id: 71, code: 'KA-HD00012', period: '2026-11', totalAmount: 1, debtAmount: 0 }]
+    fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}/rooms/14`]: ok({ ...leasedRoom, currentLease: { ...lease, bills } }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/edit`)
+
+    expect(await screen.findByText(/Huỷ hết hoá đơn của hợp đồng trước/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xoá hợp đồng' })).not.toBeInTheDocument()
+  })
+})
+
 describe('khách thuê và CCCD (PM06, PF08, mục 17.8)', () => {
   const tenantApi = {
     ...leaseFormApi,

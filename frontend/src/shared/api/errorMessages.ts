@@ -186,6 +186,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   DEPOSIT_REFUND_ACTIVE:
     'Huỷ phiếu chi Trả cọc của phòng này ở Sổ quỹ trước, rồi mới huỷ trả phòng',
   ROOM_HAS_NEWER_LEASE: 'Phòng đã có hợp đồng mới, không huỷ lần trả phòng này được',
+  LEASE_HAS_BILLS: 'Hợp đồng đã có hoá đơn. Huỷ các hoá đơn đó trước, rồi mới xoá hợp đồng',
   DEPOSIT_SETTLED: 'Tiền cọc này đã quyết toán lúc trả phòng. Huỷ trả phòng trước',
   RENT_REFUND_OF_MOVE_OUT:
     'Phiếu này đi cùng lần trả phòng. Mở phòng và bấm Huỷ trả phòng để huỷ cùng lúc',
