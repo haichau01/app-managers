@@ -24,6 +24,7 @@ interface MoveOutReadingsProps {
   row: MeterSheetRow
   values: RowValues
   state: RowState
+  hasLaterBill: boolean
   /** Đã bấm Trả phòng: nhắc cả đồng hồ còn trống. */
   isSubmitted: boolean
   onChange: (values: RowValues) => void
@@ -35,25 +36,14 @@ export function MoveOutReadings({
   row,
   values,
   state,
+  hasLaterBill,
   isSubmitted,
   onChange,
 }: MoveOutReadingsProps) {
   const { property, canWrite } = usePropertyScope()
   const [typingMeter, setTypingMeter] = useState<MeterName | null>(null)
 
-  if (row.billId !== null) {
-    return (
-      <p className="rental-warning" role="status">
-        Tháng {formatPeriod(sheet.period)} đã có hoá đơn nên chưa trả phòng được. Huỷ hoá đơn đó
-        trước, rồi quay lại đây làm hoá đơn cuối.{' '}
-        <Link className="room-link" to={rentalPaths.bill(property.id, row.billId)}>
-          Mở hoá đơn
-        </Link>
-      </p>
-    )
-  }
-
-  if (row.isLocked) {
+  if (hasLaterBill) {
     return (
       <p className="rental-warning" role="status">
         Phòng đã có hoá đơn của tháng sau tháng {formatPeriod(sheet.period)} nên chưa trả phòng vào
@@ -83,10 +73,21 @@ export function MoveOutReadings({
   }
 
   return (
-    <div className="rental-pair move-out-readings">
-      <FinalReading {...props} meter="electricity" label="Điện cuối" />
-      {state.water !== null && <FinalReading {...props} meter="water" label="Nước cuối" />}
-    </div>
+    <>
+      {row.billId !== null && (
+        <p className="rental-warning" role="status">
+          Tháng {formatPeriod(sheet.period)} đã có hoá đơn. App tính lại hoá đơn đó đến ngày trả
+          phòng, số tiền đã thu vẫn giữ.{' '}
+          <Link className="room-link" to={rentalPaths.bill(property.id, row.billId)}>
+            Mở hoá đơn
+          </Link>
+        </p>
+      )}
+      <div className="rental-pair move-out-readings">
+        <FinalReading {...props} meter="electricity" label="Điện cuối" />
+        {state.water !== null && <FinalReading {...props} meter="water" label="Nước cuối" />}
+      </div>
+    </>
   )
 }
 

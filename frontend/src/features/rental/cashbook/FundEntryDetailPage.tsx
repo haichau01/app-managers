@@ -52,6 +52,7 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
   const isCancelled = entry.status === 'CANCELLED'
   // Huỷ một đầu là huỷ cả phiếu của khu kia, nên chỉ cấp cao nhất làm (mục 17.2)
   const isForSuperAdminOnly = entry.isBetweenProperties && access?.isSuperAdmin !== true
+  const isRentRefund = entry.kind === 'RENT_OUT'
 
   return (
     <>
@@ -71,7 +72,12 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
       {!isCancelled && isForSuperAdminOnly && (
         <p className="note">Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được.</p>
       )}
-      {!isCancelled && !isForSuperAdminOnly && canWrite && (
+      {!isCancelled && isRentRefund && (
+        <p className="note">
+          Phiếu này đi cùng lần trả phòng. Muốn huỷ thì mở phòng và bấm Huỷ trả phòng.
+        </p>
+      )}
+      {!isCancelled && !isForSuperAdminOnly && !isRentRefund && canWrite && (
         <button
           type="button"
           className="button button-danger full-width"

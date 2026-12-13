@@ -38,6 +38,7 @@ export const fundEntryKindLabels: Readonly<Record<FundEntryKind, string>> = {
   DEPOSIT_IN: 'Nhận cọc',
   DEPOSIT_OUT: 'Trả cọc',
   RENT_IN: 'Thu tiền phòng',
+  RENT_OUT: 'Trả lại tiền phòng',
 }
 
 /** Số tiền có dấu: + thu, − chi (PM12). */

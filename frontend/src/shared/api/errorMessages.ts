@@ -179,7 +179,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_MOVE_OUT_DATE: 'Ngày trả không được trước ngày vào hoặc ở tương lai',
   LEASE_ALREADY_ENDED: 'Phòng này đã trả rồi. Mở lại phòng để xem',
   MOVE_OUT_MONTH_BILLED:
-    'Tháng trả phòng hoặc tháng sau đã có hoá đơn. Huỷ hoá đơn đó trước, rồi trả phòng',
+    'Phòng đã có hoá đơn của tháng sau ngày trả. Huỷ hoá đơn đó trước, hoặc chọn ngày trả khác',
   MOVE_OUT_AMOUNT_CHANGED: 'Số tiền quyết toán vừa thay đổi. Xem lại số mới rồi bấm lại',
   MOVE_OUT_ALREADY_CANCELLED:
     'Lần trả phòng này đã huỷ, hợp đồng đang hiệu lực. Mở lại phòng để xem',
@@ -187,6 +187,8 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Huỷ phiếu chi Trả cọc của phòng này ở Sổ quỹ trước, rồi mới huỷ trả phòng',
   ROOM_HAS_NEWER_LEASE: 'Phòng đã có hợp đồng mới, không huỷ lần trả phòng này được',
   DEPOSIT_SETTLED: 'Tiền cọc này đã quyết toán lúc trả phòng. Huỷ trả phòng trước',
+  RENT_REFUND_OF_MOVE_OUT:
+    'Phiếu này đi cùng lần trả phòng. Mở phòng và bấm Huỷ trả phòng để huỷ cùng lúc',
   FINAL_BILL: 'Đây là hoá đơn cuối lúc trả phòng. Mở phòng và bấm Huỷ trả phòng để huỷ cùng lúc',
   BILL_OF_ENDED_LEASE:
     'Khách đã trả phòng nên không huỷ hoá đơn được. Muốn huỷ thì mở phòng và bấm Huỷ trả phòng trước',

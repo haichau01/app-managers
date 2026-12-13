@@ -21,6 +21,12 @@ export function MoveOutSummary({ preview, period }: { preview: MoveOutPreview; p
         <dt>Hoá đơn cuối</dt>
         <dd>{formatMoney(preview.billTotal)}</dd>
       </div>
+      {preview.billPaid > 0 && (
+        <div>
+          <dt>Đã thu của tháng này</dt>
+          <dd>{formatMoney(-preview.billPaid)}</dd>
+        </div>
+      )}
       {preview.previousDebt > 0 && (
         <div>
           <dt>Nợ các tháng trước</dt>
@@ -31,19 +37,27 @@ export function MoveOutSummary({ preview, period }: { preview: MoveOutPreview; p
         <dt>Trừ vào cọc {formatMoney(preview.depositHeld)}</dt>
         <dd>{formatMoney(-preview.depositDeducted)}</dd>
       </div>
-      <div className="bill-total">
-        {preview.remainingDebt > 0 ? (
-          <>
-            <dt>Khách còn nợ</dt>
-            <dd className="bill-debt">{formatMoney(preview.remainingDebt)}</dd>
-          </>
-        ) : (
-          <>
-            <dt>Trả lại khách</dt>
-            <dd className="move-out-refund">{formatMoney(preview.refundAmount)}</dd>
-          </>
-        )}
-      </div>
+      {preview.remainingDebt > 0 && (
+        <div className="bill-total">
+          <dt>Khách còn nợ</dt>
+          <dd className="bill-debt">{formatMoney(preview.remainingDebt)}</dd>
+        </div>
+      )}
+      {/* Nợ tháng trước quá cọc mà tháng này thu dư thì có cả hai dòng */}
+      {(preview.refundAmount > 0 || preview.remainingDebt === 0) && (
+        <div className="bill-total">
+          <dt>
+            Trả lại khách
+            {preview.rentRefund > 0 && (
+              <span className="note">
+                Tiền cọc {formatMoney(preview.refundAmount - preview.rentRefund)} · tiền phòng thu
+                dư {formatMoney(preview.rentRefund)}
+              </span>
+            )}
+          </dt>
+          <dd className="move-out-refund">{formatMoney(preview.refundAmount)}</dd>
+        </div>
+      )}
     </dl>
   )
 }

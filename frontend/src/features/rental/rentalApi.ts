@@ -374,9 +374,13 @@ export interface NewMoveOut extends MoveOutInput {
 export interface MoveOutPreview {
   readonly lines: readonly BillLine[]
   readonly billTotal: number
+  /** Đã thu của hoá đơn tháng được hoá đơn cuối thay thế (17.5 quy tắc 17a). */
+  readonly billPaid: number
   readonly previousDebt: number
   readonly depositHeld: number
   readonly depositDeducted: number
+  /** Tiền phòng đã thu dư, nằm trong `refundAmount`. */
+  readonly rentRefund: number
   readonly refundAmount: number
   readonly remainingDebt: number
 }
@@ -420,7 +424,8 @@ export interface Fund extends FundInput {
 
 /** Các loại phiếu ghi tay. */
 export type ManualFundEntryKind = 'OTHER_IN' | 'EXPENSE' | 'FUND_TRANSFER'
-export type FundEntryKind = ManualFundEntryKind | 'DEPOSIT_IN' | 'DEPOSIT_OUT' | 'RENT_IN'
+export type FundEntryKind =
+  ManualFundEntryKind | 'DEPOSIT_IN' | 'DEPOSIT_OUT' | 'RENT_IN' | 'RENT_OUT'
 export type FundDirection = 'IN' | 'OUT'
 
 export interface FundEntryFilter {

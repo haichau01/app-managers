@@ -95,7 +95,8 @@ function CancelMoveOutSheet({ roomCode, lease, onClose }: CancelMoveOutSheetProp
     >
       <p>
         Phòng {roomCode} trở lại đang cho {lease.mainTenantName} thuê. Hoá đơn cuối và phần trừ cọc
-        bị huỷ, chỉ số cuối không còn tính.
+        bị huỷ, chỉ số cuối không còn tính. Tháng trả phòng đã có hoá đơn từ trước thì hoá đơn đó có
+        hiệu lực trở lại, phiếu trả lại tiền phòng huỷ cùng lúc.
       </p>
       <p>Đã chi trả cọc thì huỷ phiếu chi đó ở Sổ quỹ trước.</p>
     </CancelReasonSheet>

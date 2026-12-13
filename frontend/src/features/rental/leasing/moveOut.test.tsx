@@ -108,9 +108,11 @@ const preview = {
     },
   ],
   billTotal: 1784677,
+  billPaid: 0,
   previousDebt: 0,
   depositHeld: 2500000,
   depositDeducted: 1784677,
+  rentRefund: 0,
   refundAmount: 715323,
   remainingDebt: 0,
 }
@@ -272,11 +274,28 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
     ).toBeInTheDocument()
   })
 
-  it('tháng này đã có hoá đơn thì dẫn sang hoá đơn để huỷ; tháng trước thiếu hoá đơn thì nhắc', async () => {
-    fakeApi({
+  it('tháng này đã có hoá đơn: giữ khoản cộng trừ của hoá đơn đó, trả lại phần thu dư (quy tắc 17a)', async () => {
+    const fetchMock = fakeApi({
       ...formApi,
       [`GET ${api}/rooms/13`]: ok({ ...room, currentLease: { ...lease, bills: [] } }),
-      [`GET ${api}/meter-sheet?period=2026-12`]: ok({ ...sheet, rows: [{ ...row, billId: 71 }] }),
+      [`GET ${api}/meter-sheet?period=2026-12`]: ok({
+        ...sheet,
+        rows: [{ ...row, billId: 71, isLocked: true }],
+      }),
+      [`GET ${api}/bills/71`]: ok({
+        lines: [
+          ...preview.lines,
+          { ...preview.lines[0], kind: 'DEDUCTION', description: 'Bớt tiền', lineAmount: 50000 },
+        ],
+      }),
+      [`POST ${moveOutApi}/preview`]: ok({
+        ...preview,
+        billPaid: 3187500,
+        depositDeducted: 0,
+        rentRefund: 1402823,
+        refundAmount: 3902823,
+      }),
+      [`POST ${moveOutApi}`]: ok({ id: 80, code: 'KA-HD00020' }),
     })
     renderApp('PROPERTY_MANAGER', moveOutPage)
 
@@ -285,6 +304,45 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
       `${page}/bills/71`,
     )
     expect(screen.getByText(/Chưa có hoá đơn tháng 11\/2026/)).toBeInTheDocument()
+    expect(await screen.findByDisplayValue('Bớt tiền')).toBeInTheDocument()
+    await typeFinalReadings()
+
+    const submit = await screen.findByRole('button', { name: 'Trả phòng, chi lại 3.902.823đ' })
+    expect(screen.getByText('−3.187.500đ')).toBeInTheDocument()
+    expect(
+      screen.getByText('Tiền cọc 2.500.000đ · tiền phòng thu dư 1.402.823đ'),
+    ).toBeInTheDocument()
+    await waitFor(() => {
+      expect(submit).toBeEnabled()
+    })
+    fireEvent.click(submit)
+    confirm()
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'POST', moveOutApi)).toMatchObject({
+        adjustments: [{ kind: 'DEDUCTION', description: 'Bớt tiền', amount: 50000 }],
+        refundAmount: 3902823,
+        refundFundId: 31,
+      })
+    })
+  })
+
+  it('đã có hoá đơn của tháng sau ngày trả thì không trả phòng được', async () => {
+    const decemberBill = { ...novemberBill, id: 71, period: '2026-12' }
+    const november = { ...sheet, period: '2026-11', rows: [{ ...row, billId: 60, isLocked: true }] }
+    fakeApi({
+      ...formApi,
+      [`GET ${api}/rooms/13`]: ok({
+        ...room,
+        currentLease: { ...lease, bills: [decemberBill, novemberBill] },
+      }),
+      [`GET ${api}/meter-sheet?period=2026-11`]: ok(november),
+      [`GET ${api}/bills/60`]: ok({ lines: [] }),
+    })
+    renderApp('PROPERTY_MANAGER', moveOutPage)
+    await screen.findByLabelText('Số mới điện phòng 103')
+    type(/Ngày trả/, '2026-11-30')
+
+    expect(await screen.findByText(/hoá đơn của tháng sau tháng 11\/2026/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Trả phòng' })).toBeDisabled()
   })
 })

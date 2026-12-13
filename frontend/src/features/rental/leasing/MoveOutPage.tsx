@@ -1,5 +1,5 @@
 import { keepPreviousData, skipToken, useMutation, useQuery } from '@tanstack/react-query'
-import { useId, useRef, useState, type SubmitEvent } from 'react'
+import { useId, useMemo, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -18,6 +18,7 @@ import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import {
   adjustmentErrors,
   adjustmentFieldsOf,
+  savedRowsOf,
   toAdjustmentInputs,
   type AdjustmentField,
   type AdjustmentRow,
@@ -42,7 +43,7 @@ import { SubmitArea } from '../RentalFormParts'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useFunds, useRefreshRental, useRoom } from '../useRental'
 import './leasing.css'
-import { moveOutDateError, unbilledPeriods } from './moveOut'
+import { hasBillAfter, moveOutDateError, unbilledPeriods } from './moveOut'
 import { MoveOutReadings } from './MoveOutReadings'
 import { MoveOutSummary } from './MoveOutSummary'
 import { unclearResultMessageOf } from './unclearResult'
@@ -115,14 +116,10 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
   const today = vietnamDateOf(new Date())
   const [moveOutDate, setMoveOutDate] = useState(today)
   const [typedValues, setTypedValues] = useState<RowValues | null>(null)
-  const [adjustments, setAdjustments] = useState<readonly AdjustmentRow[]>([])
+  const [typedAdjustments, setTypedAdjustments] = useState<readonly AdjustmentRow[] | null>(null)
   const [fund, setFund] = useState(funds[0])
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isConfirming, setIsConfirming] = useState(false)
-  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<
-    'moveOutDate' | AdjustmentField
-  >(['moveOutDate', ...adjustmentFieldsOf(adjustments)])
-
   const dateError = moveOutDateError(moveOutDate, lease.startDate, today)
   // Ngày đang sai thì vẫn giữ các ô chỉ số của tháng này, không để màn trống
   const period = (dateError === null ? moveOutDate : today).slice(0, 7)
@@ -132,12 +129,31 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
   })
   const sheet = sheetQuery.data
   const row = sheet?.rows.find((candidate) => candidate.leaseId === lease.id)
-  // Chỉ số đã chốt của tháng (hoá đơn đã huỷ) không phải số cuối: để trống cho người dùng đọc lại đồng hồ
-  const values = typedValues ?? (row ? initialValuesOf({ ...row, current: null }) : null)
+  // Chỉ số đã chốt của tháng không phải số cuối: để trống cho người dùng đọc lại đồng hồ
+  const finalRow = row && { ...row, current: null, billId: null, isLocked: false }
+  const values = typedValues ?? (finalRow ? initialValuesOf(finalRow) : null)
   const reading =
-    sheet && row && values
-      ? { sheet, row, values, state: rowStateOf(sheet, { ...row, current: null }, values) }
+    sheet && row && finalRow && values
+      ? { sheet, row, values, state: rowStateOf(sheet, finalRow, values) }
       : null
+  const hasLaterBill = hasBillAfter(lease, period)
+
+  // Hoá đơn cuối thay hoá đơn của tháng: lấy sẵn khoản cộng, trừ của hoá đơn đó để sửa (17.5 quy tắc 17a)
+  const monthlyBillId = row?.billId ?? null
+  const monthlyBillQuery = useQuery({
+    queryKey: rentalQueryKeys.bill(property.id, String(monthlyBillId)),
+    queryFn:
+      monthlyBillId === null
+        ? skipToken
+        : ({ signal }) => rentalApi.getBill(property.id, String(monthlyBillId), signal),
+  })
+  const monthlyBillLines = monthlyBillQuery.data?.lines
+  const savedAdjustments = useMemo(() => savedRowsOf(monthlyBillLines ?? []), [monthlyBillLines])
+  const isMonthlyBillReady = monthlyBillId === null || monthlyBillLines !== undefined
+  const adjustments = typedAdjustments ?? savedAdjustments
+  const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<
+    'moveOutDate' | AdjustmentField
+  >(['moveOutDate', ...adjustmentFieldsOf(adjustments)])
 
   const moveOut = moveOutInputOf()
   const previewQuery = useQuery<MoveOutPreview>({
@@ -185,7 +201,12 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
 
   /** null khi chưa đủ ngày và chỉ số. Khoản đang nhập dở chưa tính vào, bấm Trả phòng thì mới nhắc. */
   function moveOutInputOf(): MoveOutInput | null {
-    if (dateError !== null || reading?.state.status !== 'READY') {
+    if (
+      dateError !== null ||
+      hasLaterBill ||
+      !isMonthlyBillReady ||
+      reading?.state.status !== 'READY'
+    ) {
       return null
     }
     const { electricity, water } = toReadingInput(reading.sheet, reading.row, reading.values)
@@ -241,7 +262,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
         onSubmit={handleSubmit}
         onKeyDown={goToNextInputOnEnter}
       >
-        <UnsavedChangesPrompt hasChanges={typedValues !== null || adjustments.length > 0} />
+        <UnsavedChangesPrompt hasChanges={typedValues !== null || typedAdjustments !== null} />
         <RequiredField id="move-out-date" label="Ngày trả" error={dateError ?? undefined}>
           {(describedBy) => (
             <input
@@ -271,7 +292,12 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
           </div>
         )}
         {reading ? (
-          <MoveOutReadings {...reading} isSubmitted={isSubmitted} onChange={setTypedValues} />
+          <MoveOutReadings
+            {...reading}
+            hasLaterBill={hasLaterBill}
+            isSubmitted={isSubmitted}
+            onChange={setTypedValues}
+          />
         ) : (
           <ScreenStateView
             state={queryScreenState(sheetQuery)}
@@ -283,13 +309,25 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
             {() => <p>Không tìm thấy số cũ của phòng này. Mở lại phòng để xem.</p>}
           </ScreenStateView>
         )}
-        <AdjustmentList
-          rows={adjustments}
-          addLabel="+ Thêm bồi thường, khoản trừ"
-          errors={fieldErrors}
-          inputRef={inputRef}
-          onChange={setAdjustments}
-        />
+        {isMonthlyBillReady ? (
+          <AdjustmentList
+            rows={adjustments}
+            addLabel="+ Thêm bồi thường, khoản trừ"
+            errors={fieldErrors}
+            inputRef={inputRef}
+            onChange={setTypedAdjustments}
+          />
+        ) : (
+          <ScreenStateView
+            state={queryScreenState(monthlyBillQuery)}
+            emptyMessage=""
+            onRetry={() => {
+              void monthlyBillQuery.refetch()
+            }}
+          >
+            {() => null}
+          </ScreenStateView>
+        )}
         {preview !== undefined && preview.refundAmount > 0 && fund !== undefined && (
           <>
             <FundField
@@ -362,7 +400,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
               isPending={save.isPending}
               error={unclearMessage === null ? save.error : null}
               // Đang tính lại thì chưa cho bấm: số trên nút phải đúng với các ô đã nhập
-              isReadOnly={!canWrite || isCalculating || row?.billId != null || row?.isLocked}
+              isReadOnly={!canWrite || isCalculating || hasLaterBill || !isMonthlyBillReady}
             />
           </div>
         )}
@@ -373,7 +411,9 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
 
 function confirmQuestionOf(roomCode: string, preview: MoveOutPreview, fund?: Fund): string {
   if (preview.refundAmount > 0) {
-    return `Trả phòng ${roomCode}, chi lại ${formatMoney(preview.refundAmount)} từ ${fund?.name ?? 'quỹ'}?`
+    const debt =
+      preview.remainingDebt > 0 ? `, khách còn nợ ${formatMoney(preview.remainingDebt)}` : ''
+    return `Trả phòng ${roomCode}, chi lại ${formatMoney(preview.refundAmount)} từ ${fund?.name ?? 'quỹ'}${debt}?`
   }
   return preview.remainingDebt > 0
     ? `Trả phòng ${roomCode}, khách còn nợ ${formatMoney(preview.remainingDebt)}?`

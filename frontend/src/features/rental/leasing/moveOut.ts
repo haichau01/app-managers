@@ -16,6 +16,11 @@ export function moveOutDateError(
   return moveOutDate > today ? 'Ngày trả không được ở tương lai' : null
 }
 
+/** Đã có hoá đơn của tháng sau tháng trả: máy chủ không cho trả phòng vào ngày này (17.5 quy tắc 17a). */
+export function hasBillAfter(lease: Pick<Lease, 'bills'>, period: string): boolean {
+  return lease.bills.some((bill) => bill.period > period)
+}
+
 // Máy chủ chỉ gửi 12 hoá đơn gần nhất của hợp đồng (LeasingQueries.MaxBillsOfLease)
 const maxCheckedMonths = 12
 
