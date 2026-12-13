@@ -25,6 +25,7 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
 
         builder.HasOne<Lease>().WithMany().HasForeignKey(bill => bill.LeaseId);
         builder.HasOne<MeterReading>().WithMany().HasForeignKey(bill => bill.MeterReadingId);
+        builder.HasOne<Bill>().WithOne().HasForeignKey<Bill>(bill => bill.ReplacedBillId);
         builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CancelledById);
         builder.HasMany(bill => bill.Lines).WithOne().HasForeignKey(line => line.BillId);

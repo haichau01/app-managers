@@ -29,8 +29,8 @@ public interface IBillingRepository
 
     Task LoadLinesAsync(Bill bill, CancellationToken cancellationToken);
 
-    /// <summary>Kỳ mới nhất đã có hoá đơn chưa huỷ, là ngày đầu tháng.</summary>
-    Task<DateOnly?> FindLatestBilledMonthAsync(long leaseId, CancellationToken cancellationToken);
+    /// <summary>Hoá đơn tháng mà hoá đơn cuối này đang thay thế.</summary>
+    Task<Bill?> FindReplacedBillAsync(Bill finalBill, CancellationToken cancellationToken);
 
     Task<DepositDeduction?> FindActiveDepositDeductionAsync(long leaseId, CancellationToken cancellationToken);
 

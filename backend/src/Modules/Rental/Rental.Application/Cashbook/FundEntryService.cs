@@ -110,6 +110,11 @@ public sealed class FundEntryService(
                     throw CashbookErrors.FundEntryNotFound();
                 }
 
+                if (entries[0] is { Kind: FundEntryKind.RentOut, Status: FundEntryStatus.Active })
+                {
+                    throw CashbookErrors.RentRefundOfMoveOut();
+                }
+
                 await EnsureDepositNotSettledAsync(entries[0], transactionToken);
                 var now = timeProvider.GetUtcNow();
                 foreach (var entry in entries)
@@ -140,7 +145,7 @@ public sealed class FundEntryService(
         }
     }
 
-    // Nhận cọc, trả cọc, thu tiền phòng đi kèm hợp đồng nên chỉ ghi qua LeaseFundEntryRecorder
+    // Nhận cọc, trả cọc, thu và trả lại tiền phòng đi kèm hợp đồng nên chỉ ghi qua LeaseFundEntryRecorder
     private static FundEntryKind ParseManualKind(string? name)
     {
         var kind = EnumNames.Parse<FundEntryKind>(name, "loại phiếu");

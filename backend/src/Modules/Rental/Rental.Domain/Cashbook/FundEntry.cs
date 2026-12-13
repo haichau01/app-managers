@@ -45,6 +45,17 @@ public sealed class FundEntry
         return entry;
     }
 
+    /// <summary>
+    /// Phiếu chi Trả lại tiền phòng khi trả phòng: đã thu nhiều hơn hoá đơn cuối (17.5 quy tắc 17a). Giảm phần đã thu của hoá đơn đó.
+    /// </summary>
+    public static FundEntry CreateRentRefund(string code, Fund fund, long amount, Bill finalBill, string roomCode, FundEntryOrigin origin)
+    {
+        var entry = Create(code, fund, FundDirection.Out, FundEntryKind.RentOut, amount, $"Trả lại tiền phòng {roomCode}", origin);
+        entry.LeaseId = finalBill.LeaseId;
+        entry._billAllocations.AddRange(BillAllocation.SplitOldestFirst(amount, [new BillDebt(finalBill.Id, finalBill.Period, amount)], origin.Now));
+        return entry;
+    }
+
     /// <summary>Phiếu thu tiền phòng, kèm phần trả vào từng hoá đơn (PF05, 17.5 quy tắc 14).</summary>
     /// <param name="debts">Các hoá đơn còn nợ của hợp đồng.</param>
     public static FundEntry CreateRentReceipt(
@@ -122,7 +133,7 @@ public sealed class FundEntry
     /// <summary>Đầu kia của lần chuyển quỹ; null với phiếu khác.</summary>
     public long? CounterpartEntryId { get; private set; }
 
-    /// <summary>Hợp đồng của phiếu Nhận cọc, Trả cọc, Thu tiền phòng; null với phiếu khác.</summary>
+    /// <summary>Hợp đồng của phiếu Nhận cọc, Trả cọc, Thu tiền phòng, Trả lại tiền phòng; null với phiếu khác.</summary>
     public long? LeaseId { get; private set; }
 
     public FundEntryStatus Status { get; private set; }
@@ -139,7 +150,7 @@ public sealed class FundEntry
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    /// <summary>Phần trả vào từng hoá đơn; trống với phiếu không phải Thu tiền phòng.</summary>
+    /// <summary>Phần trả vào, hoặc lấy ra khỏi, từng hoá đơn; trống với phiếu không phải Thu hay Trả lại tiền phòng.</summary>
     public IReadOnlyList<BillAllocation> BillAllocations => _billAllocations;
 
     /// <summary>Phiếu giữ lại, bị loại khỏi quỹ ở ngày của phiếu (như 6.1 quy tắc 18). Chuyển quỹ thì gọi cho cả hai đầu.</summary>

@@ -31,6 +31,13 @@ internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepo
     public Task<FundEntry?> FindByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
         EntriesOf(propertyId).SingleOrDefaultAsync(entry => entry.IdempotencyKey == idempotencyKey, cancellationToken);
 
+    public async Task<IReadOnlyList<FundEntry>> ListActiveEntriesOfLeaseAsync(
+        long leaseId, FundEntryKind kind, CancellationToken cancellationToken) =>
+        await dbContext.Set<FundEntry>()
+            .Where(entry => entry.LeaseId == leaseId && entry.Kind == kind && entry.Status == FundEntryStatus.Active)
+            .OrderBy(entry => entry.Id)
+            .ToListAsync(cancellationToken);
+
     public void Add(Fund fund) => dbContext.Add(fund);
 
     public void Add(FundEntry entry) => dbContext.Add(entry);

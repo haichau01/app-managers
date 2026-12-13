@@ -37,7 +37,9 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
                     property.Name,
                     revenues.GetValueOrDefault(property.Id) ?? new RevenueBreakdown(0, 0, 0, 0, 0),
                     billCount,
-                    entries.GetValueOrDefault((property.Id, FundEntryKind.RentIn)) + deductions.GetValueOrDefault(property.Id),
+                    entries.GetValueOrDefault((property.Id, FundEntryKind.RentIn))
+                        - entries.GetValueOrDefault((property.Id, FundEntryKind.RentOut))
+                        + deductions.GetValueOrDefault(property.Id),
                     debtAmount,
                     entries.GetValueOrDefault((property.Id, FundEntryKind.Expense)),
                     deposits.GetValueOrDefault(property.Id));
@@ -118,7 +120,7 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
             from entry in dbContext.Set<FundEntry>()
             join fund in dbContext.Set<Fund>() on entry.FundId equals fund.Id
             where entry.Status == FundEntryStatus.Active
-                && (entry.Kind == FundEntryKind.RentIn || entry.Kind == FundEntryKind.Expense)
+                && (entry.Kind == FundEntryKind.RentIn || entry.Kind == FundEntryKind.RentOut || entry.Kind == FundEntryKind.Expense)
                 && entry.OccurredAt >= start
                 && entry.OccurredAt < end
                 && (propertyId == null || fund.PropertyId == propertyId)

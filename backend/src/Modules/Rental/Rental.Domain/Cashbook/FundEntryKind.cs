@@ -16,4 +16,7 @@ public enum FundEntryKind
 
     /// <summary>Trả lại cọc thừa khi trả phòng; không phải chi phí (17.5 quy tắc 18).</summary>
     DepositOut,
+
+    /// <summary>Trả lại phần tiền phòng đã thu dư khi trả phòng; trừ vào tiền đã thu, không phải chi phí (17.5 quy tắc 17a, 25).</summary>
+    RentOut,
 }

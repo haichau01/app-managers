@@ -22,6 +22,9 @@ public interface ICashbookRepository
 
     Task<FundEntry?> FindByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken);
 
+    /// <summary>Các phiếu chưa huỷ thuộc một loại của hợp đồng.</summary>
+    Task<IReadOnlyList<FundEntry>> ListActiveEntriesOfLeaseAsync(long leaseId, FundEntryKind kind, CancellationToken cancellationToken);
+
     void Add(Fund fund);
 
     void Add(FundEntry entry);

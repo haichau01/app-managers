@@ -77,10 +77,8 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
     public Task LoadLinesAsync(Bill bill, CancellationToken cancellationToken) =>
         dbContext.Entry(bill).Collection(loaded => loaded.Lines).LoadAsync(cancellationToken);
 
-    public Task<DateOnly?> FindLatestBilledMonthAsync(long leaseId, CancellationToken cancellationToken) =>
-        dbContext.Set<Bill>()
-            .Where(bill => bill.LeaseId == leaseId && bill.Status == BillStatus.Active)
-            .MaxAsync(bill => (DateOnly?)bill.Period, cancellationToken);
+    public Task<Bill?> FindReplacedBillAsync(Bill finalBill, CancellationToken cancellationToken) =>
+        dbContext.Set<Bill>().SingleOrDefaultAsync(bill => bill.Id == finalBill.ReplacedBillId, cancellationToken);
 
     public Task<DepositDeduction?> FindActiveDepositDeductionAsync(long leaseId, CancellationToken cancellationToken) =>
         dbContext.Set<DepositDeduction>().SingleOrDefaultAsync(

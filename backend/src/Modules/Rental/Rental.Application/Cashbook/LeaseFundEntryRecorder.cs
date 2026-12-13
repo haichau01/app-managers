@@ -7,7 +7,7 @@ using Rental.Domain.Properties;
 namespace Rental.Application.Cashbook;
 
 /// <summary>
-/// Ghi phiếu quỹ của một hợp đồng (nhận cọc, thu tiền phòng, trả cọc) vào quỹ của khu. Gọi trong transaction, sau khi đã khoá khu và tìm mã
+/// Ghi phiếu quỹ của một hợp đồng (nhận cọc, thu tiền phòng, trả cọc, trả lại tiền phòng) vào quỹ của khu. Gọi trong transaction, sau khi đã khoá khu và tìm mã
 /// chống trùng.
 /// </summary>
 public sealed class LeaseFundEntryRecorder(
@@ -18,13 +18,14 @@ public sealed class LeaseFundEntryRecorder(
     IRentalAuditLogger auditLogger)
 {
     /// <param name="codeSuffix">PT với phiếu thu, PC với phiếu chi.</param>
+    /// <param name="idempotencyKey">Null với phiếu Trả lại tiền phòng: ghi cùng lần trả phòng, đã có mã của lần đó.</param>
     /// <param name="occurredAt">Giờ nhận, trả tiền khi ghi lùi ngày; null là bây giờ.</param>
     /// <param name="createEntry">Tạo phiếu từ mã phiếu và quỹ đã chọn.</param>
     public async Task<FundEntry> RecordAsync(
         Property property,
         long? fundId,
         string codeSuffix,
-        string idempotencyKey,
+        string? idempotencyKey,
         DateTimeOffset? occurredAt,
         DateTimeOffset now,
         Func<string, Fund, FundEntryOrigin, FundEntry> createEntry,
@@ -42,6 +43,19 @@ public sealed class LeaseFundEntryRecorder(
         var values = new { entry.Code, entry.Kind, entry.Amount, FundName = fund.Name, entry.Description, entry.OccurredAt };
         auditLogger.Log(property.Id, RentalAudit.CreateFundEntry, RentalAudit.FundEntriesTable, entry.Id, null, values);
         return entry;
+    }
+
+    /// <summary>Huỷ phiếu cùng lúc với việc của hợp đồng: xoá hợp đồng, huỷ trả phòng.</summary>
+    public void Cancel(Property property, FundEntry entry, string? reason, DateTimeOffset now)
+    {
+        entry.Cancel(CurrentUserId(), reason, now);
+        auditLogger.Log(
+            property.Id,
+            RentalAudit.CancelFundEntry,
+            RentalAudit.FundEntriesTable,
+            entry.Id,
+            new { Status = FundEntryStatus.Active },
+            new { entry.Code, entry.Status, entry.CancelReason });
     }
 
     private long CurrentUserId() =>

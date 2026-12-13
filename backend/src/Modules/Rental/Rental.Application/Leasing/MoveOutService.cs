@@ -14,7 +14,8 @@ namespace Rental.Application.Leasing;
 
 /// <summary>
 /// Trả phòng và huỷ trả phòng (PF10, PF11, PM11, 17.5 quy tắc 17–23). Số cuối, hoá đơn cuối, trừ cọc, phiếu chi trả cọc và trạng thái
-/// phòng ghi trong một transaction; gửi lại nhiều lần chỉ trả phòng một lần.
+/// phòng ghi trong một transaction; gửi lại nhiều lần chỉ trả phòng một lần. Tháng trả phòng đã có hoá đơn thì hoá đơn cuối thay hoá đơn đó và
+/// nhận phần đã thu (quy tắc 17a).
 /// </summary>
 public sealed class MoveOutService(
     IUnitOfWork unitOfWork,
@@ -40,9 +41,11 @@ public sealed class MoveOutService(
                 return new MoveOutPreview(
                     [.. draft.Bill.Lines.Select(BillLineView.Of)],
                     draft.Bill.TotalAmount,
+                    draft.BillPaid,
                     draft.PreviousDebt,
                     draft.DepositHeld,
                     draft.Settlement.Deducted,
+                    draft.Settlement.RentRefund,
                     draft.Settlement.Refund,
                     draft.Settlement.RemainingDebt);
             },
@@ -78,7 +81,7 @@ public sealed class MoveOutService(
                     billing.Add(DepositDeduction.Create(leaseId, draft.Settlement.Deducted, debts, now));
                 }
 
-                if (draft.Settlement.Refund > 0)
+                if (draft.Settlement.DepositRefund > 0)
                 {
                     await leaseFundEntries.RecordAsync(
                         property,
@@ -87,7 +90,20 @@ public sealed class MoveOutService(
                         idempotencyKey,
                         occurredAt: null,
                         now,
-                        (code, fund, origin) => FundEntry.CreateDepositRefund(code, fund, draft.Settlement.Refund, leaseId, room.Code, origin),
+                        (code, fund, origin) => FundEntry.CreateDepositRefund(code, fund, draft.Settlement.DepositRefund, leaseId, room.Code, origin),
+                        transactionToken);
+                }
+
+                if (draft.Settlement.RentRefund > 0)
+                {
+                    await leaseFundEntries.RecordAsync(
+                        property,
+                        input.RefundFundId,
+                        FundEntry.PaymentCodeSuffix,
+                        idempotencyKey: null,
+                        occurredAt: null,
+                        now,
+                        (code, fund, origin) => FundEntry.CreateRentRefund(code, fund, draft.Settlement.RentRefund, bill, room.Code, origin),
                         transactionToken);
                 }
 
@@ -99,9 +115,11 @@ public sealed class MoveOutService(
                     FinalElectricityReading = draft.Reading.Current.ElectricityReading,
                     FinalWaterReading = draft.Reading.Current.WaterReading,
                     BillCode = bill.Code,
+                    ReplacedBillCode = draft.MonthlyBill?.Code,
                     bill.TotalAmount,
                     DepositDeducted = draft.Settlement.Deducted,
                     RefundAmount = draft.Settlement.Refund,
+                    draft.Settlement.RentRefund,
                     draft.Settlement.RemainingDebt,
                 };
                 auditLogger.Log(propertyId, RentalAudit.MoveOut, RentalAudit.LeasesTable, leaseId, null, values);
@@ -109,12 +127,15 @@ public sealed class MoveOutService(
             },
             cancellationToken);
 
-    /// <summary>Huỷ trừ cọc, hoá đơn cuối và lần chốt số cuối cùng lúc; hợp đồng, phòng về như trước khi trả (17.5 quy tắc 20–22).</summary>
+    /// <summary>
+    /// Huỷ trừ cọc, phiếu trả lại tiền phòng, hoá đơn cuối và lần chốt số cuối cùng lúc; hợp đồng, phòng, hoá đơn tháng về như trước khi trả
+    /// (17.5 quy tắc 20–22).
+    /// </summary>
     public Task CancelAsync(long propertyId, long leaseId, string? reason, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                await access.LockForWriteAsync(propertyId, transactionToken);
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
                 var (lease, room) = await leasing.FindLeaseAsync(propertyId, leaseId, transactionToken) ?? throw LeasingErrors.LeaseNotFound();
                 var (bill, _) = await billing.FindFinalBillAsync(leaseId, transactionToken) ?? throw LeasingErrors.MoveOutAlreadyCancelled();
                 if (await leasing.HasNewerLeaseAsync(lease, transactionToken))
@@ -129,10 +150,21 @@ public sealed class MoveOutService(
 
                 var now = timeProvider.GetUtcNow();
                 (await billing.FindActiveDepositDeductionAsync(leaseId, transactionToken))?.Cancel(now);
+                foreach (var rentRefund in await cashbook.ListActiveEntriesOfLeaseAsync(leaseId, FundEntryKind.RentOut, transactionToken))
+                {
+                    leaseFundEntries.Cancel(property, rentRefund, reason, now);
+                }
 
-                // Lưu để số đã thu của hoá đơn cuối không còn phần trừ cọc; khách trả thêm bằng phiếu thu thì phải huỷ phiếu trước
+                var monthlyBill = await billing.FindReplacedBillAsync(bill, transactionToken);
+                bill.ReleaseReplacedBill(now);
+
+                // Lưu để số đã thu của hoá đơn cuối chỉ còn phiếu thu sau khi trả phòng; có phiếu đó thì phải huỷ phiếu trước
                 await unitOfWork.SaveChangesAsync(transactionToken);
                 bill.Cancel(CurrentUserId(), reason, await billing.SumPaidAsync(bill.Id, transactionToken), now);
+
+                // Lưu trước khi khôi phục: mỗi kỳ chỉ một hoá đơn chưa huỷ
+                await unitOfWork.SaveChangesAsync(transactionToken);
+                monthlyBill?.Restore(now);
                 var before = new { RoomCode = room.Code, lease.Status, lease.MoveOutDate, BillCode = bill.Code };
                 lease.Reopen(room, now);
                 var after = new { RoomCode = room.Code, lease.Status, lease.MoveOutDate, bill.CancelReason };
@@ -152,8 +184,10 @@ public sealed class MoveOutService(
     {
         var (bill, reading) = await billing.FindFinalBillAsync(lease.Id, cancellationToken) ?? throw LeasingErrors.MoveOutAlreadyCancelled();
 
-        // Trả phòng không trả lại đồng nào thì không có phiếu chi
-        var refund = await cashbook.FindByIdempotencyKeyAsync(property.Id, lease.MoveOutKey!, cancellationToken);
+        // Trả phòng không trả lại đồng nào thì không có phiếu chi; cọc thừa và tiền phòng thu dư là hai phiếu cùng quỹ
+        var depositRefund = await cashbook.FindByIdempotencyKeyAsync(property.Id, lease.MoveOutKey!, cancellationToken);
+        var rentRefunds = await cashbook.ListActiveEntriesOfLeaseAsync(lease.Id, FundEntryKind.RentOut, cancellationToken);
+        List<FundEntry> refunds = depositRefund is null ? [.. rentRefunds] : [depositRefund, .. rentRefunds];
         await billing.LoadLinesAsync(bill, cancellationToken);
         IdempotencyCheck.EnsureSameContent(
             (
@@ -162,7 +196,12 @@ public sealed class MoveOutService(
                 input.RefundAmount,
                 input.RefundAmount > 0 ? input.RefundFundId : null,
                 JoinAdjustments((input.Adjustments ?? []).Select(row => row.ToAdjustment()).Select(row => (row.Kind, row.Description, row.Amount)))),
-            (lease.MoveOutDate, true, (long?)(refund?.Amount ?? 0), refund?.FundId, JoinAdjustments(bill.Adjustments.Select(line => (line.Kind, line.Description, line.LineAmount)))),
+            (
+                lease.MoveOutDate,
+                true,
+                (long?)refunds.Sum(refund => refund.Amount),
+                refunds.FirstOrDefault()?.FundId,
+                JoinAdjustments(bill.Adjustments.Select(line => (line.Kind, line.Description, line.LineAmount)))),
             bill.Id,
             bill.Code);
         return new BillReference(bill.Id, bill.Code);
@@ -177,10 +216,15 @@ public sealed class MoveOutService(
         var moveOutDate = input.MoveOutDate ?? throw LeasingErrors.InvalidMoveOutDate();
         lease.EnsureCanMoveOutOn(moveOutDate, VietnamClock.DateOf(now));
         var period = BillingPeriod.Of(moveOutDate);
-        if (await billing.FindLatestBilledMonthAsync(lease.Id, cancellationToken) is { } billedMonth && billedMonth >= period.FirstDay)
+        var bills = await billing.ListActiveBillsFromAsync([lease.Id], period, cancellationToken);
+        if (bills.MaxBy(row => row.Period) is { } latest && latest.Period > period.FirstDay)
         {
-            throw BillingErrors.MoveOutMonthBilled(billedMonth);
+            throw BillingErrors.MoveOutMonthBilled(latest.Period);
         }
+
+        // Mỗi kỳ chỉ một hoá đơn chưa huỷ, nên còn lại tối đa là hoá đơn của tháng trả phòng
+        var monthlyBill = bills.SingleOrDefault();
+        var billPaid = monthlyBill is null ? 0 : await billing.SumPaidAsync(monthlyBill.Id, cancellationToken);
 
         var previous = MonthlyReading.PreviousOf(period, await billing.ListReadingsAsync([lease.Id], cancellationToken));
         var current = MeterReading.CreateMoveOut(lease, moveOutDate, property.WaterPricing, ElectricityOf(input), WaterOf(input), now);
@@ -189,10 +233,20 @@ public sealed class MoveOutService(
         List<BillAdjustment> adjustments = [.. (input.Adjustments ?? []).Select(adjustment => adjustment.ToAdjustment())];
         var bill = Bill.CreateFinal(code: "", property, lease, reading, fees, adjustments, CurrentUserId(), now);
 
-        var previousDebt = (await billing.ListDebtsAsync(lease.Id, cancellationToken)).Sum(debt => debt.Amount);
+        var previousDebt = (await billing.ListDebtsAsync(lease.Id, cancellationToken))
+            .Where(debt => debt.BillId != monthlyBill?.Id)
+            .Sum(debt => debt.Amount);
         var depositHeld = await leasing.SumDepositHeldAsync(lease.Id, cancellationToken);
         return new MoveOutDraft(
-            reading, fees, adjustments, bill, previousDebt, depositHeld, MoveOutSettlement.Of(depositHeld, previousDebt + bill.TotalAmount));
+            reading,
+            fees,
+            adjustments,
+            bill,
+            monthlyBill,
+            billPaid,
+            previousDebt,
+            depositHeld,
+            MoveOutSettlement.Of(depositHeld, previousDebt, bill.TotalAmount, billPaid));
     }
 
     private async Task<Bill> AddFinalBillAsync(
@@ -202,10 +256,16 @@ public sealed class MoveOutService(
         await codeGenerator.RegisterAsync(prefixes, cancellationToken);
         var code = (await codeGenerator.IssueAsync(prefixes, cancellationToken))[0];
 
-        // Lưu từng bước: hoá đơn cần id của lần chốt, phần trừ cọc cần id của hoá đơn
+        // Lưu từng bước: hoá đơn cần id của lần chốt và chỗ của hoá đơn tháng, phần trừ cọc cần id của hoá đơn
+        draft.MonthlyBill?.CancelForFinalBill(CurrentUserId(), now);
         billing.Add(draft.Reading.Current);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         var bill = Bill.CreateFinal(code, property, lease, draft.Reading, draft.Fees, draft.Adjustments, CurrentUserId(), now);
+        if (draft.MonthlyBill is not null)
+        {
+            bill.Replace(draft.MonthlyBill);
+        }
+
         billing.Add(bill);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return bill;
@@ -218,11 +278,15 @@ public sealed class MoveOutService(
     private long CurrentUserId() => currentUser.UserId ?? throw new InvalidOperationException("Trả phòng chỉ ghi từ app khi đã đăng nhập.");
 
     /// <param name="Bill">Hoá đơn cuối tính thử: chưa có mã, chưa lưu.</param>
+    /// <param name="MonthlyBill">Hoá đơn đã tạo của tháng trả phòng, sẽ được thay thế.</param>
+    /// <param name="BillPaid">Đã thu của <paramref name="MonthlyBill"/>.</param>
     private sealed record MoveOutDraft(
         MonthlyReading Reading,
         IReadOnlyList<ServiceFee> Fees,
         IReadOnlyList<BillAdjustment> Adjustments,
         Bill Bill,
+        Bill? MonthlyBill,
+        long BillPaid,
         long PreviousDebt,
         long DepositHeld,
         MoveOutSettlement Settlement);

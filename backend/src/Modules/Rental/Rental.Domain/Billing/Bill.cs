@@ -13,6 +13,7 @@ public sealed class Bill
     public const string CodeSuffix = "HD";
     public const int MaxCancelReasonLength = 200;
     public const int MaxAdjustmentCount = 20;
+    public const string ReplacedReason = "Tính lại đến ngày trả phòng, thay bằng hoá đơn cuối";
 
     private readonly List<BillLine> _lines = [];
 
@@ -84,6 +85,12 @@ public sealed class Bill
 
     public long MeterReadingId { get; private set; }
 
+    /// <summary>
+    /// Hoá đơn tháng mà hoá đơn cuối này thay thế; tiền đã thu của hoá đơn đó tính vào hoá đơn này (17.5 quy tắc 17a). Null khi tháng trả phòng
+    /// chưa có hoá đơn, hoặc lần trả phòng đã huỷ.
+    /// </summary>
+    public long? ReplacedBillId { get; private set; }
+
     public long TotalAmount { get; private set; }
 
     public BillStatus Status { get; private set; }
@@ -132,7 +139,42 @@ public sealed class Bill
             throw BillingErrors.BillHasPayments();
         }
 
-        CancelReason = NameRules.RequireName(reason ?? "", MaxCancelReasonLength, "Lý do huỷ");
+        SetCancelled(cancelledById, NameRules.RequireName(reason ?? "", MaxCancelReasonLength, "Lý do huỷ"), now);
+    }
+
+    /// <summary>
+    /// Trả phòng trong tháng đã có hoá đơn: huỷ để làm hoá đơn cuối thay thế, kể cả khi đã thu tiền. Phải lưu trước khi thêm hoá đơn cuối, vì
+    /// mỗi kỳ chỉ một hoá đơn chưa huỷ.
+    /// </summary>
+    public void CancelForFinalBill(long cancelledById, DateTimeOffset now)
+    {
+        EnsureActive();
+        SetCancelled(cancelledById, ReplacedReason, now);
+    }
+
+    /// <summary>Hoá đơn cuối nhận phần đã thu của hoá đơn tháng.</summary>
+    public void Replace(Bill monthlyBill) => ReplacedBillId = monthlyBill.Id;
+
+    /// <summary>Huỷ trả phòng: phần đã thu trở về hoá đơn tháng.</summary>
+    public void ReleaseReplacedBill(DateTimeOffset now)
+    {
+        ReplacedBillId = null;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Huỷ trả phòng: hoá đơn tháng có lại hiệu lực với đúng các khoản cũ (17.5 quy tắc 22).</summary>
+    public void Restore(DateTimeOffset now)
+    {
+        Status = BillStatus.Active;
+        CancelReason = null;
+        CancelledById = null;
+        CancelledAt = null;
+        UpdatedAt = now;
+    }
+
+    private void SetCancelled(long cancelledById, string reason, DateTimeOffset now)
+    {
+        CancelReason = reason;
         Status = BillStatus.Cancelled;
         CancelledById = cancelledById;
         CancelledAt = now;

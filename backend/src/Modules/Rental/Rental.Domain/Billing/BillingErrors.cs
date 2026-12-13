@@ -78,12 +78,12 @@ public static class BillingErrors
     public static BusinessRuleException BillOfEndedLease() =>
         new(BusinessRuleKind.Conflict, BillOfEndedLeaseCode, "Khách đã trả phòng nên không huỷ hoá đơn được. Muốn huỷ thì mở phòng và chọn Huỷ trả phòng trước.");
 
-    /// <summary>Mỗi kỳ một hoá đơn, và hoá đơn cuối là của tháng trả phòng (17.5 quy tắc 1).</summary>
+    /// <summary>Hoá đơn cuối là của tháng trả phòng, nên không được có hoá đơn của tháng sau đó (17.5 quy tắc 17a).</summary>
     public static BusinessRuleException MoveOutMonthBilled(DateOnly month) =>
         new(
             BusinessRuleKind.Conflict,
             MoveOutMonthBilledCode,
-            $"Phòng đã có hoá đơn tháng {month:MM/yyyy}. Huỷ hoá đơn đó, rồi trả phòng để làm hoá đơn cuối.");
+            $"Phòng đã có hoá đơn tháng {month:MM/yyyy}, sau ngày trả. Huỷ hoá đơn đó trước, hoặc chọn ngày trả khác.");
 
     /// <summary>17.5 quy tắc 14; cùng mã với thu nợ của rửa xe.</summary>
     public static BusinessRuleException DebtExceeded(long remainingDebt) =>

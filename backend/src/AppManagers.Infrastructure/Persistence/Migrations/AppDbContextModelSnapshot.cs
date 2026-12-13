@@ -2016,6 +2016,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("period");
 
+                    b.Property<long?>("ReplacedBillId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("replaced_bill_id");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -2051,6 +2055,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Period")
                         .HasDatabaseName("ix_rental_bills_period");
+
+                    b.HasIndex("ReplacedBillId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_bills_replaced_bill_id");
 
                     b.HasIndex(new[] { "LeaseId", "Period" }, "ux_rental_bills_lease_id_period_active")
                         .IsUnique()
@@ -2457,13 +2465,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_rental_fund_entries_direction", "direction IN ('IN', 'OUT')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind IN ('EXPENSE', 'DEPOSIT_OUT') AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
+                            t.HasCheckConstraint("ck_rental_fund_entries_direction_matches_kind", "(kind IN ('EXPENSE', 'DEPOSIT_OUT', 'RENT_OUT') AND direction = 'OUT') OR (kind IN ('OTHER_IN', 'DEPOSIT_IN', 'RENT_IN') AND direction = 'IN') OR kind = 'FUND_TRANSFER'");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_idempotency_key", "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN')");
+                            t.HasCheckConstraint("ck_rental_fund_entries_idempotency_key", "idempotency_key IS NOT NULL OR (kind = 'FUND_TRANSFER' AND direction = 'IN') OR kind = 'RENT_OUT'");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER', 'DEPOSIT_IN', 'RENT_IN', 'DEPOSIT_OUT')");
+                            t.HasCheckConstraint("ck_rental_fund_entries_kind", "kind IN ('EXPENSE', 'OTHER_IN', 'FUND_TRANSFER', 'DEPOSIT_IN', 'RENT_IN', 'DEPOSIT_OUT', 'RENT_OUT')");
 
-                            t.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", "(kind IN ('DEPOSIT_IN', 'DEPOSIT_OUT', 'RENT_IN')) = (lease_id IS NOT NULL)");
+                            t.HasCheckConstraint("ck_rental_fund_entries_lease_matches_kind", "(kind IN ('DEPOSIT_IN', 'DEPOSIT_OUT', 'RENT_IN', 'RENT_OUT')) = (lease_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_rental_fund_entries_status", "status IN ('ACTIVE', 'CANCELLED')");
                         });
@@ -2566,7 +2574,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_rental_leases_move_out", "(status = 'ENDED') = (move_out_date IS NOT NULL) AND (move_out_date IS NULL OR move_out_date >= start_date)");
 
-                            t.HasCheckConstraint("ck_rental_leases_status", "status IN ('ACTIVE', 'ENDED')");
+                            t.HasCheckConstraint("ck_rental_leases_status", "status IN ('ACTIVE', 'ENDED', 'CANCELLED')");
                         });
                 });
 
@@ -3493,6 +3501,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_bills_meter_reading_id");
+
+                    b.HasOne("Rental.Domain.Billing.Bill", null)
+                        .WithOne()
+                        .HasForeignKey("Rental.Domain.Billing.Bill", "ReplacedBillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_bills_replaced_bill_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Billing.BillAllocation", b =>

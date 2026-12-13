@@ -6,8 +6,8 @@ using Rental.Domain.Cashbook;
 namespace Rental.Infrastructure;
 
 /// <summary>
-/// Đã thu, đã trừ cọc và còn nợ của từng hoá đơn (17.5 quy tắc 12): chỉ tính phiếu thu, lần trừ cọc còn hiệu lực; hoá đơn đã huỷ không còn nợ. Một chỗ tính cho
-/// thu tiền và mọi màn xem nợ.
+/// Đã thu, đã trừ cọc và còn nợ của từng hoá đơn (17.5 quy tắc 12): chỉ tính phiếu thu, lần trừ cọc còn hiệu lực; hoá đơn đã huỷ không còn nợ.
+/// Hoá đơn cuối tính cả phiếu thu của hoá đơn tháng nó thay thế, trừ phần trả lại khách (quy tắc 17a). Một chỗ tính cho thu tiền và mọi màn xem nợ.
 /// </summary>
 internal static class BillBalances
 {
@@ -17,9 +17,13 @@ internal static class BillBalances
             {
                 Bill = bill,
                 Received = dbContext.Set<BillAllocation>()
-                    .Where(allocation => allocation.BillId == bill.Id
-                        && dbContext.Set<FundEntry>().Any(entry => entry.Id == allocation.FundEntryId && entry.Status == FundEntryStatus.Active))
-                    .Sum(allocation => allocation.Amount),
+                    .Where(allocation => allocation.BillId == bill.Id || allocation.BillId == bill.ReplacedBillId)
+                    .Join(
+                        dbContext.Set<FundEntry>().Where(entry => entry.Status == FundEntryStatus.Active),
+                        allocation => allocation.FundEntryId,
+                        entry => (long?)entry.Id,
+                        (allocation, entry) => entry.Direction == FundDirection.In ? allocation.Amount : -allocation.Amount)
+                    .Sum(),
                 Deducted = dbContext.Set<BillAllocation>()
                     .Where(allocation => allocation.BillId == bill.Id
                         && dbContext.Set<DepositDeduction>().Any(deduction =>

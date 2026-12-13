@@ -19,12 +19,12 @@ public sealed class MoveOutRulesTests
         var lease = NewLease(new DateOnly(2026, 11, 1));
 
         var bill = NewFinalBill(lease, new DateOnly(2026, 12, 15), BillAdjustment.CreateAddition("Hỏng khoá cửa", 200_000));
-        var settlement = MoveOutSettlement.Of(depositHeld: 2_500_000, totalDebt: bill.TotalAmount);
+        var settlement = MoveOutSettlement.Of(depositHeld: 2_500_000, previousDebt: 0, bill.TotalAmount, billPaid: 0);
 
         Assert.Equal([1_209_677, 175_000, 30_000, 50_000, 20_000, 100_000, 200_000], bill.Lines.Select(line => line.LineAmount));
         Assert.Equal(15m, bill.Lines[0].Quantity);
         Assert.Equal(1_784_677, bill.TotalAmount);
-        Assert.Equal(new MoveOutSettlement(Deducted: 1_784_677, Refund: 715_323, RemainingDebt: 0), settlement);
+        Assert.Equal(new MoveOutSettlement(Deducted: 1_784_677, DepositRefund: 715_323, RentRefund: 0, RemainingDebt: 0), settlement);
     }
 
     // 17.5 quy tắc 6: ngày vào và ngày ra đều tính; ở trọn tháng thì đúng giá thuê
@@ -47,7 +47,21 @@ public sealed class MoveOutRulesTests
     [InlineData(2_500_000, 0, 0, 2_500_000, 0)]
     [InlineData(0, 1_000_000, 0, 0, 1_000_000)]
     public void DepositPaysTheDebtBeforeItIsReturned(long depositHeld, long totalDebt, long deducted, long refund, long remainingDebt) =>
-        Assert.Equal(new MoveOutSettlement(deducted, refund, remainingDebt), MoveOutSettlement.Of(depositHeld, totalDebt));
+        Assert.Equal(
+            new MoveOutSettlement(deducted, refund, RentRefund: 0, remainingDebt),
+            MoveOutSettlement.Of(depositHeld, previousDebt: 0, billTotal: totalDebt, billPaid: 0));
+
+    // 17.5 quy tắc 17a, ví dụ 3a: hoá đơn cuối 1.784.677 thay hoá đơn tháng đã thu đủ, thu một phần, chưa thu, và còn nợ tháng trước
+    [Theory]
+    [InlineData(0, 3_187_500, 0, 2_500_000, 1_402_823, 0)]
+    [InlineData(0, 1_000_000, 784_677, 1_715_323, 0, 0)]
+    [InlineData(0, 0, 1_784_677, 715_323, 0, 0)]
+    [InlineData(3_000_000, 3_187_500, 2_500_000, 0, 1_402_823, 500_000)]
+    public void PaymentsAboveTheFinalBillAreReturned(
+        long previousDebt, long billPaid, long deducted, long depositRefund, long rentRefund, long remainingDebt) =>
+        Assert.Equal(
+            new MoveOutSettlement(deducted, depositRefund, rentRefund, remainingDebt),
+            MoveOutSettlement.Of(depositHeld: 2_500_000, previousDebt, billTotal: 1_784_677, billPaid));
 
     [Fact]
     public void DeductionPaysTheOldestBillFirst()
