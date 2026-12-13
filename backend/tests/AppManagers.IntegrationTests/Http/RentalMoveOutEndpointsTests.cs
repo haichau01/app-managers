@@ -245,6 +245,52 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(DecemberTotal - paid, Read(await stay.GetAsync($"/bills/{december}"), "debtAmount"));
     }
 
+    // 17.5 quy tắc 23a
+    [Fact]
+    public async Task LeaseCreatedByMistakeCanBeDeletedAndCreatedAgain()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin);
+        var november = await CreateNovemberBillAsync(stay);
+
+        await AssertErrorAsync(await stay.CancelLeaseAsync(), HttpStatusCode.Conflict, "LEASE_HAS_BILLS");
+        (await stay.PostAsync($"/bills/{november}/cancel", new { reason = "Hợp đồng nhầm" })).EnsureSuccessStatusCode();
+        await AssertErrorAsync(await stay.CancelLeaseAsync(" "), HttpStatusCode.BadRequest, "INVALID_NAME");
+        Assert.Equal(2_500_000, await stay.CashBalanceAsync());
+        (await stay.CancelLeaseAsync()).EnsureSuccessStatusCode();
+
+        Assert.Equal(0, await stay.CashBalanceAsync());
+        var deposit = Assert.Single((await stay.GetAsync("/fund-entries?kind=DEPOSIT_IN")).GetProperty("items").EnumerateArray());
+        Assert.Equal("CANCELLED", deposit.GetProperty("status").GetString());
+        var room = await stay.GetRoomAsync();
+        Assert.Equal(("VACANT", 0), (room.GetProperty("status").GetString(), room.GetProperty("pastLeases").GetArrayLength()));
+        Assert.Equal(0, Read(await stay.GetAsync("/report?period=2026-12"), "depositHeld"));
+        var logs = (await stay.GetAsync("/audit-logs")).GetProperty("items").EnumerateArray();
+        Assert.Single(logs, log => log.GetProperty("action").GetString() == "CANCEL_LEASE");
+        await AssertErrorAsync(await stay.CancelLeaseAsync(), HttpStatusCode.NotFound, "LEASE_NOT_FOUND");
+        await AssertErrorAsync(await stay.MoveOutAsync(MoveOutBody(0)), HttpStatusCode.NotFound, "LEASE_NOT_FOUND");
+
+        var newLeaseId = await stay.LeaseAsync("2026-11-01", deposit: 1_000_000);
+        Assert.NotEqual(stay.LeaseId, newLeaseId);
+        Assert.Equal(1_000_000, await stay.CashBalanceAsync());
+    }
+
+    // Hợp đồng của khách sau tạo nhầm rồi xoá thì không còn chặn huỷ trả phòng của khách trước
+    [Fact]
+    public async Task DeletedLeaseDoesNotBlockCancellingTheEarlierMoveOut()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin, deposit: 0);
+        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: FinalBillTotal))).EnsureSuccessStatusCode();
+        await AssertErrorAsync(await stay.CancelLeaseAsync(), HttpStatusCode.NotFound, "LEASE_NOT_FOUND");
+
+        var mistaken = stay with { LeaseId = await stay.LeaseAsync(MoveOutDate, deposit: 0) };
+        (await mistaken.CancelLeaseAsync()).EnsureSuccessStatusCode();
+
+        (await stay.CancelMoveOutAsync()).EnsureSuccessStatusCode();
+        Assert.Equal("OCCUPIED", (await stay.GetRoomAsync()).GetProperty("status").GetString());
+    }
+
     // Mất phản hồi rồi sửa form và bấm lại: không báo thành công khi nội dung đã ghi khác với form
     [Fact]
     public async Task SameKeyWithAnotherFundOrAdjustmentIsRefused()
@@ -446,6 +492,8 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
 
         public Task<HttpResponseMessage> CancelMoveOutAsync(string reason = "Nhập sai số cuối") =>
             PostAsync($"/leases/{LeaseId}/move-out/cancel", new { reason });
+
+        public Task<HttpResponseMessage> CancelLeaseAsync(string reason = "Chọn nhầm phòng") => PostAsync($"/leases/{LeaseId}/cancel", new { reason });
 
         public Task<JsonElement> GetAsync(string path) => Client.GetJsonAsync(Path + path);
 

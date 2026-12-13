@@ -13,7 +13,7 @@ using Rental.Domain.Properties;
 namespace Rental.Application.Leasing;
 
 /// <summary>
-/// Cho thuê phòng trống, sửa hợp đồng, nhận cọc (PF09, PF10, PM07, mục 17.3). Hợp đồng, chỉ số lúc vào, phiếu thu cọc và trạng
+/// Cho thuê phòng trống, sửa, xoá hợp đồng, nhận cọc (PF09, PF10, PM07, mục 17.3). Hợp đồng, chỉ số lúc vào, phiếu thu cọc và trạng
 /// thái phòng ghi trong một transaction; gửi lại nhiều lần chỉ ghi một hợp đồng.
 /// </summary>
 public sealed class LeaseService(
@@ -152,6 +152,42 @@ public sealed class LeaseService(
                 var now = timeProvider.GetUtcNow();
                 var entry = await AddDepositAsync(property, room, lease, amount, input.FundId, idempotencyKey, input.OccurredAt, now, transactionToken);
                 return new FundEntryReference(entry.Id, entry.Code);
+            },
+            cancellationToken);
+
+    /// <summary>
+    /// Xoá hợp đồng tạo nhầm (17.5 quy tắc 23a): huỷ phiếu nhận cọc cùng lúc, phòng về Trống. Hợp đồng, chỉ số lúc vào và phiếu vẫn giữ để tra cứu.
+    /// </summary>
+    public Task CancelAsync(long propertyId, long leaseId, string? reason, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
+                var (lease, room) = await leasing.FindActiveLeaseAsync(propertyId, leaseId, transactionToken) ?? throw LeasingErrors.LeaseNotFound();
+                if (await billing.HasActiveBillAsync(leaseId, transactionToken))
+                {
+                    throw LeasingErrors.LeaseHasBills();
+                }
+
+                var cancelReason = NameRules.RequireName(reason ?? "", Lease.MaxCancelReasonLength, "Lý do xoá");
+                var tenant = await FindTenantAsync(propertyId, lease.MainTenantId, transactionToken) ?? throw LeasingErrors.TenantNotFound();
+                var deposits = await cashbook.ListActiveEntriesOfLeaseAsync(leaseId, FundEntryKind.DepositIn, transactionToken);
+                var now = timeProvider.GetUtcNow();
+                foreach (var deposit in deposits)
+                {
+                    leaseFundEntries.Cancel(property, deposit, cancelReason, now);
+                }
+
+                lease.Cancel(room, now);
+                var values = new
+                {
+                    RoomCode = room.Code,
+                    TenantName = tenant.FullName,
+                    lease.Status,
+                    DepositCancelled = deposits.Sum(deposit => deposit.Amount),
+                    CancelReason = cancelReason,
+                };
+                auditLogger.Log(propertyId, RentalAudit.CancelLease, RentalAudit.LeasesTable, leaseId, new { Status = LeaseStatus.Active }, values);
             },
             cancellationToken);
 

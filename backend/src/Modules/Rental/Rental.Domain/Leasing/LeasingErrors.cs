@@ -27,6 +27,7 @@ public static class LeasingErrors
     public const string MoveOutAlreadyCancelledCode = "MOVE_OUT_ALREADY_CANCELLED";
     public const string DepositRefundActiveCode = "DEPOSIT_REFUND_ACTIVE";
     public const string RoomHasNewerLeaseCode = "ROOM_HAS_NEWER_LEASE";
+    public const string LeaseHasBillsCode = "LEASE_HAS_BILLS";
 
     /// <summary>Khách không có, hoặc là khách của khu khác: cùng một câu (mục 17.2).</summary>
     public static BusinessRuleException TenantNotFound() =>
@@ -102,4 +103,8 @@ public static class LeasingErrors
     /// <summary>17.5 quy tắc 21.</summary>
     public static BusinessRuleException RoomHasNewerLease() =>
         new(BusinessRuleKind.Conflict, RoomHasNewerLeaseCode, "Phòng đã có hợp đồng mới, không huỷ lần trả phòng này được.");
+
+    /// <summary>17.5 quy tắc 23a.</summary>
+    public static BusinessRuleException LeaseHasBills() =>
+        new(BusinessRuleKind.Conflict, LeaseHasBillsCode, "Hợp đồng đã có hoá đơn. Huỷ các hoá đơn đó trước, rồi mới xoá hợp đồng.");
 }

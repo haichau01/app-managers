@@ -19,10 +19,10 @@ public interface ILeasingRepository
     /// <summary>Hợp đồng còn hiệu lực của đúng khu này, kèm phòng.</summary>
     Task<(Lease Lease, Room Room)?> FindActiveLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
 
-    /// <summary>Hợp đồng của đúng khu này, kể cả đã kết thúc, kèm phòng.</summary>
+    /// <summary>Hợp đồng của đúng khu này, kể cả đã kết thúc, kèm phòng; hợp đồng đã xoá thì như không có.</summary>
     Task<(Lease Lease, Room Room)?> FindLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
 
-    /// <summary>Phòng đã có hợp đồng tạo sau hợp đồng này.</summary>
+    /// <summary>Phòng đã có hợp đồng tạo sau hợp đồng này, không tính hợp đồng đã xoá.</summary>
     Task<bool> HasNewerLeaseAsync(Lease lease, CancellationToken cancellationToken);
 
     /// <summary>Còn phiếu chi Trả cọc chưa huỷ của hợp đồng.</summary>

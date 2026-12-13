@@ -28,6 +28,7 @@ internal static class LeasingEndpoints
 
         property.MapPost("/rooms/{roomId:long}/leases", CreateLeaseAsync);
         property.MapPut("/leases/{leaseId:long}", UpdateLeaseAsync);
+        property.MapPost("/leases/{leaseId:long}/cancel", CancelLeaseAsync);
         property.MapPost("/leases/{leaseId:long}/deposits", ReceiveDepositAsync);
         property.MapPost("/leases/{leaseId:long}/move-out/preview", PreviewMoveOutAsync);
         property.MapPost("/leases/{leaseId:long}/move-out", MoveOutAsync);
@@ -106,6 +107,13 @@ internal static class LeasingEndpoints
         return Results.NoContent();
     }
 
+    private static async Task<IResult> CancelLeaseAsync(
+        long propertyId, long leaseId, CancelBody body, LeaseService service, CancellationToken cancellationToken)
+    {
+        await service.CancelAsync(propertyId, leaseId, body.Reason, cancellationToken);
+        return Results.NoContent();
+    }
+
     private static Task<FundEntryReference> ReceiveDepositAsync(
         long propertyId, long leaseId, DepositInput body, LeaseService service, CancellationToken cancellationToken) =>
         service.ReceiveDepositAsync(propertyId, leaseId, body, cancellationToken);
@@ -119,7 +127,7 @@ internal static class LeasingEndpoints
         service.MoveOutAsync(propertyId, leaseId, body, cancellationToken);
 
     private static async Task<IResult> CancelMoveOutAsync(
-        long propertyId, long leaseId, CancelMoveOutBody body, MoveOutService service, CancellationToken cancellationToken)
+        long propertyId, long leaseId, CancelBody body, MoveOutService service, CancellationToken cancellationToken)
     {
         await service.CancelAsync(propertyId, leaseId, body.Reason, cancellationToken);
         return Results.NoContent();
@@ -132,5 +140,5 @@ internal static class LeasingEndpoints
         return Results.NoContent();
     }
 
-    internal sealed record CancelMoveOutBody(string? Reason);
+    internal sealed record CancelBody(string? Reason);
 }

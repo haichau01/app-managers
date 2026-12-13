@@ -8,6 +8,8 @@ namespace Rental.Domain.Leasing;
 /// </summary>
 public sealed class Lease
 {
+    public const int MaxCancelReasonLength = 200;
+
     private Lease()
     {
     }
@@ -110,6 +112,14 @@ public sealed class Lease
         MoveOutDate = null;
         UpdatedAt = now;
         room.Reoccupy(now);
+    }
+
+    /// <summary>Xoá hợp đồng tạo nhầm: giữ lại để tra cứu, phòng về Trống để tạo lại (17.5 quy tắc 23a).</summary>
+    public void Cancel(Room room, DateTimeOffset now)
+    {
+        Status = LeaseStatus.Cancelled;
+        UpdatedAt = now;
+        room.Vacate(now);
     }
 
     /// <param name="today">Ngày trả không ở tương lai: chỉ số cuối phải là số đã đọc.</param>
