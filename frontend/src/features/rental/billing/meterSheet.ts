@@ -32,7 +32,7 @@ export type MeterState =
   | { readonly kind: 'READY'; readonly usage: bigint }
 
 /**
- * BILLED: đã có hoá đơn, chỉ xem. CLOSED: đã chốt tháng sau nên không chốt tháng này được nữa. EMPTY: chưa gõ gì, khi lưu
+ * BILLED: đã có hoá đơn, chỉ xem. CLOSED: đã có hoá đơn tháng sau nên không chốt tháng này được nữa. EMPTY: chưa gõ gì, khi lưu
  * thì bỏ qua. WRONG: gõ dở hoặc sai, phải sửa mới lưu được. READY: đủ số.
  */
 export type RowStatus = 'BILLED' | 'CLOSED' | 'EMPTY' | 'WRONG' | 'READY'
@@ -149,7 +149,8 @@ function meterStateOf(previous: string | null, values: MeterValues): MeterState 
   return usage === null ? { kind: 'DECREASED', canReplace: !needsStart } : { kind: 'READY', usage }
 }
 
-function isReadingInput(typed: string): boolean {
+/** Chữ người dùng gõ có phải chỉ số hợp lệ không; dùng chung với form hợp đồng. */
+export function isReadingInput(typed: string): boolean {
   return isWellFormedNumberInput(typed) && isValidMeterReading(decimalInputToApi(typed))
 }
 

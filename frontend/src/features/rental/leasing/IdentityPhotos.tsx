@@ -25,6 +25,8 @@ interface IdentityPhotosProps {
 export function IdentityPhotos({ tenant, photos, onChoose }: IdentityPhotosProps) {
   const { property, canWrite } = usePropertyScope()
   const shrink = useMutation({
+    // Rời màn là bỏ ảnh CCCD khỏi bộ nhớ (mục 17.8)
+    gcTime: 0,
     mutationFn: ({ file }: { side: DocumentSide; file: File }) => shrinkPhoto(file),
     onSuccess: (photo, { side }) => {
       onChoose(side, photo)

@@ -3,6 +3,7 @@ import { useId, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
@@ -121,13 +122,14 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
   const activeFees = fees.filter((fee) => fee.isActive)
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một hợp đồng
   const [idempotencyKey] = useState(() => crypto.randomUUID())
-  const [values, setValues] = useState<LeaseValues>(() =>
+  const [initialValues] = useState<LeaseValues>(() =>
     newLeaseValues(
       room,
       activeFees.map((fee) => fee.id),
       vietnamDateOf(new Date()),
     ),
   )
+  const [values, setValues] = useState(initialValues)
   const [tenantId, setTenantId] = useState<number | null>(null)
   const [depositFund, setDepositFund] = useState(activeFunds[0])
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors<LeaseField | 'tenant'>([
@@ -186,7 +188,10 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
       <>
         {header}
         <p>
-          Phòng không còn trống nên không tạo hợp đồng được. <Link to={roomPath}>Xem phòng</Link>
+          Phòng không còn trống nên không tạo hợp đồng được.{' '}
+          <Link className="room-link" to={roomPath}>
+            Xem phòng
+          </Link>
         </p>
       </>
     )
@@ -216,6 +221,7 @@ function LeaseCreateForm({ room, property, fees, funds, tenants }: LeaseFormData
     <>
       {header}
       <div className="lease-layout">
+        <UnsavedChangesPrompt hasChanges={values !== initialValues || tenantId !== null} />
         <form
           id={formId}
           className="rental-panel rental-form-stack"

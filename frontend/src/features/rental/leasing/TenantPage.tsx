@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { ConfirmPanel } from '../../../shared/ConfirmPanel'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -128,7 +129,9 @@ function RemoveOccupant({ room, tenant, lease }: RoomTenant & { lease: Lease }) 
   const { property, canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
+  const isOnline = useOnlineStatus()
   const [isConfirming, setIsConfirming] = useState(false)
+  const returnFocus = useRef(false)
   const remove = useMutation({
     mutationFn: () => rentalApi.removeOccupant(property.id, lease.id, tenant.id),
     onSuccess: async () => {
@@ -147,6 +150,13 @@ function RemoveOccupant({ room, tenant, lease }: RoomTenant & { lease: Lease }) 
   if (!isConfirming) {
     return (
       <button
+        ref={(button) => {
+          // Không bỏ nữa thì khung hỏi biến mất: focus về nút này, không rơi về đầu trang
+          if (returnFocus.current) {
+            returnFocus.current = false
+            button?.focus()
+          }
+        }}
         type="button"
         className="button button-danger"
         onClick={() => {
@@ -168,6 +178,7 @@ function RemoveOccupant({ room, tenant, lease }: RoomTenant & { lease: Lease }) 
           className="button"
           disabled={remove.isPending}
           onClick={() => {
+            returnFocus.current = true
             setIsConfirming(false)
           }}
         >
@@ -176,7 +187,7 @@ function RemoveOccupant({ room, tenant, lease }: RoomTenant & { lease: Lease }) 
         <button
           type="button"
           className="button button-danger"
-          disabled={remove.isPending}
+          disabled={remove.isPending || !isOnline}
           onClick={() => {
             remove.mutate()
           }}

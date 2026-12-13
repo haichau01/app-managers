@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { ConfirmPanel } from '../../../shared/ConfirmPanel'
@@ -15,6 +15,7 @@ export function UnassignControl({ owner }: { owner: PropertyManager }) {
   const refresh = useRefreshRental()
   const isOnline = useOnlineStatus()
   const [isConfirming, setIsConfirming] = useState(false)
+  const returnFocus = useRef(false)
   const unassign = useMutation({
     mutationFn: () => rentalApi.unassignOwner(owner.userId),
     onSuccess: async () => {
@@ -29,6 +30,13 @@ export function UnassignControl({ owner }: { owner: PropertyManager }) {
   if (!isConfirming) {
     return (
       <button
+        ref={(button) => {
+          // Không bỏ nữa thì khung hỏi biến mất: focus về nút này, không rơi về đầu trang
+          if (returnFocus.current) {
+            returnFocus.current = false
+            button?.focus()
+          }
+        }}
         type="button"
         className="button button-danger full-width"
         onClick={() => {
@@ -56,6 +64,7 @@ export function UnassignControl({ owner }: { owner: PropertyManager }) {
           className="button"
           disabled={unassign.isPending}
           onClick={() => {
+            returnFocus.current = true
             setIsConfirming(false)
           }}
         >

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import { rentalApi, type MoveOutInput } from './rentalApi'
 
 // Mọi dữ liệu phòng trọ nằm dưới một khoá, ghi xong thì làm mới cả nhóm
@@ -35,7 +35,7 @@ export const rentalQueryKeys = {
   report: (propertyId: number, period: string) => [...rentalQueryKey, 'report', propertyId, period],
   allReports: (period: string) => [...rentalQueryKey, 'all-reports', period],
   serviceFees: (propertyId: number) => [...rentalQueryKey, 'service-fees', propertyId],
-  funds: (propertyId: number) => [...rentalQueryKey, 'funds', propertyId],
+  funds: (propertyId: number | null) => [...rentalQueryKey, 'funds', propertyId],
   fundEntries: (propertyId: number) => [...rentalQueryKey, 'fund-entries', propertyId],
   fundEntry: (propertyId: number, fundEntryId: string) => [
     ...rentalQueryKey,
@@ -59,11 +59,15 @@ export function useRentalAccess(isEnabled = true) {
   })
 }
 
-/** Quỹ của một khu kèm số dư hiện tại. */
-export function useFunds(propertyId: number) {
+/**
+ * Quỹ của một khu kèm số dư hiện tại.
+ * @param propertyId null khi người dùng chưa chọn khu: không gọi máy chủ.
+ */
+export function useFunds(propertyId: number | null) {
   return useQuery({
     queryKey: rentalQueryKeys.funds(propertyId),
-    queryFn: ({ signal }) => rentalApi.listFunds(propertyId, signal),
+    queryFn:
+      propertyId === null ? skipToken : ({ signal }) => rentalApi.listFunds(propertyId, signal),
   })
 }
 

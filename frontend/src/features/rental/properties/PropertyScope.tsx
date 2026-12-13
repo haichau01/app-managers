@@ -1,7 +1,8 @@
-import { Outlet, useParams } from 'react-router'
+import { Link, Outlet, useParams } from 'react-router'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
+import { rentalPath } from '../rentalPaths'
 import { useRentalAccess } from '../useRental'
 import type { PropertyScopeValue } from './usePropertyScope'
 
@@ -21,7 +22,14 @@ export function PropertyScope() {
       {(access) => {
         const property = access.properties.find((choice) => String(choice.id) === propertyId)
         if (!property) {
-          return <PageHeading title="Không tìm thấy nhà trọ này" />
+          return (
+            <>
+              <PageHeading title="Không tìm thấy nhà trọ này" />
+              <Link className="button" to={rentalPath}>
+                Về nhà trọ của tôi
+              </Link>
+            </>
+          )
         }
         const scope: PropertyScopeValue = {
           property,

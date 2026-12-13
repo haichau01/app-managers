@@ -4,7 +4,10 @@ import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
-import { useUnsavedChangesGuard } from '../../../shared/form/useUnsavedChangesGuard'
+import {
+  isOtherLocation,
+  useUnsavedChangesGuard,
+} from '../../../shared/form/useUnsavedChangesGuard'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
@@ -74,9 +77,12 @@ export function TenantForm({
   const [photos, setPhotos] = useState<ChosenPhotos>({})
   const [isChanged, setIsChanged] = useState(false)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
-  const guard = useUnsavedChangesGuard(isChanged)
+  // Thêm khách lúc tạo hợp đồng là một bước trên cùng trang: lùi về form hợp đồng cũng là rời form này
+  const guard = useUnsavedChangesGuard(isChanged, isOtherLocation)
 
   const save = useMutation({
+    // Rời màn là bỏ số và ảnh CCCD khỏi bộ nhớ (mục 17.8)
+    gcTime: 0,
     mutationFn: async () => {
       const input: TenantInput = {
         fullName: values.fullName,

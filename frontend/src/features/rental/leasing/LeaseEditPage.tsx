@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -91,9 +92,14 @@ function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {
   const { property, canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
-  const [values, setValues] = useState(() => leaseValuesOf(lease))
+  const [initialValues] = useState(() => leaseValuesOf(lease))
+  const [values, setValues] = useState(initialValues)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(leaseFieldOrder)
-  const isWaterMetered = settings.waterPricing === 'PER_CUBIC_METER'
+  const isBilled = lease.bills.length > 0
+  // Đã có hoá đơn thì gửi lại đúng số lúc vào đã lưu, dù khu vừa đổi cách tính nước
+  const isWaterMetered = isBilled
+    ? lease.moveInReading.waterReading !== null
+    : settings.waterPricing === 'PER_CUBIC_METER'
   const roomPath = rentalPaths.room(property.id, room.id)
 
   const save = useMutation({
@@ -121,6 +127,7 @@ function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {
 
   return (
     <form className="rental-panel rental-form rental-form-stack" noValidate onSubmit={handleSubmit}>
+      <UnsavedChangesPrompt hasChanges={values !== initialValues} />
       <div className="field">
         <span className="field-label">Khách chính</span>
         <span className="text-input rental-fixed-value">{lease.mainTenant.fullName}</span>
@@ -136,7 +143,7 @@ function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {
         )}
         isWaterMetered={isWaterMetered}
         maxOccupants={room.maxOccupants}
-        isBilled={lease.bills.length > 0}
+        isBilled={isBilled}
       />
       <SubmitArea
         label="Lưu hợp đồng"

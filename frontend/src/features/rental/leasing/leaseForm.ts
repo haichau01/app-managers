@@ -1,12 +1,8 @@
 import type { FieldErrors } from '../../../shared/form/useFieldErrors'
-import {
-  decimalInputToApi,
-  formatDecimal,
-  isWellFormedNumberInput,
-} from '../../../shared/format/money'
+import { decimalInputToApi, formatDecimal } from '../../../shared/format/money'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
-import { parseScaledDecimal } from '../../../calculations/money'
 import { errorMessageForCode } from '../../../shared/api/errorMessages'
+import { isReadingInput } from '../billing/meterSheet'
 import type { Lease, LeaseInput, RoomDetail } from '../rentalApi'
 import { missingFieldErrors } from '../rentalForm'
 import { defaultEndDate } from './leaseDates'
@@ -54,10 +50,6 @@ const requiredMessages: Readonly<Partial<Record<LeaseField, string>>> = {
   vehicleCount: 'Nhập số xe, không có thì nhập 0',
   electricityReading: 'Nhập số điện lúc vào',
 }
-
-// MeterReading ở máy chủ: tối đa 1 chữ số lẻ (17.5, quy tắc 8)
-const readingDecimalPlaces = 1
-const maxReadingScaled = 99_999_999n
 
 /** Giá trị gợi ý khi cho thuê: giá và cọc một tháng theo giá niêm yết, hợp đồng một năm, mọi phí đang dùng. */
 export function newLeaseValues(
@@ -112,7 +104,7 @@ export function leaseErrors(values: LeaseValues, isWaterMetered: boolean): Field
     errors.endDate = errorMessageForCode('INVALID_LEASE_DATES')
   }
   for (const field of readingFieldsOf(isWaterMetered)) {
-    if (errors[field] === undefined && !isValidReading(values[field])) {
+    if (errors[field] === undefined && !isReadingInput(values[field])) {
       errors[field] = 'Tối đa 1 số lẻ sau dấu phẩy, ví dụ 50,5'
     }
   }
@@ -135,12 +127,4 @@ export function toLeaseInput(values: LeaseValues, isWaterMetered: boolean): Leas
 
 function readingFieldsOf(isWaterMetered: boolean): readonly LeaseField[] {
   return isWaterMetered ? ['electricityReading', 'waterReading'] : ['electricityReading']
-}
-
-function isValidReading(typed: string): boolean {
-  if (!isWellFormedNumberInput(typed)) {
-    return false
-  }
-  const scaled = parseScaledDecimal(decimalInputToApi(typed), readingDecimalPlaces)
-  return scaled !== null && scaled <= maxReadingScaled
 }

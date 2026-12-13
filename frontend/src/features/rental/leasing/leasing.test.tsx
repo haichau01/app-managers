@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import {
@@ -206,6 +206,31 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
     expect(screen.getByRole('button', { name: 'Tạo hợp đồng' })).toBeInTheDocument()
   })
 
+  it('đang điền mà rời trang thì hỏi lại, ở lại thì còn đủ các ô', async () => {
+    fakeApi(leaseFormApi)
+    const router = renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/new`)
+    await screen.findByLabelText(/Điện lúc vào/)
+    type(/Điện lúc vào/, '2.000')
+    await act(() => router.navigate(`${page}/rooms`))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ở lại' }))
+    expect(screen.getByLabelText(/Điện lúc vào/)).toHaveValue('2.000')
+    expect(router.state.location.pathname).toBe(`${page}/rooms/14/lease/new`)
+  })
+
+  it('đang gõ khách mới mà bấm Back của máy thì hỏi lại trước khi về form hợp đồng', async () => {
+    fakeApi(leaseFormApi)
+    const router = renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/new`)
+    fireEvent.click(await screen.findByRole('button', { name: /Khách chính/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Thêm khách mới' }))
+    await screen.findByLabelText(/Họ tên/)
+    type(/Họ tên/, 'Võ Minh Khôi')
+    await act(() => router.navigate(-1))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ở lại' }))
+    expect(screen.getByLabelText(/Họ tên/)).toHaveValue('Võ Minh Khôi')
+  })
+
   it('thêm khách mới giữa chừng không mất các ô đã gõ, khách mới được chọn luôn', async () => {
     const tenants = vi.fn(() => jsonResponse(200, [hang]))
     const fetchMock = fakeApi({
@@ -328,6 +353,30 @@ describe('chi tiết phòng (PM03)', () => {
       electricityReading: '1250',
       waterReading: '85.5',
       serviceFeeIds: [21],
+    })
+  })
+
+  it.each([
+    { name: 'khu thôi tính nước theo khối', waterPricing: 'PER_PERSON', waterReading: '85.5' },
+    { name: 'khu mới tính nước theo khối', waterPricing: 'PER_CUBIC_METER', waterReading: null },
+  ])('$name: sửa hợp đồng đã có hoá đơn vẫn gửi đúng số nước lúc vào', async (changed) => {
+    const billedLease = {
+      ...lease,
+      moveInReading: { ...lease.moveInReading, waterReading: changed.waterReading },
+      bills: [{ id: 71, code: 'KA-HD00012', period: '2026-11', totalAmount: 3187500 }],
+    }
+    const fetchMock = fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}`]: ok({ ...settings, waterPricing: changed.waterPricing }),
+      [`GET ${api}/rooms/14`]: ok({ ...leasedRoom, currentLease: billedLease }),
+      [`PUT ${api}/leases/9`]: noContentResponse,
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/edit`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Lưu hợp đồng' }))
+
+    expect(await screen.findByText('Đã lưu hợp đồng.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'PUT', `${api}/leases/9`)).toMatchObject({
+      waterReading: changed.waterReading,
     })
   })
 

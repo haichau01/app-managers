@@ -5,6 +5,7 @@ import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { selectAllOnFocus } from '../../../shared/form/selectAllOnFocus'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import type { Room, RoomInput, RoomStatus } from '../rentalApi'
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
@@ -53,6 +54,7 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
   const { canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
+  const [hasChanges, setHasChanges] = useState(false)
   const [values, setValues] = useState<Record<RoomField, string>>({
     code: room?.code ?? '',
     rent: room ? String(room.rent) : '',
@@ -96,7 +98,11 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
       className="rental-panel rental-form rental-form-columns"
       noValidate
       onSubmit={handleSubmit}
+      onChange={() => {
+        setHasChanges(true)
+      }}
     >
+      <UnsavedChangesPrompt hasChanges={hasChanges} />
       <RequiredField
         id="room-code"
         label="Mã phòng"

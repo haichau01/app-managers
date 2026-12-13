@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import type { UserStatus } from './usersApi'
 
 interface LockControlProps {
@@ -14,6 +16,7 @@ interface LockControlProps {
 
 /** Khoá hỏi xác nhận vì người đó bị đăng xuất ngay (F37); mở khoá không cần hỏi. */
 export function LockControl({ user, lock, unlock, refresh, onNotice }: LockControlProps) {
+  const isOnline = useOnlineStatus()
   const [isConfirming, setIsConfirming] = useState(false)
   const actionButtonRef = useRef<HTMLButtonElement>(null)
   const returnFocusToAction = useRef(false)
@@ -47,7 +50,7 @@ export function LockControl({ user, lock, unlock, refresh, onNotice }: LockContr
           ref={actionButtonRef}
           type="button"
           className="button full-width"
-          disabled={change.isPending}
+          disabled={change.isPending || !isOnline}
           onClick={() => {
             onNotice('')
             change.mutate('unlock')
@@ -61,6 +64,7 @@ export function LockControl({ user, lock, unlock, refresh, onNotice }: LockContr
           lockButtonRef={actionButtonRef}
           isConfirming={isConfirming}
           isPending={change.isPending}
+          isOnline={isOnline}
           onAsk={() => {
             onNotice('')
             change.reset()
@@ -75,6 +79,7 @@ export function LockControl({ user, lock, unlock, refresh, onNotice }: LockContr
           }}
         />
       )}
+      <OfflineSaveNote isOnline={isOnline} />
       <p className="form-error" role="alert">
         {error}
       </p>
@@ -87,6 +92,7 @@ interface LockButtonWithConfirmProps {
   lockButtonRef: RefObject<HTMLButtonElement | null>
   isConfirming: boolean
   isPending: boolean
+  isOnline: boolean
   onAsk: () => void
   onCancel: () => void
   onConfirm: () => void
@@ -97,6 +103,7 @@ function LockButtonWithConfirm({
   lockButtonRef,
   isConfirming,
   isPending,
+  isOnline,
   onAsk,
   onCancel,
   onConfirm,
@@ -107,6 +114,7 @@ function LockButtonWithConfirm({
         ref={lockButtonRef}
         type="button"
         className="button button-danger full-width"
+        disabled={!isOnline}
         onClick={onAsk}
       >
         Khoá
@@ -118,6 +126,7 @@ function LockButtonWithConfirm({
     <LockConfirmPanel
       fullName={fullName}
       isPending={isPending}
+      isOnline={isOnline}
       onCancel={onCancel}
       onConfirm={onConfirm}
     />
@@ -127,11 +136,18 @@ function LockButtonWithConfirm({
 interface LockConfirmPanelProps {
   fullName: string
   isPending: boolean
+  isOnline: boolean
   onCancel: () => void
   onConfirm: () => void
 }
 
-function LockConfirmPanel({ fullName, isPending, onCancel, onConfirm }: LockConfirmPanelProps) {
+function LockConfirmPanel({
+  fullName,
+  isPending,
+  isOnline,
+  onCancel,
+  onConfirm,
+}: LockConfirmPanelProps) {
   const questionRef = useRef<HTMLParagraphElement>(null)
 
   // Nút Khoá vừa biến mất: đưa focus vào câu hỏi để trình đọc màn hình đọc đang được hỏi gì
@@ -153,7 +169,7 @@ function LockConfirmPanel({ fullName, isPending, onCancel, onConfirm }: LockConf
         <button
           type="button"
           className="button button-danger"
-          disabled={isPending}
+          disabled={isPending || !isOnline}
           onClick={onConfirm}
         >
           {isPending ? 'Đang khoá…' : 'Khoá tài khoản'}

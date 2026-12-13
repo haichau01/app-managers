@@ -19,7 +19,7 @@ import './cashbook.css'
 const fundParam = 'fund'
 const kindParam = 'kind'
 
-/** PM12: số dư từng quỹ của khu và giao dịch theo kỳ (PF22). Nhận cọc, trả cọc sẽ có ở đây khi làm xong hợp đồng. */
+/** PM12: số dư từng quỹ của khu và giao dịch theo kỳ (PF22). */
 export function CashbookPage() {
   const { property, canWrite } = usePropertyScope()
   const [searchParams, setSearchParams] = useSearchParams()

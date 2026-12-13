@@ -118,11 +118,13 @@ export function RentalMorePage() {
   return <MenuListPage title={menuPages.more.title} items={items} />
 }
 
-/** Khu đang mở; ở trang không thuộc khu nào thì là khu đầu tiên của mình. */
+/** Khu đang mở; ở trang không thuộc khu nào của mình thì là khu đầu tiên của mình. */
 function useCurrentPropertyId(): number | undefined {
   const openPropertyId = useOpenPropertyId()
   const { data: access } = useRentalAccess()
-  return openPropertyId ?? access?.properties[0]?.id
+  const choices = access?.properties ?? []
+  // Khu trên đường dẫn có thể vừa bị bỏ giao: menu phải dẫn về khu còn vào được
+  return choices.find((choice) => choice.id === openPropertyId)?.id ?? choices[0]?.id
 }
 
 /** Các mục làm việc hằng ngày của khu. Chưa có khu nào thì chỉ còn trang bắt đầu. */

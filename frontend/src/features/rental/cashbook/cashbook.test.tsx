@@ -164,7 +164,7 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
 
     type(/Số tiền/, '200.000')
     type(/Đến nhà trọ/, '2')
-    const destination = screen.getByLabelText(/Đến quỹ/)
+    const destination = await screen.findByLabelText(/Đến quỹ/)
     await within(destination).findByRole('option', { name: 'Tiền mặt' })
     type(/Đến quỹ/, '20')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phiếu' }))

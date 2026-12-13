@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { PropertyBillingFields, PropertyInfoFields } from '../properties/PropertyFields'
 import {
@@ -60,6 +61,7 @@ export function PropertyCreatePage() {
     <>
       <RentalPageHeader title="Thêm nhà trọ" back={{ to: rentalPaths.admin, label: 'Nhà trọ' }} />
       <form className="form rental-wide-form" noValidate onSubmit={handleSubmit}>
+        <UnsavedChangesPrompt hasChanges={values !== emptyPropertyValues} />
         <PropertyInfoFields
           {...fields}
           codeField={

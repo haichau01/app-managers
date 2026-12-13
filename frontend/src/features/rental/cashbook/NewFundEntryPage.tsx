@@ -8,6 +8,7 @@ import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import {
   formatDate,
   instantOfVietnamDateTimeInput,
@@ -97,7 +98,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
   const [kind, setKind] = useState<ManualFundEntryKind>(
     searchParams.get('kind') === 'FUND_TRANSFER' ? 'FUND_TRANSFER' : 'EXPENSE',
   )
-  const [values, setValues] = useState<EntryValues>({
+  const [initialValues] = useState<EntryValues>({
     amount: '',
     // Quỹ tiền mặt luôn đứng đầu danh sách
     fund: String(funds[0]?.id ?? ''),
@@ -106,10 +107,12 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
     description: '',
     occurredAt: '',
   })
+  const [values, setValues] = useState(initialValues)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const amount = Number(values.amount)
   const isTransfer = kind === 'FUND_TRANSFER'
-  const destinationFunds = useFunds(Number(values.toProperty)).data ?? []
+  const destinationQuery = useFunds(values.toProperty === '' ? null : Number(values.toProperty))
+  const destinationFunds = destinationQuery.data ?? []
   const fund = activeFundOf(funds, values.fund)
   const toFund = isTransfer ? activeFundOf(destinationFunds, values.toFund) : undefined
 
@@ -154,6 +157,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
 
   return (
     <form className="form rental-panel rental-form" noValidate onSubmit={handleSubmit}>
+      <UnsavedChangesPrompt hasChanges={values !== initialValues} />
       <div className="rental-segments" role="group" aria-label="Loại phiếu">
         {choicesOf(kindLabels).map((choice) => (
           <button
@@ -207,7 +211,18 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
           }}
         />
       )}
-      {isTransfer && (
+      {isTransfer && values.toProperty !== '' && destinationQuery.data === undefined && (
+        <ScreenStateView
+          state={queryScreenState(destinationQuery)}
+          emptyMessage=""
+          onRetry={() => {
+            void destinationQuery.refetch()
+          }}
+        >
+          {() => null}
+        </ScreenStateView>
+      )}
+      {isTransfer && (values.toProperty === '' || destinationQuery.data !== undefined) && (
         <FundSelect
           id="entry-to-fund"
           label="Đến quỹ"
@@ -339,7 +354,9 @@ function UnclearResult({ error, propertyId }: { error: Error | null; propertyId:
   return recordedId === null ? null : (
     <p className="form-error" role="alert">
       Phiếu đã được lưu trước đó với nội dung khác.{' '}
-      <Link to={rentalPaths.fundEntry(propertyId, recordedId)}>Xem phiếu đã lưu</Link>
+      <Link className="room-link" to={rentalPaths.fundEntry(propertyId, recordedId)}>
+        Xem phiếu đã lưu
+      </Link>
     </p>
   )
 }

@@ -191,6 +191,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
         FUND_TRANSFER: 'Chuyển quỹ',
         EXPENSE: 'Chi phí',
         DEPOSIT_IN: 'Nhận cọc',
+        DEPOSIT_OUT: 'Trả cọc',
         RENT_IN: 'Thu tiền phòng',
       },
     },

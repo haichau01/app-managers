@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
@@ -48,6 +48,11 @@ export function ManagerCreatePage() {
       <ScreenStateView
         state={queryScreenState(query, (properties) => properties.length === 0)}
         emptyMessage="Chưa có nhà trọ nào. Thêm nhà trọ trước rồi tạo quản lý nhà trọ."
+        emptyAction={
+          <Link className="button" to={rentalPaths.newProperty}>
+            Thêm nhà trọ
+          </Link>
+        }
         onRetry={() => {
           void query.refetch()
         }}

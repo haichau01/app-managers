@@ -49,6 +49,10 @@ function sectionPathOf(section: string | undefined, propertyId: number): string 
       return rentalPaths.report(propertyId)
     case 'settings':
       return rentalPaths.propertySettings(propertyId)
+    case 'bills':
+      return rentalPaths.bills(propertyId)
+    case 'meter-readings':
+      return rentalPaths.meterSheet(propertyId)
     case 'cashbook':
       return rentalPaths.cashbook(propertyId)
     default:
