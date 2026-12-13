@@ -2,10 +2,13 @@ namespace AppManagers.Shared.Abstractions;
 
 /// <summary>
 /// Dữ liệu thử của một module, xoá một lần bằng lệnh reset-test-data trước khi bán thật (mục 4.7 bước 5).
-/// Phần chung không biết bảng của module nên chỉ gọi lần lượt các eraser đã đăng ký, trong cùng một transaction.
+/// Phần chung không biết bảng của module nên chỉ gọi eraser của module admin chọn.
 /// </summary>
 public interface ITestDataEraser
 {
+    /// <summary>Tên admin gõ sau lệnh, ví dụ <c>reset-test-data car-wash</c>.</summary>
+    string ModuleName { get; }
+
     /// <summary>Loại mã của dữ liệu bị xoá (đơn, hoá đơn, phiếu); bộ đếm của các mã này về đầu. Mã của dữ liệu giữ lại không có ở đây.</summary>
     Task<IReadOnlyList<string>> ListCodePrefixesAsync(CancellationToken cancellationToken);
 

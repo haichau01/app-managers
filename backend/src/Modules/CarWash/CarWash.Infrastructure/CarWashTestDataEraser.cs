@@ -15,6 +15,8 @@ namespace CarWash.Infrastructure;
 /// </summary>
 internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider timeProvider) : ITestDataEraser
 {
+    public string ModuleName => "car-wash";
+
     private static readonly Type[] ErasedEntities =
     [
         typeof(Order), typeof(OrderLine), typeof(Payment), typeof(PendingOrder),

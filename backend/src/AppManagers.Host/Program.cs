@@ -33,7 +33,7 @@ builder.Services.AddHttpContextAccessor();
 var isInitCommand = args is [InitCommand.Name];
 var isCreateSuperAdminCommand = args is [CreateSuperAdminCommand.Name];
 var isResetPasswordCommand = args is [ResetPasswordCommand.Name];
-var isResetTestDataCommand = args is [ResetTestDataCommand.Name];
+var isResetTestDataCommand = args is [ResetTestDataCommand.Name, ..];
 var isAdminCommand = isInitCommand || isCreateSuperAdminCommand || isResetPasswordCommand || isResetTestDataCommand;
 if (isAdminCommand)
 {
@@ -89,7 +89,7 @@ if (isResetPasswordCommand)
 
 if (isResetTestDataCommand)
 {
-    await ResetTestDataCommand.RunAsync(app.Services, OwnerConnectionString.DatabaseNameOf(databaseConnectionString));
+    await ResetTestDataCommand.RunAsync(app.Services, args.ElementAtOrDefault(1), OwnerConnectionString.DatabaseNameOf(databaseConnectionString));
     return;
 }
 

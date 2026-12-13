@@ -15,6 +15,8 @@ namespace Rental.Infrastructure;
 /// </summary>
 internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider timeProvider) : ITestDataEraser
 {
+    public string ModuleName => "rental";
+
     private static readonly Type[] ErasedEntities = 
     [
         typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),

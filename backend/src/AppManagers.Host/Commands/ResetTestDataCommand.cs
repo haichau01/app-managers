@@ -4,7 +4,7 @@ using AppManagers.Shared.Settings.Application;
 namespace AppManagers.Host.Commands;
 
 /// <summary>
-/// Lệnh <c>reset-test-data</c> (mục 4.7 bước 5, 16.6): admin xoá dữ liệu thử trước khi bán thật.
+/// Lệnh <c>reset-test-data car-wash</c> hoặc <c>reset-test-data rental</c> (mục 4.7 bước 5, 16.6): admin xoá dữ liệu thử trước khi bán thật.
 /// Chạy bằng tài khoản chủ cơ sở dữ liệu như lệnh migrate. Lệnh ở bộ thử và bộ thật giống hệt nhau, nên in tên tiệm,
 /// tên cơ sở dữ liệu, số dòng sẽ xoá và bắt gõ lại tên cơ sở dữ liệu để không xoá nhầm dữ liệu thật (T52).
 /// </summary>
@@ -12,7 +12,7 @@ internal static class ResetTestDataCommand
 {
     public const string Name = "reset-test-data";
 
-    public static async Task RunAsync(IServiceProvider services, string databaseName)
+    public static async Task RunAsync(IServiceProvider services, string? moduleName, string databaseName)
     {
         ConsolePrompt.UseUtf8();
 
@@ -20,15 +20,15 @@ internal static class ResetTestDataCommand
         var reset = scope.ServiceProvider.GetRequiredService<TestDataReset>();
         try
         {
-            var preview = await reset.PreviewAsync(CancellationToken.None);
-            if (!Confirm(preview, databaseName))
+            var preview = await reset.PreviewAsync(moduleName, CancellationToken.None);
+            if (!Confirm(preview, moduleName, databaseName))
             {
                 Console.Error.WriteLine("Không xoá gì.");
                 Environment.ExitCode = 1;
                 return;
             }
 
-            ShowErased(await reset.ResetAsync(CancellationToken.None));
+            ShowErased(await reset.ResetAsync(moduleName, CancellationToken.None));
         }
         catch (BusinessRuleException exception)
         {
@@ -37,10 +37,11 @@ internal static class ResetTestDataCommand
         }
     }
 
-    private static bool Confirm(TestDataResetPreview preview, string databaseName)
+    private static bool Confirm(TestDataResetPreview preview, string? moduleName, string databaseName)
     {
         Console.WriteLine($"Tiệm: {preview.ShopName}");
         Console.WriteLine($"Cơ sở dữ liệu: {databaseName}");
+        Console.WriteLine($"Phần bị xoá: {moduleName}. Phần còn lại giữ nguyên.");
         Console.WriteLine("Số dòng sẽ bị XOÁ HẲN:");
         WriteRows(preview.RowsToErase);
         Console.WriteLine("Số dư quỹ, tồn và giá vốn hàng theo dõi kho về 0; mã đơn, hoá đơn, phiếu bắt đầu lại từ số 1.");

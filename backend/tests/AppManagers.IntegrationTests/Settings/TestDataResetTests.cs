@@ -137,9 +137,9 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
 
     // L1: hai bảng funds, fund_entries trùng tên khác schema. Module này xoá dữ liệu thử thì module kia còn nguyên
     [Theory]
-    [InlineData("rental")]
-    [InlineData("public")]
-    public async Task ErasingOneModuleKeepsTheOther(string erasedSchema)
+    [InlineData("rental", "rental")]
+    [InlineData("car-wash", "public")]
+    public async Task ErasingOneModuleKeepsTheOther(string moduleName, string erasedSchema)
     {
         var owner = await _sales.SignInOwnerAsync();
         var setup = await _sales.SetupAsync(owner);
@@ -154,7 +154,8 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         var before = await CashbookTotalsAsync();
         Assert.All(before.Values, totals => Assert.True(totals.EntryCount > 0 && totals.OpeningTotal > 0));
 
-        await EraseOnlyAsync(erasedSchema);
+        await superAdmin.SendAsync(HttpMethod.Post, "/api/auth/logout", new { });
+        await ResetAsync(moduleName);
 
         var after = await CashbookTotalsAsync();
         var keptSchema = before.Keys.Single(schema => schema != erasedSchema);
@@ -162,10 +163,21 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(before[keptSchema], after[keptSchema]);
 
         // Xoá hợp đồng thử thì phòng phải cho thuê lại được
+        using var superAdminAgain = await rentalApp.SignInSuperAdminAsync();
         Assert.Equal(
             erasedSchema == "rental" ? "VACANT" : "OCCUPIED",
-            (await superAdmin.GetJsonAsync(leasedRoomPath)).GetProperty("status").GetString());
-        await superAdmin.SendAsync(HttpMethod.Post, "/api/auth/logout", new { });
+            (await superAdminAgain.GetJsonAsync(leasedRoomPath)).GetProperty("status").GetString());
+        await superAdminAgain.SendAsync(HttpMethod.Post, "/api/auth/logout", new { });
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("khac")]
+    public async Task ModuleMustBeNamed(string? moduleName)
+    {
+        var error = await Assert.ThrowsAsync<BusinessRuleException>(() => ResetAsync(moduleName));
+
+        Assert.Equal(TestDataReset.UnknownModuleCode, error.Code);
     }
 
     public async ValueTask DisposeAsync()
@@ -177,20 +189,22 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
     private async Task<TestDataResetPreview> PreviewAsync()
     {
         await using var scope = _adminServices.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<TestDataReset>().PreviewAsync(TestContext.Current.CancellationToken);
+        return await scope.ServiceProvider.GetRequiredService<TestDataReset>().PreviewAsync("car-wash", TestContext.Current.CancellationToken);
     }
 
-    private async Task<IReadOnlyDictionary<string, long>> ResetAsync()
+    private Task<IReadOnlyDictionary<string, long>> ResetAsync() => ResetAsync("car-wash");
+
+    private async Task<IReadOnlyDictionary<string, long>> ResetAsync(string? moduleName)
     {
         await using var scope = _adminServices.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<TestDataReset>().ResetAsync(TestContext.Current.CancellationToken);
+        return await scope.ServiceProvider.GetRequiredService<TestDataReset>().ResetAsync(moduleName, TestContext.Current.CancellationToken);
     }
 
     private async Task<List<string>> ListCodePrefixesAsync()
     {
         await using var scope = _adminServices.CreateAsyncScope();
         var prefixes = new List<string>();
-        foreach (var eraser in scope.ServiceProvider.GetServices<ITestDataEraser>())
+        foreach (var eraser in scope.ServiceProvider.GetServices<ITestDataEraser>().Where(eraser => eraser.ModuleName == "car-wash"))
         {
             prefixes.AddRange(await eraser.ListCodePrefixesAsync(TestContext.Current.CancellationToken));
         }
@@ -246,20 +260,6 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
             fundId = (await superAdmin.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64(),
         })).EnsureSuccessStatusCode();
         return $"{path}/rooms/{roomId}";
-    }
-
-    private async Task EraseOnlyAsync(string schema)
-    {
-        await using var scope = _adminServices.CreateAsyncScope();
-        foreach (var eraser in scope.ServiceProvider.GetServices<ITestDataEraser>())
-        {
-            var rows = await eraser.CountAsync(TestContext.Current.CancellationToken);
-            if (rows.Keys.All(table => table.StartsWith($"\"{schema}\".", StringComparison.Ordinal)))
-            {
-                await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().RunInTransactionAsync(
-                    token => eraser.EraseAsync(VietnamClock.DateOf(DateTimeOffset.UtcNow), token), TestContext.Current.CancellationToken);
-            }
-        }
     }
 
     private async Task<Dictionary<string, (long EntryCount, long OpeningTotal)>> CashbookTotalsAsync()

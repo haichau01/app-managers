@@ -6,7 +6,7 @@
 #   docker compose up -d                   mở https://LAN_IP
 #   docker compose run --rm migrate        chạy migration (ngoài giờ bán, sao lưu trước)
 #   docker compose run --rm app init       khởi tạo tiệm một lần
-#   docker compose run --rm migrate reset-test-data   xoá dữ liệu thử trước ngày bán thật (hướng dẫn, phần 6)
+#   docker compose run --rm migrate reset-test-data car-wash   xoá dữ liệu thử trước ngày bán thật (hướng dẫn, phần 6)
 #   restore-backup                         khôi phục từ R2 vào volume mới, không chạy qua Compose (hướng dẫn, phần 7, 8)
 #
 # Khác bộ thử: không build tại đây (dùng image đã build, ghi ở APP_VERSION), không mở cổng
