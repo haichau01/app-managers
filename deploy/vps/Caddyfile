@@ -1,0 +1,26 @@
+# Caddy của bộ thật trên VPS: chứng chỉ Let's Encrypt tự cấp, tự gia hạn (mục 16.4).
+# SITE_ADDRESS là IP công cộng hoặc tên miền, đặt trong .env.
+{
+	# Mở bằng IP thì trình duyệt không gửi tên máy (SNI)
+	default_sni {$SITE_ADDRESS}
+	# Chỉ mở cổng TCP; tắt HTTP/3 (UDP)
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://{$SITE_ADDRESS} {
+	tls {
+		issuer acme {
+			# Let's Encrypt chỉ cấp chứng chỉ cho IP ở loại hạn khoảng 6 ngày; dùng được cho cả tên miền
+			profile shortlived
+			# Chỉ kiểm tra qua cổng 80
+			disable_tlsalpn_challenge
+		}
+	}
+	encode zstd gzip
+	header -Server
+	# Chỉ có tác dụng khi dùng tên miền: trình duyệt bỏ qua HSTS khi vào bằng IP
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy app:8080
+}

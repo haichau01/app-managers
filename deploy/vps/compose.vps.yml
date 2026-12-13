@@ -1,0 +1,20 @@
+# Bộ THẬT trên VPS (mục 16.4): phần khác với bộ ở tiệm, chồng lên deploy/prod/compose.yml.
+# Không chạy trong repo: chép ra VPS theo work/huong-dan-vps.md. COMPOSE_FILE trong .env nối hai file,
+# nên mọi lệnh "docker compose ..." giống bộ ở tiệm.
+services:
+  caddy:
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Đặt SITE_ADDRESS trong .env, là IP công cộng hoặc tên miền của VPS}
+    # !override: thay hẳn danh sách của bộ ở tiệm, không gộp thêm
+    ports: !override
+      # Cổng 80 để Let's Encrypt kiểm tra lúc cấp, gia hạn chứng chỉ, và để chuyển http sang https.
+      # Chỉ IPv4: qua IPv6, Docker che mất địa chỉ người gửi, giới hạn đăng nhập (T36) sẽ tính chung mọi người
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    volumes: !override
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Giữ chứng chỉ khi tạo lại container; xin lại quá nhiều lần thì Let's Encrypt tạm chặn
+      - caddy-data:/data
+
+volumes:
+  caddy-data:
