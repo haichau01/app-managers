@@ -148,6 +148,27 @@ public sealed class ManualFundEntryEndpointsTests : IClassFixture<MigratedDataba
         Assert.Equal("INVALID_FUND_ENTRY_TIME", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
+    // App gửi giờ kèm độ lệch +07:00; timestamptz chỉ nhận UTC
+    [Fact]
+    public async Task EntryTimeWithAVietnamOffsetIsRecorded()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var occurredAt = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
+
+        var response = await owner.SendAsync(HttpMethod.Post, FundEntriesPath, new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(),
+            kind = "OTHER_IN",
+            amount = 100_000,
+            fundId = setup.AccountId,
+            description = "Bán phế liệu",
+            occurredAt,
+        });
+
+        Assert.True(response.StatusCode == HttpStatusCode.OK, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
     // T43: không ghi phiếu vào tài khoản đã ngừng dùng, nhưng phiếu đã ghi trước đó vẫn huỷ được
     [Fact]
     public async Task InactiveFundTakesNoNewEntryButOldEntriesCanBeCancelled()

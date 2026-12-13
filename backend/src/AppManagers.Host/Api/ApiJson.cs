@@ -12,5 +12,6 @@ internal static class ApiJson
         {
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper, allowIntegerValues: false));
             options.SerializerOptions.Converters.Add(new DecimalAsStringJsonConverter());
+            options.SerializerOptions.Converters.Add(new UtcDateTimeOffsetJsonConverter());
         });
 }
