@@ -242,7 +242,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
         onKeyDown={goToNextInputOnEnter}
       >
         <UnsavedChangesPrompt hasChanges={typedValues !== null || adjustments.length > 0} />
-        <RequiredField id="move-out-date" label="Ngày trả" error={fieldErrors.moveOutDate}>
+        <RequiredField id="move-out-date" label="Ngày trả" error={dateError ?? undefined}>
           {(describedBy) => (
             <input
               ref={inputRef('moveOutDate')}
@@ -254,7 +254,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
               value={moveOutDate}
               aria-describedby={describedBy}
               aria-required="true"
-              aria-invalid={fieldErrors.moveOutDate !== undefined}
+              aria-invalid={dateError !== null}
               onChange={(event) => {
                 setMoveOutDate(event.target.value)
               }}
@@ -314,7 +314,9 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
           {preview !== undefined && <MoveOutSummary preview={preview} period={period} />}
           {preview === undefined && !previewQuery.isError && (
             <p className="note">
-              {isCalculating ? 'Đang tính...' : 'Nhập đủ chỉ số cuối để xem số tiền.'}
+              {isCalculating
+                ? 'Đang tính...'
+                : 'Nhập đúng ngày trả và đủ chỉ số cuối để xem số tiền.'}
             </p>
           )}
           {moveOut !== null && previewQuery.isError && (

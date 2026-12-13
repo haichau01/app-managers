@@ -207,8 +207,9 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
     expect(screen.getAllByText('Nhập đủ số của đồng hồ')).toHaveLength(2)
 
     type(/Ngày trả/, '2026-12-16')
-    fireEvent.click(screen.getByRole('button', { name: 'Trả phòng' }))
     expect(screen.getByText('Ngày trả không được ở tương lai')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Trả phòng' }))
+    expect(screen.getByLabelText(/Ngày trả/)).toHaveFocus()
     expect(sentBody(fetchMock, 'POST', moveOutApi)).toBeUndefined()
     expect(sentBody(fetchMock, 'POST', `${moveOutApi}/preview`)).toBeUndefined()
   })
