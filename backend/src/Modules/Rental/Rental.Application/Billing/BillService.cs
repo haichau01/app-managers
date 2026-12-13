@@ -126,9 +126,9 @@ public sealed class BillService(
             {
                 await access.LockForWriteAsync(propertyId, transactionToken);
                 var (bill, roomCode) = await billing.FindBillAsync(propertyId, billId, transactionToken) ?? throw BillingErrors.BillNotFound();
-                if (await billing.FindFinalBillAsync(bill.LeaseId, transactionToken) is { } final && final.Bill.Id == billId)
+                if (await billing.FindFinalBillAsync(bill.LeaseId, transactionToken) is { } final)
                 {
-                    throw BillingErrors.FinalBill();
+                    throw final.Bill.Id == billId ? BillingErrors.FinalBill() : BillingErrors.BillOfEndedLease();
                 }
 
                 bill.Cancel(CurrentUserId(), reason, await billing.SumPaidAsync(billId, transactionToken), timeProvider.GetUtcNow());

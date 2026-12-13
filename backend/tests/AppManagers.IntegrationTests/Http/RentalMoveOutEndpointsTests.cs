@@ -106,6 +106,27 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(2_420_000, Read((await stay.GetRoomAsync()).GetProperty("currentLease"), "debtAmount"));
     }
 
+    // 17.5 quy tắc 15: huỷ thì mất khoản nợ mà không tạo lại hoá đơn được; huỷ trả phòng rồi thì huỷ được
+    [Fact]
+    public async Task UnpaidBillOfADepartedTenantCannotBeCancelled()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin, deposit: 0);
+        var november = await CreateNovemberBillAsync(stay);
+        const long RemainingDebt = 2_000_000 + FinalBillTotal;
+        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: RemainingDebt))).EnsureSuccessStatusCode();
+
+        Assert.True((await stay.GetAsync($"/bills/{november}")).GetProperty("isLeaseEnded").GetBoolean());
+        await AssertErrorAsync(await CancelNovemberAsync(), HttpStatusCode.Conflict, "BILL_OF_ENDED_LEASE");
+        Assert.Equal(RemainingDebt, Read((await stay.GetRoomAsync()).GetProperty("pastLeases")[0], "debtAmount"));
+
+        (await stay.CancelMoveOutAsync()).EnsureSuccessStatusCode();
+        Assert.False((await stay.GetAsync($"/bills/{november}")).GetProperty("isLeaseEnded").GetBoolean());
+        (await CancelNovemberAsync()).EnsureSuccessStatusCode();
+
+        Task<HttpResponseMessage> CancelNovemberAsync() => stay.PostAsync($"/bills/{november}/cancel", new { reason = "Thử" });
+    }
+
     // 17.5 quy tắc 20–23
     [Fact]
     public async Task CancelledMoveOutRestoresTheLeaseAndCanBeDoneAgain()

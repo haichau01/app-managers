@@ -18,6 +18,7 @@ public static class BillingErrors
     public const string TotalBelowPaidCode = "BILL_TOTAL_BELOW_PAID";
     public const string DebtExceededCode = "DEBT_EXCEEDED";
     public const string FinalBillCode = "FINAL_BILL";
+    public const string BillOfEndedLeaseCode = "BILL_OF_ENDED_LEASE";
     public const string MoveOutMonthBilledCode = "MOVE_OUT_MONTH_BILLED";
 
     public static BusinessRuleException InvalidPeriod() =>
@@ -72,6 +73,10 @@ public static class BillingErrors
     /// <summary>Huỷ riêng thì hợp đồng đã kết thúc không làm lại hoá đơn được (17.5 quy tắc 22).</summary>
     public static BusinessRuleException FinalBill() =>
         new(BusinessRuleKind.Conflict, FinalBillCode, "Đây là hoá đơn cuối lúc trả phòng. Mở phòng và chọn Huỷ trả phòng để huỷ cùng lúc.");
+
+    /// <summary>Huỷ xong thì mất khoản nợ mà không tạo lại hoá đơn được (17.5 quy tắc 15).</summary>
+    public static BusinessRuleException BillOfEndedLease() =>
+        new(BusinessRuleKind.Conflict, BillOfEndedLeaseCode, "Khách đã trả phòng nên không huỷ hoá đơn được. Muốn huỷ thì mở phòng và chọn Huỷ trả phòng trước.");
 
     /// <summary>Mỗi kỳ một hoá đơn, và hoá đơn cuối là của tháng trả phòng (17.5 quy tắc 1).</summary>
     public static BusinessRuleException MoveOutMonthBilled(DateOnly month) =>

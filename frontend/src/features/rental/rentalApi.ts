@@ -319,6 +319,8 @@ export interface BillDetail extends BillListItem {
   readonly depositDeducted: number
   /** Nợ các tháng trước, không cộng vào tổng (17.5 quy tắc 13). */
   readonly previousDebt: number
+  /** Khách đã trả phòng: không huỷ hoá đơn nào của hợp đồng. */
+  readonly isLeaseEnded: boolean
   /** Tổng còn nợ của hợp đồng: số tiền tối đa của một lần thu. */
   readonly leaseDebt: number
   readonly period: string

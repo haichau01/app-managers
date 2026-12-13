@@ -87,7 +87,7 @@ export function BillView({ bill }: { bill: BillDetail }) {
       </p>
       {!isCancelled && canWrite && (
         <div className="bill-actions">
-          {bill.paidAmount === 0 && !bill.isFinal && (
+          {bill.paidAmount === 0 && !bill.isLeaseEnded && (
             <button
               type="button"
               className="button bill-cancel"
@@ -137,14 +137,14 @@ export function BillView({ bill }: { bill: BillDetail }) {
   )
 }
 
-/** Vì sao không có nút Huỷ hoá đơn (17.5 quy tắc 15, 20). */
+/** Vì sao không có nút Huỷ hoá đơn (17.5 quy tắc 15). */
 function CancelHint({ bill }: { bill: BillDetail }) {
   const { property } = usePropertyScope()
-  if (bill.isFinal || bill.depositDeducted > 0) {
+  if (bill.isLeaseEnded) {
     return (
       <p className="note">
-        {bill.isFinal ? 'Đây là hoá đơn cuối lúc trả phòng.' : 'Hoá đơn đã trừ cọc lúc trả phòng.'}{' '}
-        Muốn huỷ thì vào{' '}
+        {bill.isFinal ? 'Đây là hoá đơn cuối lúc trả phòng.' : 'Khách đã trả phòng.'} Muốn huỷ thì
+        vào{' '}
         <Link className="room-link" to={rentalPaths.room(property.id, bill.roomId)}>
           phòng {bill.roomCode}
         </Link>{' '}

@@ -115,6 +115,7 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
                 RoomId = room.Id,
                 RoomCode = room.Code,
                 MainTenantName = tenant.FullName,
+                IsLeaseEnded = lease.Status == LeaseStatus.Ended,
                 IsFinal = dbContext.Set<MeterReading>()
                     .Any(reading => reading.Id == bill.MeterReadingId && reading.Kind == MeterReadingKind.MoveOut),
                 CreatorLastName = creator.LastName,
@@ -149,6 +150,7 @@ internal sealed class BillingQueries(AppDbContext dbContext) : IBillingQueries
             row.RoomCode,
             row.MainTenantName,
             row.IsFinal,
+            row.IsLeaseEnded,
             [.. lines.Select(BillLineView.Of)],
             found.TotalAmount,
             own.PaidAmount,

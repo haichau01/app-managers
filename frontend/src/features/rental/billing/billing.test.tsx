@@ -108,6 +108,7 @@ const bill: BillDetail = {
   leaseDebt: 3187500,
   leaseId: 9,
   isFinal: false,
+  isLeaseEnded: false,
   depositDeducted: 0,
   status: 'ACTIVE',
   createdAt: '2026-12-31T01:15:00Z',
@@ -495,6 +496,7 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
       [`GET ${api}/bills/71`]: ok({
         ...bill,
         isFinal: true,
+        isLeaseEnded: true,
         paidAmount: 2600000,
         depositDeducted: 2500000,
         debtAmount: 587500,
@@ -509,6 +511,15 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
       'href',
       `${page}/rooms/11`,
     )
+  })
+
+  it('khách đã trả phòng thì không huỷ được hoá đơn còn nợ (17.5 quy tắc 15)', async () => {
+    fakeApi({ ...accessApi, [`GET ${api}/bills/71`]: ok({ ...bill, isLeaseEnded: true }) })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+
+    expect(await screen.findByText(/Khách đã trả phòng\. Muốn huỷ thì/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Huỷ hoá đơn' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeInTheDocument()
   })
 
   it('chia sẻ: điện thoại mở bảng chia sẻ, máy tính chép để dán vào Zalo (PF16)', async () => {

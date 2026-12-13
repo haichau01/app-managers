@@ -188,6 +188,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   ROOM_HAS_NEWER_LEASE: 'Phòng đã có hợp đồng mới, không huỷ lần trả phòng này được',
   DEPOSIT_SETTLED: 'Tiền cọc này đã quyết toán lúc trả phòng. Huỷ trả phòng trước',
   FINAL_BILL: 'Đây là hoá đơn cuối lúc trả phòng. Mở phòng và bấm Huỷ trả phòng để huỷ cùng lúc',
+  BILL_OF_ENDED_LEASE:
+    'Khách đã trả phòng nên không huỷ hoá đơn được. Muốn huỷ thì mở phòng và bấm Huỷ trả phòng trước',
   SERVICE_FEE_NOT_FOUND: 'Không tìm thấy phí dịch vụ này',
   INVALID_CHOICE: 'Lựa chọn không hợp lệ. Tải lại trang rồi chọn lại',
   ACCOUNT_NOT_ASSIGNABLE: 'Tài khoản này không giao nhà trọ được. Tải lại danh sách rồi chọn lại',

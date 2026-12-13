@@ -77,6 +77,7 @@ public sealed record BillListItem(
     DateTimeOffset CreatedAt);
 
 /// <param name="IsFinal">Hoá đơn cuối lúc trả phòng: chỉ huỷ cùng lần trả phòng.</param>
+/// <param name="IsLeaseEnded">Khách đã trả phòng: không huỷ hoá đơn nào của hợp đồng (17.5 quy tắc 15).</param>
 /// <param name="PaidAmount">Đã thu và đã trừ cọc.</param>
 /// <param name="DepositDeducted">Phần trừ cọc trong <paramref name="PaidAmount"/>.</param>
 /// <param name="PreviousDebt">Nợ các tháng trước của hợp đồng, không cộng vào tổng (17.5 quy tắc 13).</param>
@@ -90,6 +91,7 @@ public sealed record BillDetail(
     string RoomCode,
     string MainTenantName,
     bool IsFinal,
+    bool IsLeaseEnded,
     IReadOnlyList<BillLineView> Lines,
     long TotalAmount,
     long PaidAmount,
