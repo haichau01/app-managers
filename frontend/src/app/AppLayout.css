@@ -21,6 +21,11 @@ html {
   }
 }
 
+/* Trang đã có thanh trắng thì báo mất mạng bằng nút trên thanh, không cần dải vàng (sửa ở 1.41) */
+.app-layout:has(.page-header-status) > .offline-banner {
+  display: none;
+}
+
 .app-content {
   max-width: var(--layout-max-width);
   margin: 0 auto;
@@ -383,6 +388,11 @@ html {
   }
 
   .bottom-menu {
+    display: none;
+  }
+
+  /* Máy tính: nút báo mất mạng nằm trên menu ngang, trước Tạo đơn hàng */
+  .app-layout:has(.top-menu .sync-status) > .offline-banner {
     display: none;
   }
 

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { PageHeaderStatusContext } from './PageHeaderStatus'
 import { PageHeading } from './PageHeading'
 import './PageHeader.css'
 
@@ -21,6 +22,7 @@ interface PageHeaderProps {
 
 /** Đầu trang (rửa xe và phòng trọ): điện thoại là thanh trắng có mũi tên quay lại; máy tính là đường dẫn, tiêu đề và nút bên phải. */
 export function PageHeader({ title, back, note, actions }: PageHeaderProps) {
+  const status = useContext(PageHeaderStatusContext)
   return (
     <header className="page-header">
       {back && (
@@ -33,6 +35,7 @@ export function PageHeader({ title, back, note, actions }: PageHeaderProps) {
         {note && <p className="note">{note}</p>}
       </div>
       {actions && <div className="page-header-actions">{actions}</div>}
+      {status && <div className="page-header-status">{status}</div>}
     </header>
   )
 }

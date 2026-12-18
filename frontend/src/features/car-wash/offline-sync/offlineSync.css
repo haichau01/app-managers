@@ -85,3 +85,26 @@ p.sync-warning {
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
 }
+
+/* Nút báo mất mạng trên thanh đầu trang (mục 7, sửa ở 1.41): màu cảnh báo 8.1, bo tròn như nhãn */
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--touch-target);
+  padding: 0 0.75rem;
+  border: 1px solid #f0dfa8;
+  border-radius: 999px;
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-size: var(--font-size-note);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sync-status svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}

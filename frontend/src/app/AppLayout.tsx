@@ -2,6 +2,8 @@ import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { CarWashIcon, NavIcon } from './navIcons'
 import { canManageCarWash, type CarWashRole } from '../features/auth/userRole'
 import { SyncBanner } from '../features/car-wash/offline-sync/SyncBanner'
+import { SyncStatus } from '../features/car-wash/offline-sync/SyncStatus'
+import { PageHeaderStatusContext } from '../shared/PageHeaderStatus'
 import { AccountMenu } from './AccountMenu'
 import { MenuDropdown } from './MenuDropdown'
 import { bottomMenus, topMenus, topMoreMenus, type MenuItem, type RoleMenu } from './menus'
@@ -9,9 +11,14 @@ import { appPages, menuPages } from './pages'
 import { useRentalMenuItem } from './useRentalMenuItem'
 import './AppLayout.css'
 
+const compactSyncStatus = <SyncStatus isCompact />
+
 const settingsItem: MenuItem = { path: appPages.settings.path, label: appPages.settings.title }
 
-/** Khung rửa xe: dải mất mạng, menu ngang một hàng từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
+/**
+ * Khung rửa xe: menu ngang một hàng từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). Mất mạng báo bằng nút nhỏ trên
+ * thanh đầu trang (sửa ở 1.41); trang chưa có thanh trắng thì vẫn dùng dải vàng (CSS ẩn dải khi đã có nút).
+ */
 export function AppLayout({ role }: { role: CarWashRole }) {
   const rentalItem = useRentalMenuItem()
   const topMenu = topMenus[role]
@@ -19,47 +26,50 @@ export function AppLayout({ role }: { role: CarWashRole }) {
   return (
     <div className="app-layout">
       <SyncBanner />
-      <nav className="top-menu" aria-label="Menu ngang">
-        <div className="top-menu-bar">
-          {rentalItem && (
-            <MenuDropdown
-              className="module-switch"
-              label={
-                <>
-                  <span className="module-switch-icon" aria-hidden="true">
-                    <CarWashIcon />
-                  </span>
-                  Rửa xe
-                </>
-              }
-              accessibleName={`Đang ở phần Rửa xe. Đổi sang ${rentalItem.label}`}
-              items={[rentalItem]}
-            />
-          )}
-          <ul className="top-menu-links">
-            {topMenu.before.map((item) => (
-              <MenuLink key={item.path} item={item} />
-            ))}
-            {topMoreMenus[role].length > 0 && (
-              <li>
-                <MenuDropdown label={menuPages.more.title} items={topMoreMenus[role]} />
-              </li>
+      <PageHeaderStatusContext value={compactSyncStatus}>
+        <nav className="top-menu" aria-label="Menu ngang">
+          <div className="top-menu-bar">
+            {rentalItem && (
+              <MenuDropdown
+                className="module-switch"
+                label={
+                  <>
+                    <span className="module-switch-icon" aria-hidden="true">
+                      <CarWashIcon />
+                    </span>
+                    Rửa xe
+                  </>
+                }
+                accessibleName={`Đang ở phần Rửa xe. Đổi sang ${rentalItem.label}`}
+                items={[rentalItem]}
+              />
             )}
-          </ul>
-          <NavLink className="menu-create-order" to={topMenu.createOrder.path}>
-            <CreateOrderLabel item={topMenu.createOrder} />
-          </NavLink>
-          <AccountMenu settings={canManageCarWash(role) ? settingsItem : undefined} />
-        </div>
-      </nav>
-      <main className="app-content">
-        <Outlet />
-      </main>
-      {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
-      <ScrollRestoration />
-      <nav className="bottom-menu" aria-label="Menu dưới">
-        <BottomMenuLinks menu={bottomMenus[role]} />
-      </nav>
+            <ul className="top-menu-links">
+              {topMenu.before.map((item) => (
+                <MenuLink key={item.path} item={item} />
+              ))}
+              {topMoreMenus[role].length > 0 && (
+                <li>
+                  <MenuDropdown label={menuPages.more.title} items={topMoreMenus[role]} />
+                </li>
+              )}
+            </ul>
+            <SyncStatus />
+            <NavLink className="menu-create-order" to={topMenu.createOrder.path}>
+              <CreateOrderLabel item={topMenu.createOrder} />
+            </NavLink>
+            <AccountMenu settings={canManageCarWash(role) ? settingsItem : undefined} />
+          </div>
+        </nav>
+        <main className="app-content">
+          <Outlet />
+        </main>
+        {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
+        <ScrollRestoration />
+        <nav className="bottom-menu" aria-label="Menu dưới">
+          <BottomMenuLinks menu={bottomMenus[role]} />
+        </nav>
+      </PageHeaderStatusContext>
     </div>
   )
 }

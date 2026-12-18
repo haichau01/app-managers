@@ -102,3 +102,14 @@
     content: '›';
   }
 }
+
+/* Báo mất mạng ở góc phải thanh trên điện thoại; máy tính hiện trên menu ngang nên ẩn ở đây (sửa ở 1.41) */
+.page-header-status {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1200px) {
+  .page-header-status {
+    display: none;
+  }
+}

@@ -97,7 +97,7 @@ afterEach(() => {
 
 // M06, M07 khi mất mạng (F48, mục 4.10)
 describe('bán khi mất mạng', () => {
-  it('máy báo mất mạng: Hoàn tất lưu ngay trên máy, có mã tạm, dải vàng báo đơn chờ', async () => {
+  it('máy báo mất mạng: Hoàn tất lưu ngay trên máy, có mã tạm, nút trên thanh đầu trang báo đơn chờ', async () => {
     await deviceCopies.save('sync-clock', 1, {
       deviceCode: testDeviceCode,
       serverTime: new Date().toISOString(),
@@ -121,7 +121,13 @@ describe('bán khi mất mạng', () => {
       await screen.findByRole('heading', { name: 'Đã lưu trên máy, chờ đồng bộ' }),
     ).toBeInTheDocument()
     expect(screen.getByText(/^T-TB000001-\d{4}$/)).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /1 đơn chờ đồng bộ/ })).toBeInTheDocument()
+    // Nút nhỏ trên thanh đầu trang (sửa ở 1.41); trình đọc màn hình đọc đủ câu
+    const menu = within(screen.getByRole('navigation', { name: 'Menu ngang' }))
+    expect(
+      await menu.findByRole('link', {
+        name: 'Đang ngoại tuyến. Đơn sẽ lưu trên máy này. 1 đơn chờ đồng bộ',
+      }),
+    ).toHaveTextContent('Ngoại tuyến · 1 chờ')
     expect(fetchMock.mock.calls.some(([input]) => input === '/api/car-wash/orders/checkout')).toBe(
       false,
     )
