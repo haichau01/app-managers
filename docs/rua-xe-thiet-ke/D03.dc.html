@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Máy tính · Tạo đơn hàng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.chip{min-height:40px;padding:0 14px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;color:#1A1F26;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#E3F2FD;border-color:#1565C0;color:#1565C0;font-weight:600}
+.tile{background:#FFF;border:1px solid #D9DEE4;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:118px;font:inherit;text-align:left;cursor:pointer;color:#1A1F26;position:relative}
+.tile.on{border:2px solid #1565C0;background:#F7FBFF}
+.qty{position:absolute;top:8px;right:8px;min-width:26px;height:26px;border-radius:999px;background:#1565C0;color:#FFF;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ln{padding:12px 16px;border-bottom:1px solid #D9DEE4;display:flex;flex-direction:column;gap:8px}
+.step{width:40px;height:40px;border:1px solid #D9DEE4;border-radius:10px;background:#FFF;font:inherit;font-size:18px;cursor:pointer}
+.disc{min-height:36px;padding:0 10px;border:1px solid #AEB6BF;border-radius:10px;background:#FFF;font:inherit;font-size:14px;cursor:pointer}
+.line{display:flex;justify-content:space-between;padding:5px 0}
+.mn>a,.more summary{min-height:44px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26;white-space:nowrap;cursor:pointer}
+.mn>a[aria-current=page]{color:#1565C0;font-weight:600;background:#E3F2FD}
+.more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}
+.more[open] summary{background:#F5F7FA}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:5;min-width:220px;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;box-shadow:0 10px 30px rgba(26,31,38,.15);padding:6px;display:flex;flex-direction:column}
+.pop a{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:8px;text-decoration:none;color:#1A1F26}
+.pop a:hover{background:#F5F7FA}
+</style>
+</helmet>
+<div style="min-height:760px;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:15px;background:#F5F7FA">
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="max-width:1280px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:12px">
+      <button type="button" aria-haspopup="menu" aria-label="Đang ở phần Rửa xe. Đổi sang Nhà trọ" style="flex-shrink:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 10px 0 4px;border:none;background:none;border-radius:10px;font:inherit;font-weight:700;color:#1A1F26;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:9px;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5zM7 17v2M17 17v2"/></svg></span>Rửa xe<span style="display:flex;color:#56606B"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><span aria-hidden="true" style="flex-shrink:0;width:1px;height:28px;background:#D9DEE4"></span>
+      <nav class="mn" aria-label="Menu rửa xe" style="display:flex;align-items:center;gap:2px;flex:1;min-width:0">
+        <a href="D02.dc.html">Tổng quan</a><a href="D08.dc.html">Đơn hàng</a><a href="D21.dc.html">Khách hàng</a><a href="D12.dc.html">Sổ quỹ</a><a href="D15.dc.html">Báo cáo</a>
+        <details class="more"><summary>Thêm <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="pop"><a href="D10.dc.html">Danh mục</a><a href="D11.dc.html">Hàng hoá</a><a href="D23.dc.html">Tồn kho</a></div>
+        </details>
+      </nav>
+      <a href="D03.dc.html" aria-current="page" style="flex-shrink:0;min-height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:12px;background:#9A3412;color:#FFF;text-decoration:none;font-weight:600;white-space:nowrap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tạo đơn hàng</a>
+      <button type="button" aria-label="Tài khoản: Lan, Chủ tiệm" style="flex-shrink:0;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;font:inherit;color:#1A1F26;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:600">L</span><span style="font-weight:600">Lan</span><span aria-hidden="true">▾</span></button>
+    </div>
+  </header>
+
+  <main style="max-width:1280px;margin:0 auto;padding:20px 24px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+    <section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px" aria-label="Chọn hàng hoá">
+      <div style="display:flex;gap:10px;align-items:center">
+        <label style="flex:1;min-height:48px;border:1px solid #AEB6BF;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#FFF"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56606B" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="Tìm tên hoặc mã hàng hoá" aria-label="Tìm hàng hoá" style="flex:1;border:none;font:inherit;outline:none;min-width:0"></label>
+        <a href="#" style="min-height:48px;display:flex;align-items:center;padding:0 14px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;text-decoration:none;color:#1A1F26">+ Thêm mới hàng hoá</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="chip" aria-pressed="true">Tất cả</button><button type="button" class="chip">Rửa xe</button><button type="button" class="chip">Vá vỏ</button><button type="button" class="chip">Nhớt</button><button type="button" class="chip">Phụ kiện</button></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+        <button type="button" class="tile"><span class="b">Rửa xe máy</span><span class="m s">lần</span><span style="flex:1"></span><span class="b num">30.000đ</span></button>
+        <button type="button" class="tile"><span class="b">Rửa xe tay ga</span><span class="m s">lần</span><span style="flex:1"></span><span class="b num">40.000đ</span></button>
+        <button type="button" class="tile"><span class="b">Trọn gói 5 chỗ</span><span class="m s">lần</span><span style="flex:1"></span><span class="b num">90.000đ</span></button>
+        <button type="button" class="tile on"><span class="qty">1</span><span class="b">Trọn gói 7 chỗ</span><span class="s" style="color:#7A4B00;font-weight:600">Giảm 10%</span><span style="flex:1"></span><span class="num"><span class="b">90.000đ</span> <span class="s m" style="text-decoration:line-through">100.000đ</span></span></button>
+        <button type="button" class="tile"><span class="b">Hút bụi nội thất</span><span class="m s">lần</span><span style="flex:1"></span><span class="b num">50.000đ</span></button>
+        <button type="button" class="tile"><span class="b">Dung dịch phủ bóng</span><span class="s" style="color:#C62828;font-weight:600">Hết hàng</span><span style="flex:1"></span><span class="b num">120.000đ</span></button>
+        <button type="button" class="tile on"><span class="qty">5,5</span><span class="b">Nhớt (lít)</span><span class="m s">Còn 24,5 lít</span><span style="flex:1"></span><span class="b num">280.000đ</span></button>
+        <button type="button" class="tile" style="background:#FFFBF0"><span class="b">Công việc phát sinh</span><span class="m s">Nhập giá khi bán</span><span style="flex:1"></span><span class="b" style="color:#7A4B00">Nhập giá</span></button>
+      </div>
+    </section>
+
+    <aside class="card" style="flex:1 1 380px;max-width:420px;overflow:hidden" aria-label="Đơn đang tạo">
+      <div style="padding:14px 16px;border-bottom:1px solid #D9DEE4;display:flex;align-items:center;gap:10px">
+        <div style="flex:1"><h2 style="margin:0;font-size:18px">Đơn DH000012</h2><a href="#" class="s" style="text-decoration:none">51A-000.00 · Khách lẻ · Sửa</a></div>
+        <button type="button" aria-label="Thêm thao tác: huỷ đơn" style="width:44px;height:44px;border:none;background:none;cursor:pointer;color:#1A1F26"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+      </div>
+      <div class="ln"><div style="display:flex;justify-content:space-between"><span class="b">Trọn gói 7 chỗ</span><span class="b num">90.000đ</span></div><div style="display:flex;align-items:center;gap:6px"><button type="button" class="step" aria-label="Giảm">−</button><span class="b num" style="min-width:32px;text-align:center">1</span><button type="button" class="step" aria-label="Tăng">+</button><span style="flex:1"></span><span class="s m num">100.000đ</span><button type="button" class="disc">Giảm <b>10%</b></button></div></div>
+      <div class="ln"><div style="display:flex;justify-content:space-between"><span class="b">Nhớt (lít)</span><span class="b num">1.485.000đ</span></div><div style="display:flex;align-items:center;gap:6px"><button type="button" class="step" aria-label="Giảm">−</button><span class="b num" style="min-width:32px;text-align:center">5,5</span><button type="button" class="step" aria-label="Tăng">+</button><span style="flex:1"></span><span class="s m num">280.000đ</span><button type="button" class="disc">Giảm <b>10.000đ</b></button></div></div>
+      <div style="padding:12px 16px;background:#F5F7FA">
+        <div class="line"><span class="m">Tổng thành tiền</span><span class="num">1.575.000đ</span></div>
+        <div class="line"><a href="#" style="text-decoration:none">Giảm giá cả đơn ›</a><span class="num" style="color:#C62828">−75.000đ</span></div>
+        <div class="line" style="align-items:baseline;border-top:1px dashed #D9DEE4;margin-top:4px;padding-top:8px"><span class="b">Khách phải trả</span><span class="num" style="font-size:26px;font-weight:700">1.500.000đ</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px"><a href="D08.dc.html" style="flex:1;min-height:52px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1A1F26;font-weight:600">Lưu tạm</a><a href="D06.dc.html" style="flex:2;min-height:52px;border-radius:12px;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700">Thanh toán</a></div>
+      </div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

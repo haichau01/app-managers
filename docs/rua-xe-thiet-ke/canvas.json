@@ -1,0 +1,471 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T10:00:00Z"
+ },
+ "title": "Rửa xe · Thiết kế màn hình",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M02 Tổng quan",
+   "is_interactive": true
+  },
+  "P03.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M03 Tạo đơn",
+   "is_interactive": true
+  },
+  "P04.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M04 Đơn đang tạo",
+   "is_interactive": true
+  },
+  "P05.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M05 Sửa dòng hàng",
+   "is_interactive": true
+  },
+  "P06.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M06 Thanh toán",
+   "is_interactive": true
+  },
+  "P07.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M07 Thanh toán xong",
+   "is_interactive": true
+  },
+  "P08.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M08 Đơn hàng",
+   "is_interactive": true
+  },
+  "P09.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M09 Chi tiết đơn",
+   "is_interactive": true
+  },
+  "D02.dc.html": {
+   "x": 0,
+   "y": 1260,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M02 Tổng quan",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D03.dc.html": {
+   "x": 1360,
+   "y": 1260,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M03 + M04 Tạo đơn",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D06.dc.html": {
+   "x": 2720,
+   "y": 1260,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M06 Thanh toán",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D08.dc.html": {
+   "x": 4080,
+   "y": 1260,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M08 Đơn hàng",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D09.dc.html": {
+   "x": 5440,
+   "y": 1260,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M09 Chi tiết đơn",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "P01.dc.html": {
+   "x": 0,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M01 Đăng nhập",
+   "is_interactive": true
+  },
+  "PMore.dc.html": {
+   "x": 470,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · Thêm",
+   "is_interactive": true
+  },
+  "P10.dc.html": {
+   "x": 940,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M10 Danh mục",
+   "is_interactive": true
+  },
+  "P11.dc.html": {
+   "x": 1410,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M11 Hàng hoá",
+   "is_interactive": true
+  },
+  "P11F.dc.html": {
+   "x": 1880,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M11 Thêm hàng hoá",
+   "is_interactive": true
+  },
+  "P12.dc.html": {
+   "x": 2350,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M12 Sổ quỹ",
+   "is_interactive": true
+  },
+  "P13.dc.html": {
+   "x": 2820,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M13 Số dư các quỹ",
+   "is_interactive": true
+  },
+  "P14.dc.html": {
+   "x": 3290,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M14 Tạo phiếu",
+   "is_interactive": true
+  },
+  "P15.dc.html": {
+   "x": 3760,
+   "y": 2560,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M15 Báo cáo theo danh mục",
+   "is_interactive": true
+  },
+  "P17.dc.html": {
+   "x": 0,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M17 Hoá đơn của một hàng hoá",
+   "is_interactive": true
+  },
+  "P18.dc.html": {
+   "x": 470,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M18 Chọn thời gian",
+   "is_interactive": true
+  },
+  "P19.dc.html": {
+   "x": 940,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M19 Xuất báo cáo",
+   "is_interactive": true
+  },
+  "P20.dc.html": {
+   "x": 1410,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M20 Cài đặt",
+   "is_interactive": true
+  },
+  "P21.dc.html": {
+   "x": 1880,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M21 Khách hàng",
+   "is_interactive": true
+  },
+  "P22.dc.html": {
+   "x": 2350,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M22 Thu nợ",
+   "is_interactive": true
+  },
+  "P23.dc.html": {
+   "x": 2820,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M23 Tồn kho",
+   "is_interactive": true
+  },
+  "P24.dc.html": {
+   "x": 3290,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M24 Phiếu nhập hàng",
+   "is_interactive": true
+  },
+  "P25.dc.html": {
+   "x": 3760,
+   "y": 3524,
+   "w": 390,
+   "h": 844,
+   "title": "Điện thoại · M25 Chờ đồng bộ",
+   "is_interactive": true
+  },
+  "D01.dc.html": {
+   "x": 0,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M01 Đăng nhập",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D10.dc.html": {
+   "x": 1360,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M10 Danh mục",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D11.dc.html": {
+   "x": 2720,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M11 Hàng hoá",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D12.dc.html": {
+   "x": 4080,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M12 Sổ quỹ",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D13.dc.html": {
+   "x": 5440,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M13 Số dư các quỹ",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D14.dc.html": {
+   "x": 6800,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M14 Tạo phiếu",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D15.dc.html": {
+   "x": 8160,
+   "y": 4788,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M15 Báo cáo theo danh mục",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D17.dc.html": {
+   "x": 0,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M17 Hoá đơn của một hàng hoá",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D20.dc.html": {
+   "x": 1360,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M20 Cài đặt",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D21.dc.html": {
+   "x": 2720,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M21 Khách hàng",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D22.dc.html": {
+   "x": 4080,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M22 Thu nợ",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D23.dc.html": {
+   "x": 5440,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M23 Tồn kho",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D24.dc.html": {
+   "x": 6800,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M24 Phiếu nhập hàng",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "D25.dc.html": {
+   "x": 8160,
+   "y": 5668,
+   "w": 1280,
+   "h": 760,
+   "title": "Máy tính · M25 Chờ đồng bộ",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "P03.dc.html",
+  "P04.dc.html",
+  "P05.dc.html",
+  "P06.dc.html",
+  "P07.dc.html",
+  "P08.dc.html",
+  "P09.dc.html",
+  "D02.dc.html",
+  "D03.dc.html",
+  "D06.dc.html",
+  "D08.dc.html",
+  "D09.dc.html",
+  "P01.dc.html",
+  "PMore.dc.html",
+  "P10.dc.html",
+  "P11.dc.html",
+  "P11F.dc.html",
+  "P12.dc.html",
+  "P13.dc.html",
+  "P14.dc.html",
+  "P15.dc.html",
+  "P17.dc.html",
+  "P18.dc.html",
+  "P19.dc.html",
+  "P20.dc.html",
+  "P21.dc.html",
+  "P22.dc.html",
+  "P23.dc.html",
+  "P24.dc.html",
+  "P25.dc.html",
+  "D01.dc.html",
+  "D10.dc.html",
+  "D11.dc.html",
+  "D12.dc.html",
+  "D13.dc.html",
+  "D14.dc.html",
+  "D15.dc.html",
+  "D17.dc.html",
+  "D20.dc.html",
+  "D21.dc.html",
+  "D22.dc.html",
+  "D23.dc.html",
+  "D24.dc.html",
+  "D25.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Điện thoại · bán hàng M02–M09",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "t2": {
+   "x": 0,
+   "y": 960,
+   "text": "Máy tính · từ 1.200 px",
+   "kind": "title1",
+   "maxW": 6720
+  },
+  "t3": {
+   "x": 0,
+   "y": 2260,
+   "text": "Điện thoại · các trang khác",
+   "kind": "title1",
+   "maxW": 4150
+  },
+  "t4": {
+   "x": 0,
+   "y": 4488,
+   "text": "Máy tính · các trang khác",
+   "kind": "title1",
+   "maxW": 9440
+  }
+ },
+ "designSystems": []
+}

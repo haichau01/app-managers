@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Tạo đơn, chọn hàng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.ib{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:#1A1F26;border-radius:12px;text-decoration:none}
+.chip{min-height:40px;padding:0 14px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;color:#1A1F26;font:inherit;font-size:14px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#E3F2FD;border-color:#1565C0;color:#1565C0;font-weight:600}
+.item{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 12px;border-bottom:1px solid #D9DEE4}
+.item:last-child{border-bottom:none}
+.pic{width:44px;height:44px;border-radius:10px;background:#E3F2FD;color:#1565C0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.add{width:48px;height:48px;border-radius:12px;border:1px solid #1565C0;background:#FFF;color:#1565C0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.add.on{background:#1565C0;color:#FFF;font-weight:700;font-size:16px}
+.tag{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:600}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px">
+
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4;padding:4px 4px 10px">
+    <div style="display:flex;align-items:center">
+      <a href="Main.dc.html" class="ib" aria-label="Đóng"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <h1 style="flex:1;margin:0;font-size:19px;font-weight:700">Tạo đơn hàng</h1>
+      <a href="#" class="ib" aria-label="Quản lý danh mục"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a1.7 1.7 0 0 0-1.6-1H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.4V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></a>
+    </div>
+    <label style="margin:2px 8px 10px;min-height:48px;border:1px solid #AEB6BF;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#FFF"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56606B" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="Tìm tên hoặc mã hàng hoá" aria-label="Tìm hàng hoá" style="flex:1;border:none;font:inherit;outline:none;min-width:0"></label>
+    <div style="display:flex;gap:8px;padding:0 8px;overflow:hidden">
+      <button type="button" class="chip">Tất cả</button><button type="button" class="chip" aria-pressed="true">Rửa xe</button><button type="button" class="chip">Vá vỏ</button><button type="button" class="chip">Nhớt</button><button type="button" class="chip">Phụ kiện</button>
+    </div>
+    <div style="display:flex;gap:8px;padding:8px 8px 0">
+      <button type="button" class="chip" aria-pressed="true" style="min-height:36px;font-size:13px">Tất cả</button><button type="button" class="chip" style="min-height:36px;font-size:13px">Xe máy</button><button type="button" class="chip" style="min-height:36px;font-size:13px">Ô tô</button>
+    </div>
+  </header>
+
+  <main style="position:absolute;left:0;right:0;top:207px;bottom:76px;overflow:hidden;padding:12px">
+    <div class="card">
+      <div class="item"><span class="pic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><div style="flex:1;min-width:0"><div class="b" style="font-size:17px">Rửa xe máy</div><div class="m s num">30.000đ / lần</div></div><button type="button" class="add" aria-label="Thêm Rửa xe máy"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="item"><span class="pic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><div style="flex:1;min-width:0"><div class="b" style="font-size:17px">Trọn gói 5 chỗ</div><div class="m s num">90.000đ / lần</div></div><button type="button" class="add" aria-label="Thêm Trọn gói 5 chỗ"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <a href="P05.dc.html" class="item" style="text-decoration:none;color:#1A1F26;background:#F7FBFF"><span class="pic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="b" style="font-size:17px">Trọn gói 7 chỗ</span><span class="tag" style="background:#FFF3D6;color:#7A4B00">−10%</span></div><div class="s num"><span class="b">90.000đ</span> <span class="m" style="text-decoration:line-through">100.000đ</span></div></div><span class="add on" aria-label="Đã chọn 1">1</span></a>
+      <div class="item"><span class="pic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v6l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V2M8 2h8"/></svg></span><div style="flex:1;min-width:0"><div class="b" style="font-size:17px">Dung dịch phủ bóng</div><div class="s num"><span class="m">120.000đ / chai · </span><span style="color:#C62828;font-weight:600">Hết hàng</span></div></div><button type="button" class="add" aria-label="Thêm Dung dịch phủ bóng"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="item"><span class="pic" style="background:#FFF3D6;color:#7A4B00"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><div style="flex:1;min-width:0"><div class="b" style="font-size:17px">Công việc phát sinh</div><div class="m s">Nhập giá khi bán</div></div><button type="button" class="add" aria-label="Thêm Công việc phát sinh"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    </div>
+    <a href="#" style="margin-top:10px;min-height:48px;border:1px dashed #AEB6BF;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600">+ Thêm mới hàng hoá</a>
+  </main>
+
+  <a href="P04.dc.html" style="position:absolute;left:12px;right:12px;bottom:12px;min-height:56px;border-radius:14px;background:#1565C0;color:#FFF;display:flex;align-items:center;gap:12px;padding:0 16px;text-decoration:none;box-shadow:0 4px 14px rgba(21,101,192,.3)">
+    <span style="min-width:28px;height:28px;border-radius:999px;background:#FFF;color:#1565C0;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px">2</span>
+    <span style="flex:1"><span class="s" style="opacity:.85">hàng hoá · </span><span class="b num" style="font-size:18px">1.575.000đ</span></span>
+    <span class="b">Xem đơn ›</span>
+  </a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

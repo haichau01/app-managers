@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Thanh toán</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.num{font-variant-numeric:tabular-nums}
+.seg{display:flex;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:44px;border:none;background:none;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;color:#1A1F26}
+.seg button[aria-pressed=true]{background:#E3F2FD;color:#1565C0;font-weight:600}
+.in{min-height:48px;border:1px solid #AEB6BF;border-radius:12px;padding:0 12px;font:inherit;color:#1A1F26;background:#FFF;text-align:right;font-variant-numeric:tabular-nums;width:150px}
+.quick{flex:1;min-height:40px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;font:inherit;font-size:13px;cursor:pointer;color:#1A1F26}
+.x{width:44px;height:44px;border:none;background:none;color:#56606B;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.line{display:flex;justify-content:space-between;padding:4px 0}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px">
+
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="height:56px;display:flex;align-items:center;padding:0 4px">
+      <a href="P04.dc.html" aria-label="Quay lại đơn" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:#1A1F26"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <h1 style="margin:0;font-size:19px;font-weight:700">Thanh toán</h1>
+    </div>
+    <div style="text-align:center;padding:0 16px 14px"><div class="s m b" style="letter-spacing:.04em">KHÁCH PHẢI TRẢ</div><div class="num" style="font-size:32px;font-weight:700">1.500.000đ</div><div class="s m">DH000012 · 51A-000.00</div></div>
+  </header>
+
+  <main style="position:absolute;left:0;right:0;top:144px;bottom:184px;overflow:hidden;padding:8px 12px;display:flex;flex-direction:column;gap:8px">
+    <div class="s m" style="margin:0 4px -4px">Hình thức của <b style="color:#1565C0">khoản 1</b> (đang chọn)</div>
+    <div class="seg" role="group" aria-label="Hình thức của khoản đang chọn"><button type="button" aria-pressed="true">Tiền mặt</button><button type="button">Chuyển khoản</button><button type="button">Khác</button></div>
+
+    <div class="card" style="padding:10px 4px 12px 14px;border:2px solid #1565C0">
+      <div style="display:flex;align-items:center"><span class="b" style="flex:1">1. Tiền mặt</span><button type="button" class="x" aria-label="Xoá khoản 1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-right:10px"><label for="c1" class="m">Khách đưa</label><input id="c1" class="in" value="600.000"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;padding-right:10px"><button type="button" class="quick">Đúng số</button><button type="button" class="quick">100k</button><button type="button" class="quick">200k</button><button type="button" class="quick">500k</button></div>
+    </div>
+
+    <div class="card" style="padding:10px 4px 12px 14px">
+      <div style="display:flex;align-items:center"><span class="b" style="flex:1">2. Chuyển khoản</span><button type="button" class="x" aria-label="Xoá khoản 2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-right:10px;gap:10px"><span class="m">Vào</span><button type="button" style="flex:1;min-height:48px;border:1px solid #AEB6BF;border-radius:12px;background:#FFF;font:inherit;text-align:left;padding:0 12px;color:#1A1F26">Tài khoản A (mặc định) ▾</button></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-right:10px;margin-top:8px"><label for="c2" class="m">Số tiền</label><input id="c2" class="in" value="1.000.000"></div>
+    </div>
+
+    <button type="button" disabled style="min-height:48px;border:1px dashed #AEB6BF;border-radius:12px;background:none;font:inherit;color:#8A939C">+ Thêm khoản</button>
+    <div class="s m" style="margin-top:-4px;text-align:center">Giảm số tiền ở khoản trên để thêm khoản</div>
+  </main>
+
+  <footer style="position:absolute;left:0;right:0;bottom:0;background:#FFF;border-top:1px solid #D9DEE4;padding:10px 16px 12px">
+    <div class="line"><span class="m">Đã nhập</span><span class="num">1.600.000đ</span></div>
+    <div class="line"><span class="m">Còn thiếu</span><span class="num">0đ</span></div>
+    <div class="line" style="align-items:baseline"><span class="b">Tiền thối</span><span class="num" style="font-size:22px;font-weight:700;color:#2E7D32">100.000đ</span></div>
+    <a href="P07.dc.html" style="margin-top:8px;min-height:52px;border-radius:12px;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:17px">Hoàn tất</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

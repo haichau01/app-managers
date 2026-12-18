@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Đơn đang tạo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.ib{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:#1A1F26;border-radius:12px;text-decoration:none;font:inherit;cursor:pointer}
+.ln{padding:12px 14px;border-bottom:1px solid #D9DEE4;display:flex;flex-direction:column;gap:8px}
+.ln:last-child{border-bottom:none}
+.step{width:44px;height:48px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;font:inherit;font-size:20px;cursor:pointer;color:#1A1F26}
+.disc{min-height:36px;padding:0 10px;border:1px solid #AEB6BF;border-radius:10px;background:#FFF;font:inherit;font-size:14px;color:#1A1F26;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.line{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px">
+
+  <header style="height:56px;display:flex;align-items:center;padding:0 4px;background:#FFF;border-bottom:1px solid #D9DEE4">
+    <a href="P03.dc.html" class="ib" aria-label="Quay lại chọn hàng"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="flex:1;line-height:1.15"><h1 style="margin:0;font-size:19px;font-weight:700">Đơn DH000012</h1><div class="s m">Lưu tạm lúc 13:05</div></div>
+    <button type="button" class="ib" aria-label="Thêm thao tác: huỷ đơn"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </header>
+
+  <main style="position:absolute;left:0;right:0;top:56px;bottom:212px;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:10px">
+    <a href="#" class="card" style="min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;text-decoration:none;color:#1A1F26">
+      <span style="width:36px;height:36px;border-radius:50%;background:#EEF1F4;color:#56606B;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5zM7 17v2M17 17v2"/></svg></span>
+      <div style="flex:1"><div class="b">51A-000.00</div><div class="s m">Khách lẻ</div></div><span class="b s" style="color:#1565C0">Sửa</span>
+    </a>
+
+    <h2 class="h2">HÀNG HOÁ (2)</h2>
+    <div class="card">
+      <div class="ln">
+        <a href="P05.dc.html" style="display:flex;justify-content:space-between;text-decoration:none;color:#1A1F26"><span class="b" style="font-size:17px">Trọn gói 7 chỗ</span><span class="b num">90.000đ</span></a>
+        <div style="display:flex;align-items:center;gap:6px"><button type="button" class="step" aria-label="Giảm số lượng">−</button><span class="b num" style="min-width:36px;text-align:center">1</span><button type="button" class="step" aria-label="Tăng số lượng">+</button><span style="flex:1"></span><span class="s m num">100.000đ</span><a href="P05.dc.html" class="disc">Giảm <span class="b">10%</span></a></div>
+      </div>
+      <div class="ln">
+        <a href="P05.dc.html" style="display:flex;justify-content:space-between;text-decoration:none;color:#1A1F26"><span class="b" style="font-size:17px">Nhớt (lít)</span><span class="b num">1.485.000đ</span></a>
+        <div style="display:flex;align-items:center;gap:6px"><button type="button" class="step" aria-label="Giảm số lượng">−</button><span class="b num" style="min-width:36px;text-align:center">5,5</span><button type="button" class="step" aria-label="Tăng số lượng">+</button><span style="flex:1"></span><span class="s m num">280.000đ</span><a href="P05.dc.html" class="disc">Giảm <span class="b">10.000đ</span></a></div>
+      </div>
+    </div>
+    <a href="P03.dc.html" style="min-height:48px;border:1px dashed #AEB6BF;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600">+ Thêm hàng</a>
+  </main>
+
+  <footer style="position:absolute;left:0;right:0;bottom:0;background:#FFF;border-top:1px solid #D9DEE4;padding:10px 16px 12px">
+    <div class="line"><span class="m">Tổng thành tiền</span><span class="num">1.575.000đ</span></div>
+    <div class="line" style="align-items:center"><a href="#" style="min-height:32px;display:flex;align-items:center;text-decoration:none">Giảm giá cả đơn ›</a><span class="num" style="color:#C62828">−75.000đ</span></div>
+    <div class="line" style="align-items:baseline;border-top:1px dashed #D9DEE4;padding-top:8px"><span class="b">Khách phải trả</span><span class="num" style="font-size:24px;font-weight:700">1.500.000đ</span></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <a href="P08.dc.html" style="flex:1;min-height:52px;border:1px solid #D9DEE4;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1A1F26;font-weight:600">Lưu tạm</a>
+      <a href="P06.dc.html" style="flex:2;min-height:52px;border-radius:12px;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700">Thanh toán</a>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

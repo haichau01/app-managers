@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Máy tính · Tổng quan rửa xe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg a{min-height:42px;padding:0 18px;display:flex;align-items:center;border-radius:9px;color:#1A1F26;text-decoration:none}
+.seg a[aria-current=true]{background:#E3F2FD;color:#1565C0;font-weight:600}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th,.t td{border-bottom:1px solid #D9DEE4;padding:11px 14px;text-align:left}
+.t .r{text-align:right}
+.t thead th{background:#F5F7FA;font-size:13px;font-weight:600;color:#56606B}
+.t tbody tr:last-child>*{border-bottom:none}
+.tag{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.mn>a,.more summary{min-height:44px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26;white-space:nowrap;cursor:pointer}
+.mn>a[aria-current=page]{color:#1565C0;font-weight:600;background:#E3F2FD}
+.more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}
+.more[open] summary{background:#F5F7FA}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:5;min-width:220px;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;box-shadow:0 10px 30px rgba(26,31,38,.15);padding:6px;display:flex;flex-direction:column}
+.pop a{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:8px;text-decoration:none;color:#1A1F26}
+.pop a:hover{background:#F5F7FA}
+</style>
+</helmet>
+<div style="min-height:760px;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:15px;background:#F5F7FA">
+  <header style="background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="max-width:1280px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:12px">
+      <button type="button" aria-haspopup="menu" aria-label="Đang ở phần Rửa xe. Đổi sang Nhà trọ" style="flex-shrink:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 10px 0 4px;border:none;background:none;border-radius:10px;font:inherit;font-weight:700;color:#1A1F26;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:9px;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5zM7 17v2M17 17v2"/></svg></span>Rửa xe<span style="display:flex;color:#56606B"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><span aria-hidden="true" style="flex-shrink:0;width:1px;height:28px;background:#D9DEE4"></span>
+      <nav class="mn" aria-label="Menu rửa xe" style="display:flex;align-items:center;gap:2px;flex:1;min-width:0">
+        <a href="D02.dc.html" aria-current="page">Tổng quan</a><a href="D08.dc.html">Đơn hàng</a><a href="D21.dc.html">Khách hàng</a><a href="D12.dc.html">Sổ quỹ</a><a href="D15.dc.html">Báo cáo</a>
+        <details class="more"><summary>Thêm <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="pop"><a href="D10.dc.html">Danh mục</a><a href="D11.dc.html">Hàng hoá</a><a href="D23.dc.html">Tồn kho</a></div>
+        </details>
+      </nav>
+      <a href="D03.dc.html" style="flex-shrink:0;min-height:48px;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:12px;background:#C2410C;color:#FFF;text-decoration:none;font-weight:600;white-space:nowrap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tạo đơn hàng</a>
+      <button type="button" aria-label="Tài khoản: Lan, Chủ tiệm" style="flex-shrink:0;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;font:inherit;color:#1A1F26;cursor:pointer"><span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:600">L</span><span style="font-weight:600">Lan</span><span aria-hidden="true">▾</span></button>
+    </div>
+  </header>
+
+  <main style="max-width:1280px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px">
+      <div><h1 style="margin:0;font-size:24px">Rửa xe Ánh Dương</h1><p class="m" style="margin:4px 0 0">Thứ Sáu, 18/12/2026 · cập nhật 14:05</p></div>
+      <nav class="seg" aria-label="Chọn kỳ"><a href="#" aria-current="true">Hôm nay</a><a href="#">Tuần này</a><a href="#">Tháng này</a></nav>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <div style="flex:2 1 560px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+        <a href="#" class="card" style="grid-column:span 3;padding:20px 22px;text-decoration:none;color:#1A1F26;display:flex;justify-content:space-between;align-items:flex-end">
+          <div><div class="m">Doanh thu thuần hôm nay</div><div class="num" style="font-size:36px;font-weight:700;margin-top:4px">4.860.000đ</div></div>
+          <span class="b" style="color:#1565C0">Xem báo cáo ›</span>
+        </a>
+        <div class="card" style="padding:16px 18px"><div class="s m">Số hoá đơn</div><div class="num" style="font-size:24px;font-weight:700">27</div></div>
+        <div class="card" style="padding:16px 18px"><div class="s m">Trung bình một đơn</div><div class="num" style="font-size:24px;font-weight:700">180.000đ</div></div>
+        <div class="card" style="padding:16px 18px"><div class="s m">Đơn đang chờ</div><div class="num" style="font-size:24px;font-weight:700">3</div><div class="s m">tạm tính 1.740.000đ</div></div>
+      </div>
+
+      <section class="card" style="flex:1 1 360px;overflow:hidden" aria-label="Đơn đang chờ">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px"><h2 style="margin:0;font-size:17px">Đơn đang chờ</h2><a href="D08.dc.html" class="s b" style="text-decoration:none">Xem tất cả</a></div>
+        <table class="t">
+          <thead><tr><th>Xe / khách</th><th>Chờ</th><th class="r">Tạm tính</th></tr></thead>
+          <tbody>
+            <tr><td><a href="D03.dc.html" class="b" style="text-decoration:none">51A-000.00</a><div class="s m">DH000012</div></td><td><span class="tag" style="background:#FFF3D6;color:#7A4B00">1 giờ 10 phút</span></td><td class="r num">1.500.000đ</td></tr>
+            <tr><td><a href="D03.dc.html" class="b" style="text-decoration:none">59C-123.45</a><div class="s m">DH000014 · Anh Tuấn</div></td><td class="s m">25 phút</td><td class="r num">90.000đ</td></tr>
+            <tr><td><a href="D03.dc.html" class="b" style="text-decoration:none">Chị Hoa</a><div class="s m">DH000015</div></td><td class="s m">5 phút</td><td class="r num">150.000đ</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

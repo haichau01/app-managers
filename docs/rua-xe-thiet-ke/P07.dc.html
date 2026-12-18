@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Thanh toán xong</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.num{font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #D9DEE4}
+.line:last-child{border-bottom:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px;display:flex;flex-direction:column;padding:40px 16px 16px;gap:14px">
+  <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">
+    <span style="width:64px;height:64px;border-radius:50%;background:#E8F5E9;color:#2E7D32;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <h1 style="margin:6px 0 0;font-size:22px">Đã thu tiền</h1>
+    <div class="m">HD000025 · 18/12/2026 13:46</div>
+    <div class="m">Khách lẻ · 51A-000.00</div>
+  </div>
+
+  <div class="card" style="padding:4px 16px">
+    <div class="line"><span class="m">Tổng hoá đơn</span><span class="b num">1.500.000đ</span></div>
+    <div class="line"><span class="m">Tiền mặt · khách đưa</span><span class="num">600.000đ</span></div>
+    <div class="line"><span class="m">Chuyển khoản · Tài khoản A</span><span class="num">1.000.000đ</span></div>
+  </div>
+
+  <div class="card" style="padding:16px;text-align:center;background:#E8F5E9;border-color:#B7DDB9">
+    <div class="b" style="color:#1B5E20">Tiền thối</div>
+    <div class="num" style="font-size:36px;font-weight:700;color:#1B5E20">100.000đ</div>
+  </div>
+
+  <div style="flex:1"></div>
+  <a href="P03.dc.html" style="min-height:56px;border-radius:12px;background:#C2410C;color:#FFF;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tạo đơn mới</a>
+  <div style="display:flex;gap:8px">
+    <a href="P09.dc.html" style="flex:1;min-height:48px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1A1F26;font-weight:600">Xem hoá đơn</a>
+    <a href="Main.dc.html" style="flex:1;min-height:48px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#1A1F26;font-weight:600">Về Tổng quan</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

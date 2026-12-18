@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Chi tiết đơn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.tag{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600}
+.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.it{padding:10px 14px;border-bottom:1px solid #D9DEE4}
+.it:last-child{border-bottom:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px">
+
+  <header style="height:56px;display:flex;align-items:center;padding:0 12px 0 4px;background:#FFF;border-bottom:1px solid #D9DEE4">
+    <a href="P08.dc.html" aria-label="Quay lại danh sách" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:#1A1F26"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="flex:1;line-height:1.15"><h1 style="margin:0;font-size:19px;font-weight:700">HD000025</h1><div class="s m">Từ đơn DH000012</div></div>
+    <span class="tag" style="background:#E8F5E9;color:#1B5E20">Đã thu đủ</span>
+  </header>
+
+  <main style="position:absolute;left:0;right:0;top:56px;bottom:0;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between"><div><div class="b">51A-000.00</div><div class="s m">Khách lẻ</div></div><div class="r s m">18/12/2026 13:46<br>Thu: Lan</div></div>
+
+    <h2 class="h2">HÀNG HOÁ</h2>
+    <div class="card">
+      <div class="it"><div style="display:flex;justify-content:space-between"><span class="b">Trọn gói 7 chỗ</span><span class="b num">90.000đ</span></div><div class="s m num">1 × 100.000đ · giảm 10%</div></div>
+      <div class="it"><div style="display:flex;justify-content:space-between"><span class="b">Nhớt (lít)</span><span class="b num">1.485.000đ</span></div><div class="s m num">5,5 × 280.000đ · giảm 10.000đ</div></div>
+      <div class="it" style="background:#F5F7FA;border-radius:0 0 12px 12px">
+        <div class="line"><span class="m">Tổng thành tiền</span><span class="num">1.575.000đ</span></div>
+        <div class="line"><span class="m">Giảm giá cả đơn</span><span class="num" style="color:#C62828">−75.000đ</span></div>
+        <div class="line"><span class="b">Khách phải trả</span><span class="b num">1.500.000đ</span></div>
+      </div>
+    </div>
+
+    <h2 class="h2">ĐÃ THU</h2>
+    <div class="card" style="padding:2px 14px">
+      <div class="line"><span>Tiền mặt</span><span class="num">500.000đ</span></div>
+      <div class="line" style="border-top:1px dashed #D9DEE4"><span>Chuyển khoản · Tài khoản A</span><span class="num">1.000.000đ</span></div>
+    </div>
+
+    <h2 class="h2">LỊCH SỬ</h2>
+    <div class="card" style="padding:8px 14px" >
+      <div class="s"><span class="b">13:05</span> <span class="m">Lan lưu tạm đơn DH000012</span></div>
+      <div class="s" style="margin-top:6px"><span class="b">13:46</span> <span class="m">Lan thu tiền, tạo HD000025</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid #D9DEE4"><button type="button" style="flex:1;min-height:48px;border:1px solid #C62828;border-radius:12px;background:#FFF;color:#C62828;font:inherit;font-weight:600;cursor:pointer">Huỷ đơn</button><button type="button" style="flex:1;min-height:48px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;color:#1A1F26;font:inherit;font-weight:600;cursor:pointer">Huỷ và tạo lại</button></div>
+  </main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

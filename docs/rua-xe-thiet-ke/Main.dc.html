@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Tổng quan rửa xe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.row{min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #D9DEE4;text-decoration:none;color:#1A1F26}
+.row:last-child{border-bottom:none}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.warn{background:#FFF3D6;color:#7A4B00}.idle{background:#EEF1F4;color:#56606B}
+.seg{display:flex;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg a{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px;color:#1A1F26;text-decoration:none}
+.seg a[aria-current=true]{background:#E3F2FD;color:#1565C0;font-weight:600}
+.kpi .card{padding:12px 14px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#56606B;text-decoration:none;font-size:12px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px">
+
+  <header style="height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 16px;background:#FFF;border-bottom:1px solid #D9DEE4">
+    <div style="flex:1;min-width:0;line-height:1.15"><h1 style="margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rửa xe Ánh Dương</h1><div class="s m">Lan · Chủ tiệm</div></div>
+    <a href="#" aria-label="Tài khoản" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none"><span style="width:34px;height:34px;border-radius:50%;background:#1565C0;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:600">L</span></a>
+  </header>
+
+  <main style="position:absolute;left:0;right:0;top:56px;bottom:64px;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:10px">
+    <nav class="seg" aria-label="Chọn kỳ"><a href="#" aria-current="true">Hôm nay</a><a href="#">Tuần này</a><a href="#">Tháng này</a></nav>
+
+    <a href="#" class="card" style="display:block;padding:14px 16px;text-decoration:none;color:#1A1F26">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="s m">Doanh thu thuần · 18/12/2026</span><span class="s m">Cập nhật 14:05</span></div>
+      <div class="num" style="font-size:30px;font-weight:700;margin-top:4px">4.860.000đ</div>
+      <div class="s" style="color:#1565C0;margin-top:2px">Xem báo cáo ›</div>
+    </a>
+    <div class="kpi" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div class="card"><div class="s m">Số hoá đơn</div><div class="v">27</div></div>
+      <div class="card"><div class="s m">Trung bình một đơn</div><div class="v">180.000đ</div></div>
+    </div>
+
+
+    <div style="display:flex;align-items:center;justify-content:space-between"><h2 class="h2" style="margin:0 4px">ĐƠN ĐANG CHỜ (3)</h2><a href="P08.dc.html" class="s b" style="min-height:40px;display:flex;align-items:center;padding:0 4px;text-decoration:none">Xem tất cả</a></div>
+    <div class="card">
+      <a href="P04.dc.html" class="row"><div style="flex:1;min-width:0"><div class="b">51A-000.00</div><div class="s m">DH000012 · Khách lẻ</div></div><div class="r"><div class="b num">1.500.000đ</div><span class="tag warn">Chờ 1 giờ 10 phút</span></div></a>
+      <a href="P04.dc.html" class="row"><div style="flex:1;min-width:0"><div class="b">59C-123.45</div><div class="s m">DH000014 · Anh Tuấn</div></div><div class="r"><div class="b num">90.000đ</div><span class="tag idle">Chờ 25 phút</span></div></a>
+      <a href="P04.dc.html" class="row"><div style="flex:1;min-width:0"><div class="b">Chị Hoa</div><div class="s m">DH000015 · chưa có biển số</div></div><div class="r"><div class="b num">150.000đ</div><span class="tag idle">Chờ 5 phút</span></div></a>
+    </div>
+  </main>
+
+  <nav class="nav" aria-label="Menu dưới" style="position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:#FFF;border-top:1px solid #D9DEE4">
+    <a href="Main.dc.html" aria-current="page" style="color:#1565C0;font-weight:600"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Tổng quan</a>
+    <a href="P08.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6"/></svg>Đơn</a>
+    <a href="P03.dc.html" aria-label="Tạo đơn" style="color:#C2410C;font-weight:600"><span style="width:44px;height:32px;border-radius:10px;background:#C2410C;color:#FFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Tạo đơn</a>
+    <a href="P12.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h2"/></svg>Sổ quỹ</a>
+    <a href="PMore.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Thêm</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
