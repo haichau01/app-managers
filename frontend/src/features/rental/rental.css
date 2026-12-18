@@ -511,9 +511,9 @@ button.rental-row {
   color: #0d4a94;
 }
 
-/* --- Bộ lọc bo tròn --- */
+/* --- Bộ lọc: cùng độ bo với nút thường --- */
 .rental-chips :is(.filter-button, .button, .text-input) {
-  border-radius: 999px;
+  border-radius: var(--radius);
   font-weight: 500;
 }
 
