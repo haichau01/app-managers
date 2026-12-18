@@ -15,7 +15,9 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(tenant => tenant.FullName).HasMaxLength(Tenant.MaxNameLength);
         builder.Property(tenant => tenant.Phone).HasMaxLength(Tenant.MaxPhoneLength);
         builder.Property(tenant => tenant.IdNumber).HasMaxLength(Tenant.MaxIdNumberLength);
+        builder.Property(tenant => tenant.IdempotencyKey).HasMaxLength(LeaseConfiguration.IdempotencyKeyLength);
         builder.HasOne<Property>().WithMany().HasForeignKey(tenant => tenant.PropertyId);
+        builder.HasIndex(tenant => tenant.IdempotencyKey).IsUnique();
     }
 }
 
@@ -43,7 +45,7 @@ internal sealed class LeaseConfiguration : IEntityTypeConfiguration<Lease>
 {
     public const string OneActiveLeasePerRoom = "ux_rental_leases_room_id_active";
 
-    private const int IdempotencyKeyLength = 36;
+    public const int IdempotencyKeyLength = 36;
 
     public void Configure(EntityTypeBuilder<Lease> builder)
     {

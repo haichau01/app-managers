@@ -582,15 +582,20 @@ export const rentalApi = {
     return httpClient.get<TenantDetail>(path, signal)
   },
 
-  /** @param coOccupantOfLeaseId Thêm luôn làm người ở cùng của hợp đồng này; null là khách chưa có phòng. */
+  /**
+   * @param coOccupantOfLeaseId Thêm luôn làm người ở cùng của hợp đồng này; null là khách chưa có phòng.
+   * @param idempotencyKey Gửi lại cùng mã thì máy chủ trả khách đã ghi, không thêm người thứ hai.
+   */
   async createTenant(
     propertyId: number,
     tenant: TenantInput,
     coOccupantOfLeaseId: number | null,
+    idempotencyKey: string,
   ): Promise<number> {
     const created = await httpClient.post<Created>(`${propertyPath(propertyId)}/tenants`, {
       ...tenant,
       coOccupantOfLeaseId,
+      idempotencyKey,
     })
     return created.id
   },

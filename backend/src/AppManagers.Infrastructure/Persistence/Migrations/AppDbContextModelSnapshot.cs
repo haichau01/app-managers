@@ -2770,6 +2770,11 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(12)")
                         .HasColumnName("id_number");
 
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(36)
+                        .HasColumnType("character varying(36)")
+                        .HasColumnName("idempotency_key");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(11)
                         .HasColumnType("character varying(11)")
@@ -2785,6 +2790,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_rental_tenants");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rental_tenants_idempotency_key");
 
                     b.HasIndex("PropertyId")
                         .HasDatabaseName("ix_rental_tenants_property_id");

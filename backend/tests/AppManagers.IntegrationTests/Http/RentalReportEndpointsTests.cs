@@ -227,7 +227,7 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
     private static async Task<long> LeaseRoomAsync(TestProperty property, string roomCode, DateOnly? endDate)
     {
         var roomId = await ReadIdAsync(await CreateRoomAsync(property.Client, property.Id, roomCode));
-        var tenantId = await ReadIdAsync(await property.PostAsync("/tenants", new { fullName = "Khách thử" }));
+        var tenantId = await ReadIdAsync(await property.PostAsync("/tenants", new { idempotencyKey = Guid.NewGuid().ToString(), fullName = "Khách thử" }));
         return await ReadIdAsync(await property.PostAsync($"/rooms/{roomId}/leases", new
         {
             idempotencyKey = NewKey(),

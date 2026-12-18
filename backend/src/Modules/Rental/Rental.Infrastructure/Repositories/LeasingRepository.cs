@@ -51,6 +51,10 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
             entry => entry.LeaseId == leaseId && entry.Kind == FundEntryKind.DepositOut && entry.Status == FundEntryStatus.Active,
             cancellationToken);
 
+    public Task<Tenant?> FindTenantByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
+        dbContext.Set<Tenant>().SingleOrDefaultAsync(
+            tenant => tenant.IdempotencyKey == idempotencyKey && tenant.PropertyId == propertyId, cancellationToken);
+
     public Task<Lease?> FindLeaseByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
         dbContext.Set<Lease>().SingleOrDefaultAsync(
             lease => lease.IdempotencyKey == idempotencyKey

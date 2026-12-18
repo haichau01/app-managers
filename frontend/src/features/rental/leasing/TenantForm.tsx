@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
 import { useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { OptionalField } from '../../../shared/form/OptionalField'
@@ -20,6 +21,7 @@ import type { PageBack } from '../RentalPageHeader'
 import { useRefreshRental } from '../useRental'
 import { IdentityPhotos, type ChosenPhotos } from './IdentityPhotos'
 import { IdNumberField } from './IdNumberField'
+import { unclearResultMessageOf } from './unclearResult'
 import './leasing.css'
 
 type TenantField = 'fullName' | 'phone' | 'birthDate' | 'idNumber'
@@ -68,6 +70,8 @@ export function TenantForm({
   const formId = useId()
   // Khách đã ghi mà ảnh gửi lỗi thì lần bấm sau sửa khách đó, không thêm người thứ hai
   const savedTenantId = useRef(tenant?.id)
+  // Mỗi lần mở form một mã: mất mạng lúc lưu thì gửi lại vẫn chỉ ghi một khách
+  const [idempotencyKey] = useState(() => crypto.randomUUID())
   const [values, setValues] = useState<Record<TenantField, string>>({
     fullName: tenant?.fullName ?? '',
     phone: tenant?.phone ?? '',
@@ -91,10 +95,9 @@ export function TenantForm({
         idNumber: emptyToNull(values.idNumber),
       }
       if (savedTenantId.current === undefined) {
-        savedTenantId.current = await rentalApi.createTenant(
-          property.id,
-          input,
-          coOccupantOfLeaseId,
+        savedTenantId.current = await sendUntilKnown(
+          () => rentalApi.createTenant(property.id, input, coOccupantOfLeaseId, idempotencyKey),
+          () => undefined,
         )
       } else {
         await rentalApi.updateTenant(property.id, savedTenantId.current, input)
@@ -138,14 +141,22 @@ export function TenantForm({
       </span>
     </p>
   )
+  const unclearMessage = unclearResultMessageOf(save.error, 'khách thuê')
   const submitArea = (
-    <SubmitArea
-      label="Lưu khách thuê"
-      formId={formId}
-      isPending={save.isPending}
-      error={errorOutsideFields(save.error, fieldByCode)}
-      isReadOnly={!canWrite}
-    />
+    <>
+      {unclearMessage !== null && (
+        <p className="form-error" role="alert">
+          {unclearMessage}
+        </p>
+      )}
+      <SubmitArea
+        label="Lưu khách thuê"
+        formId={formId}
+        isPending={save.isPending}
+        error={unclearMessage !== null ? null : errorOutsideFields(save.error, fieldByCode)}
+        isReadOnly={!canWrite}
+      />
+    </>
   )
 
   return (

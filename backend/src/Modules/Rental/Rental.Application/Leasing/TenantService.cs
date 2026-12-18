@@ -1,4 +1,5 @@
 using AppManagers.Shared.Abstractions;
+using AppManagers.Shared.Common;
 using Rental.Application.Abstractions;
 using Rental.Application.Access;
 using Rental.Application.Common;
@@ -40,9 +41,23 @@ public sealed class TenantService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
+                // Khoá khu cũng là khoá mã chống trùng: hai lần gửi chạy lần lượt, lần sau thấy khách đã ghi
                 await access.LockForWriteAsync(propertyId, transactionToken);
+                var idempotencyKey = input.IdempotencyKey ?? "";
+                IdempotencyCheck.EnsureValidKey(idempotencyKey);
                 var now = timeProvider.GetUtcNow();
-                var tenant = Tenant.Create(propertyId, input.FullName ?? "", input.Phone, input.BirthDate, input.IdNumber, now);
+                var tenant = Tenant.Create(propertyId, input.FullName ?? "", input.Phone, input.BirthDate, input.IdNumber, idempotencyKey, now);
+                if (await leasing.FindTenantByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
+                {
+                    // Người ở cùng ghi chung transaction với khách, nên khách đã ghi thì phần đó cũng đã ghi
+                    IdempotencyCheck.EnsureSameContent(
+                        (tenant.FullName, tenant.Phone, tenant.BirthDate, tenant.IdNumber),
+                        (recorded.FullName, recorded.Phone, recorded.BirthDate, recorded.IdNumber),
+                        recorded.Id,
+                        $"khách {recorded.FullName}");
+                    return recorded.Id;
+                }
+
                 leasing.Add(tenant);
 
                 // Lưu để có id nối vào hợp đồng và ghi nhật ký

@@ -295,6 +295,7 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
       birthDate: null,
       idNumber: '079096001234',
       coOccupantOfLeaseId: null,
+      idempotencyKey: expect.any(String) as string,
     })
     const photoCall = fetchMock.mock.calls.find(([, init]) => init?.body instanceof Blob)
     expect(photoCall?.[0]).toBe(`${api}/tenants/5/documents/FRONT`)
@@ -565,6 +566,34 @@ describe('khách thuê và CCCD (PM06, PF08, mục 17.8)', () => {
     const created = fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
     expect(created).toHaveLength(1)
     expect(sentBody(fetchMock, 'POST', `${api}/tenants`)).toMatchObject({ coOccupantOfLeaseId: 9 })
+  })
+
+  it('chưa rõ đã lưu khách chưa: bấm lại gửi đúng mã cũ', async () => {
+    const create = vi.fn((): Response => {
+      // Đã hỏi lại quá 15 giây
+      vi.setSystemTime(Date.now() + 16_000)
+      return problemResponse(503, 'SERVICE_UNAVAILABLE')
+    })
+    const fetchMock = fakeApi({ ...tenantApi, [`POST ${api}/tenants`]: create })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14/tenants/5`)
+    fireEvent.click(await screen.findByRole('link', { name: '+ Thêm người ở cùng' }))
+    await screen.findByRole('heading', { name: 'Thêm người ở cùng' })
+    type(/Họ tên/, 'Lê Văn Ba')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu khách thuê' }))
+    expect(await screen.findByText(/Chưa rõ khách thuê đã lưu chưa/)).toBeInTheDocument()
+    create.mockImplementation(() => jsonResponse(201, { id: 7 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu khách thuê' }))
+
+    expect(await screen.findByRole('heading', { name: 'Khách thuê' })).toBeInTheDocument()
+    const keys = fetchMock.mock.calls
+      .filter(([, init]) => init?.method === 'POST')
+      .map(
+        ([, init]) =>
+          (JSON.parse(init?.body as string) as { idempotencyKey: string }).idempotencyKey,
+      )
+    expect(keys.length).toBeGreaterThan(1)
+    expect(new Set(keys).size).toBe(1)
   })
 
   it('file không phải ảnh thì báo, không gửi', async () => {

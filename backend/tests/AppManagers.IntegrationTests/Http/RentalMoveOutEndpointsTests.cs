@@ -444,7 +444,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var propertyId = await CreatePropertyAsync(client);
         var path = $"/api/rental/properties/{propertyId}";
         var roomId = await ReadIdAsync(await CreateRoomAsync(client, propertyId, "101"));
-        var tenantId = await ReadIdAsync(await client.SendAsync(HttpMethod.Post, $"{path}/tenants", new { fullName = "Đỗ Thị Mai" }));
+        var tenantId = await ReadIdAsync(await client.SendAsync(HttpMethod.Post, $"{path}/tenants", new { idempotencyKey = Guid.NewGuid().ToString(), fullName = "Đỗ Thị Mai" }));
         var cashFundId = (await client.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64();
         var stay = new Stay(client, path, roomId, tenantId, cashFundId);
 

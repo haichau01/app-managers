@@ -22,9 +22,9 @@ public sealed class Tenant
     }
 
     public static Tenant Create(
-        long propertyId, string fullName, string? phone, DateOnly? birthDate, string? idNumber, DateTimeOffset now)
+        long propertyId, string fullName, string? phone, DateOnly? birthDate, string? idNumber, string idempotencyKey, DateTimeOffset now)
     {
-        var tenant = new Tenant { PropertyId = propertyId, CreatedAt = now };
+        var tenant = new Tenant { PropertyId = propertyId, IdempotencyKey = idempotencyKey, CreatedAt = now };
         tenant.Update(fullName, phone, birthDate, idNumber, now);
         return tenant;
     }
@@ -42,6 +42,9 @@ public sealed class Tenant
 
     /// <summary>Số CCCD: dữ liệu nhạy cảm, không ghi vào log hay nhật ký (mục 17.8).</summary>
     public string? IdNumber { get; private set; }
+
+    /// <summary>Null ở khách thêm trước khi có mã chống trùng.</summary>
+    public string? IdempotencyKey { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 

@@ -235,7 +235,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         var path = $"/api/rental/properties/{propertyId}";
         var roomId = await RentalTestApp.ReadIdAsync(await RentalTestApp.CreateRoomAsync(superAdmin, propertyId, "101"));
         var mainTenantId = await RentalTestApp.ReadIdAsync(
-            await superAdmin.SendAsync(HttpMethod.Post, $"{path}/tenants", new { fullName = "Khách thử" }));
+            await superAdmin.SendAsync(HttpMethod.Post, $"{path}/tenants", new { idempotencyKey = Guid.NewGuid().ToString(), fullName = "Khách thử" }));
         var leaseId = await RentalTestApp.ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{roomId}/leases", new
         {
             idempotencyKey = Guid.NewGuid().ToString(),

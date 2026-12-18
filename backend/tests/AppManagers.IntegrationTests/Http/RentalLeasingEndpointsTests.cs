@@ -74,6 +74,44 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
             await CreateLeaseAsync(manager, setup, body with { IdempotencyKey = NewKey() }), HttpStatusCode.Conflict, "ROOM_NOT_VACANT");
     }
 
+    // Mất mạng lúc lưu thì app gửi lại cùng mã: chỉ có một khách, kể cả khi là người ở cùng
+    [Fact]
+    public async Task SendingTheSameNewTenantAgainAddsOnlyOneTenant()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var setup = await SetupAsync(superAdmin, await CreatePropertyAsync(superAdmin));
+        var leaseId = await ReadIdAsync(await CreateLeaseAsync(superAdmin, setup, setup.Lease));
+        var key = NewKey();
+        var body = new { idempotencyKey = key, fullName = "Trần Văn Hùng", phone = "0912 345 678", coOccupantOfLeaseId = leaseId };
+
+        var responses = await Task.WhenAll(
+            Enumerable.Range(0, 5).Select(_ => superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/tenants", body)));
+
+        var tenantIds = new HashSet<long>();
+        foreach (var response in responses)
+        {
+            tenantIds.Add(await ReadIdAsync(response));
+        }
+
+        Assert.Single(tenantIds);
+        Assert.Equal(2, (await superAdmin.GetJsonAsync($"{setup.Path}/tenants")).GetArrayLength());
+        var coOccupants = (await superAdmin.GetJsonAsync(setup.RoomPath)).GetProperty("currentLease").GetProperty("coOccupants");
+        Assert.Equal(tenantIds.Single(), Assert.Single(coOccupants.EnumerateArray()).GetProperty("id").GetInt64());
+
+        // Cùng số điện thoại, chỉ khác cách gõ, là cùng nội dung
+        Assert.Equal(
+            tenantIds.Single(),
+            await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/tenants", body with { phone = "0912345678" })));
+        await AssertErrorAsync(
+            await superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/tenants", body with { fullName = "Trần Văn Hưng" }),
+            HttpStatusCode.Conflict,
+            IdempotencyCheck.KeyReusedCode);
+        await AssertErrorAsync(
+            await superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/tenants", new { fullName = "Khách không mã" }),
+            HttpStatusCode.BadRequest,
+            IdempotencyCheck.InvalidKeyCode);
+    }
+
     // 17.5 quy tắc 16: nhận trước một phần, ghi lùi ngày được; phần thiếu nhận sau
     [Fact]
     public async Task PartOfTheDepositCanBeReceivedOnAnEarlierDay()
@@ -206,7 +244,7 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(2, (await superAdmin.GetJsonAsync($"{setup.Path}/tenants")).GetArrayLength());
 
         Task<HttpResponseMessage> AddCoOccupantAsync(string fullName) =>
-            superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/tenants", new { fullName, coOccupantOfLeaseId = leaseId });
+            superAdmin.SendAsync(HttpMethod.Post, $"{setup.Path}/tenants", new { idempotencyKey = Guid.NewGuid().ToString(), fullName, coOccupantOfLeaseId = leaseId });
     }
 
     // PNT08, mục 17.8: khách, số và ảnh CCCD chỉ mở được trong đúng khu; danh sách và nhật ký không có số CCCD
@@ -270,7 +308,7 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
         var path = $"/api/rental/properties/{propertyId}";
         var roomId = await ReadIdAsync(await CreateRoomAsync(client, propertyId, "104"));
         var tenantId = await ReadIdAsync(await client.SendAsync(
-            HttpMethod.Post, $"{path}/tenants", new { fullName = "Võ Minh Khôi", phone = "0909 123 412", birthDate = "1996-03-12", idNumber = IdNumber }));
+            HttpMethod.Post, $"{path}/tenants", new { idempotencyKey = Guid.NewGuid().ToString(), fullName = "Võ Minh Khôi", phone = "0909 123 412", birthDate = "1996-03-12", idNumber = IdNumber }));
         var cashFundId = (await client.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64();
         var lease = new LeaseBody(
             NewKey(), tenantId, cashFundId, "2026-12-10", "2027-12-09", 2_500_000, 2_500_000, OccupantCount: 2, VehicleCount: 1, [], "2000", "50.0");

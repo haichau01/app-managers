@@ -373,7 +373,7 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
     {
         var path = PathOf(propertyId);
         var roomPath = $"{path}/rooms/{await ReadIdAsync(await CreateRoomAsync(client, propertyId, roomCode))}";
-        var tenantId = await ReadIdAsync(await client.SendAsync(HttpMethod.Post, $"{path}/tenants", new { fullName = "Khách thử" }));
+        var tenantId = await ReadIdAsync(await client.SendAsync(HttpMethod.Post, $"{path}/tenants", new { idempotencyKey = Guid.NewGuid().ToString(), fullName = "Khách thử" }));
         var leaseId = await ReadIdAsync(await client.SendAsync(
             HttpMethod.Post, $"{roomPath}/leases", LeaseBody(tenantId, "2026-11-01", electricityReading, waterReading)));
         return new LeasedRoom(roomPath, leaseId, tenantId);

@@ -28,6 +28,8 @@ public interface ILeasingRepository
     /// <summary>Còn phiếu chi Trả cọc chưa huỷ của hợp đồng.</summary>
     Task<bool> HasActiveDepositRefundAsync(long leaseId, CancellationToken cancellationToken);
 
+    Task<Tenant?> FindTenantByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken);
+
     Task<Lease?> FindLeaseByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken);
 
     /// <summary>Người ở cùng, không có khách chính.</summary>

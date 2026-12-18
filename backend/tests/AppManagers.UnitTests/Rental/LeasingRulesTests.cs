@@ -7,6 +7,8 @@ namespace AppManagers.UnitTests.Rental;
 /// <summary>Quy tắc của khách thuê, hợp đồng, chỉ số lúc vào (PF08–PF10, mục 17.5, 17.8), không cần cơ sở dữ liệu.</summary>
 public sealed class LeasingRulesTests
 {
+    private const string IdempotencyKey = "6f1c2a52-4f43-4c4e-9a37-0b8d1f1e2c11";
+
     private static readonly DateTimeOffset Now = new(2026, 12, 12, 3, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly StartDate = new(2026, 12, 10);
 
@@ -33,7 +35,7 @@ public sealed class LeasingRulesTests
     public void BirthDateOutsideTheRuleIsRejected(string birthDate) =>
         AssertInvalid(
             "INVALID_BIRTH_DATE",
-            () => Tenant.Create(1, "Võ Minh Khôi", null, DateOnly.ParseExact(birthDate, "yyyy-MM-dd", null), null, Now));
+            () => Tenant.Create(1, "Võ Minh Khôi", null, DateOnly.ParseExact(birthDate, "yyyy-MM-dd", null), null, IdempotencyKey, Now));
 
     [Theory]
     [InlineData(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, "image/jpeg")]
@@ -137,7 +139,7 @@ public sealed class LeasingRulesTests
     }
 
     private static Tenant NewTenant(string? phone = null, string? idNumber = null) =>
-        Tenant.Create(propertyId: 1, " Võ Minh Khôi ", phone, birthDate: null, idNumber, Now);
+        Tenant.Create(propertyId: 1, " Võ Minh Khôi ", phone, birthDate: null, idNumber, IdempotencyKey, Now);
 
     private static Room NewRoom(bool isUnderRepair) => Room.Create(1, RoomDetails.Create("104", null, 2_500_000, 3), isUnderRepair, Now);
 
