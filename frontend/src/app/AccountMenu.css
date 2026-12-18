@@ -1,31 +1,29 @@
-/* Góc phải menu ngang, sau Tạo đơn hàng; vạch ngăn cho thấy đây là phần tài khoản, không phải một trang */
+/* Góc phải menu ngang, sau Tạo đơn hàng */
 .account-menu {
   position: relative;
   flex-shrink: 0;
-  padding-left: var(--touch-gap);
-  border-left: 1px solid var(--color-border);
 }
 
-/* Trông như một mục menu, chữ luôn trên một dòng */
+/* Nút có viền để thấy đây là phần tài khoản, không phải một trang; chữ luôn trên một dòng */
 .account-menu-toggle {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-height: var(--touch-target);
-  padding: 0 0.5rem;
-  border: none;
+  padding: 0 0.625rem;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-text-muted);
+  background: var(--color-card);
+  color: var(--color-text);
   font: inherit;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .account-menu-toggle:hover,
 .account-menu-toggle[aria-expanded='true'] {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  background: var(--color-page);
 }
 
 /* Hình tròn chữ cái đầu: màu chính trên nền nhạt (8.1), lớn theo cỡ chữ để chữ 130% không tràn */
@@ -37,15 +35,9 @@
   width: 2em;
   height: 2em;
   border-radius: 50%;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-.account-menu-toggle:hover .account-menu-avatar,
-.account-menu-toggle[aria-expanded='true'] .account-menu-avatar {
   background: var(--color-primary);
   color: #ffffff;
+  font-weight: 600;
 }
 
 /* Tên dài thì cắt bằng "…" để menu vẫn một hàng; họ tên đầy đủ có trong khung mở ra */
@@ -70,27 +62,11 @@
   font-size: 0.75em;
 }
 
-/* Phòng trọ: nút có viền, tên đậm trên dòng vai trò (17.7) */
-.account-menu:has(.account-menu-subtitle) {
-  padding-left: 0;
-  border-left: none;
-}
-
+/* Phòng trọ: tên trên dòng vai trò (17.7) */
 .account-menu-toggle:has(.account-menu-subtitle) {
   padding: 0 0.75rem;
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
   line-height: 1.25;
   text-align: left;
-}
-
-.account-menu-toggle:has(.account-menu-subtitle) .account-menu-avatar {
-  background: var(--color-primary);
-  color: #ffffff;
-}
-
-.account-menu-name:has(.account-menu-subtitle) {
-  font-weight: 600;
 }
 
 /* Đầu khung: hình tròn lớn, họ tên, vai trò; nền nhạt tách khỏi các mục bấm được */

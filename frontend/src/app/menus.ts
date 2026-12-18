@@ -42,20 +42,17 @@ export const bottomMenus: Readonly<Record<CarWashRole, RoleMenu>> = {
   },
 }
 
-// Từ 1.200 px: menu ngang
+// Từ 1.200 px: menu ngang một hàng; Danh mục, Hàng hoá, Tồn kho ít dùng nên ở nút Thêm ▾ (mục 3.2, sửa ở 1.39)
 const ownerTopMenu: RoleMenu = {
   before: [
     item(appPages.overview),
     item(appPages.orders),
-    item(appPages.categories),
-    item(appPages.products),
-    item(appPages.inventory),
     item(appPages.customers),
     item(appPages.cashbook),
     item(appPages.reports),
   ],
   createOrder: item(appPages.newOrder),
-  // Cài đặt ở nút tài khoản góc phải (mục 3.2, sửa ở 1.28); Danh mục thêm ở 1.32
+  // Cài đặt ở nút tài khoản góc phải (mục 3.2, sửa ở 1.28)
   after: [],
 }
 
@@ -68,6 +65,19 @@ export const topMenus: Readonly<Record<CarWashRole, RoleMenu>> = {
     // Đổi mật khẩu, Đăng xuất ở nút tài khoản góc phải, như chủ tiệm (mục 3.2, T27)
     after: [],
   },
+}
+
+// Nút Thêm ▾ trên menu ngang; thu ngân không có
+const ownerTopMoreItems = [
+  item(appPages.categories),
+  item(appPages.products),
+  item(appPages.inventory),
+]
+
+export const topMoreMenus: Readonly<Record<CarWashRole, readonly MenuItem[]>> = {
+  OWNER: ownerTopMoreItems,
+  SUPER_ADMIN: ownerTopMoreItems,
+  CASHIER: [],
 }
 
 // Mục "Thêm" của chủ tiệm; Đăng xuất là nút ở cuối danh sách (MenuListPage), không phải trang

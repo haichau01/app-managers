@@ -191,7 +191,11 @@ describe('nút chuyển giữa rửa xe và phòng trọ (17.7)', () => {
 
     renderApp('OWNER', '/more')
 
-    expect(await screen.findAllByRole('link', { name: 'Phòng trọ' })).toHaveLength(2)
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    fireEvent.click(
+      await within(menu).findByRole('button', { name: 'Đang ở phần Rửa xe. Đổi sang Phòng trọ' }),
+    )
+    expect(screen.getAllByRole('link', { name: 'Phòng trọ' })).toHaveLength(2)
   })
 
   it('chủ tiệm chưa được giao khu thì không thấy', async () => {

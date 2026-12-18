@@ -185,42 +185,140 @@ html {
     scrollbar-width: thin;
   }
 
-  /* Nút sang phần kia (Rửa xe, Phòng trọ): giữ một dòng, không bị ép nhỏ */
-  .module-switch {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-
   .top-menu li {
     flex-shrink: 0;
   }
 
-  .top-menu .menu-link,
-  .top-menu .menu-create-order {
+  /* Chữ đậm màu như thiết kế, mục đang mở vẫn xanh trên nền nhạt */
+  .top-menu .menu-link {
     padding: 0 0.75rem;
+    color: var(--color-text);
     white-space: nowrap;
   }
 
-  /* Nút chính đứng riêng ở bên phải; ghim ở mép phải để khi các mục cuộn ngang vẫn luôn thấy (8.3) */
-  .top-menu .menu-create-order-item {
-    position: sticky;
-    right: 0;
-    margin-left: auto;
-    padding-left: 1rem;
-    background: var(--color-card);
+  .top-menu .menu-link.active {
+    color: var(--color-primary);
   }
 
+  /* Rửa xe: menu vừa một hàng nên không cuộn ngang, để khung Thêm ▾ mở ra không bị cắt (mục 3.2, sửa ở 1.39) */
+  .top-menu .top-menu-links {
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .module-switch + .top-menu-links {
+    margin-left: 0.25rem;
+  }
+
+  /* Nút chính đứng riêng ở bên phải, có dấu + như menu dưới (8.3) */
   .top-menu .menu-create-order {
-    padding: 0 1.25rem;
+    flex-shrink: 0;
+    gap: 0.375rem;
+    margin-left: auto;
+    padding: 0 1rem;
+    white-space: nowrap;
   }
 
-  /* Có thêm nút sang phòng trọ: thu lề các mục để đủ tám mục vẫn vừa màn 1.200 px, không phải cuộn */
-  .top-menu-bar:has(.module-switch) ul {
-    margin-left: calc(-5px - 0.5rem);
+  .top-menu .menu-create-order .menu-icon {
+    display: inline-flex;
   }
 
-  .top-menu-bar:has(.module-switch) .menu-link {
-    padding: 0 0.5rem;
+  .top-menu .menu-create-order .menu-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* Nút có khung mở xuống: Thêm ▾ và chuyển phần Rửa xe ▾ */
+  .menu-dropdown {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .menu-dropdown-toggle {
+    gap: 0.25rem;
+    border: none;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .menu-dropdown-toggle[aria-expanded='true'] {
+    background: var(--color-page);
+  }
+
+  .menu-dropdown-arrow {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .menu-dropdown-panel {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 13.75rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    box-shadow: 0 10px 30px rgb(26 31 38 / 15%);
+  }
+
+  .menu-dropdown-panel[hidden] {
+    display: none;
+  }
+
+  .menu-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--touch-target);
+    padding: 0 0.75rem;
+    border-radius: calc(var(--radius) - 4px);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .menu-dropdown-item:hover {
+    background: var(--color-page);
+  }
+
+  .menu-dropdown-item svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-primary);
+  }
+
+  /* Chuyển phần (17.7): ô tô trên nền xanh, chữ đậm; vạch ngăn với các mục của phần đang mở */
+  .module-switch {
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .module-switch .menu-dropdown-toggle {
+    gap: 0.5rem;
+    padding-left: 0.25rem;
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .module-switch-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+
+  .module-switch-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
   }
 
   /* Phòng trọ (17.7): góc trái là nút chuyển phần và khu đang mở, trước các mục */

@@ -38,15 +38,13 @@ describe('menu', () => {
     ])
   })
 
-  it('chủ tiệm: menu ngang có đủ mục quản lý và nút Tạo đơn hàng ở cuối', () => {
+  // Mục 3.2 (sửa ở 1.39): menu một hàng, mục ít dùng trong nút Thêm ▾
+  it('chủ tiệm: menu ngang có các mục chính, nút Thêm và nút Tạo đơn hàng ở cuối', () => {
     openApp('OWNER')
 
     expect(menuLabels('Menu ngang')).toEqual([
       'Tổng quan',
       'Đơn hàng',
-      'Danh mục',
-      'Hàng hoá',
-      'Tồn kho',
       'Khách hàng',
       'Sổ quỹ',
       'Báo cáo',
@@ -54,9 +52,43 @@ describe('menu', () => {
     ])
   })
 
+  it('chủ tiệm: nút Thêm trên menu ngang mở Danh mục, Hàng hoá, Tồn kho', () => {
+    openApp('OWNER')
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    const toggle = within(menu).getByRole('button', { name: 'Thêm' })
+
+    fireEvent.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(menuLabels('Menu ngang')).toEqual([
+      'Tổng quan',
+      'Đơn hàng',
+      'Khách hàng',
+      'Sổ quỹ',
+      'Báo cáo',
+      'Danh mục',
+      'Hàng hoá',
+      'Tồn kho',
+      'Tạo đơn hàng',
+    ])
+  })
+
+  it('nút Thêm sáng khi đang ở một trang trong đó', () => {
+    openApp('OWNER', '/products')
+
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    expect(within(menu).getByRole('button', { name: 'Thêm' })).toHaveClass('active')
+  })
+
   // Mục 3.2 (1.15, T27): Tài khoản tôi trên máy tính thay bằng nút tài khoản góc phải
-  it('thu ngân: menu ngang có Tạo đơn hàng ở cuối', () => {
+  it('thu ngân: menu ngang có Tạo đơn hàng ở cuối, không có nút Thêm', () => {
     openApp('CASHIER')
+
+    expect(
+      within(screen.getByRole('navigation', { name: 'Menu ngang' })).queryByRole('button', {
+        name: 'Thêm',
+      }),
+    ).not.toBeInTheDocument()
 
     expect(menuLabels('Menu ngang')).toEqual([
       'Tổng quan',

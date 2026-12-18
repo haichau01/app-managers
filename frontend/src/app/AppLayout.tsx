@@ -1,30 +1,54 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
-import { NavIcon } from './navIcons'
+import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { CarWashIcon, NavIcon } from './navIcons'
 import { canManageCarWash, type CarWashRole } from '../features/auth/userRole'
 import { SyncBanner } from '../features/car-wash/offline-sync/SyncBanner'
 import { AccountMenu } from './AccountMenu'
-import { bottomMenus, topMenus, type MenuItem, type RoleMenu } from './menus'
-import { appPages } from './pages'
+import { MenuDropdown } from './MenuDropdown'
+import { bottomMenus, topMenus, topMoreMenus, type MenuItem, type RoleMenu } from './menus'
+import { appPages, menuPages } from './pages'
 import { useRentalMenuItem } from './useRentalMenuItem'
 import './AppLayout.css'
 
 const settingsItem: MenuItem = { path: appPages.settings.path, label: appPages.settings.title }
 
-/** Khung chung: dải mất mạng, menu ngang từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
+/** Khung rửa xe: dải mất mạng, menu ngang một hàng từ 1.200 px, menu dưới khi hẹp hơn (mục 3.2, 8.6). */
 export function AppLayout({ role }: { role: CarWashRole }) {
   const rentalItem = useRentalMenuItem()
+  const topMenu = topMenus[role]
 
   return (
     <div className="app-layout">
       <SyncBanner />
       <nav className="top-menu" aria-label="Menu ngang">
         <div className="top-menu-bar">
-          <MenuLinks menu={topMenus[role]} />
           {rentalItem && (
-            <Link className="button module-switch" to={rentalItem.path}>
-              {rentalItem.label}
-            </Link>
+            <MenuDropdown
+              className="module-switch"
+              label={
+                <>
+                  <span className="module-switch-icon" aria-hidden="true">
+                    <CarWashIcon />
+                  </span>
+                  Rửa xe
+                </>
+              }
+              accessibleName={`Đang ở phần Rửa xe. Đổi sang ${rentalItem.label}`}
+              items={[rentalItem]}
+            />
           )}
+          <ul className="top-menu-links">
+            {topMenu.before.map((item) => (
+              <MenuLink key={item.path} item={item} />
+            ))}
+            {topMoreMenus[role].length > 0 && (
+              <li>
+                <MenuDropdown label={menuPages.more.title} items={topMoreMenus[role]} />
+              </li>
+            )}
+          </ul>
+          <NavLink className="menu-create-order" to={topMenu.createOrder.path}>
+            <CreateOrderLabel item={topMenu.createOrder} />
+          </NavLink>
           <AccountMenu settings={canManageCarWash(role) ? settingsItem : undefined} />
         </div>
       </nav>
@@ -34,13 +58,13 @@ export function AppLayout({ role }: { role: CarWashRole }) {
       {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
       <ScrollRestoration />
       <nav className="bottom-menu" aria-label="Menu dưới">
-        <MenuLinks menu={bottomMenus[role]} />
+        <BottomMenuLinks menu={bottomMenus[role]} />
       </nav>
     </div>
   )
 }
 
-function MenuLinks({ menu }: { menu: RoleMenu }) {
+function BottomMenuLinks({ menu }: { menu: RoleMenu }) {
   return (
     <ul>
       {menu.before.map((item) => (
@@ -48,16 +72,24 @@ function MenuLinks({ menu }: { menu: RoleMenu }) {
       ))}
       <li className="menu-create-order-item">
         <NavLink className="menu-create-order" to={menu.createOrder.path}>
-          <span className="menu-icon">
-            <NavIcon path={menu.createOrder.path} />
-          </span>
-          {menu.createOrder.label}
+          <CreateOrderLabel item={menu.createOrder} />
         </NavLink>
       </li>
       {menu.after.map((item) => (
         <MenuLink key={item.path} item={item} />
       ))}
     </ul>
+  )
+}
+
+function CreateOrderLabel({ item }: { item: MenuItem }) {
+  return (
+    <>
+      <span className="menu-icon">
+        <NavIcon path={item.path} />
+      </span>
+      {item.label}
+    </>
   )
 }
 
