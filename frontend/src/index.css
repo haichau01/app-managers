@@ -191,6 +191,21 @@ select.text-input {
   cursor: pointer;
 }
 
+/* Ô ngày giờ trên điện thoại (nhất là iPhone) tự vẽ theo kiểu riêng: không giãn hết bề ngang, chữ căn giữa, ô trống
+   thấp hơn ô khác. Bỏ kiểu gốc để thẳng hàng với ô nhập chữ; chạm vào vẫn mở bảng chọn ngày của máy */
+.text-input:is([type='date'], [type='datetime-local'], [type='time'], [type='month']) {
+  display: block;
+  min-width: 0;
+  appearance: none;
+  font: inherit;
+  text-align: left;
+}
+
+.text-input::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
+}
+
 .field-error,
 .form-error {
   margin: 0;
