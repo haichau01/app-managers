@@ -56,7 +56,7 @@ describe('tổng quan', () => {
       'href',
       '/reports?period=TODAY',
     )
-    expect(screen.getByText('Giá trị đơn trung bình')).toBeInTheDocument()
+    expect(screen.getByText('Trung bình một đơn')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /51A-123.45/ })).toHaveAttribute('href', '/orders/9')
     expect(await screen.findByText('Rửa xe Minh')).toBeInTheDocument()
   })

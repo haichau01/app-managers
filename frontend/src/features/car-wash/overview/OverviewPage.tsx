@@ -4,15 +4,18 @@ import { Link } from 'react-router'
 import { useSession } from '../../auth/session'
 import { canManageCarWash } from '../../auth/userRole'
 import { settingsApi } from '../../settings/settingsApi'
-import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
+import { formatDate, formatTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PendingOrdersNotice } from '../offline-sync/PendingOrdersNotice'
+import { PageHeader } from '../../../shared/PageHeader'
 import { appName, PageHeading } from '../../../shared/PageHeading'
 import { presetPeriod, type Period, type PeriodPreset } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { categoryReportPath } from '../reports/reportsPaths'
-import { draftsListPath, newOrderPath, orderDetailPath, ordersPath } from '../sales/salesPaths'
+import type { OrderListItem } from '../sales/salesApi'
+import { draftsListPath, orderDetailPath, ordersPath } from '../sales/salesPaths'
+import { roleLabels } from '../../settings/users/userLabels'
 import { overviewApi, overviewQueryKey, waitingTimeLabel, type Overview } from './overviewApi'
 import './overview.css'
 
@@ -23,7 +26,10 @@ const ownerPresets: readonly { preset: PeriodPreset; label: string }[] = [
   { preset: 'THIS_MONTH', label: 'Tháng này' },
 ]
 
-/** M02: xem nhanh doanh thu và vào việc (F35), cả hai vai trò. Số hôm nay khớp M08 vì máy chủ dùng cùng truy vấn. */
+/**
+ * M02: xem nhanh doanh thu và vào việc (F35), cả hai vai trò. Số hôm nay khớp M08 vì máy chủ dùng cùng truy vấn.
+ * Không có nút Tạo đơn hàng lớn: nút cam ở menu dưới, menu ngang luôn có, kể cả khi mất mạng (sửa ở 1.42).
+ */
 export function OverviewPage() {
   const { user } = useSession()
   const isOwner = canManageCarWash(user.role)
@@ -40,33 +46,47 @@ export function OverviewPage() {
     // Đơn bán ở máy khác làm số đổi: đọc lại mỗi khi mở màn
     staleTime: 0,
   })
+  const updatedAt =
+    query.dataUpdatedAt > 0 ? formatTime(new Date(query.dataUpdatedAt).toISOString()) : undefined
 
   return (
     <div className="overview-page">
-      {/* Trình đọc màn hình đọc tên trang; mắt thấy tên tiệm ở đầu (M02) */}
-      <PageHeading title="Tổng quan" className="visually-hidden" />
-      <header className="overview-header">
-        <p className="overview-shop">{shopName ?? appName}</p>
-        <p className="note">Hôm nay {formatDate(today)}</p>
-      </header>
+      <div className="overview-top">
+        {/* Trình đọc màn hình đọc tên trang; mắt thấy tên tiệm ở đầu (M02) */}
+        <PageHeading title="Tổng quan" className="visually-hidden" />
+        <PageHeader
+          note={
+            <>
+              <span className="overview-shop">{shopName ?? appName}</span>
+              <span className="narrow-only">
+                {user.firstName} · {roleLabels[user.role]}
+              </span>
+              <span className="wide-only">
+                Hôm nay {formatDate(today)}
+                {updatedAt && ` · cập nhật ${updatedAt}`}
+              </span>
+            </>
+          }
+        />
+        {isOwner && (
+          <div className="filter-buttons filter-segments" role="group" aria-label="Kỳ xem">
+            {ownerPresets.map((candidate) => (
+              <button
+                key={candidate.preset}
+                type="button"
+                className="filter-button"
+                aria-pressed={candidate.preset === preset}
+                onClick={() => {
+                  setPreset(candidate.preset)
+                }}
+              >
+                {candidate.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {isOwner && <PendingOrdersNotice />}
-      {isOwner && (
-        <div className="filter-buttons filter-segments" role="group" aria-label="Kỳ xem">
-          {ownerPresets.map((candidate) => (
-            <button
-              key={candidate.preset}
-              type="button"
-              className="filter-button"
-              aria-pressed={candidate.preset === preset}
-              onClick={() => {
-                setPreset(candidate.preset)
-              }}
-            >
-              {candidate.label}
-            </button>
-          ))}
-        </div>
-      )}
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""
@@ -74,17 +94,15 @@ export function OverviewPage() {
           void query.refetch()
         }}
       >
-        {(overview) => <OverviewView overview={overview} period={period} isOwner={isOwner} />}
+        {(overview) => (
+          <OverviewView
+            overview={overview}
+            period={period}
+            isOwner={isOwner}
+            updatedAt={updatedAt}
+          />
+        )}
       </ScreenStateView>
-      {/* Không tải được tổng quan (mất mạng) vẫn bán được: giữ nút chính (mục 4.10) */}
-      {query.isError && query.data === undefined && (
-        <Link
-          className="button-primary button-create-order overview-create-order full-width"
-          to={newOrderPath}
-        >
-          Tạo đơn hàng
-        </Link>
-      )}
     </div>
   )
 }
@@ -93,9 +111,10 @@ interface OverviewViewProps {
   overview: Overview
   period: Period
   isOwner: boolean
+  updatedAt: string | undefined
 }
 
-function OverviewView({ overview, period, isOwner }: OverviewViewProps) {
+function OverviewView({ overview, period, isOwner, updatedAt }: OverviewViewProps) {
   // Thẻ doanh thu: chủ tiệm sang báo cáo, thu ngân sang danh sách đơn (M02)
   const revenueTarget = isOwner
     ? categoryReportPath({ period, showsProfit: false, categoryId: null, parentCategoryId: null })
@@ -105,10 +124,15 @@ function OverviewView({ overview, period, isOwner }: OverviewViewProps) {
       <section className="overview-figures" aria-label="Doanh thu">
         <Link className="overview-revenue" to={revenueTarget}>
           <span className="overview-revenue-label">
-            Doanh thu thuần <span aria-hidden="true">›</span>
+            <span>
+              Doanh thu thuần <span className="narrow-only">· {periodLabel(period)}</span>
+            </span>
+            {updatedAt && <span className="narrow-only">Cập nhật {updatedAt}</span>}
           </span>
           <strong className="overview-revenue-amount">{formatMoney(overview.netRevenue)}</strong>
-          <span className="overview-revenue-period">{periodLabel(period)}</span>
+          <span className="overview-revenue-more">
+            {isOwner ? 'Xem báo cáo' : 'Xem đơn hàng'} <span aria-hidden="true">›</span>
+          </span>
         </Link>
         {overview.invoiceCount === 0 && period.preset === 'TODAY' ? (
           <p className="overview-tile overview-no-invoice">Hôm nay chưa có hoá đơn</p>
@@ -119,17 +143,15 @@ function OverviewView({ overview, period, isOwner }: OverviewViewProps) {
               <dd>{overview.invoiceCount}</dd>
             </div>
             <div className="overview-tile">
-              <dt>Giá trị đơn trung bình</dt>
+              <dt>Trung bình một đơn</dt>
               <dd>{formatMoney(overview.averageOrderValue)}</dd>
+            </div>
+            <div className="overview-tile wide-only">
+              <dt>Đơn đang chờ</dt>
+              <dd>{overview.draftCount}</dd>
             </div>
           </dl>
         )}
-        <Link
-          className="button-primary button-create-order overview-create-order full-width"
-          to={newOrderPath}
-        >
-          Tạo đơn hàng
-        </Link>
       </section>
       <DraftsView overview={overview} />
     </div>
@@ -144,14 +166,23 @@ function periodLabel(period: Period): string {
   return `${formatDate(period.from)} – ${formatDate(period.to)}`
 }
 
-/** Đơn đang chờ lâu nhất trước; bấm mở đơn (M02). */
+const minutesBeforeLongWait = 60
+
+/** Đơn đang chờ lâu nhất trước; bấm mở đơn (M02). Chờ từ một giờ thì nhãn màu cảnh báo cho dễ thấy. */
 function DraftsView({ overview }: { overview: Overview }) {
   const now = new Date()
   return (
     <section className="overview-drafts" aria-labelledby="overview-drafts-title">
-      <h2 id="overview-drafts-title" className="overview-drafts-title">
-        Đơn đang chờ <span className="overview-count">{overview.draftCount}</span>
-      </h2>
+      <div className="overview-drafts-heading">
+        <h2 id="overview-drafts-title" className="overview-drafts-title">
+          Đơn đang chờ ({overview.draftCount})
+        </h2>
+        {overview.draftCount > 0 && (
+          <Link className="overview-drafts-all" to={draftsListPath}>
+            Xem tất cả
+          </Link>
+        )}
+      </div>
       {overview.oldestDrafts.length === 0 ? (
         <p className="note overview-drafts-empty">Không có đơn đang chờ</p>
       ) : (
@@ -159,21 +190,41 @@ function DraftsView({ overview }: { overview: Overview }) {
           {overview.oldestDrafts.map((draft) => (
             <li key={draft.id}>
               <Link className="overview-draft" to={orderDetailPath(draft.id)}>
-                <span className="overview-draft-name">
-                  {draft.licensePlate ?? draft.customerName ?? draft.orderCode}
+                <span className="overview-draft-who">
+                  <span className="overview-draft-name">
+                    {draft.licensePlate ?? draft.customerName ?? draft.orderCode}
+                  </span>
+                  <span className="note">{draftDetail(draft)}</span>
                 </span>
-                <span className="note">{waitingTimeLabel(draft.createdAt, now)}</span>
-                <span className="amount">{formatMoney(draft.amountDue)}</span>
+                <span className="overview-draft-money">
+                  <span className="amount">{formatMoney(draft.amountDue)}</span>
+                  <span
+                    className={
+                      waitingMinutes(draft.createdAt, now) >= minutesBeforeLongWait
+                        ? 'overview-wait overview-wait-long'
+                        : 'overview-wait'
+                    }
+                  >
+                    {waitingTimeLabel(draft.createdAt, now)}
+                  </span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       )}
-      {overview.draftCount > 0 && (
-        <Link className="overview-drafts-all" to={draftsListPath}>
-          Xem tất cả <span aria-hidden="true">›</span>
-        </Link>
-      )}
     </section>
   )
+}
+
+/** Dòng nhỏ dưới tên: mã đơn và khách, hoặc báo chưa có biển số khi tên ở trên là tên khách. */
+function draftDetail(draft: OrderListItem): string {
+  if (draft.licensePlate === null) {
+    return draft.customerName === null ? draft.orderCode : `${draft.orderCode} · chưa có biển số`
+  }
+  return `${draft.orderCode} · ${draft.customerName ?? 'Khách lẻ'}`
+}
+
+function waitingMinutes(createdAt: string, now: Date): number {
+  return (now.getTime() - new Date(createdAt).getTime()) / 60_000
 }

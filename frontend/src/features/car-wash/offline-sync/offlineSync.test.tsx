@@ -291,6 +291,21 @@ function pendingSummary(overrides: Partial<PendingOrderSummary> = {}): PendingOr
 // M25 tab Chờ xử lý (F49, NT22, NT25)
 // Lối vào M25 ở M08 luôn có (mục 4.10, ghi giấy bước 3) nhưng chỉ nổi bật khi còn đơn
 describe('lối vào chờ đồng bộ', () => {
+  // Sửa ở 1.41: điện thoại chỉ có biểu tượng và số ở góc phải thanh đầu trang
+  it('thanh đầu trang có nút mất mạng ghi số đơn chờ, chạm mở M25', async () => {
+    setOnline(false)
+    await offlineOrderStore.save(offlineOrder())
+    fakeApi({})
+    renderApp('CASHIER', '/')
+
+    const header = within(screen.getByRole('banner'))
+    const status = await header.findByRole('link', {
+      name: 'Đang ngoại tuyến. Đơn sẽ lưu trên máy này. 1 đơn chờ đồng bộ',
+    })
+    expect(status).toHaveTextContent(/^1$/)
+    expect(status).toHaveAttribute('href', '/orders/sync')
+  })
+
   it('M08 ghi nhạt "Đã đồng bộ hết" khi máy không còn đơn', async () => {
     fakeApi({})
     renderApp('CASHIER', '/orders')
