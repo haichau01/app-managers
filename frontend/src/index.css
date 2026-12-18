@@ -191,6 +191,55 @@ select.text-input {
   cursor: pointer;
 }
 
+/* Danh sách mở ra của ô chọn: trình duyệt hỗ trợ thì vẽ cùng kiểu app (bo góc, dòng cao 48 px, dòng đang chọn tô xanh)
+   thay cho khung vuông mặc định. Trình duyệt chưa hỗ trợ vẫn dùng danh sách gốc */
+@supports (appearance: base-select) {
+  select.text-input,
+  select.text-input::picker(select) {
+    appearance: base-select;
+  }
+
+  select.text-input {
+    align-items: center;
+  }
+
+  /* Dùng mũi tên chung ở trên, không thêm mũi tên thứ hai */
+  select.text-input::picker-icon {
+    display: none;
+  }
+
+  select.text-input::picker(select) {
+    min-width: anchor-size(width);
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  }
+
+  select.text-input option {
+    min-height: var(--touch-target);
+    padding: 0.5rem 0.75rem;
+    border-radius: calc(var(--radius) - 4px);
+    color: var(--color-text);
+  }
+
+  select.text-input option::checkmark {
+    display: none;
+  }
+
+  select.text-input option:is(:hover, :focus-visible) {
+    background: var(--color-page);
+  }
+
+  select.text-input option:checked {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+}
+
 /* Ô ngày giờ trên điện thoại (nhất là iPhone) tự vẽ theo kiểu riêng: không giãn hết bề ngang, chữ căn giữa, ô trống
    thấp hơn ô khác. Bỏ kiểu gốc để thẳng hàng với ô nhập chữ; chạm vào vẫn mở bảng chọn ngày của máy */
 .text-input:is([type='date'], [type='datetime-local'], [type='time'], [type='month']) {
