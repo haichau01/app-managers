@@ -58,10 +58,11 @@
   }
 }
 
+/* Đầu M03: nút đóng, tiêu đề, nút danh mục; điện thoại liền với ô tìm và danh mục thành một thanh trắng (P03) */
 .new-order-header {
   display: flex;
   align-items: center;
-  gap: var(--touch-gap);
+  gap: 0.25rem;
 }
 
 .new-order-header h1 {
@@ -70,7 +71,48 @@
   overflow-wrap: anywhere;
 }
 
-/* Danh sách hàng hoá của M03: cả hàng cao từ 48 px, nút + 48 × 48 px (8.3) */
+.new-order-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* Danh mục dạng viên tròn (chip); đang chọn viền và chữ xanh trên nền nhạt (8.1) */
+.new-order-filters .filter-button {
+  border-radius: 999px;
+  font-weight: 400;
+}
+
+.new-order-filters .filter-button[aria-pressed='true'] {
+  border: 1px solid var(--color-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 47.99rem) {
+  .new-order-picker {
+    gap: 0.75rem;
+  }
+
+  .new-order-header {
+    margin: -1rem -1rem -0.75rem;
+    padding: 0.25rem 0.25rem 0;
+    background: var(--color-card);
+  }
+
+  .new-order-header h1 {
+    font-size: 1.1875rem;
+  }
+
+  .new-order-filters {
+    margin: 0 -1rem;
+    padding: 0.125rem 1rem 0.625rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-card);
+  }
+}
+
+/* Danh sách hàng hoá của M03: một thẻ, các dòng ngăn bằng đường kẻ; nút + 48 × 48 px (8.3) */
 .sales-products,
 .cart-lines {
   display: flex;
@@ -81,14 +123,51 @@
   list-style: none;
 }
 
+.sales-products {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
 .sales-product {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  padding: 0.625rem 0.5rem 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sales-product:last-child {
+  border-bottom: none;
+}
+
+.sales-product-selected {
+  background: #f7fbff;
+}
+
+/* Chưa có ảnh: biểu tượng theo loại trên nền nhạt */
+.sales-product-picture {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.sales-product-picture svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.sales-product-picture-work {
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
 }
 
 .sales-product-details {
@@ -103,6 +182,7 @@
   border: none;
   background: none;
   color: var(--color-text);
+  font: inherit;
   text-align: left;
 }
 
@@ -110,42 +190,249 @@ button.sales-product-details {
   cursor: pointer;
 }
 
+.sales-product-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.375rem;
+}
+
 .sales-product-name {
+  font-size: 1.0625rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
+/* Nhãn giảm giá mặc định: nền vàng nhạt như nhãn cảnh báo */
+.discount-tag {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sales-product-price,
+.sales-product-details > .note,
+.sales-product-out-of-stock {
+  font-size: var(--font-size-note);
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-product-price {
+  color: var(--color-text-muted);
+}
+
+.sales-product-discounted {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.sales-product-enter-price {
+  color: var(--color-text-muted);
+}
+
 .sales-product-out-of-stock {
   color: var(--color-danger);
+  font-weight: 600;
 }
 
+/* Nút +: viền xanh; đã chọn thì nền xanh ghi số lượng */
 .add-button {
-  flex-shrink: 0;
-  padding: 0;
-  font-size: 1.5rem;
-}
-
-/* Thanh giỏ hàng: số hàng hoá, tổng, Xem đơn (M03) */
-.cart-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border: 1px solid var(--color-border);
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius);
   background: var(--color-card);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.cart-bar .amount {
-  flex: 1;
+.add-button svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.add-button-selected {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.add-button-selected:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Thanh giỏ hàng (M03): cả thanh xanh là một nút mở M04 */
+.cart-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.25rem 1rem;
+  border-radius: 14px;
+  background: var(--color-primary);
+  box-shadow: 0 4px 14px rgb(21 101 192 / 30%);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.cart-bar.sticky-action {
+  box-shadow:
+    0 4px 14px rgb(21 101 192 / 30%),
+    0 0 0 0.5rem var(--color-page);
+}
+
+.cart-bar-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--color-primary);
+  font-size: var(--font-size-note);
   font-weight: 700;
 }
 
-/* Đã thấy giỏ hàng bên phải: không cần thanh Xem đơn. Đặt sau .cart-bar để không bị luật đó đè */
+.cart-bar-total {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-bar-unit {
+  font-size: var(--font-size-note);
+  opacity: 0.85;
+}
+
+.cart-bar .amount {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.cart-bar-open {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Từ 768 px: giỏ hàng bên phải nên không cần thanh Xem đơn; hàng hoá thành ô lưới, bấm cả ô để thêm (D03) */
 @media (min-width: 48rem) {
   .cart-bar {
     display: none;
+  }
+
+  .new-order-filters .filter-scroll {
+    flex-wrap: wrap;
+    overflow: visible;
+    animation: none;
+    mask-image: none;
+  }
+
+  .sales-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.75rem;
+    overflow: visible;
+    border: none;
+    background: none;
+  }
+
+  .sales-product {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 7.375rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+  }
+
+  .sales-product:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sales-product-selected,
+  .sales-product-selected:last-child {
+    border: 2px solid var(--color-primary);
+    background: #f7fbff;
+  }
+
+  .sales-product:has(.sales-product-picture-work) {
+    background: #fffbf0;
+  }
+
+  .sales-product-picture {
+    display: none;
+  }
+
+  .sales-product-details {
+    justify-content: flex-start;
+  }
+
+  .sales-product-name {
+    font-size: var(--font-size-body);
+  }
+
+  /* Giá ở đáy ô */
+  .sales-product-price {
+    order: 1;
+    margin-top: auto;
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    font-weight: 600;
+  }
+
+  /* Nút + phủ cả ô; số đã chọn là nhãn tròn góc phải */
+  .add-button,
+  .add-button-selected {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+  }
+
+  .add-button svg {
+    display: none;
+  }
+
+  .add-button-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.625rem;
+    height: 1.625rem;
+    padding: 0 0.375rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.8125rem;
+  }
+
+  .add-button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .sales-product:hover {
+      border-color: var(--color-primary);
+    }
   }
 }
 

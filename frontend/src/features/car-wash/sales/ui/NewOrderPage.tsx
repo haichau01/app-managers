@@ -10,6 +10,7 @@ import { formatStockQuantity, isOutOfStock } from '../../common/stockQuantity'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { SearchIcon } from '../../../../shared/SearchIcon'
+import { BottleIcon, CloseIcon, DropIcon, PlusIcon, SettingsIcon, WrenchIcon } from './salesIcons'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { priceDraft, type DraftOrder } from '../domain/draftOrder'
@@ -126,7 +127,7 @@ function NewOrderHeader({
     <div className="new-order-header">
       <button
         type="button"
-        className="button icon-button"
+        className="icon-button-plain"
         aria-label="Đóng đơn"
         onClick={() => {
           // Đơn trống: thoát ngay (M03)
@@ -137,16 +138,16 @@ function NewOrderHeader({
           onClose()
         }}
       >
-        ✕
+        <CloseIcon />
       </button>
       <PageHeading title={title} />
       {canManageCarWash(user.role) && (
         <Link
-          className="button icon-button"
+          className="icon-button-plain"
           to={`/categories?${returnToOrderParam}`}
           aria-label="Quản lý danh mục"
         >
-          ⚙
+          <SettingsIcon />
         </Link>
       )}
     </div>
@@ -244,73 +245,75 @@ function ProductPicker({ catalog, draft, onAdd, onOpenLine }: ProductPickerProps
 
   return (
     <>
-      <div className="search-field">
-        <SearchIcon />
-        <label className="visually-hidden" htmlFor="sales-search">
-          Tìm hàng hoá
-        </label>
-        <input
-          id="sales-search"
-          className="text-input"
-          type="search"
-          value={search}
-          placeholder="Tìm tên hoặc mã..."
-          autoComplete="off"
-          onChange={(event) => {
-            setSearch(event.target.value)
-          }}
-        />
-      </div>
-      <div
-        ref={scrollHorizontallyWithWheel}
-        className="filter-buttons filter-scroll"
-        role="group"
-        aria-label="Danh mục"
-      >
-        <CategoryButton
-          label="Tất cả"
-          isPressed={selection.parentId === null}
-          onClick={() => {
-            setSelection({ parentId: null, childId: null })
-          }}
-        />
-        {parentCategories(catalog).map((category) => (
-          <CategoryButton
-            key={category.id}
-            label={category.name}
-            isPressed={selection.parentId === category.id}
-            onClick={() => {
-              setSelection({ parentId: category.id, childId: null })
+      <div className="new-order-filters">
+        <div className="search-field">
+          <SearchIcon />
+          <label className="visually-hidden" htmlFor="sales-search">
+            Tìm hàng hoá
+          </label>
+          <input
+            id="sales-search"
+            className="text-input"
+            type="search"
+            value={search}
+            placeholder="Tìm tên hoặc mã hàng hoá"
+            autoComplete="off"
+            onChange={(event) => {
+              setSearch(event.target.value)
             }}
           />
-        ))}
-      </div>
-      {children.length > 0 && (
+        </div>
         <div
           ref={scrollHorizontallyWithWheel}
           className="filter-buttons filter-scroll"
           role="group"
-          aria-label="Danh mục con"
+          aria-label="Danh mục"
         >
           <CategoryButton
             label="Tất cả"
-            isPressed={selection.childId === null}
+            isPressed={selection.parentId === null}
             onClick={() => {
-              setSelection({ ...selection, childId: null })
+              setSelection({ parentId: null, childId: null })
             }}
           />
-          {children.map((child) => (
+          {parentCategories(catalog).map((category) => (
             <CategoryButton
-              key={child.id}
-              label={child.name}
-              isPressed={selection.childId === child.id}
+              key={category.id}
+              label={category.name}
+              isPressed={selection.parentId === category.id}
               onClick={() => {
-                setSelection({ ...selection, childId: child.id })
+                setSelection({ parentId: category.id, childId: null })
               }}
             />
           ))}
         </div>
-      )}
+        {children.length > 0 && (
+          <div
+            ref={scrollHorizontallyWithWheel}
+            className="filter-buttons filter-scroll"
+            role="group"
+            aria-label="Danh mục con"
+          >
+            <CategoryButton
+              label="Tất cả"
+              isPressed={selection.childId === null}
+              onClick={() => {
+                setSelection({ ...selection, childId: null })
+              }}
+            />
+            {children.map((child) => (
+              <CategoryButton
+                key={child.id}
+                label={child.name}
+                isPressed={selection.childId === child.id}
+                onClick={() => {
+                  setSelection({ ...selection, childId: child.id })
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
       {products.length === 0 ? (
         <div className="screen-state">
           <p>{search.trim() === '' ? 'Chưa có hàng hoá' : `Không tìm thấy "${search.trim()}"`}</p>
@@ -364,33 +367,31 @@ interface SalesProductRowProps {
   onOpen: () => void
 }
 
-/** Tên, giá (có giảm thì kèm giá gốc), đơn vị, số lượng đã chọn, nút + (M03). Dòng đã chọn mở M05. */
+/**
+ * Biểu tượng, tên, nhãn giảm giá, giá (có giảm thì kèm giá gốc), đơn vị, nút + (M03). Đã chọn thì nút ghi số lượng
+ * và dòng mở M05. Máy tính: mỗi hàng là một ô, bấm cả ô để thêm (CSS).
+ */
 function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProductRowProps) {
   const hasDiscount = product.discountedPrice !== product.salePrice
   const isSelected = selectedQuantity !== undefined && !product.requiresPriceAtSale
   const details = (
     <>
-      <span className="sales-product-name">{product.name}</span>
-      <span className="sales-product-price">
-        {formatMoney(product.discountedPrice)}
-        {product.unit && ` / ${product.unit}`}
-        {/* Giá gốc gạch ngang cùng dòng; trình đọc màn hình không đọc gạch ngang nên ghi chữ "giá gốc" (C4) */}
-        {hasDiscount && (
-          <>
-            {' '}
-            <span className="visually-hidden">giá gốc</span>
-            <s className="note">{formatMoney(product.salePrice)}</s>
-          </>
-        )}
+      <span className="sales-product-title">
+        <span className="sales-product-name">{product.name}</span>
+        {hasDiscount && <span className="discount-tag">{discountTagOf(product)}</span>}
       </span>
+      <ProductPrice product={product} hasDiscount={hasDiscount} />
       {product.stockQuantity !== null && (
         <StockQuantity stockQuantity={product.stockQuantity} unit={product.unit} />
       )}
-      {isSelected && <span className="note">SL {formatDecimal(selectedQuantity)}</span>}
+      {isSelected && (
+        <span className="visually-hidden">Đã chọn {formatDecimal(selectedQuantity)}</span>
+      )}
     </>
   )
   return (
-    <li className="sales-product">
+    <li className={isSelected ? 'sales-product sales-product-selected' : 'sales-product'}>
+      <ProductPicture product={product} />
       {isSelected ? (
         <button type="button" className="sales-product-details" onClick={onOpen}>
           {details}
@@ -400,13 +401,64 @@ function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProd
       )}
       <button
         type="button"
-        className="button add-button"
+        className={isSelected ? 'add-button add-button-selected' : 'add-button'}
         aria-label={`Thêm ${product.name}`}
         onClick={onAdd}
       >
-        +
+        {isSelected ? (
+          <span className="add-button-count">{formatDecimal(selectedQuantity)}</span>
+        ) : (
+          <PlusIcon />
+        )}
       </button>
     </li>
+  )
+}
+
+/** Giá sau giảm và đơn vị; giá gốc gạch ngang. Hàng nhập giá khi bán thì chưa có giá (4.2). */
+function ProductPrice({ product, hasDiscount }: { product: SalesProduct; hasDiscount: boolean }) {
+  if (product.requiresPriceAtSale) {
+    return <span className="sales-product-price sales-product-enter-price">Nhập giá khi bán</span>
+  }
+  return (
+    <span className="sales-product-price">
+      <span className={hasDiscount ? 'sales-product-discounted' : undefined}>
+        {formatMoney(product.discountedPrice)}
+      </span>
+      {product.unit && <span className="note"> / {product.unit}</span>}
+      {/* Trình đọc màn hình không đọc gạch ngang nên ghi chữ "giá gốc" (C4) */}
+      {hasDiscount && (
+        <>
+          {' '}
+          <span className="visually-hidden">giá gốc</span>
+          <s className="note">{formatMoney(product.salePrice)}</s>
+        </>
+      )}
+    </span>
+  )
+}
+
+/** Nhãn giảm giá mặc định của hàng: "−10%" hoặc "−10.000đ". */
+function discountTagOf(product: SalesProduct): string {
+  if (product.discountPercent !== null) {
+    return `−${formatDecimal(product.discountPercent)}%`
+  }
+  return `−${formatMoney(product.discountAmount ?? 0)}`
+}
+
+/** Chưa có ảnh hàng hoá: biểu tượng theo loại (nhập giá khi bán, theo dõi kho, dịch vụ). */
+function ProductPicture({ product }: { product: SalesProduct }) {
+  if (product.requiresPriceAtSale) {
+    return (
+      <span className="sales-product-picture sales-product-picture-work" aria-hidden="true">
+        <WrenchIcon />
+      </span>
+    )
+  }
+  return (
+    <span className="sales-product-picture" aria-hidden="true">
+      {product.stockQuantity === null ? <DropIcon /> : <BottleIcon />}
+    </span>
   )
 }
 
@@ -423,7 +475,7 @@ function StockQuantity({ stockQuantity, unit }: { stockQuantity: string; unit: s
   return <span className="note">{text}</span>
 }
 
-/** Thanh giỏ hàng cố định dưới (M03, điện thoại): số hàng hoá, tổng, Xem đơn. */
+/** Thanh giỏ hàng cố định dưới (M03, điện thoại): số hàng hoá, tổng, Xem đơn; chạm cả thanh để mở M04. */
 function CartBar({ draft }: { draft: DraftOrder }) {
   // Đơn trống: thanh chỉ ghi 0 hàng hoá, 0đ, không giúp gì
   if (draft.lines.length === 0) {
@@ -431,13 +483,14 @@ function CartBar({ draft }: { draft: DraftOrder }) {
   }
   const pricing = priceDraft(draft)
   return (
-    <div className="cart-bar sticky-action">
-      <span>{draft.lines.length} hàng hoá</span>
-      <span className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</span>
-      <Link className="button-primary" to={cartPath}>
-        Xem đơn ›
-      </Link>
-    </div>
+    <Link className="cart-bar sticky-action" to={cartPath}>
+      <span className="cart-bar-count">{draft.lines.length}</span>
+      <span className="cart-bar-total">
+        <span className="cart-bar-unit">hàng hoá · </span>
+        <span className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</span>
+      </span>
+      <span className="cart-bar-open">Xem đơn ›</span>
+    </Link>
   )
 }
 

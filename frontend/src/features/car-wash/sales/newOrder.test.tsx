@@ -55,10 +55,10 @@ describe('tạo đơn hàng', () => {
     renderApp('CASHIER', '/orders/new')
 
     await screen.findByRole('button', { name: 'Thêm Rửa xe máy' })
-    expect(screen.queryByRole('link', { name: 'Xem đơn ›' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Xem đơn/ })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Thêm Rửa xe máy' }))
-    expect(await screen.findByRole('link', { name: 'Xem đơn ›' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Xem đơn/ })).toBeInTheDocument()
   })
 
   it('hàng hoá nhập giá khi bán mở bảng nhập đơn giá thay vì thêm ngay', async () => {
