@@ -437,6 +437,19 @@ select.text-input {
 }
 
 /* Chữ chỉ cho trình đọc màn hình */
+/* Phần chỉ hợp một cỡ màn (điện thoại dưới 1.200 px, máy tính từ 1.200 px). !important để thắng display riêng của nút, hàng */
+@media (max-width: 1199.98px) {
+  .wide-only {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  .narrow-only {
+    display: none !important;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -550,6 +563,12 @@ select.text-input {
 .filter-segments {
   flex-wrap: nowrap;
   max-width: 32rem;
+  /* Một khung chia ô như bản thiết kế 18/12/2026: các lựa chọn nằm chung một viền */
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
 }
 
 .filter-segments > .filter-button {
@@ -559,10 +578,23 @@ select.text-input {
   justify-content: center;
   min-width: 0;
   padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  font-weight: 400;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   white-space: normal;
+}
+
+/* Ô đang chọn: nền nhạt màu chính và chữ đậm, không chỉ đổi màu chữ (8.1) */
+.filter-segments > .filter-button[aria-pressed='true'],
+.filter-segments > .filter-button[aria-current='page'] {
+  border: none;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
 }
 
 /* Nhiều danh mục thì cuộn ngang, không đẩy danh sách xuống quá xa trên điện thoại */

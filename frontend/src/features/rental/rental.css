@@ -1,18 +1,5 @@
 /* Phòng trọ (mục 17.7), theo bản thiết kế ở docs/phong-tro-thiet-ke. Màu, nút, ô nhập theo src/index.css. */
 
-/* Chữ chỉ hợp một cỡ màn. !important để thắng display riêng của nút, hàng */
-@media (max-width: 1199.98px) {
-  .wide-only {
-    display: none !important;
-  }
-}
-
-@media (min-width: 1200px) {
-  .narrow-only {
-    display: none !important;
-  }
-}
-
 .rental-page,
 .rental-section,
 .rental-wide-form {
