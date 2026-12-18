@@ -1,6 +1,6 @@
 import { Outlet } from 'react-router'
 import { FundsIcon, LockIcon, LogsIcon, SettingsIcon } from '../rentalIcons'
-import { RentalPageHeader } from '../RentalPageHeader'
+import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { RentalSections } from '../RentalSections'
 import { useRentalAccess } from '../useRental'
@@ -17,7 +17,7 @@ export function PropertySettingsLayout() {
     <RentalSections
       label="Mục quản trị nhà trọ"
       header={
-        <RentalPageHeader
+        <PageHeader
           title={`Quản trị ${name}`}
           back={{ to: rentalPaths.more, label: 'Thêm' }}
         />

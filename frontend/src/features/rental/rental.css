@@ -39,116 +39,17 @@
 }
 
 /* --- Đầu trang --- */
-.rental-header {
-  display: flex;
-  align-items: center;
-  gap: var(--touch-gap);
-}
-
-.rental-header h1,
-.rental-header p {
-  margin: 0;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.rental-header-text {
-  flex: 1;
-  min-width: 0;
-}
-
-.rental-header-actions {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--touch-gap);
-}
-
-.rental-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  text-decoration: none;
-}
-
+/* Trang phòng trọ tự chia khoảng cách giữa các phần, nên đầu trang không cần lề dưới riêng */
 @media (max-width: 1199.98px) {
-  /* Thanh trắng sát mép màn: kéo ra khỏi lề 1rem của .app-content */
-  .rental-header {
-    min-height: 3.5rem;
-    margin: -1rem -1rem 1rem;
-    padding: 0.25rem 1rem;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-card);
-  }
-
-  .rental-page > .rental-header {
+  .rental-page > .page-header {
     margin-bottom: 0;
-  }
-
-  .rental-back {
-    justify-content: center;
-    width: var(--touch-target);
-    margin-left: -0.75rem;
-    color: var(--color-text);
-  }
-
-  .rental-back::before {
-    width: 0.625rem;
-    height: 0.625rem;
-    border: solid currentcolor;
-    border-width: 0 0 2px 2px;
-    content: '';
-    transform: rotate(45deg);
-  }
-
-  .rental-back-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /* Nút ở thanh trên là chữ xanh, không khối nền */
-  .rental-header-actions .button-primary {
-    margin-right: -1rem;
-    min-height: var(--touch-target);
-    background: none;
-    color: var(--color-primary);
-  }
-
-  .rental-header-actions .button-plain {
-    margin-right: -1rem;
-    border-color: transparent;
-    background: none;
-    font-weight: 400;
   }
 }
 
 @media (min-width: 1200px) {
-  .rental-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .rental-page > .rental-header,
-  .rental-sections-side > .rental-header {
+  .rental-page > .page-header,
+  .rental-sections-side > .page-header {
     margin-bottom: 0;
-  }
-
-  .rental-back {
-    grid-column: 1 / -1;
-    justify-self: start;
-    /* Vùng bấm 48 px mà dòng đường dẫn vẫn sát tiêu đề */
-    margin-block: -0.625rem;
-    font-size: var(--font-size-note);
-  }
-
-  .rental-back::after {
-    margin-left: 0.25rem;
-    content: '›';
   }
 }
 
@@ -222,7 +123,7 @@
     background: var(--color-card);
   }
 
-  .rental-sections-side > .rental-header {
+  .rental-sections-side > .page-header {
     margin-bottom: 0.5rem;
   }
 
@@ -241,7 +142,7 @@
   }
 
   /* Menu ngang đã có đường về; "Thêm" chỉ là trang của điện thoại */
-  .rental-sections-side .rental-back {
+  .rental-sections-side .page-back {
     display: none;
   }
 

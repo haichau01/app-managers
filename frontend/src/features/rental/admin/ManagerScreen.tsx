@@ -4,7 +4,7 @@ import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import type { ScreenState } from '../../../shared/screen-state/ScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import type { PropertyManager } from '../rentalApi'
-import { RentalPageHeader } from '../RentalPageHeader'
+import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { useManagers } from '../useRental'
 
@@ -24,12 +24,12 @@ export function ManagerScreen({ title, children }: ManagerScreenProps) {
   return (
     <>
       {title === undefined ? (
-        <RentalPageHeader
+        <PageHeader
           title={fullName}
           back={{ to: rentalPaths.managers, label: 'Quản lý nhà trọ' }}
         />
       ) : (
-        <RentalPageHeader title={title} back={{ to: '..', label: fullName ?? 'Quản lý nhà trọ' }} />
+        <PageHeader title={title} back={{ to: '..', label: fullName ?? 'Quản lý nhà trọ' }} />
       )}
       <ScreenStateView
         state={state}

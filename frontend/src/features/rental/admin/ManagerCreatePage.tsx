@@ -18,7 +18,7 @@ import { UserNameFields, type NameValues } from '../../settings/users/UserNameFi
 import { rentalApi, type PropertySummary } from '../rentalApi'
 import { hasErrors } from '../rentalForm'
 import { PropertySelect, SubmitArea } from '../RentalFormParts'
-import { RentalPageHeader } from '../RentalPageHeader'
+import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { useProperties, useRefreshRental } from '../useRental'
 
@@ -41,7 +41,7 @@ export function ManagerCreatePage() {
 
   return (
     <>
-      <RentalPageHeader
+      <PageHeader
         title="Thêm quản lý nhà trọ"
         back={{ to: rentalPaths.managers, label: 'Quản lý nhà trọ' }}
       />

@@ -16,7 +16,7 @@ import {
 import { rentalApi } from '../rentalApi'
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
-import { RentalPageHeader } from '../RentalPageHeader'
+import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 
@@ -59,7 +59,7 @@ export function PropertyCreatePage() {
 
   return (
     <>
-      <RentalPageHeader title="Thêm nhà trọ" back={{ to: rentalPaths.admin, label: 'Nhà trọ' }} />
+      <PageHeader title="Thêm nhà trọ" back={{ to: rentalPaths.admin, label: 'Nhà trọ' }} />
       <form className="form rental-wide-form" noValidate onSubmit={handleSubmit}>
         <UnsavedChangesPrompt hasChanges={values !== emptyPropertyValues} />
         <PropertyInfoFields

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { formatDateTime } from '../../../shared/format/dateTime'
-import { RentalPageHeader, type PageBack } from '../RentalPageHeader'
+import { PageHeader, type PageBack } from '../../../shared/PageHeader'
 import { PropertyPicker } from './PropertyPicker'
 import { usePropertyScope } from './usePropertyScope'
 
@@ -29,7 +29,7 @@ export function PropertyPageHeader({
 
   return (
     <>
-      <RentalPageHeader
+      <PageHeader
         title={title}
         back={back}
         actions={actions}

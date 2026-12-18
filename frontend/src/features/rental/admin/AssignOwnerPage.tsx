@@ -10,7 +10,7 @@ import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { rentalApi, type AssignableOwner, type PropertySummary } from '../rentalApi'
 import { hasErrors, missingFieldErrors } from '../rentalForm'
 import { PropertySelect, SubmitArea } from '../RentalFormParts'
-import { RentalPageHeader } from '../RentalPageHeader'
+import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useProperties, useRefreshRental } from '../useRental'
 
@@ -28,7 +28,7 @@ export function AssignOwnerPage() {
 
   return (
     <>
-      <RentalPageHeader
+      <PageHeader
         title="Giao nhà trọ cho chủ tiệm"
         back={{ to: rentalPaths.managers, label: 'Quản lý nhà trọ' }}
       />

@@ -7,7 +7,7 @@ import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { formatPeriod, periodOrCurrent } from '../billing/billingPeriod'
 import { MonthPicker } from '../billing/MonthPicker'
 import { rentalApi, type PropertyReport } from '../rentalApi'
-import { RentalPageHeader } from '../RentalPageHeader'
+import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys } from '../useRental'
 import { ExportExcelButton } from './ExportExcelButton'
@@ -38,7 +38,7 @@ export function AllPropertiesReportPage() {
 
   return (
     <div className="rental-page">
-      <RentalPageHeader
+      <PageHeader
         title="Báo cáo tất cả nhà trọ"
         back={{ to: rentalPaths.more, label: 'Thêm' }}
         note={`Tháng ${formatPeriod(period)}`}

@@ -17,7 +17,7 @@ import { rentalApi, type DocumentSide, type TenantDetail, type TenantInput } fro
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
 import { LockIcon } from '../rentalIcons'
-import type { PageBack } from '../RentalPageHeader'
+import type { PageBack } from '../../../shared/PageHeader'
 import { useRefreshRental } from '../useRental'
 import { IdentityPhotos, type ChosenPhotos } from './IdentityPhotos'
 import { IdNumberField } from './IdNumberField'
