@@ -133,6 +133,9 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         using var ownerAgain = await _sales.SignInOwnerAsync();
         var firstRealInvoice = await SellSampleOrderAsync(ownerAgain, setup);
         Assert.Equal("HD000001", firstRealInvoice);
+
+        // Cơ sở dữ liệu dùng chung cả lớp: còn phiên này thì test chạy sau bị từ chối
+        await LogOutAsync(ownerAgain);
     }
 
     // L1: hai bảng funds, fund_entries trùng tên khác schema. Module này xoá dữ liệu thử thì module kia còn nguyên
