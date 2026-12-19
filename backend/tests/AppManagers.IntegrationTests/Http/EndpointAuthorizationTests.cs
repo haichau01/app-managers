@@ -46,7 +46,6 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
 
     private static readonly string[] OwnerOnlyApiRoutes =
     [
-        "GET /api/audit-logs",
         "POST /api/car-wash/customers/{customerId:long}/allow-debt",
         "POST /api/car-wash/customers/{customerId:long}/disallow-debt",
         "POST /api/car-wash/customers/{customerId:long}/deactivate",
@@ -162,7 +161,6 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/rental/properties/{propertyId:long}/overview",
         "GET /api/rental/properties/{propertyId:long}/report",
         "GET /api/rental/properties/{propertyId:long}/report/excel",
-        "GET /api/rental/properties/{propertyId:long}/audit-logs",
     ];
 
     private static readonly string[] RentalAdministratorApiRoutes =
@@ -175,6 +173,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/rental/admin/report",
         "GET /api/rental/admin/report/excel",
         "GET /api/rental/admin/audit-logs",
+        "GET /api/rental/properties/{propertyId:long}/audit-logs",
         "GET /api/rental/admin/managers",
         "POST /api/rental/admin/managers",
         "PUT /api/rental/admin/managers/{userId:long}",
@@ -188,6 +187,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
 
     private static readonly string[] SuperAdminApiRoutes =
     [
+        "GET /api/audit-logs",
         "GET /api/backups/last-downloads",
         "POST /api/backups/download",
     ];

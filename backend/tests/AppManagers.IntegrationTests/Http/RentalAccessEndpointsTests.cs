@@ -12,6 +12,9 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
     private const string AdministrationPrefix = "/api/rental/admin/";
     private const string AccessRoute = "GET /api/rental/access";
 
+    // Nhật ký của khu chỉ cấp cao nhất xem (bảng 17.2, 1.46)
+    private const string PropertyLogsRoute = "GET /api/rental/properties/{propertyId:long}/audit-logs";
+
     private readonly RentalTestApp _app = new(database);
 
     [Theory]
@@ -53,9 +56,14 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
 
         // 404 như khu không có thật: không để lộ là có khu đó
         await AssertEveryRouteAnswersAsync(
-            manager, otherPropertyId, _app.RoutesUnder(PropertyPrefix), HttpStatusCode.NotFound, "PROPERTY_NOT_FOUND");
+            manager,
+            otherPropertyId,
+            [.. _app.RoutesUnder(PropertyPrefix).Where(route => route != PropertyLogsRoute)],
+            HttpStatusCode.NotFound,
+            "PROPERTY_NOT_FOUND");
         await AssertEveryRouteAnswersAsync(
-            manager, ownPropertyId, _app.RoutesUnder(AdministrationPrefix), HttpStatusCode.Forbidden, "FORBIDDEN");
+            manager, ownPropertyId, [.. _app.RoutesUnder(AdministrationPrefix), PropertyLogsRoute], HttpStatusCode.Forbidden, "FORBIDDEN");
+        await AssertEveryRouteAnswersAsync(manager, otherPropertyId, [PropertyLogsRoute], HttpStatusCode.Forbidden, "FORBIDDEN");
     }
 
     // Giao và bỏ giao có tác dụng từ yêu cầu kế tiếp, máy đang bán rửa xe không bị đăng xuất

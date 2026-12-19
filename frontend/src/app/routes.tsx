@@ -133,7 +133,10 @@ function createAppRoutes(role: CarWashRole): RouteObject[] {
                 ? { path: section.path, children: section.children }
                 : {
                     path: section.path,
-                    element: section.element ?? <ComingSoonPage page={section.page} />,
+                    element: onlyFor(
+                      section.page,
+                      section.element ?? <ComingSoonPage page={section.page} />,
+                    ),
                   },
             ),
           ],

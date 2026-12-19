@@ -23,8 +23,8 @@ public sealed record BackupModuleData(
 public enum SharedAuditLogPart
 {
     /// <summary>Các dòng xem được ở M20.</summary>
-    ShownToShopOwner,
+    ShownInShopSettings,
 
     /// <summary>Các dòng còn lại: việc của quản lý khu, tài khoản ngoài tiệm.</summary>
-    HiddenFromShopOwner,
+    LeftOutOfShopSettings,
 }

@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useMatch } from 'react-router'
+import { useSession } from '../../features/auth/session'
 import { backToMore } from '../../shared/morePage'
 import { PageHeader } from '../../shared/PageHeader'
+import { canOpen } from '../pages'
 import { settingsGroups, settingsPath } from './settingsSections'
 import './SettingsLayout.css'
 
@@ -10,6 +12,14 @@ import './SettingsLayout.css'
  */
 export function SettingsLayout() {
   const isIndex = useMatch(settingsPath) !== null
+  const { user } = useSession()
+  // Nhật ký chỉ cấp cao nhất thấy (bảng 2.2); nhóm không còn mục nào thì bỏ cả tên nhóm
+  const groups = settingsGroups
+    .map((group) => ({
+      title: group.title,
+      sections: group.sections.filter((section) => canOpen(section.page, user.role)),
+    }))
+    .filter((group) => group.sections.length > 0)
 
   return (
     <div className="settings-layout" data-view={isIndex ? 'index' : 'section'}>
@@ -17,7 +27,7 @@ export function SettingsLayout() {
       {isIndex && <PageHeader title="Cài đặt" back={backToMore} note="Trang quản trị rửa xe" />}
       <div className="settings-columns">
         <nav className="settings-nav" aria-label="Mục cài đặt">
-          {settingsGroups.map((group) => (
+          {groups.map((group) => (
             <section key={group.title} className="settings-nav-group">
               <h2 className="section-label narrow-only">{group.title}</h2>
               <ul className="settings-nav-list">

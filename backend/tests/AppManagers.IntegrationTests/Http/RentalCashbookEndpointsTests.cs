@@ -117,9 +117,9 @@ public sealed class RentalCashbookEndpointsTests(MigratedDatabaseFixture databas
         Assert.True(seenByManager.GetProperty("isBetweenProperties").GetBoolean());
         Assert.DoesNotContain("Khu nguồn", seenByManager.GetRawText(), StringComparison.Ordinal);
         Assert.DoesNotContain(from.Code, seenByManager.GetRawText(), StringComparison.Ordinal);
-        var managerLogs = (await manager.GetJsonAsync($"{to.Path}/audit-logs")).GetRawText();
-        Assert.Contains("CREATE_FUND_ENTRY", managerLogs, StringComparison.Ordinal);
-        Assert.DoesNotContain(outgoing.Code, managerLogs, StringComparison.Ordinal);
+        var receiverLogs = (await superAdmin.GetJsonAsync($"{to.Path}/audit-logs")).GetRawText();
+        Assert.Contains("CREATE_FUND_ENTRY", receiverLogs, StringComparison.Ordinal);
+        Assert.DoesNotContain(outgoing.Code, receiverLogs, StringComparison.Ordinal);
         await AssertErrorAsync(await CancelAsync(manager, to, incomingId), HttpStatusCode.Forbidden, "TRANSFER_BETWEEN_PROPERTIES");
 
         (await CancelAsync(superAdmin, to, incomingId)).EnsureSuccessStatusCode();

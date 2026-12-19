@@ -29,7 +29,8 @@ internal static class PropertyEndpoints
         property.MapPost("/service-fees", CreateServiceFeeAsync);
         property.MapPut("/service-fees/{serviceFeeId:long}", UpdateServiceFeeAsync);
 
-        property.MapGet("/audit-logs", ListAuditLogsAsync);
+        // Nhật ký chỉ cấp cao nhất xem, kể cả nhật ký của khu mình quản lý (bảng 17.2, sửa ở 1.46)
+        property.MapGet("/audit-logs", ListAuditLogsAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
 
         return endpoints;
     }

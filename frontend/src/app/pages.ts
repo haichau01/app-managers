@@ -19,8 +19,8 @@ export interface AppPage {
 const everyone: readonly UserRole[] = ['OWNER', 'CASHIER', 'SUPER_ADMIN']
 // Cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2)
 export const ownerOnly: readonly UserRole[] = ['OWNER', 'SUPER_ADMIN']
-// Bản sao lưu có dữ liệu của cả rửa xe và nhà trọ (mục 2.1, 4.11)
-const superAdminOnly: readonly UserRole[] = ['SUPER_ADMIN']
+// Bản sao lưu và nhật ký (mục 2.1, 2.2, 4.11)
+export const superAdminOnly: readonly UserRole[] = ['SUPER_ADMIN']
 
 export const appPages = {
   overview: { path: homePath, title: 'Tổng quan', allowedRoles: everyone, readyInPhase: 4 },

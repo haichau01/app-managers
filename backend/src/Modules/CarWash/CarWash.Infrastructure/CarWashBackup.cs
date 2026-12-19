@@ -27,5 +27,5 @@ internal static class CarWashBackup
         [UserRole.Owner, UserRole.Cashier, UserRole.SuperAdmin],
         // Chỉ mã của khu trọ có dấu gạch, ví dụ KA-PT
         counter => !EF.Functions.Like(counter.Prefix, "%-%"),
-        SharedAuditLogPart.ShownToShopOwner);
+        SharedAuditLogPart.ShownInShopSettings);
 }

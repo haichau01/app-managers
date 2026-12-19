@@ -87,8 +87,8 @@ internal sealed class BackupWriter(
 
     private string AuditLogFilter(SharedAuditLogPart part)
     {
-        var shownToOwner = IdsSql(ShopAuditLogs.Of(dbContext).Select(log => log.Id));
-        return part == SharedAuditLogPart.ShownToShopOwner ? $"IN ({shownToOwner})" : $"NOT IN ({shownToOwner})";
+        var shopLogs = IdsSql(ShopAuditLogs.Of(dbContext).Select(log => log.Id));
+        return part == SharedAuditLogPart.ShownInShopSettings ? $"IN ({shopLogs})" : $"NOT IN ({shopLogs})";
     }
 
     // Tài khoản của phần này và mọi người có tên trong dữ liệu, để file tự nạp được mà không thiếu khoá ngoại (mục 4.11)

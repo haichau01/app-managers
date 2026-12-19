@@ -25,5 +25,5 @@ internal static class RentalBackup
         [UserRole.PropertyManager, UserRole.SuperAdmin],
         // Mã của khu trọ có dấu gạch, ví dụ KA-PT
         counter => EF.Functions.Like(counter.Prefix, "%-%"),
-        SharedAuditLogPart.HiddenFromShopOwner);
+        SharedAuditLogPart.LeftOutOfShopSettings);
 }

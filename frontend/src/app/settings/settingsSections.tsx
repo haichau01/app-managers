@@ -5,7 +5,7 @@ import { AuditLogsPage } from '../../features/settings/audit-logs/AuditLogsPage'
 import { usersRoutes } from '../../features/settings/users/usersRoutes'
 import { FundsPage } from '../../features/car-wash/cashbook/FundsPage'
 import { PaymentMethodsPage } from '../../features/car-wash/cashbook/PaymentMethodsPage'
-import { ownerOnly, type AppPage } from '../pages'
+import { ownerOnly, superAdminOnly, type AppPage } from '../pages'
 import { AuditLogsIcon, FundsIcon, PaymentMethodsIcon, ShopIcon, UsersIcon } from './settingsIcons'
 
 export interface SettingsSection {
@@ -31,6 +31,7 @@ interface SectionOptions {
   icon: ReactNode
   tone: SettingsSection['tone']
   readyInPhase: AppPage['readyInPhase']
+  allowedRoles?: AppPage['allowedRoles']
   element?: ReactNode
   children?: RouteObject[]
 }
@@ -42,12 +43,13 @@ function section({
   icon,
   tone,
   readyInPhase,
+  allowedRoles = ownerOnly,
   element,
   children,
 }: SectionOptions): SettingsSection {
   return {
     path,
-    page: { path: `${settingsPath}/${path}`, title, allowedRoles: ownerOnly, readyInPhase },
+    page: { path: `${settingsPath}/${path}`, title, allowedRoles, readyInPhase },
     hint,
     icon,
     tone,
@@ -62,7 +64,7 @@ export interface SettingsGroup {
 }
 
 /**
- * Năm mục của M20, chia ba nhóm trên điện thoại (sửa ở 1.40). App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần
+ * Năm mục của M20, chia nhóm trên điện thoại (sửa ở 1.40); Nhật ký chỉ cấp cao nhất thấy (sửa ở 1.46). App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần
  * chung (settings); Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash (mục 13.1).
  */
 export const settingsGroups: readonly SettingsGroup[] = [
@@ -104,7 +106,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
     ],
   },
   {
-    title: 'Người dùng và nhật ký',
+    title: 'Người dùng',
     sections: [
       section({
         path: 'users',
@@ -115,6 +117,11 @@ export const settingsGroups: readonly SettingsGroup[] = [
         readyInPhase: 1,
         children: usersRoutes,
       }),
+    ],
+  },
+  {
+    title: 'Nhật ký',
+    sections: [
       section({
         path: 'audit-logs',
         title: 'Nhật ký',
@@ -122,6 +129,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
         icon: <AuditLogsIcon />,
         tone: 'neutral',
         readyInPhase: 1,
+        allowedRoles: superAdminOnly,
         element: <AuditLogsPage />,
       }),
     ],

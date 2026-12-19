@@ -449,9 +449,20 @@ describe('quản trị khu (PF02)', () => {
     })
   })
 
+  it('quản lý khu không xem được nhật ký khu (1.46)', async () => {
+    const fetchMock = fakeApi({ 'GET /api/rental/access': () => jsonResponse(200, managerAccess) })
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings/audit-logs')
+
+    expect(await screen.findByText(/không có quyền/i)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Nhật ký/ })).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.map(([input]) => input)).not.toContainEqual(
+      expect.stringContaining('audit-logs'),
+    )
+  })
+
   it('nhật ký khu không có ô lọc theo người', async () => {
     fakeApi({
-      'GET /api/rental/access': () => jsonResponse(200, managerAccess),
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
       [`GET /api/rental/properties/1/audit-logs?${lastWeek()}`]: () =>
         jsonResponse(200, {
           items: [
@@ -470,7 +481,7 @@ describe('quản trị khu (PF02)', () => {
           nextBefore: null,
         }),
     })
-    renderApp('PROPERTY_MANAGER', '/rental/properties/1/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/rental/properties/1/settings/audit-logs')
 
     expect(await screen.findByText(/Trần Hoa/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Người')).not.toBeInTheDocument()

@@ -11,7 +11,7 @@ public static class AuthorizationPolicies
     /// <summary>Phần riêng của chủ tiệm; cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2).</summary>
     public const string Owner = "Owner";
 
-    /// <summary>Chỉ cấp cao nhất: tải, nạp bản sao lưu (mục 2.1, 4.11).</summary>
+    /// <summary>Chỉ cấp cao nhất: tải, nạp bản sao lưu, xem nhật ký (mục 2.1, 2.2, 4.11).</summary>
     public const string SuperAdmin = "SuperAdmin";
 
     /// <summary>

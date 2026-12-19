@@ -7,7 +7,7 @@ import { useRentalAccess } from '../useRental'
 import { PropertyNotices } from './PropertyPageHeader'
 import { usePropertyScope } from './usePropertyScope'
 
-/** PM16 Quản trị khu: cài đặt khu kèm phí dịch vụ, quỹ và tài khoản, nhật ký của khu. */
+/** PM16 Quản trị khu: cài đặt khu kèm phí dịch vụ, quỹ và tài khoản; cấp cao nhất có thêm ảnh CCCD khách cũ và nhật ký khu. */
 export function PropertySettingsLayout() {
   const scope = usePropertyScope()
   const { data: access } = useRentalAccess()
@@ -40,14 +40,15 @@ export function PropertySettingsLayout() {
                 wideLabel: ', ảnh CCCD',
                 icon: <LockIcon />,
               },
+              // Nhật ký chỉ cấp cao nhất xem (bảng 17.2, sửa ở 1.46)
+              {
+                path: rentalPaths.propertyLogs(id),
+                label: 'Nhật ký',
+                wideLabel: ' nhà trọ',
+                icon: <LogsIcon />,
+              },
             ]
           : []),
-        {
-          path: rentalPaths.propertyLogs(id),
-          label: 'Nhật ký',
-          wideLabel: ' nhà trọ',
-          icon: <LogsIcon />,
-        },
       ]}
       note={
         access?.isSuperAdmin === false &&

@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AppManagers.IntegrationTests.Http;
 
-/// <summary>Xem nhật ký qua HTTP (F36, M20, T31): chỉ chủ tiệm, mới nhất trước, lọc theo ngày giờ Việt Nam và người.</summary>
+/// <summary>Xem nhật ký qua HTTP (F36, M20, T31): chỉ cấp cao nhất, mới nhất trước, lọc theo ngày giờ Việt Nam và người.</summary>
 public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
     private readonly AuthTestServices _auth;
@@ -26,7 +26,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [Fact]
     public async Task PagesCoverEveryLogOnceNewestFirst()
     {
-        var (owner, ownerId) = await SignInOwnerAsync();
+        var (reader, ownerId) = await SignInReaderAsync();
         var at = new DateTimeOffset(2027, 1, 10, 3, 0, 0, TimeSpan.Zero);
         await AddLogsAsync(Enumerable.Range(0, 120).Select(index => UserLog(ownerId, at + TimeSpan.FromMinutes(index))));
 
@@ -35,7 +35,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         string? before = null;
         do
         {
-            var page = await owner.GetJsonAsync($"/api/audit-logs?userId={ownerId}{(before is null ? "" : $"&before={before}")}");
+            var page = await reader.GetJsonAsync($"/api/audit-logs?userId={ownerId}{(before is null ? "" : $"&before={before}")}");
             var items = page.GetProperty("items").EnumerateArray().ToList();
             pageSizes.Add(items.Count);
             ids.AddRange(items.Select(item => item.GetProperty("id").GetInt64()));
@@ -53,7 +53,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [Fact]
     public async Task DateFilterSplitsDaysAtMidnightVietnamTime()
     {
-        var (owner, ownerId) = await SignInOwnerAsync();
+        var (reader, ownerId) = await SignInReaderAsync();
         await AddLogsAsync([
             UserLog(ownerId, new DateTimeOffset(2028, 3, 4, 16, 59, 0, TimeSpan.Zero), action: "LATE_ON_THE_4TH"),
             UserLog(ownerId, new DateTimeOffset(2028, 3, 4, 17, 0, 0, TimeSpan.Zero), action: "EARLY_ON_THE_5TH"),
@@ -61,7 +61,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
             UserLog(ownerId, new DateTimeOffset(2028, 3, 5, 17, 0, 0, TimeSpan.Zero), action: "EARLY_ON_THE_6TH"),
         ]);
 
-        var page = await owner.GetJsonAsync("/api/audit-logs?from=2028-03-05&to=2028-03-05");
+        var page = await reader.GetJsonAsync("/api/audit-logs?from=2028-03-05&to=2028-03-05");
 
         var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
         Assert.Equal(["LATE_ON_THE_5TH", "EARLY_ON_THE_5TH"], actions);
@@ -70,13 +70,13 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [Fact]
     public async Task EntryHasTheFullNameAndValuesAsObjects()
     {
-        var (owner, ownerId) = await SignInOwnerAsync();
+        var (reader, ownerId) = await SignInReaderAsync();
         await AddLogsAsync([
             AuditLog.Create(ActorType.User, ownerId, "UPDATE_SHOP_SETTINGS", "shop_settings", 1, """{"name":"Cũ"}""", """{"name":"Mới"}""", new DateTimeOffset(2029, 5, 1, 3, 0, 0, TimeSpan.Zero)),
             AuditLog.Create(ActorType.Admin, null, "RESET_PASSWORD", "users", ownerId, null, null, new DateTimeOffset(2029, 5, 1, 4, 0, 0, TimeSpan.Zero)),
         ]);
 
-        var items = (await owner.GetJsonAsync("/api/audit-logs?from=2029-05-01&to=2029-05-01")).GetProperty("items").EnumerateArray().ToList();
+        var items = (await reader.GetJsonAsync("/api/audit-logs?from=2029-05-01&to=2029-05-01")).GetProperty("items").EnumerateArray().ToList();
 
         Assert.Equal("ADMIN", items[0].GetProperty("actorType").GetString());
         Assert.Equal(JsonValueKind.Null, items[0].GetProperty("userFullName").ValueKind);
@@ -89,7 +89,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [Fact]
     public async Task UserFilterHidesOtherUsersLogs()
     {
-        var (owner, ownerId) = await SignInOwnerAsync();
+        var (reader, ownerId) = await SignInReaderAsync();
         var otherUserId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
         var at = new DateTimeOffset(2030, 2, 1, 3, 0, 0, TimeSpan.Zero);
         await AddLogsAsync([
@@ -97,7 +97,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
             UserLog(otherUserId, at + TimeSpan.FromMinutes(1), action: "BY_OTHER"),
         ]);
 
-        var page = await owner.GetJsonAsync($"/api/audit-logs?from=2030-02-01&to=2030-02-01&userId={ownerId}");
+        var page = await reader.GetJsonAsync($"/api/audit-logs?from=2030-02-01&to=2030-02-01&userId={ownerId}");
 
         var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
         Assert.Equal(["BY_OWNER"], actions);
@@ -117,7 +117,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [InlineData("search=%20.%20", "LOCK_USER,UPDATE_FUND,CREATE_PRODUCT")]
     public async Task SearchMatchesActionsPeopleAndShownValues(string query, string expectedActions)
     {
-        var (owner, ownerId) = await SignInOwnerAsync();
+        var (reader, ownerId) = await SignInReaderAsync();
         var lockedUserId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
         await _auth.QueryAsync(dbContext => dbContext.Set<User>()
             .Where(user => user.Id == lockedUserId)
@@ -131,17 +131,17 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
             AuditLog.Create(ActorType.User, ownerId, "LOCK_USER", "users", lockedUserId, null, null, at + TimeSpan.FromMinutes(2)),
         ]);
 
-        var page = await owner.GetJsonAsync($"/api/audit-logs?from=2031-04-01&to=2031-04-01&userId={ownerId}&{query}");
+        var page = await reader.GetJsonAsync($"/api/audit-logs?from=2031-04-01&to=2031-04-01&userId={ownerId}&{query}");
 
         var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
         Assert.Equal(expectedActions, string.Join(',', actions));
     }
 
-    // Chủ tiệm không thấy việc quản lý khu làm, không thấy dòng về tài khoản ngoài tiệm
+    // Nhật ký ở M20 không lẫn việc quản lý khu làm và dòng về tài khoản ngoài tiệm
     [Fact]
-    public async Task OwnerDoesNotSeeLogsOfAccountsOutsideTheShop()
+    public async Task ShopLogLeavesOutAccountsOutsideTheShop()
     {
-        var (owner, ownerId) = await SignInOwnerAsync();
+        var (reader, ownerId) = await SignInReaderAsync();
         var managerName = await _auth.CreateUserAsync();
         await _auth.SetRoleAsync(managerName, UserRole.PropertyManager);
         var managerId = await _auth.FindUserIdAsync(managerName);
@@ -152,7 +152,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
             AuditLog.Create(ActorType.User, ownerId, "ABOUT_MANAGER", "users", managerId, null, null, at + TimeSpan.FromMinutes(2)),
         ]);
 
-        var page = await owner.GetJsonAsync("/api/audit-logs?from=2030-03-01&to=2030-03-01");
+        var page = await reader.GetJsonAsync("/api/audit-logs?from=2030-03-01&to=2030-03-01");
 
         var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
         Assert.Equal(["BY_OWNER"], actions);
@@ -164,9 +164,9 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [InlineData("to=9999-12-31")]
     public async Task ExtremeDatesMeanNoBound(string query)
     {
-        var (owner, _) = await SignInOwnerAsync();
+        var (reader, _) = await SignInReaderAsync();
 
-        var response = await owner.GetAsync($"/api/audit-logs?{query}");
+        var response = await reader.GetAsync($"/api/audit-logs?{query}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -174,24 +174,26 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
     [Fact]
     public async Task StartDateAfterEndDateIsRejected()
     {
-        var (owner, _) = await SignInOwnerAsync();
+        var (reader, _) = await SignInReaderAsync();
 
-        var response = await owner.GetAsync("/api/audit-logs?from=2026-12-06&to=2026-12-05");
+        var response = await reader.GetAsync("/api/audit-logs?from=2026-12-06&to=2026-12-05");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("INVALID_DATE_RANGE", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // Thu ngân không xem được nhật ký
-    [Fact]
-    public async Task CashierCannotReadTheAuditLog()
+    // Bảng 2.2 (1.46): chủ tiệm cũng không xem được nhật ký
+    [Theory]
+    [InlineData(UserRole.Owner)]
+    [InlineData(UserRole.Cashier)]
+    public async Task OnlySuperAdminReadsTheAuditLog(UserRole role)
     {
-        var cashierName = await _auth.CreateUserAsync();
-        await _auth.MakeCashierAsync(cashierName);
-        using var cashier = new ApiTestClient(_app);
-        await cashier.LoginAsync(cashierName);
+        var username = await _auth.CreateUserAsync();
+        await _auth.SetRoleAsync(username, role);
+        using var client = new ApiTestClient(_app);
+        await client.LoginAsync(username);
 
-        var response = await cashier.GetAsync("/api/audit-logs");
+        var response = await client.GetAsync("/api/audit-logs");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -212,11 +214,27 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
             return dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
 
-    private async Task<(ApiTestClient Client, long UserId)> SignInOwnerAsync()
+    /// <summary>Một chủ tiệm mới đã đăng nhập, và cấp cao nhất để đọc nhật ký. Mỗi cơ sở dữ liệu chỉ có một cấp cao nhất.</summary>
+    private async Task<(ApiTestClient Reader, long OwnerId)> SignInReaderAsync()
     {
-        var username = await _auth.CreateUserAsync();
-        var client = new ApiTestClient(_app);
-        await client.LoginAsync(username);
-        return (client, await _auth.FindUserIdAsync(username));
+        var ownerName = await _auth.CreateUserAsync();
+        using (var owner = new ApiTestClient(_app))
+        {
+            await owner.LoginAsync(ownerName);
+        }
+
+        var readerName = await _auth.QueryAsync(dbContext => dbContext.Set<User>()
+            .Where(user => user.Role == UserRole.SuperAdmin)
+            .Select(user => user.Username)
+            .SingleOrDefaultAsync(TestContext.Current.CancellationToken));
+        if (readerName is null)
+        {
+            readerName = await _auth.CreateUserAsync();
+            await _auth.SetRoleAsync(readerName, UserRole.SuperAdmin);
+        }
+
+        var reader = new ApiTestClient(_app);
+        await reader.LoginAsync(readerName);
+        return (reader, await _auth.FindUserIdAsync(ownerName));
     }
 }

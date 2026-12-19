@@ -9,9 +9,21 @@ afterEach(() => {
 
 // M20: 5 mục; Hình thức thanh toán, Tài khoản và quỹ có ở giai đoạn 2 (13.1)
 describe('SettingsLayout', () => {
-  it('chủ tiệm thấy đủ 5 mục chia ba nhóm (M20, sửa ở 1.40)', () => {
+  // Bảng 2.2 (1.46): nhật ký chỉ cấp cao nhất xem
+  it('chủ tiệm không thấy mục Nhật ký, gõ thẳng đường dẫn cũng không vào được', () => {
+    const fetchMock = fakeApi({})
+    renderApp('OWNER', '/settings/audit-logs')
+
+    expect(screen.getByRole('heading', { name: 'Không có quyền' })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('navigation', { name: 'Mục cài đặt' })).queryByText('Nhật ký'),
+    ).not.toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('cấp cao nhất thấy đủ 5 mục (M20, sửa ở 1.40)', () => {
     fakeApi({})
-    renderApp('OWNER', '/settings')
+    renderApp('SUPER_ADMIN', '/settings')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Cài đặt' })).toBeInTheDocument()
     const sections = within(screen.getByRole('navigation', { name: 'Mục cài đặt' }))

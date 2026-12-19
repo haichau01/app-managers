@@ -4,12 +4,12 @@ using AppManagers.Shared.Records;
 
 namespace AppManagers.Host.Records;
 
-/// <summary>Xem nhật ký (F36, M20): chỉ chủ tiệm, chỉ đọc (bảng 2.2).</summary>
+/// <summary>Xem nhật ký (F36, M20): chỉ cấp cao nhất, chỉ đọc (bảng 2.2, sửa ở 1.46).</summary>
 internal static class AuditLogEndpoints
 {
     public static IEndpointRouteBuilder MapAuditLogEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/api/audit-logs", ListAsync).RequireAuthorization(AuthorizationPolicies.Owner);
+        endpoints.MapGet("/api/audit-logs", ListAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
         return endpoints;
     }
 

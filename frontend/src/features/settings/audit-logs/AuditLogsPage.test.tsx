@@ -129,7 +129,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([roleChange, phoneAdded], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     const [roleCard, phoneCard] = await screen.findAllByRole('article')
     if (!roleCard || !phoneCard) {
@@ -148,7 +148,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([categoryMovedAndHidden], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     const card = await screen.findByRole('article')
     expect(card).toHaveTextContent('Sửa danh mục · Nguyễn Thị Lan')
@@ -161,7 +161,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([productRepriced], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     const card = await screen.findByRole('article')
     expect(card).toHaveTextContent('Sửa hàng hoá · Nguyễn Thị Lan')
@@ -196,7 +196,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([stockPurchase], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     const card = await screen.findByRole('article')
     expect(card).toHaveTextContent('Tạo phiếu kho · Nguyễn Thị Lan')
@@ -212,7 +212,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page(loginThenLocked, null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     const [locked, login] = await screen.findAllByRole('article')
     expect(locked).toHaveTextContent('Khoá tạm vì sai mật khẩu 5 lần · Hệ thống')
@@ -227,7 +227,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([adminReset], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     expect(await screen.findByRole('article')).toHaveTextContent(
       'Đặt lại mật khẩu · Quản trị máy chủ',
@@ -240,7 +240,7 @@ describe('AuditLogsPage', () => {
       'GET /api/audit-logs': page([roleChange, phoneAdded], 51),
       'GET /api/audit-logs?before=51': page([adminReset], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Xem thêm' }))
 
@@ -258,7 +258,7 @@ describe('AuditLogsPage', () => {
       'GET /api/audit-logs': page([roleChange], null),
       'GET /api/audit-logs?from=2026-12-05&to=2026-12-05&userId=7': page([], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
     await screen.findByRole('article')
     await screen.findByRole('option', { name: 'Trần Bình' })
 
@@ -280,7 +280,7 @@ describe('AuditLogsPage', () => {
         null,
       ),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
     await screen.findByRole('article')
 
     fireEvent.change(screen.getByRole('searchbox', { name: /Tìm việc/ }), {
@@ -297,7 +297,7 @@ describe('AuditLogsPage', () => {
       'GET /api/users': () => jsonResponse(200, users),
       'GET /api/audit-logs': page([roleChange], null),
     })
-    renderApp('OWNER', '/settings/audit-logs')
+    renderApp('SUPER_ADMIN', '/settings/audit-logs')
     await screen.findByRole('article')
     const callsBefore = fetchMock.mock.calls.length
 

@@ -4,7 +4,7 @@ using Rental.Application.Access;
 
 namespace Rental.Application.Records;
 
-/// <summary>Xem nhật ký phòng trọ: của một khu (PM15), hoặc mọi khu cho cấp cao nhất (PM14).</summary>
+/// <summary>Xem nhật ký phòng trọ: của một khu (PM15) hoặc mọi khu (PM14). Chỉ cấp cao nhất, chặn ở endpoint (bảng 17.2).</summary>
 public sealed class RentalAuditLogService(IRentalAuditLogQueries queries, RentalAccess access)
 {
     public async Task<RentalAuditLogPage> ListOfPropertyAsync(long propertyId, AuditLogFilter filter, CancellationToken cancellationToken)
