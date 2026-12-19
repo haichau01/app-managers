@@ -858,7 +858,7 @@ select.text-input {
   }
 }
 
-/* Hàng lọc: danh mục (.filter-row-main) và lọc phụ (.filter-row-side). Điện thoại mỗi nhóm một hàng */
+/* Hàng lọc: ô tìm, danh mục (.filter-row-main) và lọc phụ (.filter-row-side). Điện thoại mỗi nhóm một hàng */
 .filter-row,
 .filter-row-main {
   display: flex;
@@ -867,22 +867,24 @@ select.text-input {
   min-width: 0;
 }
 
-/* Máy tính: lọc phụ cùng hàng danh mục, bên phải, thẳng chữ với dòng danh mục đầu; vạch ngăn như phần tài khoản trên menu ngang */
+/* Máy tính: cả ba cùng một hàng, ô tìm chiếm phần còn lại */
 @media (min-width: 1200px) {
   .filter-row {
     flex-direction: row;
-    align-items: baseline;
+    align-items: center;
+  }
+
+  .filter-row > .search-field {
+    flex: 1;
   }
 
   .filter-row-main {
-    flex: 1;
+    flex: 0 0 16rem;
   }
 
   .filter-row-side {
     flex-wrap: nowrap;
     flex-shrink: 0;
-    padding-left: 1rem;
-    border-left: 1px solid var(--color-border);
   }
 }
 
@@ -1121,11 +1123,9 @@ select.text-input {
   margin-bottom: 0;
 }
 
-/* Lọc phụ dạng khung chia ô cạnh hàng danh mục (M11): khung tự có viền nên không cần vạch ngăn */
+/* Lọc phụ dạng khung chia ô cùng hàng ô tìm và danh mục (M11) */
 @media (min-width: 1200px) {
   .filter-segments.filter-row-side {
     flex: 0 0 15rem;
-    padding: 3px;
-    border: 1px solid var(--color-border);
   }
 }

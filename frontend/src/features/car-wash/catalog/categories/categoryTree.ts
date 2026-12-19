@@ -44,6 +44,11 @@ export function toCategoryRows(categories: readonly CategorySummary[]): Category
   })
 }
 
+/** Tên trong ô chọn: con ghi kèm tên cha để phân biệt con trùng tên. */
+export function categoryPathLabel({ category, parent }: CategoryRow): string {
+  return parent === null ? category.name : `${parent.name} › ${category.name}`
+}
+
 /** Tìm theo tên, gõ không dấu cũng được. Giữ cả cây: cha khớp thì hiện các con, con khớp thì hiện kèm cha. */
 export function searchCategoryRows(rows: readonly CategoryRow[], search: string): CategoryRow[] {
   const text = toUnaccentedLowercase(search)

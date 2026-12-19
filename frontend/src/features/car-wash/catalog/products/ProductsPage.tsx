@@ -9,7 +9,7 @@ import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { useRowsThatFitScreen } from '../../../../shared/useRowsThatFitScreen'
 import type { CategorySummary } from '../categories/categoriesApi'
-import { CategoryTabs } from '../categories/CategoryTabs'
+import { CategoryFilter } from '../categories/CategoryFilter'
 import { categoryIdParam, categorySearchParam, filterProducts } from './productFilters'
 import type { ProductStatus, ProductSummary } from './productsApi'
 import { productStatuses, productStatusLabel } from './productLabels'
@@ -78,25 +78,25 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
 
   return (
     <>
-      {/* Kính lúp thay nhãn chữ cho gọn; trình đọc màn hình đọc aria-label */}
-      <div className="search-field">
-        <SearchIcon />
-        <input
-          className="text-input"
-          type="search"
-          aria-label="Tìm hàng hoá"
-          value={search}
-          placeholder="Tên hoặc mã, gõ không dấu cũng được"
-          autoComplete="off"
-          onChange={(event) => {
-            setSearch(event.target.value)
-            changeFilter(pageSearchParam, null)
-          }}
-        />
-      </div>
       <div className="filter-row">
+        {/* Kính lúp thay nhãn chữ cho gọn; trình đọc màn hình đọc aria-label */}
+        <div className="search-field">
+          <SearchIcon />
+          <input
+            className="text-input"
+            type="search"
+            aria-label="Tìm hàng hoá"
+            value={search}
+            placeholder="Tên hoặc mã, gõ không dấu cũng được"
+            autoComplete="off"
+            onChange={(event) => {
+              setSearch(event.target.value)
+              changeFilter(pageSearchParam, null)
+            }}
+          />
+        </div>
         <div className="filter-row-main">
-          <CategoryTabs
+          <CategoryFilter
             categories={catalog.categories}
             selectedId={categoryId}
             onSelect={(selectedId) => {

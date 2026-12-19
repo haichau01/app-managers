@@ -1,15 +1,45 @@
 import { scrollHorizontallyWithWheel } from '../../../../shared/scrollHorizontallyWithWheel'
+import { useIsDesktop } from '../../../../shared/useIsDesktop'
 import type { CategorySummary } from './categoriesApi'
-import { toCategoryRows } from './categoryTree'
+import { categoryPathLabel, toCategoryRows } from './categoryTree'
 
-interface CategoryTabsProps {
+interface CategoryFilterProps {
   categories: readonly CategorySummary[]
   selectedId: number | null
   onSelect: (categoryId: number | null) => void
 }
 
+/** Lọc theo danh mục: máy tính là một ô chọn cho gọn, điện thoại là hàng nút vuốt ngang. */
+export function CategoryFilter(props: CategoryFilterProps) {
+  return useIsDesktop() ? <CategorySelect {...props} /> : <CategoryTabs {...props} />
+}
+
+// Giá trị của lựa chọn "Tất cả danh mục"; select chỉ giữ chuỗi
+const allCategoriesValue = ''
+
+function CategorySelect({ categories, selectedId, onSelect }: CategoryFilterProps) {
+  return (
+    <select
+      className="text-input"
+      aria-label="Danh mục"
+      value={selectedId === null ? allCategoriesValue : String(selectedId)}
+      onChange={(event) => {
+        const selected = event.target.value
+        onSelect(selected === allCategoriesValue ? null : Number(selected))
+      }}
+    >
+      <option value={allCategoriesValue}>Tất cả danh mục</option>
+      {toCategoryRows(categories).map((row) => (
+        <option key={row.category.id} value={String(row.category.id)}>
+          {categoryPathLabel(row)}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 /** Tab danh mục cấp 1; chọn danh mục có con thì hiện thêm hàng chọn danh mục con (F39). */
-export function CategoryTabs({ categories, selectedId, onSelect }: CategoryTabsProps) {
+function CategoryTabs({ categories, selectedId, onSelect }: CategoryFilterProps) {
   const ordered = toCategoryRows(categories).map((row) => row.category)
   const parents = ordered.filter((category) => category.parentId === null)
   const selected = categories.find((category) => category.id === selectedId)

@@ -8,7 +8,7 @@ import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useDebouncedValue } from '../../../shared/useDebouncedValue'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
-import { CategoryTabs } from '../catalog/categories/CategoryTabs'
+import { CategoryFilter } from '../catalog/categories/CategoryFilter'
 import { useCategories } from '../catalog/categories/useCategories'
 import { formatStockQuantity, isOutOfStock } from '../common/stockQuantity'
 import type { StockFilter, StockItem, StockListFilter } from './inventoryApi'
@@ -53,28 +53,28 @@ export function StockPage() {
       <p className="form-success" role="status">
         {notice}
       </p>
-      <div className="search-field">
-        <SearchIcon />
-        <label className="visually-hidden" htmlFor="stock-search">
-          Tìm hàng
-        </label>
-        <input
-          id="stock-search"
-          className="text-input"
-          type="search"
-          maxLength={maxSearchLength}
-          value={search}
-          placeholder="Tên hoặc mã, gõ không dấu cũng được"
-          autoComplete="off"
-          onChange={(event) => {
-            setSearch(event.target.value)
-          }}
-        />
-      </div>
       <div className="filter-row">
+        <div className="search-field">
+          <SearchIcon />
+          <label className="visually-hidden" htmlFor="stock-search">
+            Tìm hàng
+          </label>
+          <input
+            id="stock-search"
+            className="text-input"
+            type="search"
+            maxLength={maxSearchLength}
+            value={search}
+            placeholder="Tên hoặc mã, gõ không dấu cũng được"
+            autoComplete="off"
+            onChange={(event) => {
+              setSearch(event.target.value)
+            }}
+          />
+        </div>
         <div className="filter-row-main">
           {categoriesQuery.data && (
-            <CategoryTabs
+            <CategoryFilter
               categories={categoriesQuery.data}
               selectedId={categoryId}
               onSelect={setCategoryId}

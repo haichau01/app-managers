@@ -8,6 +8,7 @@ import {
   sentBody,
 } from '../../../../test/fakeApi'
 import { renderApp } from '../../../../test/renderApp'
+import { showOnDesktop } from '../../../../test/showOnDesktop'
 import type { CategorySummary } from '../categories/categoriesApi'
 import type { ProductSummary } from './productsApi'
 
@@ -114,6 +115,7 @@ function productNames(): (string | null | undefined)[] {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -213,6 +215,20 @@ describe('danh sách hàng hoá', () => {
     )
 
     expect(productNames()).toEqual(['Tay ga'])
+  })
+
+  it('máy tính: lọc danh mục bằng ô chọn, có cả danh mục con', async () => {
+    showOnDesktop()
+    catalogApi()
+    renderApp('OWNER', '/products')
+
+    const categorySelect = await screen.findByRole('combobox', { name: 'Danh mục' })
+    fireEvent.change(categorySelect, { target: { value: '11' } })
+    expect(screen.getByRole('option', { name: 'Rửa xe › Xe máy' })).toHaveProperty('selected', true)
+    expect(productNames()).toEqual(['Tay ga'])
+
+    fireEvent.change(categorySelect, { target: { value: '' } })
+    expect(productNames()).toContain('Trọn gói 7')
   })
 
   it('tìm không dấu và lọc Ngừng bán', async () => {

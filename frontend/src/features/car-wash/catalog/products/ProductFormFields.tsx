@@ -5,7 +5,7 @@ import { RequiredField } from '../../../../shared/form/RequiredField'
 import { formatMoney } from '../../../../shared/format/money'
 import { MoneyInput } from '../../../../shared/form/MoneyInput'
 import type { CategorySummary } from '../categories/categoriesApi'
-import { toCategoryRows } from '../categories/categoryTree'
+import { categoryPathLabel, toCategoryRows } from '../categories/categoryTree'
 import {
   maxNameLength,
   maxUnitLength,
@@ -209,14 +209,8 @@ interface CategoryFieldProps {
 // Giá trị của lựa chọn "chưa chọn"; select chỉ giữ chuỗi
 const noCategoryValue = ''
 
-/** Danh mục cha hoặc con đều đặt hàng hoá được (F39); con ghi kèm tên cha để phân biệt con trùng tên. */
+/** Danh mục cha hoặc con đều đặt hàng hoá được (F39). */
 function CategoryField({ id, categories, value, error, inputRef, onChange }: CategoryFieldProps) {
-  const nameById = new Map(categories.map((category) => [category.id, category.name]))
-  const labelOf = (category: CategorySummary) =>
-    category.parentId === null
-      ? category.name
-      : `${nameById.get(category.parentId) ?? ''} › ${category.name}`
-
   return (
     <RequiredField id={id} label="Danh mục" error={error}>
       {(describedBy) => (
@@ -234,9 +228,9 @@ function CategoryField({ id, categories, value, error, inputRef, onChange }: Cat
           }}
         >
           <option value={noCategoryValue}>Chọn danh mục</option>
-          {toCategoryRows(categories).map(({ category }) => (
-            <option key={category.id} value={String(category.id)}>
-              {labelOf(category)}
+          {toCategoryRows(categories).map((row) => (
+            <option key={row.category.id} value={String(row.category.id)}>
+              {categoryPathLabel(row)}
             </option>
           ))}
         </select>
