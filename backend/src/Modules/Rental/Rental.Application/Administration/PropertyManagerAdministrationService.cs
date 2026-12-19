@@ -110,8 +110,8 @@ public sealed class PropertyManagerAdministrationService(
             cancellationToken);
 
     /// <summary>
-    /// Giao khu cho chủ tiệm, hoặc đổi khu đã giao (D21). Không đăng xuất: máy đó có thể đang bán rửa xe,
-    /// và quyền phòng trọ được tra lại ở mỗi yêu cầu (D23).
+    /// Giao khu cho chủ tiệm, hoặc đổi khu đã giao. Không đăng xuất: máy đó có thể đang bán rửa xe,
+    /// và quyền phòng trọ được tra lại ở mỗi yêu cầu.
     /// </summary>
     public Task AssignOwnerAsync(long userId, long propertyId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
@@ -140,7 +140,7 @@ public sealed class PropertyManagerAdministrationService(
             cancellationToken);
 
     /// <summary>
-    /// Bỏ giao khu của chủ tiệm: mất quyền phòng trọ từ yêu cầu kế tiếp, không đăng xuất (D23). Người đã bị hạ thành thu ngân
+    /// Bỏ giao khu của chủ tiệm: mất quyền phòng trọ từ yêu cầu kế tiếp, không đăng xuất. Người đã bị hạ thành thu ngân
     /// cũng bỏ giao được. Tài khoản quản lý khu luôn có khu, nên chỉ khoá hoặc đổi khu.
     /// </summary>
     public Task UnassignOwnerAsync(long userId, CancellationToken cancellationToken) =>

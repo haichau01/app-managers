@@ -11,7 +11,7 @@ internal static class ReverseProxySetup
 
     public static IServiceCollection AddReverseProxySupport(this IServiceCollection services, IConfiguration configuration)
     {
-        // Cấu hình sai thì app không khởi động, thay vì lỗi lúc đang bán (mục 4 thiết kế source base)
+        // Cấu hình sai thì app không khởi động, thay vì lỗi lúc đang bán
         services.AddOptions<ReverseProxyOptions>()
             .Bind(configuration.GetSection(ReverseProxyOptions.SectionName))
             .Validate(options => options.HasOnlyValidAddresses(), InvalidAddressMessage)

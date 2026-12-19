@@ -13,7 +13,7 @@ namespace CarWash.Infrastructure.Queries;
 
 internal sealed class CustomerQueries(AppDbContext dbContext) : ICustomerQueries
 {
-    // Q2 rà giai đoạn 2: như M08, mỗi lần 50 khách, nút Xem thêm
+    // Như M08, mỗi lần 50 khách, nút Xem thêm
 
     public async Task<CustomerListPage> ListAsync(
         BusinessLine businessLine,

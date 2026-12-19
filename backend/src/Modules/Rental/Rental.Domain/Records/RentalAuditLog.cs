@@ -1,7 +1,7 @@
 namespace Rental.Domain.Records;
 
 /// <summary>
-/// Nhật ký phòng trọ, bảng riêng để chủ tiệm rửa xe không đọc được (D20). Chỉ thêm, không sửa, không xoá.
+/// Nhật ký phòng trọ, bảng riêng để chủ tiệm rửa xe không đọc được. Chỉ thêm, không sửa, không xoá.
 /// Mọi dòng thuộc đúng một khu, để quản lý khu chỉ thấy khu của mình.
 /// </summary>
 public sealed class RentalAuditLog

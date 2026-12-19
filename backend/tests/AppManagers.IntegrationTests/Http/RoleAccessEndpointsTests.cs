@@ -28,7 +28,7 @@ public sealed partial class RoleAccessEndpointsTests : IClassFixture<MigratedDat
         _app = new AppFactory().WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:App", database.AppConnectionString));
     }
 
-    // Kế hoạch phòng trọ L4: duyệt mọi endpoint, nên endpoint thêm sau cũng được thử
+    // Duyệt mọi endpoint, nên endpoint thêm sau cũng được thử
     [Fact]
     public async Task PropertyManagerIsForbiddenEverywhereInCarWash()
     {

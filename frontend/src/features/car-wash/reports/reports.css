@@ -437,7 +437,7 @@ a.report-row-name:focus-visible::after {
   }
 }
 
-/* Máy tính bấm bằng chuột, cả dòng đã bấm được: dòng thấp hơn để thấy nhiều dòng một màn (B4).
+/* Máy tính bấm bằng chuột, cả dòng đã bấm được: dòng thấp hơn để thấy nhiều dòng một màn.
    Đặt sau luật gốc của .report-sort để không bị đè */
 @media (min-width: 1200px) {
   .report-table tbody a,

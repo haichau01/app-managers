@@ -124,7 +124,7 @@ public sealed class DebtCollectionEndpointsTests : IClassFixture<MigratedDatabas
         }
     }
 
-    // 6.5 quy tắc 3, mục 5 thiết kế source base: phiếu thu nợ của hoá đơn cũ bị huỷ đúng lúc đang thu nợ thì không được bỏ
+    // 6.5 quy tắc 3: phiếu thu nợ của hoá đơn cũ bị huỷ đúng lúc đang thu nợ thì không được bỏ
     // qua hoá đơn cũ đó; máy chủ báo số nợ đã đổi để M22 tải lại
     [Fact]
     public async Task DebtReopenedWhileCollectingIsNotSkipped()

@@ -25,7 +25,7 @@ export function SyncPage() {
 
   return (
     <div className="sync-page">
-      {/* Mở từ Đơn hàng (nút Chờ đồng bộ): có đường quay lại như các trang khác (C19) */}
+      {/* Mở từ Đơn hàng (nút Chờ đồng bộ): có đường quay lại như các trang khác */}
       <PageHeader title="Chờ đồng bộ" back={{ to: ordersPath, label: 'Đơn hàng' }} />
       {isOwner && (
         <div className="page-tabs" role="group" aria-label="Loại đơn chờ">

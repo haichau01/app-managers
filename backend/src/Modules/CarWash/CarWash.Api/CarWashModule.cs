@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CarWash.Api;
 
-/// <summary>Use case của CarWash; Host gọi một lần ở Program.cs (mục 4 thiết kế source base).</summary>
+/// <summary>Use case của CarWash; Host gọi một lần ở Program.cs.</summary>
 public static class CarWashModule
 {
     public static IServiceCollection AddCarWashModule(this IServiceCollection services)

@@ -111,7 +111,7 @@ describe('khách hàng', () => {
     expect(screen.queryByRole('button', { name: 'Ngừng dùng' })).not.toBeInTheDocument()
   })
 
-  // Ngừng dùng là việc nguy hiểm: hỏi lại trước khi gửi (8.3, C17)
+  // Ngừng dùng là việc nguy hiểm: hỏi lại trước khi gửi (8.3)
   it('Ngừng dùng hỏi lại, đồng ý mới gửi', async () => {
     const fetchMock = fakeApi({
       'GET /api/car-wash/customers/5': () => jsonResponse(200, detailOf(lan)),

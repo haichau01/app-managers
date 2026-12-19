@@ -90,7 +90,7 @@ public sealed class RentalCashbookEndpointsTests(MigratedDatabaseFixture databas
         Assert.Equal(10_000, await BalanceAsync(superAdmin, other, other.CashFundId));
     }
 
-    // D25: mỗi khu một phiếu theo mã khu đó; khu nhận không biết tiền từ khu nào; huỷ một đầu là huỷ cả hai; bảo trì không chặn
+    // Mỗi khu một phiếu theo mã khu đó; khu nhận không biết tiền từ khu nào; huỷ một đầu là huỷ cả hai; bảo trì không chặn
     [Fact]
     public async Task SuperAdminTransfersBetweenPropertiesAndCancelsBothSides()
     {

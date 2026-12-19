@@ -26,7 +26,7 @@ async function restrictedImportCount(filePath: string, importPath: string): Prom
   )
 }
 
-describe('ranh giới import (mục 8 thiết kế source base)', () => {
+describe('ranh giới import', () => {
   it.each([
     ['src/shared/api/example.ts', '../../app/routes', 'shared import app'],
     ['src/shared/api/example.ts', '../../features/auth/userRole', 'shared import features'],

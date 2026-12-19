@@ -138,7 +138,7 @@ public sealed class TestDataResetTests : IClassFixture<MigratedDatabaseFixture>,
         await LogOutAsync(ownerAgain);
     }
 
-    // L1: hai bảng funds, fund_entries trùng tên khác schema. Module này xoá dữ liệu thử thì module kia còn nguyên
+    // Hai bảng funds, fund_entries trùng tên khác schema. Module này xoá dữ liệu thử thì module kia còn nguyên
     [Theory]
     [InlineData("rental", "rental")]
     [InlineData("car-wash", "public")]

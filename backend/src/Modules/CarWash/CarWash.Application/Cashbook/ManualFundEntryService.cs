@@ -84,7 +84,7 @@ public sealed class ManualFundEntryService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                // Mã và loại phiếu không đổi nên đọc trước khi khoá được; khoá xong mới đọc trạng thái (mục 5 thiết kế source base)
+                // Mã và loại phiếu không đổi nên đọc trước khi khoá được; khoá xong mới đọc trạng thái
                 var ids = await fundEntries.ListDocumentEntryIdsAsync(fundEntryId, transactionToken);
                 if (ids.Count == 0)
                 {
@@ -117,7 +117,7 @@ public sealed class ManualFundEntryService(
         _ => FundEntry.TransferCodePrefix,
     };
 
-    // Chuẩn hoá như lúc ghi; giờ chỉ so khi app gửi giờ, vì thiếu thì máy chủ tự lấy (mục 5 thiết kế source base)
+    // Chuẩn hoá như lúc ghi; giờ chỉ so khi app gửi giờ, vì thiếu thì máy chủ tự lấy
     private static EntryContent SentContent(FundEntryKind kind, ManualFundEntryInput input, Fund fund, Fund? toFund)
     {
         var description = toFund is null

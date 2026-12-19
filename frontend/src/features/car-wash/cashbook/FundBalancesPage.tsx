@@ -131,7 +131,7 @@ interface FundGroupProps {
 
 /**
  * Một nhóm (Tổng quỹ, Tiền mặt, Ngân hàng): dòng tổng của nhóm rồi từng quỹ trong nhóm.
- * Nhóm chỉ có một quỹ thì bốn số của nhóm trùng của quỹ: chỉ giữ tên nhóm (C11 rà soát giao diện).
+ * Nhóm chỉ có một quỹ thì bốn số của nhóm trùng của quỹ: chỉ giữ tên nhóm.
  */
 function FundGroup({ title, balance, rows = [] }: FundGroupProps) {
   const hasOwnTotals = rows.length !== 1

@@ -1,8 +1,8 @@
 namespace AppManagers.Shared.Common;
 
 /// <summary>
-/// Chống ghi trùng cho phiếu của mọi module: thu nợ, phiếu kho, phiếu quỹ của rửa xe, phiếu của phòng trọ
-/// (mục 5 thiết kế source base, bảng "Chống trùng"). Use case khoá mã rồi tìm phiếu đã ghi: nội dung giống hệt thì trả kết quả cũ (NT19), khác thì từ chối kèm phiếu đã ghi (N31, trường hợp 42).
+/// Chống ghi trùng cho phiếu của mọi module: thu nợ, phiếu kho, phiếu quỹ của rửa xe, phiếu của phòng trọ.
+/// Use case khoá mã rồi tìm phiếu đã ghi: nội dung giống hệt thì trả kết quả cũ (NT19), khác thì từ chối kèm phiếu đã ghi (N31, trường hợp 42).
 /// </summary>
 public static class IdempotencyCheck
 {

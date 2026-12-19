@@ -1,5 +1,5 @@
 # Ký hiệu cấm dùng trong mọi project backend (lỗi RS0030): double, float và mọi cách làm tròn decimal.
-# Vì sao: mục 16.2 tài liệu thiết kế và mục 4.1 thiết kế source base.
+# Vì sao: mục 16.2 tài liệu thiết kế.
 # Muốn làm tròn thì gọi MoneyRounding. Chỉ file đó được tắt RS0030, kèm lý do.
 
 T:System.Double;Tiền dùng long, số lượng và phần trăm dùng decimal (mục 16.2)
@@ -33,10 +33,10 @@ M:System.Math.Floor(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
 M:System.Math.Ceiling(System.Decimal);Làm tròn qua MoneyRounding (mục 16.2)
 
 # Tên bảng không kèm schema: phòng trọ có bảng trùng tên rửa xe (rental.funds), câu SQL dùng nó có thể xoá nhầm bảng.
-# Dùng DatabaseTables.QualifiedName; chỉ DatabaseTables được tắt RS0030 (kế hoạch module phòng trọ, L1)
-M:Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetTableName(Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType);Dùng DatabaseTables.QualifiedName (L1)
-M:Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchemaQualifiedTableName(Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType);Bảng không schema ra tên trần; dùng DatabaseTables.QualifiedName (L1)
+# Dùng DatabaseTables.QualifiedName; chỉ DatabaseTables được tắt RS0030
+M:Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetTableName(Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType);Dùng DatabaseTables.QualifiedName
+M:Microsoft.EntityFrameworkCore.RelationalEntityTypeExtensions.GetSchemaQualifiedTableName(Microsoft.EntityFrameworkCore.Metadata.IReadOnlyEntityType);Bảng không schema ra tên trần; dùng DatabaseTables.QualifiedName
 
 # Hỏi vai trò rải rác thì thêm vai trò mới dễ sót chỗ (cấp cao nhất bị coi là thu ngân).
-# Dùng hàm chung của module, như CarWashAccess.IsManager; chỉ file đó được tắt RS0030 (kế hoạch module phòng trọ, L5)
-M:System.Security.Claims.ClaimsPrincipal.IsInRole(System.String);Dùng hàm chung của module, như CarWashAccess.IsManager (L5)
+# Dùng hàm chung của module, như CarWashAccess.IsManager; chỉ file đó được tắt RS0030
+M:System.Security.Claims.ClaimsPrincipal.IsInRole(System.String);Dùng hàm chung của module, như CarWashAccess.IsManager

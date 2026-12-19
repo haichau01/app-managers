@@ -3,7 +3,7 @@ import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
 import { categoryQuery } from './reportsPaths'
 
 /**
- * Số đã bán của một dòng báo cáo. Số lượng là số lẻ dạng chuỗi (K5). `hasMissingCost`: hàng theo dõi kho bán khi giá vốn
+ * Số đã bán của một dòng báo cáo. Số lượng là số lẻ dạng chuỗi. `hasMissingCost`: hàng theo dõi kho bán khi giá vốn
  * bằng 0, ghi "Chưa có giá vốn" (6.6 quy tắc 3).
  */
 export interface SoldFigures {

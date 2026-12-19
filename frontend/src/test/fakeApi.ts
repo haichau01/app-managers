@@ -7,7 +7,7 @@ export function jsonResponse(status: number, body: unknown): Response {
   })
 }
 
-/** ProblemDetails có `code` như máy chủ trả (mục 6 thiết kế source base). */
+/** ProblemDetails có `code` như máy chủ trả. */
 export function problemResponse(status: number, code: string): Response {
   return jsonResponse(status, { status, code })
 }

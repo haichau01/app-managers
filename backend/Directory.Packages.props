@@ -9,8 +9,8 @@
 
   <ItemGroup Label="Analyzer">
     <!--
-      MIT, của Microsoft. Cấm double, float và hàm làm tròn trực tiếp theo BannedSymbols.txt
-      (mục 4.1 thiết kế source base). Gắn vào mọi project, chỉ chạy lúc build.
+      MIT, của Microsoft. Cấm double, float và hàm làm tròn trực tiếp theo BannedSymbols.txt.
+      Gắn vào mọi project, chỉ chạy lúc build.
     -->
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
@@ -32,7 +32,7 @@
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <!--
       Apache-2.0, bản 0.13.5 ra 26/10/2026. Đọc mã đã build để kiểm tra chiều phụ thuộc
-      mà build không chặn được (mục 1 thiết kế source base). Chỉ dùng gói lõi,
+      mà build không chặn được. Chỉ dùng gói lõi,
       không dùng gói nối xUnit để không bị ràng phiên bản xUnit.
     -->
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
@@ -52,7 +52,7 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <!--
       MIT, của Microsoft. Khai thẳng để mọi project cùng một bản EF Core: gói Npgsql chỉ đòi bản tối thiểu.
-      Gói Microsoft, EF Core, Npgsql ghim 10.0.x (mục 9 thiết kế source base).
+      Gói Microsoft, EF Core, Npgsql ghim 10.0.x.
     -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
     <!-- MIT, của Microsoft. Chỉ để lệnh dotnet ef tạo migration, không có trong bản chạy. -->

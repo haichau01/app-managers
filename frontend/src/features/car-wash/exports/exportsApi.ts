@@ -8,7 +8,7 @@ export interface ExportColumn {
   readonly type: ExportColumnType
 }
 
-/** Tiền là số; số lẻ là chuỗi như "5.5" (K5); thời điểm là chuỗi ISO; ô trống là null. */
+/** Tiền là số; số lẻ là chuỗi như "5.5"; thời điểm là chuỗi ISO; ô trống là null. */
 export type ExportCell = string | number | null
 
 export interface ExportTable {

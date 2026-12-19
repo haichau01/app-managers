@@ -23,7 +23,7 @@ public static class CustomerFilters
 }
 
 /// <summary>
-/// Khách theo tên, mỗi lần một trang như M08 (Q2 rà giai đoạn 2). <see cref="TotalDebt"/> là tổng nợ mọi khách, chỉ chủ tiệm
+/// Khách theo tên, mỗi lần một trang như M08. <see cref="TotalDebt"/> là tổng nợ mọi khách, chỉ chủ tiệm
 /// nhận (M21); thu ngân nhận trống.
 /// </summary>
 public sealed record CustomerListPage(IReadOnlyList<CustomerSummary> Items, int TotalCount, int Page, int PageSize, long? TotalDebt);

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppManagers.Infrastructure.Persistence;
 
 /// <summary>
-/// Lưu enum thành chuỗi CHỮ_HOA theo từ vựng (mục 7 thiết kế source base).
+/// Lưu enum thành chuỗi CHỮ_HOA theo từ vựng.
 /// Giá trị lạ trong cơ sở dữ liệu thì báo lỗi, không lặng lẽ thành giá trị mặc định.
 /// </summary>
 public sealed class UpperSnakeCaseEnumConverter<TEnum>() : ValueConverter<TEnum, string>(

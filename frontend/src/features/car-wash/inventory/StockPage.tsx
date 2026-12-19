@@ -132,7 +132,7 @@ function StockList({ filter }: { filter: StockListFilter }) {
       >
         {(items) => (
           <>
-            {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng (B3) */}
+            {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng */}
             <div className="list-columns-header inventory-columns" aria-hidden="true">
               <span>Hàng hoá</span>
               <span>Mã</span>
@@ -161,7 +161,7 @@ function StockList({ filter }: { filter: StockListFilter }) {
   )
 }
 
-/** Tên, mã, tồn, giá vốn, giá trị tồn; tên trước mã như M11 (A10); bấm mở lịch sử nhập xuất (M23). */
+/** Tên, mã, tồn, giá vốn, giá trị tồn; tên trước mã như M11; bấm mở lịch sử nhập xuất (M23). */
 function StockRow({ item }: { item: StockItem }) {
   const isNegative = item.stockQuantity.startsWith('-')
   return (

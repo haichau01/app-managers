@@ -10,7 +10,7 @@ using static AppManagers.IntegrationTests.Http.SalesTestClient;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Nợ của khách ở M21 (F43 phần xem; 6.5 quy tắc 1, 2), cảnh báo trùng số điện thoại, chia trang (Q1, Q2 rà giai đoạn 2) qua
+/// Nợ của khách ở M21 (F43 phần xem; 6.5 quy tắc 1, 2), cảnh báo trùng số điện thoại, chia trang qua
 /// HTTP với PostgreSQL thật. Mỗi test đặt tên khách riêng để tìm đúng khách của mình.
 /// </summary>
 public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
@@ -163,7 +163,7 @@ public sealed class CustomerDebtEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Equal([firstId], matches.EnumerateArray().Select(match => match.GetProperty("id").GetInt64()));
     }
 
-    // Q2 rà giai đoạn 2: mỗi lần 50 khách
+    // Mỗi lần 50 khách
     [Fact]
     public async Task ListIsSplitIntoPagesOfFifty()
     {

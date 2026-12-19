@@ -6,7 +6,7 @@ using Npgsql;
 namespace AppManagers.Infrastructure.Persistence;
 
 /// <summary>
-/// Transaction mức Read Committed (mặc định của PostgreSQL); use case khoá trước rồi mới nạp entity (mục 5 thiết kế source base).
+/// Transaction mức Read Committed (mặc định của PostgreSQL); use case khoá trước rồi mới nạp entity.
 /// Chỉ chạy lại khi deadlock; không bật EnableRetryOnFailure vì chạy lại lỗi khác có thể ghi hai lần.
 /// </summary>
 internal sealed partial class UnitOfWork(

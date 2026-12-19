@@ -63,7 +63,7 @@ export interface SettingsGroup {
 
 /**
  * Năm mục của M20, chia ba nhóm trên điện thoại (sửa ở 1.40). App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần
- * chung (settings); Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash (mục 8 thiết kế source base, 13.1).
+ * chung (settings); Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash (mục 13.1).
  */
 export const settingsGroups: readonly SettingsGroup[] = [
   {

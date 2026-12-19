@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace AppManagers.Host.Auth;
 
 /// <summary>
-/// Đọc cookie phiên, tra bảng user_sessions (mục 6 thiết kế source base). Không chuyển hướng tới trang đăng nhập:
+/// Đọc cookie phiên, tra bảng user_sessions. Không chuyển hướng tới trang đăng nhập:
 /// chưa đăng nhập trả 401, không có quyền trả 403, để React tự xử lý (bước 6).
 /// </summary>
 internal sealed class SessionAuthenticationHandler(

@@ -1,4 +1,4 @@
-/* M01: một cột trên điện thoại; máy tính khung ở giữa rộng khoảng 400 px; khối đăng nhập giữa màn (C1) */
+/* M01: một cột trên điện thoại; máy tính khung ở giữa rộng khoảng 400 px; khối đăng nhập giữa màn */
 .login-page {
   display: flex;
   flex-direction: column;

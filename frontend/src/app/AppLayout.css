@@ -133,7 +133,7 @@ html {
 }
 
 /* Biểu tượng trên, nhãn dưới chữ 12 px để vừa một dòng ở 360 px; chữ phóng 130% thì nhãn được xuống dòng,
-   không bị cắt (A2 rà soát giao diện) */
+   không bị cắt */
 .menu-icon {
   display: none;
 }

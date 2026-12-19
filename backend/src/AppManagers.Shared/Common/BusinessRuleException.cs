@@ -1,7 +1,7 @@
 namespace AppManagers.Shared.Common;
 
 /// <summary>
-/// Vi phạm quy tắc nghiệp vụ. Ném lỗi nghĩa là không lưu gì (mục 1 thiết kế source base, "Lỗi nghiệp vụ").
+/// Vi phạm quy tắc nghiệp vụ. Ném lỗi nghĩa là không lưu gì.
 /// Mã lỗi theo phần "Mã lỗi nghiệp vụ" của từ vựng. Dữ liệu kèm không chứa thông tin khách.
 /// </summary>
 public sealed class BusinessRuleException : Exception

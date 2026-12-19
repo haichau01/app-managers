@@ -81,7 +81,7 @@ internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider 
         return erasedRows;
     }
 
-    // Tên có schema: bảng rửa xe trùng tên (public.fund_entries) không bị xoá nhầm (L1)
+    // Tên có schema: bảng rửa xe trùng tên (public.fund_entries) không bị xoá nhầm
     private IEnumerable<string> Tables() =>
         ErasedEntities.Select(entity => DatabaseTables.QualifiedName(
             dbContext.Model.FindEntityType(entity) ?? throw new InvalidOperationException($"{entity.Name} chưa có trong AppDbContext.")));

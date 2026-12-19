@@ -3,7 +3,7 @@ using System.Net;
 namespace AppManagers.Host.ReverseProxy;
 
 /// <summary>
-/// App chạy sau Caddy (mục 6 thiết kế source base). Chỉ tin header X-Forwarded-* từ đúng địa chỉ của Caddy,
+/// App chạy sau Caddy. Chỉ tin header X-Forwarded-* từ đúng địa chỉ của Caddy,
 /// nếu không ai trong mạng cũng giả được địa chỉ người gửi và https.
 /// </summary>
 internal sealed class ReverseProxyOptions

@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AppManagers.IntegrationTests.ReverseProxy;
 
 /// <summary>
-/// App chỉ tin X-Forwarded-* từ đúng địa chỉ Caddy (mục 6 thiết kế source base),
+/// App chỉ tin X-Forwarded-* từ đúng địa chỉ Caddy,
 /// nếu không máy nào trong Wi-Fi cũng giả được https và địa chỉ người gửi.
 /// </summary>
 public sealed class ForwardedHeadersTests

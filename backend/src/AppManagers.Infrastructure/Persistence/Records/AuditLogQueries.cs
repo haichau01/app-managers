@@ -76,7 +76,7 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
             .ToList();
     }
 
-    // Chủ tiệm không được đọc nhật ký của phòng trọ (kế hoạch phòng trọ, L7). Việc của cấp cao nhất ở rửa xe vẫn hiện
+    // Chủ tiệm không được đọc nhật ký của phòng trọ. Việc của cấp cao nhất ở rửa xe vẫn hiện
     private IQueryable<AuditLog> OnlyCarWashAndShopAccounts(IQueryable<AuditLog> logs)
     {
         var propertyManagerIds = dbContext.Set<User>()

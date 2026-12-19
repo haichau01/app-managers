@@ -37,7 +37,7 @@ public static class RentalErrors
     public static BusinessRuleException ServiceFeeNotFound() =>
         new(BusinessRuleKind.NotFound, ServiceFeeNotFoundCode, "Không tìm thấy phí dịch vụ này.");
 
-    /// <summary>Chỉ chủ tiệm được giao thêm khu; thu ngân thì không (D21).</summary>
+    /// <summary>Chỉ chủ tiệm được giao thêm khu; thu ngân thì không.</summary>
     public static BusinessRuleException AccountNotAssignable() =>
         new(BusinessRuleKind.Conflict, AccountNotAssignableCode, "Chỉ giao nhà trọ được cho chủ tiệm.");
 

@@ -12,7 +12,7 @@ namespace AppManagers.IntegrationTests.Persistence;
 
 /// <summary>
 /// Hai máy ghi cùng lúc thì kiểm tra trong code có thể cùng qua, ràng buộc PostgreSQL chặn lần ghi sau.
-/// Ràng buộc đã biết phải ra lỗi nghiệp vụ Conflict, không phải lỗi 500 (mục 5 thiết kế source base).
+/// Ràng buộc đã biết phải ra lỗi nghiệp vụ Conflict, không phải lỗi 500.
 /// </summary>
 public sealed class KnownConstraintViolationTests(MigratedDatabaseFixture database)
     : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable

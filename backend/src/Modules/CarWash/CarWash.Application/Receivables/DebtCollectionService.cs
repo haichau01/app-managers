@@ -42,7 +42,7 @@ public sealed class DebtCollectionService(
                     return Replay(sent, recorded);
                 }
 
-                // Mục 5 thiết kế source base: đơn (bậc 3) theo id rồi khách (bậc 5); đọc lại số nợ sau khi khoá
+                // Khoá đơn (bậc 3) theo id rồi khách (bậc 5); đọc lại số nợ sau khi khoá
                 var orderIds = sent.SelectedOrderId is { } orderId
                     ? [orderId]
                     : await debtReceipts.ListOwedOrderIdsAsync(input.CustomerId, transactionToken);
@@ -99,7 +99,7 @@ public sealed class DebtCollectionService(
             cancellationToken);
     }
 
-    // MOT_HOA_DON so cả hoá đơn được chọn; CU_NHAT_TRUOC không so phần chia, vì máy chủ tự tính (mục 5 thiết kế source base)
+    // MOT_HOA_DON so cả hoá đơn được chọn; CU_NHAT_TRUOC không so phần chia, vì máy chủ tự tính
     private static long? SelectedOrderId(DebtCollectionInput input, AllocationMode mode) =>
         mode == AllocationMode.SingleInvoice
             ? input.OrderId ?? throw new ArgumentException("Api phải kiểm tra MOT_HOA_DON có hoá đơn.", nameof(input))

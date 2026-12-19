@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AppManagers.Host.Errors;
 
 /// <summary>
-/// Đổi lỗi nghiệp vụ thành ProblemDetails ở một chỗ (mục 6 thiết kế source base): <see cref="BusinessRuleKind"/> ra mã HTTP,
+/// Đổi lỗi nghiệp vụ thành ProblemDetails ở một chỗ: <see cref="BusinessRuleKind"/> ra mã HTTP,
 /// <see cref="BusinessRuleException.Code"/> ra "code", dữ liệu kèm ra trường riêng.
 /// Câu báo lỗi viết sẵn cho người dùng, không có thông tin khách, nên gửi được nguyên văn.
 /// </summary>

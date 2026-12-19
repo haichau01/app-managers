@@ -24,7 +24,7 @@ public static class CarWashInfrastructureSetup
 {
     public static IServiceCollection AddCarWashInfrastructure(this IServiceCollection services)
     {
-        // Bảng của CarWash nằm chung AppDbContext để ghi trong một transaction (mục 1 thiết kế source base)
+        // Bảng của CarWash nằm chung AppDbContext để ghi trong một transaction
         services.AddSingleton(new EntityConfigurationAssembly(typeof(CarWashInfrastructureSetup).Assembly));
         // Hai máy ghi cùng lúc, kiểm tra trong code cùng qua: ràng buộc chặn lần sau, người dùng thấy câu như khi code chặn
         services.AddSingleton(new KnownConstraint("ux_categories_name_business_line_parent_id", CategoryErrors.NameTaken));
@@ -33,7 +33,7 @@ public static class CarWashInfrastructureSetup
 
         services.AddSingleton(new KnownConstraint("ux_funds_name_business_line", CashbookErrors.FundNameTaken));
         services.AddSingleton(new KnownConstraint("ux_payment_methods_name", CashbookErrors.PaymentMethodNameTaken));
-        // Cùng mã lần thanh toán mà khác mã chống trùng của đơn là lỗi phía app (mục 5 thiết kế source base)
+        // Cùng mã lần thanh toán mà khác mã chống trùng của đơn là lỗi phía app
         services.AddSingleton(new KnownConstraint("ux_orders_payment_attempt_id", SalesErrors.PaymentAttemptReused));
 
         services.AddScoped<ICategoryRepository, CategoryRepository>();

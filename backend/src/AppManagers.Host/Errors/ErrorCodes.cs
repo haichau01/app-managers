@@ -1,7 +1,7 @@
 namespace AppManagers.Host.Errors;
 
 /// <summary>
-/// Mã lỗi chung, ổn định để React tra câu tiếng Việt (mục 6 thiết kế source base).
+/// Mã lỗi chung, ổn định để React tra câu tiếng Việt.
 /// Danh sách và ý nghĩa ở .claude/glossary.md, phần "Mã lỗi API chung".
 /// </summary>
 internal static class ErrorCodes

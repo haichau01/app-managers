@@ -30,7 +30,6 @@ export default defineConfig([
   ...importBoundaries,
   {
     // Hỏi vai trò qua hàm ở userRole.ts (canManageCarWash...), để thêm vai trò mới không sót chỗ
-    // (kế hoạch module phòng trọ, L5)
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/features/auth/userRole.ts'],
     rules: {

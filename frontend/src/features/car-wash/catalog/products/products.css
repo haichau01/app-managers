@@ -82,7 +82,7 @@
     text-align: right;
   }
 
-  /* Mã, danh mục, đơn vị thành ô riêng của lưới (B3) */
+  /* Mã, danh mục, đơn vị thành ô riêng của lưới */
   .product-meta {
     display: contents;
   }

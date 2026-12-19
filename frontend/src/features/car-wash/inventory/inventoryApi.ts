@@ -1,7 +1,7 @@
 import { httpClient } from '../../../shared/api/httpClient'
 import { setPageParams, type PageRequest } from '../../../shared/usePagedList'
 
-/** Một hàng ở M23, đúng `StockItem`. Số lượng, giá vốn là số lẻ dạng chuỗi (K5). */
+/** Một hàng ở M23, đúng `StockItem`. Số lượng, giá vốn là số lẻ dạng chuỗi. */
 export interface StockItem {
   readonly productId: number
   readonly code: string

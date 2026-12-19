@@ -9,7 +9,7 @@ using Npgsql;
 namespace AppManagers.IntegrationTests.Persistence;
 
 /// <summary>
-/// Transaction thật trên PostgreSQL, bằng tài khoản ít quyền của app (mục 5 thiết kế source base).
+/// Transaction thật trên PostgreSQL, bằng tài khoản ít quyền của app.
 /// Mỗi test tăng một bộ đếm riêng để các test không ảnh hưởng nhau.
 /// </summary>
 public sealed class UnitOfWorkTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable

@@ -13,12 +13,12 @@ using Rental.Application.Reports;
 
 namespace Rental.Api;
 
-/// <summary>Module phòng trọ (mục 17), tách rời rửa xe (D2); Host gọi một lần ở Program.cs.</summary>
+/// <summary>Module phòng trọ (mục 17), tách rời rửa xe; Host gọi một lần ở Program.cs.</summary>
 public static class RentalModule
 {
     /// <summary>
     /// Mọi API phòng trọ đặt chính sách này một lần cho cả nhóm /api/rental. Quyền vào phòng trọ dựa vào việc giao khu,
-    /// không dựa vào vai trò (mục 17.2, D22): chủ tiệm, thu ngân chưa được giao khu không vào được.
+    /// không dựa vào vai trò (mục 17.2): chủ tiệm, thu ngân chưa được giao khu không vào được.
     /// </summary>
     public const string RentalUsersPolicy = "RentalUsers";
 

@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace AppManagers.Host.Api;
 
 /// <summary>
-/// Số lượng, phần trăm, giá vốn (decimal) đi trong JSON dạng chuỗi như "5.5" (K5, mục 7 thiết kế source base).
+/// Số lượng, phần trăm, giá vốn (decimal) đi trong JSON dạng chuỗi như "5.5".
 /// JavaScript đọc số JSON thành số thực, nên "0.1" gửi dạng số có thể thành 0.1000000000000000055; dạng chuỗi thì không.
 /// </summary>
 internal sealed class DecimalAsStringJsonConverter : JsonConverter<decimal>

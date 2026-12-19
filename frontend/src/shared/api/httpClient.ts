@@ -155,7 +155,7 @@ async function readJson<TResponse>(response: Response): Promise<TResponse> {
   }
 }
 
-/** Đọc ProblemDetails có `code` (mục 6 thiết kế source base); trang lỗi không phải JSON thì báo INVALID_RESPONSE. */
+/** Đọc ProblemDetails có `code`; trang lỗi không phải JSON thì báo INVALID_RESPONSE. */
 async function toApiError(response: Response): Promise<ApiError> {
   let problem: unknown
   try {

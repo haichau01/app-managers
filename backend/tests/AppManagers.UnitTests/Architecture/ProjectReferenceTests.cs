@@ -3,7 +3,7 @@ using System.Xml.Linq;
 namespace AppManagers.UnitTests.Architecture;
 
 /// <summary>
-/// Chiều phụ thuộc giữa các project, theo sơ đồ mục 1 thiết kế source base.
+/// Chiều phụ thuộc giữa các project, theo AllowedReferences bên dưới.
 /// Build đã báo lỗi khi dùng kiểu của project không được tham chiếu; test này chặn
 /// việc thêm tham chiếu sai vào .csproj, và việc bật lại tham chiếu bắc cầu.
 /// </summary>
@@ -45,7 +45,7 @@ public sealed class ProjectReferenceTests
         ],
         ["CarWash.Api"] = ["AppManagers.Shared", "CarWash.Application"],
 
-        // Phòng trọ tách rời rửa xe (D2): không module nào tham chiếu module kia
+        // Phòng trọ tách rời rửa xe: không module nào tham chiếu module kia
         ["Rental.Domain"] = ["AppManagers.Shared"],
         ["Rental.Application"] = ["AppManagers.Shared", "Rental.Domain"],
         ["Rental.Infrastructure"] =

@@ -438,7 +438,7 @@ function ProductPrice({ product, hasDiscount }: { product: SalesProduct; hasDisc
         {formatMoney(product.discountedPrice)}
       </span>
       {product.unit && <span className="note"> / {product.unit}</span>}
-      {/* Trình đọc màn hình không đọc gạch ngang nên ghi chữ "giá gốc" (C4) */}
+      {/* Trình đọc màn hình không đọc gạch ngang nên ghi chữ "giá gốc" */}
       {hasDiscount && (
         <>
           {' '}

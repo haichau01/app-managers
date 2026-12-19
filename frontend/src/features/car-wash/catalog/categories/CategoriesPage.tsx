@@ -110,7 +110,7 @@ function CategoryList({
 
   return (
     <>
-      {/* Tiêu đề cột chỉ có trên máy tính, như M11 (B3) */}
+      {/* Tiêu đề cột chỉ có trên máy tính, như M11 */}
       <div className="list-columns-header category-columns" aria-hidden="true">
         <span>Danh mục</span>
         <span>Hàng hoá đang bán</span>

@@ -243,7 +243,7 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    // Trang lạ không dùng được cookie phiên để gửi thay người dùng (mục 6 thiết kế source base)
+    // Trang lạ không dùng được cookie phiên để gửi thay người dùng
     [Theory]
     [InlineData(null)]
     [InlineData("https://trang-la.example")]

@@ -185,7 +185,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         Assert.Equal(UserRole.Cashier, demoted.Role);
     }
 
-    // Mục 11 thiết kế source base: hai chủ tiệm khoá nhau cùng lúc vẫn còn một người. Lặp vài lần để không đỗ may.
+    // Hai chủ tiệm khoá nhau cùng lúc vẫn còn một người. Lặp vài lần để không đỗ may.
     // Người chờ khoá dòng thấy mình đã bị khoá nên bị từ chối; LAST_OWNER là chốt chặn thứ hai của T28
     [Fact]
     public async Task TwoOwnersLockingEachOtherAtOnceLeaveOneActiveOwner()
@@ -282,7 +282,7 @@ public sealed class UserAdministrationServiceTests(MigratedDatabaseFixture datab
         Assert.Equal([ownerId], listed.Select(user => user.Id));
     }
 
-    // Kế hoạch phòng trọ L6: cấp cao nhất quản lý được chủ tiệm, nhưng vẫn không khoá được chủ tiệm cuối cùng (T28)
+    // Cấp cao nhất quản lý được chủ tiệm, nhưng vẫn không khoá được chủ tiệm cuối cùng (T28)
     [Fact]
     public async Task SuperAdminManagesOwnersButCannotLockTheLastOne()
     {

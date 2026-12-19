@@ -4,7 +4,7 @@ namespace Rental.Domain.Leasing;
 
 /// <summary>
 /// Khách thuê của một khu (PF08, mục 17.9, khach_thue). Ảnh CCCD ở <see cref="TenantDocument"/>, cố ý không có thuộc tính trỏ
-/// tới ảnh: danh sách khách không nạp nhầm ảnh được (L9).
+/// tới ảnh: danh sách khách không nạp nhầm ảnh được.
 /// </summary>
 public sealed class Tenant
 {

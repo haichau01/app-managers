@@ -1,5 +1,5 @@
 /**
- * Nơi duy nhất React tính tiền (mục 16.2, mục 8 thiết kế source base). Chỉ để xem trước; máy chủ luôn tính lại.
+ * Nơi duy nhất React tính tiền (mục 16.2). Chỉ để xem trước; máy chủ luôn tính lại.
  * Tính bằng BigInt trên số nguyên, không nhân số thập phân của JavaScript (0,1 + 0,2 ≠ 0,3).
  */
 

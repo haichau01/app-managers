@@ -28,7 +28,7 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
 
 # 3. Chạy
 # Image ASP.NET (Ubuntu) có sẵn ICU và tzdata: cần cho bỏ dấu tiếng Việt và múi giờ
-# Asia/Ho_Chi_Minh (mục 10 thiết kế source base). Không đổi múi giờ của container:
+# Asia/Ho_Chi_Minh. Không đổi múi giờ của container:
 # app lưu giờ UTC và tự chia ngày theo Asia/Ho_Chi_Minh.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

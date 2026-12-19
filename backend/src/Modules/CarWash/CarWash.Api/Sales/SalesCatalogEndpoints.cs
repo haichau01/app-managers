@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CarWash.Api.Sales;
 
-/// <summary>Dữ liệu để bán ở M03, M06 cho cả hai vai trò; không có giá vốn hay số dư (mục 6 thiết kế source base, NT20).</summary>
+/// <summary>Dữ liệu để bán ở M03, M06 cho cả hai vai trò; không có giá vốn hay số dư (NT20).</summary>
 internal static class SalesCatalogEndpoints
 {
     public static IEndpointRouteBuilder MapSalesCatalogEndpoints(this IEndpointRouteBuilder endpoints)

@@ -181,7 +181,7 @@ function TextField({
 // Gõ xong mới hỏi máy chủ
 const phoneCheckDelayMs = 400
 
-/** M21: số điện thoại trùng khách khác thì cảnh báo vàng, vẫn lưu được (Q1 rà giai đoạn 2). */
+/** M21: số điện thoại trùng khách khác thì cảnh báo vàng, vẫn lưu được. */
 function PhoneMatchWarning({
   phone,
   exceptCustomerId,

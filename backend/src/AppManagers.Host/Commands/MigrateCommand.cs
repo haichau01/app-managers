@@ -4,7 +4,7 @@ using AppManagers.Infrastructure.Persistence;
 namespace AppManagers.Host.Commands;
 
 /// <summary>
-/// Lệnh <c>migrate</c>: chạy migration rồi thoát, không mở app (mục 10 thiết kế source base).
+/// Lệnh <c>migrate</c>: chạy migration rồi thoát, không mở app.
 /// Bộ thật: chạy ngoài giờ bán và sao lưu trước.
 /// </summary>
 internal static class MigrateCommand

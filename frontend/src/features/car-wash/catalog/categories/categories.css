@@ -105,7 +105,7 @@
   text-decoration: none;
 }
 
-/* Máy tính: mỗi danh mục một hàng, các cột thẳng hàng như M11 (B3) */
+/* Máy tính: mỗi danh mục một hàng, các cột thẳng hàng như M11 */
 @media (min-width: 75rem) {
   .category-columns,
   .category-item {

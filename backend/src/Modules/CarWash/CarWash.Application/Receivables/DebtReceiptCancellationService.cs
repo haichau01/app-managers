@@ -23,7 +23,7 @@ public sealed class DebtReceiptCancellationService(
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                // Mục 5 thiết kế source base: đọc đơn được phân bổ → khoá đơn → khoá phiếu thu nợ → phiếu quỹ → khách, để
+                // Đọc đơn được phân bổ → khoá đơn → khoá phiếu thu nợ → phiếu quỹ → khách, để
                 // không chạy đua với huỷ hoá đơn (6.5 quy tắc 4)
                 var orderIds = await debtReceipts.ListAllocatedOrderIdsAsync(debtReceiptId, transactionToken)
                     ?? throw DebtErrors.ReceiptNotFound();

@@ -1,9 +1,9 @@
 /**
- * Chiều import giữa các phần của React (mục 8 thiết kế source base):
+ * Chiều import giữa các phần của React:
  * - shared không dùng app hay features
  * - features không dùng app (app lắp features, không có chiều ngược)
  * - phần chung (auth, settings) không dùng car-wash, rental
- * - car-wash và rental tách rời, không dùng nhau (kế hoạch module phòng trọ, D2)
+ * - car-wash và rental tách rời, không dùng nhau
  * Luật so theo tên thư mục trong đường dẫn import, nên bắt được cả đường tương đối. Test ở eslint.boundaries.test.ts.
  */
 

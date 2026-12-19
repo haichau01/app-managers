@@ -6,7 +6,7 @@ namespace CarWash.Application.Sales;
 
 /// <summary>
 /// Bậc 1 và 3 của thứ tự khoá cho Lưu tạm và thanh toán: khoá mã chống trùng của đơn, rồi khoá đơn đã có (FOR UPDATE).
-/// Đơn mới chưa có dòng nên khoá theo mã (mục 5 thiết kế source base).
+/// Đơn mới chưa có dòng nên khoá theo mã.
 /// </summary>
 public sealed class OrderLocks(IRowLocks rowLocks, ICarWashRowLocks carWashLocks, IOrderRepository orders)
 {

@@ -12,7 +12,7 @@ export function isCarWashRole(role: UserRole): role is CarWashRole {
 }
 
 // Người quản lý tiệm rửa xe: trang quản trị, tổng nợ, giá vốn, đơn của người khác (bảng 2.2); cấp cao nhất có mọi quyền
-// của chủ tiệm. Nơi duy nhất so vai trò, để thêm vai trò mới chỉ sửa ở đây (kế hoạch module phòng trọ, L5)
+// của chủ tiệm. Nơi duy nhất so vai trò, để thêm vai trò mới chỉ sửa ở đây
 export function canManageCarWash(role: UserRole): boolean {
   return role === 'OWNER' || role === 'SUPER_ADMIN'
 }

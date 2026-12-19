@@ -1,7 +1,7 @@
 namespace Rental.Domain.Access;
 
 /// <summary>
-/// Dòng giao khu (mục 17.9, quan_ly_khu): quyền vào phòng trọ dựa vào dòng này, không dựa vào vai trò (D22).
+/// Dòng giao khu (mục 17.9, quan_ly_khu): quyền vào phòng trọ dựa vào dòng này, không dựa vào vai trò.
 /// Mỗi người dùng tối đa một khu. Bỏ giao thì xoá dòng; nhật ký giữ việc đã làm.
 /// </summary>
 public sealed class PropertyManager

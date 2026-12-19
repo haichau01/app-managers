@@ -142,7 +142,7 @@ public sealed class ProductAdministrationService(
             },
             cancellationToken);
 
-    // Sửa hàng hoá khoá dòng để không chạy đua với lần bán (mục 2 thiết kế source base)
+    // Sửa hàng hoá khoá dòng để không chạy đua với lần bán
     private async Task<Product> LockProductAsync(long productId, CancellationToken transactionToken)
     {
         await carWashLocks.LockProductsAsync([productId], transactionToken);

@@ -12,7 +12,7 @@ public interface ILeasingQueries
 
     Task<TenantDetail?> FindTenantAsync(long propertyId, long tenantId, CancellationToken cancellationToken);
 
-    /// <summary>Nơi duy nhất đọc nội dung ảnh để trả ra (L9).</summary>
+    /// <summary>Nơi duy nhất đọc nội dung ảnh để trả ra.</summary>
     Task<TenantDocumentFile?> FindDocumentAsync(long propertyId, long tenantId, DocumentSide side, CancellationToken cancellationToken);
 
     /// <summary>Hợp đồng còn hiệu lực của phòng; null khi phòng trống.</summary>

@@ -4,7 +4,7 @@ using Microsoft.Net.Http.Headers;
 namespace AppManagers.Host.Security;
 
 /// <summary>
-/// Yêu cầu ghi tới API phải đến từ chính trang của app (mục 6 thiết kế source base): trang lạ không lợi dụng được cookie phiên
+/// Yêu cầu ghi tới API phải đến từ chính trang của app: trang lạ không lợi dụng được cookie phiên
 /// để gửi thay người dùng. Chạy sau ForwardedHeaders để so đúng địa chỉ gốc sau Caddy.
 /// Lúc lập trình Vite chuyển tiếp mà giữ nguyên Host, nên địa chỉ của Vite cũng khớp.
 /// </summary>

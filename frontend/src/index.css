@@ -586,7 +586,7 @@ select.text-input {
   font-weight: 700;
 }
 
-/* Tiêu đề cột của danh sách dạng bảng: chỉ có trên máy tính, mỗi trang tự đặt lưới cột cùng với dòng (B3) */
+/* Tiêu đề cột của danh sách dạng bảng: chỉ có trên máy tính, mỗi trang tự đặt lưới cột cùng với dòng */
 .list-columns-header {
   display: none;
 }
@@ -842,7 +842,7 @@ select.text-input {
   scrollbar-color: var(--color-text-muted) transparent;
 }
 
-/* Còn chip bị khuất bên phải thì mờ dần ở mép để biết cuộn được; cuộn tới cuối hoặc vừa hết thì không mờ (A1, C5).
+/* Còn chip bị khuất bên phải thì mờ dần ở mép để biết cuộn được; cuộn tới cuối hoặc vừa hết thì không mờ.
    Hàng không cuộn được thì dòng thời gian cuộn không chạy nên không có mờ */
 @supports (animation-timeline: scroll()) {
   .filter-scroll {

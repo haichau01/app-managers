@@ -1,4 +1,4 @@
-// File duy nhất được làm tròn decimal (mục 16.2, mục 4.1 thiết kế source base). Mọi chỗ khác gọi hàm ở đây,
+// File duy nhất được làm tròn decimal (mục 16.2). Mọi chỗ khác gọi hàm ở đây,
 // nên RS0030 (BannedSymbols.txt) và AM0002 (ép decimal sang số nguyên) chỉ tắt trong file này.
 #pragma warning disable RS0030, AM0002
 

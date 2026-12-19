@@ -47,7 +47,7 @@ export function PasswordInput({
       <button
         type="button"
         className="password-toggle"
-        // Chỉ biểu tượng mắt; trình đọc màn hình đọc việc sẽ làm (C1 rà soát giao diện)
+        // Chỉ biểu tượng mắt; trình đọc màn hình đọc việc sẽ làm
         aria-label={isVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
         aria-controls={id}
         onClick={() => {

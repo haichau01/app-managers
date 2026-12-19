@@ -3,7 +3,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Domain.Cashbook;
 
-/// <summary>Giao dịch quỹ: phiếu thu, phiếu chi, chuyển quỹ (mục 9.3, giao_dich_quy). Tạo qua factory theo loại (mục 4 thiết kế source base).</summary>
+/// <summary>Giao dịch quỹ: phiếu thu, phiếu chi, chuyển quỹ (mục 9.3, giao_dich_quy). Tạo qua factory theo loại.</summary>
 public sealed class FundEntry
 {
     private FundEntry()
@@ -13,8 +13,8 @@ public sealed class FundEntry
     public const string ReceiptCodePrefix = "PT";
 
     /// <summary>
-    /// Phiếu thu tự tạo cho một khoản thanh toán của hoá đơn (F26). Mã PT đã cấp sẵn trong cùng lần cấp với mã HD
-    /// (mục 5 thiết kế source base, bậc 8). Giờ thu là giờ hoàn tất.
+    /// Phiếu thu tự tạo cho một khoản thanh toán của hoá đơn (F26). Mã PT đã cấp sẵn trong cùng lần cấp với mã HD.
+    /// Giờ thu là giờ hoàn tất.
     /// </summary>
     public static FundEntry ForSale(
         string code,

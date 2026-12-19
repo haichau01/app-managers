@@ -8,7 +8,7 @@ namespace AppManagers.Shared.Auth.Application;
 
 /// <summary>
 /// Lệnh create-super-admin (mục 2.1, 16.6): tạo tài khoản cấp cao nhất duy nhất. Đã có thì từ chối.
-/// Tài khoản chủ tiệm đang có giữ nguyên (D12).
+/// Tài khoản chủ tiệm đang có giữ nguyên.
 /// </summary>
 public sealed class SuperAdminCreator(
     IUnitOfWork unitOfWork,

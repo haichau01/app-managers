@@ -194,7 +194,7 @@ public sealed class CheckoutEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal("AMOUNT_MISMATCH", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // 6.1 quy tắc 11, 6.6 quy tắc 2: giá vốn chép lúc hoàn tất; API không trả giá vốn (mục 6 thiết kế source base)
+    // 6.1 quy tắc 11, 6.6 quy tắc 2: giá vốn chép lúc hoàn tất; API không trả giá vốn
     [Fact]
     public async Task CostPriceIsCopiedAtCompletionButNotReturned()
     {

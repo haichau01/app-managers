@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Quyền của mọi API theo bảng 2.2 (mục 6 thiết kế source base, F02). Mỗi API phải nằm trong đúng một danh sách:
+/// Quyền của mọi API theo bảng 2.2 (F02). Mỗi API phải nằm trong đúng một danh sách:
 /// mở cho người chưa đăng nhập, cả hai vai trò, chỉ chủ tiệm, hoặc phòng trọ (mục 17.2). Thêm API thì phải sửa danh sách này,
 /// để quyền của nó luôn được xem xét.
 /// </summary>
@@ -202,7 +202,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     public void OnlyListedApiRoutesAreForRentalAdministrators() =>
         Assert.Equal(Sorted(RentalAdministratorApiRoutes), Sorted(ApiRoutes(HasPolicy("RentalAdministrators"))));
 
-    // Endpoint rửa xe thêm sau cũng nằm trong nhóm, nên không quên được chính sách (L4)
+    // Endpoint rửa xe thêm sau cũng nằm trong nhóm, nên không quên được chính sách
     [Fact]
     public void EveryCarWashApiRouteRequiresCarWashUsers()
     {

@@ -6,7 +6,7 @@ namespace AppManagers.IntegrationTests.Database;
 
 /// <summary>
 /// Một container PostgreSQL riêng cho cả lần chạy test, tự xoá khi xong.
-/// Không đọc chuỗi kết nối của máy, nên không thể chạm vào cơ sở dữ liệu thật (mục 10 thiết kế source base).
+/// Không đọc chuỗi kết nối của máy, nên không thể chạm vào cơ sở dữ liệu thật.
 /// </summary>
 public sealed class PostgreSqlFixture : IAsyncLifetime
 {

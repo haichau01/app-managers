@@ -3,7 +3,7 @@ using Rental.Domain.Common;
 
 namespace Rental.Domain.Properties;
 
-/// <summary>Mã ngắn của khu, đứng đầu mọi mã phiếu: KA-HD00001 (mục 17.9). Đặt một lần lúc tạo khu, không đổi (D24).</summary>
+/// <summary>Mã ngắn của khu, đứng đầu mọi mã phiếu: KA-HD00001 (mục 17.9). Đặt một lần lúc tạo khu, không đổi.</summary>
 public static partial class PropertyCode
 {
     public const int MaxLength = 4;
@@ -13,7 +13,7 @@ public static partial class PropertyCode
 
     public const string InvalidCode = "INVALID_PROPERTY_CODE";
 
-    // Mã người dùng đang thấy ở rửa xe: khu tên "HD" thì "HD-HD00001" dễ đọc nhầm (kế hoạch phòng trọ, L8)
+    // Mã người dùng đang thấy ở rửa xe: khu tên "HD" thì "HD-HD00001" dễ đọc nhầm
     private static readonly HashSet<string> ReservedCodes = ["DH", "HD", "SP", "PT", "PC", "CQ", "PN", "PK", "TN", "NK", "KK", "TD", "TB"];
 
     internal static string Require(string code)

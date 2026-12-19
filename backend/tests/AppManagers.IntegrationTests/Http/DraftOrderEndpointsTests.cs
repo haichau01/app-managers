@@ -232,7 +232,7 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         }
     }
 
-    // Thêm dòng đơn cùng lúc xoá hàng hoá: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 (mục 4 thiết kế source base)
+    // Thêm dòng đơn cùng lúc xoá hàng hoá: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500
     [Fact]
     public async Task AddingAProductToADraftWhileDeletingItNeverFailsWithAServerError()
     {

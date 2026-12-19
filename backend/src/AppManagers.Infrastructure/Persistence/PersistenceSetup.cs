@@ -16,7 +16,7 @@ public static class PersistenceSetup
 {
     public static IServiceCollection AddAppManagersPersistence(this IServiceCollection services, string connectionString)
     {
-        // Không bật EnableRetryOnFailure: chỉ UnitOfWork chạy lại, và chỉ khi deadlock (mục 5 thiết kế source base)
+        // Không bật EnableRetryOnFailure: chỉ UnitOfWork chạy lại, và chỉ khi deadlock
         services.AddDbContext<AppDbContext>(options => options.UseNpgsql(WithoutKerberos(connectionString)));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton(new KnownConstraint("ux_users_username", UserErrors.UsernameTaken));

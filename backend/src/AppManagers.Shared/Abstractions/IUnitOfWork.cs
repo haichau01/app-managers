@@ -1,7 +1,7 @@
 namespace AppManagers.Shared.Abstractions;
 
 /// <summary>
-/// Một việc ghi là một transaction: hoá đơn, phiếu thu, số nợ, trừ kho cùng lưu hoặc cùng không lưu (mục 5 thiết kế source base).
+/// Một việc ghi là một transaction: hoá đơn, phiếu thu, số nợ, trừ kho cùng lưu hoặc cùng không lưu.
 /// Chỉ use case ngoài cùng gọi <see cref="RunInTransactionAsync{TResult}"/>.
 /// </summary>
 public interface IUnitOfWork

@@ -10,7 +10,7 @@ namespace CarWash.Api.Sales;
 
 /// <summary>
 /// Đơn hàng: lưu tạm, xem, huỷ đơn lưu tạm (F14, F23, F24). Cả hai vai trò; quyền theo ngày của thu ngân ở Application
-/// (bảng 2.2). Không trả giá vốn cho ai (mục 6 thiết kế source base).
+/// (bảng 2.2). Không trả giá vốn cho ai.
 /// </summary>
 internal static class OrderEndpoints
 {
@@ -182,7 +182,7 @@ internal static class OrderEndpoints
         return Results.Ok(await view.GetAsync(newOrderId, actor, cancellationToken));
     }
 
-    // Kiểm tra hình thức: thiếu trường, kiểu lạ là lỗi phía app (mục 1 thiết kế source base, "Kiểm tra dữ liệu")
+    // Kiểm tra hình thức: thiếu trường, kiểu lạ là lỗi phía app
     private static Dictionary<string, string[]> OrderErrors(SaveDraftBody? body)
     {
         var errors = new Dictionary<string, string[]>();

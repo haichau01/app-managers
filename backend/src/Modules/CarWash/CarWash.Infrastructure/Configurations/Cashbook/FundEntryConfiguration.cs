@@ -11,7 +11,7 @@ namespace CarWash.Infrastructure.Configurations.Cashbook;
 
 internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntry>
 {
-    // Mỗi loại giao dịch quỹ có chiều tiền và khoá ngoại bắt buộc riêng (mục 9.3 giao_dich_quy; mục 4 thiết kế source base, chi tiết 2)
+    // Mỗi loại giao dịch quỹ có chiều tiền và khoá ngoại bắt buộc riêng (mục 9.3 giao_dich_quy)
     private const string LinksMatchKind =
         "(kind = 'SALE' AND direction = 'IN' AND order_id IS NOT NULL AND payment_id IS NOT NULL"
         + " AND debt_receipt_id IS NULL AND debt_allocation_id IS NULL AND stock_document_id IS NULL)"
@@ -64,7 +64,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CancelledById);
 
-        // Mã phiếu và mã chống trùng không trùng, trừ hai đầu của một lần chuyển quỹ (mục 9.3; mục 5 thiết kế source base)
+        // Mã phiếu và mã chống trùng không trùng, trừ hai đầu của một lần chuyển quỹ (mục 9.3)
         // Hai chỉ mục cùng cột phải đặt tên riêng, nếu không EF gộp làm một
         builder.HasIndex(entry => entry.Code, "ux_fund_entries_code").IsUnique().HasFilter(IsNotFundTransfer);
         builder.HasIndex(entry => new { entry.Code, entry.Direction }, "ux_fund_entries_code_direction_transfer")

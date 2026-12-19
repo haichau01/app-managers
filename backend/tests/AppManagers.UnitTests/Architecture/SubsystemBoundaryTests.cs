@@ -6,7 +6,7 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace AppManagers.UnitTests.Architecture;
 
 /// <summary>
-/// Chiều phụ thuộc giữa các phân hệ trong Domain và Application (mục 2 thiết kế source base).
+/// Chiều phụ thuộc giữa các phân hệ trong Domain và Application.
 /// Liệt kê đúng các cạnh cho phép; không ngầm cho phép bắc cầu (Sales dùng Receivables, Receivables dùng
 /// Cashbook, nhưng Receivables không được dùng Sales).
 /// </summary>

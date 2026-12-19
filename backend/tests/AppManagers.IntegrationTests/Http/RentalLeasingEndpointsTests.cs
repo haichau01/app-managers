@@ -15,7 +15,7 @@ public sealed class RentalLeasingEndpointsTests(MigratedDatabaseFixture database
 
     private readonly RentalTestApp _app = new(database);
 
-    // Kế hoạch R4: cho thuê một phòng trống từ đầu đến cuối; gửi lại chỉ ghi một hợp đồng, một phiếu cọc
+    // Cho thuê một phòng trống từ đầu đến cuối; gửi lại chỉ ghi một hợp đồng, một phiếu cọc
     [Fact]
     public async Task LeasingAVacantRoomRecordsEverythingOnce()
     {

@@ -193,7 +193,7 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
 
   return (
     <>
-      {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng (B3) */}
+      {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng */}
       <div className="list-columns-header product-columns" aria-hidden="true">
         <span>Hàng hoá</span>
         <span>Mã</span>

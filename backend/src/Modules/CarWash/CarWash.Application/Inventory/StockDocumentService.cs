@@ -167,7 +167,7 @@ public sealed class StockDocumentService(
     private long CurrentUserId() =>
         currentUser.UserId ?? throw new InvalidOperationException("Phiếu kho chỉ làm từ app khi đã đăng nhập.");
 
-    /// <summary>Phần người dùng gửi, để so khi gửi lại cùng mã (mục 5 thiết kế source base). Tồn sổ là phần kiểm tra, không so.</summary>
+    /// <summary>Phần người dùng gửi, để so khi gửi lại cùng mã. Tồn sổ là phần kiểm tra, không so.</summary>
     private sealed record SentContent(StockDocumentKind Kind, string? SupplierName, string? Note, long? FundId, string Lines)
     {
         public static SentContent Of(StockDocumentInput input, StockDocumentKind kind) => new(

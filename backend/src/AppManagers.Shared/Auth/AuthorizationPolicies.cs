@@ -13,7 +13,7 @@ public static class AuthorizationPolicies
 
     /// <summary>
     /// Mọi API rửa xe: chỉ vai trò của tiệm và cấp cao nhất. Đặt một lần cho cả nhóm /api/car-wash, để vai trò của module khác
-    /// (quản lý khu trọ) không gọi được API rửa xe (kế hoạch module phòng trọ, L4).
+    /// (quản lý khu trọ) không gọi được API rửa xe.
     /// </summary>
     public const string CarWashUsers = "CarWashUsers";
 

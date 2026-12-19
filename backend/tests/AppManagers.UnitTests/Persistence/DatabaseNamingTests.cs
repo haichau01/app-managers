@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace AppManagers.UnitTests.Persistence;
 
-/// <summary>Tên cột và giá trị enum trong cơ sở dữ liệu phải khớp từ vựng (mục 7 thiết kế source base).</summary>
+/// <summary>Tên cột và giá trị enum trong cơ sở dữ liệu phải khớp từ vựng.</summary>
 public sealed class DatabaseNamingTests
 {
     private enum SampleFundEntryKind
@@ -63,7 +63,7 @@ public sealed class DatabaseNamingTests
         var carWashFunds = model.FindEntityType(typeof(CarWashFund))!;
         var rentalFunds = model.FindEntityType(typeof(RentalFund))!;
 
-        // Bảng không khai schema giữ tên cũ, nên ràng buộc của rửa xe không đổi (L2)
+        // Bảng không khai schema giữ tên cũ, nên ràng buộc của rửa xe không đổi
         Assert.Equal("pk_funds", carWashFunds.FindPrimaryKey()!.GetName());
         Assert.Equal("ux_funds_name", carWashFunds.GetIndexes().Single().GetDatabaseName());
         Assert.Equal("pk_rental_funds", rentalFunds.FindPrimaryKey()!.GetName());
@@ -75,7 +75,7 @@ public sealed class DatabaseNamingTests
     {
         var model = BuildModelWithTwoFundsTables();
 
-        // Câu SQL ghép tên trần "funds" sẽ trúng bảng nào tuỳ search_path (L1)
+        // Câu SQL ghép tên trần "funds" sẽ trúng bảng nào tuỳ search_path
         Assert.Equal("\"public\".\"funds\"", DatabaseTables.QualifiedName(model.FindEntityType(typeof(CarWashFund))!));
         Assert.Equal("\"rental\".\"funds\"", DatabaseTables.QualifiedName(model.FindEntityType(typeof(RentalFund))!));
     }

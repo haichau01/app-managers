@@ -2,7 +2,7 @@ using System.Text;
 
 namespace AppManagers.Infrastructure.Persistence;
 
-/// <summary>Đổi tên C# sang dạng của cơ sở dữ liệu: PaymentAttemptId thành payment_attempt_id (mục 7 thiết kế source base).</summary>
+/// <summary>Đổi tên C# sang dạng của cơ sở dữ liệu: PaymentAttemptId thành payment_attempt_id.</summary>
 public static class SnakeCase
 {
     public static string FromPascalCase(string name)

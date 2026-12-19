@@ -30,7 +30,7 @@ export interface SalesProduct {
   readonly unit: string | null
   readonly allowsFractionalQuantity: boolean
   readonly requiresPriceAtSale: boolean
-  /** Tồn kho dạng chuỗi (K5); trống là hàng không theo dõi kho. */
+  /** Tồn kho dạng chuỗi; trống là hàng không theo dõi kho. */
   readonly stockQuantity: string | null
 }
 
@@ -65,7 +65,7 @@ export interface OrderLineDetail {
   readonly productName: string
   readonly unit: string | null
   readonly categoryName: string
-  /** Chuỗi số lẻ dấu chấm (K5), ví dụ "5.5". */
+  /** Chuỗi số lẻ dấu chấm, ví dụ "5.5". */
   readonly quantity: string
   readonly unitPrice: number
   readonly discountType: LineDiscountType | null

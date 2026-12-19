@@ -8,7 +8,7 @@ namespace AppManagers.Infrastructure.Persistence;
 
 internal sealed class RowLocks(AppDbContext dbContext) : IRowLocks
 {
-    // Đơn mới chưa có dòng để khoá nên khoá theo mã (mục 5 thiết kế source base, bậc 1)
+    // Đơn mới chưa có dòng để khoá nên khoá theo mã
     public Task LockIdempotencyKeyAsync(string scope, string key, CancellationToken cancellationToken) =>
         LockAsync(scope, key, cancellationToken);
 

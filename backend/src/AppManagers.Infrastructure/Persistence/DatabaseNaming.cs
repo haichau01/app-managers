@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace AppManagers.Infrastructure.Persistence;
 
 /// <summary>
-/// Quy ước chung cho mọi bảng, để từng cấu hình EF không phải lặp lại (mục 7 thiết kế source base):
+/// Quy ước chung cho mọi bảng, để từng cấu hình EF không phải lặp lại:
 /// cột, khoá, chỉ mục đặt tên snake_case; enum lưu thành chuỗi CHỮ_HOA kèm CHECK chỉ nhận giá trị có trong enum.
 /// Tên bảng do từng cấu hình đặt theo từ vựng, vì bảng số nhiều không suy ra được từ tên entity.
 /// Tên chỉ mục, ràng buộc CHECK mà cấu hình đã đặt thì giữ nguyên. Tên cột, bộ chuyển enum và tên khoá ngoại

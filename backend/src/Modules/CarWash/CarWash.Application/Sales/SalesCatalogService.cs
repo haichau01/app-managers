@@ -2,7 +2,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Sales;
 
-/// <summary>Đọc dữ liệu bán hàng của mảng rửa xe (M03, M06). Api không biết mảng kinh doanh (mục 1 thiết kế source base).</summary>
+/// <summary>Đọc dữ liệu bán hàng của mảng rửa xe (M03, M06). Api không biết mảng kinh doanh.</summary>
 public sealed class SalesCatalogService(ISalesCatalogQueries queries)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;

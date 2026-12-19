@@ -5,7 +5,7 @@ using AppManagers.Shared.Auth.Domain;
 namespace AppManagers.Shared.Abstractions;
 
 /// <summary>
-/// Tài khoản đăng nhập cho module có trang quản trị riêng (phòng trọ, PM14; kế hoạch phòng trọ, mục 1c).
+/// Tài khoản đăng nhập cho module có trang quản trị riêng (phòng trọ, PM14).
 /// Mọi hàm ghi trong transaction của người gọi, để tài khoản và dữ liệu của module cùng lưu hoặc cùng không lưu.
 /// Người gọi tự kiểm tra quyền và tự ghi nhật ký vào bảng của module.
 /// </summary>

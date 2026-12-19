@@ -51,7 +51,7 @@
     padding: 0.375rem 1rem;
   }
 
-  /* Hàng hoá, Mã, Tồn, Giá vốn, Giá trị tồn; hai cột tiền căn phải (8.2, B3) */
+  /* Hàng hoá, Mã, Tồn, Giá vốn, Giá trị tồn; hai cột tiền căn phải (8.2) */
   .inventory-columns,
   .inventory-row {
     grid-template-columns: minmax(0, 3fr) 7rem minmax(0, 2fr) 9rem 10rem;

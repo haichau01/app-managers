@@ -15,7 +15,7 @@ public static class RentalInfrastructureSetup
 {
     public static IServiceCollection AddRentalInfrastructure(this IServiceCollection services)
     {
-        // Bảng phòng trọ nằm chung AppDbContext để ghi cùng transaction với người dùng, bộ đếm (kế hoạch phòng trọ, mục 1)
+        // Bảng phòng trọ nằm chung AppDbContext để ghi cùng transaction với người dùng, bộ đếm
         services.AddSingleton(new EntityConfigurationAssembly(typeof(RentalInfrastructureSetup).Assembly));
 
         services.AddSingleton(new KnownConstraint("ux_rental_properties_code", RentalErrors.PropertyCodeTaken));

@@ -75,7 +75,7 @@ export function CheckoutPage() {
   }
   const pricing = priceDraft(draft)
   if (draft.lines.length === 0 || !pricing.ok) {
-    // Vẫn có tiêu đề và nút quay lại như các trang khác (C8)
+    // Vẫn có tiêu đề và nút quay lại như các trang khác
     return (
       <div className="checkout-page">
         <PageHeader title="Thanh toán" back={backToCart} />

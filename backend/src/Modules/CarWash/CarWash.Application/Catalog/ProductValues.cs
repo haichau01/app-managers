@@ -6,7 +6,7 @@ namespace CarWash.Application.Catalog;
 
 /// <summary>
 /// Kiểu giảm như API gửi và nhận (từ vựng, phần "Giá trị enum"). CarWash.Api không tham chiếu Domain, nên kiểu vào
-/// và ra của Application dùng chuỗi hằng thay cho enum (mục 1 thiết kế source base).
+/// và ra của Application dùng chuỗi hằng thay cho enum.
 /// </summary>
 public static class DiscountTypes
 {

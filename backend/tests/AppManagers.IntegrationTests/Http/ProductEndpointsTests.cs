@@ -81,7 +81,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
-    // F07: cho phép số lượng lẻ; giá vốn đi dạng chuỗi (K5)
+    // F07: cho phép số lượng lẻ; giá vốn đi dạng chuỗi
     [Fact]
     public async Task UpdateSavesEveryFieldAndLogsOnlyChangedOnes()
     {
@@ -148,7 +148,7 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal("VALIDATION_FAILED", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // K5: số lẻ gửi dạng số thì JavaScript có thể đã làm sai; chỉ nhận chuỗi
+    // Số lẻ gửi dạng số thì JavaScript có thể đã làm sai; chỉ nhận chuỗi
     [Fact]
     public async Task PercentSentAsANumberIsRejected()
     {

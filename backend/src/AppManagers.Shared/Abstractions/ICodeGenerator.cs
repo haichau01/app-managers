@@ -7,7 +7,7 @@ namespace AppManagers.Shared.Abstractions;
 public interface ICodeGenerator
 {
     /// <summary>
-    /// Cấp mọi mã của một transaction trong <b>một lần gọi</b>, để luôn khoá bộ đếm theo cùng một thứ tự (mục 5 thiết kế source base, bậc 8).
+    /// Cấp mọi mã của một transaction trong <b>một lần gọi</b>, để luôn khoá bộ đếm theo cùng một thứ tự.
     /// Phải gọi trong <see cref="IUnitOfWork.RunInTransactionAsync{TResult}"/>.
     /// </summary>
     /// <param name="prefixes">Loại mã cần cấp, lặp lại nếu cần nhiều mã cùng loại, ví dụ ["HD", "PT", "PT"].</param>

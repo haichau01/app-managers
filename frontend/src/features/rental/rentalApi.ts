@@ -184,7 +184,7 @@ export interface LeaseInput {
   readonly occupantCount: number
   readonly vehicleCount: number
   readonly serviceFeeIds: readonly number[]
-  /** Chỉ số lúc vào; số lẻ đi dạng chuỗi (K5). */
+  /** Chỉ số lúc vào; số lẻ đi dạng chuỗi. */
   readonly electricityReading: string
   /** null khi khu không tính nước theo khối. */
   readonly waterReading: string | null
@@ -227,7 +227,7 @@ export interface Lease {
   readonly bills: readonly LeaseBill[]
 }
 
-/** Một lần chốt; số lẻ đi dạng chuỗi (K5). */
+/** Một lần chốt; số lẻ đi dạng chuỗi. */
 export interface ReadingNumbers {
   readonly readOn: string
   readonly electricityReading: string

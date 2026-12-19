@@ -132,7 +132,7 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                   customer.canOweDebt ? 'Không cho nợ nữa' : 'Cho phép nợ',
                 )}
               </button>
-              {/* Ngừng dùng là nút nguy hiểm, đặt xa và hỏi lại (8.3, C17); Dùng lại không cần hỏi */}
+              {/* Ngừng dùng là nút nguy hiểm, đặt xa và hỏi lại (8.3); Dùng lại không cần hỏi */}
               <button
                 type="button"
                 className={

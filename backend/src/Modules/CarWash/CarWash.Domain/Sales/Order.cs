@@ -7,7 +7,7 @@ namespace CarWash.Domain.Sales;
 /// <summary>
 /// Đơn hàng; đơn đã hoàn tất là hoá đơn (mục 9.3, don_hang). Chuyển trạng thái theo mục 4.1:
 /// [mới] → DRAFT hoặc COMPLETED; DRAFT → COMPLETED hoặc CANCELLED; COMPLETED → CANCELLED.
-/// Phương thức chỉ chặn lỗi lập trình; quyết định trả lời người dùng nằm ở use case (mục 4 thiết kế source base, chi tiết 3).
+/// Phương thức chỉ chặn lỗi lập trình; quyết định trả lời người dùng nằm ở use case.
 /// </summary>
 public sealed class Order
 {

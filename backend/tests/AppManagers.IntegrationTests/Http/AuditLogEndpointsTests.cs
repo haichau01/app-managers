@@ -137,7 +137,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal(expectedActions, string.Join(',', actions));
     }
 
-    // Kế hoạch phòng trọ L7: chủ tiệm không thấy việc quản lý khu làm, không thấy dòng về tài khoản ngoài tiệm
+    // Chủ tiệm không thấy việc quản lý khu làm, không thấy dòng về tài khoản ngoài tiệm
     [Fact]
     public async Task OwnerDoesNotSeeLogsOfAccountsOutsideTheShop()
     {
@@ -182,7 +182,7 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
         Assert.Equal("INVALID_DATE_RANGE", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // Mục 11 thiết kế source base: thu ngân không xem được nhật ký
+    // Thu ngân không xem được nhật ký
     [Fact]
     public async Task CashierCannotReadTheAuditLog()
     {

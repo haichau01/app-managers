@@ -1,7 +1,7 @@
 namespace AppManagers.Host.Errors;
 
 /// <summary>
-/// Mọi lỗi API trả ProblemDetails có trường "code" ổn định (mục 6 thiết kế source base).
+/// Mọi lỗi API trả ProblemDetails có trường "code" ổn định.
 /// Gồm lỗi kiểm tra dữ liệu, đường dẫn không có, lỗi máy chủ.
 /// </summary>
 internal static class ApiProblemDetails

@@ -142,7 +142,7 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
       >
         {(customers) => (
           <>
-            {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng (B3) */}
+            {/* Tiêu đề cột chỉ có trên máy tính, để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng */}
             <div className="list-columns-header customer-columns" aria-hidden="true">
               <span>Khách hàng</span>
               <span>Số điện thoại</span>

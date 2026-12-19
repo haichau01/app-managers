@@ -6,8 +6,8 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 namespace AppManagers.UnitTests.Architecture;
 
 /// <summary>
-/// Giới hạn phụ thuộc mà build không chặn được vì project vẫn phải tham chiếu nhau
-/// (mục 1 thiết kế source base). Đọc mã đã build, kể cả thân hàm.
+/// Giới hạn phụ thuộc mà build không chặn được vì project vẫn phải tham chiếu nhau.
+/// Đọc mã đã build, kể cả thân hàm.
 /// </summary>
 public sealed class ArchitectureRulesTests
 {

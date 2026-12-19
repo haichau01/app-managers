@@ -15,18 +15,18 @@ export interface ProductSummary {
   /** Trống là không giảm. */
   readonly discountType: DiscountType | null
   readonly discountAmount: number | null
-  /** Phần trăm dạng chuỗi, ví dụ "33.33" (K5). */
+  /** Phần trăm dạng chuỗi, ví dụ "33.33". */
   readonly discountPercent: string | null
   /** Máy chủ tính (mục 6.1 quy tắc 1). */
   readonly discountedPrice: number
   readonly unit: string | null
   readonly allowsFractionalQuantity: boolean
   readonly requiresPriceAtSale: boolean
-  /** Giá vốn một đơn vị, dạng chuỗi (K5). */
+  /** Giá vốn một đơn vị, dạng chuỗi. */
   readonly costPrice: string
   /** Đang theo dõi tồn kho: giá vốn tự tính, không sửa tay (mục 6.6). */
   readonly isStockTracked: boolean
-  /** Tồn kho dạng chuỗi (K5); 0 khi không theo dõi. */
+  /** Tồn kho dạng chuỗi; 0 khi không theo dõi. */
   readonly stockQuantity: string
   readonly status: ProductStatus
   /** Đã có trong đơn nào chưa: có rồi thì chỉ ngừng bán, không xoá (F06). */

@@ -7,7 +7,7 @@ using Rental.Domain.Common;
 
 namespace Rental.Application.Properties;
 
-/// <summary>Xem, sửa cài đặt của một khu (PF01, PF14, PM04). Mã ngắn không sửa được (D24).</summary>
+/// <summary>Xem, sửa cài đặt của một khu (PF01, PF14, PM04). Mã ngắn không sửa được.</summary>
 public sealed class PropertySettingsService(
     IUnitOfWork unitOfWork,
     RentalAccess access,

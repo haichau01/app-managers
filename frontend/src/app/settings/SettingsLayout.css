@@ -190,7 +190,7 @@
     display: none;
   }
 
-  /* Danh mục đã ở bên trái: bỏ "Cài đặt ›" trước tên mục, chỉ giữ tên (C16). Trang con như "Người dùng › Thêm" giữ nguyên */
+  /* Danh mục đã ở bên trái: bỏ "Cài đặt ›" trước tên mục, chỉ giữ tên. Trang con như "Người dùng › Thêm" giữ nguyên */
   .settings-content .page-back[href='/settings'] {
     display: none;
   }

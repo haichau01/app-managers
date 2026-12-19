@@ -26,7 +26,7 @@ internal sealed class PropertyManagerQueries(AppDbContext dbContext) : IProperty
         return row switch
         {
             { Role: UserRole.SuperAdmin } => new RentalUser(userId, PropertyId: null),
-            // Chủ tiệm được giao khu rồi bị hạ thành thu ngân vẫn còn dòng giao khu, nhưng thu ngân không vào phòng trọ (D21)
+            // Chủ tiệm được giao khu rồi bị hạ thành thu ngân vẫn còn dòng giao khu, nhưng thu ngân không vào phòng trọ
             { Role: UserRole.PropertyManager or UserRole.Owner, PropertyId: { } propertyId } => new RentalUser(userId, propertyId),
             _ => null,
         };

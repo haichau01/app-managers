@@ -36,7 +36,7 @@ public sealed class DatabaseModelTests
     public void RentalModelHasExactlyTheRentalTablesOfTheGlossary() =>
         Assert.Equal(GlossaryNames.RentalTables.Order(), TableNames(RentalSchema).Order());
 
-    // Kế hoạch phòng trọ D2: hai phân hệ chung cơ sở dữ liệu nhưng bảng không trỏ sang nhau, chỉ trỏ tới bảng dùng chung
+    // Hai phân hệ chung cơ sở dữ liệu nhưng bảng không trỏ sang nhau, chỉ trỏ tới bảng dùng chung
     [Fact]
     public void RentalAndCarWashTablesDoNotReferenceEachOther()
     {
@@ -85,7 +85,7 @@ public sealed class DatabaseModelTests
         var tooLongNames = names.Where(name => Encoding.UTF8.GetByteCount(name) > PostgreSqlMaxIdentifierBytes).ToList();
         var duplicateNames = names.GroupBy(name => name).Where(group => group.Count() > 1).Select(group => group.Key).ToList();
 
-        // PostgreSQL tự cắt tên quá 63 byte, cắt xong hai tên có thể trùng; UnitOfWork nhận diện ràng buộc theo tên (L2)
+        // PostgreSQL tự cắt tên quá 63 byte, cắt xong hai tên có thể trùng; UnitOfWork nhận diện ràng buộc theo tên
         Assert.Empty(tooLongNames);
         Assert.Empty(duplicateNames);
     }

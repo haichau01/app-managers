@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace AppManagers.IntegrationTests.Database;
 
-/// <summary>Migration tạo đúng các bảng của mục 9.3 và khớp model hiện tại (mục 10 thiết kế source base).</summary>
+/// <summary>Migration tạo đúng các bảng của mục 9.3 và khớp model hiện tại.</summary>
 public sealed class MigrationTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>
 {
     // Mục 9.3 bo_dem: mỗi loại mã một dòng

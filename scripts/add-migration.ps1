@@ -1,4 +1,4 @@
-# Tạo migration mới cho AppDbContext (mục 10 thiết kế source base).
+# Tạo migration mới cho AppDbContext.
 # Luôn lưu ở AppManagers.Infrastructure và dựng app từ AppManagers.Host, để model gồm cả bảng của mọi module.
 #   ./scripts/add-migration.ps1 AddCustomerNote
 # Chỉ tạo file, không chạy migration lên cơ sở dữ liệu nào. Chạy migration bằng lệnh migrate.

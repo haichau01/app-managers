@@ -89,7 +89,7 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
 
     private IEnumerable<string> Tables() => ErasedEntities.Select(TableOf);
 
-    // Tên có schema: bảng phòng trọ trùng tên (rental.funds) không bị xoá nhầm (L1)
+    // Tên có schema: bảng phòng trọ trùng tên (rental.funds) không bị xoá nhầm
     private string TableOf(Type entity)
     {
         var entityType = dbContext.Model.FindEntityType(entity)

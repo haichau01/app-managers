@@ -16,7 +16,7 @@ export type FieldErrors = Readonly<Record<string, readonly string[]>>
 export type ProblemFields = Readonly<Record<string, unknown>>
 
 /**
- * Lỗi khi gọi API, có `code` ổn định để tra câu tiếng Việt ở errorMessages.ts (mục 4 thiết kế source base).
+ * Lỗi khi gọi API, có `code` ổn định để tra câu tiếng Việt ở errorMessages.ts.
  * `status` là null khi yêu cầu không tới được máy chủ.
  */
 export class ApiError extends Error {

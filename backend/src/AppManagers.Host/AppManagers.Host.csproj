@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <!--
-    App chạy chính. Hai project Infrastructure chỉ được dùng ở Program.cs và lệnh migrate
-    (mục 1 thiết kế source base); test kiến trúc kiểm tra điều này.
+    App chạy chính. Hai project Infrastructure chỉ được dùng ở Program.cs và lệnh migrate;
+    test kiến trúc kiểm tra điều này.
   -->
 
   <PropertyGroup>
@@ -39,7 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Chỉ cho lệnh dotnet ef tạo migration, với Host là project khởi động (mục 10 thiết kế source base) -->
+    <!-- Chỉ cho lệnh dotnet ef tạo migration, với Host là project khởi động -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 

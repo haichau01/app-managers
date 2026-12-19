@@ -1,6 +1,6 @@
 namespace Rental.Application.Abstractions;
 
-/// <summary>Ghi nhật ký vào bảng riêng của phòng trọ (D20), cùng transaction với thay đổi.</summary>
+/// <summary>Ghi nhật ký vào bảng riêng của phòng trọ, cùng transaction với thay đổi.</summary>
 public interface IRentalAuditLogger
 {
     /// <param name="propertyId">Khu thấy được dòng này. Không ghi tên khu khác vào giá trị (mục 17.2).</param>

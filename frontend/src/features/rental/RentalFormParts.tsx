@@ -19,7 +19,7 @@ interface SubmitAreaProps {
   cancelTo?: string
 }
 
-/** Cuối mọi form phòng trọ: câu lỗi và nút lưu. Phòng trọ không ghi được khi mất mạng (kế hoạch phòng trọ, mục 5). */
+/** Cuối mọi form phòng trọ: câu lỗi và nút lưu. Phòng trọ không ghi được khi mất mạng. */
 export function SubmitArea({
   label,
   isPending,

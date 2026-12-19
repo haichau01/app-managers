@@ -1,7 +1,7 @@
 namespace AppManagers.Shared.Abstractions;
 
 /// <summary>
-/// Khoá của phần chung, giữ đến hết transaction (mục 5 thiết kế source base). Khoá của module ở interface riêng của module.
+/// Khoá của phần chung, giữ đến hết transaction. Khoá của module ở interface riêng của module.
 /// </summary>
 public interface IRowLocks
 {

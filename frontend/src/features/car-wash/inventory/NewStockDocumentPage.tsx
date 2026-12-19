@@ -572,7 +572,7 @@ function stockChangeOf(error: Error): { productId: number; stockQuantity: string
   if (typeof productId !== 'number') {
     return null
   }
-  // Số lẻ là chuỗi (K5)
+  // Số lẻ là chuỗi
   return typeof stockQuantity === 'string' ? { productId, stockQuantity } : null
 }
 

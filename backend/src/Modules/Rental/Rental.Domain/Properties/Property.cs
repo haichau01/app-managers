@@ -16,7 +16,7 @@ public sealed class Property
 
     public long Id { get; private set; }
 
-    /// <summary>Không có hàm nào đổi mã sau khi tạo (D24).</summary>
+    /// <summary>Không có hàm nào đổi mã sau khi tạo.</summary>
     public string Code { get; private set; } = null!;
 
     public string Name { get; private set; } = null!;

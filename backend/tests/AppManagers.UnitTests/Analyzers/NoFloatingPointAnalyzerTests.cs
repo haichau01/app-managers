@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis;
 namespace AppManagers.UnitTests.Analyzers;
 
 /// <summary>
-/// Analyzer AM0001 cấm số dấu phẩy động (mục 16.2 tài liệu thiết kế, mục 4.1 thiết kế source base).
+/// Analyzer AM0001 cấm số dấu phẩy động (mục 16.2 tài liệu thiết kế).
 /// Mỗi đoạn mẫu là một thành viên của lớp Sample.
 /// </summary>
 public sealed class NoFloatingPointAnalyzerTests

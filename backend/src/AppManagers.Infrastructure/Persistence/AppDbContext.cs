@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AppManagers.Infrastructure.Persistence;
 
 /// <summary>
-/// Một DbContext cho cả app để mọi bảng ghi được trong một transaction (mục 1 thiết kế source base).
+/// Một DbContext cho cả app để mọi bảng ghi được trong một transaction.
 /// Phần chung không biết module nào: mỗi module đăng ký assembly chứa cấu hình EF của mình.
 /// </summary>
 public sealed class AppDbContext(
@@ -26,7 +26,7 @@ public sealed class AppDbContext(
     }
 
     // Không xoá hoá đơn, phiếu đã ghi (CLAUDE.md, "Ghi dữ liệu"). Xoá bản ghi còn được trỏ tới thì
-    // cơ sở dữ liệu chặn, không xoá dây chuyền (ví dụ xoá hàng hoá đã vào đơn, mục 4 thiết kế source base)
+    // cơ sở dữ liệu chặn, không xoá dây chuyền (ví dụ xoá hàng hoá đã vào đơn)
     private static void RestrictDeletes(ModelBuilder modelBuilder)
     {
         var foreignKeys = modelBuilder.Model.GetEntityTypes().SelectMany(entityType => entityType.GetForeignKeys());

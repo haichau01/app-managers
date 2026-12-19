@@ -60,7 +60,7 @@ public sealed class OfflineCheckoutHandler(
     }
 
     /// <summary>
-    /// Ghi hoá đơn trong transaction có khoá 1 (mã chống trùng của đơn, mục 5 thiết kế source base). Ghi đơn chờ cũng lấy khoá
+    /// Ghi hoá đơn trong transaction có khoá 1 (mã chống trùng của đơn). Ghi đơn chờ cũng lấy khoá
     /// này, nên hai lần gửi cùng lúc không thể một lần thành hoá đơn, một lần thành đơn chờ.
     /// </summary>
     private Task<OfflineCheckoutResult> CheckoutAsync(OfflineCheckoutCommand command, OfflineSender sender, CancellationToken cancellationToken) =>

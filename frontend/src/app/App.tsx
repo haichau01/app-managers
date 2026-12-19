@@ -188,7 +188,7 @@ function SignedInApp({
     }
   }, [user.role])
 
-  // Dữ liệu máy chủ của người này chỉ nằm trong bộ nhớ; đăng nhập người khác thì tạo mới (mục 8 thiết kế source base)
+  // Dữ liệu máy chủ của người này chỉ nằm trong bộ nhớ; đăng nhập người khác thì tạo mới
   const [queryClient] = useState(createQueryClient)
 
   const session = useMemo<Session>(

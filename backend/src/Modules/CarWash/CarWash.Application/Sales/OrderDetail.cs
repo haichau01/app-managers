@@ -1,7 +1,7 @@
 namespace CarWash.Application.Sales;
 
 /// <summary>
-/// Một đơn đủ để mở lại ở M04 và xem ở M09 (F23), cho cả hai vai trò. Mã chống trùng để app lưu tạm, thanh toán tiếp đơn đã mở. Không có giá vốn (mục 6 thiết kế source base).
+/// Một đơn đủ để mở lại ở M04 và xem ở M09 (F23), cho cả hai vai trò. Mã chống trùng để app lưu tạm, thanh toán tiếp đơn đã mở. Không có giá vốn.
 /// Trạng thái là <see cref="OrderStatuses"/>; kiểu giảm cả đơn là <c>DiscountTypes</c>.
 /// <see cref="DebtAmount"/> là phần ghi nợ lúc hoàn tất (9.3, ghi_no), cho khách <see cref="CustomerId"/>.
 /// <see cref="DebtCollections"/> là tiền thu nợ còn hiệu lực đã trừ vào hoá đơn, để M09 báo đủ số hoàn khi huỷ (4.4, 6.5 quy tắc 5).

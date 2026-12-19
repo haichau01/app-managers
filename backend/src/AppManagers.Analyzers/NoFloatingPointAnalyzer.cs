@@ -11,7 +11,7 @@ namespace AppManagers.Analyzers;
 /// <summary>
 /// Báo lỗi mọi chỗ dùng số dấu phẩy động (double, float, Half, NFloat): tiền dùng long, số lượng
 /// và phần trăm dùng decimal (mục 16.2 tài liệu thiết kế). BannedApiAnalyzers chỉ bắt được lời gọi hàm của kiểu,
-/// không bắt được khai báo hay số như 1.5, nên cần analyzer này (mục 4.1 thiết kế source base).
+/// không bắt được khai báo hay số như 1.5, nên cần analyzer này.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NoFloatingPointAnalyzer : DiagnosticAnalyzer

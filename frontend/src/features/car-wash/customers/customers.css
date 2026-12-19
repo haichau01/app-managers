@@ -76,7 +76,7 @@
     text-align: right;
   }
 
-  /* Số điện thoại, biển số thành ô riêng của lưới (B3) */
+  /* Số điện thoại, biển số thành ô riêng của lưới */
   .customer-row-contact {
     display: contents;
   }
@@ -156,7 +156,7 @@
   gap: var(--touch-gap);
 }
 
-/* Nút nguy hiểm đứng tách xa các nút khác (8.3, C17) */
+/* Nút nguy hiểm đứng tách xa các nút khác (8.3) */
 .customer-deactivate {
   margin-left: auto;
 }

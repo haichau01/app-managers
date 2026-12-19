@@ -5,8 +5,7 @@ namespace AppManagers.Infrastructure.Persistence;
 
 /// <summary>
 /// Nơi duy nhất đọc tên bảng từ model EF. Phòng trọ có bảng trùng tên với rửa xe trong schema riêng
-/// (`rental.funds` và `funds`), nên câu SQL phải luôn ghi schema, nếu không sẽ xoá hoặc khoá nhầm bảng
-/// (kế hoạch module phòng trọ, mục 9, L1 và L2).
+/// (`rental.funds` và `funds`), nên câu SQL phải luôn ghi schema, nếu không sẽ xoá hoặc khoá nhầm bảng.
 /// </summary>
 public static class DatabaseTables
 {
@@ -26,7 +25,7 @@ public static class DatabaseTables
     public static string ConstraintNameBase(IReadOnlyEntityType entityType) =>
         entityType.GetSchema() is { } schema ? $"{schema}_{TableOf(entityType)}" : TableOf(entityType);
 
-#pragma warning disable RS0030 // Nơi duy nhất được đọc tên bảng không kèm schema (L1)
+#pragma warning disable RS0030 // Nơi duy nhất được đọc tên bảng không kèm schema
     private static string TableOf(IReadOnlyEntityType entityType) =>
         entityType.GetTableName()
         ?? throw new InvalidOperationException($"{entityType.DisplayName()} không gắn với bảng nào.");

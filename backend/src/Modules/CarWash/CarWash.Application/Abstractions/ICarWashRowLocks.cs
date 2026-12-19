@@ -1,8 +1,8 @@
 namespace CarWash.Application.Abstractions;
 
 /// <summary>
-/// Khoá dòng của module, giữ đến hết transaction. Use case lấy khoá theo thứ tự ở mục 5 thiết kế source base:
-/// mã chống trùng (IRowLocks) → đơn → phiếu → khách → hàng hoá theo id. Khoá trước rồi mới nạp entity.
+/// Khoá dòng của module, giữ đến hết transaction. Use case lấy khoá theo thứ tự:
+/// mã chống trùng (IRowLocks) → đơn chờ → đơn → phiếu → khách → hàng hoá theo id. Khoá trước rồi mới nạp entity.
 /// </summary>
 public interface ICarWashRowLocks
 {

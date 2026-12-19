@@ -1,6 +1,6 @@
 import { formatDecimal } from '../../../shared/format/money'
 
-/** Tồn từ 0 trở xuống là hết hàng (M03 chữ đỏ, lọc "Hết hoặc âm" ở M23). Tồn là số lẻ dạng chuỗi của máy chủ (K5). */
+/** Tồn từ 0 trở xuống là hết hàng (M03 chữ đỏ, lọc "Hết hoặc âm" ở M23). Tồn là số lẻ dạng chuỗi của máy chủ. */
 export function isOutOfStock(stockQuantity: string): boolean {
   return stockQuantity.startsWith('-') || !/[1-9]/.test(stockQuantity)
 }

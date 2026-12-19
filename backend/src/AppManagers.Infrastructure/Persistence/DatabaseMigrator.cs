@@ -85,7 +85,7 @@ public static partial class DatabaseMigrator
             """;
     }
 
-    // Quyền mặc định: bảng do migration sau tạo đã có quyền ngay, kể cả khi lần migrate đó lỗi trước bước cấp quyền (L3).
+    // Quyền mặc định: bảng do migration sau tạo đã có quyền ngay, kể cả khi lần migrate đó lỗi trước bước cấp quyền.
     // Bảng chỉ thêm vẫn được thu quyền sửa, xoá ở cuối mỗi lần migrate
     private static string GrantSchemaSql(string appRole, string schema) => $"""
         GRANT USAGE ON SCHEMA "{schema}" TO "{appRole}";

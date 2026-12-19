@@ -74,7 +74,7 @@
   background: var(--color-card);
 }
 
-/* Hai nút của quỹ chia đều một hàng (C11) */
+/* Hai nút của quỹ chia đều một hàng */
 .cashbook-fund .settings-row-actions > * {
   flex: 1 1 0;
 }
@@ -240,7 +240,7 @@
 }
 
 /* Máy tính: bảng cột Ngày giờ, Nội dung, Mã phiếu, Người tạo, Quỹ, (Ghi chú), Số tiền; mọi hàng cao bằng nhau để vừa
-   một màn (8.4, B2 rà soát giao diện) */
+   một màn (8.4) */
 .cashbook-column-status {
   display: none;
 }

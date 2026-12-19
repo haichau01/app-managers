@@ -306,7 +306,7 @@ function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText:
       <span className={`amount cashbook-row-amount ${amountClass}`}>
         {signedAmount(entry.direction, entry.amount)}
       </span>
-      {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: mỗi phần một cột (B2 rà soát giao diện) */}
+      {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: mỗi phần một cột */}
       <span className="note cashbook-row-meta cashbook-row-details">
         <span className="cashbook-row-time">{timeText}</span>
         <span className="cashbook-row-separator"> · </span>
@@ -325,7 +325,7 @@ function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText:
   )
 }
 
-// Cột Ghi chú chỉ có khi trong trang có phiếu chuyển quỹ hoặc đã huỷ (B2 rà soát giao diện)
+// Cột Ghi chú chỉ có khi trong trang có phiếu chuyển quỹ hoặc đã huỷ
 function desktopTableClass(entries: readonly FundEntryListItem[], className: string): string {
   const hasStatusNotes = entries.some(
     (entry) => entry.isInternalTransfer || entry.status === 'CANCELLED',

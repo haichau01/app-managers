@@ -63,7 +63,7 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
         await AssertDeniedAsync($"{InsertAuditLog}; {sql}");
     }
 
-    // Schema rental được cấp quyền riêng (L1): app ghi được, nhưng nhật ký vẫn chỉ thêm
+    // Schema rental được cấp quyền riêng: app ghi được, nhưng nhật ký vẫn chỉ thêm
     [Fact]
     public async Task AppCanWriteRentalData()
     {
@@ -104,7 +104,7 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
             """);
     }
 
-    // Khoá dòng khi ghi đơn, thanh toán, kho (mục 5 thiết kế source base) cần quyền UPDATE trên bảng bị khoá
+    // Khoá dòng khi ghi đơn, thanh toán, kho cần quyền UPDATE trên bảng bị khoá
     [Theory]
     [InlineData("SELECT id FROM orders FOR UPDATE")]
     [InlineData("SELECT id FROM customers FOR UPDATE")]

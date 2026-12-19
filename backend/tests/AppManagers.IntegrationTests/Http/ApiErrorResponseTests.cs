@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Lỗi của API luôn là ProblemDetails có "code" (mục 6 thiết kế source base), kể cả khi app phục vụ React.
+/// Lỗi của API luôn là ProblemDetails có "code", kể cả khi app phục vụ React.
 /// </summary>
 public sealed class ApiErrorResponseTests(AppFactory factory) : IClassFixture<AppFactory>
 {

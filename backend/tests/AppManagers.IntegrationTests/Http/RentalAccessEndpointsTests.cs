@@ -58,7 +58,7 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
             manager, ownPropertyId, _app.RoutesUnder(AdministrationPrefix), HttpStatusCode.Forbidden, "FORBIDDEN");
     }
 
-    // D21, D23: giao và bỏ giao có tác dụng từ yêu cầu kế tiếp, máy đang bán rửa xe không bị đăng xuất
+    // Giao và bỏ giao có tác dụng từ yêu cầu kế tiếp, máy đang bán rửa xe không bị đăng xuất
     [Fact]
     public async Task OwnerEntersRentalOnlyWhileAssigned()
     {

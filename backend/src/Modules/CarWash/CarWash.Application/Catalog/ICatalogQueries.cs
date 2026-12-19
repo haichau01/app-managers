@@ -2,7 +2,7 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Catalog;
 
-/// <summary>Phần đọc của danh mục và hàng hoá (mục 4 thiết kế source base: tách đọc và ghi). Không theo dõi để sửa.</summary>
+/// <summary>Phần đọc của danh mục và hàng hoá (tách đọc và ghi). Không theo dõi để sửa.</summary>
 public interface ICatalogQueries
 {
     /// <summary>Danh sách M10, theo thứ tự rồi theo id; kèm số hàng hoá đang bán trực tiếp trong từng danh mục.</summary>

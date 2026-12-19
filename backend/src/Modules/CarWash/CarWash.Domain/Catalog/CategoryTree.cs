@@ -1,7 +1,7 @@
 namespace CarWash.Domain.Catalog;
 
 /// <summary>
-/// Mọi danh mục của một mảng, nạp sau khi đã khoá cây danh mục (mục 3 kế hoạch bước 8). Giữ các quy tắc phải đọc
+/// Mọi danh mục của một mảng, nạp sau khi đã khoá cây danh mục. Giữ các quy tắc phải đọc
 /// danh mục khác: tối đa 2 cấp (F39) và không trùng tên trong cùng danh mục cha, không phân biệt hoa thường (M10).
 /// </summary>
 public sealed class CategoryTree(IReadOnlyList<Category> categories)

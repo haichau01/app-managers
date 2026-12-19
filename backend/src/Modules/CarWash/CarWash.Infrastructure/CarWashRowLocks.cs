@@ -6,7 +6,7 @@ namespace CarWash.Infrastructure;
 
 /// <summary>
 /// Đơn khoá FOR UPDATE (16.2). Phiếu, khách, hàng hoá khoá FOR NO KEY UPDATE, để không chặn việc kiểm tra khoá ngoại
-/// khi máy khác ghi dòng hàng hay nhật ký trỏ tới chúng (mục 5 thiết kế source base).
+/// khi máy khác ghi dòng hàng hay nhật ký trỏ tới chúng.
 /// </summary>
 internal sealed class CarWashRowLocks(AppDbContext dbContext) : ICarWashRowLocks
 {

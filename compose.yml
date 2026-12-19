@@ -1,4 +1,4 @@
-# Bộ THỬ trên máy lập trình (mục 10 thiết kế source base). Không dùng cho bán thật:
+# Bộ THỬ trên máy lập trình. Không dùng cho bán thật:
 # bộ thật đặt ở thư mục riêng ngoài repo, tên app-managers-prod, volume external.
 #   docker compose up -d --build      mở https://localhost:8443
 #   docker compose run --rm --build migrate   chạy migration (lần đầu và sau mỗi lần có migration mới;

@@ -38,7 +38,7 @@ export default defineConfig({
   ],
   server: {
     // Lúc lập trình, Vite chuyển /api sang backend nên React luôn gọi đường dẫn tương đối,
-    // không cần CORS (mục 8 thiết kế source base)
+    // không cần CORS
     proxy: {
       '/api/': backendUrl,
     },

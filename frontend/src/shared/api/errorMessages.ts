@@ -8,7 +8,7 @@ export const networkUnavailableMessage = 'Không kết nối được máy chủ
 // Phiên hết hoặc bị khoá giữa chừng: app về M01 kèm câu này (mục 3.3)
 export const sessionExpiredMessage = 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'
 
-// Một chỗ cho câu tiếng Việt theo mã lỗi (mục 4 thiết kế source base). Thêm mã nghiệp vụ khi làm màn dùng nó
+// Một chỗ cho câu tiếng Việt theo mã lỗi. Thêm mã nghiệp vụ khi làm màn dùng nó
 const messageByCode: Readonly<Record<string, string>> = {
   [ClientErrorCode.networkUnavailable]: networkUnavailableMessage,
   VALIDATION_FAILED: 'Thông tin nhập chưa đúng. Kiểm tra các ô báo đỏ.',
