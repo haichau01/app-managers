@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { CloseIcon } from '../CloseIcon'
 import './Sheet.css'
 
 // Phần tử gốc React vẽ app vào (main.tsx)
@@ -51,8 +52,8 @@ export function Sheet({ title, onClose, children }: SheetProps) {
       >
         <div className="sheet-header">
           <h2 className="sheet-title">{title}</h2>
-          <button type="button" className="button icon-button" aria-label="Đóng" onClick={onClose}>
-            ✕
+          <button type="button" className="icon-button-plain" aria-label="Đóng" onClick={onClose}>
+            <CloseIcon />
           </button>
         </div>
         {children}

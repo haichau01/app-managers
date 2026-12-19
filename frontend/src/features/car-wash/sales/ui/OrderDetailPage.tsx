@@ -2,13 +2,14 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { canManageCarWash } from '../../../auth/userRole'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
 import { formatDateTime } from '../../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
+import { useIsDesktop } from '../../../../shared/useIsDesktop'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { fundEntryDetailPath } from '../../cashbook/cashbookPaths'
 import { collectDebtPath } from '../../customers/customersPaths'
@@ -22,6 +23,8 @@ import { OpenDraftPrompt } from './OpenDraftPrompt'
 import { useOpenDraft } from './useOpenDraft'
 import './orders.css'
 
+const backToOrders = { to: ordersPath, label: 'Đơn hàng' }
+
 /** M09: tra cứu và huỷ đơn (F23, F24). Máy chủ chặn thu ngân xem đơn ngoài hôm nay (bảng 2.2). */
 export function OrderDetailPage() {
   const orderId = Number(useParams().orderId)
@@ -31,9 +34,7 @@ export function OrderDetailPage() {
 
   return (
     <div className="order-detail-page">
-      {orderQuery.data === undefined && (
-        <BreadcrumbHeading to={ordersPath} parentLabel="Đơn hàng" />
-      )}
+      {orderQuery.data === undefined && <PageHeader back={backToOrders} />}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -53,35 +54,42 @@ export function OrderDetailPage() {
 function OrderDetailView({ order }: { order: OrderDetail }) {
   const { user } = useSession()
   const isOwner = canManageCarWash(user.role)
+  const isDesktop = useIsDesktop()
   const [cancelMode, setCancelMode] = useState<CancelMode | null>(null)
+  const buttons = (
+    <div className="order-detail-actions">
+      <DebtCollectionLink order={order} />
+      <OrderActions order={order} isOwner={isOwner} onCancel={setCancelMode} />
+    </div>
+  )
 
   return (
     <>
-      <BreadcrumbHeading
-        to={ordersPath}
-        parentLabel="Đơn hàng"
+      <PageHeader
         title={order.invoiceCode ?? order.orderCode}
+        back={backToOrders}
+        note={order.invoiceCode === null ? undefined : `Từ đơn ${order.orderCode}`}
+        actions={
+          <>
+            <OrderStatusChip order={order} />
+            {isDesktop && buttons}
+          </>
+        }
       />
-      <StatusBanner order={order} />
+      <CancelledBanner order={order} />
       <div className="order-detail-columns">
         <div className="order-detail-column">
           <CustomerSection order={order} />
           <LinesSection order={order} />
         </div>
         <div className="order-detail-column">
-          <TotalsSection order={order} />
-          <div className="order-detail-scroll">
-            <PaymentsSection order={order} />
-            {isOwner && order.status !== 'DRAFT' && <FundEntriesSection orderId={order.id} />}
-            <HistorySection order={order} />
-          </div>
-          {/* Nút luôn thấy ở cuối màn, không phải cuộn xuống (như giỏ hàng M03) */}
-          <div className="order-detail-actions">
-            <DebtCollectionLink order={order} />
-            <OrderActions order={order} isOwner={isOwner} onCancel={setCancelMode} />
-          </div>
+          <PaymentsSection order={order} />
+          {isOwner && order.status !== 'DRAFT' && <FundEntriesSection orderId={order.id} />}
+          <HistorySection order={order} />
         </div>
       </div>
+      {/* Điện thoại: nút huỷ ở cuối nội dung, không dính đáy, để không bấm nhầm (P09); máy tính ở đầu trang */}
+      {!isDesktop && buttons}
       {cancelMode !== null && (
         <CancelOrderSheet
           order={order}
@@ -95,45 +103,55 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
   )
 }
 
-/** Đã huỷ: dải đỏ trên cùng, không còn nút (M09). Đơn lưu tạm, hoá đơn: chữ kèm nền, không chỉ dựa vào màu (8.1). */
-function StatusBanner({ order }: { order: OrderDetail }) {
-  switch (order.status) {
-    case 'CANCELLED':
-      return (
-        <div className="order-status order-status-cancelled" role="status">
-          <strong>Đã huỷ</strong>
-          {order.cancelReason && <span> · Lý do: {order.cancelReason}</span>}
-        </div>
-      )
-    case 'DRAFT':
-      return (
-        <div className="order-status" role="status">
-          {/* Tiêu đề đã là mã DH, không ghi lại */}
-          <strong>Đang chờ thanh toán</strong>
-        </div>
-      )
-    case 'COMPLETED':
-      return (
-        <div className="order-status order-status-completed" role="status">
-          {/* Tiêu đề là mã HD; ghi rõ mã DH là đơn gốc để không tưởng là hai đơn */}
-          <strong>Đã thanh toán</strong> · từ đơn {order.orderCode}
-        </div>
-      )
+/** Trạng thái ở đầu trang: chữ kèm nền, không chỉ dựa vào màu (8.1). */
+function OrderStatusChip({ order }: { order: OrderDetail }) {
+  if (order.status === 'CANCELLED') {
+    return <span className="status-chip status-chip-danger">Đã huỷ</span>
   }
+  if (order.status === 'DRAFT') {
+    return <span className="status-chip status-chip-warning">Đang chờ</span>
+  }
+  if (order.remainingDebt > 0) {
+    return <span className="status-chip status-chip-danger">Chưa thu đủ</span>
+  }
+  return <span className="status-chip status-chip-success">Đã thu đủ</span>
 }
 
-/** Nhãn bên trái, giá trị bên phải như các trang chi tiết khác (M11, M21). */
-function CustomerSection({ order }: { order: OrderDetail }) {
-  const isWalkIn = !order.licensePlate && !order.customerName && !order.customerPhone
+/** Đã huỷ: dải đỏ trên cùng kèm lý do, không còn nút (M09). */
+function CancelledBanner({ order }: { order: OrderDetail }) {
+  if (order.status !== 'CANCELLED') {
+    return null
+  }
   return (
-    <section className="order-section" aria-label="Khách">
-      <h2 className="order-section-title">Khách</h2>
-      <dl className="order-facts fact-rows">
-        {isWalkIn && <Fact label="Khách">Khách lẻ</Fact>}
-        {order.customerName && <Fact label="Tên khách">{order.customerName}</Fact>}
-        {order.licensePlate && <Fact label="Biển số">{order.licensePlate}</Fact>}
-        {order.customerPhone && <Fact label="Số điện thoại">{order.customerPhone}</Fact>}
-      </dl>
+    <div className="order-status-cancelled" role="status">
+      <strong>Đã huỷ</strong>
+      {order.cancelReason && <span> · Lý do: {order.cancelReason}</span>}
+    </div>
+  )
+}
+
+/** Biển số đậm, khách và số điện thoại dưới; bên phải là lúc thu (hoặc lúc tạo) và người làm (P09). */
+function CustomerSection({ order }: { order: OrderDetail }) {
+  const customerName = order.customerName ?? 'Khách lẻ'
+  const main = order.licensePlate ?? customerName
+  const details = [order.licensePlate === null ? null : customerName, order.customerPhone]
+    .filter((part) => part !== null)
+    .join(' · ')
+  const actorName = order.completedAt === null ? order.createdByName : order.collectedByName
+  return (
+    <section className="order-customer" aria-label="Khách">
+      <div className="order-customer-text">
+        <strong>{main}</strong>
+        {details !== '' && <span className="note">{details}</span>}
+      </div>
+      <div className="order-customer-time note">
+        <span>{formatDateTime(order.completedAt ?? order.createdAt)}</span>
+        {actorName && (
+          <span>
+            {order.completedAt === null ? 'Tạo' : 'Thu'}: {actorName}
+          </span>
+        )}
+      </div>
     </section>
   )
 }
@@ -149,64 +167,65 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 function LinesSection({ order }: { order: OrderDetail }) {
   return (
-    <section className="order-section" aria-label="Dòng hàng">
-      <h2 className="order-section-title">Dòng hàng</h2>
-      <ul className="order-lines">
-        {order.lines.map((line) => {
-          const discount = lineDiscountOf(line)
-          return (
-            <li key={line.id} className="order-line">
-              <span className="order-line-name">{line.productName}</span>
-              <span className="amount">{formatMoney(line.lineAmount)}</span>
-              <span className="note">
-                {formatDecimal(line.quantity)}
-                {line.unit && ` ${line.unit}`} × {formatMoney(line.discountedPrice)}
-                {discount !== null &&
-                  ` (giá ${formatMoney(line.unitPrice)}, giảm ${lineDiscountLabel(discount)})`}
-              </span>
-              {line.note && <span className="note">{line.note}</span>}
-            </li>
-          )
-        })}
-      </ul>
+    <section aria-label="Hàng hoá">
+      <h2 className="section-label">Hàng hoá</h2>
+      <div className="order-card">
+        <ul className="order-lines">
+          {order.lines.map((line) => {
+            const discount = lineDiscountOf(line)
+            return (
+              <li key={line.id} className="order-line">
+                <span className="order-line-name">{line.productName}</span>
+                <span className="amount">{formatMoney(line.lineAmount)}</span>
+                <span className="note">
+                  {formatDecimal(line.quantity)}
+                  {line.unit && ` ${line.unit}`} × {formatMoney(line.discountedPrice)}
+                  {discount !== null &&
+                    ` (giá ${formatMoney(line.unitPrice)}, giảm ${lineDiscountLabel(discount)})`}
+                </span>
+                {line.note && <span className="note">{line.note}</span>}
+              </li>
+            )
+          })}
+        </ul>
+        <OrderTotals order={order} />
+      </div>
     </section>
   )
 }
 
 /** Số liệu như ví dụ 6.2: tổng thành tiền, giảm cả đơn, khách phải trả, tiền khách đưa và tiền thối. */
-function TotalsSection({ order }: { order: OrderDetail }) {
+function OrderTotals({ order }: { order: OrderDetail }) {
   const orderDiscount = orderDiscountOf(order)
   return (
-    <section className="order-section" aria-label="Tổng tiền">
-      <dl className="cart-totals">
+    <dl className="cart-totals order-totals">
+      <div>
+        <dt>Tổng thành tiền</dt>
+        <dd className="amount">{formatMoney(order.totalLineAmount)}</dd>
+      </div>
+      {order.orderDiscountAmount > 0 && (
         <div>
-          <dt>Tổng thành tiền</dt>
-          <dd className="amount">{formatMoney(order.totalLineAmount)}</dd>
+          <dt>Giảm giá cả đơn {orderDiscountLabel(orderDiscount)}</dt>
+          <dd className="amount cart-discount-amount">−{formatMoney(order.orderDiscountAmount)}</dd>
         </div>
-        {order.orderDiscountAmount > 0 && (
+      )}
+      <div className="cart-amount-due">
+        <dt>Khách phải trả</dt>
+        <dd className="amount">{formatMoney(order.amountDue)}</dd>
+      </div>
+      {order.cashReceived > 0 && (
+        <>
           <div>
-            <dt>Giảm giá cả đơn {orderDiscountLabel(orderDiscount)}</dt>
-            <dd className="amount">{formatMoney(order.orderDiscountAmount)}</dd>
+            <dt>Khách đưa tiền mặt</dt>
+            <dd className="amount">{formatMoney(order.cashReceived)}</dd>
           </div>
-        )}
-        <div className="cart-amount-due">
-          <dt>Khách phải trả</dt>
-          <dd className="amount">{formatMoney(order.amountDue)}</dd>
-        </div>
-        {order.cashReceived > 0 && (
-          <>
-            <div>
-              <dt>Khách đưa tiền mặt</dt>
-              <dd className="amount">{formatMoney(order.cashReceived)}</dd>
-            </div>
-            <div>
-              <dt>Tiền thối</dt>
-              <dd className="amount">{formatMoney(order.changeAmount)}</dd>
-            </div>
-          </>
-        )}
-      </dl>
-    </section>
+          <div>
+            <dt>Tiền thối</dt>
+            <dd className="amount">{formatMoney(order.changeAmount)}</dd>
+          </div>
+        </>
+      )}
+    </dl>
   )
 }
 
@@ -215,9 +234,9 @@ function PaymentsSection({ order }: { order: OrderDetail }) {
     return null
   }
   return (
-    <section className="order-section" aria-label="Khoản thanh toán">
-      <h2 className="order-section-title">Khoản thanh toán</h2>
-      <dl className="cart-totals">
+    <section aria-label="Khoản thanh toán">
+      <h2 className="section-label">Khoản thanh toán</h2>
+      <dl className="cart-totals order-card order-payments">
         {order.payments.map((payment) => (
           <div key={payment.id}>
             <dt>
@@ -247,8 +266,8 @@ function PaymentsSection({ order }: { order: OrderDetail }) {
 function FundEntriesSection({ orderId }: { orderId: number }) {
   const entriesQuery = useOrderFundEntries(orderId, true)
   return (
-    <section className="order-section" aria-label="Phiếu quỹ">
-      <h2 className="order-section-title">Phiếu quỹ</h2>
+    <section aria-label="Phiếu quỹ">
+      <h2 className="section-label">Phiếu quỹ</h2>
       <ScreenStateView
         state={queryScreenState(entriesQuery, (entries) => entries.length === 0)}
         emptyMessage="Không có phiếu quỹ"
@@ -257,7 +276,7 @@ function FundEntriesSection({ orderId }: { orderId: number }) {
         }}
       >
         {(entries) => (
-          <ul className="order-lines">
+          <ul className="order-lines order-card">
             {entries.map((entry) => (
               <FundEntryRow key={entry.id} entry={entry} />
             ))}
@@ -291,9 +310,9 @@ function FundEntryRow({ entry }: { entry: OrderFundEntry }) {
 
 function HistorySection({ order }: { order: OrderDetail }) {
   return (
-    <section className="order-section" aria-label="Lịch sử">
-      <h2 className="order-section-title">Lịch sử</h2>
-      <dl className="order-facts fact-rows">
+    <section aria-label="Lịch sử">
+      <h2 className="section-label">Lịch sử</h2>
+      <dl className="order-facts order-card">
         <Fact label="Tạo lúc">
           {formatDateTime(order.createdAt)}, {order.createdByName}
         </Fact>

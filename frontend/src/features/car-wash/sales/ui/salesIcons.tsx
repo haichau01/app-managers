@@ -18,14 +18,6 @@ function StrokeIcon({ children }: { children: ReactNode }) {
   )
 }
 
-export function CloseIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M6 6l12 12M18 6L6 18" />
-    </StrokeIcon>
-  )
-}
-
 export function SettingsIcon() {
   return (
     <StrokeIcon>
@@ -67,6 +59,14 @@ export function WrenchIcon() {
   return (
     <StrokeIcon>
       <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
+    </StrokeIcon>
+  )
+}
+
+export function CheckIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
     </StrokeIcon>
   )
 }

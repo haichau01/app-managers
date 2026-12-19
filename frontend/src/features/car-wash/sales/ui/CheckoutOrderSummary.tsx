@@ -2,6 +2,7 @@ import type { OrderPrice } from '../../../../calculations/orderPricing'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import type { DraftOrder } from '../domain/draftOrder'
 import { orderDiscountLabel } from './discountLabels'
+import { orderTitleOf } from './orderTitle'
 
 interface CheckoutOrderSummaryProps {
   draft: DraftOrder
@@ -15,9 +16,7 @@ export function CheckoutOrderSummary({ draft, price }: CheckoutOrderSummaryProps
     .join(' · ')
   return (
     <section className="checkout-summary" aria-label="Tóm tắt đơn">
-      <h2 className="checkout-summary-title">
-        {draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Đơn mới'}
-      </h2>
+      <h2 className="checkout-summary-title">{orderTitleOf(draft)}</h2>
       <p className="note">{contact}</p>
       <ul className="checkout-summary-lines">
         {draft.lines.map((line, index) => {
@@ -43,7 +42,9 @@ export function CheckoutOrderSummary({ draft, price }: CheckoutOrderSummaryProps
         {price.orderDiscountAmount > 0n && (
           <div>
             <dt>Giảm giá cả đơn {orderDiscountLabel(draft.orderDiscount)}</dt>
-            <dd className="amount">{formatMoney(price.orderDiscountAmount)}</dd>
+            <dd className="amount cart-discount-amount">
+              −{formatMoney(price.orderDiscountAmount)}
+            </dd>
           </div>
         )}
       </dl>

@@ -9,7 +9,7 @@ import {
   vietnamDateOf,
 } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
-import { PageHeading } from '../../../../shared/PageHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { SyncLink } from '../../offline-sync/SyncLink'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { PeriodPicker } from '../../../../shared/period/PeriodPicker'
@@ -74,13 +74,12 @@ export function OrdersPage() {
   return (
     <div className="orders-page">
       {/* Tạo đơn đã có ở menu (nút + giữa menu dưới); wireframe M08 không có nút này ở đầu trang */}
-      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
-      <PageHeading title="Đơn hàng" className="visually-hidden-on-desktop" />
+      <PageHeader title="Đơn hàng" actions={<SyncLink />} />
       <p className="form-success" role="status">
         {notice}
       </p>
-      {/* Máy tính: ô tìm và nút Chờ đồng bộ một hàng trên cùng như M11; lọc ở cột trái, tab và bảng bên phải (M08) */}
-      <div className="orders-toolbar">
+      {/* Điện thoại: tìm, lọc, tab liền với đầu trang thành một khối trắng; máy tính: tab trên cùng, lọc ở cột trái (M08) */}
+      <div className="orders-sidebar">
         <SearchField
           initialText={filter.search}
           onSearch={(text) => {
@@ -89,9 +88,6 @@ export function OrdersPage() {
             })
           }}
         />
-        <SyncLink />
-      </div>
-      <div className="orders-sidebar">
         <div className="orders-filters">
           {isOwner ? (
             <PeriodPicker
@@ -130,24 +126,24 @@ export function OrdersPage() {
           )}
         </div>
       </div>
+      <div className="page-tabs" role="group" aria-label="Loại đơn">
+        {tabs.map((candidate) => (
+          <button
+            key={candidate.tab}
+            type="button"
+            className="page-tab"
+            aria-pressed={candidate.tab === filter.tab}
+            onClick={() => {
+              changeParams((params) => {
+                params.set('tab', candidate.tab)
+              })
+            }}
+          >
+            {candidate.tab === 'DRAFTS' ? <DraftsTabLabel filter={filter} /> : candidate.label}
+          </button>
+        ))}
+      </div>
       <div className="orders-main">
-        <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn">
-          {tabs.map((candidate) => (
-            <button
-              key={candidate.tab}
-              type="button"
-              className="filter-button"
-              aria-pressed={candidate.tab === filter.tab}
-              onClick={() => {
-                changeParams((params) => {
-                  params.set('tab', candidate.tab)
-                })
-              }}
-            >
-              {candidate.tab === 'DRAFTS' ? <DraftsTabLabel filter={filter} /> : candidate.label}
-            </button>
-          ))}
-        </div>
         <OrderList filter={filter} today={today} emptyMessage={tab?.emptyMessage ?? ''} />
       </div>
     </div>
@@ -281,7 +277,7 @@ function OrderList({ filter, today, emptyMessage }: OrderListProps) {
             <div className="order-days">
               {groupByDay(items, filter.tab).map((group) => (
                 <section key={group.date} aria-label={dayHeading(group.date, today)}>
-                  <h2 className="order-day-heading">{dayHeading(group.date, today)}</h2>
+                  <h2 className="section-label">{dayHeading(group.date, today)}</h2>
                   <ul className="order-rows">
                     {group.items.map((item) =>
                       rowOf(item, formatTime(listTimeOf(item, filter.tab))),

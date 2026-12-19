@@ -6,6 +6,7 @@ import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { newOrderPath, ordersPath } from '../sales/salesPaths'
+import { CheckIcon, PlusIcon } from '../sales/ui/salesIcons'
 import { customerLabelOf, type OfflineOrder } from './offlineOrder'
 import { offlineOrderStore } from './offlineOrderStore'
 import { syncPath } from './offlineSyncPaths'
@@ -47,9 +48,9 @@ function AlreadySynced() {
 function OfflineSaved({ order }: { order: OfflineOrder }) {
   return (
     <div className="payment-success">
-      <p className="payment-success-mark" aria-hidden="true">
-        ✓
-      </p>
+      <span className="payment-success-mark" aria-hidden="true">
+        <CheckIcon />
+      </span>
       <PageHeading title="Đã lưu trên máy, chờ đồng bộ" className="payment-success-title" />
       <p>
         <strong>{order.temporaryCode}</strong> · {formatDateTime(order.soldAt)}
@@ -73,14 +74,17 @@ function OfflineSaved({ order }: { order: OfflineOrder }) {
       <p className="note">Có mạng lại thì app tự gửi lên máy chủ. Đừng xoá app khi còn đơn chờ.</p>
       <div className="payment-success-actions">
         <Link className="button-primary button-create-order" to={newOrderPath}>
+          <PlusIcon />
           Tạo đơn mới
         </Link>
-        <Link className="button" to={syncPath}>
-          Xem đơn chờ đồng bộ
-        </Link>
-        <Link className="button" to="/">
-          Về Tổng quan
-        </Link>
+        <div className="payment-success-links">
+          <Link className="button" to={syncPath}>
+            Xem đơn chờ đồng bộ
+          </Link>
+          <Link className="button" to="/">
+            Về Tổng quan
+          </Link>
+        </div>
       </div>
     </div>
   )

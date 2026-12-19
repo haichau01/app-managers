@@ -6,6 +6,7 @@ import { queryScreenState } from '../../../../shared/screen-state/queryScreenSta
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { OrderDetail } from '../salesApi'
 import { newOrderPath, orderDetailPath } from '../salesPaths'
+import { CheckIcon, PlusIcon } from './salesIcons'
 import { useOrder } from './salesQueries'
 import './sales.css'
 
@@ -47,9 +48,9 @@ function PaymentSuccess({ order }: { order: OrderDetail }) {
   const customer = [order.licensePlate, order.customerName].filter(Boolean).join(' · ')
   return (
     <div className="payment-success">
-      <p className="payment-success-mark" aria-hidden="true">
-        ✓
-      </p>
+      <span className="payment-success-mark" aria-hidden="true">
+        <CheckIcon />
+      </span>
       <PageHeading title="Thanh toán thành công" className="payment-success-title" />
       <p>
         <strong>{order.invoiceCode}</strong> · {formatDateTime(order.completedAt)}
@@ -88,14 +89,17 @@ function PaymentSuccess({ order }: { order: OrderDetail }) {
       </div>
       <div className="payment-success-actions">
         <Link className="button-primary button-create-order" to={newOrderPath}>
+          <PlusIcon />
           Tạo đơn mới
         </Link>
-        <Link className="button" to={orderDetailPath(order.id)}>
-          Xem hoá đơn
-        </Link>
-        <Link className="button" to="/">
-          Về Tổng quan
-        </Link>
+        <div className="payment-success-links">
+          <Link className="button" to={orderDetailPath(order.id)}>
+            Xem hoá đơn
+          </Link>
+          <Link className="button" to="/">
+            Về Tổng quan
+          </Link>
+        </div>
       </div>
     </div>
   )

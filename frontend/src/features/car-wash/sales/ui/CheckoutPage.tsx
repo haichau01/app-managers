@@ -4,12 +4,12 @@ import { useSession } from '../../../auth/session'
 import { canManageCarWash } from '../../../auth/userRole'
 import { ApiError } from '../../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
+import { CloseIcon } from '../../../../shared/CloseIcon'
 import { MoneyInput } from '../../../../shared/form/MoneyInput'
 import { formatTime } from '../../../../shared/format/dateTime'
 import { formatMoney } from '../../../../shared/format/money'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
-import { PageHeading } from '../../../../shared/PageHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { priceDraft, toOrderRequest, type DraftOrder } from '../domain/draftOrder'
@@ -39,12 +39,18 @@ import { usePaymentOptions } from './salesQueries'
 import { DeviceNotConnectedError, useCheckout, type CheckoutState } from './useCheckout'
 import { CheckoutOrderSummary } from './CheckoutOrderSummary'
 import { DebtorPicker } from './DebtorPicker'
+import { orderTitleOf } from './orderTitle'
 import { SavedOrderOfflineWarning } from './SavedOrderOfflineWarning'
 import { useDraftOrder } from './useDraftOrder'
 import './sales.css'
 
 // M06: nút tiền nhanh ngoài "Đúng số"
-const quickCashAmounts = [100_000n, 200_000n, 500_000n]
+const quickCashAmounts = [
+  { amount: 100_000n, label: '100k' },
+  { amount: 200_000n, label: '200k' },
+  { amount: 500_000n, label: '500k' },
+]
+const backToCart = { to: cartPath, label: 'Giỏ hàng' }
 // Chủ tiệm thêm tài khoản ở Cài đặt, mục Tài khoản và quỹ (M13)
 const fundsSettingsPath = '/settings/funds'
 
@@ -72,7 +78,7 @@ export function CheckoutPage() {
     // Vẫn có tiêu đề và nút quay lại như các trang khác (C8)
     return (
       <div className="checkout-page">
-        <BreadcrumbHeading to={cartPath} parentLabel="Giỏ hàng" title="Thanh toán" />
+        <PageHeader title="Thanh toán" back={backToCart} />
         <div className="screen-state">
           <p>Đơn chưa có hàng hoặc còn dòng chưa đúng.</p>
           <Link className="button" to={newOrderPath}>
@@ -86,18 +92,17 @@ export function CheckoutPage() {
   return (
     <div className="checkout-page">
       {/* Đang gửi thanh toán thì không cho quay lại giỏ hàng */}
-      {isPaymentInFlight ? (
-        <PageHeading title="Thanh toán" />
-      ) : (
-        <BreadcrumbHeading to={cartPath} parentLabel="Giỏ hàng" title="Thanh toán" />
-      )}
+      <PageHeader title="Thanh toán" back={isPaymentInFlight ? undefined : backToCart} />
       {/* Máy tính: hai cột, tóm tắt đơn bên trái, khoản thanh toán bên phải (M06) */}
       <div className="checkout-columns">
         <CheckoutOrderSummary draft={draft} price={pricing.price} />
         <div className="checkout-payment">
           <div className="checkout-amount-due">
-            <span>KHÁCH PHẢI TRẢ</span>
+            <span className="checkout-amount-label">Khách phải trả</span>
             <strong className="amount">{formatMoney(pricing.price.amountDue)}</strong>
+            <span className="note">
+              {[orderTitleOf(draft), draft.licensePlate].filter((part) => part !== '').join(' · ')}
+            </span>
           </div>
           <SavedOrderOfflineWarning draft={draft} />
           <ScreenStateView
@@ -197,12 +202,23 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
   const blockReason = blockReasonOf(check, isDebt, debtor)
   const entered = form.parts.reduce((total, part) => total + amountOf(part), 0n)
   const selectedPart = form.parts.find((part) => part.key === form.selectedKey)
+  const selectedNumber = form.parts.findIndex((part) => part.key === form.selectedKey) + 1
 
   return (
     <div className="checkout-form">
       <fieldset className="checkout-fields" disabled={isBusy}>
         <legend className="visually-hidden">Các khoản khách trả</legend>
-        <div className="filter-buttons" role="group" aria-label="Hình thức">
+        {/* Từ hai khoản: nói rõ nút hình thức đổi khoản nào, không chỉ dựa vào viền xanh (M06) */}
+        {form.parts.length > 1 && (
+          <p className="note checkout-selected-part">
+            Hình thức của <strong>khoản {selectedNumber}</strong> (đang chọn)
+          </p>
+        )}
+        <div
+          className="filter-buttons filter-segments payment-methods"
+          role="group"
+          aria-label="Hình thức"
+        >
           {options.paymentMethods.map((method) => (
             <button
               key={method.id}
@@ -242,35 +258,39 @@ function CheckoutForm({ draft, amountDue, options, onSendingChange }: CheckoutFo
           />
         )}
       </fieldset>
-      <dl className="cart-totals">
-        <div>
-          <dt>Đã nhập</dt>
-          <dd className="amount">{formatMoney(entered)}</dd>
-        </div>
-        <div>
-          <dt>Còn thiếu</dt>
-          <dd className="amount">{formatMoney(shortfall)}</dd>
-        </div>
-        <div className="cart-amount-due">
-          <dt>Tiền thối</dt>
-          <dd className="amount">{check.ok ? formatMoney(check.settlement.changeAmount) : '–'}</dd>
-        </div>
-      </dl>
-      <p className="form-error" aria-live="polite">
-        {blockReason}
-      </p>
-      <CheckoutStatus state={checkout.state} draft={draft} />
-      <OfflineNote isOnline={isOnline} />
-      <button
-        type="button"
-        className="button-primary full-width sticky-action"
-        disabled={blockReason !== '' || !canSend}
-        onClick={() => {
-          complete(form, isDebt ? (debtor?.id ?? null) : null)
-        }}
-      >
-        {isBusy ? 'Đang gửi...' : 'Hoàn tất'}
-      </button>
+      <div className="cart-footer">
+        <dl className="cart-totals">
+          <div>
+            <dt>Đã nhập</dt>
+            <dd className="amount">{formatMoney(entered)}</dd>
+          </div>
+          <div>
+            <dt>Còn thiếu</dt>
+            <dd className="amount">{formatMoney(shortfall)}</dd>
+          </div>
+          <div className="cart-amount-due checkout-change">
+            <dt>Tiền thối</dt>
+            <dd className="amount">
+              {check.ok ? formatMoney(check.settlement.changeAmount) : '–'}
+            </dd>
+          </div>
+        </dl>
+        <p className="form-error" aria-live="polite">
+          {blockReason}
+        </p>
+        <CheckoutStatus state={checkout.state} draft={draft} />
+        <OfflineNote isOnline={isOnline} />
+        <button
+          type="button"
+          className="button-primary full-width"
+          disabled={blockReason !== '' || !canSend}
+          onClick={() => {
+            complete(form, isDebt ? (debtor?.id ?? null) : null)
+          }}
+        >
+          {isBusy ? 'Đang gửi...' : 'Hoàn tất'}
+        </button>
+      </div>
     </div>
   )
 }
@@ -314,13 +334,13 @@ function PaymentPartFields({
         {form.parts.length > 1 && (
           <button
             type="button"
-            className="button icon-button"
+            className="icon-button-plain"
             aria-label={`Xoá khoản ${String(number)}`}
             onClick={() => {
               onChange(removePart(form, part.key))
             }}
           >
-            ✕
+            <CloseIcon />
           </button>
         )}
       </div>
@@ -333,10 +353,8 @@ function PaymentPartFields({
           }}
         />
       )}
-      <div className="field">
-        <label className="field-label" htmlFor={amountId}>
-          {isCash ? 'Khách đưa' : 'Số tiền'}
-        </label>
+      <div className="payment-part-row">
+        <label htmlFor={amountId}>{isCash ? 'Khách đưa' : 'Số tiền'}</label>
         <MoneyInput
           id={amountId}
           value={part.amountDigits}
@@ -346,7 +364,7 @@ function PaymentPartFields({
         />
       </div>
       {isCash && (
-        <div className="filter-buttons" role="group" aria-label="Tiền nhanh">
+        <div className="quick-cash" role="group" aria-label="Tiền nhanh">
           <button
             type="button"
             className="filter-button"
@@ -357,16 +375,17 @@ function PaymentPartFields({
           >
             Đúng số
           </button>
-          {quickCashAmounts.map((amount) => (
+          {quickCashAmounts.map(({ amount, label }) => (
             <button
               key={amount.toString()}
               type="button"
               className="filter-button"
+              aria-label={formatMoney(amount)}
               onClick={() => {
                 onChange(setAmount(form, part.key, amount.toString()))
               }}
             >
-              {formatMoney(amount)}
+              {label}
             </button>
           ))}
         </div>
@@ -397,10 +416,8 @@ function ReceivingAccountField({ part, options, onChange }: ReceivingAccountFiel
     )
   }
   return (
-    <div className="field">
-      <label className="field-label" htmlFor={fieldId}>
-        Vào tài khoản
-      </label>
+    <div className="payment-part-row">
+      <label htmlFor={fieldId}>Vào tài khoản</label>
       <select
         id={fieldId}
         className="text-input"
@@ -433,7 +450,7 @@ function AddPartButton({ form, amountDue, options, onChange }: AddPartButtonProp
     <div className="field">
       <button
         type="button"
-        className="button full-width"
+        className="button full-width button-dashed"
         disabled={!canAddPart(form, amountDue, options)}
         aria-describedby={hasNoShortfall ? 'add-part-hint' : undefined}
         onClick={() => {
@@ -443,7 +460,7 @@ function AddPartButton({ form, amountDue, options, onChange }: AddPartButtonProp
         + Thêm khoản
       </button>
       {hasNoShortfall && (
-        <p id="add-part-hint" className="note">
+        <p id="add-part-hint" className="note add-part-hint">
           Giảm số tiền ở khoản trên để thêm khoản
         </p>
       )}

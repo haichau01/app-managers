@@ -162,7 +162,7 @@ function QuantityField({ unit, text, error, onChange }: QuantityFieldProps) {
         <div className="quantity-stepper">
           <button
             type="button"
-            className="button"
+            className="button quantity-step"
             aria-label="Bớt 1"
             disabled={!canDecrease}
             onClick={() => {
@@ -187,7 +187,7 @@ function QuantityField({ unit, text, error, onChange }: QuantityFieldProps) {
           />
           <button
             type="button"
-            className="button"
+            className="button quantity-step"
             aria-label="Thêm 1"
             onClick={() => {
               step(1)

@@ -1,6 +1,10 @@
 /* Nút mở M18: biểu tượng lịch, kỳ đang xem, mũi tên nhạt */
-.period-button {
+.button.period-button {
+  flex: 1 1 auto;
   gap: 0.5rem;
+  padding-inline: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
   color: var(--color-text);
   transition:
     border-color 0.15s,
@@ -24,6 +28,7 @@
 }
 
 .period-button-chevron {
+  margin-left: auto;
   color: var(--color-text-muted);
   font-size: 0.75em;
 }

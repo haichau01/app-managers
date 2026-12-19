@@ -12,21 +12,26 @@
   max-width: 72rem;
 }
 
-.orders-toolbar,
 .orders-sidebar,
 .orders-main {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
   min-width: 0;
 }
 
-/* Máy tính: rộng bằng menu ngang; tìm và lọc ở cột trái, tab, tổng và bảng bên phải (M08, mục Máy tính) */
+.orders-page > .form-success:empty,
+.order-detail-page > .form-success:empty {
+  display: none;
+}
+
+/* Máy tính: tab trên cùng; tìm và lọc trong thẻ ở cột trái, tổng và bảng bên phải (D08) */
 @media (min-width: 1200px) {
   .orders-page {
     display: grid;
-    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-columns: 16.25rem minmax(0, 1fr);
     align-items: start;
+    gap: 1rem 1.25rem;
     max-width: none;
   }
 
@@ -34,22 +39,21 @@
     grid-column: 1 / -1;
   }
 
-  .orders-page > .form-success:empty {
-    display: none;
+  .orders-page > .page-header,
+  .orders-page > .form-success,
+  .orders-page > .page-tabs {
+    order: -1;
   }
 
-  /* Ô tìm chiếm cả hàng, nút Chờ đồng bộ vừa chữ ở bên phải như nút Thêm hàng hoá (M11) */
-  .orders-toolbar {
-    flex-direction: row;
-    align-items: center;
+  .orders-page > .page-header {
+    margin-bottom: -0.5rem;
   }
 
-  .orders-toolbar > .search-field {
-    flex: 1;
-  }
-
-  .orders-toolbar > .button {
-    white-space: nowrap;
+  .orders-sidebar {
+    padding: 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
   }
 
   .orders-sidebar .orders-filters {
@@ -58,7 +62,37 @@
   }
 
   .orders-sidebar .orders-method-filter {
+    flex: none;
     min-width: 0;
+  }
+}
+
+/* Điện thoại: đầu trang, tìm, lọc và tab là một khối trắng liền nhau (P08) */
+@media (max-width: 1199.98px) {
+  .orders-page {
+    gap: 0.75rem;
+  }
+
+  .orders-page > .page-header {
+    margin-bottom: -0.75rem;
+    border-bottom: none;
+  }
+
+  .orders-sidebar,
+  .orders-page > .page-tabs {
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    background: var(--color-card);
+  }
+
+  .orders-page > .page-tabs {
+    margin-top: -0.75rem;
+    padding: 0.375rem 0 0;
+  }
+
+  /* Nút mất mạng ở góc phải đã ghi số đơn chờ nên không lặp lại chữ */
+  .orders-page .sync-warning {
+    display: none;
   }
 }
 
@@ -79,54 +113,44 @@
   min-width: 12rem;
 }
 
+/* Thẻ tổng nền vàng nhạt: số chính bên trái, "Trong đó còn nợ" bên phải; chữ to thì xuống hàng (P08) */
 .orders-summary {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   margin: 0;
-  padding: 1rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #f0dfa8;
   border-radius: var(--radius);
-  background: var(--color-primary-soft);
+  background: #fff8e1;
 }
 
 .orders-summary > div {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 0.5rem;
 }
 
-.orders-summary dt,
+.orders-summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
 .orders-summary dd {
   margin: 0;
+  font-weight: 600;
+  text-align: left;
 }
 
 .orders-summary > div:first-child {
-  font-size: var(--font-size-title);
-  font-weight: 700;
+  flex: 1 1 10rem;
 }
 
-/* Máy tính: tổng gọn một hàng ngang để bảng có chỗ cho nhiều dòng. Đặt sau luật gốc để không bị đè */
-@media (min-width: 1200px) {
-  .orders-summary {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.25rem 2rem;
-    padding: 0.75rem 1rem;
-  }
-
-  .orders-summary > div {
-    flex-wrap: nowrap;
-    align-items: baseline;
-  }
-
-  .orders-summary > div:first-child {
-    font-size: var(--font-size-body);
-  }
-
-  .orders-summary > div:first-child dd {
-    font-size: var(--font-size-title);
-  }
+.orders-summary > div:first-child dd {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .order-days {
@@ -135,21 +159,28 @@
   gap: 1rem;
 }
 
-.order-day-heading {
-  margin: 0 0 0.5rem;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
-  font-weight: 700;
-}
-
 .order-rows,
 .order-lines {
   display: flex;
   flex-direction: column;
-  gap: var(--touch-gap);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Một thẻ chứa các dòng, ngăn bằng đường kẻ */
+.order-days .order-rows,
+.order-table,
+.order-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.order-rows > li + li,
+.order-lines > li + li {
+  border-top: 1px solid var(--color-border);
 }
 
 /* Cả dòng bấm được, cao từ 48 px (8.3) */
@@ -158,16 +189,26 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.125rem 0.75rem;
   width: 100%;
-  min-height: var(--touch-target);
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  min-height: 4rem;
+  padding: 0.625rem 0.875rem;
+  border: none;
+  background: none;
   color: var(--color-text);
   font: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+}
+
+.order-row:focus-visible,
+.order-fund-entry:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .order-row:hover {
+    background: var(--color-primary-soft);
+  }
 }
 
 .order-row-code {
@@ -193,7 +234,10 @@
   .order-table {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+  }
+
+  .order-row-code {
+    color: var(--color-primary);
   }
 
   .order-columns-header,
@@ -205,7 +249,9 @@
 
   .order-columns-header {
     display: grid;
-    padding: 0 1rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-page);
     color: var(--color-text-muted);
     font-size: var(--font-size-note);
     font-weight: 600;
@@ -254,116 +300,119 @@
   }
 }
 
-/* M09 */
-.order-status {
+/* M09 theo P09, D09 */
+.order-detail-page {
+  gap: 0.75rem;
+}
+
+.order-detail-page > .page-header {
+  margin-bottom: 0;
+}
+
+.order-detail-page .page-header-actions {
+  align-items: center;
+}
+
+.order-status-cancelled {
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
-  background: var(--color-primary-soft);
-}
-
-.order-status-completed {
-  background: #e8f5e9;
-  color: var(--color-success);
-}
-
-/* Đã huỷ: dải đỏ trên cùng (M09) */
-.order-status-cancelled {
   background: var(--color-danger);
   color: #ffffff;
 }
 
-.order-detail-columns {
+.order-detail-columns,
+.order-detail-column {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  align-content: start;
+  gap: 0.75rem;
 }
 
 /* Máy tính: hàng hoá bên trái, tiền và lịch sử bên phải (M09) */
 @media (min-width: 75rem) {
   .order-detail-columns {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.25rem;
   }
 }
 
-.order-detail-column,
-.order-detail-scroll,
-.order-detail-actions {
+.order-customer {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.order-detail-actions:empty {
-  display: none;
-}
-
-/* Điện thoại: nút dính dưới màn, ngay trên menu dưới (8.3). Bỏ khung cột để nút dính suốt cả trang */
-@media (max-width: 74.99rem) {
-  .order-detail-column {
-    display: contents;
-  }
-
-  .order-detail-actions {
-    position: sticky;
-    bottom: calc(var(--bottom-nav-space) + 0.5rem);
-    z-index: 1;
-    background: var(--color-page);
-    box-shadow: 0 0 0 0.5rem var(--color-page);
-  }
-
-  /* Tab bằng bàn phím: phần tử đang focus không nằm dưới khối nút (WCAG 2.4.11) */
-  html:has(.order-detail-actions:not(:empty)) {
-    scroll-padding-bottom: calc(var(--bottom-nav-space) + 10rem);
-  }
-}
-
-/* Máy tính: cột phải cao vừa màn; tổng tiền và nút luôn thấy, chỉ phần giữa cuộn (như giỏ hàng M03) */
-@media (min-width: 75rem) {
-  .order-detail-column:last-child {
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100dvh - 2rem);
-  }
-
-  .order-detail-column:last-child > * {
-    flex-shrink: 0;
-  }
-
-  .order-detail-column:last-child > .order-detail-scroll {
-    flex-shrink: 1;
-    min-height: 0;
-    overflow-y: auto;
-    /* Ẩn thanh cuộn như giỏ hàng M03; vẫn cuộn bằng chuột, chạm, phím */
-    scrollbar-width: none;
-  }
-
-  .order-detail-scroll::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.order-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 0.875rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-card);
 }
 
-.order-section p {
-  margin: 0;
+.order-customer-text,
+.order-customer-time {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-/* Điện thoại: nhãn bên trái, giá trị bên phải như chi tiết hàng hoá (M11); chữ to thì giá trị xuống dòng */
+.order-customer-time {
+  text-align: right;
+}
+
+.order-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 0.75rem;
+  padding: 0.625rem 0.875rem;
+}
+
+.order-line > .amount {
+  font-weight: 600;
+}
+
+.order-line .note {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.order-line-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Tổng liền dưới các dòng hàng, nền xám nhạt */
+.order-totals {
+  padding: 0.5rem 0.875rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-page);
+}
+
+.order-totals .cart-amount-due dd {
+  font-size: 1.25rem;
+}
+
+.order-payments {
+  padding: 0.25rem 0.875rem;
+}
+
+.order-payments > div {
+  min-height: 2.5rem;
+}
+
+.order-payments > div + div {
+  border-top: 1px dashed var(--color-border);
+}
+
+.order-payments.cart-totals > div:first-child dt {
+  color: inherit;
+}
+
 .order-facts {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
   margin: 0;
+  padding: 0.625rem 0.875rem;
 }
 
 .order-facts > div {
@@ -379,40 +428,10 @@
 
 .order-facts dd {
   margin: 0;
-  font-weight: 600;
-  text-align: right;
   overflow-wrap: anywhere;
 }
 
-.order-section-title {
-  margin: 0;
-  font-size: var(--font-size-body);
-}
-
-.order-line {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.125rem 0.75rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.order-line:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.order-line .note {
-  grid-column: 1 / -1;
-  overflow-wrap: anywhere;
-}
-
-.order-line-name {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-/* Tiền vào xanh lá có dấu +, tiền ra đỏ có dấu − (mục 8.1, M12) */
+/* Tiền vào xanh lá có dấu +, tiền ra có dấu − (mục 8.1, M12) */
 .fund-entry-in {
   color: var(--color-success);
 }
@@ -421,22 +440,54 @@
   color: var(--color-danger);
 }
 
+/* Phiếu quỹ của đơn mở chi tiết phiếu (M09 → M14) */
+.order-fund-entry {
+  min-height: var(--touch-target);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Cuối trang trên điện thoại, cách nội dung một đường kẻ để không bấm nhầm (8.3) */
+.order-detail-actions,
 .order-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--touch-gap);
 }
 
-/* Nút huỷ đặt xa nút chính, khó bấm nhầm (8.3) */
-.order-actions .button-danger {
-  margin-top: 1.5rem;
+.order-detail-actions:empty {
+  display: none;
 }
 
-/* Phiếu quỹ của đơn mở chi tiết phiếu (M09 → M14); mỗi dòng nằm riêng một mục nên bỏ đường kẻ */
-.order-fund-entry {
-  min-height: var(--touch-target);
-  padding: 0.5rem 0;
-  border-bottom: none;
-  color: inherit;
-  text-decoration: none;
+.order-actions > * {
+  flex: 1 1 9rem;
+}
+
+.order-actions > .button-primary,
+.order-actions > :not(button) {
+  flex-basis: 100%;
+}
+
+@media (max-width: 74.99rem) {
+  .order-detail-actions {
+    flex-direction: column;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+@media (min-width: 75rem) {
+  .order-actions {
+    justify-content: flex-end;
+  }
+
+  .order-actions > button,
+  .order-actions > .button-primary {
+    flex: none;
+  }
+
+  .order-detail-actions > .full-width {
+    width: auto;
+  }
 }

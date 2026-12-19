@@ -450,6 +450,80 @@ select.text-input {
   }
 }
 
+/* Tab chuyển danh sách trong trang (Hoá đơn / Đang chờ / Đã huỷ): gạch chân dưới tab đang mở, theo bản thiết kế P08 */
+.page-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page-tab {
+  flex: 1 1 0;
+  min-height: var(--touch-target);
+  padding: 0 0.25rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.page-tab[aria-pressed='true'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Viền focus vẽ vào trong để không bị khung cạnh cắt */
+.page-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (min-width: 1200px) {
+  .page-tab {
+    flex: 0 0 auto;
+    padding: 0 1rem;
+  }
+}
+
+/* Tên nhóm trên một thẻ danh sách: chữ nhỏ, hoa, xám ("HÔM NAY, 18/12/2026") */
+.section-label {
+  margin: 0.25rem 0.25rem 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Nhãn trạng thái bo tròn: chữ kèm nền, không chỉ dựa vào màu (8.1) */
+.status-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  background: #eef1f4;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-chip-success {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.status-chip-warning {
+  background: var(--color-warning-background);
+  color: var(--color-warning-text);
+}
+
+.status-chip-danger {
+  background: #fdecea;
+  color: var(--color-danger);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
