@@ -55,38 +55,44 @@ export function CustomersPage() {
           )
         }
       />
-      <div className="search-field">
-        <SearchIcon />
-        <label className="visually-hidden" htmlFor="customers-search">
-          Tìm khách
-        </label>
-        <input
-          id="customers-search"
-          className="text-input"
-          type="search"
-          maxLength={maxSearchLength}
-          value={search}
-          placeholder="Tìm tên, số điện thoại, biển số..."
-          autoComplete="off"
-          onChange={(event) => {
-            setSearch(event.target.value)
-          }}
-        />
-      </div>
-      <div className="filter-buttons filter-segments" role="group" aria-label="Lọc khách">
-        {filters.map((candidate) => (
-          <button
-            key={candidate.filter}
-            type="button"
-            className="filter-button"
-            aria-pressed={candidate.filter === filter}
-            onClick={() => {
-              setFilter(candidate.filter)
+      <div className="filter-row">
+        <div className="search-field">
+          <SearchIcon />
+          <label className="visually-hidden" htmlFor="customers-search">
+            Tìm khách
+          </label>
+          <input
+            id="customers-search"
+            className="text-input"
+            type="search"
+            maxLength={maxSearchLength}
+            value={search}
+            placeholder="Tìm tên, số điện thoại, biển số..."
+            autoComplete="off"
+            onChange={(event) => {
+              setSearch(event.target.value)
             }}
-          >
-            {candidate.label}
-          </button>
-        ))}
+          />
+        </div>
+        <div
+          className="filter-buttons filter-segments filter-row-side"
+          role="group"
+          aria-label="Lọc khách"
+        >
+          {filters.map((candidate) => (
+            <button
+              key={candidate.filter}
+              type="button"
+              className="filter-button"
+              aria-pressed={candidate.filter === filter}
+              onClick={() => {
+                setFilter(candidate.filter)
+              }}
+            >
+              {candidate.label}
+            </button>
+          ))}
+        </div>
       </div>
       <CustomerList filter={listFilter} />
       <button
