@@ -1033,10 +1033,17 @@ button.sales-product-details {
   }
 }
 
+/* Màn thấp hoặc chữ to: chỉ nút Hoàn tất dính dưới, để khối tổng không che hết các khoản */
 @media (max-width: 74.99rem) and (max-height: 41.99rem) {
+  .checkout-page .cart-footer {
+    display: contents;
+  }
+
   .checkout-page .cart-footer > .button-primary {
     position: sticky;
     bottom: calc(var(--bottom-nav-space) + 0.5rem);
+    z-index: 1;
+    box-shadow: 0 0 0 0.5rem var(--color-page);
   }
 }
 

@@ -1001,11 +1001,23 @@ select.text-input {
   min-height: var(--touch-target);
   padding: 0 1rem;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--color-card);
   color: var(--color-text);
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* Chip của rửa xe (danh mục, gợi ý lý do, lọc bật tắt) bo tròn hẳn (bản thiết kế 18/12/2026); phòng trọ giữ bo góc thường */
+:is(.filter-scroll, .cashbook-suggestions, .orders-filters, .filter-row-side:not(.filter-segments))
+  > .filter-button {
+  border-radius: 999px;
+}
+
+:is(.filter-scroll, .cashbook-suggestions, .orders-filters, .filter-row-side:not(.filter-segments))
+  > .filter-button:not([aria-pressed='true']) {
+  font-weight: 400;
 }
 
 .filter-button[aria-pressed='true'] {

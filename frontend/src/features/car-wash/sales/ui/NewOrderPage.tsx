@@ -10,6 +10,7 @@ import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { formatStockQuantity, isOutOfStock } from '../../common/stockQuantity'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { PageHeaderStatusSlot } from '../../../../shared/PageHeaderStatusSlot'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { BottleIcon, DropIcon, PlusIcon, SettingsIcon, WrenchIcon } from './salesIcons'
@@ -212,7 +213,7 @@ function ResumeChoice({ draft }: { draft: DraftOrder }) {
   const { resume, startNewOrder } = useDraftOrder()
   return (
     <div className="resume-choice">
-      <PageHeading title="Đơn đang nhập" />
+      <PageHeader title="Đơn đang nhập" />
       <p>
         Bạn đang có đơn {draft.saved ? draft.saved.orderCode : 'chưa lưu'} với {draft.lines.length}{' '}
         dòng hàng.

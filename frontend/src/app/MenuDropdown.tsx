@@ -29,7 +29,8 @@ export function MenuDropdown({ label, accessibleName, items, className }: MenuDr
         aria-label={accessibleName}
       >
         {label}
-        {currentItem && ` · ${currentItem.label}`}
+        {/* Dấu cách để tên đọc của nút không dính chữ */}{' '}
+        {currentItem && <span className="menu-dropdown-current">· {currentItem.label}</span>}
         <ArrowDownIcon />
       </button>
       <div {...panelProps} className="menu-dropdown-panel">

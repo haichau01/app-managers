@@ -37,7 +37,7 @@ export function AppLayout({ role }: { role: CarWashRole }) {
                     <span className="module-switch-icon" aria-hidden="true">
                       <CarWashIcon />
                     </span>
-                    Rửa xe
+                    <span className="module-switch-label">Rửa xe</span>
                   </>
                 }
                 accessibleName={`Đang ở phần Rửa xe. Đổi sang ${rentalItem.label}`}

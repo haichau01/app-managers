@@ -151,7 +151,9 @@
 }
 
 .inventory-actions > * {
-  flex: 1;
+  flex: 1 0 auto;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
 }
 
 /* Hai nút dính dưới: nền trang che danh sách ở khe giữa hai nút */

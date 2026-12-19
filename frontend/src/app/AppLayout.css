@@ -406,3 +406,16 @@ html {
     scroll-padding-bottom: 0;
   }
 }
+
+/* Máy tính đặt chữ to (1.200 px mà dưới 72em): bỏ phần phụ của menu để vẫn vừa một hàng, không đè nút Tạo đơn hàng */
+@media (min-width: 1200px) and (max-width: 72em) {
+  .menu-dropdown-current,
+  .module-switch-label,
+  .top-menu .menu-create-order .menu-icon {
+    display: none;
+  }
+
+  .top-menu .menu-link {
+    padding-inline: 0.375rem;
+  }
+}
