@@ -214,8 +214,8 @@ function MeterSheetForm({ sheet }: { sheet: MeterSheet }) {
     <>
       <MeterSheetHeader
         period={sheet.period}
-        summary={`${isDesktop ? 'Đã' : 'đã'} nhập ${String(doneCount)}/${String(rows.length)} phòng`}
-        wideSummary={` · giá điện ${formatMoney(sheet.electricityPrice)}/kWh · nước ${formatMoney(sheet.waterPrice)}${waterPriceUnits[sheet.waterPricing].slice(1)}`}
+        summary={`${isDesktop ? 'Đã' : 'đã'} nhập ${String(doneCount)}/${String(rows.length)}`}
+        wideSummary={` phòng · giá điện ${formatMoney(sheet.electricityPrice)}/kWh · nước ${formatMoney(sheet.waterPrice)}${waterPriceUnits[sheet.waterPricing].slice(1)}`}
         submit={isDesktop && submitArea}
       />
       {prompt}

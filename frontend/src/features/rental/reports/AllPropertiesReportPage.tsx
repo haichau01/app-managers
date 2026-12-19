@@ -43,9 +43,9 @@ export function AllPropertiesReportPage() {
   return (
     <div className="rental-page">
       <PageHeader
-        title="Báo cáo tất cả nhà trọ"
+        title={isDesktop ? 'Báo cáo tất cả nhà trọ' : 'Báo cáo'}
         back={{ to: rentalPaths.more, label: 'Thêm' }}
-        note={`Tháng ${formatPeriod(period)}`}
+        note={isDesktop ? `Tháng ${formatPeriod(period)}` : 'Tất cả nhà trọ'}
         actions={
           <MonthPicker
             period={period}

@@ -184,7 +184,7 @@ describe('chốt chỉ số và tạo hoá đơn (PM08, PF03, PF04, PF20)', () =
       ]),
     })
     const router = renderApp('PROPERTY_MANAGER', `${page}/meter-readings`)
-    expect(await screen.findByText(/đã nhập 1\/4 phòng/)).toBeInTheDocument()
+    expect(await screen.findByText(/đã nhập 1\/4/)).toBeInTheDocument()
 
     type('Số mới điện phòng 101', '1.370')
     type('Số mới nước phòng 101', '91,5')
@@ -195,7 +195,7 @@ describe('chốt chỉ số và tạo hoá đơn (PM08, PF03, PF04, PF20)', () =
     fireEvent.click(screen.getByRole('button', { name: 'Thay đồng hồ điện phòng 203' }))
     type('Số cuối đồng hồ cũ, điện phòng 203', '9.990')
     expect(screen.getByText('Dùng 75 kWh · 5,5 m³')).toBeInTheDocument()
-    expect(screen.getByText(/đã nhập 3\/4 phòng/)).toBeInTheDocument()
+    expect(screen.getByText(/đã nhập 3\/4/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và tạo hoá đơn' }))
 
@@ -230,7 +230,7 @@ describe('chốt chỉ số và tạo hoá đơn (PM08, PF03, PF04, PF20)', () =
 
     type('Tìm phòng, tên khách', '203')
     expect(screen.queryByLabelText('Số mới điện phòng 101')).not.toBeInTheDocument()
-    expect(screen.getByText(/đã nhập 1\/4 phòng/)).toBeInTheDocument()
+    expect(screen.getByText(/đã nhập 1\/4/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Lưu và tạo hoá đơn' }))
     expect(screen.getByLabelText('Số mới nước phòng 101')).toHaveFocus()
     expect(sentBody(fetchMock, 'POST', `${api}/bills`)).toBeUndefined()

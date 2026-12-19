@@ -84,6 +84,16 @@
     white-space: nowrap;
   }
 
+  /* Đã có mũi tên quay lại thì bỏ vạch đứng, tên trang nằm sát mũi tên (người dùng yêu cầu 19/12/2026) */
+  .page-back + .page-header-text {
+    margin-left: calc(-1 * var(--touch-gap));
+    padding-left: 0;
+  }
+
+  .page-back + .page-header-text::before {
+    content: none;
+  }
+
   /* Nút ở thanh trên là chữ xanh, không khối nền */
   .page-header-actions .button-primary {
     margin-right: -1rem;
