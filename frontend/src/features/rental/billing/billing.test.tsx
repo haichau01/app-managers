@@ -7,6 +7,7 @@ import {
   problemResponse,
   sentBody,
 } from '../../../test/fakeApi'
+import { showOnDesktop } from '../../../test/showOnDesktop'
 import { renderApp } from '../../../test/renderApp'
 import type { BillDetail, BillLine } from '../rentalApi'
 import { createBillImage, wrapText } from './billImage'
@@ -704,6 +705,34 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
       fireEvent.click(screen.getByRole('button', { name: filter }))
       expect(screen.getByRole('link', { name: /Phòng ?10/ })).toHaveTextContent(room ?? '')
     }
+  })
+
+  it('máy tính: hoá đơn vừa huỷ ra khỏi bộ lọc thì khung phải vẫn giữ, không nhảy sang phòng khác', async () => {
+    showOnDesktop()
+    const other = { ...bill, id: 72, roomCode: '102', code: 'KA-HD00013', mainTenantName: 'Lý Hân' }
+    const cancelled = { ...bill, status: 'CANCELLED' as const, cancelReason: 'Nhập sai số' }
+    let current: BillDetail = bill
+    fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills?period=2026-12`]: () => jsonResponse(200, [current, other]),
+      [`GET ${api}/bills/71`]: () => jsonResponse(200, current),
+      [`GET ${api}/bills/72`]: ok(other),
+      [`POST ${api}/bills/71/cancel`]: () => {
+        current = cancelled
+        return noContentResponse()
+      },
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills?period=2026-12`)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Huỷ hoá đơn' }))
+    fireEvent.change(screen.getByLabelText(/Lý do huỷ/), { target: { value: 'Nhập sai số' } })
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /Huỷ hoá đơn|Xác nhận/ }),
+    )
+
+    expect(await screen.findByText(/Lý do: Nhập sai số/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /KA-HD00012/ })).toBeInTheDocument()
+    vi.restoreAllMocks()
   })
 
   it('tìm hoá đơn theo phòng, tên khách không dấu, mã', async () => {

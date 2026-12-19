@@ -249,6 +249,28 @@ describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
     })
   })
 
+  it('tháng đã thay đồng hồ: giữ số của đồng hồ cũ, chỉ để trống số cuối (17.5 quy tắc 9)', async () => {
+    const replaced = { reading: '20', oldMeterFinal: '1400', newMeterStart: '0' }
+    const fetchMock = fakeApi({
+      ...formApi,
+      [`GET ${api}/meter-sheet?period=2026-12`]: ok({
+        ...sheet,
+        rows: [{ ...row, current: { electricity: replaced, water: finalReadings.water } }],
+      }),
+    })
+    renderApp('PROPERTY_MANAGER', '/rental/properties/1/rooms/13/move-out')
+
+    expect(await screen.findByLabelText('Số mới điện phòng 103')).toHaveValue('')
+    type('Số mới điện phòng 103', '30')
+    type('Số mới nước phòng 103', '93,5')
+
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'POST', `${moveOutApi}/preview`)).toMatchObject({
+        electricity: { reading: '30', oldMeterFinal: '1400', newMeterStart: '0' },
+      })
+    })
+  })
+
   it('máy khác vừa thu tiền: báo và tính lại, chưa trả phòng', async () => {
     const previews = vi.fn(ok(preview))
     fakeApi({

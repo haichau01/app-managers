@@ -34,6 +34,7 @@ import {
   rentalApi,
   type Fund,
   type Lease,
+  type MeterSheetRow,
   type MoveOutInput,
   type MoveOutPreview,
   type RoomDetail,
@@ -129,8 +130,12 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
   })
   const sheet = sheetQuery.data
   const row = sheet?.rows.find((candidate) => candidate.leaseId === lease.id)
-  // Chỉ số đã chốt của tháng không phải số cuối: để trống cho người dùng đọc lại đồng hồ
-  const finalRow = row && { ...row, current: null, billId: null, isLocked: false }
+  const finalRow = row && {
+    ...row,
+    current: withoutFinalReadings(row.current),
+    billId: null,
+    isLocked: false,
+  }
   const values = typedValues ?? (finalRow ? initialValuesOf(finalRow) : null)
   const reading =
     sheet && row && finalRow && values
@@ -406,6 +411,20 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * Chỉ số đã chốt của tháng không phải số cuối: để trống cho người dùng đọc lại đồng hồ. Phần thay đồng hồ giữ lại, bỏ đi thì
+ * tính thiếu điện, nước của đồng hồ cũ (17.5 quy tắc 9).
+ */
+function withoutFinalReadings(current: MeterSheetRow['current']): MeterSheetRow['current'] {
+  return (
+    current && {
+      ...current,
+      electricity: { ...current.electricity, reading: '' },
+      water: current.water && { ...current.water, reading: '' },
+    }
   )
 }
 

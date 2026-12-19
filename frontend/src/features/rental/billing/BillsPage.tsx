@@ -109,6 +109,8 @@ function BillList({ bills, period }: { bills: readonly BillListItem[]; period: s
   const isDesktop = useIsDesktop()
   const [chosenLabel, setChosenLabel] = useState('Tất cả')
   const [search, setSearch] = useState('')
+  // null là chưa chọn hoặc vừa đổi bộ lọc: lấy hoá đơn đầu danh sách
+  const [chosenId, setChosenId] = useState<number | null>(null)
   const activeBills = bills.filter(isActive)
   const cancelledBills = bills.filter((bill) => !isActive(bill))
   const filters = [
@@ -121,9 +123,21 @@ function BillList({ bills, period }: { bills: readonly BillListItem[]; period: s
   const shownBills = chosenBills.filter((bill) =>
     matchesSearch(search, bill.roomCode, bill.mainTenantName, bill.code),
   )
+  // Vừa thu đủ hay huỷ thì hoá đơn ra khỏi bộ lọc, nhưng khung phải vẫn giữ: nhảy sang phòng khác dễ thu nhầm
+  const chosen = bills.find((bill) => bill.id === chosenId) ?? shownBills[0]
+  if (chosen !== undefined && chosen.id !== chosenId) {
+    setChosenId(chosen.id)
+  }
   const filterControls = (
     <>
-      <RentalSearch label="Phòng, tên khách, mã hoá đơn" value={search} onChange={setSearch} />
+      <RentalSearch
+        label="Phòng, tên khách, mã hoá đơn"
+        value={search}
+        onChange={(typed) => {
+          setSearch(typed)
+          setChosenId(null)
+        }}
+      />
       <div className="filter-buttons rental-chips" role="group" aria-label="Lọc hoá đơn">
         {filters.map((filter) => (
           <button
@@ -133,6 +147,7 @@ function BillList({ bills, period }: { bills: readonly BillListItem[]; period: s
             aria-pressed={filter.label === chosenLabel}
             onClick={() => {
               setChosenLabel(filter.label)
+              setChosenId(null)
             }}
           >
             {filter.label} {filter.bills.length}
@@ -143,7 +158,12 @@ function BillList({ bills, period }: { bills: readonly BillListItem[]; period: s
   )
 
   return isDesktop ? (
-    <WideBills bills={shownBills} filterControls={filterControls} />
+    <WideBills
+      bills={shownBills}
+      chosen={chosen}
+      onChoose={setChosenId}
+      filterControls={filterControls}
+    />
   ) : (
     <NarrowBills
       bills={shownBills}
@@ -243,19 +263,20 @@ function BillState({ bill }: { bill: BillListItem }) {
 /** Bảng bên trái, hoá đơn đang chọn bên phải (D09). */
 function WideBills({
   bills,
+  chosen,
+  onChoose,
   filterControls,
 }: {
   bills: readonly BillListItem[]
+  chosen: BillListItem | undefined
+  onChoose: (billId: number) => void
   filterControls: ReactNode
 }) {
-  const [chosenId, setChosenId] = useState<number | null>(null)
-  const chosen = bills.find((bill) => bill.id === chosenId) ?? bills[0]
-
   return (
     <div className="bill-columns">
       <section className="rental-table-frame">
         <div className="bill-filters">{filterControls}</div>
-        {chosen === undefined ? (
+        {bills.length === 0 ? (
           <p className="bill-filters">Không có hoá đơn nào như đang lọc.</p>
         ) : (
           <table className="rental-table">
@@ -283,7 +304,7 @@ function WideBills({
                       className="bill-choose"
                       aria-pressed={bill === chosen}
                       onClick={() => {
-                        setChosenId(bill.id)
+                        onChoose(bill.id)
                       }}
                     >
                       <span className="visually-hidden">Phòng </span>
