@@ -15,6 +15,8 @@ export interface SettingsSection {
   /** Một dòng dưới tên mục, nói mục chứa gì để chủ tiệm khỏi đoán. */
   readonly hint: string
   readonly icon: ReactNode
+  /** Màu ô biểu tượng trên điện thoại, theo nhóm. */
+  readonly tone: 'primary' | 'success' | 'neutral'
   /** Màn của mục; mục có trang con thì dùng `children`. Không có cả hai thì hiện câu báo giai đoạn sẽ có. */
   readonly element?: ReactNode
   readonly children?: RouteObject[]
@@ -27,6 +29,7 @@ interface SectionOptions {
   title: string
   hint: string
   icon: ReactNode
+  tone: SettingsSection['tone']
   readyInPhase: AppPage['readyInPhase']
   element?: ReactNode
   children?: RouteObject[]
@@ -37,6 +40,7 @@ function section({
   title,
   hint,
   icon,
+  tone,
   readyInPhase,
   element,
   children,
@@ -46,54 +50,84 @@ function section({
     page: { path: `${settingsPath}/${path}`, title, allowedRoles: ownerOnly, readyInPhase },
     hint,
     icon,
+    tone,
     element,
     children,
   }
 }
 
+export interface SettingsGroup {
+  readonly title: string
+  readonly sections: readonly SettingsSection[]
+}
+
 /**
- * Năm mục của M20, đúng thứ tự tài liệu. App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần chung (settings);
- * Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash, làm ở giai đoạn 2 (mục 8 thiết kế source base, 13.1).
+ * Năm mục của M20, chia ba nhóm trên điện thoại (sửa ở 1.40). App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần
+ * chung (settings); Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash (mục 8 thiết kế source base, 13.1).
  */
-export const settingsSections: readonly SettingsSection[] = [
-  section({
-    path: 'shop',
-    title: 'Thông tin tiệm',
-    hint: 'Tên, địa chỉ, số điện thoại',
-    icon: <ShopIcon />,
-    readyInPhase: 1,
-    element: <ShopSettingsPage />,
-  }),
-  section({
-    path: 'users',
-    title: 'Người dùng',
-    hint: 'Tài khoản, vai trò, khoá và mật khẩu',
-    icon: <UsersIcon />,
-    readyInPhase: 1,
-    children: usersRoutes,
-  }),
-  section({
-    path: 'payment-methods',
-    title: 'Hình thức thanh toán',
-    hint: 'Tiền mặt, chuyển khoản',
-    icon: <PaymentMethodsIcon />,
-    readyInPhase: 2,
-    element: <PaymentMethodsPage />,
-  }),
-  section({
-    path: 'funds',
-    title: 'Tài khoản và quỹ',
-    hint: 'Các quỹ và số dư ban đầu',
-    icon: <FundsIcon />,
-    readyInPhase: 2,
-    element: <FundsPage />,
-  }),
-  section({
-    path: 'audit-logs',
-    title: 'Nhật ký',
-    hint: 'Ai đã làm gì, lúc nào',
-    icon: <AuditLogsIcon />,
-    readyInPhase: 1,
-    element: <AuditLogsPage />,
-  }),
+export const settingsGroups: readonly SettingsGroup[] = [
+  {
+    title: 'Tiệm',
+    sections: [
+      section({
+        path: 'shop',
+        title: 'Thông tin tiệm',
+        hint: 'Tên, địa chỉ, số điện thoại',
+        icon: <ShopIcon />,
+        tone: 'primary',
+        readyInPhase: 1,
+        element: <ShopSettingsPage />,
+      }),
+    ],
+  },
+  {
+    title: 'Bán hàng',
+    sections: [
+      section({
+        path: 'payment-methods',
+        title: 'Hình thức thanh toán',
+        hint: 'Tiền mặt, chuyển khoản',
+        icon: <PaymentMethodsIcon />,
+        tone: 'success',
+        readyInPhase: 2,
+        element: <PaymentMethodsPage />,
+      }),
+      section({
+        path: 'funds',
+        title: 'Tài khoản và quỹ',
+        hint: 'Các quỹ và số dư ban đầu',
+        icon: <FundsIcon />,
+        tone: 'success',
+        readyInPhase: 2,
+        element: <FundsPage />,
+      }),
+    ],
+  },
+  {
+    title: 'Người dùng và nhật ký',
+    sections: [
+      section({
+        path: 'users',
+        title: 'Người dùng',
+        hint: 'Tài khoản, vai trò, khoá và mật khẩu',
+        icon: <UsersIcon />,
+        tone: 'primary',
+        readyInPhase: 1,
+        children: usersRoutes,
+      }),
+      section({
+        path: 'audit-logs',
+        title: 'Nhật ký',
+        hint: 'Ai đã làm gì, lúc nào',
+        icon: <AuditLogsIcon />,
+        tone: 'neutral',
+        readyInPhase: 1,
+        element: <AuditLogsPage />,
+      }),
+    ],
+  },
 ]
+
+export const settingsSections: readonly SettingsSection[] = settingsGroups.flatMap(
+  (group) => group.sections,
+)

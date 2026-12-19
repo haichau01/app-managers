@@ -1,51 +1,134 @@
-.users-add {
-  margin-top: 1rem;
-}
-
-/* Danh sách người dùng dạng thẻ, cả thẻ bấm được, cao từ 48 px (8.3, 8.4) */
-.user-list {
+.users-page {
   display: flex;
   flex-direction: column;
+  gap: 1rem;
+}
+
+.users-page > .page-header {
+  margin-bottom: 0;
+}
+
+/* Cả dòng bấm được để mở trang của người đó; cao từ 48 px (8.3, 8.4) */
+.user-row {
+  display: flex;
+  align-items: center;
   gap: var(--touch-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .user-card {
   display: flex;
-  flex-direction: column;
-  min-height: var(--touch-target);
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 4rem;
+  padding: 0.5rem 0.875rem;
   color: var(--color-text);
   text-decoration: none;
 }
 
+/* Hình tròn chữ cái đầu của tên; người đang khoá màu xám */
+.user-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.user-avatar[data-locked='true'] {
+  background: #6b7580;
+}
+
+.user-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.user-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+}
+
 .user-card-name {
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
-.user-card .note {
-  margin: 0;
-  overflow-wrap: anywhere;
+@media (min-width: 1200px) {
+  /* Khung ⋯ mở ra ngoài thẻ nên thẻ không cắt phần tràn */
+  .card-rows.user-list {
+    overflow: visible;
+  }
+
+  .user-row {
+    padding-right: 0.875rem;
+  }
+
+  .user-row > .lock-control .button,
+  .user-row-edit {
+    width: auto;
+  }
+
+  .users-page > .button-primary.users-add {
+    align-self: flex-start;
+    width: auto;
+  }
 }
 
-/* Trạng thái có chữ, không chỉ dựa vào màu (8.1) */
-.user-status {
-  font-size: var(--font-size-note);
-  font-weight: 600;
+.user-menu {
+  position: relative;
 }
 
-.user-status-active {
-  color: var(--color-success);
+.user-menu > .icon-button-plain {
+  font-size: 1.5rem;
 }
 
-.user-status-locked {
-  color: var(--color-danger);
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 20rem;
+  padding: 0.375rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  box-shadow: 0 10px 30px rgb(26 31 38 / 15%);
+}
+
+.user-menu-panel[hidden] {
+  display: none;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 0.75rem;
+  border-radius: calc(var(--radius) - 4px);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.user-menu-item:hover {
+  background: var(--color-page);
+}
+
+.user-menu-panel > .lock-control {
+  margin-top: 0.375rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
 }
 
 .user-detail {

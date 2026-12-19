@@ -83,13 +83,14 @@ export function LoginPage({ shopName, notice, onLoggedIn }: LoginPageProps) {
         <h1 ref={headingRef} tabIndex={-1}>
           {shopName ?? appName}
         </h1>
+        <p className="note login-subtitle">Đăng nhập để bán hàng</p>
         {notice && (
           <p className="login-notice" role="status">
             {notice}
           </p>
         )}
         <form
-          className="form"
+          className="form login-card"
           noValidate
           onSubmit={(event) => {
             void handleSubmit(event)
@@ -134,7 +135,7 @@ export function LoginPage({ shopName, notice, onLoggedIn }: LoginPageProps) {
             )}
           </RequiredField>
           {/* Luôn có trong trang để trình đọc màn hình đọc câu lỗi mới */}
-          <p className="form-error" role="alert">
+          <p className="form-error login-error" role="alert">
             {loginError}
           </p>
           <button type="submit" className="button-primary full-width" disabled={isSubmitting}>

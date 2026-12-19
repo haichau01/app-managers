@@ -148,7 +148,7 @@ export function AuditLogResults({ filter, people = [], queryKey, loadPage }: Aud
     >
       {(data) => (
         <>
-          <ol className="audit-list">
+          <ol className="audit-list card-rows">
             {entriesOf(data).map((entry) => (
               <li key={entry.id}>
                 <AuditLogCard entry={entry} people={people} />

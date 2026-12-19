@@ -538,3 +538,15 @@
     background: var(--color-page);
   }
 }
+
+/* Tên nhóm sát thẻ của nhóm, không cộng thêm khoảng cách giữa các khối */
+.cashbook-settings > .section-label {
+  margin-bottom: -0.5rem;
+}
+
+@media (min-width: 1200px) {
+  .cashbook-settings > .button-primary.full-width {
+    align-self: flex-start;
+    width: auto;
+  }
+}

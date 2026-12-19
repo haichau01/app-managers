@@ -17,7 +17,27 @@
 }
 
 .login-page h1 {
+  margin-bottom: 0.25rem;
   text-align: center;
+}
+
+.login-subtitle {
+  margin: 0 0 1.25rem;
+  text-align: center;
+}
+
+/* Form trong thẻ trắng trên nền trang, cùng kiểu mọi màn (P01, D01) */
+.login-card {
+  padding: 1.25rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.login-error:not(:empty) {
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  background: #fdecea;
 }
 
 .login-notice {
@@ -47,46 +67,4 @@
   padding: 0.75rem 1rem 0.75rem 2rem;
   border-radius: var(--radius);
   background: var(--color-card);
-}
-
-/* M01 máy tính: khung đăng nhập là thẻ trắng nổi giữa nền xanh nhạt, vẫn rộng khoảng 400 px */
-@media (min-width: 1200px) {
-  .login-screen {
-    display: flex;
-    flex-direction: column;
-    background:
-      radial-gradient(circle at 15% 20%, rgb(21 101 192 / 14%), transparent 45%),
-      radial-gradient(circle at 85% 85%, rgb(21 101 192 / 12%), transparent 40%),
-      linear-gradient(160deg, var(--color-primary-soft), var(--color-page));
-  }
-
-  .login-page {
-    width: 100%;
-    max-width: 28rem;
-    min-height: auto;
-    margin: auto;
-    padding: 2.5rem 2.5rem 1.5rem;
-    border: 1px solid var(--color-border);
-    border-radius: 20px;
-    background: var(--color-card);
-    box-shadow:
-      0 1px 2px rgb(16 42 84 / 6%),
-      0 16px 40px rgb(16 42 84 / 12%);
-  }
-
-  .login-app-icon {
-    width: 4.5rem;
-    height: 4.5rem;
-    margin-bottom: 1rem;
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgb(21 101 192 / 30%);
-  }
-
-  .login-page h1 {
-    margin-bottom: 1.5rem;
-  }
-
-  .forgot-password ul {
-    background: var(--color-page);
-  }
 }

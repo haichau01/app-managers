@@ -64,7 +64,7 @@ function PaymentMethodList({
   return (
     <>
       <OfflineSaveNote isOnline={isOnline} />
-      <ul className="settings-rows">
+      <ul className="card-rows">
         {methods.map((method) => (
           <li key={method.id} className="settings-row">
             <div className="settings-row-text">
@@ -72,7 +72,7 @@ function PaymentMethodList({
               <span className="note">
                 {paymentMethodKindLabel(method.kind)} · {receivingFundLabel(method, funds)}
               </span>
-              {!method.isActive && <span className="settings-label">Ngừng dùng</span>}
+              {!method.isActive && <span className="status-chip">Ngừng dùng</span>}
             </div>
             <div className="settings-row-actions">
               <button

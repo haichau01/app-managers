@@ -8,6 +8,7 @@ import {
   sentBody,
 } from '../../../test/fakeApi'
 import { renderApp, signedInUserId } from '../../../test/renderApp'
+import { showOnDesktop } from '../../../test/showOnDesktop'
 import type { UserSummary } from './usersApi'
 
 const me: UserSummary = {
@@ -34,22 +35,50 @@ const listUsers = () => jsonResponse(200, [me, cashier])
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 // M20, mục Người dùng (F37, T28–T30)
 describe('danh sách người dùng', () => {
-  it('hiện họ tên đầy đủ, tên đăng nhập, vai trò và trạng thái', async () => {
-    fakeApi({ 'GET /api/users': listUsers })
+  it('hiện họ tên đầy đủ, tên đăng nhập, vai trò; chỉ người bị khoá có nhãn trạng thái', async () => {
+    const locked = { ...cashier, id: 8, fullName: 'Lê Tú', status: 'LOCKED' as const }
+    fakeApi({ 'GET /api/users': () => jsonResponse(200, [me, cashier, locked]) })
     renderApp('OWNER', '/settings/users')
 
     const card = await screen.findByRole('link', { name: /Trần Bình/ })
     expect(card).toHaveTextContent('thungan · Thu ngân')
-    expect(card).toHaveTextContent('Đang dùng')
+    expect(card).not.toHaveTextContent('Đang dùng')
+    expect(screen.getByRole('link', { name: /Lê Tú/ })).toHaveTextContent('Đã khoá')
     expect(card).toHaveAttribute('href', '/settings/users/7')
     expect(screen.getByRole('link', { name: 'Thêm người dùng' })).toHaveAttribute(
       'href',
       '/settings/users/new',
     )
+  })
+
+  it('máy tính: nút ⋯ khoá ngay tại danh sách, vẫn hỏi xác nhận (M20, 1.40)', async () => {
+    showOnDesktop()
+    const fetchMock = fakeApi({
+      'GET /api/users': listUsers,
+      'POST /api/users/7/lock': () => noContentResponse(),
+    })
+    renderApp('OWNER', '/settings/users')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Việc với Trần Bình' }))
+    expect(screen.getByRole('link', { name: 'Đặt lại mật khẩu' })).toHaveAttribute(
+      'href',
+      '/settings/users/7/reset-password',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Khoá' }))
+    expect(fetchMock.mock.calls.some(([path]) => path === '/api/users/7/lock')).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Khoá tài khoản' }))
+
+    expect(await screen.findByText('Đã khoá tài khoản.')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([path]) => path === '/api/users/7/lock')).toBe(true)
+    // Không tự khoá mình (T29)
+    expect(
+      screen.queryByRole('button', { name: /Việc với Nguyễn Thị Lan/ }),
+    ).not.toBeInTheDocument()
   })
 })
 

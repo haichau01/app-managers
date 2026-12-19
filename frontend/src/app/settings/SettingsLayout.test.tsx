@@ -9,7 +9,7 @@ afterEach(() => {
 
 // M20: 5 mục; Hình thức thanh toán, Tài khoản và quỹ có ở giai đoạn 2 (13.1)
 describe('SettingsLayout', () => {
-  it('chủ tiệm thấy đủ 5 mục theo thứ tự M20', () => {
+  it('chủ tiệm thấy đủ 5 mục chia ba nhóm (M20, sửa ở 1.40)', () => {
     fakeApi({})
     renderApp('OWNER', '/settings')
 
@@ -17,12 +17,12 @@ describe('SettingsLayout', () => {
     const sections = within(screen.getByRole('navigation', { name: 'Mục cài đặt' }))
       .getAllByRole('link')
       // Mỗi dòng có tên mục và một dòng gợi ý; chỉ so tên mục
-      .map((link) => link.querySelector('strong')?.textContent)
+      .map((link) => link.querySelector('.settings-nav-title')?.textContent)
     expect(sections).toEqual([
       'Thông tin tiệm',
-      'Người dùng',
       'Hình thức thanh toán',
       'Tài khoản và quỹ',
+      'Người dùng',
       'Nhật ký',
     ])
   })

@@ -4,7 +4,8 @@
   gap: 0.5rem;
   padding-inline: 0.75rem;
   font-weight: 400;
-  white-space: nowrap;
+  /* "Tháng này 01/12 – 19/12" dài: xuống dòng trong nút, không tràn ở 360 px chữ 130% */
+  text-align: left;
   color: var(--color-text);
   transition:
     border-color 0.15s,
@@ -36,7 +37,7 @@
 .period-presets {
   display: flex;
   flex-direction: column;
-  gap: var(--touch-gap);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -51,12 +52,11 @@
   gap: 0.25rem 1rem;
   width: 100%;
   min-height: var(--touch-target);
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 10px;
+  background: none;
   color: var(--color-text);
-  font-weight: 600;
   text-align: left;
   cursor: pointer;
   transition:
@@ -66,7 +66,7 @@
 
 @media (hover: hover) {
   .period-preset:hover {
-    border-color: var(--color-primary);
+    background: var(--color-page);
   }
 }
 
@@ -75,21 +75,39 @@
   font-weight: 400;
 }
 
-/* Viền 2 px bù bằng lề trong bớt 1 px để chữ không nhảy khi chọn */
 .period-preset[aria-pressed='true'] {
-  padding: calc(0.5rem - 1px) calc(1rem - 1px);
-  border: 2px solid var(--color-primary);
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  font-weight: 600;
 }
 
 .period-preset[aria-pressed='true'] > :first-child::after {
   content: ' ✓' / '';
 }
 
-.period-custom-title {
-  margin: 0;
-  font-size: var(--font-size-body);
+/* Dòng Tuỳ chỉnh mở hai ô ngày ngay bên dưới */
+.period-custom {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.period-custom > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-target);
+  padding: 0 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.period-custom > summary::after {
+  color: var(--color-text-muted);
+  content: '▾' / '';
+}
+
+.period-custom > .form {
+  padding: 0.25rem 0.875rem 0.875rem;
 }
 
 .period-custom-fields {

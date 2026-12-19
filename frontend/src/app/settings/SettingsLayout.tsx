@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useMatch } from 'react-router'
 import { backToMore } from '../../shared/morePage'
 import { PageHeader } from '../../shared/PageHeader'
-import { settingsPath, settingsSections } from './settingsSections'
+import { settingsGroups, settingsPath } from './settingsSections'
 import './SettingsLayout.css'
 
 /**
@@ -14,25 +14,32 @@ export function SettingsLayout() {
   return (
     <div className="settings-layout" data-view={isIndex ? 'index' : 'section'}>
       {/* Máy tính: Cài đặt nằm trong nút tài khoản, menu ngang không tô mục nào nên luôn hiện tiêu đề (mục 3.2, 1.28) */}
-      {isIndex && <PageHeader title="Cài đặt" back={backToMore} />}
+      {isIndex && <PageHeader title="Cài đặt" back={backToMore} note="Trang quản trị rửa xe" />}
       <div className="settings-columns">
         <nav className="settings-nav" aria-label="Mục cài đặt">
-          <ul className="settings-nav-list">
-            {settingsSections.map((section) => (
-              <li key={section.path}>
-                <NavLink to={section.page.path} className="settings-nav-item">
-                  <span className="settings-nav-icon">{section.icon}</span>
-                  <span className="settings-nav-text">
-                    <strong className="settings-nav-title">{section.page.title}</strong>
-                    <span className="settings-nav-hint">{section.hint}</span>
-                  </span>
-                  <span className="settings-nav-chevron" aria-hidden="true">
-                    ›
-                  </span>
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {settingsGroups.map((group) => (
+            <section key={group.title} className="settings-nav-group">
+              <h2 className="section-label narrow-only">{group.title}</h2>
+              <ul className="settings-nav-list">
+                {group.sections.map((section) => (
+                  <li key={section.path}>
+                    <NavLink to={section.page.path} className="settings-nav-item">
+                      <span className={`settings-nav-icon settings-nav-icon-${section.tone}`}>
+                        {section.icon}
+                      </span>
+                      <span className="settings-nav-text">
+                        <span className="settings-nav-title">{section.page.title}</span>
+                        <span className="settings-nav-hint">{section.hint}</span>
+                      </span>
+                      <span className="settings-nav-chevron" aria-hidden="true">
+                        ›
+                      </span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </nav>
         <div className="settings-content">
           <Outlet />

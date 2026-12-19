@@ -53,17 +53,17 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
   return (
     <>
       <OfflineSaveNote isOnline={isOnline} />
-      <h2 className="settings-group-title">Tiền mặt</h2>
-      <ul className="settings-rows">
+      <h2 className="section-label">Tiền mặt</h2>
+      <ul className="card-rows">
         {cashFunds.map((fund) => (
           <li key={fund.id} className="settings-row">
             <span className="settings-row-name">{fund.name}</span>
           </li>
         ))}
       </ul>
-      <h2 className="settings-group-title">Ngân hàng</h2>
+      <h2 className="section-label">Ngân hàng</h2>
       {accounts.length === 0 && <p className="note">Chưa có tài khoản nhận tiền.</p>}
-      <ul className="settings-rows">
+      <ul className="card-rows">
         {accounts.map((fund) => (
           <li key={fund.id} className="settings-row">
             <div className="settings-row-text">
@@ -73,8 +73,8 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
                   .filter(Boolean)
                   .join(' · ')}
               </span>
-              {fund.isDefault && <span className="settings-label">Mặc định</span>}
-              {!fund.isActive && <span className="settings-label">Ngừng dùng</span>}
+              {fund.isDefault && <span className="status-chip status-chip-primary">Mặc định</span>}
+              {!fund.isActive && <span className="status-chip">Ngừng dùng</span>}
             </div>
             <div className="settings-row-actions">
               <button

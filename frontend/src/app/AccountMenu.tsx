@@ -6,7 +6,7 @@ import { SignedInAs } from '../features/auth/SignedInAs'
 import { roleLabels } from '../features/settings/users/userLabels'
 import type { MenuItem } from './menus'
 import { appPages } from './pages'
-import { useDropdown } from './useDropdown'
+import { useDropdown } from '../shared/useDropdown'
 import './AccountMenu.css'
 
 /**

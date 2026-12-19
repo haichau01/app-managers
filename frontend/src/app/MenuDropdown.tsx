@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, matchPath, useLocation } from 'react-router'
 import type { MenuItem } from './menus'
-import { useDropdown } from './useDropdown'
+import { useDropdown } from '../shared/useDropdown'
 
 interface MenuDropdownProps {
   /** Chữ và biểu tượng trên nút, trước dấu ▾. */

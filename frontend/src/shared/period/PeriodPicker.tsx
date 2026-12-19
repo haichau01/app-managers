@@ -75,7 +75,11 @@ export function PeriodPicker({ period, today, onChange }: PeriodPickerProps) {
                 </li>
               ))}
           </ul>
-          <CustomPeriodForm period={period} today={today} onApply={apply} />
+          {/* Hai ô ngày chỉ hiện khi Tuỳ chỉnh (M18, sửa ở 1.40) */}
+          <details className="period-custom" open={period.preset === 'CUSTOM'}>
+            <summary>{presetName('CUSTOM')}</summary>
+            <CustomPeriodForm period={period} today={today} onApply={apply} />
+          </details>
         </Sheet>
       )}
     </>
@@ -107,7 +111,6 @@ function CustomPeriodForm({ period, today, onApply }: CustomPeriodFormProps) {
         onApply(result.period)
       }}
     >
-      <h3 className="period-custom-title">{presetName('CUSTOM')}</h3>
       <div className="period-custom-fields">
         <div className="field">
           <label className="field-label" htmlFor="period-from">
