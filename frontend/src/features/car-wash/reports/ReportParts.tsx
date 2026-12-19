@@ -19,11 +19,14 @@ interface ReportToolbarProps {
   context: ReportContext
   today: string
   changeParams: (change: (params: URLSearchParams) => void) => void
-  /** Nút Xuất của màn (M19). */
+  /** Bộ lọc riêng của màn, như danh mục và ô tìm của M16. */
   children?: ReactNode
 }
 
-/** Chuyển Theo danh mục / Theo hàng hoá → thời gian → Hiện lợi nhuận (M15, M16). Không cần mạng để chọn (M18). */
+/**
+ * Chuyển Theo danh mục / Theo hàng hoá → thời gian → Hiện lợi nhuận (M15, M16). Không cần mạng để chọn (M18).
+ * Máy tính: cột lọc bên trái (D15).
+ */
 export function ReportToolbar({
   view,
   context,
@@ -49,9 +52,8 @@ export function ReportToolbar({
           Theo hàng hoá
         </Link>
       </nav>
-      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams}>
-        {children}
-      </ReportPeriodAndProfit>
+      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams} />
+      {children}
     </div>
   )
 }
@@ -61,8 +63,7 @@ export function ReportPeriodAndProfit({
   context,
   today,
   changeParams,
-  children,
-}: Omit<ReportToolbarProps, 'view'>) {
+}: Omit<ReportToolbarProps, 'view' | 'children'>) {
   return (
     <div className="report-period">
       <PeriodPicker
@@ -74,49 +75,148 @@ export function ReportPeriodAndProfit({
           })
         }}
       />
-      <button
-        type="button"
-        className="filter-button"
-        aria-pressed={context.showsProfit}
-        onClick={() => {
-          changeParams((params) => {
-            if (context.showsProfit) {
-              params.delete(reportParams.showProfit)
-              return
-            }
-            params.set(reportParams.showProfit, '1')
-          })
-        }}
-      >
+      <label className="switch report-profit">
         Hiện lợi nhuận
-      </button>
-      {children}
+        <input
+          type="checkbox"
+          checked={context.showsProfit}
+          onChange={(event) => {
+            const isOn = event.target.checked
+            changeParams((params) => {
+              if (isOn) {
+                params.set(reportParams.showProfit, '1')
+                return
+              }
+              params.delete(reportParams.showProfit)
+            })
+          }}
+        />
+      </label>
     </div>
   )
 }
 
 export interface Crumb {
   readonly label: string
-  /** Trống ở cấp đang xem. */
-  readonly to?: string
+  readonly to: string
 }
 
-/** Đường dẫn Báo cáo > Nhớt > Nhớt (lít); bấm để lên cấp trên mà giữ kỳ (4.5). */
+/** Máy tính: các cấp trên của M17, chữ liên kết phía trên tiêu đề; tiêu đề đã ghi cấp đang xem nên không lặp (1.40). */
 export function ReportBreadcrumb({ crumbs }: { crumbs: readonly Crumb[] }) {
   return (
     <nav aria-label="Đường dẫn" className="report-breadcrumb">
       <ol>
         {crumbs.map((crumb) => (
           <li key={crumb.label}>
-            {crumb.to === undefined ? (
-              <span aria-current="page">{crumb.label}</span>
-            ) : (
-              <Link to={crumb.to}>{crumb.label}</Link>
-            )}
+            <Link to={crumb.to}>{crumb.label}</Link>
           </li>
         ))}
       </ol>
     </nav>
+  )
+}
+
+interface ReportTotalCardProps {
+  /** "Doanh thu thuần · Hôm nay 18/12/2026", hoặc "Tổng theo bộ lọc" khi đang tìm. */
+  title: string
+  countLabel: string
+  count: number
+  figures: SoldFigures
+  showsProfit: boolean
+}
+
+/** Thẻ tổng của M15, M16 thay dòng tổng đầu bảng (1.40). Không hiện SL vì cộng khác đơn vị (6.1 quy tắc 20). */
+export function ReportTotalCard({
+  title,
+  countLabel,
+  count,
+  figures,
+  showsProfit,
+}: ReportTotalCardProps) {
+  return (
+    <dl className="report-total-card">
+      <div className="report-total-main">
+        <dt>{title}</dt>
+        <dd>{formatMoney(figures.netRevenue)}</dd>
+      </div>
+      <div>
+        <dt>{countLabel}</dt>
+        <dd>{count}</dd>
+      </div>
+      {showsProfit && <ProfitTotals figures={figures} />}
+    </dl>
+  )
+}
+
+/** Giá vốn, lợi nhuận gộp trong thẻ tổng (M15–M17). */
+export function ProfitTotals({ figures }: { figures: Omit<SoldFigures, 'quantity'> }) {
+  return (
+    <>
+      <div>
+        <dt>Giá vốn</dt>
+        <dd>
+          {formatMoney(figures.costAmount)}
+          {figures.hasMissingCost && <span className="report-missing-cost">Chưa có giá vốn</span>}
+        </dd>
+      </div>
+      <div>
+        <dt>Lợi nhuận gộp</dt>
+        <dd className={figures.grossProfit < 0 ? 'danger-amount' : undefined}>
+          {formatMoney(figures.grossProfit)}
+        </dd>
+      </div>
+    </>
+  )
+}
+
+/** Điện thoại: giá vốn, lợi nhuận của một dòng, ghi nhỏ dưới doanh thu (M15–M17). */
+export function ProfitNote({ figures }: { figures: Omit<SoldFigures, 'quantity'> }) {
+  return (
+    <span className="note">
+      Giá vốn {formatMoney(figures.costAmount)}
+      {figures.hasMissingCost && ' (chưa có giá vốn)'} · Lợi nhuận{' '}
+      <span className={figures.grossProfit < 0 ? 'danger-amount' : undefined}>
+        {formatMoney(figures.grossProfit)}
+      </span>
+    </span>
+  )
+}
+
+interface SortSelectProps<TKey extends string> {
+  options: readonly { key: TKey; direction: SortDirection; label: string }[]
+  current: { key: TKey; direction: SortDirection }
+  onSort: (key: TKey, direction: SortDirection) => void
+}
+
+/** Điện thoại: ô chọn cách sắp xếp thay cho tiêu đề cột (M15, M16; 1.40). */
+export function SortSelect<TKey extends string>({
+  options,
+  current,
+  onSort,
+}: SortSelectProps<TKey>) {
+  const selected = options.findIndex(
+    (option) => option.key === current.key && option.direction === current.direction,
+  )
+  return (
+    <select
+      className="text-input report-sort-select"
+      aria-label="Sắp xếp"
+      value={selected}
+      onChange={(event) => {
+        const option = options[Number(event.target.value)]
+        if (option) {
+          onSort(option.key, option.direction)
+        }
+      }}
+    >
+      {/* Mở bằng liên kết đang xếp theo cột chỉ có trên máy tính */}
+      {selected === -1 && <option value={-1}>Cách khác</option>}
+      {options.map((option, index) => (
+        <option key={option.label} value={index}>
+          {option.label}
+        </option>
+      ))}
+    </select>
   )
 }
 
@@ -221,4 +321,13 @@ export function ProfitCells({ figures }: { figures: Omit<SoldFigures, 'quantity'
 /** Câu dưới bảng doanh thu (10.1). */
 export function RevenueNote() {
   return <p className="note">Đã phân bổ giảm giá cả đơn. Không gồm hoá đơn đã huỷ.</p>
+}
+
+/** Dấu › cuối dòng: cả dòng bấm được (M15, M17). Chỉ để nhìn. */
+export function ChevronCell() {
+  return (
+    <td className="report-chevron" aria-hidden="true">
+      ›
+    </td>
+  )
 }

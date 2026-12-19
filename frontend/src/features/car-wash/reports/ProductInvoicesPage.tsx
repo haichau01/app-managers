@@ -20,7 +20,10 @@ import {
   type ReportContext,
 } from './reportsPaths'
 import {
+  ChevronCell,
   ProfitCells,
+  ProfitNote,
+  ProfitTotals,
   ReportBreadcrumb,
   ReportPeriodAndProfit,
   RevenueNote,
@@ -69,135 +72,128 @@ export function ProductInvoicesPage() {
   }
   const list = useProductInvoices(filter)
   const header = list.firstPage
+  const parentLabel =
+    context.categoryId === null ? 'Tất cả hàng hoá' : (header?.categoryName ?? 'Hàng hoá')
 
   return (
-    <div className="report-page list-page">
-      <PageHeader title={header?.productName ?? 'Hoá đơn chứa hàng hoá'} />
-      {header && <Breadcrumb header={header} context={context} />}
-      <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams}>
-        <ExportButton
-          title="Hoá đơn chứa một hàng hoá"
-          target={{
-            report: `report-products/${String(productId)}/invoices`,
-            params: invoiceExportParams(context, sort),
-          }}
-          filterLines={reportFilterLines(context, invoiceFilterLines(header))}
-        />
-      </ReportPeriodAndProfit>
-      {header && (
-        <TotalsView
-          totals={header.totals}
-          showsProfit={context.showsProfit}
-          isDesktop={list.isDesktop}
-        />
-      )}
-      <ScreenStateView
-        state={list.state}
-        emptyMessage="Không có hoá đơn trong thời gian này"
-        onRetry={list.retry}
-      >
-        {(items) =>
-          list.isDesktop ? (
-            <InvoiceTable
-              items={items}
-              totals={header?.totals}
-              showsProfit={context.showsProfit}
-              sort={sort}
-              listRef={list.listRef}
-              onSort={(key, direction) => {
-                changeParams((params) => {
-                  writeSort(params, key, direction)
-                })
+    <div className="report-page">
+      <div className="report-head">
+        {list.isDesktop && header && (
+          <ReportBreadcrumb
+            crumbs={[
+              { label: 'Báo cáo', to: categoryReportPath(context) },
+              { label: parentLabel, to: productReportPath(context) },
+            ]}
+          />
+        )}
+        <PageHeader
+          title={header?.productName ?? 'Hoá đơn chứa hàng hoá'}
+          back={{ to: productReportPath(context), label: parentLabel, isPhoneOnly: true }}
+          note={
+            header && (
+              <>
+                <span className="narrow-only">Báo cáo › {parentLabel} · </span>
+                {header.productCode}
+              </>
+            )
+          }
+          actions={
+            <ExportButton
+              title="Hoá đơn chứa một hàng hoá"
+              target={{
+                report: `report-products/${String(productId)}/invoices`,
+                params: invoiceExportParams(context, sort),
               }}
+              filterLines={reportFilterLines(context, invoiceFilterLines(header))}
             />
-          ) : (
-            <InvoiceCards items={items} showsProfit={context.showsProfit} listRef={list.listRef} />
-          )
-        }
-      </ScreenStateView>
-      <PagedListFooter list={list} itemName="hoá đơn" />
-      <RevenueNote />
+          }
+        />
+      </div>
+      <div className="report-toolbar">
+        <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams} />
+      </div>
+      <div className="report-main">
+        {header && <TotalsView totals={header.totals} showsProfit={context.showsProfit} />}
+        <ScreenStateView
+          state={list.state}
+          emptyMessage="Không có hoá đơn trong thời gian này"
+          onRetry={list.retry}
+        >
+          {(items) =>
+            list.isDesktop ? (
+              <InvoiceTable
+                items={items}
+                showsProfit={context.showsProfit}
+                sort={sort}
+                listRef={list.listRef}
+                onSort={(key, direction) => {
+                  changeParams((params) => {
+                    writeSort(params, key, direction)
+                  })
+                }}
+              />
+            ) : (
+              <InvoiceCards
+                items={items}
+                showsProfit={context.showsProfit}
+                listRef={list.listRef}
+              />
+            )
+          }
+        </ScreenStateView>
+        <PagedListFooter list={list} itemName="hoá đơn" />
+        <RevenueNote />
+      </div>
     </div>
   )
 }
 
-function Breadcrumb({ header, context }: { header: ProductInvoicePage; context: ReportContext }) {
-  const level2Label = context.categoryId === null ? 'Tất cả hàng hoá' : (header.categoryName ?? '…')
-  return (
-    <ReportBreadcrumb
-      crumbs={[
-        { label: 'Báo cáo', to: categoryReportPath(context) },
-        { label: level2Label, to: productReportPath(context) },
-        { label: header.productName },
-      ]}
-    />
-  )
-}
-
-/** Điện thoại: tổng ở trên các thẻ (M17); máy tính có dòng tổng trong bảng. */
+/** Thẻ tổng của mọi trang: doanh thu thuần kèm số hoá đơn, SL; niêm yết; chênh lệch (M17, 1.40). */
 function TotalsView({
   totals,
   showsProfit,
-  isDesktop,
 }: {
   totals: ProductInvoiceTotals
   showsProfit: boolean
-  isDesktop: boolean
 }) {
-  if (isDesktop) {
-    return null
-  }
   return (
-    <dl className="report-totals">
-      <div>
-        <dt>Tổng</dt>
-        <dd>
-          {totals.invoiceCount} hoá đơn · SL {formatDecimal(totals.quantity)}
-        </dd>
-      </div>
-      <div>
-        <dt>Doanh thu thuần</dt>
-        <dd className="amount">{formatMoney(totals.netRevenue)}</dd>
+    <dl className="report-total-card report-invoice-totals">
+      <div className="report-total-main">
+        <dt>
+          Doanh thu thuần · {totals.invoiceCount} hoá đơn · SL {formatDecimal(totals.quantity)}
+        </dt>
+        <dd>{formatMoney(totals.netRevenue)}</dd>
       </div>
       <div>
         <dt>Niêm yết</dt>
-        <dd className="amount">{formatMoney(totals.listAmount)}</dd>
+        <dd>{formatMoney(totals.listAmount)}</dd>
       </div>
-      <div>
+      <div className={totals.difference === 0 ? undefined : 'report-difference'}>
         <dt>Chênh lệch</dt>
-        <dd className="amount">{formatMoney(totals.difference)}</dd>
+        <dd>{differenceText(totals.difference)}</dd>
       </div>
-      {showsProfit && (
-        <>
-          <div>
-            <dt>Giá vốn</dt>
-            <dd className="amount">{formatMoney(totals.costAmount)}</dd>
-          </div>
-          <div>
-            <dt>Lợi nhuận gộp</dt>
-            <dd className={totals.grossProfit < 0 ? 'amount danger-amount' : 'amount'}>
-              {formatMoney(totals.grossProfit)}
-            </dd>
-          </div>
-        </>
-      )}
+      {showsProfit && <ProfitTotals figures={totals} />}
     </dl>
   )
 }
 
+/** Không lệch giá thì "—" để dòng có lệch nổi hơn (1.40). */
+function differenceText(difference: number): string {
+  return difference === 0 ? '—' : formatMoney(difference)
+}
+
 interface InvoiceTableProps {
   items: readonly ProductInvoiceRow[]
-  totals: ProductInvoiceTotals | undefined
   showsProfit: boolean
   sort: Sort
   listRef: (list: HTMLElement | null) => void
   onSort: (key: ProductInvoiceSort, direction: SortDirection) => void
 }
 
-function InvoiceTable({ items, totals, showsProfit, sort, listRef, onSort }: InvoiceTableProps) {
+function InvoiceTable({ items, showsProfit, sort, listRef, onSort }: InvoiceTableProps) {
   const headerProps = { current: sort, onSort }
   return (
-    <table className="report-table">
+    <table className="report-table report-table-card">
       <thead>
         <tr>
           <th scope="col">Mã HĐ</th>
@@ -212,14 +208,8 @@ function InvoiceTable({ items, totals, showsProfit, sort, listRef, onSort }: Inv
               <SortHeader sortKey="GROSS_PROFIT" label="Lợi nhuận gộp" {...headerProps} />
             </>
           )}
+          <td />
         </tr>
-        {totals && (
-          <tr className="report-total">
-            <th scope="row">Tổng: {totals.invoiceCount}</th>
-            <td />
-            <InvoiceAmountCells row={totals} showsProfit={showsProfit} />
-          </tr>
-        )}
       </thead>
       <tbody ref={listRef}>
         {items.map((item) => (
@@ -229,6 +219,7 @@ function InvoiceTable({ items, totals, showsProfit, sort, listRef, onSort }: Inv
             </th>
             <td>{formatDateTime(item.completedAt)}</td>
             <InvoiceAmountCells row={item} showsProfit={showsProfit} />
+            <ChevronCell />
           </tr>
         ))}
       </tbody>
@@ -240,7 +231,7 @@ function InvoiceAmountCells({
   row,
   showsProfit,
 }: {
-  row: ProductInvoiceTotals | ProductInvoiceRow
+  row: ProductInvoiceRow
   showsProfit: boolean
 }) {
   return (
@@ -248,13 +239,13 @@ function InvoiceAmountCells({
       <td className="report-number">{formatDecimal(row.quantity)}</td>
       <td className="report-number">{formatMoney(row.listAmount)}</td>
       <td className="report-number">{formatMoney(row.netRevenue)}</td>
-      <td className="report-number">{formatMoney(row.difference)}</td>
+      <td className="report-number">{differenceText(row.difference)}</td>
       {showsProfit && <ProfitCells figures={row} />}
     </>
   )
 }
 
-/** Điện thoại: mỗi hoá đơn là một thẻ (M17). */
+/** Điện thoại: mỗi hoá đơn là một dòng trong cùng một khung (M17, 1.40). */
 function InvoiceCards({
   items,
   showsProfit,
@@ -265,28 +256,23 @@ function InvoiceCards({
   listRef: (list: HTMLElement | null) => void
 }) {
   return (
-    <ul ref={listRef} className="report-cards">
+    <ul ref={listRef} className="card-rows">
       {items.map((item) => (
         <li key={item.orderId}>
-          <Link className="report-card" to={orderDetailPath(item.orderId)}>
-            <span className="report-card-line">
-              <strong>{item.invoiceCode}</strong>
-              <span>{formatDateTime(item.completedAt)}</span>
-            </span>
-            <span className="report-card-line">
-              <span>SL {formatDecimal(item.quantity)}</span>
-              <span className="amount">{formatMoney(item.netRevenue)}</span>
+          <Link className="sold-item" to={orderDetailPath(item.orderId)}>
+            <span className="report-row-line">
+              <strong className="report-invoice-code">{item.invoiceCode}</strong>
+              <strong className="amount">{formatMoney(item.netRevenue)}</strong>
             </span>
             <span className="note">
-              Niêm yết {formatMoney(item.listAmount)} · Lệch {formatMoney(item.difference)}
+              {formatDateTime(item.completedAt)} · SL {formatDecimal(item.quantity)}
             </span>
-            {showsProfit && (
-              <span className="note">
-                Giá vốn {formatMoney(item.costAmount)}
-                {item.hasMissingCost && ' (chưa có giá vốn)'} · Lợi nhuận{' '}
-                {formatMoney(item.grossProfit)}
-              </span>
-            )}
+            <span className="note">
+              {item.difference === 0
+                ? 'Đúng giá niêm yết'
+                : `Niêm yết ${formatMoney(item.listAmount)} · Lệch ${formatMoney(item.difference)}`}
+            </span>
+            {showsProfit && <ProfitNote figures={item} />}
           </Link>
         </li>
       ))}

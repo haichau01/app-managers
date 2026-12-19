@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, jsonResponse } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
+import { showOnDesktop } from '../../../test/showOnDesktop'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import type { CategoryReport, ProductInvoicePage, ProductReport } from './reportsApi'
 
@@ -134,18 +135,22 @@ const invoicePage: ProductInvoicePage = {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 // M15 (F30, F47; NT15)
 describe('báo cáo theo danh mục', () => {
-  it('dòng tổng ở đầu, danh mục bấm sang hàng hoá cùng kỳ', async () => {
+  it('thẻ tổng ở đầu, dòng có tỷ trọng, danh mục bấm sang hàng hoá cùng kỳ', async () => {
+    showOnDesktop()
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
 
-    const total = await screen.findByRole('rowheader', { name: 'Tổng: 2' })
-    expect(total.closest('tr')).toHaveTextContent('1.500.000đ')
-    expect(screen.getAllByRole('row')[2]).toHaveTextContent('1.414.286đ')
-    expect(screen.getAllByRole('row')[2]).not.toHaveTextContent('%')
+    const count = await screen.findByText('Danh mục có bán')
+    expect(count.nextElementSibling).toHaveTextContent('2')
+    expect(screen.getByText(/^Doanh thu thuần/).nextElementSibling).toHaveTextContent('1.500.000đ')
+    // Hàng 1 là tiêu đề cột
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('1.414.286đ')
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('94%')
     expect(screen.getByRole('link', { name: 'Nhớt' })).toHaveAttribute(
       'href',
       '/reports/products?period=TODAY&category=2',
@@ -153,7 +158,22 @@ describe('báo cáo theo danh mục', () => {
     expect(screen.queryByRole('columnheader', { name: /Giá vốn/ })).not.toBeInTheDocument()
   })
 
+  it('điện thoại: mỗi danh mục một dòng có SL, tỷ trọng; sắp xếp bằng ô chọn', async () => {
+    fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
+    renderApp('OWNER', '/reports')
+
+    const list = await screen.findByRole('region', { name: 'Theo danh mục' })
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent(
+      /Nhớt.*1\.414\.286đ.*SL 5,5.*94%/,
+    )
+
+    fireEvent.change(within(list).getByLabelText('Sắp xếp'), { target: { value: '1' } })
+
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Rửa xe')
+  })
+
   it('mở danh mục cha thì thấy con và dòng Trực tiếp', async () => {
+    showOnDesktop()
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
 
@@ -181,11 +201,12 @@ describe('báo cáo theo danh mục', () => {
   })
 
   it('Hiện lợi nhuận thêm cột giá vốn, lợi nhuận gộp và giữ trên đường dẫn', async () => {
+    showOnDesktop()
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
-    await screen.findByRole('rowheader', { name: 'Tổng: 2' })
+    await screen.findByText('Danh mục có bán')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Hiện lợi nhuận' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Hiện lợi nhuận' }))
 
     expect(screen.getByRole('columnheader', { name: /Lợi nhuận gộp/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Nhớt' })).toHaveAttribute(
@@ -195,14 +216,14 @@ describe('báo cáo theo danh mục', () => {
   })
 
   it('bấm tiêu đề cột để sắp xếp', async () => {
+    showOnDesktop()
     fakeApi({ [categoriesPath]: () => jsonResponse(200, categoryReport) })
     renderApp('OWNER', '/reports')
-    await screen.findByRole('rowheader', { name: 'Tổng: 2' })
+    await screen.findByText('Danh mục có bán')
 
     fireEvent.click(screen.getByRole('button', { name: /DT thuần/ }))
 
-    // Hàng 1 là tiêu đề cột, hàng 2 là dòng tổng
-    expect(screen.getAllByRole('row')[2]).toHaveTextContent('Rửa xe')
+    expect(screen.getAllByRole('row')[1]).toHaveTextContent('Rửa xe')
   })
 
   it('không có doanh thu thì báo', async () => {
@@ -225,6 +246,7 @@ describe('báo cáo theo danh mục', () => {
 // M16 (F31)
 describe('báo cáo theo hàng hoá', () => {
   it('hàng theo dõi kho chưa có giá vốn thì ghi rõ', async () => {
+    showOnDesktop()
     fakeApi({
       [catalogCategoriesPath]: () => jsonResponse(200, []),
       [`GET /api/car-wash/reports/products?${range}&categoryId=2`]: () =>
@@ -232,7 +254,7 @@ describe('báo cáo theo hàng hoá', () => {
     })
     renderApp('OWNER', '/reports/products?period=TODAY&profit=1&category=2')
 
-    // Cả dòng tổng và dòng hàng đều ghi
+    // Cả thẻ tổng và dòng hàng đều ghi
     expect(await screen.findAllByText('Chưa có giá vốn')).toHaveLength(2)
     expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Nhớt \(lít\)/ })).toHaveAttribute(
@@ -291,10 +313,11 @@ describe('hoá đơn chứa một hàng hoá', () => {
     expect(screen.getAllByText('1.414.286đ').length).toBeGreaterThan(0)
     expect(screen.getAllByText('125.714đ').length).toBeGreaterThan(0)
     expect(screen.getByRole('link', { name: /HD000001/ })).toHaveAttribute('href', '/orders/7')
-    const breadcrumb = screen.getByRole('navigation', { name: 'Đường dẫn' })
-    expect(within(breadcrumb).getByRole('link', { name: 'Nhớt' })).toHaveAttribute(
+    // Điện thoại: nút quay lại về cấp trên, dòng nhỏ dưới tiêu đề ghi đường dẫn (1.40)
+    expect(screen.getByRole('link', { name: 'Nhớt' })).toHaveAttribute(
       'href',
       '/reports/products?period=TODAY&category=2',
     )
+    expect(screen.getByText('Báo cáo › Nhớt ·')).toBeInTheDocument()
   })
 })

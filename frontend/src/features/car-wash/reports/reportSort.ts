@@ -21,6 +21,15 @@ export function writeSort(params: URLSearchParams, key: string, direction: SortD
   params.set(reportParams.direction, direction)
 }
 
+/** Cách sắp xếp trên điện thoại của M15, M16 (1.40). */
+export const phoneSortOptions = [
+  { key: 'netRevenue', direction: 'DESC', label: 'Doanh thu cao → thấp' },
+  { key: 'netRevenue', direction: 'ASC', label: 'Doanh thu thấp → cao' },
+  { key: 'quantity', direction: 'DESC', label: 'SL bán nhiều → ít' },
+  { key: 'grossProfit', direction: 'DESC', label: 'Lợi nhuận cao → thấp' },
+  { key: 'name', direction: 'ASC', label: 'Tên A → Z' },
+] as const
+
 export type FigureSortKey = 'quantity' | 'netRevenue' | 'costAmount' | 'grossProfit'
 
 /** So hai dòng theo một cột số; số lượng so bằng số nguyên phần nghìn, không dùng số thực. */

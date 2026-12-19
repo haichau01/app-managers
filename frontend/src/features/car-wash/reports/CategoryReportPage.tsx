@@ -3,19 +3,35 @@ import { Link } from 'react-router'
 import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { backToMore } from '../../../shared/morePage'
 import { PageHeader } from '../../../shared/PageHeader'
+import { periodLabel } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import type { CategoryReport, CategoryReportRow } from './reportsApi'
-import { productReportPath, wholeCategory, type ReportContext } from './reportsPaths'
-import { FigureCells, ReportToolbar, RevenueNote, SortHeader } from './ReportParts'
+import { useIsDesktop } from '../../../shared/useIsDesktop'
+import type { CategoryReportRow } from './reportsApi'
+import type { ReportContext } from './reportsPaths'
+import { CategoryList } from './CategoryList'
+import type {
+  CategoryRowsViewProps,
+  CategorySortKey,
+  CategoryTableProps,
+  OpenRows,
+} from './categoryReportView'
+import { categoryLink, childCategoryLink } from './categoryLinks'
+import {
+  ChevronCell,
+  FigureCells,
+  ReportToolbar,
+  ReportTotalCard,
+  RevenueNote,
+  SortHeader,
+} from './ReportParts'
+import { ShareCell } from './RevenueShare'
 import { useCategoryReport } from './useReports'
 import { useReportContext } from './useReportContext'
-import { readSort, sortedBy, writeSort, type FigureSortKey } from './reportSort'
+import { readSort, sortedBy, writeSort } from './reportSort'
 import { ExportButton } from '../exports/ExportButton'
 import { reportExportParams, reportFilterLines } from './reportExports'
 import './reports.css'
-
-type CategorySortKey = FigureSortKey | 'name'
 
 const sortKeys: readonly CategorySortKey[] = [
   'name',
@@ -33,51 +49,56 @@ export function CategoryReportPage() {
   const query = useCategoryReport(context.period)
 
   return (
-    <div className="report-page list-page">
-      {/* Tab đã nói đang xem báo cáo nào: không thêm đường dẫn "Báo cáo › Theo danh mục" (C13) */}
-      <PageHeader title="Báo cáo theo danh mục" back={backToMore} />
-      <ReportToolbar view="CATEGORIES" context={context} today={today} changeParams={changeParams}>
-        <ExportButton
-          title="Doanh thu theo danh mục"
-          target={{ report: 'report-categories', params: reportExportParams(context) }}
-          filterLines={reportFilterLines(context, [])}
-        />
-      </ReportToolbar>
-      <ScreenStateView
-        state={queryScreenState(query, (report) => report.rows.length === 0)}
-        emptyMessage="Không có doanh thu trong thời gian này"
-        onRetry={() => {
-          void query.refetch()
-        }}
-      >
-        {(report) => (
-          <CategoryTable
-            report={report}
-            context={context}
-            sort={sort}
-            onSort={(key, direction) => {
-              changeParams((params) => {
-                writeSort(params, key, direction)
-              })
-            }}
+    <div className="report-page">
+      <PageHeader
+        title="Báo cáo"
+        back={backToMore}
+        note={<span className="wide-only">Theo danh mục</span>}
+        actions={
+          <ExportButton
+            title="Doanh thu theo danh mục"
+            target={{ report: 'report-categories', params: reportExportParams(context) }}
+            filterLines={reportFilterLines(context, [])}
           />
-        )}
-      </ScreenStateView>
-      <RevenueNote />
+        }
+      />
+      <ReportToolbar
+        view="CATEGORIES"
+        context={context}
+        today={today}
+        changeParams={changeParams}
+      />
+      <div className="report-main">
+        <ScreenStateView
+          state={queryScreenState(query, (report) => report.rows.length === 0)}
+          emptyMessage="Không có doanh thu trong thời gian này"
+          onRetry={() => {
+            void query.refetch()
+          }}
+        >
+          {(report) => (
+            <CategoryReportView
+              report={report}
+              context={context}
+              sort={sort}
+              onSort={(key, direction) => {
+                changeParams((params) => {
+                  writeSort(params, key, direction)
+                })
+              }}
+            />
+          )}
+        </ScreenStateView>
+        <RevenueNote />
+      </div>
     </div>
   )
 }
 
-interface CategoryTableProps {
-  report: CategoryReport
-  context: ReportContext
-  sort: { key: CategorySortKey; direction: 'ASC' | 'DESC' }
-  onSort: (key: CategorySortKey, direction: 'ASC' | 'DESC') => void
-}
-
-function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
+/** Thẻ tổng rồi bảng (máy tính) hoặc danh sách dòng (điện thoại); hai cách cùng trạng thái mở danh mục con. */
+function CategoryReportView({ report, context, sort, onSort }: CategoryTableProps) {
+  const isDesktop = useIsDesktop()
   const [openIds, setOpenIds] = useState<ReadonlySet<number>>(new Set())
-  const headerProps = { current: sort, onSort }
   const parentIds = report.rows
     .filter((row) => row.children.length > 0)
     .map((row) => row.categoryId)
@@ -93,8 +114,39 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
     })
   }
 
-  const toggleAllLabel = isAllOpen ? 'Thu gọn tất cả' : 'Mở tất cả'
+  const rows: OpenRows = {
+    openIds,
+    onToggle: toggle,
+    toggleAll:
+      parentIds.length === 0
+        ? null
+        : {
+            label: isAllOpen ? 'Thu gọn tất cả' : 'Mở tất cả',
+            isAllOpen,
+            run: () => {
+              setOpenIds(isAllOpen ? new Set() : new Set(parentIds))
+            },
+          },
+  }
+  const shared = { report, context, sort, onSort, rows }
 
+  return (
+    <>
+      <ReportTotalCard
+        title={`Doanh thu thuần · ${periodLabel(context.period)}`}
+        countLabel="Danh mục có bán"
+        count={report.categoryCount}
+        figures={report}
+        showsProfit={context.showsProfit}
+      />
+      {isDesktop ? <CategoryTable {...shared} /> : <CategoryList {...shared} />}
+    </>
+  )
+}
+
+function CategoryTable({ report, context, sort, onSort, rows }: CategoryRowsViewProps) {
+  const headerProps = { current: sort, onSort }
+  const { toggleAll } = rows
   return (
     <div className="report-table-scroll">
       <table className="report-table report-tree">
@@ -108,16 +160,14 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
               // Cùng cột với mũi tên từng dòng: mũi tên đôi mở, thu gọn mọi danh mục có con
               leading={
                 <span className="report-expand-slot">
-                  {parentIds.length > 0 && (
+                  {toggleAll && (
                     <button
                       type="button"
                       className="report-expand"
-                      aria-expanded={isAllOpen}
-                      aria-label={toggleAllLabel}
-                      title={toggleAllLabel}
-                      onClick={() => {
-                        setOpenIds(isAllOpen ? new Set() : new Set(parentIds))
-                      }}
+                      aria-expanded={toggleAll.isAllOpen}
+                      aria-label={toggleAll.label}
+                      title={toggleAll.label}
+                      onClick={toggleAll.run}
                     >
                       <StrokeIcon>
                         <path d="M6 6l6 6-6 6M12 6l6 6-6 6" />
@@ -135,13 +185,10 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
                 <SortHeader sortKey="grossProfit" label="Lợi nhuận gộp" {...headerProps} />
               </>
             )}
-          </tr>
-          {/* Dòng tổng ngay dưới tiêu đề cột; chỉ cộng danh mục cha (NT15) */}
-          <tr className="report-total">
-            <th scope="row">
-              <span className="report-tree-name">Tổng: {report.categoryCount}</span>
+            <th scope="col" className="report-share-column">
+              Tỷ trọng
             </th>
-            <FigureCells figures={report} showsProfit={context.showsProfit} />
+            <td />
           </tr>
         </thead>
         <tbody>
@@ -151,9 +198,10 @@ function CategoryTable({ report, context, sort, onSort }: CategoryTableProps) {
               row={row}
               context={context}
               sort={sort}
-              isOpen={openIds.has(row.categoryId)}
+              totalRevenue={report.netRevenue}
+              isOpen={rows.openIds.has(row.categoryId)}
               onToggle={() => {
-                toggle(row.categoryId)
+                rows.onToggle(row.categoryId)
               }}
             />
           ))}
@@ -167,12 +215,13 @@ interface CategoryRowsProps {
   row: CategoryReportRow
   context: ReportContext
   sort: CategoryTableProps['sort']
+  totalRevenue: number
   isOpen: boolean
   onToggle: () => void
 }
 
 /** Danh mục cha; có con thì mũi tên bên trái mở các con thụt vào, và dòng "Trực tiếp" nếu có bán ở cha (M15). */
-function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProps) {
+function CategoryRows({ row, context, sort, totalRevenue, isOpen, onToggle }: CategoryRowsProps) {
   const hasChildren = row.children.length > 0
   return (
     <>
@@ -195,12 +244,12 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
                 </button>
               )}
             </span>
-            <Link to={productReportPath({ ...context, ...wholeCategory(row.categoryId) })}>
-              {row.name}
-            </Link>
+            <Link to={categoryLink(context, row)}>{row.name}</Link>
           </span>
         </th>
         <FigureCells figures={row} showsProfit={context.showsProfit} />
+        <ShareCell revenue={row.netRevenue} total={totalRevenue} />
+        <ChevronCell />
       </tr>
       {isOpen &&
         sortedBy(row.children, sort, (child) => child.name).map((child) => (
@@ -211,19 +260,13 @@ function CategoryRows({ row, context, sort, isOpen, onToggle }: CategoryRowsProp
                 {child.isDirect ? (
                   <span>Trực tiếp</span>
                 ) : (
-                  <Link
-                    to={productReportPath({
-                      ...context,
-                      categoryId: child.categoryId,
-                      parentCategoryId: row.categoryId,
-                    })}
-                  >
-                    {child.name}
-                  </Link>
+                  <Link to={childCategoryLink(context, child, row)}>{child.name}</Link>
                 )}
               </span>
             </th>
             <FigureCells figures={child} showsProfit={context.showsProfit} />
+            <ShareCell revenue={child.netRevenue} total={totalRevenue} />
+            {child.isDirect ? <td /> : <ChevronCell />}
           </tr>
         ))}
     </>
