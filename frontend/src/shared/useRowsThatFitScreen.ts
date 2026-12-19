@@ -37,7 +37,7 @@ export interface RowsThatFitScreen {
 /**
  * Máy tính: số dòng mỗi trang để danh sách nằm gọn một màn, không phải cuộn (8.4).
  * Điện thoại cuộn bình thường nên giữ `mobileRows`.
- * Dòng nên cao bằng nhau (chữ dài cắt bớt), vì chỉ đo dòng đầu.
+ * Dòng nên cao bằng nhau (chữ dài cắt bớt), vì chỉ đo một dòng.
  * Máy tính: đặt luôn chiều cao tối thiểu cho danh sách để phần bên dưới không nhảy lên khi trang ít dòng.
  */
 export function useRowsThatFitScreen(mobileRows: number): RowsThatFitScreen {
@@ -107,7 +107,9 @@ function measureList(list: HTMLElement | null, mobileRows: number): ListSize | n
     return null
   }
   const rowGap = parseFloat(getComputedStyle(list).rowGap) || 0
-  const rowStep = firstRow.getBoundingClientRect().height + rowGap
+  // Dòng đầu có thể thiếu đường kẻ trên nên thấp hơn; đo dòng thứ hai nếu có
+  const measuredRow = list.children[1] ?? firstRow
+  const rowStep = measuredRow.getBoundingClientRect().height + rowGap
   // Danh sách đang ẩn (hoặc trình duyệt chưa dàn trang) thì chưa đo được
   if (rowStep <= 0) {
     return null
