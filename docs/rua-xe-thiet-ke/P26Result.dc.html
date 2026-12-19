@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Điện thoại · Kết quả kiểm tra file</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F7FA}
+a{color:#1565C0}a:hover{color:#0D47A1}
+*{box-sizing:border-box}
+.card{background:#FFF;border:1px solid #D9DEE4;border-radius:12px}
+.pad{padding:12px 14px}
+.row{min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #D9DEE4;text-decoration:none;color:#1A1F26}
+.row:last-child{border-bottom:none}
+.m{color:#56606B}.s{font-size:13px}.b{font-weight:600}.r{text-align:right}.num{font-variant-numeric:tabular-nums}.red{color:#C62828}.grn{color:#2E7D32}
+.h2{margin:4px 4px 0;font-size:14px;font-weight:600;color:#56606B;letter-spacing:.02em}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ok{background:#E8F5E9;color:#1B5E20}.warn{background:#FFF3D6;color:#7A4B00}.bad{background:#FDECEA;color:#B3261E}.idle{background:#EEF1F4;color:#56606B}.info{background:#E3F2FD;color:#1565C0}
+.btn{min-height:52px;padding:0 20px;border:none;border-radius:12px;background:#1565C0;color:#FFF;font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn2{min-height:48px;padding:0 14px;border:1px solid #D9DEE4;border-radius:12px;background:#FFF;color:#1A1F26;font:inherit;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btnd{min-height:48px;padding:0 14px;border:1px solid #C62828;border-radius:12px;background:#FFF;color:#C62828;font:inherit;font-weight:600;cursor:pointer}
+.ib{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:#1A1F26;border-radius:12px;text-decoration:none;cursor:pointer;flex-shrink:0}
+.chip{min-height:40px;padding:0 14px;border:1px solid #D9DEE4;border-radius:999px;background:#FFF;color:#1A1F26;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#E3F2FD;border-color:#1565C0;color:#1565C0;font-weight:600}
+.seg{display:flex;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:42px;padding:0 10px;border:none;background:none;border-radius:9px;font:inherit;font-size:14px;cursor:pointer;color:#1A1F26;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#E3F2FD;color:#1565C0;font-weight:600}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label,.lb{font-size:14px;font-weight:600}
+.req{color:#C62828}
+.in{min-height:48px;border:1px solid #AEB6BF;border-radius:12px;padding:0 12px;font:inherit;color:#1A1F26;background:#FFF;width:100%}
+.in.n{text-align:right;font-variant-numeric:tabular-nums}
+button.sel{min-height:48px;text-align:left;gap:8px;border:1px solid #AEB6BF;border-radius:12px;padding:0 12px;font:inherit;color:#1A1F26;background:#FFF;width:100%;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.hint{font-size:13px;color:#56606B}
+.sw{width:48px;height:28px;border-radius:999px;background:#C9CFD6;position:relative;flex-shrink:0;border:none;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFF}
+.sw[aria-checked=true]{background:#1565C0}.sw[aria-checked=true]::after{left:23px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #D9DEE4}
+.line:last-child{border-bottom:none}
+.tabs{display:flex;border-bottom:1px solid #D9DEE4;gap:4px}
+.tabs a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 14px;text-decoration:none;color:#56606B;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current=page]{color:#1565C0;font-weight:600;border-bottom-color:#1565C0}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th,.t td{border-bottom:1px solid #D9DEE4;padding:11px 14px;text-align:left;vertical-align:middle}
+.t thead th{background:#F5F7FA;font-size:13px;font-weight:600;color:#56606B;white-space:nowrap}
+.t tbody tr:last-child>*{border-bottom:none}
+.t .tot>*{background:#FFF8E1;font-weight:700}
+.t tr.sel>*{background:#F0F7FF}
+.t .r{text-align:right}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#56606B;text-decoration:none;font-size:12px}
+.mn>a,.more summary{min-height:44px;display:flex;align-items:center;gap:4px;padding:0 12px;border-radius:10px;text-decoration:none;color:#1A1F26;white-space:nowrap;cursor:pointer}
+.mn>a[aria-current=page],.more.cur summary{color:#1565C0;font-weight:600;background:#E3F2FD}
+.more{position:relative}.more summary{list-style:none}.more summary::-webkit-details-marker{display:none}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:5;min-width:220px;background:#FFF;border:1px solid #D9DEE4;border-radius:12px;box-shadow:0 10px 30px rgba(26,31,38,.15);padding:6px;display:flex;flex-direction:column}
+.pop a{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:8px;text-decoration:none;color:#1A1F26}
+.pop a[aria-current=page]{color:#1565C0;font-weight:600;background:#E3F2FD}
+.side{display:flex;flex-direction:column;gap:14px;padding:14px}
+.side .f>span{font-size:13px;font-weight:600;color:#56606B}
+.opt{min-height:44px;display:flex;align-items:center;padding:0 10px;border:none;background:none;border-radius:10px;font:inherit;font-size:14px;color:#1A1F26;text-align:left;cursor:pointer;width:100%}
+.opt[aria-pressed=true]{background:#E3F2FD;color:#1565C0;font-weight:600}
+.par,.br{position:relative}
+.par::after{content:"";position:absolute;left:var(--tx,20px);top:var(--py,calc(50% + 12px));bottom:0;border-left:2px solid #AEB6BF}
+.br::before{content:"";position:absolute;left:var(--tx,20px);top:0;height:var(--ey,50%);width:12px;border-left:2px solid #AEB6BF;border-bottom:2px solid #AEB6BF;border-bottom-left-radius:6px}
+.br:not(.last)::after{content:"";position:absolute;left:var(--tx,20px);top:var(--ey,50%);bottom:0;border-left:2px solid #AEB6BF}
+
+.pick{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-bottom:1px solid #D9DEE4;cursor:pointer}
+.pick:last-child{border-bottom:none}.pick:has(:checked){background:#F0F7FF}
+.pick input{width:22px;height:22px;margin:0;accent-color:#1565C0;flex-shrink:0}
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.45}
+.note svg{flex-shrink:0;margin-top:1px}
+.nw{background:#FFF3D6;color:#7A4B00}.ni{background:#E3F2FD;color:#0D47A1}.ng{background:#E8F5E9;color:#1B5E20}
+.wrap:has(#part-wash:checked) .cccd{display:none}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0}.kv>:last-child{font-weight:600;text-align:right}
+:focus-visible{outline:3px solid #90B4DE;outline-offset:2px}
+</style>
+</helmet>
+<div class="wrap" style="width:390px;height:930px;position:relative;overflow:hidden;background:#F5F7FA;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1A1F26;font-size:16px">
+<header style="height:56px;display:flex;align-items:center;gap:4px;padding:0 4px;background:#FFF;border-bottom:1px solid #D9DEE4"><a href="P26Load.dc.html" class="ib" aria-label="Quay lại"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a><h1 style="flex:1;margin:0;font-size:19px;font-weight:700">Kết quả kiểm tra file</h1></header>
+<main style="padding:12px;display:flex;flex-direction:column;gap:12px">
+<div class="card pad"><div class="kv"><span class="m">File</span><span style="overflow-wrap:anywhere">ca-hai-2026-12-17.gpg</span></div><div class="kv"><span class="m">Tạo lúc</span><span>21:30 17/12/2026</span></div><div class="kv"><span class="m">Tiệm trong file</span><span>Tiệm rửa xe Lan</span></div></div>
+<h2 class="h2">Chọn phần muốn nạp</h2>
+<section class="card" style="overflow:hidden" aria-label="Kết quả phần rửa xe"><label class="pick" style="min-height:56px"><input type="checkbox" checked><span class="b" style="flex:1">Rửa xe</span><span class="tag ok">File mới hơn</span></label><div class="pad"><div class="s m" style="margin-bottom:4px">Hệ thống đang có dữ liệu đến 18:20 10/12/2026</div><div class="kv"><span>Đơn hàng</span><span>thêm 100, cập nhật 6</span></div><div class="kv"><span>Phiếu quỹ, thu nợ, kho</span><span>thêm 118</span></div><div class="kv"><span>Hàng hoá, khách hàng</span><span>thêm 3, cập nhật 9</span></div><div class="kv"><span>Tài khoản thêm mới</span><span>Trần Văn Hùng</span></div></div></section>
+<section class="card" style="overflow:hidden" aria-label="Kết quả phần nhà trọ"><label class="pick" style="min-height:56px;cursor:default"><input type="checkbox" disabled><span class="b" style="flex:1">Nhà trọ</span><span class="tag warn">Không nạp được</span></label><div class="pad" style="font-size:14px;line-height:1.5">Hệ thống và file mỗi bên có phần riêng, nạp sẽ sai quỹ.<div class="kv" style="margin-top:4px"><span>Chỉ có ở hệ thống</span><span>1 phiếu: KA-PT00032</span></div><div class="kv"><span>Chỉ có ở file</span><span>14 phiếu, 3 hoá đơn</span></div><a href="#" style="display:flex;align-items:center;min-height:48px;font-weight:600">Xem mã để đối chiếu</a></div></section>
+<div class="note nw"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Nạp xong, mọi người phải đăng nhập lại. Dữ liệu nhà trọ không đổi.</div></div>
+<a href="P26Confirm.dc.html" class="btn">Nạp dữ liệu rửa xe</a>
+</main>
+<nav class="nav" aria-label="Menu dưới" style="position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:#FFF;border-top:1px solid #D9DEE4"><a href="Main.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Tổng quan</a><a href="P08.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6"/></svg>Đơn</a><a href="P03.dc.html" aria-label="Tạo đơn" style="color:#C2410C;font-weight:600"><span style="width:44px;height:32px;border-radius:10px;background:#C2410C;color:#FFF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Tạo đơn</a><a href="P12.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h2"/></svg>Sổ quỹ</a><a href="PMore.dc.html" aria-current="page" style="color:#1565C0;font-weight:600"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Thêm</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":930}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
