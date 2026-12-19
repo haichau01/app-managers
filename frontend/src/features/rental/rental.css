@@ -313,6 +313,11 @@ button.rental-row {
   width: 16rem;
 }
 
+.list-search {
+  width: 100%;
+  max-width: 28rem;
+}
+
 /* Chữ phóng to không đủ chỗ thì nhãn xuống hàng dưới, không bẻ đôi số tiền */
 @media (max-width: 1199.98px) {
   .room-row {

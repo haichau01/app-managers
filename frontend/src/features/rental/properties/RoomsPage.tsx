@@ -6,12 +6,12 @@ import { formatMoney } from '../../../shared/format/money'
 import { matchesSearch } from '../../../shared/format/search'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import { SearchIcon } from '../../../shared/SearchIcon'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { formatDayMonth, isExpiringSoon } from '../leasing/leaseDates'
 import { occupancyOf } from '../leasing/tenantLabels'
 import { rentalApi, type RoomLeaseSummary, type RoomListItem, type RoomStatus } from '../rentalApi'
 import { choicesOf, roomStatusLabels } from '../rentalLabels'
+import { RentalSearch } from '../RentalSearch'
 import { StatusTag, type TagTone } from '../StatusTag'
 import { rentalQueryKeys } from '../useRental'
 import { PropertyPageHeader } from './PropertyPageHeader'
@@ -47,19 +47,12 @@ export function RoomsPage() {
         wideSummary={rooms && statusSummaryOf(rooms)}
         actions={
           <>
-            <div className="search-field room-search wide-only">
-              <SearchIcon />
-              <input
-                className="text-input"
-                type="search"
-                placeholder="Tìm phòng, tên khách"
-                aria-label="Tìm phòng, tên khách"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value)
-                }}
-              />
-            </div>
+            <RentalSearch
+              className="room-search wide-only"
+              label="Tìm phòng, tên khách"
+              value={search}
+              onChange={setSearch}
+            />
             {canWrite && (
               <Link className="button-primary" to="new" aria-label="Thêm phòng">
                 <span>

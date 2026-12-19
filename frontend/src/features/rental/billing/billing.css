@@ -87,6 +87,11 @@
   margin: 0;
 }
 
+.meter-tenant {
+  display: block;
+  font-weight: 400;
+}
+
 .meter-card h2 {
   font-size: 1.0625rem;
 }
@@ -257,6 +262,8 @@
 }
 
 .bill-filters {
+  display: grid;
+  gap: 0.75rem;
   margin: 0;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--color-border);

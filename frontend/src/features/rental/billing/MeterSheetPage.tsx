@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router'
 import { sendUntilKnown } from '../../../shared/api/sendUntilKnown'
 import { useUnsavedChangesGuard } from '../../../shared/form/useUnsavedChangesGuard'
 import { formatMoney } from '../../../shared/format/money'
+import { matchesSearch } from '../../../shared/format/search'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
@@ -13,6 +14,7 @@ import { unclearResultMessageOf } from '../leasing/unclearResult'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type MeterSheet, type MeterSheetRow } from '../rentalApi'
+import { RentalSearch } from '../RentalSearch'
 import { SubmitArea } from '../RentalFormParts'
 import { waterPriceUnits } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
@@ -111,6 +113,7 @@ function MeterSheetForm({ sheet }: { sheet: MeterSheet }) {
   const [typing, setTyping] = useState<{ leaseId: number; meter: MeterName } | null>(null)
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
+  const [search, setSearch] = useState('')
   const { prompt, allowLeaving } = useUnsavedChangesGuard(typedValues.size > 0)
 
   // Phòng đã có hoá đơn (có thể do máy khác vừa tạo) thì hiện số máy chủ, không hiện số đang gõ
@@ -168,14 +171,22 @@ function MeterSheetForm({ sheet }: { sheet: MeterSheet }) {
       },
     }
   })
+  // Tìm chỉ ẩn bớt dòng trên màn; đếm, kiểm tra và lưu vẫn tính mọi phòng
+  const shownRows = rows.filter(({ row }) =>
+    matchesSearch(search, row.roomCode, row.mainTenantName),
+  )
   const readyRows = rows.filter(({ state }) => state.status === 'READY')
   const doneCount = readyRows.length + rows.filter(({ state }) => state.status === 'BILLED').length
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const hasWrongRow = rows.some(({ state }) => state.status === 'WRONG')
+    const hasWrongRow = rows.some(isWrong)
     flushSync(() => {
       setIsSubmitted(true)
+      // Phòng sai đang bị ẩn thì bỏ tìm để thấy và sửa được
+      if (hasWrongRow && !shownRows.some(isWrong)) {
+        setSearch('')
+      }
       setFormError(
         !hasWrongRow && readyRows.length === 0 ? 'Chưa có phòng nào đủ số để tạo hoá đơn.' : '',
       )
@@ -211,36 +222,58 @@ function MeterSheetForm({ sheet }: { sheet: MeterSheet }) {
       {rows.length === 0 ? (
         <p>Tháng này chưa có phòng nào đang thuê.</p>
       ) : (
-        <form
-          ref={formRef}
-          id={formId}
-          className="rental-page"
-          noValidate
-          onSubmit={handleSubmit}
-          onKeyDown={goToNextInputOnEnter}
-        >
-          <div className="meter-progress narrow-only" aria-hidden="true">
-            <div style={{ width: `${String((doneCount * 100) / rows.length)}%` }} />
-          </div>
-          <p className="form-error" role="alert">
-            {errorText}
-          </p>
-          {isDesktop ? (
-            <MeterTable rows={rows} />
-          ) : (
-            <ul className="rental-cards">
-              {rows.map((row) => (
-                <MeterCard key={row.row.leaseId} {...row} />
-              ))}
-            </ul>
-          )}
-          <p className="note">
-            {isDesktop ? 'Tab hoặc Enter nhảy' : 'Phím Tiếp trên bàn phím nhảy'} sang ô kế tiếp.
-            Phòng chưa nhập thì bỏ qua, chỉ tạo hoá đơn cho phòng đã đủ số.
-          </p>
-          {!isDesktop && <div className="sticky-action meter-submit">{submitArea}</div>}
-        </form>
+        <>
+          {/* Ngoài form: Enter ở ô tìm không được lưu hoá đơn */}
+          <RentalSearch
+            label="Tìm phòng, tên khách"
+            className="list-search"
+            value={search}
+            onChange={setSearch}
+          />
+          <form
+            ref={formRef}
+            id={formId}
+            className="rental-page"
+            noValidate
+            onSubmit={handleSubmit}
+            onKeyDown={goToNextInputOnEnter}
+          >
+            <div className="meter-progress narrow-only" aria-hidden="true">
+              <div style={{ width: `${String((doneCount * 100) / rows.length)}%` }} />
+            </div>
+            <p className="form-error" role="alert">
+              {errorText}
+            </p>
+            <MeterRows rows={shownRows} />
+            <p className="note">
+              {isDesktop ? 'Tab hoặc Enter nhảy' : 'Phím Tiếp trên bàn phím nhảy'} sang ô kế tiếp.
+              Phòng chưa nhập thì bỏ qua, chỉ tạo hoá đơn cho phòng đã đủ số.
+              {search !== '' && ' Lưu sẽ tính cả những phòng đủ số đang ẩn vì tìm kiếm.'}
+            </p>
+            {!isDesktop && <div className="sticky-action meter-submit">{submitArea}</div>}
+          </form>
+        </>
       )}
     </>
   )
+}
+
+function MeterRows({ rows }: { rows: readonly MeterRowProps[] }) {
+  const isDesktop = useIsDesktop()
+  if (rows.length === 0) {
+    return <p>Không có phòng nào khớp.</p>
+  }
+  return isDesktop ? (
+    <MeterTable rows={rows} />
+  ) : (
+    <ul className="rental-cards">
+      {rows.map((row) => (
+        <MeterCard key={row.row.leaseId} {...row} />
+      ))}
+    </ul>
+  )
+}
+
+function isWrong({ state }: MeterRowProps): boolean {
+  return state.status === 'WRONG'
 }

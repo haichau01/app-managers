@@ -39,7 +39,10 @@ export function MeterCard(props: MeterRowProps) {
   return (
     <li className="rental-panel meter-card">
       <div className="meter-card-header">
-        <h2>Phòng {row.roomCode}</h2>
+        <div>
+          <h2>Phòng {row.roomCode}</h2>
+          <p className="note">{row.mainTenantName}</p>
+        </div>
         <StatusTag tone={tag.tone}>{tag.label}</StatusTag>
       </div>
       {state.status !== 'CLOSED' && (

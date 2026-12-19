@@ -66,7 +66,10 @@ function MeterTableRow(props: MeterRowProps) {
   return (
     <tbody className={hasProblem ? 'meter-row-wrong' : undefined}>
       <tr>
-        <th scope="row">{row.roomCode}</th>
+        <th scope="row">
+          {row.roomCode}
+          <span className="note meter-tenant">{row.mainTenantName}</span>
+        </th>
         <td className="rental-number-cell rental-muted">
           <PreviousReading {...props} meter="electricity" />
         </td>

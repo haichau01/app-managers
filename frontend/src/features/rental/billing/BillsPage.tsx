@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
+import { matchesSearch } from '../../../shared/format/search'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
@@ -11,6 +12,7 @@ import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type BillListItem } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
+import { RentalSearch } from '../RentalSearch'
 import { StatusTag } from '../StatusTag'
 import { rentalQueryKeys } from '../useRental'
 import './billing.css'
@@ -106,6 +108,7 @@ function NoBills({ period }: { period: string }) {
 function BillList({ bills, period }: { bills: readonly BillListItem[]; period: string }) {
   const isDesktop = useIsDesktop()
   const [chosenLabel, setChosenLabel] = useState('Tất cả')
+  const [search, setSearch] = useState('')
   const activeBills = bills.filter(isActive)
   const cancelledBills = bills.filter((bill) => !isActive(bill))
   const filters = [
@@ -114,29 +117,40 @@ function BillList({ bills, period }: { bills: readonly BillListItem[]; period: s
     { label: 'Đã thu đủ', bills: activeBills.filter((bill) => bill.debtAmount === 0) },
     ...(cancelledBills.length > 0 ? [{ label: 'Đã huỷ', bills: cancelledBills }] : []),
   ]
-  const shownBills = filters.find((filter) => filter.label === chosenLabel)?.bills ?? activeBills
-  const chips = (
-    <div className="filter-buttons rental-chips" role="group" aria-label="Lọc hoá đơn">
-      {filters.map((filter) => (
-        <button
-          key={filter.label}
-          type="button"
-          className="filter-button"
-          aria-pressed={filter.label === chosenLabel}
-          onClick={() => {
-            setChosenLabel(filter.label)
-          }}
-        >
-          {filter.label} {filter.bills.length}
-        </button>
-      ))}
-    </div>
+  const chosenBills = filters.find((filter) => filter.label === chosenLabel)?.bills ?? activeBills
+  const shownBills = chosenBills.filter((bill) =>
+    matchesSearch(search, bill.roomCode, bill.mainTenantName, bill.code),
+  )
+  const filterControls = (
+    <>
+      <RentalSearch label="Phòng, tên khách, mã hoá đơn" value={search} onChange={setSearch} />
+      <div className="filter-buttons rental-chips" role="group" aria-label="Lọc hoá đơn">
+        {filters.map((filter) => (
+          <button
+            key={filter.label}
+            type="button"
+            className="filter-button"
+            aria-pressed={filter.label === chosenLabel}
+            onClick={() => {
+              setChosenLabel(filter.label)
+            }}
+          >
+            {filter.label} {filter.bills.length}
+          </button>
+        ))}
+      </div>
+    </>
   )
 
   return isDesktop ? (
-    <WideBills bills={shownBills} chips={chips} />
+    <WideBills bills={shownBills} filterControls={filterControls} />
   ) : (
-    <NarrowBills bills={shownBills} activeBills={activeBills} period={period} chips={chips} />
+    <NarrowBills
+      bills={shownBills}
+      activeBills={activeBills}
+      period={period}
+      filterControls={filterControls}
+    />
   )
 }
 
@@ -144,10 +158,10 @@ interface NarrowBillsProps {
   bills: readonly BillListItem[]
   activeBills: readonly BillListItem[]
   period: string
-  chips: ReactNode
+  filterControls: ReactNode
 }
 
-function NarrowBills({ bills, activeBills, period, chips }: NarrowBillsProps) {
+function NarrowBills({ bills, activeBills, period, filterControls }: NarrowBillsProps) {
   const { property } = usePropertyScope()
   const debt = debtOf(activeBills)
   const lastCreatedAt = activeBills
@@ -169,7 +183,7 @@ function NarrowBills({ bills, activeBills, period, chips }: NarrowBillsProps) {
           <p className="note">{activeBills.filter((bill) => bill.debtAmount > 0).length} hoá đơn</p>
         </section>
       </div>
-      {chips}
+      {filterControls}
       {bills.length === 0 ? (
         <p>Không có hoá đơn nào như đang lọc.</p>
       ) : (
@@ -227,14 +241,20 @@ function BillState({ bill }: { bill: BillListItem }) {
 }
 
 /** Bảng bên trái, hoá đơn đang chọn bên phải (D09). */
-function WideBills({ bills, chips }: { bills: readonly BillListItem[]; chips: ReactNode }) {
+function WideBills({
+  bills,
+  filterControls,
+}: {
+  bills: readonly BillListItem[]
+  filterControls: ReactNode
+}) {
   const [chosenId, setChosenId] = useState<number | null>(null)
   const chosen = bills.find((bill) => bill.id === chosenId) ?? bills[0]
 
   return (
     <div className="bill-columns">
       <section className="rental-table-frame">
-        <div className="bill-filters">{chips}</div>
+        <div className="bill-filters">{filterControls}</div>
         {chosen === undefined ? (
           <p className="bill-filters">Không có hoá đơn nào như đang lọc.</p>
         ) : (

@@ -218,6 +218,33 @@ describe('chốt chỉ số và tạo hoá đơn (PM08, PF03, PF04, PF20)', () =
     })
   })
 
+  it('tìm phòng chỉ ẩn bớt dòng: lưu vẫn tính phòng đang ẩn, phòng sai bị ẩn thì hiện lại', async () => {
+    const fetchMock = fakeApi({
+      ...sheetApi,
+      ...listApi,
+      [`POST ${api}/bills`]: ok([{ id: 71, code: 'KA-HD00012' }]),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/meter-readings`)
+    await screen.findByLabelText('Số mới điện phòng 101')
+    type('Số mới điện phòng 101', '1370')
+
+    type('Tìm phòng, tên khách', '203')
+    expect(screen.queryByLabelText('Số mới điện phòng 101')).not.toBeInTheDocument()
+    expect(screen.getByText(/đã nhập 1\/4 phòng/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu và tạo hoá đơn' }))
+    expect(screen.getByLabelText('Số mới nước phòng 101')).toHaveFocus()
+    expect(sentBody(fetchMock, 'POST', `${api}/bills`)).toBeUndefined()
+
+    type('Số mới nước phòng 101', '91,5')
+    type('Tìm phòng, tên khách', '203')
+    expect(screen.getByText(/cả những phòng đủ số đang ẩn/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu và tạo hoá đơn' }))
+    expect(await screen.findByText('Đã tạo 1 hoá đơn tháng 12/2026.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', `${api}/bills`)).toMatchObject({
+      readings: [{ leaseId: 9 }],
+    })
+  })
+
   it('số nhỏ hơn số cũ chỉ báo khi đã rời ô, và chặn lưu', async () => {
     const fetchMock = fakeApi(sheetApi)
     renderApp('PROPERTY_MANAGER', `${page}/meter-readings`)
@@ -677,6 +704,20 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
       fireEvent.click(screen.getByRole('button', { name: filter }))
       expect(screen.getByRole('link', { name: /Phòng ?10/ })).toHaveTextContent(room ?? '')
     }
+  })
+
+  it('tìm hoá đơn theo phòng, tên khách không dấu, mã', async () => {
+    const other = { ...bill, id: 72, roomCode: '102', code: 'KA-HD00013', mainTenantName: 'Lý Hân' }
+    fakeApi({ ...accessApi, [`GET ${api}/bills?period=2026-12`]: ok([bill, other]) })
+    renderApp('PROPERTY_MANAGER', `${page}/bills?period=2026-12`)
+    await screen.findByRole('button', { name: 'Tất cả 2' })
+
+    for (const search of ['102', 'ly han', 'hd00013']) {
+      type('Phòng, tên khách, mã hoá đơn', search)
+      expect(screen.getByRole('link', { name: /Phòng ?10/ })).toHaveTextContent('102')
+    }
+    type('Phòng, tên khách, mã hoá đơn', 'không có')
+    expect(screen.getByText('Không có hoá đơn nào như đang lọc.')).toBeInTheDocument()
   })
 
   it('tháng chưa có hoá đơn thì dẫn sang chốt chỉ số', async () => {
