@@ -575,6 +575,8 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
         jsonResponse(200, { items: [], nextBefore: null }),
       [`GET /api/rental/admin/audit-logs?propertyId=1&${lastWeek()}`]: () =>
         jsonResponse(200, { items: [], nextBefore: null }),
+      [`GET /api/rental/admin/audit-logs?propertyId=1&${lastWeek()}&search=KA-PT00001`]: () =>
+        jsonResponse(200, { items: [], nextBefore: null }),
     })
     renderApp('SUPER_ADMIN', '/rental/admin/audit-logs')
     await screen.findByRole('option', { name: 'Khu A' })
@@ -586,6 +588,10 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
         `/api/rental/admin/audit-logs?propertyId=1&${lastWeek()}`,
       )
     })
+
+    type(/Tìm việc/, 'KA-PT00001')
+
+    expect(await screen.findByText(/Không tìm thấy "KA-PT00001"/)).toBeInTheDocument()
   })
 })
 

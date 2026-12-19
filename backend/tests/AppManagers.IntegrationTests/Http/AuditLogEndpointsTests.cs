@@ -6,6 +6,7 @@ using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Records;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace AppManagers.IntegrationTests.Http;
 
@@ -100,6 +101,40 @@ public sealed class AuditLogEndpointsTests : IClassFixture<MigratedDatabaseFixtu
 
         var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
         Assert.Equal(["BY_OWNER"], actions);
+    }
+
+    // Tìm không dấu, theo việc, tên người và giá trị; không khớp tên trường (openingBalance có "lan") hay id nội bộ
+    [Theory]
+    [InlineData("search=nhot%20may", "CREATE_PRODUCT")]
+    [InlineData("search=NHỚT", "CREATE_PRODUCT")]
+    [InlineData("search=280.000", "CREATE_PRODUCT")]
+    [InlineData("search=77123", "")]
+    [InlineData("search=lan", "")]
+    [InlineData("search=100%25", "")]
+    [InlineData("search=binh%20dang", "LOCK_USER")]
+    [InlineData("search=nguyen%20thu", "LOCK_USER,UPDATE_FUND,CREATE_PRODUCT")]
+    [InlineData("search=quy&action=UPDATE_FUND&action=CREATE_FUND", "UPDATE_FUND")]
+    [InlineData("search=%20.%20", "LOCK_USER,UPDATE_FUND,CREATE_PRODUCT")]
+    public async Task SearchMatchesActionsPeopleAndShownValues(string query, string expectedActions)
+    {
+        var (owner, ownerId) = await SignInOwnerAsync();
+        var lockedUserId = await _auth.FindUserIdAsync(await _auth.CreateUserAsync());
+        await _auth.QueryAsync(dbContext => dbContext.Set<User>()
+            .Where(user => user.Id == lockedUserId)
+            .ExecuteUpdateAsync(
+                user => user.SetProperty(row => row.LastName, "Bình").SetProperty(row => row.FirstName, "Đặng"),
+                TestContext.Current.CancellationToken));
+        var at = new DateTimeOffset(2031, 4, 1, 3, 0, 0, TimeSpan.Zero);
+        await AddLogsAsync([
+            AuditLog.Create(ActorType.User, ownerId, "CREATE_PRODUCT", "products", 5, null, """{"name":"Nhớt Máy","salePrice":280000,"categoryId":77123}""", at),
+            AuditLog.Create(ActorType.User, ownerId, "UPDATE_FUND", "funds", 1, """{"openingBalance":1}""", """{"openingBalance":2}""", at + TimeSpan.FromMinutes(1)),
+            AuditLog.Create(ActorType.User, ownerId, "LOCK_USER", "users", lockedUserId, null, null, at + TimeSpan.FromMinutes(2)),
+        ]);
+
+        var page = await owner.GetJsonAsync($"/api/audit-logs?from=2031-04-01&to=2031-04-01&userId={ownerId}&{query}");
+
+        var actions = page.GetProperty("items").EnumerateArray().Select(item => item.GetProperty("action").GetString());
+        Assert.Equal(expectedActions, string.Join(',', actions));
     }
 
     // Kế hoạch phòng trọ L7: chủ tiệm không thấy việc quản lý khu làm, không thấy dòng về tài khoản ngoài tiệm

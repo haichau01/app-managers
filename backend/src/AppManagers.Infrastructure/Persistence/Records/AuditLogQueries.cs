@@ -11,6 +11,7 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
         DateTimeOffset? fromInclusive,
         DateTimeOffset? toExclusive,
         long? userId,
+        AuditLogSearch? search,
         long? beforeId,
         int take,
         CancellationToken cancellationToken)
@@ -29,6 +30,17 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
         if (userId is { } id)
         {
             logs = logs.Where(log => log.UserId == id);
+        }
+
+        if (search is not null)
+        {
+            logs = logs.Where(log =>
+                search.Actions.Contains(log.Action)
+                || AuditLogSearchSql.ShownValues(log.OldValues, log.NewValues).Contains(search.Text)
+                // Người làm, và người bị tác động khi dòng nói về tài khoản
+                || dbContext.Set<User>().Any(user =>
+                    (user.Id == log.UserId || (log.EntityType == UserAudit.UsersTable && user.Id == log.EntityId))
+                    && AuditLogSearchSql.Unaccented(user.LastName + " " + user.FirstName).Contains(search.Text)));
         }
 
         if (beforeId is { } before)

@@ -1,7 +1,11 @@
 import { formatDate, formatDateTime } from '../../../shared/format/dateTime'
 import { formatDecimal, groupThousands } from '../../../shared/format/money'
+import { matchesSearch } from '../../../shared/format/search'
 import { roleLabels, statusLabels } from '../users/userLabels'
-import { usersEntityType, type ActorType } from './auditLogsApi'
+import type { ActorType } from './auditLogsApi'
+
+/** Bảng người dùng trong nhật ký (mục 9.3): dòng về người dùng thì hiện thêm người bị tác động. */
+export const usersEntityType = 'users'
 
 // Chữ tiếng Việt cho từng việc ghi nhật ký (.claude/glossary.md, phần "Việc ghi nhật ký"). Việc chưa có chữ thì hiện mã
 const actionLabels: Readonly<Record<string, string>> = {
@@ -70,6 +74,14 @@ const actionLabels: Readonly<Record<string, string>> = {
 
 export function actionLabel(action: string): string {
   return actionLabels[action] ?? action
+}
+
+/** Mã các việc có tên chứa chữ tìm, không phân biệt dấu; không tìm gì thì không có mã nào. */
+export function actionsMatching(search: string): readonly string[] {
+  if (search.trim() === '') {
+    return []
+  }
+  return Object.keys(actionLabels).filter((action) => matchesSearch(search, actionLabel(action)))
 }
 
 // Mục 9.3, nhat_ky.nguon: người dùng thì hiện họ tên; admin chạy lệnh trên máy chủ; hệ thống tự làm

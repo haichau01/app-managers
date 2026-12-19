@@ -233,6 +233,13 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
         Assert.DoesNotContain(AuthTestServices.Password, log.GetRawText(), StringComparison.Ordinal);
         Assert.Contains(wholeLog, entry => entry.GetProperty("propertyName").GetString() == "Khu Beta");
 
+        // Tìm theo tên người, theo giá trị đã ghi và theo việc; vẫn chỉ trong khu đang xem
+        var path = $"/api/rental/properties/{propertyId}/audit-logs";
+        Assert.Equal(["CREATE_PROPERTY"], Actions(await superAdmin.GetJsonAsync($"{path}?search=khu%20alpha")));
+        Assert.Equal(["CREATE_ROOM"], Actions(await superAdmin.GetJsonAsync($"{path}?search=them%20phong&action=CREATE_ROOM")));
+        Assert.Empty(Actions(await superAdmin.GetJsonAsync($"{path}?search=khu%20beta")));
+        Assert.Contains("CREATE_PROPERTY", Actions(await superAdmin.GetJsonAsync("/api/rental/admin/audit-logs?search=khu%20beta")));
+
         // Trạng thái ghi thành chữ, không phải số của enum
         var createdRoom = log.GetProperty("items")[0].GetProperty("newValues");
         Assert.Equal("VACANT", createdRoom.GetProperty("status").GetString());

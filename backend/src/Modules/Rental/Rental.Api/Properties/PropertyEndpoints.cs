@@ -85,17 +85,20 @@ internal static class PropertyEndpoints
 
     /// <param name="from">Ngày bắt đầu, dạng 2026-12-05, theo giờ Việt Nam.</param>
     /// <param name="to">Ngày kết thúc, gồm trọn ngày đó.</param>
+    /// <param name="action">Các việc có tên khớp chữ cần tìm (xem AuditLogSearch).</param>
     /// <param name="before">Id nhỏ nhất của trang trước (nextBefore), để lấy trang sau.</param>
     private static async Task<RentalAuditLogPageResponse> ListAuditLogsAsync(
         long propertyId,
         DateOnly? from,
         DateOnly? to,
         long? userId,
+        string? search,
+        string[] action,
         long? before,
         RentalAuditLogService service,
         CancellationToken cancellationToken) =>
         RentalAuditLogPageResponse.Of(
-            await service.ListOfPropertyAsync(propertyId, new AuditLogFilter(from, to, userId, before), cancellationToken));
+            await service.ListOfPropertyAsync(propertyId, new AuditLogFilter(from, to, userId, before, AuditLogSearch.Of(search, action)), cancellationToken));
 
     internal sealed record UpdateServiceFeeBody(string? Name, string? Basis, long? UnitPrice, bool? IsActive);
 }

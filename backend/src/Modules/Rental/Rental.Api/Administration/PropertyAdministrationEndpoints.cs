@@ -53,10 +53,12 @@ internal static class PropertyAdministrationEndpoints
         DateOnly? from,
         DateOnly? to,
         long? userId,
+        string? search,
+        string[] action,
         long? before,
         RentalAuditLogService service,
         CancellationToken cancellationToken) =>
-        RentalAuditLogPageResponse.Of(await service.ListAsync(propertyId, new AuditLogFilter(from, to, userId, before), cancellationToken));
+        RentalAuditLogPageResponse.Of(await service.ListAsync(propertyId, new AuditLogFilter(from, to, userId, before, AuditLogSearch.Of(search, action)), cancellationToken));
 
     internal sealed record CreatePropertyBody(
         string? Code, string? Name, string? Address, long? ElectricityPrice, string? WaterPricing, long? WaterPrice, int? BillingDay);

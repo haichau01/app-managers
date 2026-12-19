@@ -3,7 +3,12 @@ import { vietnamDateOf } from '../../shared/format/dateTime'
 import { presetPeriod, type Period } from '../../shared/period/period'
 import { PeriodPicker } from '../../shared/period/PeriodPicker'
 import type { AuditLogFilter, AuditLogPage } from '../settings/audit-logs/auditLogsApi'
-import { AuditLogResults, type LogPerson } from '../settings/audit-logs/AuditLogView'
+import {
+  AuditLogResults,
+  auditLogSearchLabel,
+  type LogPerson,
+} from '../settings/audit-logs/AuditLogView'
+import { RentalSearch } from './RentalSearch'
 
 interface RentalLogsProps {
   /** Bỏ trống thì không có ô lọc theo người. */
@@ -23,15 +28,23 @@ export function RentalLogs({ people, filters, queryKey, loadPage }: RentalLogsPr
   const today = vietnamDateOf(new Date())
   const [period, setPeriod] = useState<Period>(() => presetPeriod('LAST_7_DAYS', today))
   const [userId, setUserId] = useState('')
+  const [search, setSearch] = useState('')
   const isAllTime = period.preset === 'ALL_TIME'
   const filter: AuditLogFilter = {
     from: isAllTime ? '' : period.from,
     to: isAllTime ? '' : period.to,
     userId,
+    search,
   }
 
   return (
     <div className="rental-logs">
+      <RentalSearch
+        className="list-search"
+        label={auditLogSearchLabel}
+        value={search}
+        onChange={setSearch}
+      />
       <div className="rental-filters rental-chips">
         {filters}
         <PeriodPicker period={period} today={today} onChange={setPeriod} />

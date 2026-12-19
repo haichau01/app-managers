@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Persistence.Records;
 using AppManagers.Shared.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
@@ -18,12 +19,19 @@ internal sealed class RentalAuditLogQueries(AppDbContext dbContext) : IRentalAud
             .Where(log => query.FromInclusive == null || log.CreatedAt >= query.FromInclusive)
             .Where(log => query.ToExclusive == null || log.CreatedAt < query.ToExclusive)
             .Where(log => query.UserId == null || log.UserId == query.UserId)
-            .Where(log => query.BeforeId == null || log.Id < query.BeforeId)
-            .OrderByDescending(log => log.Id)
-            .Take(query.Take);
+            .Where(log => query.BeforeId == null || log.Id < query.BeforeId);
+        if (query.Search is { } search)
+        {
+            logs = logs.Where(log =>
+                search.Actions.Contains(log.Action)
+                || AuditLogSearchSql.ShownValues(log.OldValues, log.NewValues).Contains(search.Text)
+                || dbContext.Set<User>().Any(user =>
+                    user.Id == log.UserId
+                    && AuditLogSearchSql.Unaccented(user.LastName + " " + user.FirstName).Contains(search.Text)));
+        }
 
         var rows = await (
-            from log in logs
+            from log in logs.OrderByDescending(log => log.Id).Take(query.Take)
             join user in dbContext.Set<User>() on log.UserId equals user.Id
             join property in dbContext.Set<Property>() on log.PropertyId equals property.Id
             orderby log.Id descending

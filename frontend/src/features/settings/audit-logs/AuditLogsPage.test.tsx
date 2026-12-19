@@ -271,6 +271,27 @@ describe('AuditLogsPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('tìm không dấu: gửi chữ tìm kèm mã các việc có tên khớp', async () => {
+    fakeApi({
+      'GET /api/users': () => jsonResponse(200, users),
+      'GET /api/audit-logs': page([roleChange], null),
+      'GET /api/audit-logs?search=huy+hoa+don&action=CANCEL_INVOICE&action=CANCEL_BILL': page(
+        [],
+        null,
+      ),
+    })
+    renderApp('OWNER', '/settings/audit-logs')
+    await screen.findByRole('article')
+
+    fireEvent.change(screen.getByRole('searchbox', { name: /Tìm việc/ }), {
+      target: { value: ' huy hoa don ' },
+    })
+
+    expect(
+      await screen.findByText('Không tìm thấy "huy hoa don" trong khoảng này.'),
+    ).toBeInTheDocument()
+  })
+
   it('ngày bắt đầu sau ngày kết thúc thì báo, không gọi máy chủ', async () => {
     const fetchMock = fakeApi({
       'GET /api/users': () => jsonResponse(200, users),

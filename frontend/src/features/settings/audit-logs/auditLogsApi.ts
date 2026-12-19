@@ -1,12 +1,10 @@
 import { httpClient } from '../../../shared/api/httpClient'
+import { actionsMatching } from './auditLogLabels'
 
 export type ActorType = 'USER' | 'ADMIN' | 'SYSTEM'
 
 /** Giá trị trước, sau của một dòng nhật ký: tên trường JSON → giá trị (mục 9.3, không có mật khẩu). */
 export type AuditValues = Readonly<Record<string, unknown>>
-
-/** Bảng người dùng trong nhật ký (mục 9.3): dòng về người dùng thì hiện thêm người bị tác động. */
-export const usersEntityType = 'users'
 
 /** Một dòng nhật ký, đúng `AuditLogEntryResponse` của `/api/audit-logs`. */
 export interface AuditLogEntry {
@@ -29,11 +27,13 @@ export interface AuditLogPage {
   readonly nextBefore: number | null
 }
 
-/** Lọc theo khoảng ngày giờ Việt Nam và người (T31). Ngày dạng 2026-12-05; trống là không lọc. */
+/** Lọc theo khoảng ngày giờ Việt Nam người (T31) và chữ cần tìm. Ngày dạng 2026-12-05; trống là không lọc. */
 export interface AuditLogFilter {
   readonly from: string
   readonly to: string
   readonly userId: string
+  /** Việc, tên người hoặc giá trị đã ghi (mã phiếu, tên, số tiền). */
+  readonly search: string
 }
 
 export const auditLogsQueryKey = ['audit-logs'] as const
@@ -51,6 +51,10 @@ export function auditLogPath(
     before: before === null ? '' : String(before),
   }
   const query = new URLSearchParams(Object.entries(parameters).filter(([, value]) => value !== ''))
+  // Tên việc tiếng Việt chỉ có ở giao diện, nên gửi kèm mã các việc khớp chữ tìm
+  for (const action of actionsMatching(filter.search)) {
+    query.append('action', action)
+  }
   return query.size === 0 ? path : `${path}?${query.toString()}`
 }
 

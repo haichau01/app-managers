@@ -4,16 +4,23 @@ import { errorMessageForCode, errorMessageOf } from '../../../shared/api/errorMe
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import { actionLabel, actorLabel, fieldLabel, isShownField, valueLabel } from './auditLogLabels'
+import { SearchIcon } from '../../../shared/SearchIcon'
+import { useDebouncedValue } from '../../../shared/useDebouncedValue'
 import {
+  actionLabel,
+  actorLabel,
+  fieldLabel,
+  isShownField,
   usersEntityType,
-  type AuditLogEntry,
-  type AuditLogFilter,
-  type AuditLogPage,
-} from './auditLogsApi'
+  valueLabel,
+} from './auditLogLabels'
+import type { AuditLogEntry, AuditLogFilter, AuditLogPage } from './auditLogsApi'
 import './auditLogs.css'
 
-const noFilter: AuditLogFilter = { from: '', to: '', userId: '' }
+const noFilter: AuditLogFilter = { from: '', to: '', userId: '', search: '' }
+const searchDelayMs = 400
+
+export const auditLogSearchLabel = 'Tìm việc, tên, mã phiếu, số tiền'
 
 /** Người chọn được ở ô lọc, cũng để hiện tên người bị tác động. */
 export interface LogPerson {
@@ -33,7 +40,7 @@ interface AuditLogSource {
   ) => Promise<AuditLogPage>
 }
 
-/** Xem nhật ký: lọc theo khoảng ngày và người (T31), mới nhất trước. Dùng cho M20 và nhật ký phòng trọ (PM14, PM15). */
+/** Xem nhật ký: tìm theo chữ, lọc theo khoảng ngày và người (T31), mới nhất trước. Dùng cho M20 và nhật ký phòng trọ (PM14, PM15). */
 export function AuditLogView(source: AuditLogSource) {
   const [filter, setFilter] = useState<AuditLogFilter>(noFilter)
   // Ngày dạng 2026-12-05 so được như chuỗi
@@ -62,6 +69,20 @@ interface AuditLogFiltersProps {
 function AuditLogFilters({ filter, people, rangeError, onChange }: AuditLogFiltersProps) {
   return (
     <div className="audit-filters">
+      <div className="search-field audit-search">
+        <SearchIcon />
+        <input
+          className="text-input"
+          type="search"
+          placeholder={auditLogSearchLabel}
+          aria-label={auditLogSearchLabel}
+          autoComplete="off"
+          value={filter.search}
+          onChange={(event) => {
+            onChange({ ...filter, search: event.target.value })
+          }}
+        />
+      </div>
       <div className="field">
         <label className="field-label" htmlFor="audit-from">
           Từ ngày
@@ -130,7 +151,14 @@ interface AuditLogResultsProps extends AuditLogSource {
 }
 
 /** Danh sách dòng nhật ký theo bộ lọc có sẵn, cho trang có ô lọc riêng. */
-export function AuditLogResults({ filter, people = [], queryKey, loadPage }: AuditLogResultsProps) {
+export function AuditLogResults({
+  filter: currentFilter,
+  people = [],
+  queryKey,
+  loadPage,
+}: AuditLogResultsProps) {
+  const search = useDebouncedValue(currentFilter.search.trim(), searchDelayMs)
+  const filter = { ...currentFilter, search }
   const query = useInfiniteQuery({
     queryKey: [...queryKey, filter],
     queryFn: ({ pageParam, signal }) => loadPage(filter, pageParam, signal),
@@ -141,7 +169,11 @@ export function AuditLogResults({ filter, people = [], queryKey, loadPage }: Aud
   return (
     <ScreenStateView
       state={queryScreenState(query, (data) => entriesOf(data).length === 0)}
-      emptyMessage="Không có dòng nhật ký nào trong khoảng này."
+      emptyMessage={
+        search === ''
+          ? 'Không có dòng nhật ký nào trong khoảng này.'
+          : `Không tìm thấy "${search}" trong khoảng này.`
+      }
       onRetry={() => {
         void query.refetch()
       }}

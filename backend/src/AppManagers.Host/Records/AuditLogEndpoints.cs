@@ -15,16 +15,20 @@ internal static class AuditLogEndpoints
 
     /// <param name="from">Ngày bắt đầu, dạng 2026-12-05, theo giờ Việt Nam.</param>
     /// <param name="to">Ngày kết thúc, gồm trọn ngày đó.</param>
+    /// <param name="search">Chữ cần tìm: việc, tên người, mã phiếu, số tiền.</param>
+    /// <param name="action">Các việc có tên khớp chữ cần tìm (xem AuditLogSearch).</param>
     /// <param name="before">Id nhỏ nhất của trang trước (nextBefore), để lấy trang sau.</param>
     private static async Task<AuditLogPageResponse> ListAsync(
         DateOnly? from,
         DateOnly? to,
         long? userId,
+        string? search,
+        string[] action,
         long? before,
         AuditLogService service,
         CancellationToken cancellationToken)
     {
-        var page = await service.ListAsync(new AuditLogFilter(from, to, userId, before), cancellationToken);
+        var page = await service.ListAsync(new AuditLogFilter(from, to, userId, before, AuditLogSearch.Of(search, action)), cancellationToken);
         return new AuditLogPageResponse(page.Items.Select(ToResponse).ToList(), page.NextBeforeId);
     }
 

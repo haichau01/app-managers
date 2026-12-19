@@ -1,3 +1,4 @@
+using AppManagers.Infrastructure.Persistence.Records;
 using Microsoft.EntityFrameworkCore;
 
 namespace AppManagers.Infrastructure.Persistence;
@@ -18,6 +19,7 @@ public sealed class AppDbContext(
             modelBuilder.ApplyConfigurationsFromAssembly(moduleConfiguration.Assembly);
         }
 
+        AuditLogSearchSql.Register(modelBuilder);
         DatabaseCollations.Apply(modelBuilder);
         RestrictDeletes(modelBuilder);
         DatabaseNaming.Apply(modelBuilder.Model);

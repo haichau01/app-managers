@@ -9,11 +9,13 @@ public interface IAuditLogQueries
     /// </summary>
     /// <param name="fromInclusive">Từ lúc này trở đi; null là không giới hạn.</param>
     /// <param name="toExclusive">Trước lúc này; null là không giới hạn.</param>
+    /// <param name="search">Null là không tìm theo chữ.</param>
     /// <param name="beforeId">Chỉ lấy dòng có id nhỏ hơn, để "Xem thêm" không trùng, không sót khi có dòng mới.</param>
     Task<IReadOnlyList<AuditLogEntry>> ListAsync(
         DateTimeOffset? fromInclusive,
         DateTimeOffset? toExclusive,
         long? userId,
+        AuditLogSearch? search,
         long? beforeId,
         int take,
         CancellationToken cancellationToken);
@@ -35,8 +37,8 @@ public sealed record AuditLogEntry(
     string? OldValues,
     string? NewValues);
 
-/// <summary>Lọc theo ngày giờ Việt Nam và người (T31).</summary>
-public sealed record AuditLogFilter(DateOnly? FromDate, DateOnly? ToDate, long? UserId, long? BeforeId);
+/// <summary>Lọc theo ngày giờ Việt Nam, người (T31) và chữ cần tìm.</summary>
+public sealed record AuditLogFilter(DateOnly? FromDate, DateOnly? ToDate, long? UserId, long? BeforeId, AuditLogSearch? Search = null);
 
 /// <param name="NextBeforeId">Đưa vào <see cref="AuditLogFilter.BeforeId"/> để lấy trang sau; null khi đã hết.</param>
 public sealed record AuditLogPage(IReadOnlyList<AuditLogEntry> Items, long? NextBeforeId);

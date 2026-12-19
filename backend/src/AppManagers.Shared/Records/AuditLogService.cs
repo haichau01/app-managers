@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace AppManagers.Shared.Records;
 
-/// <summary>Màn xem nhật ký ở M20 (F36, T31): mới nhất trước, mỗi lần một trang, lọc theo khoảng ngày và người.</summary>
+/// <summary>Màn xem nhật ký ở M20 (F36, T31): mới nhất trước, mỗi lần một trang, lọc theo khoảng ngày, người và chữ cần tìm.</summary>
 public sealed class AuditLogService(IAuditLogQueries queries)
 {
     public const int PageSize = 50;
@@ -13,7 +13,7 @@ public sealed class AuditLogService(IAuditLogQueries queries)
         var (fromInclusive, toExclusive) = TimeRangeOf(filter);
 
         // Lấy thêm một dòng để biết còn trang sau mà không phải đếm
-        var rows = await queries.ListAsync(fromInclusive, toExclusive, filter.UserId, filter.BeforeId, PageSize + 1, cancellationToken);
+        var rows = await queries.ListAsync(fromInclusive, toExclusive, filter.UserId, filter.Search, filter.BeforeId, PageSize + 1, cancellationToken);
         var hasMore = rows.Count > PageSize;
         var items = hasMore ? rows.Take(PageSize).ToList() : rows;
 

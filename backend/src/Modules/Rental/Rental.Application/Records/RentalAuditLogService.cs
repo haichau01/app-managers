@@ -21,7 +21,7 @@ public sealed class RentalAuditLogService(IRentalAuditLogQueries queries, Rental
 
         // Lấy thêm một dòng để biết còn trang sau mà không phải đếm
         var rows = await queries.ListAsync(
-            new RentalAuditLogQuery(propertyId, fromInclusive, toExclusive, filter.UserId, filter.BeforeId, AuditLogService.PageSize + 1),
+            new RentalAuditLogQuery(propertyId, fromInclusive, toExclusive, filter.UserId, filter.Search, filter.BeforeId, AuditLogService.PageSize + 1),
             cancellationToken);
         var items = rows.Take(AuditLogService.PageSize).ToList();
 
@@ -30,7 +30,7 @@ public sealed class RentalAuditLogService(IRentalAuditLogQueries queries, Rental
 }
 
 public sealed record RentalAuditLogQuery(
-    long? PropertyId, DateTimeOffset? FromInclusive, DateTimeOffset? ToExclusive, long? UserId, long? BeforeId, int Take);
+    long? PropertyId, DateTimeOffset? FromInclusive, DateTimeOffset? ToExclusive, long? UserId, AuditLogSearch? Search, long? BeforeId, int Take);
 
 /// <summary>Một dòng nhật ký. Trước, sau là JSON đã ghi.</summary>
 public sealed record RentalAuditLogEntry(
