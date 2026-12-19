@@ -8,7 +8,7 @@ namespace CarWash.Application.Cashbook;
 public sealed record ReceivingFundRequest(long PaymentMethodId, long? FundId);
 
 /// <summary>Quỹ nhận tiền đã chọn cho một khoản, kèm tên hình thức lúc thu.</summary>
-public sealed record ReceivingFund(long PaymentMethodId, string PaymentMethodName, long FundId, bool IsCash);
+public sealed record ReceivingFund(long PaymentMethodId, string PaymentMethodName, long FundId, bool IsCash, string FundName, DateOnly FundStartDate);
 
 /// <summary>
 /// Chọn quỹ nhận tiền theo mục 9.3, chỉ dùng hình thức và tài khoản đang dùng. Dùng chung cho thanh toán (M06) và thu nợ (M22).
@@ -44,7 +44,7 @@ public sealed class ReceivingFunds(ICarWashRowLocks carWashLocks, IPaymentMethod
             throw CashbookErrors.PaymentMethodUnavailable();
         }
 
-        return new ReceivingFund(method.Id, method.Name, fund!.Id, isCash);
+        return new ReceivingFund(method.Id, method.Name, fund!.Id, isCash, fund.Name, fund.StartDate);
     }
 
     // M06, M22: chọn tài khoản; không chọn thì tài khoản của hình thức; không có thì tài khoản mặc định

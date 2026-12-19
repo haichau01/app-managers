@@ -75,7 +75,7 @@ public sealed class CheckoutHandler(
         var (content, priceDifferences) = offline is null
             ? (await contentBuilder.BuildAsync(command.Order, order, transactionToken), [])
             : await contentBuilder.BuildAtSalePricesAsync(command.Order, order, transactionToken);
-        var parts = await paymentParts.ResolveAsync(command.Payments, transactionToken);
+        var parts = await paymentParts.ResolveAsync(command.Payments, offline?.SoldAt ?? timeProvider.GetUtcNow(), transactionToken);
         var completed = await CompleteAsync(command, order, content, parts, debtor, actor, offline, transactionToken);
         if (priceDifferences.Count > 0)
         {

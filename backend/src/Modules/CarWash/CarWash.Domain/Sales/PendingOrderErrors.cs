@@ -14,6 +14,7 @@ public static class PendingOrderErrors
     public const string InvalidTemporaryCodeCode = "INVALID_TEMPORARY_CODE";
     public const string NotSellerCode = "NOT_SELLER";
     public const string SoldInFutureCode = "SOLD_AT_IN_FUTURE";
+    public const string SoldBeforeFundStartCode = "SOLD_BEFORE_FUND_START";
 
     /// <summary>Thanh toán lại một lần thu đã vào Đơn chờ xử lý và chưa thành hoá đơn (mục 4.3, bước 1).</summary>
     public static BusinessRuleException AlreadySentAsPending(PendingOrder pending) =>
@@ -39,6 +40,10 @@ public static class PendingOrderErrors
     /// <summary>Ghi đơn vướng với giờ bán sau giờ máy chủ (mục 4.10, quy tắc 6): chủ tiệm chọn lại giờ.</summary>
     public static BusinessRuleException SoldInFuture() =>
         new(BusinessRuleKind.Invalid, SoldInFutureCode, "Giờ bán ở sau giờ hiện tại. Chọn lại giờ bán.");
+
+    /// <summary>Giờ bán trước ngày bắt đầu của quỹ nhận tiền (mục 4.10, quy tắc 5); câu này cũng là lý do vướng ở M25.</summary>
+    public static BusinessRuleException SoldBeforeFundStart(string fundName, DateOnly fundStartDate) =>
+        new(BusinessRuleKind.Invalid, SoldBeforeFundStartCode, $"Giờ bán trước ngày bắt đầu của quỹ {fundName} ({fundStartDate:dd/MM/yyyy})");
 
     /// <summary>Thu ngân chỉ gửi đơn mình bán; gửi hộ chỉ chủ tiệm (mục 4.10, quy tắc 10).</summary>
     public static BusinessRuleException NotSeller() =>

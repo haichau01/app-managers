@@ -48,7 +48,7 @@ public sealed class PendingOrderService(
                 }
 
                 var payments = command.Payments ?? command.Original.Payments;
-                var parts = await paymentParts.ResolveAsync(payments, transactionToken);
+                var parts = await paymentParts.ResolveAsync(payments, command.SoldAt, transactionToken);
                 var kept = KeptAmounts(parts, pending.AmountKept);
 
                 // Quy tắc 9: tạo đơn riêng, giữ mã lần thanh toán; mã đã thuộc đơn khác thì sinh mã mới

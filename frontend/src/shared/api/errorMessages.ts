@@ -119,6 +119,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   OFFLINE_DEBT_NOT_ALLOWED: 'Khi mất mạng không ghi nợ được',
   INVALID_TEMPORARY_CODE: 'Mã tạm của đơn không đúng máy này',
   SOLD_AT_IN_FUTURE: 'Giờ bán ở sau giờ hiện tại. Chọn lại giờ bán',
+  SOLD_BEFORE_FUND_START:
+    'Giờ bán trước ngày bắt đầu của quỹ. Sửa ngày bắt đầu và số dư ban đầu của quỹ, hoặc chọn lại quỹ, giờ bán',
   NOT_SELLER: 'Đơn của người khác: nhờ chủ tiệm đăng nhập trên máy này để gửi hộ',
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',

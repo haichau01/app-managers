@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Auth;
 using AppManagers.IntegrationTests.Database;
+using AppManagers.Shared.Common;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Npgsql;
@@ -146,6 +147,27 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
 
         Assert.Equal("PENDING", result.GetProperty("outcome").GetString());
         Assert.Equal("Giờ bán trước lần xoá dữ liệu thử", result.GetProperty("blockReason").GetString());
+    }
+
+    // Quy tắc 5, 6: tiền bán trước ngày bắt đầu đã nằm trong số dư ban đầu của quỹ; ghi nữa là cộng hai lần
+    [Fact]
+    public async Task OrderSoldBeforeTheFundStartDateWaitsUntilTheOwnerFixesTheFund()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var today = VietnamClock.DateOf(DateTimeOffset.UtcNow);
+        await SetFundStartDateAsync(setup.AccountId, today.AddDays(1));
+
+        var result = await SendOfflineAsync(owner, await OfflineBodyAsync(owner, setup, 1_500_000, [Transfer(setup, 1_500_000)], DateTimeOffset.UtcNow));
+        var recordPath = $"{PendingPath}/{result.GetProperty("pendingOrderId").GetInt64()}/record";
+        var rejected = await owner.SendAsync(HttpMethod.Post, recordPath, new { });
+        await SetFundStartDateAsync(setup.AccountId, today);
+        var recorded = await owner.SendAsync(HttpMethod.Post, recordPath, new { });
+
+        Assert.Equal("PENDING", result.GetProperty("outcome").GetString());
+        Assert.StartsWith("Giờ bán trước ngày bắt đầu của quỹ", result.GetProperty("blockReason").GetString(), StringComparison.Ordinal);
+        Assert.Equal("SOLD_BEFORE_FUND_START", await ApiTestClient.ReadErrorCodeAsync(rejected));
+        Assert.Equal(HttpStatusCode.OK, recorded.StatusCode);
     }
 
     // Quy tắc 10: thu ngân không gửi đơn người khác; chủ tiệm gửi hộ thì vào Chờ xử lý
@@ -370,6 +392,17 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
             connection);
         command.Parameters.AddWithValue("action", action);
         command.Parameters.AddWithValue("resetAt", resetAt);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
+
+    // Ghi thẳng vào cơ sở dữ liệu: ngày mai thì API không cho, còn bán từ hôm qua thì vướng lần xoá dữ liệu thử của test khác
+    private async Task SetFundStartDateAsync(long fundId, DateOnly startDate)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand("UPDATE funds SET start_date = @startDate WHERE id = @fundId", connection);
+        command.Parameters.AddWithValue("startDate", startDate);
+        command.Parameters.AddWithValue("fundId", fundId);
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
