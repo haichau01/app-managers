@@ -44,6 +44,7 @@ import {
 import { useRefreshInventory } from './useInventory'
 import './inventory.css'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const kinds: readonly { kind: StockDocumentKind; label: string }[] = [
@@ -130,7 +131,8 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu (NT19)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const isOnline = useOnlineStatus()
-  const [values, setValues] = useState(initialValues)
+  const [startValues] = useState(initialValues)
+  const [values, setValues] = useState(startValues)
   const [errors, setErrors] = useState<StockDocumentErrors>({ byProductId: {} })
   const [changedProductIds, setChangedProductIds] = useState<readonly number[]>([])
   const [isChecking, setIsChecking] = useState(false)
@@ -146,6 +148,10 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
       ),
     onSettled: () => {
       setIsChecking(false)
+    },
+    onSuccess: async (created) => {
+      await refresh()
+      await navigate(inventoryPath, { state: { notice: `Đã lưu phiếu ${created.code}` } })
     },
     onError: (error) => {
       const changed = stockChangeOf(error)
@@ -193,15 +199,10 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
           return
         }
         setChangedProductIds([])
-        save.mutate(toStockDocumentRequest(values, idempotencyKey), {
-          onSuccess: (created) => {
-            void refresh().then(() =>
-              navigate(inventoryPath, { state: { notice: `Đã lưu phiếu ${created.code}` } }),
-            )
-          },
-        })
+        save.mutate(toStockDocumentRequest(values, idempotencyKey))
       }}
     >
+      <UnsavedChangesPrompt hasChanges={values !== startValues} />
       <div className="filter-buttons filter-segments" role="group" aria-label="Loại phiếu">
         {kinds.map((candidate) => (
           <button

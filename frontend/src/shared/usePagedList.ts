@@ -100,6 +100,11 @@ export function usePagedList<TPage extends ListPage>({
 
   if (isDesktop) {
     const shown = onePage.data
+    // Phóng to cửa sổ hay dữ liệu bớt đi thì trang đang xem có thể không còn: về trang cuối, không hiện màn trống
+    const lastPage = shown ? Math.max(1, Math.ceil(totalCountOf(shown) / rows)) : page
+    if (page > lastPage) {
+      setChosenPage({ listKey, page: lastPage })
+    }
     return {
       // Lần đầu máy chủ trả trang 50 dòng trước khi đo xong: chỉ hiện số dòng vừa màn
       state: itemsState(queryScreenState(onePage), (data) => data.items.slice(0, rows)),

@@ -1,3 +1,4 @@
+import { useIsMutating } from '@tanstack/react-query'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { CloseIcon } from '../CloseIcon'
@@ -19,6 +20,13 @@ interface SheetProps {
  */
 export function Sheet({ title, onClose, children }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null)
+  // Đang gửi thì không đóng: đóng rồi máy chủ báo lỗi thì không ai thấy câu lỗi (mục 7.0)
+  const isSaving = useIsMutating() > 0
+  const closeUnlessSaving = () => {
+    if (!isSaving) {
+      onClose()
+    }
+  }
 
   useEffect(() => {
     const previouslyFocused = document.activeElement
@@ -38,7 +46,7 @@ export function Sheet({ title, onClose, children }: SheetProps) {
       className="sheet-backdrop"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
-          onClose()
+          closeUnlessSaving()
         }
       }}
     >
@@ -52,7 +60,12 @@ export function Sheet({ title, onClose, children }: SheetProps) {
       >
         <div className="sheet-header">
           <h2 className="sheet-title">{title}</h2>
-          <button type="button" className="icon-button-plain" aria-label="Đóng" onClick={onClose}>
+          <button
+            type="button"
+            className="icon-button-plain"
+            aria-label="Đóng"
+            onClick={closeUnlessSaving}
+          >
             <CloseIcon />
           </button>
         </div>

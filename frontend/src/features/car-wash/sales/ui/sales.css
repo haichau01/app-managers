@@ -559,7 +559,7 @@ button.sales-product-details {
 .cart-line-name {
   flex: 1;
   min-width: 0;
-  min-height: 2.25rem;
+  min-height: var(--touch-target);
   padding: 0;
   border: none;
   background: none;

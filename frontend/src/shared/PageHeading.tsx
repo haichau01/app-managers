@@ -12,7 +12,8 @@ export function PageHeading({ title, className }: { title: string; className?: s
 
   useEffect(() => {
     document.title = `${title} – ${appName}`
-    headingRef.current?.focus()
+    // Không cuộn theo: bấm Back phải về đúng chỗ đang xem (mục 3.3)
+    headingRef.current?.focus({ preventScroll: true })
   }, [title])
 
   return (

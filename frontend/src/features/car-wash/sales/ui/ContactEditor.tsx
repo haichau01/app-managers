@@ -49,6 +49,8 @@ function PersonIcon() {
   )
 }
 
+type ContactField = 'licensePlate' | 'customerName' | 'customerPhone'
+
 /** Sửa biển số (tối đa 15 ký tự, tự viết hoa), tên (tối đa 100), số điện thoại (9–11 chữ số) theo M04. */
 export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: () => void }) {
   const { dispatch } = useDraftOrder()
@@ -56,20 +58,26 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
   const [customerName, setCustomerName] = useState(draft.customerName)
   const [customerPhone, setCustomerPhone] = useState(draft.customerPhone)
   const [errors, setErrors] = useState<ContactErrors>({})
+  const [original] = useState(draft)
 
-  function save() {
-    const nextErrors = contactErrorsOf(licensePlate, customerPhone)
-    setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) {
-      return
-    }
+  // Ghi vào đơn ngay khi gõ: bấm thẳng Thanh toán hay Lưu tạm mà chưa bấm Xong vẫn không mất biển số
+  function change(typed: Partial<Pick<DraftOrder, ContactField>>) {
+    const next = { licensePlate, customerName, customerPhone, ...typed }
+    setLicensePlate(next.licensePlate)
+    setCustomerName(next.customerName)
+    setCustomerPhone(next.customerPhone)
     dispatch({
       type: 'setContact',
-      licensePlate: normalizedLicensePlate(licensePlate),
-      customerName: customerName.trim(),
-      customerPhone: phoneDigitsOf(customerPhone),
+      licensePlate: normalizedLicensePlate(next.licensePlate),
+      customerName: next.customerName.trim(),
+      customerPhone: phoneDigitsOf(next.customerPhone),
     })
-    onDone()
+  }
+
+  function showErrors(): boolean {
+    const nextErrors = contactErrorsOf(licensePlate, customerPhone)
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length > 0
   }
 
   return (
@@ -78,8 +86,11 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
-        save()
+        if (!showErrors()) {
+          onDone()
+        }
       }}
+      onBlur={showErrors}
     >
       <FieldLayout id="order-plate" label="Biển số" error={errors.licensePlate}>
         {(describedBy) => (
@@ -92,7 +103,7 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
             aria-describedby={describedBy}
             aria-invalid={errors.licensePlate !== undefined}
             onChange={(event) => {
-              setLicensePlate(event.target.value.toUpperCase())
+              change({ licensePlate: event.target.value.toUpperCase() })
             }}
           />
         )}
@@ -108,7 +119,7 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
             autoComplete="off"
             aria-describedby={describedBy}
             onChange={(event) => {
-              setCustomerName(event.target.value)
+              change({ customerName: event.target.value })
             }}
           />
         )}
@@ -125,13 +136,20 @@ export function ContactEditor({ draft, onDone }: { draft: DraftOrder; onDone: ()
             aria-describedby={describedBy}
             aria-invalid={errors.phone !== undefined}
             onChange={(event) => {
-              setCustomerPhone(event.target.value)
+              change({ customerPhone: event.target.value })
             }}
           />
         )}
       </FieldLayout>
       <div className="confirm-actions">
-        <button type="button" className="button" onClick={onDone}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            change(original)
+            onDone()
+          }}
+        >
           Bỏ qua
         </button>
         <button type="submit" className="button">

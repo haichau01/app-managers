@@ -15,6 +15,7 @@ import {
 } from '../domain/draftOrder'
 import { salesApi, salesCatalogQueryKey } from '../salesApi'
 import { checkoutPath, draftsListPath, newOrderPath } from '../salesPaths'
+import { contactErrorsOf } from '../../common/contactRules'
 import { ContactEditor, ContactSummary } from './ContactEditor'
 import { lineDiscountLabel, orderDiscountLabel } from './discountLabels'
 import { OrderDiscountSheet } from './OrderDiscountSheet'
@@ -42,7 +43,9 @@ export function CartPanel({ draft, onEditLine, showAddMore, title }: CartPanelPr
   const pricing = priceDraft(draft)
   const hasLines = draft.lines.length > 0
   const hasWholeQuantityError = draft.lines.some(needsWholeQuantity)
-  const canPay = hasLines && pricing.ok && !hasWholeQuantityError
+  const hasContactError =
+    Object.keys(contactErrorsOf(draft.licensePlate, draft.customerPhone)).length > 0
+  const canPay = hasLines && pricing.ok && !hasWholeQuantityError && !hasContactError
 
   return (
     <section className="cart" aria-label="Giỏ hàng">

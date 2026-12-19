@@ -27,6 +27,7 @@ import { previewDebtCollection } from '../../../calculations/debtCollection'
 import { useCustomer, useRefreshCustomers } from './useCustomers'
 import './customers.css'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { useReceiptKey } from '../../../shared/receiptKey'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const debtExceededCode = 'DEBT_EXCEEDED'
@@ -93,8 +94,10 @@ function CollectDebtForm({
   const fromInvoice = customer.owedInvoices.find((invoice) => invoice.orderId === fromOrderId)
   const firstMethod =
     options.paymentMethods.find((method) => method.kind === 'CASH') ?? options.paymentMethods[0]
-  // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ thu một lần (NT19)
-  const [idempotencyKey] = useState(() => crypto.randomUUID())
+  // Bấm hay gửi lại nhiều lần chỉ thu một lần (NT19); chưa rõ kết quả mà mở lại form thì vẫn dùng mã cũ
+  const { idempotencyKey, settle } = useReceiptKey(
+    `debt:${String(customer.id)}:${String(customer.remainingDebt)}`,
+  )
   const isOnline = useOnlineStatus()
   const [mode, setMode] = useState<AllocationMode>(
     fromInvoice === undefined ? 'OLDEST_FIRST' : 'SINGLE_INVOICE',
@@ -127,7 +130,8 @@ function CollectDebtForm({
           setIsChecking(true)
         },
       ),
-    onSettled: () => {
+    onSettled: (_, error) => {
+      settle(error)
       setIsChecking(false)
     },
   })

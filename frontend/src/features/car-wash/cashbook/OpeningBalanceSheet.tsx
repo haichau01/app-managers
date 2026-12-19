@@ -113,7 +113,7 @@ export function OpeningBalanceSheet({ fund, onClose }: OpeningBalanceSheetProps)
         )}
         <OfflineSaveNote isOnline={isOnline} />
         <div className="sheet-actions">
-          <button type="button" className="button" onClick={onClose}>
+          <button type="button" className="button" disabled={save.isPending} onClick={onClose}>
             Đóng
           </button>
           <button type="submit" className="button-primary" disabled={!isOnline || save.isPending}>

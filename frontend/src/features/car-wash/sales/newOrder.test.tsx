@@ -50,6 +50,21 @@ describe('tạo đơn hàng', () => {
     })
   })
 
+  it('gõ biển số rồi bấm thẳng Thanh toán, chưa bấm Xong, vẫn giữ biển số (F13)', async () => {
+    fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
+    renderApp('CASHIER', '/orders/new')
+    await addCarWashTwice()
+    fireEvent.click(within(cart()).getByRole('button', { name: /Khách lẻ/ }))
+
+    fireEvent.change(within(cart()).getByLabelText('Số điện thoại'), { target: { value: '090' } })
+    expect(within(cart()).queryByRole('link', { name: 'Thanh toán' })).not.toBeInTheDocument()
+    fireEvent.change(within(cart()).getByLabelText('Số điện thoại'), { target: { value: '' } })
+    fireEvent.change(within(cart()).getByLabelText('Biển số'), { target: { value: '59a-12345' } })
+    fireEvent.click(within(cart()).getByRole('link', { name: 'Thanh toán' }))
+
+    expect(await screen.findByText('Đơn mới · 59A-12345')).toBeInTheDocument()
+  })
+
   it('thanh Xem đơn chỉ hiện khi đơn đã có hàng', async () => {
     fakeApi({ [catalogPath]: () => jsonResponse(200, catalog) })
     renderApp('CASHIER', '/orders/new')

@@ -31,6 +31,7 @@ import { cashbookPath, fundEntryDetailPath } from './cashbookPaths'
 import { useBalances, useRefreshFundEntries } from './useCashbook'
 import './cashbook.css'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
+import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const manualKinds: readonly ManualFundEntryKind[] = ['OTHER_IN', 'OTHER_OUT', 'FUND_TRANSFER']
@@ -85,7 +86,7 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
   // Mỗi lần mở form một mã: bấm hay gửi lại nhiều lần chỉ ghi một phiếu (M14)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const isOnline = useOnlineStatus()
-  const [values, setValues] = useState<FormValues>({
+  const [startValues] = useState<FormValues>({
     kind: 'OTHER_OUT',
     amountDigits: '',
     fundId: cashFund?.fund.id ?? activeFunds[0]?.fund.id ?? null,
@@ -93,6 +94,7 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
     description: '',
     occurredAt: '',
   })
+  const [values, setValues] = useState(startValues)
   const [errors, setErrors] = useState<FormErrors>({})
   const [isChecking, setIsChecking] = useState(false)
   const navigate = useNavigate()
@@ -107,6 +109,10 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
       ),
     onSettled: () => {
       setIsChecking(false)
+    },
+    onSuccess: async (created) => {
+      await refresh()
+      await navigate(cashbookPath, { state: { notice: `Đã lưu phiếu ${created.code}` } })
     },
   })
   const isTransfer = values.kind === 'FUND_TRANSFER'
@@ -130,15 +136,10 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
         if (Object.keys(nextErrors).length > 0 || fund === undefined) {
           return
         }
-        save.mutate(toRequest(values, idempotencyKey, fund.fund.id, toFund?.fund.id ?? null), {
-          onSuccess: (created) => {
-            void refresh().then(() =>
-              navigate(cashbookPath, { state: { notice: `Đã lưu phiếu ${created.code}` } }),
-            )
-          },
-        })
+        save.mutate(toRequest(values, idempotencyKey, fund.fund.id, toFund?.fund.id ?? null))
       }}
     >
+      <UnsavedChangesPrompt hasChanges={values !== startValues} />
       <div className="filter-buttons filter-segments" role="group" aria-label="Loại phiếu">
         {manualKinds.map((kind) => (
           <button
