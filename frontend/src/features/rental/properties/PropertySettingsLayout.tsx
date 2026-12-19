@@ -17,10 +17,7 @@ export function PropertySettingsLayout() {
     <RentalSections
       label="Mục quản trị nhà trọ"
       header={
-        <PageHeader
-          title={`Quản trị ${name}`}
-          back={{ to: rentalPaths.more, label: 'Thêm' }}
-        />
+        <PageHeader title={`Quản trị ${name}`} back={{ to: rentalPaths.more, label: 'Thêm' }} />
       }
       sections={[
         {
