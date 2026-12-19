@@ -1,3 +1,4 @@
+using AppManagers.IntegrationTests.Backup;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -33,7 +34,8 @@ public sealed class AppFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder
             .UseWebRoot(_webRoot)
-            .UseSetting("ConnectionStrings:App", UnreachableDatabase);
+            .UseSetting("ConnectionStrings:App", UnreachableDatabase)
+            .UseSetting("Backup:GpgPath", BackupFile.GpgPath);
 
     public override async ValueTask DisposeAsync()
     {

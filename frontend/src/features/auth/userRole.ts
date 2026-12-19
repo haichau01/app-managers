@@ -17,6 +17,11 @@ export function canManageCarWash(role: UserRole): boolean {
   return role === 'OWNER' || role === 'SUPER_ADMIN'
 }
 
+/** Tải, nạp bản sao lưu: chỉ cấp cao nhất (mục 2.1, 4.11). */
+export function canBackUpData(role: UserRole): boolean {
+  return role === 'SUPER_ADMIN'
+}
+
 /** Đổi vai trò tài khoản của tiệm: chỉ cấp cao nhất (bảng 2.2, 1.37). */
 export function canChangeRoles(role: UserRole): boolean {
   return role === 'SUPER_ADMIN'

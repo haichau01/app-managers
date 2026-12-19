@@ -15,6 +15,7 @@ import { CarWashIcon, CashbookIcon, NavIcon, RentalIcon, RoomsIcon } from './nav
 import { ModuleSwitch } from './ModuleSwitch'
 import { appPages, menuPages } from './pages'
 import { MenuListPage } from './placeholderPages'
+import { useBackupMenuItem } from './useBackupMenuItem'
 import './AppLayout.css'
 
 const carWashItem: MenuItem = { path: homePath, label: 'Rửa xe', icon: <CarWashIcon /> }
@@ -102,12 +103,14 @@ function RentalMenuLinks({ items }: { items: readonly MenuItem[] }) {
 export function RentalMorePage() {
   const { user } = useSession()
   const { meterSheetItem, reportItem, settingsItem, adminItem } = useManagementItems()
+  const backupItem = useBackupMenuItem() ?? undefined
   const items = [
     meterSheetItem && { ...meterSheetItem, label: 'Chốt chỉ số' },
     reportItem,
     settingsItem,
     adminItem,
     canManageCarWash(user.role) ? carWashItem : undefined,
+    backupItem,
     { path: appPages.changePassword.path, label: appPages.changePassword.title },
   ].filter((item) => item !== undefined)
 

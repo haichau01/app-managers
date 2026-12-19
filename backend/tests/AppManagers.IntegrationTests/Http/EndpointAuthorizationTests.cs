@@ -186,6 +186,12 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "DELETE /api/rental/admin/owners/{userId:long}/property",
     ];
 
+    private static readonly string[] SuperAdminApiRoutes =
+    [
+        "GET /api/backups/last-downloads",
+        "POST /api/backups/download",
+    ];
+
     [Fact]
     public void OnlyListedApiRoutesAllowAnonymousUsers() =>
         Assert.Equal(Sorted(AnonymousApiRoutes), Sorted(ApiRoutes(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)));
@@ -193,6 +199,10 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     [Fact]
     public void OnlyListedApiRoutesAreOwnerOnly() =>
         Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(HasPolicy("Owner"))));
+
+    [Fact]
+    public void OnlyListedApiRoutesAreForSuperAdmin() =>
+        Assert.Equal(Sorted(SuperAdminApiRoutes), Sorted(ApiRoutes(HasPolicy("SuperAdmin"))));
 
     [Fact]
     public void OnlyListedApiRoutesAreForRentalUsers() =>
@@ -216,7 +226,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     public void EveryApiRouteIsInExactlyOneList()
     {
         string[] listed =
-            [.. AnonymousApiRoutes, .. SignedInApiRoutes, .. OwnerOnlyApiRoutes, .. RentalUserApiRoutes, .. RentalAdministratorApiRoutes];
+            [.. AnonymousApiRoutes, .. SignedInApiRoutes, .. OwnerOnlyApiRoutes, .. RentalUserApiRoutes, .. RentalAdministratorApiRoutes, .. SuperAdminApiRoutes];
 
         Assert.Equal(listed.Length, listed.Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(Sorted(listed), Sorted(ApiRoutes(_ => true)));

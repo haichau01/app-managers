@@ -38,7 +38,15 @@ export const httpClient = {
   },
   /** Tải file (Excel của M19). Tên file lấy từ Content-Disposition máy chủ gửi. */
   getFile(path: string): Promise<DownloadedFile> {
-    return receiveFile(path)
+    return receiveFile(path, { method: 'GET' })
+  },
+  /** Tải file mà yêu cầu có nội dung riêng tư, ví dụ bản sao lưu (M26). Không đặt giờ chờ vì file có thể lớn. */
+  postForFile(path: string, body: unknown): Promise<DownloadedFile> {
+    return receiveFile(path, {
+      method: 'POST',
+      headers: buildHeaders(body),
+      body: JSON.stringify(body),
+    })
   },
 }
 
@@ -50,9 +58,9 @@ export interface DownloadedFile {
 // ASP.NET ghi: attachment; filename=BaoCaoQuy_2026-12-01_2026-12-01.xlsx; filename*=UTF-8''...
 const fileNamePattern = /filename=([^;]+)/
 
-async function receiveFile(path: string): Promise<DownloadedFile> {
+async function receiveFile(path: string, init: RequestInit): Promise<DownloadedFile> {
   assertApiPath(path)
-  const response = await fetchOrThrowNetworkError(path, { method: 'GET' })
+  const response = await fetchOrThrowNetworkError(path, init)
   if (response.status === unauthorizedStatus) {
     notifySessionExpired()
   }
@@ -62,7 +70,16 @@ async function receiveFile(path: string): Promise<DownloadedFile> {
   }
 
   const fileName = fileNamePattern.exec(response.headers.get('Content-Disposition') ?? '')?.[1]
-  return { blob: await response.blob(), fileName: fileName?.replaceAll('"', '') ?? 'bao-cao' }
+  return { blob: await readBlob(response), fileName: fileName?.replaceAll('"', '') ?? 'bao-cao' }
+}
+
+// Đứt giữa lúc nhận (mất mạng, máy chủ lỗi giữa chừng): không lưu file thiếu
+async function readBlob(response: Response): Promise<Blob> {
+  try {
+    return await response.blob()
+  } catch {
+    throw new ApiError(null, ClientErrorCode.networkUnavailable)
+  }
 }
 
 function assertApiPath(path: string): void {

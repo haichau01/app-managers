@@ -1,6 +1,7 @@
 using AppManagers.Host;
 using AppManagers.Host.Api;
 using AppManagers.Host.Auth;
+using AppManagers.Host.Backup;
 using AppManagers.Host.Commands;
 using AppManagers.Host.Database;
 using AppManagers.Host.Errors;
@@ -9,6 +10,7 @@ using AppManagers.Host.ReverseProxy;
 using AppManagers.Host.Records;
 using AppManagers.Host.Security;
 using AppManagers.Host.Settings;
+using AppManagers.Infrastructure.Backup;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Infrastructure.Security;
 using AppManagers.Shared.Abstractions;
@@ -66,6 +68,7 @@ if (args is [MigrateCommand.Name])
 var databaseConnectionString = isResetTestDataCommand ? OwnerConnectionString.Require(builder.Configuration) : appConnectionString;
 AddDatabase(builder.Services, databaseConnectionString);
 builder.Services.AddAppManagersSecurity();
+builder.Services.AddBackup();
 builder.Services.AddSharedUseCases();
 builder.Services.AddSessionAuthentication();
 builder.Services.AddAuthAttemptLimits();
@@ -117,6 +120,7 @@ app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapSettingsEndpoints();
 app.MapAuditLogEndpoints();
+app.MapBackupEndpoints();
 app.MapCarWashEndpoints();
 app.MapRentalEndpoints();
 

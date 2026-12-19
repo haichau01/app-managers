@@ -3,7 +3,7 @@ import { morePath } from '../shared/morePage'
 import { homePath } from '../shared/homePath'
 
 /** Giai đoạn có màn này (mục 13.1). Trang chưa làm hiện câu báo, để menu đúng mục 3.2 ngay từ đầu. */
-export type Phase = 1 | 2 | 3 | 4
+export type Phase = 1 | 2 | 3 | 4 | 5
 
 export interface AppPage {
   readonly path: string
@@ -19,6 +19,8 @@ export interface AppPage {
 const everyone: readonly UserRole[] = ['OWNER', 'CASHIER', 'SUPER_ADMIN']
 // Cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2)
 export const ownerOnly: readonly UserRole[] = ['OWNER', 'SUPER_ADMIN']
+// Bản sao lưu có dữ liệu của cả rửa xe và nhà trọ (mục 2.1, 4.11)
+const superAdminOnly: readonly UserRole[] = ['SUPER_ADMIN']
 
 export const appPages = {
   overview: { path: homePath, title: 'Tổng quan', allowedRoles: everyone, readyInPhase: 4 },
@@ -32,6 +34,13 @@ export const appPages = {
   inventory: { path: '/inventory', title: 'Tồn kho', allowedRoles: ownerOnly, readyInPhase: 3 },
   reports: { path: '/reports', title: 'Báo cáo', allowedRoles: ownerOnly, readyInPhase: 4 },
   settings: { path: '/settings', title: 'Cài đặt', allowedRoles: ownerOnly, readyInPhase: 1 },
+  // M26, làm ở giai đoạn 5 (tài liệu 1.45)
+  backup: {
+    path: '/backup',
+    title: 'Sao lưu dữ liệu',
+    allowedRoles: superAdminOnly,
+    readyInPhase: 5,
+  },
   changePassword: {
     path: '/account/password',
     title: 'Đổi mật khẩu',

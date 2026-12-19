@@ -11,6 +11,9 @@ public static class AuthorizationPolicies
     /// <summary>Phần riêng của chủ tiệm; cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2).</summary>
     public const string Owner = "Owner";
 
+    /// <summary>Chỉ cấp cao nhất: tải, nạp bản sao lưu (mục 2.1, 4.11).</summary>
+    public const string SuperAdmin = "SuperAdmin";
+
     /// <summary>
     /// Mọi API rửa xe: chỉ vai trò của tiệm và cấp cao nhất. Đặt một lần cho cả nhóm /api/car-wash, để vai trò của module khác
     /// (quản lý khu trọ) không gọi được API rửa xe.

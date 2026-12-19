@@ -28,6 +28,10 @@ const messageByCode: Readonly<Record<string, string>> = {
   CANNOT_CHANGE_SELF:
     'Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác hoặc quản trị làm',
   USER_NOT_FOUND: 'Không tìm thấy người dùng này',
+  // Sao lưu (M26)
+  INVALID_BACKUP_MODULES: 'Chọn phần cần tải: rửa xe, nhà trọ hoặc cả hai',
+  BACKUP_ALREADY_RUNNING: 'Đang có một lần tải bản sao lưu khác. Chờ xong rồi thử lại',
+  SHOP_NOT_INITIALIZED: 'Tiệm chưa được khởi tạo, chưa có dữ liệu để sao lưu',
   INVALID_DATE_RANGE: 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc',
   // Danh mục (M10): câu theo M10
   CATEGORY_NOT_FOUND: 'Không tìm thấy danh mục này. Có thể máy khác vừa xoá',

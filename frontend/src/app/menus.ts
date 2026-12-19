@@ -7,6 +7,8 @@ export interface MenuItem {
   readonly label: string
   /** Biểu tượng của mục ngoài rửa xe; bỏ trống thì lấy theo đường dẫn (NavIcon). */
   readonly icon?: ReactNode
+  /** Dòng nhỏ dưới tên mục, ví dụ nhắc tải bản sao lưu. */
+  readonly note?: string
 }
 
 /** Menu theo vai trò và thiết bị, đúng mục 3.2. Tạo đơn tách riêng vì là nút chính (mục 8.3). */

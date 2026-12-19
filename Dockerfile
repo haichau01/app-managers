@@ -31,6 +31,10 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
 # Asia/Ho_Chi_Minh. Không đổi múi giờ của container:
 # app lưu giờ UTC và tự chia ngày theo Asia/Ho_Chi_Minh.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+# gpg mã hoá bản sao lưu cấp cao nhất tải về (mục 16.5)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gpg \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=backend /app ./
 COPY --from=frontend /src/frontend/dist ./wwwroot

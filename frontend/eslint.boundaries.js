@@ -2,7 +2,7 @@
  * Chiều import giữa các phần của React:
  * - shared không dùng app hay features
  * - features không dùng app (app lắp features, không có chiều ngược)
- * - phần chung (auth, settings) không dùng car-wash, rental
+ * - phần chung (auth, settings, backup) không dùng car-wash, rental
  * - car-wash và rental tách rời, không dùng nhau
  * Luật so theo tên thư mục trong đường dẫn import, nên bắt được cả đường tương đối. Test ở eslint.boundaries.test.ts.
  */
@@ -43,7 +43,7 @@ export const importBoundaries = [
   { files: ['src/shared/**'], rules: restrictImports(appFolder, featuresFolder) },
   { files: ['src/features/**'], rules: restrictImports(appFolder) },
   {
-    files: ['src/features/auth/**', 'src/features/settings/**'],
+    files: ['src/features/auth/**', 'src/features/settings/**', 'src/features/backup/**'],
     rules: restrictImports(appFolder, carWashFolder, rentalFolder),
   },
   { files: ['src/features/car-wash/**'], rules: restrictImports(appFolder, rentalFolder) },

@@ -22,6 +22,9 @@ public interface IAuditLogQueries
 
     /// <summary>Có dòng nhật ký với việc này ghi sau lúc đã cho hay không.</summary>
     Task<bool> ExistsAfterAsync(string action, DateTimeOffset after, CancellationToken cancellationToken);
+
+    /// <summary>Lần gần nhất có người làm việc này; null khi chưa có lần nào.</summary>
+    Task<LatestAuditLog?> FindLatestAsync(string action, CancellationToken cancellationToken);
 }
 
 /// <summary>Một dòng nhật ký. Trước, sau là JSON đã ghi, không có mật khẩu.</summary>
@@ -36,6 +39,9 @@ public sealed record AuditLogEntry(
     long EntityId,
     string? OldValues,
     string? NewValues);
+
+/// <summary>Lần gần nhất của một việc: lúc nào, ai làm.</summary>
+public sealed record LatestAuditLog(DateTimeOffset CreatedAt, string? UserFullName);
 
 /// <summary>Lọc theo ngày giờ Việt Nam, người (T31) và chữ cần tìm.</summary>
 public sealed record AuditLogFilter(DateOnly? FromDate, DateOnly? ToDate, long? UserId, long? BeforeId, AuditLogSearch? Search = null);

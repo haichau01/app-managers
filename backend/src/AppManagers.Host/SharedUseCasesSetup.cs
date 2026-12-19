@@ -1,5 +1,6 @@
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Auth.Application;
+using AppManagers.Shared.Backup;
 using AppManagers.Shared.Records;
 using AppManagers.Shared.Settings.Application;
 
@@ -23,6 +24,8 @@ public static class SharedUseCasesSetup
         services.AddScoped<TestDataReset>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<AuditLogService>();
+        services.AddSingleton<BackupDownloadSlot>();
+        services.AddScoped<BackupDownloadService>();
         return services;
     }
 }

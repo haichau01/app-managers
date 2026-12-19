@@ -113,6 +113,8 @@ services:
       AllowedHosts: ${LAN_IP:?Đặt LAN_IP trong .env, là IP cố định của máy này}
       ReverseProxy__TrustedProxies__0: *caddy-address
       ConnectionStrings__App: *app-connection
+      # Ghi vào bản sao lưu tải về, để biết phải dùng image nào khi nạp lại (trường hợp 47)
+      App__Version: ${APP_VERSION}
     networks:
       - edge
       - data

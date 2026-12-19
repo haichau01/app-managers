@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, type RouteObject } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
+import { BackupPage } from '../features/backup/BackupPage'
 import { OverviewPage } from '../features/car-wash/overview/OverviewPage'
 import { cashbookRoutes } from '../features/car-wash/cashbook/cashbookRoutes'
 import { categoriesRoutes } from '../features/car-wash/catalog/categories/categoriesRoutes'
@@ -37,6 +38,7 @@ import { settingsSections } from './settings/settingsSections'
 // Màn đã làm; trang còn lại hiện câu báo giai đoạn sẽ có
 const builtPages = new Map<string, ReactNode>([
   [appPages.changePassword.path, <ChangePasswordPage />],
+  [appPages.backup.path, <BackupPage />],
   [appPages.overview.path, <OverviewPage />],
 ])
 

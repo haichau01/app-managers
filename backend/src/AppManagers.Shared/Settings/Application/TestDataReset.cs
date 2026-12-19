@@ -63,8 +63,8 @@ public sealed class TestDataReset(
             UnknownModuleCode,
             $"Ghi rõ phần cần xoá sau lệnh: {string.Join(" hoặc ", erasers.Select(eraser => eraser.ModuleName))}.");
 
-    private static BusinessRuleException ShopNotInitialized() =>
-        new(BusinessRuleKind.NotFound, ShopNotInitializedCode, "Chưa khởi tạo tiệm, không có dữ liệu thử để xoá.");
+    public static BusinessRuleException ShopNotInitialized() =>
+        new(BusinessRuleKind.NotFound, ShopNotInitializedCode, "Chưa khởi tạo tiệm, chưa có dữ liệu.");
 
     // Mục 4.7: mọi điện thoại đồng bộ hết và đăng xuất trước. Không còn phiên chưa chắc máy đã hết đơn chờ (phiên có thể
     // kết thúc mà người bán không tự đăng xuất); đơn bán thử gửi lên sau khi xoá thì vào Chờ xử lý (4.10 quy tắc 5)

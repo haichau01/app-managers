@@ -19,6 +19,7 @@ internal static class AuthSetup
             .AddPolicy(
                 AuthorizationPolicies.Owner,
                 policy => policy.RequireRole(AuthorizationPolicies.OwnerRole, AuthorizationPolicies.SuperAdminRole))
+            .AddPolicy(AuthorizationPolicies.SuperAdmin, policy => policy.RequireRole(AuthorizationPolicies.SuperAdminRole))
             .AddPolicy(
                 AuthorizationPolicies.CarWashUsers,
                 policy => policy.RequireRole(

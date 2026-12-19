@@ -7,6 +7,7 @@ import { roleLabels } from '../features/settings/users/userLabels'
 import type { MenuItem } from './menus'
 import { appPages } from './pages'
 import { useDropdown } from '../shared/useDropdown'
+import { useBackupMenuItem } from './useBackupMenuItem'
 import './AccountMenu.css'
 
 /**
@@ -17,6 +18,7 @@ import './AccountMenu.css'
  */
 export function AccountMenu({ settings, subtitle }: { settings?: MenuItem; subtitle?: string }) {
   const { user } = useSession()
+  const backupItem = useBackupMenuItem()
   const { close, containerProps, toggleProps, panelProps } = useDropdown()
 
   return (
@@ -52,6 +54,14 @@ export function AccountMenu({ settings, subtitle }: { settings?: MenuItem; subti
           {settings && (
             <AccountMenuLink path={settings.path} label={settings.label} onClose={close} />
           )}
+          {backupItem && (
+            <AccountMenuLink
+              path={backupItem.path}
+              label={backupItem.label}
+              note={backupItem.note}
+              onClose={close}
+            />
+          )}
           <AccountMenuLink
             path={appPages.changePassword.path}
             label={appPages.changePassword.title}
@@ -69,15 +79,20 @@ export function AccountMenu({ settings, subtitle }: { settings?: MenuItem; subti
 function AccountMenuLink({
   path,
   label,
+  note,
   onClose,
 }: {
   path: string
   label: string
+  note?: string
   onClose: () => void
 }) {
   return (
     <Link className="account-menu-item" to={path} onClick={onClose}>
-      {label}
+      <span>
+        {label}
+        {note && <span className="account-menu-note">{note}</span>}
+      </span>
     </Link>
   )
 }

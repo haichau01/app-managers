@@ -42,7 +42,10 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
           <li key={item.path}>
             <Link className="menu-list-item" to={item.path}>
               <span className="menu-list-icon">{item.icon ?? <NavIcon path={item.path} />}</span>
-              <span className="menu-list-label">{item.label}</span>
+              <span className="menu-list-label">
+                {item.label}
+                {item.note && <span className="menu-list-note">{item.note}</span>}
+              </span>
             </Link>
           </li>
         ))}

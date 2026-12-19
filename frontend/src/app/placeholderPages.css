@@ -46,6 +46,12 @@
   min-width: 0;
 }
 
+.menu-list-note {
+  display: block;
+  color: var(--color-warning-text);
+  font-size: var(--font-size-note);
+}
+
 /* Dấu › chỉ để trang trí: chữ thay thế trống nên không vào tên đọc màn hình */
 .menu-list-item::after {
   content: '›' / '';

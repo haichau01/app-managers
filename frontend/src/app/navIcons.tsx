@@ -136,6 +136,16 @@ function PasswordIcon() {
   )
 }
 
+function BackupIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M12 3v12" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M4 21h16" />
+    </StrokeIcon>
+  )
+}
+
 /** Phòng: cánh cửa có tay nắm. */
 export function RoomsIcon() {
   return (
@@ -192,6 +202,7 @@ const iconsByPath: Readonly<Record<string, () => ReactNode>> = {
   [appPages.inventory.path]: InventoryIcon,
   [appPages.reports.path]: ReportsIcon,
   [appPages.settings.path]: SettingsIcon,
+  [appPages.backup.path]: BackupIcon,
   [appPages.changePassword.path]: PasswordIcon,
   [menuPages.more.path]: MoreIcon,
   [menuPages.account.path]: AccountIcon,

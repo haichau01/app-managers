@@ -16,7 +16,7 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
         int take,
         CancellationToken cancellationToken)
     {
-        var logs = OnlyCarWashAndShopAccounts(dbContext.Set<AuditLog>().AsNoTracking());
+        var logs = ShopAuditLogs.Of(dbContext);
         if (fromInclusive is { } from)
         {
             logs = logs.Where(log => log.CreatedAt >= from);
@@ -76,22 +76,23 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
             .ToList();
     }
 
-    // Chủ tiệm không được đọc nhật ký của phòng trọ. Việc của cấp cao nhất ở rửa xe vẫn hiện
-    private IQueryable<AuditLog> OnlyCarWashAndShopAccounts(IQueryable<AuditLog> logs)
-    {
-        var propertyManagerIds = dbContext.Set<User>()
-            .Where(user => user.Role == UserRole.PropertyManager)
-            .Select(user => user.Id);
-        var accountsOutsideShopIds = dbContext.Set<User>()
-            .Where(user => user.Role == UserRole.PropertyManager || user.Role == UserRole.SuperAdmin)
-            .Select(user => user.Id);
-
-        return logs
-            .Where(log => log.UserId == null || !propertyManagerIds.Contains(log.UserId.Value))
-            .Where(log => log.EntityType != UserAudit.UsersTable || !accountsOutsideShopIds.Contains(log.EntityId));
-    }
-
     // Lọc theo created_at trước để dùng chỉ mục; người gọi chỉ hỏi trong vài ngày gần đây
     public Task<bool> ExistsAfterAsync(string action, DateTimeOffset after, CancellationToken cancellationToken) =>
         dbContext.Set<AuditLog>().AnyAsync(log => log.CreatedAt > after && log.Action == action, cancellationToken);
+
+    public async Task<LatestAuditLog?> FindLatestAsync(string action, CancellationToken cancellationToken)
+    {
+        var latest = await (
+            from log in dbContext.Set<AuditLog>().AsNoTracking()
+            where log.Action == action
+            join user in dbContext.Set<User>() on log.UserId equals user.Id into users
+            from user in users.DefaultIfEmpty()
+            orderby log.Id descending
+            select new { log.CreatedAt, LastName = user == null ? null : user.LastName, FirstName = user == null ? null : user.FirstName })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return latest is null
+            ? null
+            : new LatestAuditLog(latest.CreatedAt, latest.FirstName is null ? null : User.ComposeFullName(latest.LastName, latest.FirstName));
+    }
 }

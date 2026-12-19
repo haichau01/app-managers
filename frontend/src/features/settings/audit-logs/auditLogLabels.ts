@@ -28,6 +28,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   DELETE_PRODUCT: 'Xoá hàng hoá',
   RESET_TEST_DATA: 'Xoá dữ liệu thử',
   RESET_RENTAL_TEST_DATA: 'Xoá dữ liệu thử phòng trọ',
+  DOWNLOAD_CAR_WASH_BACKUP: 'Tải bản sao lưu rửa xe',
+  DOWNLOAD_RENTAL_BACKUP: 'Tải bản sao lưu nhà trọ',
   CREATE_FUND: 'Thêm tài khoản nhận tiền',
   UPDATE_FUND: 'Sửa tài khoản, quỹ',
   CREATE_PAYMENT_METHOD: 'Thêm hình thức thanh toán',

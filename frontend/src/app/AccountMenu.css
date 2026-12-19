@@ -109,6 +109,13 @@
   font-size: var(--font-size-body);
 }
 
+/* Câu nhắc dưới tên mục, ví dụ lâu chưa tải bản sao lưu */
+.account-menu-note {
+  display: block;
+  color: var(--color-warning-text);
+  font-size: var(--font-size-note);
+}
+
 /* Vai trò dạng nhãn nhỏ */
 .account-menu-role {
   align-self: flex-start;

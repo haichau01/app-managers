@@ -20,6 +20,27 @@ public sealed class PasswordService(
         // Kiểm tra độ dài trước khi băm: sau khi băm không biết mật khẩu dài bao nhiêu
         User.EnsurePasswordAllowed(newPassword);
 
+        await WithCurrentPasswordAsync(
+            userId,
+            currentPassword,
+            async (user, transactionToken) =>
+            {
+                user.ReplacePasswordHash(passwordHasher.Hash(newPassword), timeProvider.GetUtcNow());
+                await EndSessionsAndLogAsync(user.Id, UserAudit.ChangePasswordAction, transactionToken);
+            },
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Hỏi lại mật khẩu trước việc quan trọng, ví dụ tải bản sao lưu (M26). Nhập sai tính vào 5 lần sai như đổi mật khẩu (T22).
+    /// </summary>
+    public Task ConfirmOwnPasswordAsync(long userId, string currentPassword, CancellationToken cancellationToken) =>
+        WithCurrentPasswordAsync(userId, currentPassword, (_, _) => Task.CompletedTask, cancellationToken);
+
+    /// <param name="onCorrect">Việc làm khi mật khẩu đúng, trong cùng transaction.</param>
+    private async Task WithCurrentPasswordAsync(
+        long userId, string currentPassword, Func<User, CancellationToken, Task> onCorrect, CancellationToken cancellationToken)
+    {
         // Không mật khẩu nào dài hơn mức tối đa, nên khỏi tốn công băm chuỗi quá dài
         if (currentPassword.Length > User.MaxPasswordLength)
         {
@@ -28,21 +49,22 @@ public sealed class PasswordService(
 
         // Lần sai phải được lưu rồi mới báo lỗi (T22), nên transaction trả kết quả thay vì ném lỗi bên trong
         var outcome = await unitOfWork.RunInTransactionAsync(
-            transactionToken => AttemptChangeAsync(userId, currentPassword, newPassword, transactionToken),
+            transactionToken => AttemptAsync(userId, currentPassword, onCorrect, transactionToken),
             cancellationToken);
 
         switch (outcome)
         {
-            case ChangeOutcome.Changed:
+            case CurrentPasswordOutcome.Correct:
                 return;
-            case ChangeOutcome.TemporarilyLocked:
+            case CurrentPasswordOutcome.TemporarilyLocked:
                 throw LoginService.TemporarilyLockedError();
             default:
                 throw CurrentPasswordWrong();
         }
     }
 
-    private async Task<ChangeOutcome> AttemptChangeAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    private async Task<CurrentPasswordOutcome> AttemptAsync(
+        long userId, string currentPassword, Func<User, CancellationToken, Task> onCorrect, CancellationToken cancellationToken)
     {
         var user = await users.FindByIdForUpdateAsync(userId, cancellationToken)
             ?? throw new InvalidOperationException("Người đăng nhập không còn trong cơ sở dữ liệu.");
@@ -52,21 +74,20 @@ public sealed class PasswordService(
         // và tính lần sai vào 5 lần sai như đăng nhập; đang khoá tạm thì không thử
         if (user.IsTemporarilyLocked(now))
         {
-            return ChangeOutcome.TemporarilyLocked;
+            return CurrentPasswordOutcome.TemporarilyLocked;
         }
 
         // Chỉ băm mật khẩu mới khi mật khẩu cũ đúng, để mỗi lần thử sai không tốn công băm hai lần
         if (passwordHasher.Verify(user.PasswordHash, currentPassword) == PasswordCheck.Wrong)
         {
             var isNowLocked = UserAudit.RecordFailedLogin(auditLogger, user, now);
-            return isNowLocked ? ChangeOutcome.TemporarilyLocked : ChangeOutcome.CurrentPasswordWrong;
+            return isNowLocked ? CurrentPasswordOutcome.TemporarilyLocked : CurrentPasswordOutcome.Wrong;
         }
 
         // Nhập đúng mật khẩu thì chuỗi sai liên tiếp kết thúc, như khi đăng nhập đúng
         user.RecordSuccessfulLogin(now);
-        user.ReplacePasswordHash(passwordHasher.Hash(newPassword), now);
-        await EndSessionsAndLogAsync(user.Id, UserAudit.ChangePasswordAction, cancellationToken);
-        return ChangeOutcome.Changed;
+        await onCorrect(user, cancellationToken);
+        return CurrentPasswordOutcome.Correct;
     }
 
     /// <summary>Lệnh reset-password trên máy chủ, sau khi admin đã xác minh đúng người (mục 16.6).</summary>
@@ -125,10 +146,10 @@ public sealed class PasswordService(
         auditLogger.Log(auditAction, UserAudit.UsersTable, userId, null, null);
     }
 
-    private enum ChangeOutcome
+    private enum CurrentPasswordOutcome
     {
-        Changed,
-        CurrentPasswordWrong,
+        Correct,
+        Wrong,
         TemporarilyLocked,
     }
 }

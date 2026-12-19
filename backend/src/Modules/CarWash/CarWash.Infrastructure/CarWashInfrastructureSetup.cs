@@ -57,6 +57,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<IReportQueries, ReportQueries>();
         services.AddScoped<ICarWashRowLocks, CarWashRowLocks>();
         services.AddScoped<ITestDataEraser, CarWashTestDataEraser>();
+        services.AddSingleton(CarWashBackup.Data);
         return services;
     }
 }
