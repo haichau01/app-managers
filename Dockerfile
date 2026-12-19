@@ -3,8 +3,11 @@
 #   docker build -t app-managers .
 # Thẻ image chỉ ghim bản chính (10.0, 22) để build lại là nhận bản vá bảo mật.
 
+# Hai bước build chạy bằng CPU của máy build: kết quả dùng chung cho x86-64 và ARM,
+# còn SDK .NET không chạy ổn định khi giả lập CPU khác.
+
 # 1. Build React
-FROM node:22-alpine AS frontend
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 # Không chạy script cài đặt của gói: gói bị chèn mã độc không chạy được lúc build
@@ -13,7 +16,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # 2. Build backend
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
 WORKDIR /src
 # .editorconfig chứa cấu hình analyzer (mức lỗi, code sinh của migration): thiếu thì build trong image khác build trên máy
 COPY global.json nuget.config .editorconfig ./
