@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, matchPath, useLocation } from 'react-router'
 import type { MenuItem } from './menus'
+import { homePath } from '../shared/homePath'
 import { useDropdown } from '../shared/useDropdown'
 
 interface MenuDropdownProps {
@@ -17,7 +18,10 @@ export function MenuDropdown({ label, accessibleName, items, className }: MenuDr
   const { close, containerProps, toggleProps, panelProps } = useDropdown()
   const { pathname } = useLocation()
   // Đang ở một trang trong danh sách thì nút sáng như mục menu đang mở
-  const currentItem = items.find((item) => matchPath({ path: item.path, end: false }, pathname))
+  const currentItem = items.find((item) =>
+    // Trang chủ "/" là đầu của mọi đường dẫn nên chỉ so đúng chính nó
+    matchPath({ path: item.path, end: item.path === homePath }, pathname),
+  )
 
   return (
     <div className={`menu-dropdown ${className ?? ''}`} {...containerProps}>

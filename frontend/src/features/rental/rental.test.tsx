@@ -198,6 +198,20 @@ describe('nút chuyển giữa rửa xe và phòng trọ (17.7)', () => {
     expect(screen.getAllByRole('link', { name: 'Phòng trọ' })).toHaveLength(2)
   })
 
+  it('ở phòng trọ cùng kiểu nút, dẫn về rửa xe', async () => {
+    fakeApi({ 'GET /api/rental/access': () => jsonResponse(200, managerAccess) })
+
+    renderApp('OWNER', '/rental/more')
+
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    fireEvent.click(
+      within(menu).getByRole('button', { name: 'Đang ở phần Phòng trọ. Đổi sang Rửa xe' }),
+    )
+    expect(within(menu).getByRole('link', { name: 'Rửa xe' })).toHaveAttribute('href', '/')
+    // Chờ quyền phòng trọ tải xong để không cập nhật sau khi test kết thúc
+    expect(await within(menu).findByRole('link', { name: 'Báo cáo' })).toBeInTheDocument()
+  })
+
   it('chủ tiệm chưa được giao khu thì không thấy', async () => {
     const access = vi.fn(() => jsonResponse(200, { isSuperAdmin: false, properties: [] }))
     fakeApi({ 'GET /api/rental/access': access })

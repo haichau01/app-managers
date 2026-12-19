@@ -6,6 +6,7 @@ import { SyncStatus } from '../features/car-wash/offline-sync/SyncStatus'
 import { PageHeaderStatusContext } from '../shared/PageHeaderStatus'
 import { AccountMenu } from './AccountMenu'
 import { MenuDropdown } from './MenuDropdown'
+import { ModuleSwitch } from './ModuleSwitch'
 import { bottomMenus, topMenus, topMoreMenus, type MenuItem, type RoleMenu } from './menus'
 import { appPages, menuPages } from './pages'
 import { useRentalMenuItem } from './useRentalMenuItem'
@@ -30,18 +31,9 @@ export function AppLayout({ role }: { role: CarWashRole }) {
         <nav className="top-menu" aria-label="Menu ngang">
           <div className="top-menu-bar">
             {rentalItem && (
-              <MenuDropdown
-                className="module-switch"
-                label={
-                  <>
-                    <span className="module-switch-icon" aria-hidden="true">
-                      <CarWashIcon />
-                    </span>
-                    <span className="module-switch-label">Rửa xe</span>
-                  </>
-                }
-                accessibleName={`Đang ở phần Rửa xe. Đổi sang ${rentalItem.label}`}
-                items={[rentalItem]}
+              <ModuleSwitch
+                current={{ label: 'Rửa xe', icon: <CarWashIcon /> }}
+                other={rentalItem}
               />
             )}
             <ul className="top-menu-links">

@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { useSession } from '../features/auth/session'
 import { canManageCarWash } from '../features/auth/userRole'
 import { PropertyPicker } from '../features/rental/properties/PropertyPicker'
@@ -11,7 +11,8 @@ import { homePath } from '../shared/homePath'
 import { OfflineBanner } from '../shared/network/OfflineBanner'
 import { AccountMenu } from './AccountMenu'
 import type { MenuItem } from './menus'
-import { CarWashIcon, CashbookIcon, NavIcon, RoomsIcon } from './navIcons'
+import { CarWashIcon, CashbookIcon, NavIcon, RentalIcon, RoomsIcon } from './navIcons'
+import { ModuleSwitch } from './ModuleSwitch'
 import { appPages, menuPages } from './pages'
 import { MenuListPage } from './placeholderPages'
 import './AppLayout.css'
@@ -41,7 +42,12 @@ export function RentalLayout() {
       <OfflineBanner />
       <nav className="top-menu" aria-label="Menu ngang">
         <div className="top-menu-bar">
-          {canManageCarWash(user.role) && <ModuleSegments />}
+          {canManageCarWash(user.role) && (
+            <ModuleSwitch
+              current={{ label: 'Phòng trọ', icon: <RentalIcon /> }}
+              other={carWashItem}
+            />
+          )}
           <OpenProperty />
           <RentalMenuLinks items={desktopItems} />
           <AccountMenu settings={adminItem} subtitle={roleLabels[user.role]} />
@@ -54,16 +60,6 @@ export function RentalLayout() {
       <nav className="bottom-menu" aria-label="Menu dưới">
         <RentalMenuLinks items={[...propertyItems, moreItem]} />
       </nav>
-    </div>
-  )
-}
-
-/** Chuyển giữa hai phần của app ở góc trái menu ngang (17.7). */
-function ModuleSegments() {
-  return (
-    <div className="module-segments">
-      <Link to={carWashItem.path}>{carWashItem.label}</Link>
-      <span aria-current="true">Phòng trọ</span>
     </div>
   )
 }

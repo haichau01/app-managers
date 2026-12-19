@@ -211,10 +211,6 @@ html {
     overflow: visible;
   }
 
-  .module-switch + .top-menu-links {
-    margin-left: 0.25rem;
-  }
-
   /* Nút chính đứng riêng ở bên phải, có dấu + như menu dưới (8.3) */
   .top-menu .menu-create-order {
     flex-shrink: 0;
@@ -297,7 +293,7 @@ html {
     color: var(--color-primary);
   }
 
-  /* Chuyển phần (17.7): ô tô trên nền xanh, chữ đậm; vạch ngăn với các mục của phần đang mở */
+  /* Chuyển phần (17.7): biểu tượng trên nền xanh, chữ đậm; vạch ngăn với các mục của phần đang mở */
   .module-switch {
     padding-right: 0.75rem;
     border-right: 1px solid var(--color-border);
@@ -326,34 +322,7 @@ html {
     height: 1.125rem;
   }
 
-  /* Phòng trọ (17.7): góc trái là nút chuyển phần và khu đang mở, trước các mục */
-  .module-segments {
-    display: flex;
-    flex-shrink: 0;
-    padding: 2px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-page);
-  }
-
-  .module-segments > * {
-    display: flex;
-    align-items: center;
-    min-height: var(--touch-target);
-    padding: 0 0.625rem;
-    border-radius: calc(var(--radius) - 2px);
-    color: var(--color-text-muted);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .module-segments > [aria-current] {
-    background: var(--color-card);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
-    color: var(--color-primary);
-  }
-
+  /* Phòng trọ (17.7): khu đang mở, sau nút chuyển phần */
   .open-property {
     display: flex;
     flex-shrink: 0;
@@ -378,12 +347,12 @@ html {
     flex: 0 1 9rem;
   }
 
-  .top-menu-bar:has(.module-segments, .open-property, .property-picker) ul {
+  .top-menu-bar:has(.module-switch, .open-property, .property-picker) ul {
     margin-left: 0.25rem;
   }
 
   /* Cấp cao nhất có thêm nút chuyển phần và ô đổi khu: thu lề để bảy mục vẫn vừa màn 1.200 px */
-  .top-menu-bar:has(.module-segments) .menu-link {
+  .top-menu-bar:has(.module-switch):has(.open-property, .property-picker) ul .menu-link {
     padding: 0 0.5rem;
   }
 
