@@ -24,6 +24,7 @@ import type { SalesCatalog, SalesProduct } from '../salesApi'
 import { cartPath, newOrderPath, returnToParam } from '../salesPaths'
 import { CartPanel } from './CartPanel'
 import { DeviceSaveWarning } from './DeviceSaveWarning'
+import { orderTitleOf } from './orderTitle'
 import { useSalesCatalog } from './salesQueries'
 import { useDraftOrder } from './useDraftOrder'
 import { useLineEditing } from './useLineEditing'
@@ -77,7 +78,7 @@ function NewOrder({ draft, catalog }: { draft: DraftOrder; catalog: SalesCatalog
       <div className="new-order-picker">
         <DeviceSaveWarning />
         <NewOrderHeader
-          title={draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Tạo đơn hàng'}
+          title={draft.saved ? orderTitleOf(draft) : 'Tạo đơn hàng'}
           onClose={() => {
             setIsClosing(true)
           }}
@@ -105,7 +106,12 @@ function NewOrder({ draft, catalog }: { draft: DraftOrder; catalog: SalesCatalog
         <CartBar draft={draft} />
       </div>
       <aside className="new-order-cart">
-        <CartPanel draft={draft} onEditLine={lineEditing.openLine} showAddMore={false} />
+        <CartPanel
+          draft={draft}
+          onEditLine={lineEditing.openLine}
+          showAddMore={false}
+          title={orderTitleOf(draft)}
+        />
       </aside>
       {lineEditing.sheets}
     </div>

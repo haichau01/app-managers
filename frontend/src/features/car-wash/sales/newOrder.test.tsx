@@ -36,7 +36,7 @@ describe('tạo đơn hàng', () => {
 
     // getByRole báo lỗi nếu có hơn một dòng
     expect(within(cart()).getByRole('listitem')).toHaveTextContent('Số lượng 2')
-    expect(within(cart()).getByText('KHÁCH PHẢI TRẢ').nextSibling).toHaveTextContent('100.000đ')
+    expect(within(cart()).getByText('Khách phải trả').nextSibling).toHaveTextContent('100.000đ')
   })
 
   it('màn rộng mở trang giỏ hàng thì về M03, nơi giỏ hàng là cột phải', async () => {

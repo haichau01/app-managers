@@ -12,14 +12,40 @@ import { useDraftOrder } from './useDraftOrder'
 
 /** Khách và biển số ở đầu M04: không bắt buộc; để trống tên thì hiện "Khách lẻ" (F13). */
 export function ContactSummary({ draft, onEdit }: { draft: DraftOrder; onEdit: () => void }) {
-  const parts = [draft.customerName.trim() || 'Khách lẻ', draft.licensePlate, draft.customerPhone]
+  const customerName = draft.customerName.trim() || 'Khách lẻ'
+  const plate = draft.licensePlate.trim()
+  const details = [plate === '' ? '' : customerName, draft.customerPhone].filter(
+    (part) => part.trim() !== '',
+  )
+  // Cả thẻ là một nút: biển số (hoặc tên khách) đậm, khách và số điện thoại dưới, chữ Sửa bên phải (P04)
   return (
-    <div className="cart-contact">
-      <span>{parts.filter((part) => part.trim() !== '').join(' · ')}</span>
-      <button type="button" className="button cart-edit-button" onClick={onEdit}>
-        Sửa
-      </button>
-    </div>
+    <button type="button" className="cart-contact" onClick={onEdit}>
+      <span className="cart-contact-icon" aria-hidden="true">
+        <PersonIcon />
+      </span>
+      <span className="cart-contact-text">
+        <span className="cart-contact-main">{plate === '' ? customerName : plate}</span>
+        {details.length > 0 && <span className="note">{details.join(' · ')}</span>}
+      </span>
+      <span className="cart-contact-edit">Sửa</span>
+    </button>
+  )
+}
+
+function PersonIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
   )
 }
 

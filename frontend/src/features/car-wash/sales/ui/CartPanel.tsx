@@ -28,10 +28,12 @@ interface CartPanelProps {
   onEditLine: (line: DraftOrderLine) => void
   /** Trang giỏ hàng riêng (điện thoại) có nút Thêm hàng về M03; cột phải của M03 (máy tính) thì không cần. */
   showAddMore: boolean
+  /** Tên đơn ở đầu khung; trang giỏ hàng riêng đã có tên ở thanh đầu trang nên bỏ trống. */
+  title?: string
 }
 
 /** M04: kiểm tra đơn trước khi lưu hoặc thu tiền. Tiền xem trước theo 6.1; máy chủ tính lại. */
-export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
+export function CartPanel({ draft, onEditLine, showAddMore, title }: CartPanelProps) {
   const { dispatch } = useDraftOrder()
   const [isEditingContact, setIsEditingContact] = useState(false)
   const [isEditingDiscount, setIsEditingDiscount] = useState(false)
@@ -44,10 +46,12 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
 
   return (
     <section className="cart" aria-label="Giỏ hàng">
-      <div className="cart-header">
-        <h2 className="cart-title">{draft.saved ? `Đơn ${draft.saved.orderCode}` : 'Đơn mới'}</h2>
-        {draft.saved && <CancelDraftButton orderId={draft.saved.orderId} />}
-      </div>
+      {(title !== undefined || draft.saved) && (
+        <div className="cart-header">
+          {title !== undefined && <h2 className="cart-title">{title}</h2>}
+          {draft.saved && <CancelDraftButton orderId={draft.saved.orderId} />}
+        </div>
+      )}
       <SavedOrderOfflineWarning draft={draft} />
       {isEditingContact ? (
         <ContactEditor
@@ -64,6 +68,7 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
           }}
         />
       )}
+      {hasLines && <h3 className="cart-section-title">Hàng hoá ({draft.lines.length})</h3>}
       {hasLines ? (
         <ul className="cart-lines" aria-label="Các dòng hàng">
           {draft.lines.map((line, index) => (
@@ -84,73 +89,83 @@ export function CartPanel({ draft, onEditLine, showAddMore }: CartPanelProps) {
         <p className="screen-state">Chưa chọn hàng hoá/dịch vụ</p>
       )}
       {showAddMore && (
-        <Link className="button full-width" to={newOrderPath}>
+        <Link className="button full-width button-dashed" to={newOrderPath}>
           + Thêm hàng
         </Link>
       )}
-      <dl className="cart-totals">
-        <div>
-          <dt>Tổng thành tiền</dt>
-          <dd className="amount">
-            {pricing.ok ? formatMoney(pricing.price.totalLineAmount) : '–'}
-          </dd>
-        </div>
-        <div>
-          <dt>
-            Giảm giá cả đơn {orderDiscountLabel(draft.orderDiscount)}{' '}
-            <button
-              type="button"
-              className="button cart-edit-button"
-              disabled={!hasLines}
-              onClick={() => {
-                setIsEditingDiscount(true)
-              }}
+      <div className="cart-footer">
+        <dl className="cart-totals">
+          <div>
+            <dt>Tổng thành tiền</dt>
+            <dd className="amount">
+              {pricing.ok ? formatMoney(pricing.price.totalLineAmount) : '–'}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <button
+                type="button"
+                className="link-button"
+                disabled={!hasLines}
+                onClick={() => {
+                  setIsEditingDiscount(true)
+                }}
+              >
+                Giảm giá cả đơn {orderDiscountLabel(draft.orderDiscount)}
+                <span className="link-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            </dt>
+            <dd
+              className={
+                pricing.ok && pricing.price.orderDiscountAmount > 0n
+                  ? 'amount cart-discount-amount'
+                  : 'amount'
+              }
             >
-              Sửa
-            </button>
-          </dt>
-          <dd className="amount">
-            {pricing.ok ? formatMoney(pricing.price.orderDiscountAmount) : '–'}
-          </dd>
-        </div>
-        <div className="cart-amount-due">
-          <dt>KHÁCH PHẢI TRẢ</dt>
-          <dd className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</dd>
-        </div>
-      </dl>
-      {!pricing.ok && hasLines && (
-        <p className="form-error" role="alert">
-          {errorMessageForCode(pricing.error)}
-        </p>
-      )}
-      <SaveDraftError
-        error={saveDraft.error}
-        draft={draft}
-        onReloaded={() => {
-          saveDraft.reset()
-        }}
-      />
-      <div className="cart-actions sticky-action">
-        {/* Lưu tạm cần máy chủ: mất mạng thì mờ (M04) */}
-        <button
-          type="button"
-          className="button"
-          disabled={!canPay || !isOnline || saveDraft.isPending}
-          onClick={() => {
-            saveDraft.mutate()
-          }}
-        >
-          {saveDraft.isPending ? 'Đang lưu...' : 'Lưu tạm'}
-        </button>
-        {canPay ? (
-          <Link className="button-primary" to={checkoutPath}>
-            Thanh toán
-          </Link>
-        ) : (
-          <button type="button" className="button-primary" disabled>
-            Thanh toán
-          </button>
+              {pricing.ok ? discountText(pricing.price.orderDiscountAmount) : '–'}
+            </dd>
+          </div>
+          <div className="cart-amount-due">
+            <dt>Khách phải trả</dt>
+            <dd className="amount">{pricing.ok ? formatMoney(pricing.price.amountDue) : '–'}</dd>
+          </div>
+        </dl>
+        {!pricing.ok && hasLines && (
+          <p className="form-error" role="alert">
+            {errorMessageForCode(pricing.error)}
+          </p>
         )}
+        <SaveDraftError
+          error={saveDraft.error}
+          draft={draft}
+          onReloaded={() => {
+            saveDraft.reset()
+          }}
+        />
+        <div className="cart-actions">
+          {/* Lưu tạm cần máy chủ: mất mạng thì mờ (M04) */}
+          <button
+            type="button"
+            className="button"
+            disabled={!canPay || !isOnline || saveDraft.isPending}
+            onClick={() => {
+              saveDraft.mutate()
+            }}
+          >
+            {saveDraft.isPending ? 'Đang lưu...' : 'Lưu tạm'}
+          </button>
+          {canPay ? (
+            <Link className="button-primary" to={checkoutPath}>
+              Thanh toán
+            </Link>
+          ) : (
+            <button type="button" className="button-primary" disabled>
+              Thanh toán
+            </button>
+          )}
+        </div>
       </div>
       {isEditingDiscount && (
         <OrderDiscountSheet
@@ -175,64 +190,74 @@ interface CartLineProps {
   onQuantityChange: (quantity: string) => void
 }
 
-/** Mỗi dòng: tên, ghi chú, đơn giá, ô giảm giá luôn hiện, −/+ số lượng, thành tiền (M04). */
+/** Mỗi dòng: tên và thành tiền; −/+ số lượng, đơn giá, ô giảm giá luôn hiện (M04). Bấm tên hoặc ô giảm mở M05. */
 function CartLine({ line, lineAmount, onEdit, onQuantityChange }: CartLineProps) {
   const decreased = stepQuantity(line.quantity, -1)
   const increased = stepQuantity(line.quantity, 1)
   return (
     <li className="cart-line">
-      <button type="button" className="cart-line-name" onClick={onEdit}>
-        {line.productName}
-      </button>
+      <span className="cart-line-top">
+        <button type="button" className="cart-line-name" onClick={onEdit}>
+          {line.productName}
+        </button>
+        <span className="amount cart-line-amount">
+          {lineAmount === null ? '–' : formatMoney(lineAmount)}
+        </span>
+      </span>
       {line.note && <span className="note cart-line-note">{line.note}</span>}
       {needsWholeQuantity(line) && (
         <span className="form-error cart-line-error">
           Hàng hoá này chỉ bán số lượng nguyên. Bấm tên hàng để sửa.
         </span>
       )}
-      <span className="cart-line-price">
-        {formatMoney(line.unitPrice)}{' '}
-        <button type="button" className="discount-chip" onClick={onEdit}>
-          Giảm: {lineDiscountLabel(line.discount)}
-        </button>
-      </span>
-      <span className="cart-line-quantity">
-        <button
-          type="button"
-          className="button"
-          aria-label={`Bớt 1 ${line.productName}`}
-          disabled={decreased === null}
-          onClick={() => {
-            if (decreased !== null) {
-              onQuantityChange(decreased)
-            }
-          }}
-        >
-          −
-        </button>
-        <span>
-          <span className="visually-hidden">Số lượng </span>
-          {formatDecimal(line.quantity)}
+      <span className="cart-line-controls">
+        <span className="cart-line-quantity">
+          <button
+            type="button"
+            className="button quantity-step"
+            aria-label={`Bớt 1 ${line.productName}`}
+            disabled={decreased === null}
+            onClick={() => {
+              if (decreased !== null) {
+                onQuantityChange(decreased)
+              }
+            }}
+          >
+            −
+          </button>
+          <span>
+            <span className="visually-hidden">Số lượng </span>
+            {formatDecimal(line.quantity)}
+          </span>
+          <button
+            type="button"
+            className="button quantity-step"
+            aria-label={`Thêm 1 ${line.productName}`}
+            disabled={increased === null}
+            onClick={() => {
+              if (increased !== null) {
+                onQuantityChange(increased)
+              }
+            }}
+          >
+            +
+          </button>
         </span>
-        <button
-          type="button"
-          className="button"
-          aria-label={`Thêm 1 ${line.productName}`}
-          disabled={increased === null}
-          onClick={() => {
-            if (increased !== null) {
-              onQuantityChange(increased)
-            }
-          }}
-        >
-          +
+        <span className="cart-line-price">
+          <span className="visually-hidden">Đơn giá </span>
+          {formatMoney(line.unitPrice)}
+        </span>
+        <button type="button" className="discount-chip" onClick={onEdit}>
+          Giảm <strong>{lineDiscountLabel(line.discount)}</strong>
         </button>
-      </span>
-      <span className="amount cart-line-amount">
-        {lineAmount === null ? '–' : formatMoney(lineAmount)}
       </span>
     </li>
   )
+}
+
+/** Số giảm cả đơn ghi dấu trừ: "−75.000đ"; không giảm thì "0đ". */
+function discountText(amount: bigint): string {
+  return amount === 0n ? formatMoney(amount) : `−${formatMoney(amount)}`
 }
 
 /** Lỗi Lưu tạm, kèm cách làm tiếp: tải lại đơn khi máy khác vừa sửa, tải lại hàng hoá khi giá vừa đổi (M04). */

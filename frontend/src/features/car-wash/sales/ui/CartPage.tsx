@@ -1,7 +1,8 @@
 import { Navigate } from 'react-router'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { CartPanel } from './CartPanel'
 import { DeviceSaveWarning } from './DeviceSaveWarning'
+import { orderTitleOf } from './orderTitle'
 import { useDraftOrder } from './useDraftOrder'
 import { useLineEditing } from './useLineEditing'
 import './sales.css'
@@ -23,7 +24,7 @@ export function CartPage() {
   }
   return (
     <div className="cart-page">
-      <BreadcrumbHeading to=".." parentLabel="Thêm hàng" title="Giỏ hàng" />
+      <PageHeader title={orderTitleOf(draft)} back={{ to: '..', label: 'Chọn thêm hàng' }} />
       <DeviceSaveWarning />
       <CartPanel draft={draft} onEditLine={lineEditing.openLine} showAddMore />
       {lineEditing.sheets}

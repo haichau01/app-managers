@@ -529,6 +529,35 @@ select.text-input {
   font-size: 1.25rem;
 }
 
+/* Nút thêm một mục vào danh sách ("+ Thêm hàng"): viền đứt để khác nút thao tác */
+.button.button-dashed {
+  border: 1px dashed #aeb6bf;
+  background: transparent;
+}
+
+/* Nút trông như chữ liên kết (Giảm giá cả đơn ›); vẫn cao 48 px để dễ chạm (8.3) */
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link-arrow {
+  margin-left: 0.25rem;
+}
+
+.link-button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
 /* Nút chỉ có biểu tượng trên thanh đầu trang (đóng, cài đặt): không viền, vùng bấm 48 × 48 px (8.3) */
 .icon-button-plain {
   display: inline-flex;
