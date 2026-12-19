@@ -43,9 +43,23 @@ export function PropertyReportPage() {
           />
         }
       />
-      <p className="note">
-        Doanh thu theo tháng của hoá đơn, đã thu theo ngày thu tiền. Tiền cọc không tính doanh thu.
-      </p>
+      <div className="rental-report-toolbar">
+        <p className="note">
+          Doanh thu theo tháng của hoá đơn, đã thu theo ngày thu tiền. Tiền cọc không tính doanh
+          thu.
+        </p>
+        {access?.isSuperAdmin && (
+          <Link className="button" to={rentalPaths.allReports(period)}>
+            Báo cáo tất cả nhà trọ
+          </Link>
+        )}
+        {query.data && (
+          <ExportExcelButton
+            key={period}
+            getFile={() => rentalApi.exportReport(property.id, period)}
+          />
+        )}
+      </div>
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""
@@ -53,21 +67,10 @@ export function PropertyReportPage() {
           void query.refetch()
         }}
       >
-        {(report) => (
-          <>
-            {isDesktop ? <WideReport report={report} /> : <NarrowReport report={report} />}
-            <ExportExcelButton
-              key={period}
-              getFile={() => rentalApi.exportReport(property.id, period)}
-            />
-          </>
-        )}
+        {(report) =>
+          isDesktop ? <WideReport report={report} /> : <NarrowReport report={report} />
+        }
       </ScreenStateView>
-      {access?.isSuperAdmin && (
-        <Link className="button rental-section-action" to={rentalPaths.allReports(period)}>
-          Báo cáo tất cả nhà trọ
-        </Link>
-      )}
     </div>
   )
 }

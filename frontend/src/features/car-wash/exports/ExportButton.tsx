@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DownloadIcon } from '../../../shared/icons/DownloadIcon'
 import './exports.css'
 import { ExportSheet } from './ExportSheet'
 import type { ExportTarget } from './exportsApi'
@@ -35,22 +36,5 @@ export function ExportButton({ title, target, filterLines }: ExportButtonProps) 
         />
       )}
     </>
-  )
-}
-
-function DownloadIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
-    </svg>
   )
 }

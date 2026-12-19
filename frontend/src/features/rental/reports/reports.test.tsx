@@ -244,7 +244,7 @@ describe('báo cáo tất cả nhà trọ (PM13, cấp cao nhất)', () => {
 
     expect(
       await screen.findByRole('row', {
-        name: 'Tổng 58.750.000đ 52.562.500đ 6.187.500đ 3.550.000đ 55.200.000đ 46.500.000đ',
+        name: 'Tổng 2 nhà trọ 58.750.000đ 52.562.500đ 6.187.500đ 3.550.000đ 55.200.000đ 46.500.000đ',
       }),
     ).toBeInTheDocument()
     expect(
@@ -254,6 +254,10 @@ describe('báo cáo tất cả nhà trọ (PM13, cấp cao nhất)', () => {
       'href',
       `/rental/properties/2/report?period=${thisMonth}`,
     )
+
+    fireEvent.change(screen.getByLabelText('Tìm nhà trọ'), { target: { value: 'khu b' } })
+    expect(screen.queryByRole('link', { name: 'Khu A' })).not.toBeInTheDocument()
+    expect(screen.getByRole('row', { name: /^Tổng 1 nhà trọ/ })).toBeInTheDocument()
   })
 
   it('quản lý khu mở thẳng đường dẫn thì báo không có quyền, không gọi API', async () => {

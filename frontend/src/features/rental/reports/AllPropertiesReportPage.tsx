@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { formatMoney } from '../../../shared/format/money'
+import { matchesSearch } from '../../../shared/format/search'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
@@ -8,6 +10,7 @@ import { formatPeriod, periodOrCurrent } from '../billing/billingPeriod'
 import { MonthPicker } from '../billing/MonthPicker'
 import { rentalApi, type PropertyReport } from '../rentalApi'
 import { PageHeader } from '../../../shared/PageHeader'
+import { RentalSearch } from '../RentalSearch'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys } from '../useRental'
 import { ExportExcelButton } from './ExportExcelButton'
@@ -29,6 +32,7 @@ const columns: readonly { label: string; pick: (report: PropertyReport) => numbe
 /** PM13 của cấp cao nhất: từng khu và dòng tổng (PF07, PNT07). */
 export function AllPropertiesReportPage() {
   const isDesktop = useIsDesktop()
+  const [search, setSearch] = useState('')
   const [searchParams, setSearchParams] = useSearchParams()
   const period = periodOrCurrent(searchParams.get(periodParam))
   const query = useQuery({
@@ -55,6 +59,20 @@ export function AllPropertiesReportPage() {
         Doanh thu và còn nợ theo tháng của hoá đơn, đã thu theo ngày thu tiền. Tiền cọc không tính
         doanh thu.
       </p>
+      {query.data && query.data.properties.length > 0 && (
+        <div className="rental-report-toolbar">
+          <RentalSearch
+            label="Tìm nhà trọ"
+            className="list-search"
+            value={search}
+            onChange={setSearch}
+          />
+          <ExportExcelButton
+            key={period}
+            getFile={() => rentalApi.exportAllPropertiesReport(period)}
+          />
+        </div>
+      )}
       <ScreenStateView
         state={queryScreenState(query, (data) => data.properties.length === 0)}
         emptyMessage="Chưa có nhà trọ nào"
@@ -62,22 +80,20 @@ export function AllPropertiesReportPage() {
           void query.refetch()
         }}
       >
-        {({ properties }) => (
-          <>
-            {isDesktop ? (
-              <>
-                <PropertiesTable reports={properties} period={period} />
-                <RevenueTable reports={properties} />
-              </>
-            ) : (
-              <PropertyCards reports={properties} period={period} />
-            )}
-            <ExportExcelButton
-              key={period}
-              getFile={() => rentalApi.exportAllPropertiesReport(period)}
-            />
-          </>
-        )}
+        {({ properties }) => {
+          const shown = properties.filter((report) => matchesSearch(search, report.propertyName))
+          if (shown.length === 0) {
+            return <p>Không có nhà trọ nào khớp.</p>
+          }
+          return isDesktop ? (
+            <>
+              <PropertiesTable reports={shown} period={period} />
+              <RevenueTable reports={shown} />
+            </>
+          ) : (
+            <PropertyCards reports={shown} period={period} />
+          )
+        }}
       </ScreenStateView>
     </div>
   )
@@ -164,7 +180,8 @@ function PropertiesTable({ reports, period }: ReportsProps) {
             </tr>
           ))}
           <tr className="report-total-row">
-            <th scope="row">Tổng</th>
+            {/* Đang tìm thì chỉ cộng các nhà trọ đang hiện, nên ghi rõ số lượng */}
+            <th scope="row">Tổng {reports.length} nhà trọ</th>
             {columns.map(({ label, pick }) => (
               <td key={label} className="rental-number-cell">
                 {formatMoney(totalOf(reports, pick))}

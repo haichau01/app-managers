@@ -124,6 +124,34 @@
   background: var(--color-primary);
 }
 
+/* Ghi chú hoặc ô tìm bên trái, các nút của báo cáo bên phải; hẹp thì nút xuống hàng dưới */
+.rental-report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--touch-gap);
+}
+
+.rental-report-toolbar > .note {
+  flex: 1 1 20rem;
+  margin: 0;
+  align-self: center;
+}
+
+.rental-report-toolbar > .list-search {
+  flex: 1 1 12rem;
+  margin-right: auto;
+}
+
+.report-export > .button {
+  gap: 0.5rem;
+}
+
+.report-export svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
 .report-export > p {
   margin: 0.5rem 0 0;
 }
