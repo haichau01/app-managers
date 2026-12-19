@@ -15,7 +15,7 @@ namespace Rental.Infrastructure;
 internal static class RentalBackup
 {
     public static readonly BackupModuleData Data = new(
-        new BackupModule("rental", "nha-tro", "DOWNLOAD_RENTAL_BACKUP"),
+        new BackupModule("rental", "nha-tro", "DOWNLOAD_RENTAL_BACKUP", "IMPORT_RENTAL_BACKUP", "REJECT_RENTAL_BACKUP_IMPORT"),
         [
             typeof(Property), typeof(PropertyManager), typeof(Room), typeof(ServiceFee),
             typeof(Tenant), typeof(TenantDocument), typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),

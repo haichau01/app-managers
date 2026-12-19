@@ -17,6 +17,14 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
     // Số vòng băm mật khẩu cao nhất của OpenPGP, để dò mật khẩu chậm nhất có thể
     private const string KeyStretchingCount = "65011712";
 
+    private static readonly string[] EncryptArguments =
+    [
+        "--symmetric", "--cipher-algo", "AES256",
+        "--s2k-mode", "3", "--s2k-digest-algo", "SHA512", "--s2k-count", KeyStretchingCount,
+        // Nội dung đã nén bằng gzip
+        "--compress-algo", "none",
+    ];
+
     public async Task EncryptAsync(
         Func<Stream, CancellationToken, Task> writeContentAsync,
         string password,
@@ -27,7 +35,7 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
         var home = Directory.CreateTempSubdirectory("app-managers-gpg-");
         try
         {
-            using var gpg = Start(home.FullName);
+            using var gpg = Start(home.FullName, EncryptArguments);
             await PipeAsync(gpg, writeContentAsync, password, destination, cancellationToken);
         }
         finally
@@ -36,7 +44,25 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
         }
     }
 
-    private Process Start(string home)
+    public async Task<TResult> DecryptAsync<TResult>(
+        Stream encrypted,
+        string password,
+        Func<Stream, CancellationToken, Task<TResult>> readContentAsync,
+        CancellationToken cancellationToken)
+    {
+        var home = Directory.CreateTempSubdirectory("app-managers-gpg-");
+        try
+        {
+            using var gpg = Start(home.FullName, ["--decrypt"]);
+            return await PipeDecryptedAsync(gpg, encrypted, password, readContentAsync, cancellationToken);
+        }
+        finally
+        {
+            home.Delete(recursive: true);
+        }
+    }
+
+    private Process Start(string home, string[] action)
     {
         var program = configuration["Backup:GpgPath"] is { Length: > 0 } path ? path : DefaultProgram;
         string[] arguments =
@@ -44,11 +70,8 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
             "--batch", "--quiet", "--no-options", "--no-autostart", "--homedir", home,
             // Mật khẩu là dòng đầu của đầu vào, không đặt trên dòng lệnh vì ai trên máy cũng xem được
             "--pinentry-mode", "loopback", "--passphrase-fd", "0",
-            "--symmetric", "--cipher-algo", "AES256",
-            "--s2k-mode", "3", "--s2k-digest-algo", "SHA512", "--s2k-count", KeyStretchingCount,
-            // Nội dung đã nén bằng gzip
-            "--compress-algo", "none",
             "--output", "-",
+            .. action,
         ];
         var startInfo = new ProcessStartInfo(program, arguments)
         {
@@ -65,7 +88,7 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
         }
         catch (Win32Exception exception)
         {
-            throw new InvalidOperationException($"Không tìm thấy {program} để mã hoá bản sao lưu; đặt Backup:GpgPath.", exception);
+            throw new InvalidOperationException($"Không tìm thấy {program} để mã hoá, giải mã bản sao lưu; đặt Backup:GpgPath.", exception);
         }
     }
 
@@ -95,6 +118,50 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
         if (gpg.ExitCode != 0)
         {
             throw new InvalidOperationException($"gpg không mã hoá được bản sao lưu: {(await errors).Trim()}");
+        }
+    }
+
+    private static async Task<TResult> PipeDecryptedAsync<TResult>(
+        Process gpg,
+        Stream encrypted,
+        string password,
+        Func<Stream, CancellationToken, Task<TResult>> readContentAsync,
+        CancellationToken cancellationToken)
+    {
+        using var stopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var errors = gpg.StandardError.ReadToEndAsync(CancellationToken.None);
+        TResult? result = default;
+        var feeding = StopOnFailureAsync(() => FeedUntilGpgStopsAsync(gpg, encrypted, password, stopping.Token), gpg, stopping);
+        var reading = StopOnFailureAsync(
+            async () => result = await readContentAsync(gpg.StandardOutput.BaseStream, stopping.Token), gpg, stopping);
+        try
+        {
+            await Task.WhenAll(feeding, reading);
+        }
+        catch (InvalidDataException)
+        {
+            throw BackupImportErrors.FileUnreadable();
+        }
+        finally
+        {
+            await gpg.WaitForExitAsync(CancellationToken.None);
+            await errors;
+        }
+
+        // gpg chỉ biết file bị sửa hay bị cắt khi đọc tới cuối, sau khi đã đưa nội dung ra
+        return gpg.ExitCode == 0 ? result! : throw BackupImportErrors.FileUnreadable();
+    }
+
+    private static async Task FeedUntilGpgStopsAsync(Process gpg, Stream encrypted, string password, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await FeedAsync(gpg, (input, inputToken) => encrypted.CopyToAsync(input, inputToken), password, cancellationToken);
+        }
+        catch (IOException)
+        {
+            // Sai mật khẩu thì gpg thoát trước khi đọc hết file. Mã thoát khác 0 cho biết kết quả
+            gpg.Kill();
         }
     }
 

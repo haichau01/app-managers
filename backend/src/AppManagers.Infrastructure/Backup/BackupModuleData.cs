@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Backup;
 using AppManagers.Shared.Records;
+using AppManagers.Shared.Settings.Domain;
 
 namespace AppManagers.Infrastructure.Backup;
 
@@ -18,7 +19,12 @@ public sealed record BackupModuleData(
     IReadOnlyList<Type> EntityTypes,
     IReadOnlyList<UserRole> AccountRoles,
     Expression<Func<Counter, bool>> OwnsCounter,
-    SharedAuditLogPart SharedAuditLogs);
+    SharedAuditLogPart SharedAuditLogs)
+{
+    /// <summary>Mọi bảng của phần này trong file, đúng thứ tự BackupWriter ghi.</summary>
+    internal IReadOnlyList<Type> EntityTypesInFile =>
+        [typeof(ShopSettings), typeof(User), typeof(Counter), typeof(AuditLog), .. EntityTypes];
+}
 
 public enum SharedAuditLogPart
 {

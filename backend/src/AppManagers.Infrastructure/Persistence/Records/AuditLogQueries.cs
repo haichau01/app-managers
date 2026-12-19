@@ -87,7 +87,8 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
             where log.Action == action
             join user in dbContext.Set<User>() on log.UserId equals user.Id into users
             from user in users.DefaultIfEmpty()
-            orderby log.Id descending
+            // Không theo id: nạp bản sao lưu có thể cấp id mới cho dòng cũ (mục 4.11, quy tắc 5)
+            orderby log.CreatedAt descending
             select new { log.CreatedAt, LastName = user == null ? null : user.LastName, FirstName = user == null ? null : user.FirstName })
             .FirstOrDefaultAsync(cancellationToken);
 

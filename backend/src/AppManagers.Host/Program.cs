@@ -41,7 +41,9 @@ var isInitCommand = args is [InitCommand.Name];
 var isCreateSuperAdminCommand = args is [CreateSuperAdminCommand.Name];
 var isResetPasswordCommand = args is [ResetPasswordCommand.Name];
 var isResetTestDataCommand = args is [ResetTestDataCommand.Name, ..];
-var isAdminCommand = isInitCommand || isCreateSuperAdminCommand || isResetPasswordCommand || isResetTestDataCommand;
+var isImportBackupCommand = args is [ImportBackupCommand.Name, ..];
+var isAdminCommand =
+    isInitCommand || isCreateSuperAdminCommand || isResetPasswordCommand || isResetTestDataCommand || isImportBackupCommand;
 if (isAdminCommand)
 {
     builder.Services.AddSingleton<ICurrentUser, AdminCurrentUser>();
@@ -98,6 +100,12 @@ if (isResetPasswordCommand)
 if (isResetTestDataCommand)
 {
     await ResetTestDataCommand.RunAsync(app.Services, args.ElementAtOrDefault(1), OwnerConnectionString.DatabaseNameOf(databaseConnectionString));
+    return;
+}
+
+if (isImportBackupCommand)
+{
+    await ImportBackupCommand.RunAsync(app.Services, args.ElementAtOrDefault(1), args.ElementAtOrDefault(2));
     return;
 }
 

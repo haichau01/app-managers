@@ -21,11 +21,11 @@ internal static class ConsolePrompt
     /// <summary>Hỏi mật khẩu hai lần; khác nhau thì trả null.</summary>
     public static string? AskNewPassword(string prompt)
     {
-        var password = AskHidden(prompt);
-        return password == AskHidden("Nhập lại mật khẩu: ") ? password : null;
+        var password = AskPassword(prompt);
+        return password == AskPassword("Nhập lại mật khẩu: ") ? password : null;
     }
 
-    private static string AskHidden(string prompt)
+    public static string AskPassword(string prompt)
     {
         Console.Write(prompt);
 

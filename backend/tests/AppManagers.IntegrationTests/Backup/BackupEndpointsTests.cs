@@ -287,7 +287,7 @@ public sealed class BackupEndpointsTests(MigratedDatabaseFixture database) : ICl
 
     private sealed class FailingWriter : IBackupWriter
     {
-        public IReadOnlyList<BackupModule> Modules { get; } = [new("car-wash", "rua-xe", "DOWNLOAD_CAR_WASH_BACKUP")];
+        public IReadOnlyList<BackupModule> Modules { get; } = [new("car-wash", "rua-xe", "DOWNLOAD", "IMPORT", "REJECT_IMPORT")];
 
         public async Task WriteAsync(IReadOnlyList<BackupModule> modules, Stream destination, CancellationToken cancellationToken)
         {

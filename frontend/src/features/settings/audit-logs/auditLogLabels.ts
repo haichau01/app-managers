@@ -30,6 +30,10 @@ const actionLabels: Readonly<Record<string, string>> = {
   RESET_RENTAL_TEST_DATA: 'Xoá dữ liệu thử phòng trọ',
   DOWNLOAD_CAR_WASH_BACKUP: 'Tải bản sao lưu rửa xe',
   DOWNLOAD_RENTAL_BACKUP: 'Tải bản sao lưu nhà trọ',
+  IMPORT_CAR_WASH_BACKUP: 'Nạp bản sao lưu rửa xe',
+  IMPORT_RENTAL_BACKUP: 'Nạp bản sao lưu nhà trọ',
+  REJECT_CAR_WASH_BACKUP_IMPORT: 'Từ chối nạp bản sao lưu rửa xe',
+  REJECT_RENTAL_BACKUP_IMPORT: 'Từ chối nạp bản sao lưu nhà trọ',
   CREATE_FUND: 'Thêm tài khoản nhận tiền',
   UPDATE_FUND: 'Sửa tài khoản, quỹ',
   CREATE_PAYMENT_METHOD: 'Thêm hình thức thanh toán',
@@ -132,6 +136,11 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     name: { label: 'Tên tiệm' },
     address: { label: 'Địa chỉ' },
     phone: { label: 'Số điện thoại' },
+    // Nạp bản sao lưu (mục 11.5)
+    fileCreatedAt: { label: 'Giờ tạo file', format: formatDateTime },
+    addedRows: { label: 'Số bản ghi đã thêm' },
+    updatedRows: { label: 'Số bản ghi đã cập nhật' },
+    reason: { label: 'Lý do' },
   },
   [usersEntityType]: {
     username: { label: 'Tên đăng nhập' },

@@ -86,13 +86,14 @@ public static partial class DatabaseMigrator
     }
 
     // Quyền mặc định: bảng do migration sau tạo đã có quyền ngay, kể cả khi lần migrate đó lỗi trước bước cấp quyền.
-    // Bảng chỉ thêm vẫn được thu quyền sửa, xoá ở cuối mỗi lần migrate
+    // Bảng chỉ thêm vẫn được thu quyền sửa, xoá ở cuối mỗi lần migrate.
+    // UPDATE trên sequence: nạp bản sao lưu xong phải đặt lại số thứ tự tự tăng (mục 16.5)
     private static string GrantSchemaSql(string appRole, string schema) => $"""
         GRANT USAGE ON SCHEMA "{schema}" TO "{appRole}";
         GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA "{schema}" TO "{appRole}";
-        GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA "{schema}" TO "{appRole}";
+        GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA "{schema}" TO "{appRole}";
         ALTER DEFAULT PRIVILEGES IN SCHEMA "{schema}" GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO "{appRole}";
-        ALTER DEFAULT PRIVILEGES IN SCHEMA "{schema}" GRANT USAGE, SELECT ON SEQUENCES TO "{appRole}";
+        ALTER DEFAULT PRIVILEGES IN SCHEMA "{schema}" GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO "{appRole}";
 
         """;
 

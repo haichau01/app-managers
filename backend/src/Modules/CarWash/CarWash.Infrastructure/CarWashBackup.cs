@@ -14,7 +14,8 @@ namespace CarWash.Infrastructure;
 internal static class CarWashBackup
 {
     public static readonly BackupModuleData Data = new(
-        new BackupModule("car-wash", "rua-xe", "DOWNLOAD_CAR_WASH_BACKUP"),
+        new BackupModule(
+            "car-wash", "rua-xe", "DOWNLOAD_CAR_WASH_BACKUP", "IMPORT_CAR_WASH_BACKUP", "REJECT_CAR_WASH_BACKUP_IMPORT"),
         [
             // Chỉ đơn rửa xe trỏ tới thiết bị
             typeof(Device),

@@ -26,6 +26,7 @@ public static class SharedUseCasesSetup
         services.AddScoped<AuditLogService>();
         services.AddSingleton<BackupDownloadSlot>();
         services.AddScoped<BackupDownloadService>();
+        services.AddScoped<BackupImportService>();
         return services;
     }
 }
