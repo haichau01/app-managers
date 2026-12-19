@@ -109,36 +109,7 @@
     grid-row: 1;
   }
 
-  .list-page .customer-row /* Danh sách khách trên điện thoại: tên và liên hệ bên trái, số nợ và ngày nợ bên phải (P21) */
-@media (max-width: 1199.98px) {
-    .list-page .customer-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-content: center;
-      gap: 0 0.75rem;
-      min-height: 3.5rem;
-    }
-
-    .list-page .customer-row > :not(.customer-debt) {
-      grid-column: 1;
-    }
-
-    .list-page .customer-debt {
-      grid-row: 1 / span 2;
-      grid-column: 2;
-      align-self: center;
-      text-align: right;
-    }
-
-    .list-page .customer-debt-since {
-      display: block;
-      color: var(--color-text-muted);
-      font-size: var(--font-size-note);
-      font-weight: 400;
-    }
-  }
-
-  .customer-labels {
+  .list-page .customer-row .customer-labels {
     grid-column: 4;
     grid-row: 1;
     flex-wrap: nowrap;
