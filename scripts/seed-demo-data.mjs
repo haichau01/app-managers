@@ -513,7 +513,8 @@ async function main() {
       amount,
       fundId: cashFund.id,
       description,
-      occurredAt: vietnamTime(daysAgo, 18, 0).toISOString(),
+      // Chạy trước 18 giờ thì phiếu hôm nay lấy giờ hiện tại: máy chủ từ chối giờ tương lai
+      occurredAt: new Date(Math.min(vietnamTime(daysAgo, 18, 0), Date.now())).toISOString(),
       ...extra,
     })
   await fundEntry('OTHER_OUT', 450_000, 'Tiền điện tháng 11', 5)
