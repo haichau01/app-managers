@@ -97,6 +97,19 @@ afterEach(() => {
 
 // M06, M07 khi mất mạng (F48, mục 4.10)
 describe('bán khi mất mạng', () => {
+  it('mở Tạo đơn là đã giữ hình thức thanh toán, để mất mạng trước lần thu đầu tiên vẫn thu được', async () => {
+    await deviceCopies.remove('payment-options')
+    fakeApi({
+      [catalogPath]: () => jsonResponse(200, salesCatalog),
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+    })
+    renderApp('CASHIER', '/orders/new')
+
+    await waitFor(async () => {
+      expect(await deviceCopies.load('payment-options', 1)).toEqual(paymentOptions)
+    })
+  })
+
   it('máy báo mất mạng: Hoàn tất lưu ngay trên máy, có mã tạm, nút trên thanh đầu trang báo đơn chờ', async () => {
     await deviceCopies.save('sync-clock', 1, {
       deviceCode: testDeviceCode,

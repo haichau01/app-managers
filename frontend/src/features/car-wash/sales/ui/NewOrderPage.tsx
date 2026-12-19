@@ -28,7 +28,7 @@ import { cartPath, newOrderPath, returnToParam } from '../salesPaths'
 import { CartPanel } from './CartPanel'
 import { DeviceSaveWarning } from './DeviceSaveWarning'
 import { orderTitleOf } from './orderTitle'
-import { useSalesCatalog } from './salesQueries'
+import { usePaymentOptions, useSalesCatalog } from './salesQueries'
 import { useDraftOrder } from './useDraftOrder'
 import { useLineEditing } from './useLineEditing'
 import { useSaveDraft } from './useSaveDraft'
@@ -41,6 +41,8 @@ const returnToOrderParam = `${returnToParam}=${encodeURIComponent(newOrderPath)}
 export function NewOrderPage() {
   const { draft, isResumeChoicePending } = useDraftOrder()
   const catalogQuery = useSalesCatalog()
+  // Giữ sẵn bản sao trên máy: mất mạng trước khi mở M06 lần đầu vẫn thu tiền được (mục 4.10)
+  usePaymentOptions()
 
   if (draft === null) {
     return <p className="screen-state">Đang mở đơn...</p>
