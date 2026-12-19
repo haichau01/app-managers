@@ -1,0 +1,15 @@
+# Bản CHẠY THỬ trên VPS: chồng thêm lên compose.yml và compose.vps.yml, KHÔNG sao lưu, chỉ nhập dữ liệu giả.
+# Bật: trong .env đặt COMPOSE_FILE=compose.yml:compose.vps.yml:compose.trial.yml; các giá trị R2, khoá mã hoá,
+# healthchecks.io ghi "trial" vì compose.yml bắt buộc có nhưng bản chạy thử không dùng tới.
+# Chuyển sang bán thật: docs/ghi-chep/huong-dan-vps.md.
+services:
+  db:
+    # Không có R2 mà vẫn bật gửi WAL thì WAL dồn lại tới đầy ổ đĩa
+    command: ["postgres", "-c", "archive_mode=off"]
+  backup:
+    profiles: [backup-disabled]
+
+volumes:
+  # Kho riêng: dữ liệu thử không bao giờ nằm trong app-managers-prod-db của bộ bán thật
+  db-data:
+    name: app-managers-trial-db
