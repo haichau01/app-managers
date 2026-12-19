@@ -104,7 +104,7 @@ public sealed class AppRolePrivilegeTests(MigratedDatabaseFixture database) : IC
             """);
     }
 
-    // Khoá dòng khi ghi đơn, thanh toán, kho (mục 2 file đề xuất cấu trúc) cần quyền UPDATE trên bảng bị khoá
+    // Khoá dòng khi ghi đơn, thanh toán, kho (mục 5 thiết kế source base) cần quyền UPDATE trên bảng bị khoá
     [Theory]
     [InlineData("SELECT id FROM orders FOR UPDATE")]
     [InlineData("SELECT id FROM customers FOR UPDATE")]

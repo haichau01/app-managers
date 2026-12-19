@@ -75,7 +75,7 @@ Desktop.ini
 .neon
 
 # Tài liệu, ghi chép và cấu hình Claude: chỉ giữ trên máy
-work/
+docs/ghi-chep/
 tai-lieu-thiet-ke/
 .claude/
 PROMPT-thiet-ke-app-rua-xe.md

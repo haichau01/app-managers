@@ -5,7 +5,7 @@ Bản lưu ngày 12/12/2026 của bản thiết kế "Phòng trọ · Thiết k�
 - Bản xem được: https://claude.ai/artifact/BJWXDtc2QMiXmVs3zuzNbq (chỉ chủ tài khoản mở được).
 - Các file `.dc.html` là mã nguồn từng màn. Chúng cần công cụ thiết kế để hiện đúng (dòng `support.js`), mở thẳng bằng trình duyệt sẽ thiếu kiểu chữ và bố cục.
 - `canvas.json` ghi vị trí, tên các màn trên bản thiết kế.
-- Nghiệp vụ, mã màn (PM01–PM16) theo `tai-lieu-thiet-ke/07-phong-tro.md` và kế hoạch module phòng trọ trong `work/`.
+- Nghiệp vụ, mã màn (PM01–PM16) theo `tai-lieu-thiet-ke/07-phong-tro.md` và kế hoạch module phòng trọ trong `docs/ghi-chep/`.
 - Số liệu, tên người là dữ liệu mẫu theo ví dụ mục 17.6, không phải dữ liệu thật. Mật khẩu trong form thêm quản lý khu cũng là giá trị mẫu.
 
 | Nhóm | File |

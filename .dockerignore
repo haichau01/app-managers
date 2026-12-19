@@ -51,7 +51,7 @@
 
 # Tài liệu và tham chiếu: app không cần lúc chạy
 tai-lieu-thiet-ke/
-work/
+docs/
 image-thamchieu/
 video-mota/
 # Chỉ ở thư mục gốc: AnalyzerReleases*.md của backend cần cho lúc build

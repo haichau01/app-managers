@@ -1,7 +1,7 @@
 # Bộ THẬT trên máy tính ở tiệm (mục 16.3; mục 10 thiết kế source base).
 # Không chạy file này trong repo: chép thư mục deploy/prod và deploy/postgres/initdb ra thư mục riêng,
 # ví dụ C:\app-managers-prod, để sửa code trong repo không đụng tới app đang bán.
-# Cách cài và cập nhật: work/huong-dan-ban-that.md.
+# Cách cài và cập nhật: docs/ghi-chep/huong-dan-ban-that.md.
 #
 #   docker compose up -d                   mở https://LAN_IP
 #   docker compose run --rm migrate        chạy migration (ngoài giờ bán, sao lưu trước)

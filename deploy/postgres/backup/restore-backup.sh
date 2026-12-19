@@ -1,5 +1,5 @@
 #!/bin/sh
-# Khôi phục bản sao lưu trên R2 vào thư mục dữ liệu TRỐNG (mục 11.4, 16.5). Cách dùng ở work/huong-dan-ban-that.md.
+# Khôi phục bản sao lưu trên R2 vào thư mục dữ liệu TRỐNG (mục 11.4, 16.5). Cách dùng ở docs/ghi-chep/huong-dan-ban-that.md.
 #   restore-backup                              về thời điểm mới nhất có trên R2
 #   restore-backup "2026-12-20 15:30:00+07"     về đúng thời điểm này, trong khoảng còn giữ
 # Xong thì chạy PostgreSQL trên thư mục này: PostgreSQL tự lấy WAL từ R2 tới thời điểm đã chọn rồi mở cho ghi.
