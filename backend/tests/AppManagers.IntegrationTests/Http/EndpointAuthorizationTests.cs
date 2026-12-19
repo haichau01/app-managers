@@ -15,6 +15,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     private static readonly string[] AnonymousApiRoutes =
     [
         "GET /api/health",
+        "GET /api/health/database",
         "GET /api/settings/shop-name",
         "POST /api/auth/login",
         "POST /api/auth/logout",

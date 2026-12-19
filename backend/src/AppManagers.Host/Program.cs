@@ -20,7 +20,12 @@ using Rental.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 // Không báo tên máy chủ web, để người ngoài khó đoán phần mềm đang chạy
-builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    // Mặc định 30 MB để người lạ làm đầy bộ nhớ; API cần nhiều hơn (ảnh CCCD) tự đặt mức riêng
+    options.Limits.MaxRequestBodySize = 256 * 1024;
+});
 
 builder.Services.AddReverseProxySupport(builder.Configuration);
 builder.Services.AddApiProblemDetails();
@@ -104,7 +109,10 @@ app.UseFrontendFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// /api/health: app còn chạy; /api/health/database: cả cơ sở dữ liệu, để dịch vụ theo dõi gọi
 app.MapHealthChecks("/api/health").WithMetadata(new HttpMethodMetadata([HttpMethods.Get])).AllowAnonymous();
+app.MapGet("/api/health/database", async (AppDbContext dbContext, CancellationToken cancellationToken) =>
+    await dbContext.Database.CanConnectAsync(cancellationToken) ? Results.Ok() : Results.StatusCode(StatusCodes.Status503ServiceUnavailable)).AllowAnonymous();
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapSettingsEndpoints();

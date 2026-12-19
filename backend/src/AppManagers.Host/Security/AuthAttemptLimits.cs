@@ -43,6 +43,15 @@ internal sealed class AuthAttemptLimiter : IDisposable
     {
         var addressKey = address?.ToString() ?? UnknownAddress;
 
+        // Địa chỉ đã hết lượt thì dừng ngay, không tạo thêm bộ đếm cho tên mới: người lạ đổi tên liên tục làm đầy bộ nhớ
+        using (var remaining = _addressLimiter.AttemptAcquire(addressKey, permitCount: 0))
+        {
+            if (!remaining.IsAcquired)
+            {
+                return false;
+            }
+        }
+
         // Xét tên trước: tên đã bị chặn thì không tính thêm vào hạn mức chung của địa chỉ
         using var accountLease = _accountLimiter.AttemptAcquire($"{addressKey}|{account}");
         if (!accountLease.IsAcquired)

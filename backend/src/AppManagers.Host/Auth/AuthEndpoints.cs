@@ -10,6 +10,9 @@ namespace AppManagers.Host.Auth;
 /// <summary>Đăng nhập, đăng xuất, đổi mật khẩu (F01, M01). Cả hai vai trò đều dùng được (bảng 2.2).</summary>
 internal static class AuthEndpoints
 {
+    // Tên thật tối đa 30 ký tự (M20); dư chỗ cho khoảng trắng gõ thừa
+    private const int MaxTypedUsernameLength = 100;
+
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var auth = endpoints.MapGroup("/api/auth");
@@ -30,14 +33,17 @@ internal static class AuthEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
+        // Tên được giữ trong bộ đếm 15 phút; tên dài bất thường chắc chắn sai nên coi như để trống, không giữ chữ người lạ gửi
+        var username = body.Username is { Length: <= MaxTypedUsernameLength } typed ? typed : "";
+
         // T36: xét trước khi băm mật khẩu, để thử dồn không làm máy chủ chậm
-        if (!attemptLimiter.TryAcquireLogin(httpContext.Connection.RemoteIpAddress, body.Username ?? ""))
+        if (!attemptLimiter.TryAcquireLogin(httpContext.Connection.RemoteIpAddress, username))
         {
             return AuthAttemptLimits.TooManyAttempts();
         }
 
         // Thiếu trường thì coi như để trống: use case báo "sai tên hoặc mật khẩu" như mọi lần sai khác
-        var request = new LoginRequest(body.Username ?? "", body.Password ?? "", body.InstallationId ?? "", body.DeviceName);
+        var request = new LoginRequest(username, body.Password ?? "", body.InstallationId ?? "", body.DeviceName);
         var result = await loginService.LoginAsync(request, cancellationToken);
 
         SessionCookie.Write(httpContext.Response, result.SessionToken);

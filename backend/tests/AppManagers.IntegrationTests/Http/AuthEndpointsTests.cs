@@ -158,6 +158,21 @@ public sealed class AuthEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
     }
 
+    // Tên dài bất thường không được giữ trong bộ đếm: mọi tên như vậy chung một nhóm với tên trống
+    [Fact]
+    public async Task VeryLongUsernamesShareOneAttemptCounter()
+    {
+        using var client = CreateClient();
+        for (var attempt = 1; attempt <= 10; attempt++)
+        {
+            await PostAsync(client, "/api/auth/login", LoginBody(new string('a', 100 + attempt), "mat-khau-sai"));
+        }
+
+        var rejected = await PostAsync(client, "/api/auth/login", LoginBody(new string('b', 500), "mat-khau-sai"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+    }
+
     // T36: đổi mật khẩu đã đăng nhập nên chia theo tài khoản; quá 10 lần trong 15 phút thì bị chặn
     [Fact]
     public async Task EleventhPasswordChangeForOneAccountIsRejected()
