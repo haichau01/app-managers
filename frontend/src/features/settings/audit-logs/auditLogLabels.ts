@@ -27,6 +27,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_PRODUCT: 'Sửa hàng hoá',
   DELETE_PRODUCT: 'Xoá hàng hoá',
   RESET_TEST_DATA: 'Xoá dữ liệu thử',
+  RESET_RENTAL_TEST_DATA: 'Xoá dữ liệu thử phòng trọ',
   CREATE_FUND: 'Thêm tài khoản nhận tiền',
   UPDATE_FUND: 'Sửa tài khoản, quỹ',
   CREATE_PAYMENT_METHOD: 'Thêm hình thức thanh toán',

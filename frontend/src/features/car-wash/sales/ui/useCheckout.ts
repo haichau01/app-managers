@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useBlocker, useNavigate } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { ApiError } from '../../../../shared/api/ApiError'
 import { isResultUncertain } from '../../../../shared/api/sendUntilKnown'
@@ -54,6 +54,21 @@ export function useCheckout() {
   const retryTimer = useRef<number | undefined>(undefined)
   const isMounted = useRef(true)
 
+  // Rời M06 lúc chưa rõ kết quả là đơn đã thu tiền không vào hàng chờ đồng bộ: chặn cả menu và nút Back của máy (4.3, 4.10).
+  // Nhiều nhất 15 giây là có hoá đơn hoặc đơn chờ. Ref thay cho state vì có kết quả thì chuyển trang ngay
+  const isInFlight = useRef(false)
+  const blocker = useBlocker(() => isInFlight.current)
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      blocker.reset()
+    }
+  }, [blocker])
+
+  function fail(error: unknown) {
+    isInFlight.current = false
+    setState({ kind: 'failed', error })
+  }
+
   useEffect(() => {
     isMounted.current = true
     return () => {
@@ -66,6 +81,7 @@ export function useCheckout() {
     // M07 đọc hoá đơn máy chủ vừa trả, không cần gọi lại
     queryClient.setQueryData(orderQueryKey(order.id), order)
     await refreshSales()
+    isInFlight.current = false
     // Thay trang thanh toán trong lịch sử: nút Quay lại của máy không mở lại đơn cũ (M07)
     await navigate(paymentSuccessPath(order.id), { replace: true })
     startNewOrder()
@@ -77,20 +93,21 @@ export function useCheckout() {
     try {
       kept = isDebt ? await keepUnconfirmedDebt(sale) : await keepOfflineSale(sale)
     } catch (error) {
-      setState({ kind: 'failed', error })
+      fail(error)
       return
     }
     if (kept === null) {
-      setState({ kind: 'failed', error: new DeviceNotConnectedError() })
+      fail(new DeviceNotConnectedError())
       return
     }
     await queryClient.invalidateQueries({ queryKey: offlineOrdersQueryKey })
+    isInFlight.current = false
     // Đơn ghi nợ chưa rõ kết quả không mở M07 mà vào M25 "Chờ xác nhận" (M06)
     await navigate(isDebt ? syncPath : offlineSavedPath(kept.paymentAttemptId), { replace: true })
     startNewOrder()
   }
 
-  async function send(sale: UnsentSale, checkingSince: number | null) {
+  async function send(sale: UnsentSale, submittedAt: number) {
     try {
       const order = await salesApi.checkout(sale.checkout)
       if (isMounted.current) {
@@ -105,17 +122,16 @@ export function useCheckout() {
         dispatch({ type: 'renewPaymentAttempt', paymentAttemptId: crypto.randomUUID() })
       }
       if (!isResultUncertain(error)) {
-        setState({ kind: 'failed', error })
+        fail(error)
         return
       }
-      const since = checkingSince ?? Date.now()
-      if (Date.now() - since >= checkingWindowMs) {
+      if (Date.now() - submittedAt >= checkingWindowMs) {
         await keepOnDevice(sale)
         return
       }
       setState({ kind: 'checking' })
       retryTimer.current = window.setTimeout(() => {
-        void send(sale, since)
+        void send(sale, submittedAt)
       }, retryDelayMs)
     }
   }
@@ -123,6 +139,7 @@ export function useCheckout() {
   return {
     state,
     submit(checkout: CheckoutRequest, paymentMethodNames: readonly string[]) {
+      isInFlight.current = true
       setState({ kind: 'sending' })
       const sale: UnsentSale = {
         checkout,
@@ -136,7 +153,7 @@ export function useCheckout() {
         void keepOnDevice(sale)
         return
       }
-      void send(sale, null)
+      void send(sale, Date.now())
     },
   }
 }

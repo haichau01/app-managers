@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeApi, jsonResponse, sentBody } from '../../../test/fakeApi'
 import { renderApp, signedInUserId } from '../../../test/renderApp'
@@ -178,6 +178,27 @@ describe('thanh toán', () => {
     const [kept] = await offlineOrderStore.list()
     expect(kept?.paymentAttemptId).toBe(sent.paymentAttemptId)
     expect(kept?.kind).toBe('OFFLINE_SALE')
+  })
+
+  it('đang gửi thì không rời màn được, nên đơn đã thu vẫn vào hàng chờ đồng bộ', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    fakeApi({
+      [optionsPath]: () => jsonResponse(200, paymentOptions),
+      [checkoutPath]: () => {
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    const router = renderApp('CASHIER', '/orders/new/checkout')
+
+    fireEvent.click(await completeButton())
+    await screen.findByText('Đang kiểm tra kết quả, đừng thu tiền lần nữa.')
+    await act(() => router.navigate('/orders'))
+
+    expect(router.state.location.pathname).toBe('/orders/new/checkout')
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(
+      await screen.findByRole('heading', { name: 'Đã lưu trên máy, chờ đồng bộ' }),
+    ).toBeInTheDocument()
   })
 })
 

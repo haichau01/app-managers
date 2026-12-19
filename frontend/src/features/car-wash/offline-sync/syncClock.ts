@@ -50,7 +50,8 @@ export async function stampSale(soldOnPhoneAt: number): Promise<SaleStamp | null
   return {
     deviceCode: clock.deviceCode,
     soldAt: new Date(soldAt).toISOString(),
-    lastConnectedAt: clock.serverTime,
+    // Cùng độ chính xác mili giây với giờ bán, kẻo giờ bán sớm hơn vài phần nghìn mili giây mà bị coi là vướng
+    lastConnectedAt: new Date(clock.serverTime).toISOString(),
   }
 }
 

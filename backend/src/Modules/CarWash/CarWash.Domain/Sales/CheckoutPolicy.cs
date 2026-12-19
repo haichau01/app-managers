@@ -4,7 +4,7 @@ namespace CarWash.Domain.Sales;
 
 /// <summary>
 /// Các bước kiểm tra khi nhận yêu cầu thanh toán, theo đúng thứ tự mục 4.3. Gọi sau khi đã khoá đơn.
-/// Bước 1 (đơn chờ xử lý) có ở giai đoạn 4.
+/// Bước 1 (đơn chờ xử lý) ở <c>CheckoutHandler</c>, vì cần đọc đơn chờ.
 /// </summary>
 public static class CheckoutPolicy
 {

@@ -232,6 +232,64 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
         Assert.Equal(HttpStatusCode.OK, recorded.StatusCode);
     }
 
+    [Fact]
+    public async Task DatabaseHealthIsReported()
+    {
+        using var client = _app.CreateClient();
+
+        var response = await client.GetAsync(new Uri("/api/health/database", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    // Phòng trọ dùng thật muộn hơn: xoá dữ liệu thử của nó không được làm vướng đơn rửa xe thật
+    [Fact]
+    public async Task ResettingRentalTestDataDoesNotBlockCarWashOrders()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        await RecordTestDataResetAsync(DateTimeOffset.UtcNow, "RESET_RENTAL_TEST_DATA");
+
+        var result = await SendOfflineAsync(owner, await OfflineBodyAsync(owner, setup, 1_500_000, [Cash(setup, 1_500_000)], DateTimeOffset.UtcNow.Add(TimeSpan.FromMinutes(-5))));
+
+        Assert.Equal("INVOICE", result.GetProperty("outcome").GetString());
+    }
+
+    // Giá bán được phép 0đ (5.2, B11): đơn mất mạng có món 0đ vẫn thành hoá đơn, không kẹt ở Chờ xử lý
+    [Fact]
+    public async Task OfflineOrderWithAFreeLineBecomesAnInvoice()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var order = Draft(Guid.NewGuid().ToString(), [Line(setup.PackageId, "1", 90_000), Line(setup.PackageId, "1", 0)]);
+
+        var result = await SendOfflineAsync(owner, await OfflineBodyAsync(owner, setup, 90_000, [Cash(setup, 90_000)], DateTimeOffset.UtcNow.Add(TimeSpan.FromMinutes(-5)), order));
+
+        Assert.Equal("INVOICE", result.GetProperty("outcome").GetString());
+    }
+
+    // Mục 4.3 bước 1: lần thu đã vào Chờ xử lý thì thanh toán lại bằng cùng mã không ra hoá đơn thứ hai
+    [Fact]
+    public async Task PayingAgainOnlineForAPendingOrderDoesNotCreateASecondInvoice()
+    {
+        using var owner = await _sales.SignInOwnerAsync();
+        var setup = await _sales.SetupAsync(owner);
+        var order = SampleOrder(Guid.NewGuid().ToString(), setup);
+        var body = (Dictionary<string, object?>)await OfflineBodyAsync(owner, setup, 1_600_000, [Cash(setup, 1_600_000)], DateTimeOffset.UtcNow.Add(TimeSpan.FromMinutes(-5)), order);
+        var pendingId = await PendingIdAsync(owner, body);
+        var attemptId = JsonSerializer.SerializeToElement(body["checkout"]).GetProperty("paymentAttemptId").GetString();
+        var online = new { order, paymentAttemptId = attemptId, expectedAmountDue = 1_500_000, payments = new[] { Cash(setup, 1_500_000) } };
+
+        var whileWaiting = await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/checkout", online);
+        var recorded = await owner.SendAsync(HttpMethod.Post, $"{PendingPath}/{pendingId}/record", new { });
+        var afterRecording = await owner.SendAsync(HttpMethod.Post, $"{OrdersPath}/checkout", online);
+
+        Assert.Equal("ORDER_ALREADY_PENDING", await ApiTestClient.ReadErrorCodeAsync(whileWaiting));
+        var invoiceId = (await recorded.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("orderId").GetInt64();
+        var replay = await afterRecording.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(invoiceId, replay.GetProperty("id").GetInt64());
+    }
+
     // Quy tắc 6: bỏ bắt buộc lý do; gửi lại đơn đã bỏ trả trạng thái đã bỏ
     [Fact]
     public async Task DiscardNeedsAReasonAndResendShowsTheDiscard()
@@ -300,16 +358,17 @@ public sealed class OfflineSyncEndpointsTests : IClassFixture<MigratedDatabaseFi
     }
 
     // Như lệnh reset-test-data ghi; các test khác bán trong 30 phút gần đây nên không bị ảnh hưởng
-    private async Task RecordTestDataResetAsync(DateTimeOffset resetAt)
+    private async Task RecordTestDataResetAsync(DateTimeOffset resetAt, string action = "RESET_TEST_DATA")
     {
         await using var connection = new NpgsqlConnection(_connectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new NpgsqlCommand(
             """
             INSERT INTO audit_logs (actor_type, action, entity_type, entity_id, created_at)
-            VALUES ('ADMIN', 'RESET_TEST_DATA', 'shop_settings', 1, @resetAt)
+            VALUES ('ADMIN', @action, 'shop_settings', 1, @resetAt)
             """,
             connection);
+        command.Parameters.AddWithValue("action", action);
         command.Parameters.AddWithValue("resetAt", resetAt);
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }

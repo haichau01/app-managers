@@ -1,3 +1,4 @@
+using AppManagers.Shared.Settings.Application;
 using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Abstractions;
 using CarWash.Domain.Cashbook;
@@ -16,6 +17,8 @@ namespace CarWash.Infrastructure;
 internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider timeProvider) : ITestDataEraser
 {
     public string ModuleName => "car-wash";
+
+    public string ResetAction => TestDataReset.ResetTestDataAction;
 
     private static readonly Type[] ErasedEntities =
     [

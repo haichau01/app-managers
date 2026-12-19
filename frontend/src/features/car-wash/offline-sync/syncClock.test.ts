@@ -25,13 +25,15 @@ describe('giờ bán và mã tạm', () => {
   it('giờ bán không sớm hơn giờ kết nối dù sai số đo', async () => {
     await deviceCopies.save('sync-clock', 1, {
       deviceCode: 'TB000001',
-      serverTime: '2026-12-07T03:00:00.500Z',
+      // Máy chủ trả giờ có 7 chữ số lẻ
+      serverTime: '2026-12-07T03:00:00.5001234Z',
       offsetMs: 0,
     })
 
     const stamp = await stampSale(new Date('2026-12-07T03:00:00.000Z').getTime())
 
     expect(stamp?.soldAt).toBe('2026-12-07T03:00:00.500Z')
+    expect(stamp?.lastConnectedAt).toBe('2026-12-07T03:00:00.500Z')
   })
 
   it('mã tạm tăng dần theo máy, dạng T-<mã thiết bị>-0001', async () => {

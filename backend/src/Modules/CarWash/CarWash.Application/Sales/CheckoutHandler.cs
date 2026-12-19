@@ -21,6 +21,7 @@ public sealed class CheckoutHandler(
     DraftContentBuilder contentBuilder,
     PaymentParts paymentParts,
     IOrderRepository orders,
+    IPendingOrderRepository pendingOrders,
     IFundEntryRepository fundEntries,
     OrderStock orderStock,
     ICodeGenerator codeGenerator,
@@ -49,6 +50,14 @@ public sealed class CheckoutHandler(
         CancellationToken transactionToken)
     {
         var order = await orderLocks.LockByClientOrderIdAsync(command.Order.ClientOrderId, transactionToken);
+
+        // Mục 4.3 bước 1: lần thanh toán này đã gửi lên như đơn ngoại tuyến; ghi nữa là một lần thu thành hai hoá đơn
+        if (offline is null && await pendingOrders.FindByPaymentAttemptIdAsync(command.PaymentAttemptId, transactionToken) is { } pending)
+        {
+            return pending.OrderId is { } recordedOrderId
+                ? new CheckoutResult(recordedOrderId, IsReplay: true)
+                : throw PendingOrderErrors.AlreadySentAsPending(pending);
+        }
 
         // Mục 4.3 bước 2–5
         switch (CheckoutPolicy.Decide(order, command.PaymentAttemptId, command.Order.ExpectedVersion))

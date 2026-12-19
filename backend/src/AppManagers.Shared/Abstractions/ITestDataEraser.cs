@@ -9,6 +9,9 @@ public interface ITestDataEraser
     /// <summary>Tên admin gõ sau lệnh, ví dụ <c>reset-test-data car-wash</c>.</summary>
     string ModuleName { get; }
 
+    /// <summary>Việc ghi nhật ký, riêng từng module: đơn ngoại tuyến của rửa xe chỉ xét lần xoá của rửa xe (4.10 quy tắc 5).</summary>
+    string ResetAction { get; }
+
     /// <summary>Loại mã của dữ liệu bị xoá (đơn, hoá đơn, phiếu); bộ đếm của các mã này về đầu. Mã của dữ liệu giữ lại không có ở đây.</summary>
     Task<IReadOnlyList<string>> ListCodePrefixesAsync(CancellationToken cancellationToken);
 

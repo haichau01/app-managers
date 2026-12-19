@@ -7,6 +7,10 @@ const apiPrefix = '/api/'
 // Máy chủ trả 401 khi chưa đăng nhập hoặc phiên đã hết; đăng nhập sai trả 400, 403 (.claude/glossary.md)
 const unauthorizedStatus = 401
 
+// Wi-Fi còn mà máy chủ treo thì fetch chờ hàng phút: quá 15 giây coi như mất mạng, để lần ghi đi tiếp sang hỏi lại hoặc
+// chờ đồng bộ (mục 4.10 quy tắc 1). Không áp dụng cho gửi ảnh, vì mạng chậm có thể cần lâu hơn
+const writeTimeoutMs = 15_000
+
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 /**
@@ -74,12 +78,20 @@ async function send<TResponse>(
   signal?: AbortSignal,
 ): Promise<TResponse> {
   assertApiPath(path)
-  const response = await fetchOrThrowNetworkError(path, {
-    method,
-    headers: buildHeaders(body),
-    body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
+  const response = await fetchOrThrowNetworkError(
+    path,
+    {
+      method,
+      headers: buildHeaders(body),
+      body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
+      signal:
+        signal ??
+        (method === 'GET' || body instanceof Blob
+          ? undefined
+          : AbortSignal.timeout(writeTimeoutMs)),
+    },
     signal,
-  })
+  )
 
   if (response.status === unauthorizedStatus) {
     notifySessionExpired()
@@ -109,13 +121,17 @@ function buildHeaders(body: unknown): HeadersInit {
   return headers
 }
 
-async function fetchOrThrowNetworkError(path: string, init: RequestInit): Promise<Response> {
+async function fetchOrThrowNetworkError(
+  path: string,
+  init: RequestInit,
+  callerSignal?: AbortSignal,
+): Promise<Response> {
   try {
     return await fetch(path, init)
   } catch (error) {
-    // Người gọi đã huỷ (rời màn, hết giờ chờ): để lỗi huỷ đi tiếp, không báo mất mạng.
+    // Người gọi đã huỷ (rời màn): để lỗi huỷ đi tiếp, không báo mất mạng. Hết giờ chờ của app thì là mất mạng.
     // Xét theo signal vì abort(lý do) và AbortSignal.timeout() không ném lỗi tên AbortError
-    if (init.signal?.aborted) {
+    if (callerSignal?.aborted) {
       throw error
     }
     throw new ApiError(null, ClientErrorCode.networkUnavailable)
@@ -130,7 +146,11 @@ async function readJson<TResponse>(response: Response): Promise<TResponse> {
 
   try {
     return (await response.json()) as TResponse
-  } catch {
+  } catch (error) {
+    // Đứt mạng hoặc hết giờ giữa lúc nhận: máy chủ có thể đã ghi, khác với trả lời sai dạng
+    if (!(error instanceof SyntaxError)) {
+      throw new ApiError(null, ClientErrorCode.networkUnavailable)
+    }
     throw new ApiError(response.status, ClientErrorCode.invalidResponse)
   }
 }

@@ -42,7 +42,16 @@ export interface DeviceCopyRecord {
 let databasePromise: Promise<IDBPDatabase<AppDatabaseSchema>> | null = null
 
 export function openAppDatabase(): Promise<IDBPDatabase<AppDatabaseSchema>> {
-  databasePromise ??= openDB<AppDatabaseSchema>(databaseName, databaseVersion, {
+  databasePromise ??= connect().catch((error: unknown) => {
+    // Quên lần mở hỏng để lần dùng sau mở lại, không lỗi mãi tới khi tải lại trang
+    databasePromise = null
+    throw error
+  })
+  return databasePromise
+}
+
+function connect(): Promise<IDBPDatabase<AppDatabaseSchema>> {
+  return openDB<AppDatabaseSchema>(databaseName, databaseVersion, {
     upgrade(database, oldVersion) {
       // Mỗi phiên bản chỉ thêm kho hay chỉ mục mới; không xoá kho cũ
       if (oldVersion < 1) {
@@ -53,8 +62,18 @@ export function openAppDatabase(): Promise<IDBPDatabase<AppDatabaseSchema>> {
         database.createObjectStore(deviceCopiesStore, { keyPath: 'name' })
       }
     },
+    // Tab khác mở bản app mới hơn: tự đóng để bản đó nâng cấp được, lần dùng sau mở lại
+    blocking() {
+      void databasePromise?.then((database) => {
+        database.close()
+      })
+      databasePromise = null
+    },
+    // Trình duyệt tự đóng kết nối, hay gặp trên iPhone khi app nằm nền
+    terminated() {
+      databasePromise = null
+    },
   })
-  return databasePromise
 }
 
 /** Đóng và quên kết nối; chỉ dùng trong test để mỗi test bắt đầu với cơ sở dữ liệu mới. */

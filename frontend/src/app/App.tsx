@@ -49,13 +49,17 @@ export function App() {
           return
         }
         // Không tới được máy chủ: vào app bằng người đăng nhập lần trước để bán khi mất mạng (mục 4.10)
-        void signedInUserCopy.load().then((user) => {
-          if (!controller.signal.aborted) {
-            setAuthState(
-              user === null ? { kind: 'checkFailed', error } : { kind: 'signedIn', user },
-            )
-          }
-        })
+        // Không đọc được bộ nhớ máy thì coi như chưa có bản sao: báo lỗi kèm nút Thử lại
+        void signedInUserCopy
+          .load()
+          .catch(() => null)
+          .then((user) => {
+            if (!controller.signal.aborted) {
+              setAuthState(
+                user === null ? { kind: 'checkFailed', error } : { kind: 'signedIn', user },
+              )
+            }
+          })
       })
     return () => {
       controller.abort()

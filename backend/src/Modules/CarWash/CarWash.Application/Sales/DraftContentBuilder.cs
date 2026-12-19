@@ -72,10 +72,11 @@ public sealed class DraftContentBuilder(ICarWashRowLocks carWashLocks, SoldProdu
         return (content, differences);
     }
 
-    // Mục 4.10, quy tắc 4: máy chủ vẫn kiểm tra đơn giá trong khoảng cho phép (5.2)
+    // Mục 4.10, quy tắc 4: máy chủ vẫn kiểm tra đơn giá trong khoảng cho phép (5.2); chỉ hàng nhập giá khi bán mới cấm giá 0đ
     private static long SalePriceOf(DraftLineInput line, Product product, Dictionary<long, OrderLine> storedLines)
     {
-        if (line.UnitPrice <= 0 || line.UnitPrice > ProductPricing.MaxSalePrice)
+        var minUnitPrice = product.RequiresPriceAtSale ? 1 : 0;
+        if (line.UnitPrice < minUnitPrice || line.UnitPrice > ProductPricing.MaxSalePrice)
         {
             throw SalesErrors.InvalidUnitPrice();
         }

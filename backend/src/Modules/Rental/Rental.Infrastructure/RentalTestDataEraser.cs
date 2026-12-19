@@ -17,6 +17,8 @@ internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider 
 {
     public string ModuleName => "rental";
 
+    public string ResetAction => "RESET_RENTAL_TEST_DATA";
+
     private static readonly Type[] ErasedEntities = 
     [
         typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),

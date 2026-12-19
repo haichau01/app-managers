@@ -7,11 +7,19 @@ public static class PendingOrderErrors
 {
     public const string NotFoundCode = "PENDING_ORDER_NOT_FOUND";
     public const string AlreadyResolvedCode = "PENDING_ORDER_ALREADY_RESOLVED";
+    public const string AlreadyPendingCode = "ORDER_ALREADY_PENDING";
+    public const string PendingOrderDiscardedCode = "PENDING_ORDER_DISCARDED";
     public const string InvalidDiscardReasonCode = "INVALID_DISCARD_REASON";
     public const string OfflineDebtNotAllowedCode = "OFFLINE_DEBT_NOT_ALLOWED";
     public const string InvalidTemporaryCodeCode = "INVALID_TEMPORARY_CODE";
     public const string NotSellerCode = "NOT_SELLER";
     public const string SoldInFutureCode = "SOLD_AT_IN_FUTURE";
+
+    /// <summary>Thanh toán lại một lần thu đã vào Đơn chờ xử lý và chưa thành hoá đơn (mục 4.3, bước 1).</summary>
+    public static BusinessRuleException AlreadySentAsPending(PendingOrder pending) =>
+        pending.Status == PendingOrderStatus.Discarded
+            ? new(BusinessRuleKind.Conflict, PendingOrderDiscardedCode, $"Chủ tiệm đã bỏ đơn này. Lý do: {pending.Note}")
+            : new(BusinessRuleKind.Conflict, AlreadyPendingCode, "Đơn này đã gửi lên và đang chờ chủ tiệm xử lý. Đừng thu thêm tiền.");
 
     public static BusinessRuleException NotFound() =>
         new(BusinessRuleKind.NotFound, NotFoundCode, "Không tìm thấy đơn chờ xử lý.");

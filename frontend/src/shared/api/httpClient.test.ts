@@ -52,6 +52,26 @@ describe('httpClient', () => {
     expect(init?.headers).toMatchObject({ 'Content-Type': 'application/json' })
   })
 
+  it('máy chủ im lặng khi ghi: hết giờ chờ thì báo mất mạng', async () => {
+    const timeout = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal)
+    vi.stubGlobal(
+      'fetch',
+      (_path: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Hết giờ', 'TimeoutError'))
+          })
+        }),
+    )
+
+    const failed = catchApiError(httpClient.post('/api/car-wash/orders/checkout', {}))
+    timeout.abort()
+
+    expect((await failed).code).toBe('NETWORK_UNAVAILABLE')
+    vi.restoreAllMocks()
+  })
+
   it('từ chối đường dẫn không bắt đầu bằng /api/', async () => {
     respondWith(jsonResponse(200, {}))
 

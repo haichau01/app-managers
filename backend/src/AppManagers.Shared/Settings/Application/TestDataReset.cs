@@ -18,6 +18,7 @@ public sealed class TestDataReset(
     IEnumerable<ITestDataEraser> erasers,
     TimeProvider timeProvider)
 {
+    /// <summary>Lần xoá của rửa xe; giữ tên không có module vì nhật ký cũ đã ghi như vậy.</summary>
     public const string ResetTestDataAction = "RESET_TEST_DATA";
     public const string ShopNotInitializedCode = "SHOP_NOT_INITIALIZED";
     public const string OpenSessionsExistCode = "OPEN_SESSIONS_EXIST";
@@ -50,7 +51,7 @@ public sealed class TestDataReset(
                 var erasedRows = await eraser.EraseAsync(VietnamClock.DateOf(now), transactionToken);
                 await codeGenerator.ResetAsync(await eraser.ListCodePrefixesAsync(transactionToken), transactionToken);
 
-                auditLogger.Log(ResetTestDataAction, ShopSettingsAudit.ShopSettingsTable, shop.Id, null, erasedRows);
+                auditLogger.Log(eraser.ResetAction, ShopSettingsAudit.ShopSettingsTable, shop.Id, null, erasedRows);
                 return erasedRows;
             },
             cancellationToken);

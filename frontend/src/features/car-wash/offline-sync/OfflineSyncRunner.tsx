@@ -5,11 +5,11 @@ import { ordersQueryKey } from '../sales/salesApi'
 import { syncOfflineOrders } from './offlineSync'
 import { offlineOrdersQueryKey } from './useOfflineOrders'
 
-// Hỏi lại máy chủ mỗi phút khi app đang mở: vừa gửi đơn chờ, vừa đo lại giờ cho đơn bán sau đó (mục 4.10, quy tắc 3)
-const syncIntervalMs = 60_000
+// Hỏi lại máy chủ mỗi 30 giây khi app đang mở: vừa gửi đơn chờ, vừa đo lại giờ cho đơn bán sau đó (mục 4.10, quy tắc 3; 16.2)
+const syncIntervalMs = 30_000
 
 /**
- * Tự gửi đơn chờ khi mở app, khi có mạng lại và mỗi phút (mục 4.10). Không dựa vào đồng bộ nền vì iPhone không hỗ trợ ổn
+ * Tự gửi đơn chờ khi mở app, khi có mạng lại và mỗi 30 giây (mục 4.10). Không dựa vào đồng bộ nền vì iPhone không hỗ trợ ổn
  * định: app phải đang mở. Không hiện gì.
  */
 export function OfflineSyncRunner() {

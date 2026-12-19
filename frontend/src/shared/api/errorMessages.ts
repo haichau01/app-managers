@@ -113,6 +113,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   // Bán khi mất mạng, đơn chờ xử lý (M25, mục 4.10)
   PENDING_ORDER_NOT_FOUND: 'Không tìm thấy đơn chờ xử lý này',
   PENDING_ORDER_ALREADY_RESOLVED: 'Đơn này đã được xử lý trước đó',
+  ORDER_ALREADY_PENDING: 'Đơn này đã gửi lên và đang chờ chủ tiệm xử lý. Đừng thu thêm tiền',
+  PENDING_ORDER_DISCARDED: 'Chủ tiệm đã bỏ đơn này. Xem lý do ở Đồng bộ đơn',
   INVALID_DISCARD_REASON: 'Lý do bỏ đơn từ 3 đến 200 ký tự',
   OFFLINE_DEBT_NOT_ALLOWED: 'Khi mất mạng không ghi nợ được',
   INVALID_TEMPORARY_CODE: 'Mã tạm của đơn không đúng máy này',
