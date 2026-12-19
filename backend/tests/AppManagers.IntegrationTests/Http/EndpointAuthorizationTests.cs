@@ -17,6 +17,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/health",
         "GET /api/health/database",
         "GET /api/settings/shop-name",
+        "GET /api/backups/imports/{importId:guid}",
         "POST /api/auth/login",
         "POST /api/auth/logout",
     ];
@@ -190,6 +191,8 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/audit-logs",
         "GET /api/backups/last-downloads",
         "POST /api/backups/download",
+        "POST /api/backups/compare",
+        "POST /api/backups/import",
     ];
 
     [Fact]

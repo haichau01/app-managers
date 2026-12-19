@@ -28,5 +28,14 @@ internal static class CarWashBackup
         [UserRole.Owner, UserRole.Cashier, UserRole.SuperAdmin],
         // Chỉ mã của khu trọ có dấu gạch, ví dụ KA-PT
         counter => !EF.Functions.Like(counter.Prefix, "%-%"),
-        SharedAuditLogPart.ShownInShopSettings);
+        SharedAuditLogPart.ShownInShopSettings)
+    {
+        DeletableTypes = [typeof(Category), typeof(Product), typeof(OrderLine)],
+        RecordGroups =
+        [
+            new BackupRecordGroup("orders", [typeof(Order), typeof(PendingOrder)]),
+            new BackupRecordGroup("vouchers", [typeof(FundEntry), typeof(DebtReceipt), typeof(StockDocument)]),
+            new BackupRecordGroup("catalog", [typeof(Category), typeof(Product), typeof(Customer)]),
+        ],
+    };
 }

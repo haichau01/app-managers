@@ -116,6 +116,7 @@ app.UseForwardedHeaders();
 app.UseSecurityHeaders();
 app.UseApiProblemDetails();
 app.UseOriginCheck();
+app.UseBackupImportBlocking();
 app.UseFrontendFiles();
 app.UseAuthentication();
 app.UseAuthorization();

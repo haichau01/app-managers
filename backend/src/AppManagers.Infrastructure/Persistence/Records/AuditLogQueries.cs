@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Auth.Domain;
 using AppManagers.Shared.Records;
@@ -79,6 +80,14 @@ internal sealed class AuditLogQueries(AppDbContext dbContext) : IAuditLogQueries
     // Lọc theo created_at trước để dùng chỉ mục; người gọi chỉ hỏi trong vài ngày gần đây
     public Task<bool> ExistsAfterAsync(string action, DateTimeOffset after, CancellationToken cancellationToken) =>
         dbContext.Set<AuditLog>().AnyAsync(log => log.CreatedAt > after && log.Action == action, cancellationToken);
+
+    public Task<bool> ExistsWithNewValueAsync(
+        IReadOnlyList<string> actions, string field, string value, CancellationToken cancellationToken)
+    {
+        var expected = JsonSerializer.Serialize(new Dictionary<string, string> { [field] = value });
+        return dbContext.Set<AuditLog>().AnyAsync(
+            log => actions.Contains(log.Action) && log.NewValues != null && EF.Functions.JsonContains(log.NewValues, expected), cancellationToken);
+    }
 
     public async Task<LatestAuditLog?> FindLatestAsync(string action, CancellationToken cancellationToken)
     {

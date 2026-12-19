@@ -23,7 +23,7 @@ namespace AppManagers.IntegrationTests.Backup;
 /// Lệnh import-backup (F51, NT28, NT29, NT31 phần máy chủ trống): tải file qua API từ một tiệm có dữ liệu, nạp vào
 /// cơ sở dữ liệu mới bằng tài khoản ít quyền của app.
 /// </summary>
-public sealed class BackupImportTests(PostgreSqlFixture postgreSql, MigratedDatabaseFixture source)
+public sealed partial class BackupImportTests(PostgreSqlFixture postgreSql, MigratedDatabaseFixture source)
     : IClassFixture<MigratedDatabaseFixture>
 {
     private const string FilePassword = "mật khẩu file dài";

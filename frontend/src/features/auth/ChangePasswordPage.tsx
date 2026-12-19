@@ -27,7 +27,7 @@ const currentPasswordWrongCode = 'CURRENT_PASSWORD_WRONG'
 
 /** Đổi mật khẩu của chính mình (F01). Độ dài mật khẩu do máy chủ kiểm tra; React chỉ ghi gợi ý, không kiểm tra lại. */
 export function ChangePasswordPage() {
-  const { endAfterPasswordChange } = useSession()
+  const { endSession } = useSession()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState<NewPasswordValues>(emptyNewPassword)
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
@@ -50,7 +50,7 @@ export function ChangePasswordPage() {
     setIsSubmitting(true)
     try {
       await authApi.changePassword(currentPassword, newPassword.newPassword)
-      endAfterPasswordChange()
+      endSession('Đã đổi mật khẩu. Đăng nhập lại bằng mật khẩu mới.')
     } catch (error) {
       setIsSubmitting(false)
       const field = error instanceof ApiError ? fieldOfErrorCode(error.code) : undefined

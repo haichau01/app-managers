@@ -13,6 +13,7 @@ namespace AppManagers.Infrastructure.Backup;
 internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEncryption
 {
     private const string DefaultProgram = "gpg";
+    private const int CopyBufferSize = 81_920;
 
     // Số vòng băm mật khẩu cao nhất của OpenPGP, để dò mật khẩu chậm nhất có thể
     private const string KeyStretchingCount = "65011712";
@@ -152,16 +153,33 @@ internal sealed class GpgFileEncryption(IConfiguration configuration) : IFileEnc
         return gpg.ExitCode == 0 ? result! : throw BackupImportErrors.FileUnreadable();
     }
 
-    private static async Task FeedUntilGpgStopsAsync(Process gpg, Stream encrypted, string password, CancellationToken cancellationToken)
+    private static Task FeedUntilGpgStopsAsync(Process gpg, Stream encrypted, string password, CancellationToken cancellationToken) =>
+        FeedAsync(gpg, (input, inputToken) => CopyUntilClosedAsync(encrypted, input, inputToken), password, cancellationToken);
+
+    /// <summary>
+    /// Sai mật khẩu thì gpg thoát trước khi nhận hết file: đọc bỏ phần còn lại, vì trình duyệt đang gửi dở mà bị cắt thì chỉ
+    /// thấy "mất kết nối", không thấy lý do. Lỗi khi đọc file gửi lên (mất mạng) thì để ném ra, không nhầm với file hỏng.
+    /// </summary>
+    private static async Task CopyUntilClosedAsync(Stream encrypted, Stream input, CancellationToken cancellationToken)
     {
-        try
+        var buffer = new byte[CopyBufferSize];
+        var isClosed = false;
+        int read;
+        while ((read = await encrypted.ReadAsync(buffer, cancellationToken)) > 0)
         {
-            await FeedAsync(gpg, (input, inputToken) => encrypted.CopyToAsync(input, inputToken), password, cancellationToken);
-        }
-        catch (IOException)
-        {
-            // Sai mật khẩu thì gpg thoát trước khi đọc hết file. Mã thoát khác 0 cho biết kết quả
-            gpg.Kill();
+            if (isClosed)
+            {
+                continue;
+            }
+
+            try
+            {
+                await input.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+            }
+            catch (IOException)
+            {
+                isClosed = true;
+            }
         }
     }
 

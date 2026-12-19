@@ -33,6 +33,16 @@ export const httpClient = {
   async putFile(path: string, file: Blob): Promise<void> {
     await send<undefined>('PUT', path, file)
   },
+  /**
+   * Gửi nội dung JSON rồi tới file lớn, trong một yêu cầu (M26). JSON đứng trước để máy chủ kiểm tra mật khẩu trước khi nhận
+   * file. Không đặt giờ chờ vì file có thể lớn.
+   */
+  postWithFile<TResponse>(path: string, body: unknown, file: File): Promise<TResponse> {
+    const form = new FormData()
+    form.append('request', new Blob([JSON.stringify(body)], { type: 'application/json' }))
+    form.append('file', file)
+    return send<TResponse>('POST', path, form)
+  },
   delete<TResponse>(path: string): Promise<TResponse> {
     return send<TResponse>('DELETE', path)
   },
@@ -100,12 +110,10 @@ async function send<TResponse>(
     {
       method,
       headers: buildHeaders(body),
-      body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
+      body: body === undefined || isFileBody(body) ? body : JSON.stringify(body),
       signal:
         signal ??
-        (method === 'GET' || body instanceof Blob
-          ? undefined
-          : AbortSignal.timeout(writeTimeoutMs)),
+        (method === 'GET' || isFileBody(body) ? undefined : AbortSignal.timeout(writeTimeoutMs)),
     },
     signal,
   )
@@ -130,9 +138,14 @@ function isApiPath(path: string): boolean {
   )
 }
 
+function isFileBody(body: unknown): body is Blob | FormData {
+  return body instanceof Blob || body instanceof FormData
+}
+
 function buildHeaders(body: unknown): HeadersInit {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) {
+  // FormData: trình duyệt tự ghi Content-Type kèm chuỗi ngăn cách các phần
+  if (body !== undefined && !(body instanceof FormData)) {
     headers['Content-Type'] = body instanceof Blob ? body.type : 'application/json'
   }
   return headers

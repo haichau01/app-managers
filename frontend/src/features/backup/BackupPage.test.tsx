@@ -117,6 +117,7 @@ describe('sao lưu dữ liệu', () => {
     submit()
 
     expect(await screen.findByText('Mật khẩu đăng nhập không đúng')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Mật khẩu đăng nhập/)).toHaveFocus()
     expect(clickLink).not.toHaveBeenCalled()
   })
 

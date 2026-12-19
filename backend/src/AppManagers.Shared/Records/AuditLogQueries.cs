@@ -23,6 +23,9 @@ public interface IAuditLogQueries
     /// <summary>Có dòng nhật ký với việc này ghi sau lúc đã cho hay không.</summary>
     Task<bool> ExistsAfterAsync(string action, DateTimeOffset after, CancellationToken cancellationToken);
 
+    /// <summary>Có dòng nào của một trong các việc này mà giá trị sau khi đổi chứa đúng trường và giá trị đó không.</summary>
+    Task<bool> ExistsWithNewValueAsync(IReadOnlyList<string> actions, string field, string value, CancellationToken cancellationToken);
+
     /// <summary>Lần gần nhất có người làm việc này; null khi chưa có lần nào.</summary>
     Task<LatestAuditLog?> FindLatestAsync(string action, CancellationToken cancellationToken);
 }

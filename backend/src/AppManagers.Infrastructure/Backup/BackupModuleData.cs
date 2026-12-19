@@ -21,6 +21,18 @@ public sealed record BackupModuleData(
     Expression<Func<Counter, bool>> OwnsCounter,
     SharedAuditLogPart SharedAuditLogs)
 {
+    /// <summary>
+    /// Bảng có dòng bị xoá hẳn trong lúc dùng app (mục 4.11, quy tắc 4). Bảng khác mà file thiếu dòng thì là rẽ nhánh,
+    /// nên quên khai ở đây chỉ làm app từ chối nạp, không làm mất dữ liệu.
+    /// </summary>
+    public required IReadOnlyList<Type> DeletableTypes { get; init; }
+
+    /// <summary>Các loại bản ghi hiện ở kết quả kiểm tra file (M26). Bảng không có ở đây gom vào "other".</summary>
+    public required IReadOnlyList<BackupRecordGroup> RecordGroups { get; init; }
+
+    /// <summary>Nhật ký riêng của phần này: giữ cả hai bên, không tính vào phép so (mục 4.11, quy tắc 5).</summary>
+    public Type? OwnAuditLogType { get; init; }
+
     /// <summary>Mọi bảng của phần này trong file, đúng thứ tự BackupWriter ghi.</summary>
     internal IReadOnlyList<Type> EntityTypesInFile =>
         [typeof(ShopSettings), typeof(User), typeof(Counter), typeof(AuditLog), .. EntityTypes];
@@ -34,3 +46,6 @@ public enum SharedAuditLogPart
     /// <summary>Các dòng còn lại: việc của quản lý khu, tài khoản ngoài tiệm.</summary>
     LeftOutOfShopSettings,
 }
+
+/// <param name="Name">Tên ở API, ví dụ "orders".</param>
+public sealed record BackupRecordGroup(string Name, IReadOnlyList<Type> EntityTypes);

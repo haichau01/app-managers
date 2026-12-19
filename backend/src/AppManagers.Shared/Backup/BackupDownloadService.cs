@@ -17,7 +17,7 @@ public sealed class BackupDownloadService(
     IShopSettingsRepository shopSettings,
     IAuditLogQueries auditLogQueries,
     IAuditLogger auditLogger,
-    BackupDownloadSlot slot,
+    BackupSlot slot,
     TimeProvider timeProvider)
 {
     public const string InvalidModulesCode = "INVALID_BACKUP_MODULES";

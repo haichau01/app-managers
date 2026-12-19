@@ -16,17 +16,18 @@ namespace AppManagers.Infrastructure.Backup;
 /// Đưa file vào bảng tạm rồi ghi sang bảng thật, bằng tài khoản ít quyền của app (mục 16.5).
 /// Tên bảng, cột trong file phải trùng model EF mới được dùng, nên file lạ không chèn được câu lệnh.
 /// </summary>
-internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupModuleData> moduleData) : IBackupImporter
+internal sealed partial class BackupImporter(AppDbContext dbContext, IEnumerable<BackupModuleData> moduleData) : IBackupImporter
 {
     private const string EndOfTable = "\\.";
     private const string IdColumn = "id";
+    private const string UpdatedAtColumn = "updated_at";
 
     // Nhiều ảnh CCCD thì một câu lệnh chạy lâu hơn mức 30 giây mặc định
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromHours(1);
 
     private readonly IReadOnlyList<BackupModuleData> _moduleData = [.. moduleData];
 
-    public async Task<StagedBackup> StageAsync(IReadOnlyList<BackupModule> modules, Stream content, CancellationToken cancellationToken)
+    public async Task<StagedBackup> StageAsync(IReadOnlyList<BackupModule>? modules, Stream content, CancellationToken cancellationToken)
     {
         dbContext.Database.SetCommandTimeout(CommandTimeout);
 
@@ -35,6 +36,8 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
 
         var header = await ReadJsonAsync<BackupHeader>(reader, cancellationToken);
         EnsureUsable(header, modules);
+        var stagedModules = modules
+            ?? [.. _moduleData.Select(data => data.Module).Where(module => header.Modules.Contains(module.Name))];
 
         var rowCounts = new List<long>();
         foreach (var data in _moduleData.Where(data => header.Modules.Contains(data.Module.Name)))
@@ -42,7 +45,7 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             foreach (var entityType in data.EntityTypesInFile.Select(EntityTypeOf))
             {
                 var table = await ReadTableHeaderAsync(reader, data.Module, entityType, cancellationToken);
-                rowCounts.Add(modules.Contains(data.Module)
+                rowCounts.Add(stagedModules.Contains(data.Module)
                     ? await StageTableAsync(reader, data.Module, entityType, table.Columns, cancellationToken)
                     : await SkipRowsAsync(reader, cancellationToken));
             }
@@ -54,42 +57,81 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             throw new InvalidDataException("Số dòng trong file không khớp dòng cuối file.");
         }
 
-        return new StagedBackup(header.ShopName, header.CreatedAt);
+        return new StagedBackup(header.ShopName, header.CreatedAt, stagedModules);
     }
 
     public async Task<ImportedModule> ImportIntoEmptyModuleAsync(BackupModule backupModule, CancellationToken cancellationToken)
     {
-        var data = _moduleData.Single(data => data.Module == backupModule);
-        var ownTables = InDependencyOrder(data.EntityTypes.Select(EntityTypeOf));
+        var data = DataOf(backupModule);
 
         // Khoá rồi mới kiểm tra: máy khác ghi vào sau lúc kiểm tra thì phải chờ nạp xong
-        await LockAsync(ownTables, cancellationToken);
-        await EnsureEmptyAsync(backupModule, ownTables, cancellationToken);
+        await LockAsync(data, cancellationToken);
+        await EnsureEmptyAsync(data, cancellationToken);
         await EnsureSameShopAsync(backupModule, cancellationToken);
-        await EnsureSameAccountsAsync(backupModule, cancellationToken);
-        await EndSessionsAsync(data, cancellationToken);
-
-        var shop = EntityTypeOf(typeof(ShopSettings));
-        var users = EntityTypeOf(typeof(User));
-        var updatedRows = await UpdateOlderAsync(backupModule, shop, cancellationToken) + await UpdateOlderAsync(backupModule, users, cancellationToken);
-        long addedRows = await AddMissingAsync(backupModule, shop, cancellationToken) + await AddMissingAsync(backupModule, users, cancellationToken);
-        foreach (var table in ownTables)
+        if (await ListMismatchedUsernamesAsync(backupModule, cancellationToken) is { Count: > 0 } mismatched)
         {
-            addedRows += await AddMissingAsync(backupModule, table, cancellationToken);
-            await EnsureSameAsFileAsync(backupModule, table, cancellationToken);
+            throw BackupImportErrors.AccountsMismatch(mismatched);
         }
 
-        foreach (var table in ownTables.Append(shop).Append(users))
-        {
-            await ContinueIdsAsync(table, cancellationToken);
-        }
-
-        addedRows += await AddAuditLogsAsync(backupModule, cancellationToken);
-        await MergeCountersAsync(backupModule, cancellationToken);
-        return new ImportedModule(backupModule.Name, addedRows, updatedRows);
+        return await ImportAsync(data, cancellationToken);
     }
 
-    private void EnsureUsable(BackupHeader header, IReadOnlyList<BackupModule> modules)
+    public async Task<ImportedModule> ImportNewerModuleAsync(
+        BackupModule backupModule, StagedBackup backup, CancellationToken cancellationToken)
+    {
+        var data = DataOf(backupModule);
+        await LockAsync(data, cancellationToken);
+
+        // So lại sau khi khoá: từ lúc kiểm tra file tới giờ có thể đã có đơn mới (mục 4.11 bước 4)
+        var comparison = await CompareAsync(backupModule, backup, cancellationToken);
+        return comparison.Outcome switch
+        {
+            BackupOutcome.FileNewer => await ImportAsync(data, cancellationToken),
+            BackupOutcome.Unusable => throw BackupImportErrors.AccountsMismatch(comparison.MismatchedUsernames),
+            _ => throw BackupImportErrors.NotNewer(backupModule.Name),
+        };
+    }
+
+    /// <summary>Đưa phần này lên đúng như file. Người gọi đã khoá và đã chắc hệ thống không có phần nào mà file không có.</summary>
+    private async Task<ImportedModule> ImportAsync(BackupModuleData data, CancellationToken cancellationToken)
+    {
+        var module = data.Module;
+        await EndSessionsAsync(data, cancellationToken);
+
+        var updatedRows = 0L;
+        var addedRows = 0L;
+        foreach (var table in new[] { EntityTypeOf(typeof(ShopSettings)), EntityTypeOf(typeof(User)) })
+        {
+            await ContinueIdsAsync(module, table, cancellationToken);
+            updatedRows += await UpdateOlderAsync(module, table, cancellationToken);
+            addedRows += await AddMissingAsync(module, table, cancellationToken);
+        }
+
+        var recordTables = InDependencyOrder(RecordTypesOf(data).Select(EntityTypeOf));
+        foreach (var table in recordTables)
+        {
+            addedRows += await CountAsync(CountPendingSql(module, table, "existing.id IS NULL"), cancellationToken);
+            updatedRows += await CountAsync(CountPendingSql(module, table, "existing.id IS NOT NULL"), cancellationToken);
+            await ContinueIdsAsync(module, table, cancellationToken);
+        }
+
+        await MakeSameAsFileAsync(data, recordTables, cancellationToken);
+        foreach (var table in recordTables)
+        {
+            await EnsureSameAsFileAsync(module, table, cancellationToken);
+        }
+
+        if (data.OwnAuditLogType is { } ownAuditLogType)
+        {
+            addedRows += await AddAuditLogsAsync(module, EntityTypeOf(ownAuditLogType), cancellationToken);
+        }
+
+        addedRows += await AddAuditLogsAsync(module, EntityTypeOf(typeof(AuditLog)), cancellationToken);
+        await MergeCountersAsync(module, cancellationToken);
+        return new ImportedModule(module.Name, addedRows, updatedRows);
+    }
+
+    private void EnsureUsable(BackupHeader header, IReadOnlyList<BackupModule>? modules)
     {
         if (header.Format != BackupFileFormat.Name)
         {
@@ -101,7 +143,7 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             throw BackupImportErrors.SchemaMismatch(header.AppVersion);
         }
 
-        if (modules.Any(module => !header.Modules.Contains(module.Name)))
+        if (modules is not null && modules.Any(module => !header.Modules.Contains(module.Name)))
         {
             throw BackupImportErrors.ModuleNotInFile(header.Modules);
         }
@@ -125,7 +167,7 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             $"CREATE TEMP TABLE {staged} (LIKE {DatabaseTables.QualifiedName(entityType)}) ON COMMIT DROP", cancellationToken);
 
         var connection = (NpgsqlConnection)dbContext.Database.GetDbConnection();
-        await using var copy = await connection.BeginTextImportAsync($"COPY {staged} ({Quoted(columns)}) FROM STDIN", cancellationToken);
+        var copy = await connection.BeginTextImportAsync($"COPY {staged} ({Quoted(columns)}) FROM STDIN", cancellationToken);
         long rowCount = 0;
         while (await ReadRowAsync(reader, cancellationToken) is { } row)
         {
@@ -134,6 +176,10 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             rowCount++;
         }
 
+        // Báo hết COPY trước khi chạy câu lệnh khác trên cùng kết nối
+        await copy.DisposeAsync();
+        await ExecuteAsync($"CREATE UNIQUE INDEX ON {staged} (id)", cancellationToken);
+        await ExecuteAsync($"ANALYZE {staged}", cancellationToken);
         return rowCount;
     }
 
@@ -169,25 +215,28 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
         }
     }
 
-    private async Task LockAsync(IReadOnlyList<IEntityType> ownTables, CancellationToken cancellationToken)
+    private async Task LockAsync(BackupModuleData data, CancellationToken cancellationToken)
     {
         // App không có quyền khoá bảng chỉ thêm; thêm dòng ở đó luôn phải ghi kèm một bảng bị khoá ở đây
-        Type[] sharedTypes = [typeof(ShopSettings), typeof(User), typeof(UserSession), typeof(Device), typeof(Counter)];
-        var tables = sharedTypes.Select(EntityTypeOf)
-            .Union(ownTables)
+        // Nạp nhà trọ thì không khoá phiên và bộ đếm: việc bán hàng không được gián đoạn (mục 4.11 bước 5)
+        Type[] sharedTypes = HasDevices(data)
+            ? [typeof(Counter), typeof(ShopSettings), typeof(User), typeof(UserSession)]
+            : [typeof(ShopSettings), typeof(User)];
+        var tables = sharedTypes.Concat(data.EntityTypes)
+            .Select(EntityTypeOf)
             .Select(DatabaseTables.QualifiedName)
             .Except(AppendOnlyTables.In(dbContext.Model));
         await ExecuteAsync($"LOCK TABLE {string.Join(", ", tables)} IN SHARE ROW EXCLUSIVE MODE", cancellationToken);
     }
 
-    private async Task EnsureEmptyAsync(BackupModule module, IReadOnlyList<IEntityType> ownTables, CancellationToken cancellationToken)
+    private async Task EnsureEmptyAsync(BackupModuleData data, CancellationToken cancellationToken)
     {
         // Đăng nhập xem phần nạp trước là đã có thiết bị, nên thiết bị không tính (mục 4.11, quy tắc 5)
-        foreach (var table in ownTables.Where(table => table.ClrType != typeof(Device)))
+        foreach (var table in data.EntityTypes.Where(type => type != typeof(Device)).Select(EntityTypeOf))
         {
             if (await CountAsync($"SELECT count(*) AS \"Value\" FROM {DatabaseTables.QualifiedName(table)}", cancellationToken) > 0)
             {
-                throw BackupImportErrors.ModuleNotEmpty(module.Name);
+                throw BackupImportErrors.ModuleNotEmpty(data.Module.Name);
             }
         }
     }
@@ -209,11 +258,11 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
 
     // Tên đăng nhập không đổi được (T28), nên cùng số mà khác tên là hai người. Chưa có thông tin tiệm là chưa nạp phần nào,
     // vậy mọi tài khoản đang có đều là tạo tay
-    private async Task EnsureSameAccountsAsync(BackupModule module, CancellationToken cancellationToken)
+    private Task<List<string>> ListMismatchedUsernamesAsync(BackupModule module, CancellationToken cancellationToken)
     {
         var users = EntityTypeOf(typeof(User));
         var superAdmin = EnumDatabaseValues.From(UserRole.SuperAdmin);
-        var mismatched = await ListAsync(
+        return ListAsync(
             $"""
             SELECT existing.username AS "Value" FROM {DatabaseTables.QualifiedName(users)} AS existing
             WHERE NOT EXISTS (SELECT 1 FROM {DatabaseTables.QualifiedName(EntityTypeOf(typeof(ShopSettings)))})
@@ -225,19 +274,24 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             ORDER BY existing.id
             """,
             cancellationToken);
-        if (mismatched.Count > 0)
-        {
-            throw BackupImportErrors.AccountsMismatch(mismatched);
-        }
     }
 
     // Mục 4.11, quy tắc 5. Phần có danh sách thiết bị thì lấy thiết bị theo file, nên mọi phiên phải hết
     private async Task EndSessionsAsync(BackupModuleData data, CancellationToken cancellationToken)
     {
-        if (data.EntityTypes.Contains(typeof(Device)))
+        if (HasDevices(data))
         {
             await dbContext.Set<UserSession>().ExecuteDeleteAsync(cancellationToken);
-            await dbContext.Set<Device>().ExecuteDeleteAsync(cancellationToken);
+
+            // Máy chưa có trong file tự đăng ký lại lúc đăng nhập. Đơn đang có đều có trong file nên không trỏ tới các máy này
+            var devices = EntityTypeOf(typeof(Device));
+            await ExecuteAsync(
+                $"""
+                DELETE FROM {DatabaseTables.QualifiedName(devices)} AS existing WHERE NOT EXISTS (
+                    SELECT 1 FROM {StagedName(data.Module, devices)} AS staged
+                    WHERE staged.id = existing.id AND staged.created_at = existing.created_at)
+                """,
+                cancellationToken);
             return;
         }
 
@@ -247,23 +301,20 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             UPDATE {DatabaseTables.QualifiedName(EntityTypeOf(typeof(UserSession)))} SET ended_at = now(), updated_at = now()
             WHERE ended_at IS NULL AND user_id IN (
                 SELECT existing.id FROM {DatabaseTables.QualifiedName(users)} AS existing
-                JOIN {StagedName(data.Module, users)} AS staged ON staged.id = existing.id AND staged.updated_at > existing.updated_at)
+                JOIN {StagedName(data.Module, users)} AS staged ON staged.id = existing.id AND {AccountChanged})
             """,
             cancellationToken);
     }
 
     // Mục 4.11, quy tắc 6: đã có thì giữ bản có giờ sửa mới hơn
-    private Task<int> UpdateOlderAsync(BackupModule module, IEntityType table, CancellationToken cancellationToken)
-    {
-        var setters = ColumnsOf(table).Where(column => column != IdColumn).Select(column => $"\"{column}\" = staged.\"{column}\"");
-        return ExecuteAsync(
+    private Task<int> UpdateOlderAsync(BackupModule module, IEntityType table, CancellationToken cancellationToken) =>
+        ExecuteAsync(
             $"""
-            UPDATE {DatabaseTables.QualifiedName(table)} AS existing SET {string.Join(", ", setters)}
+            UPDATE {DatabaseTables.QualifiedName(table)} AS existing SET {SetFromStaged(ColumnsOf(table))}
             FROM {StagedName(module, table)} AS staged
             WHERE staged.id = existing.id AND staged.updated_at > existing.updated_at
             """,
             cancellationToken);
-    }
 
     private Task<int> AddMissingAsync(BackupModule module, IEntityType table, CancellationToken cancellationToken)
     {
@@ -299,11 +350,10 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
     }
 
     // Nhật ký giữ cả hai bên. Số đã dùng cho việc khác thì dòng thêm vào nhận số mới (mục 4.11, quy tắc 5)
-    private async Task<long> AddAuditLogsAsync(BackupModule module, CancellationToken cancellationToken)
+    private async Task<long> AddAuditLogsAsync(BackupModule module, IEntityType table, CancellationToken cancellationToken)
     {
-        var table = EntityTypeOf(typeof(AuditLog));
+        await ContinueIdsAsync(module, table, cancellationToken);
         var addedRows = await AddMissingAsync(module, table, cancellationToken);
-        await ContinueIdsAsync(table, cancellationToken);
 
         var columns = Quoted(ColumnsOf(table).Where(column => column != IdColumn));
         return addedRows + await ExecuteAsync(
@@ -332,13 +382,16 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
             cancellationToken);
     }
 
-    // Dòng thêm sau phải nhận id tiếp theo id lớn nhất đang có. Bảng trống thì giữ nguyên
-    private Task<int> ContinueIdsAsync(IEntityType table, CancellationToken cancellationToken)
-    {
-        var tableName = DatabaseTables.QualifiedName(table);
-        return ExecuteAsync(
-            $"SELECT setval(pg_get_serial_sequence('{tableName}', '{IdColumn}'), (SELECT max(id) FROM {tableName}))", cancellationToken);
-    }
+    // Làm trước khi thêm dòng của file, để máy khác đang ghi (nhật ký của phần kia) không nhận trùng số. Chỉ tăng, không giảm
+    private Task<int> ContinueIdsAsync(BackupModule module, IEntityType table, CancellationToken cancellationToken) =>
+        ExecuteAsync(
+            $"""
+            SELECT setval(numbering.sequence_name, numbering.last_id)
+            FROM (SELECT pg_get_serial_sequence('{DatabaseTables.QualifiedName(table)}', '{IdColumn}')::regclass AS sequence_name,
+                         (SELECT max(id) FROM {StagedName(module, table)}) AS last_id) AS numbering
+            WHERE numbering.last_id > coalesce(pg_sequence_last_value(numbering.sequence_name), 0)
+            """,
+            cancellationToken);
 
     /// <summary>Bảng được trỏ tới đứng trước (mục 16.5). Bảng tự trỏ vào mình thì PostgreSQL kiểm tra ở cuối câu lệnh nên không sao.</summary>
     private static List<IEntityType> InDependencyOrder(IEnumerable<IEntityType> tables)
@@ -365,6 +418,13 @@ internal sealed class BackupImporter(AppDbContext dbContext, IEnumerable<BackupM
 
     private Task<List<string>> ListAsync(string sql, CancellationToken cancellationToken) =>
         dbContext.Database.SqlQueryRaw<string>(sql).ToListAsync(cancellationToken);
+
+    private BackupModuleData DataOf(BackupModule backupModule) => _moduleData.Single(data => data.Module == backupModule);
+
+    private static bool HasDevices(BackupModuleData data) => data.EntityTypes.Contains(typeof(Device));
+
+    /// <summary>Bảng phải giống hệt file sau khi nạp. Nhật ký thì giữ cả hai bên nên không tính.</summary>
+    private static IEnumerable<Type> RecordTypesOf(BackupModuleData data) => data.EntityTypes.Where(type => type != data.OwnAuditLogType);
 
     private IEntityType EntityTypeOf(Type type) =>
         dbContext.Model.FindEntityType(type) ?? throw new InvalidOperationException($"{type.Name} chưa có trong AppDbContext.");

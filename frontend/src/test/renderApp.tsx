@@ -16,11 +16,12 @@ export function renderApp(
   role: UserRole,
   path: string,
   refreshUser: () => Promise<void> = () => Promise.resolve(),
+  endSession: (notice: string) => void = () => undefined,
 ) {
   const router = createMemoryRouter(createRoutesFor(role), { initialEntries: [path] })
   const session = {
     user: { userId: signedInUserId, firstName: 'Lan', fullName: 'Nguyễn Thị Lan', role },
-    endAfterPasswordChange: () => undefined,
+    endSession,
     refreshUser,
   }
   render(

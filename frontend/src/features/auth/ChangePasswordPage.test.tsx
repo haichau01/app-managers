@@ -5,19 +5,19 @@ import { ChangePasswordPage } from './ChangePasswordPage'
 import { SessionContext } from './session'
 
 function renderPage() {
-  const endAfterPasswordChange = vi.fn<() => void>()
+  const endSession = vi.fn<(notice: string) => void>()
   render(
     <SessionContext
       value={{
         user: { userId: 2, firstName: 'Na', fullName: 'Trần Thị Na', role: 'CASHIER' },
-        endAfterPasswordChange,
+        endSession,
         refreshUser: () => Promise.resolve(),
       }}
     >
       <ChangePasswordPage />
     </SessionContext>,
   )
-  return endAfterPasswordChange
+  return endSession
 }
 
 function fillAndSubmit(current: string, next: string, confirm: string) {
@@ -35,12 +35,12 @@ afterEach(() => {
 describe('ChangePasswordPage', () => {
   it('đổi xong thì về đăng nhập', async () => {
     const fetchMock = fakeApi({ 'POST /api/auth/change-password': () => noContentResponse() })
-    const endAfterPasswordChange = renderPage()
+    const endSession = renderPage()
 
     fillAndSubmit('cu-12345', 'moi-12345', 'moi-12345')
 
     await vi.waitFor(() => {
-      expect(endAfterPasswordChange).toHaveBeenCalledOnce()
+      expect(endSession).toHaveBeenCalledOnce()
     })
     expect(sentBody(fetchMock, 'POST', '/api/auth/change-password')).toEqual({
       currentPassword: 'cu-12345',
@@ -63,14 +63,14 @@ describe('ChangePasswordPage', () => {
     fakeApi({
       'POST /api/auth/change-password': () => problemResponse(400, 'CURRENT_PASSWORD_WRONG'),
     })
-    const endAfterPasswordChange = renderPage()
+    const endSession = renderPage()
 
     fillAndSubmit('sai-12345', 'moi-12345', 'moi-12345')
 
     expect(await screen.findByText('Mật khẩu hiện tại không đúng')).toBeInTheDocument()
     expect(screen.getByLabelText(/^Mật khẩu hiện tại/)).toHaveFocus()
     expect(screen.getByLabelText(/^Mật khẩu hiện tại/)).toHaveAttribute('aria-invalid', 'true')
-    expect(endAfterPasswordChange).not.toHaveBeenCalled()
+    expect(endSession).not.toHaveBeenCalled()
   })
 
   it('mật khẩu mới quá ngắn theo máy chủ thì báo dưới ô mật khẩu mới', async () => {

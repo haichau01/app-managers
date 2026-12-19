@@ -137,6 +137,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     address: { label: 'Địa chỉ' },
     phone: { label: 'Số điện thoại' },
     // Nạp bản sao lưu (mục 11.5)
+    importId: hiddenField,
     fileCreatedAt: { label: 'Giờ tạo file', format: formatDateTime },
     addedRows: { label: 'Số bản ghi đã thêm' },
     updatedRows: { label: 'Số bản ghi đã cập nhật' },

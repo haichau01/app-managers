@@ -11,6 +11,13 @@ public static class BackupImportErrors
     public const string ModuleNotEmptyCode = "BACKUP_MODULE_NOT_EMPTY";
     public const string ShopMismatchCode = "BACKUP_SHOP_MISMATCH";
     public const string AccountsMismatchCode = "BACKUP_ACCOUNTS_MISMATCH";
+    public const string TestDataResetCode = "BACKUP_BEFORE_TEST_DATA_RESET";
+    public const string NotNewerCode = "BACKUP_NOT_NEWER";
+    public const string WrongShopNameCode = "BACKUP_SHOP_NAME_WRONG";
+    public const string SystemBusyCode = "BACKUP_SYSTEM_BUSY";
+
+    /// <summary>Yêu cầu ghi từ máy khác trong lúc đang nạp; trả kèm HTTP 503 để máy đó tự gửi lại sau.</summary>
+    public const string ImportRunningCode = "BACKUP_IMPORT_RUNNING";
 
     public static BusinessRuleException FileUnreadable() =>
         new(BusinessRuleKind.Invalid, FileUnreadableCode, "Sai mật khẩu file, hoặc file hỏng, thiếu đuôi.");
@@ -39,4 +46,19 @@ public static class BackupImportErrors
             BusinessRuleKind.Conflict,
             AccountsMismatchCode,
             $"Hệ thống có tài khoản không khớp với file: {string.Join(", ", usernames)}. Phải nạp trước khi tạo người dùng nào.");
+
+    public static BusinessRuleException TestDataReset(string moduleName) =>
+        new(BusinessRuleKind.Conflict, TestDataResetCode, $"Phần {moduleName} đã xoá dữ liệu thử sau khi tạo file này.");
+
+    public static BusinessRuleException NotNewer(string moduleName) =>
+        new(
+            BusinessRuleKind.Conflict,
+            NotNewerCode,
+            $"Phần {moduleName} của file không mới hơn hệ thống, hoặc hệ thống vừa có dữ liệu mới. Kiểm tra lại file.");
+
+    public static BusinessRuleException WrongShopName() =>
+        new(BusinessRuleKind.Invalid, WrongShopNameCode, "Tên tiệm gõ lại không đúng.");
+
+    public static BusinessRuleException SystemBusy() =>
+        new(BusinessRuleKind.Conflict, SystemBusyCode, "Hệ thống đang có máy ghi dữ liệu. Chờ ít phút rồi nạp lại.");
 }

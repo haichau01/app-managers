@@ -201,7 +201,7 @@ public sealed class BackupEndpointsTests(MigratedDatabaseFixture database) : ICl
     [Fact]
     public void OnlyOneDownloadRunsAtATime()
     {
-        var slot = new BackupDownloadSlot();
+        var slot = new BackupSlot();
 
         var first = slot.Acquire();
         Assert.ThrowsAny<Exception>(slot.Acquire);

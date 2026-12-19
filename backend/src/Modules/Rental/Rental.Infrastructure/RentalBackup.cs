@@ -25,5 +25,17 @@ internal static class RentalBackup
         [UserRole.PropertyManager, UserRole.SuperAdmin],
         // Mã của khu trọ có dấu gạch, ví dụ KA-PT
         counter => EF.Functions.Like(counter.Prefix, "%-%"),
-        SharedAuditLogPart.LeftOutOfShopSettings);
+        SharedAuditLogPart.LeftOutOfShopSettings)
+    {
+        DeletableTypes =
+            [typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine)],
+        RecordGroups =
+        [
+            new BackupRecordGroup("leases", [typeof(Lease)]),
+            new BackupRecordGroup("bills", [typeof(Bill)]),
+            new BackupRecordGroup("vouchers", [typeof(FundEntry)]),
+            new BackupRecordGroup("tenants", [typeof(Tenant), typeof(Room)]),
+        ],
+        OwnAuditLogType = typeof(RentalAuditLog),
+    };
 }

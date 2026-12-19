@@ -24,7 +24,8 @@ public static class SharedUseCasesSetup
         services.AddScoped<TestDataReset>();
         services.AddScoped<ShopSettingsService>();
         services.AddScoped<AuditLogService>();
-        services.AddSingleton<BackupDownloadSlot>();
+        services.AddSingleton<BackupSlot>();
+        services.AddSingleton<BackupImportGate>();
         services.AddScoped<BackupDownloadService>();
         services.AddScoped<BackupImportService>();
         return services;

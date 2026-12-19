@@ -16,8 +16,6 @@ import type { ScreenState } from '../shared/screen-state/ScreenState'
 import { ScreenStateView } from '../shared/screen-state/ScreenStateView'
 import { createRoutesFor } from './routes'
 
-const passwordChangedNotice = 'Đã đổi mật khẩu. Đăng nhập lại bằng mật khẩu mới.'
-
 type AuthState =
   | { readonly kind: 'checking' }
   | { readonly kind: 'checkFailed'; readonly error: unknown }
@@ -94,8 +92,8 @@ export function App() {
     setAuthState({ kind: 'signedIn', user })
   }, [])
 
-  const endAfterPasswordChange = useCallback(() => {
-    setAuthState({ kind: 'signedOut', notice: passwordChangedNotice })
+  const endSession = useCallback((notice: string) => {
+    setAuthState({ kind: 'signedOut', notice })
   }, [])
 
   const refreshUser = useCallback(async () => {
@@ -123,13 +121,7 @@ export function App() {
     case 'signedOut':
       return <LoginScreen notice={authState.notice} onLoggedIn={logIn} />
     case 'signedIn':
-      return (
-        <SignedInApp
-          user={authState.user}
-          endAfterPasswordChange={endAfterPasswordChange}
-          refreshUser={refreshUser}
-        />
-      )
+      return <SignedInApp user={authState.user} endSession={endSession} refreshUser={refreshUser} />
   }
 }
 
@@ -168,11 +160,11 @@ function LoginScreen({
 
 function SignedInApp({
   user,
-  endAfterPasswordChange,
+  endSession,
   refreshUser,
 }: {
   user: CurrentUser
-  endAfterPasswordChange: () => void
+  endSession: (notice: string) => void
   refreshUser: () => Promise<void>
 }) {
   // Mỗi lần đăng nhập dựng router mới theo vai trò; đóng router cũ để không còn nghe lịch sử trình duyệt
@@ -192,8 +184,8 @@ function SignedInApp({
   const [queryClient] = useState(createQueryClient)
 
   const session = useMemo<Session>(
-    () => ({ user, endAfterPasswordChange, refreshUser }),
-    [user, endAfterPasswordChange, refreshUser],
+    () => ({ user, endSession, refreshUser }),
+    [user, endSession, refreshUser],
   )
 
   if (router === null) {

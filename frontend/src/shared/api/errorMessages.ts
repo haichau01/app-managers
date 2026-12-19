@@ -29,8 +29,20 @@ const messageByCode: Readonly<Record<string, string>> = {
     'Không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình. Nhờ chủ tiệm khác hoặc quản trị làm',
   USER_NOT_FOUND: 'Không tìm thấy người dùng này',
   // Sao lưu (M26)
-  INVALID_BACKUP_MODULES: 'Chọn phần cần tải: rửa xe, nhà trọ hoặc cả hai',
-  BACKUP_ALREADY_RUNNING: 'Đang có một lần tải bản sao lưu khác. Chờ xong rồi thử lại',
+  INVALID_BACKUP_MODULES: 'Chọn rửa xe, nhà trọ hoặc cả hai',
+  BACKUP_ALREADY_RUNNING: 'Đang có một lần tải hoặc nạp bản sao lưu khác. Chờ xong rồi thử lại',
+  BACKUP_IMPORT_RUNNING: 'Hệ thống đang nạp dữ liệu, thử lại sau ít phút',
+  BACKUP_SYSTEM_BUSY: 'Có máy đang ghi dữ liệu nên chưa nạp được. Chờ ít phút rồi thử lại',
+  BACKUP_FILE_UNREADABLE: 'Sai mật khẩu file, hoặc file hỏng, thiếu đuôi',
+  BACKUP_MODULE_NOT_IN_FILE: 'File không có phần cần nạp',
+  BACKUP_SCHEMA_MISMATCH:
+    'File do bản app khác tạo, khác cấu trúc dữ liệu nên không nạp được. Nhờ người vận hành nạp bằng đúng bản app đó',
+  BACKUP_SHOP_MISMATCH: 'File này là của tiệm khác',
+  BACKUP_ACCOUNTS_MISMATCH: 'Hệ thống có tài khoản không khớp với file nên không nạp được',
+  BACKUP_BEFORE_TEST_DATA_RESET: 'Hệ thống đã xoá dữ liệu thử sau khi tạo file này',
+  BACKUP_NOT_NEWER:
+    'Hệ thống vừa có dữ liệu mới, hoặc file không mới hơn. Đóng bảng này rồi kiểm tra lại file',
+  BACKUP_SHOP_NAME_WRONG: 'Tên tiệm gõ lại chưa đúng',
   SHOP_NOT_INITIALIZED: 'Tiệm chưa được khởi tạo, chưa có dữ liệu để sao lưu',
   INVALID_DATE_RANGE: 'Ngày bắt đầu phải trước hoặc bằng ngày kết thúc',
   // Danh mục (M10): câu theo M10

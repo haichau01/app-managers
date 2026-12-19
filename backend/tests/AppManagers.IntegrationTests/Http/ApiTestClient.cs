@@ -57,6 +57,21 @@ internal sealed class ApiTestClient : IDisposable
         return await _client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Gửi nội dung JSON rồi tới file trong một yêu cầu, như app gửi bản sao lưu (M26).</summary>
+    public async Task<HttpResponseMessage> SendFileAsync(string path, object body, byte[] file)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = new MultipartFormDataContent
+            {
+                { JsonContent.Create(body), "request" },
+                { new ByteArrayContent(file), "file", "backup.gpg" },
+            },
+        };
+        request.Headers.Add("Origin", SiteAddress.GetLeftPart(UriPartial.Authority));
+        return await _client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     public static async Task<string?> ReadErrorCodeAsync(HttpResponseMessage response)
     {
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);

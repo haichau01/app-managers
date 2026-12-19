@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
+import { Link } from 'react-router'
 import { ApiError } from '../../shared/api/ApiError'
 import { errorMessageOf } from '../../shared/api/errorMessages'
 import { saveDownloadedFile } from '../../shared/api/saveDownloadedFile'
@@ -52,6 +53,11 @@ export function BackupPage() {
       >
         {(downloads) => <DownloadForm downloads={downloads} />}
       </ScreenStateView>
+      {/* Ngoài phần tải: không đọc được lần tải gần nhất vẫn nạp được, vì lúc cần nạp thường là lúc có sự cố */}
+      <Link className="backup-import-link" to="import">
+        <strong>Nạp từ file</strong>
+        <span className="note">Chỉ dùng khi có sự cố, cần lấy lại dữ liệu</span>
+      </Link>
     </div>
   )
 }
@@ -74,15 +80,17 @@ function DownloadForm({ downloads }: { downloads: readonly LastBackupDownload[] 
       setNotice('Đã tải xong. Cất mật khẩu file ở nơi khác với máy chứa file.')
       await queryClient.invalidateQueries({ queryKey: backupQueryKeys.lastDownloads })
     },
-    onError: (error) => {
-      const fieldError = error instanceof ApiError ? fieldErrorByCode[error.code] : undefined
-      if (fieldError) {
-        showFieldErrors({ [fieldError.field]: fieldError.message })
-        return
-      }
-      setFormError(errorMessageOf(error))
-    },
   })
+
+  // Gắn vào mutate, không vào useMutation: lúc này ô đã mở khoá lại thì mới đưa con trỏ về ô sai được
+  function showError(error: Error) {
+    const fieldError = error instanceof ApiError ? fieldErrorByCode[error.code] : undefined
+    if (fieldError) {
+      showFieldErrors({ [fieldError.field]: fieldError.message })
+      return
+    }
+    setFormError(errorMessageOf(error))
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -94,11 +102,14 @@ function DownloadForm({ downloads }: { downloads: readonly LastBackupDownload[] 
       return
     }
 
-    download.mutate({
-      modules: chosenModule === null ? downloads.map(({ module }) => module) : [chosenModule],
-      currentPassword: passwords.currentPassword,
-      filePassword: passwords.filePassword,
-    })
+    download.mutate(
+      {
+        modules: chosenModule === null ? downloads.map(({ module }) => module) : [chosenModule],
+        currentPassword: passwords.currentPassword,
+        filePassword: passwords.filePassword,
+      },
+      { onError: showError },
+    )
   }
 
   function renderPassword(field: PasswordField, label: string, hint?: string) {
