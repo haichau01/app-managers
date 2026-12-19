@@ -16,30 +16,42 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
         DateTimeOffset periodEnd,
         CancellationToken cancellationToken)
     {
-        var groups = await SoldLines(businessLine, periodStart, periodEnd)
+        var soldLines = SoldLines(businessLine, periodStart, periodEnd);
+        var groups = await soldLines
             .GroupBy(sold => new { sold.Line.CategoryId, sold.Line.ParentCategoryId })
             .Select(group => new
             {
                 group.Key.CategoryId,
                 group.Key.ParentCategoryId,
-                CategoryName = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.CategoryName).First(),
-                ParentCategoryName = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.ParentCategoryName).First(),
                 LastSoldAt = group.Max(sold => sold.SoldAt),
                 Quantity = group.Sum(sold => sold.Line.Quantity),
                 NetRevenue = group.Sum(sold => sold.Line.NetRevenue),
                 CostAmount = group.Sum(sold => sold.Line.CostAmount),
-                HasMissingCost = group.Any(sold => sold.IsMissingCost),
+                HasMissingCost = group.Max(sold => sold.IsMissingCost ? 1 : 0) == 1,
             })
             .ToListAsync(cancellationToken);
+
+        // Tên ở lần bán cuối, lấy cho mọi nhóm trong một câu: hỏi riêng từng nhóm thì báo cáo hai năm mất hơn một phút
+        var lastSales = await soldLines
+            .Select(sold => new { sold.Line.CategoryId, sold.Line.ParentCategoryId, sold.Line.CategoryName, sold.Line.ParentCategoryName, sold.SoldAt, LineId = sold.Line.Id })
+            .GroupBy(sale => new { sale.CategoryId, sale.ParentCategoryId })
+            .Select(group => group.OrderByDescending(sale => sale.SoldAt).ThenByDescending(sale => sale.LineId).First())
+            .ToListAsync(cancellationToken);
+
+        // Join: nhóm vừa bị huỷ hết hoá đơn giữa hai câu thì không còn trong báo cáo
         return
         [
-            .. groups.Select(group => new CategorySalesGroup(
-                group.CategoryId,
-                group.CategoryName,
-                group.ParentCategoryId,
-                group.ParentCategoryName,
-                group.LastSoldAt,
-                new SoldAmounts(group.Quantity, group.NetRevenue, group.CostAmount, group.HasMissingCost))),
+            .. groups.Join(
+                lastSales,
+                group => (group.CategoryId, group.ParentCategoryId),
+                sale => (sale.CategoryId, sale.ParentCategoryId),
+                (group, sale) => new CategorySalesGroup(
+                    group.CategoryId,
+                    sale.CategoryName,
+                    group.ParentCategoryId,
+                    sale.ParentCategoryName,
+                    group.LastSoldAt,
+                    new SoldAmounts(group.Quantity, group.NetRevenue, group.CostAmount, group.HasMissingCost))),
         ];
     }
 
@@ -51,28 +63,35 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
         long? parentCategoryId,
         CancellationToken cancellationToken)
     {
-        var groups = await InCategory(SoldLines(businessLine, periodStart, periodEnd), categoryId, parentCategoryId)
+        var soldLines = InCategory(SoldLines(businessLine, periodStart, periodEnd), categoryId, parentCategoryId);
+        var groups = await soldLines
             .GroupBy(sold => sold.Line.ProductId)
             .Select(group => new
             {
                 ProductId = group.Key,
-                ProductCode = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.ProductCode).First(),
-                ProductName = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.ProductName).First(),
-                Unit = group.OrderByDescending(sold => sold.SoldAt).ThenByDescending(sold => sold.Line.Id).Select(sold => sold.Line.Unit).First(),
                 Quantity = group.Sum(sold => sold.Line.Quantity),
                 NetRevenue = group.Sum(sold => sold.Line.NetRevenue),
                 CostAmount = group.Sum(sold => sold.Line.CostAmount),
-                HasMissingCost = group.Any(sold => sold.IsMissingCost),
+                HasMissingCost = group.Max(sold => sold.IsMissingCost ? 1 : 0) == 1,
             })
+            .ToListAsync(cancellationToken);
+        var lastSales = await soldLines
+            .Select(sold => new { sold.Line.ProductId, sold.Line.ProductCode, sold.Line.ProductName, sold.Line.Unit, sold.SoldAt, LineId = sold.Line.Id })
+            .GroupBy(sale => sale.ProductId)
+            .Select(group => group.OrderByDescending(sale => sale.SoldAt).ThenByDescending(sale => sale.LineId).First())
             .ToListAsync(cancellationToken);
         return
         [
-            .. groups.Select(group => new ProductSalesGroup(
-                group.ProductId,
-                group.ProductCode,
-                group.ProductName,
-                group.Unit,
-                new SoldAmounts(group.Quantity, group.NetRevenue, group.CostAmount, group.HasMissingCost))),
+            .. groups.Join(
+                lastSales,
+                group => group.ProductId,
+                sale => sale.ProductId,
+                (group, sale) => new ProductSalesGroup(
+                    group.ProductId,
+                    sale.ProductCode,
+                    sale.ProductName,
+                    sale.Unit,
+                    new SoldAmounts(group.Quantity, group.NetRevenue, group.CostAmount, group.HasMissingCost))),
         ];
     }
 
