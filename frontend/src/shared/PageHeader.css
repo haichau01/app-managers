@@ -17,6 +17,21 @@
   min-width: 0;
 }
 
+/* Vạch đứng trước tên trang, cao hết cả dòng ghi chú bên dưới (8.2, thêm ở 1.43) */
+.page-header-text:not(:empty) {
+  position: relative;
+  padding-left: 0.75rem;
+}
+
+.page-header-text:not(:empty)::before {
+  position: absolute;
+  inset: 0.125rem auto 0.125rem 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  content: '';
+}
+
 .page-header-actions {
   display: flex;
   flex-shrink: 0;

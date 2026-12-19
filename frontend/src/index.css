@@ -457,6 +457,19 @@ select.text-input {
   text-transform: uppercase;
 }
 
+/* Vạch đứng trước tiêu đề nhỏ trong trang, và tên trang không nằm trong PageHeader (8.2, thêm ở 1.43) */
+.app-content
+  :is(h1, h2, h3):not(.page-header h1, .payment-success-title, .visually-hidden)::before {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  margin-right: 0.5rem;
+  border-radius: 2px;
+  background: var(--color-primary);
+  vertical-align: -0.125em;
+  content: '';
+}
+
 /* Nhãn trạng thái bo tròn: chữ kèm nền, không chỉ dựa vào màu (8.1) */
 .status-chip {
   display: inline-flex;
