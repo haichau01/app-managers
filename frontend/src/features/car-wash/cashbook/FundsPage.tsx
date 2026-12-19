@@ -3,7 +3,7 @@ import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { BankAccountSheet } from './BankAccountSheet'
@@ -24,7 +24,7 @@ export function FundsPage() {
   const fundsQuery = useFunds()
   return (
     <div className="cashbook-settings">
-      <BreadcrumbHeading to=".." parentLabel="Cài đặt" title="Tài khoản và quỹ" />
+      <PageHeader title="Tài khoản và quỹ" back={{ to: '..', label: 'Cài đặt' }} />
       <ScreenStateView
         state={queryScreenState(fundsQuery)}
         emptyMessage=""

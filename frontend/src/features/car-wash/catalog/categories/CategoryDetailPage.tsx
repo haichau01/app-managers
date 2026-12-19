@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { Link, useNavigate } from 'react-router'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
@@ -29,7 +29,7 @@ export function CategoryDetailPage() {
 
   return (
     <>
-      <BreadcrumbHeading to=".." parentLabel="Danh mục" title={title} />
+      <PageHeader title={title} back={{ to: '..', label: 'Danh mục' }} />
       <ScreenStateView state={state} emptyMessage={categoryNotFoundMessage} onRetry={retry}>
         {({ row }) => <CategoryDetail row={row} />}
       </ScreenStateView>

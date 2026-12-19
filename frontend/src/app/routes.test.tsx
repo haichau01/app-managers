@@ -77,7 +77,7 @@ describe('menu', () => {
     openApp('OWNER', '/products')
 
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
-    expect(within(menu).getByRole('button', { name: 'Thêm' })).toHaveClass('active')
+    expect(within(menu).getByRole('button', { name: 'Thêm · Hàng hoá' })).toHaveClass('active')
   })
 
   // Mục 3.2 (1.15, T27): Tài khoản tôi trên máy tính thay bằng nút tài khoản góc phải

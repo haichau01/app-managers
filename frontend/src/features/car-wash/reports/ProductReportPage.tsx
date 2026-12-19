@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { PageHeading } from '../../../shared/PageHeading'
+import { backToMore } from '../../../shared/morePage'
+import { PageHeader } from '../../../shared/PageHeader'
 import { Pagination } from '../../../shared/Pagination'
 import { defaultPageSize } from '../../../shared/usePagedList'
 import { SearchIcon } from '../../../shared/SearchIcon'
@@ -54,7 +55,7 @@ export function ProductReportPage() {
   return (
     <div className="report-page list-page">
       {/* Tab và đường dẫn đã nói đang xem gì: tiêu đề chỉ cho trình đọc màn hình (C13) */}
-      <PageHeading title="Báo cáo theo hàng hoá" className="visually-hidden" />
+      <PageHeader title="Báo cáo theo hàng hoá" back={backToMore} />
       <ReportToolbar view="PRODUCTS" context={context} today={today} changeParams={changeParams}>
         <ExportButton
           title="Doanh thu theo hàng hoá"

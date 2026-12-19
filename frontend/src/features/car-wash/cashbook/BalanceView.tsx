@@ -20,11 +20,11 @@ export function BalanceView({ balance, children }: BalanceViewProps) {
         </div>
         <div>
           <dt>Tổng thu</dt>
-          <dd className="amount">{formatMoney(balance.totalIn)}</dd>
+          <dd className="amount positive-amount">{signed('+', balance.totalIn)}</dd>
         </div>
         <div>
           <dt>Tổng chi</dt>
-          <dd className="amount">{formatMoney(balance.totalOut)}</dd>
+          <dd className="amount">{signed('−', balance.totalOut)}</dd>
         </div>
         <div className="cashbook-closing">
           <dt>Cuối kỳ</dt>
@@ -41,4 +41,9 @@ export function BalanceView({ balance, children }: BalanceViewProps) {
       {children}
     </div>
   )
+}
+
+/** Số thu ghi +, số chi ghi −; 0đ thì không có dấu. */
+function signed(sign: '+' | '−', amount: number): string {
+  return amount === 0 ? formatMoney(amount) : `${sign}${formatMoney(amount)}`
 }

@@ -17,18 +17,19 @@ export function MenuDropdown({ label, accessibleName, items, className }: MenuDr
   const { close, containerProps, toggleProps, panelProps } = useDropdown()
   const { pathname } = useLocation()
   // Đang ở một trang trong danh sách thì nút sáng như mục menu đang mở
-  const isCurrent = items.some((item) => matchPath({ path: item.path, end: false }, pathname))
+  const currentItem = items.find((item) => matchPath({ path: item.path, end: false }, pathname))
 
   return (
     <div className={`menu-dropdown ${className ?? ''}`} {...containerProps}>
       <button
         {...toggleProps}
         className={
-          isCurrent ? 'menu-link menu-dropdown-toggle active' : 'menu-link menu-dropdown-toggle'
+          currentItem ? 'menu-link menu-dropdown-toggle active' : 'menu-link menu-dropdown-toggle'
         }
         aria-label={accessibleName}
       >
         {label}
+        {currentItem && ` · ${currentItem.label}`}
         <ArrowDownIcon />
       </button>
       <div {...panelProps} className="menu-dropdown-panel">

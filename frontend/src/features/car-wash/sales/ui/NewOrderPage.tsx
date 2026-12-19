@@ -9,6 +9,7 @@ import { ConfirmPanel } from '../../../../shared/ConfirmPanel'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { formatStockQuantity, isOutOfStock } from '../../common/stockQuantity'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
+import { PageHeaderStatusSlot } from '../../../../shared/PageHeaderStatusSlot'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { BottleIcon, DropIcon, PlusIcon, SettingsIcon, WrenchIcon } from './salesIcons'
@@ -148,6 +149,7 @@ function NewOrderHeader({
         <CloseIcon />
       </button>
       <PageHeading title={title} />
+      <PageHeaderStatusSlot />
       {canManageCarWash(user.role) && (
         <Link
           className="icon-button-plain"

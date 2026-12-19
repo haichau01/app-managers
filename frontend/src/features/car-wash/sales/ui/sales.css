@@ -1048,22 +1048,6 @@ button.sales-product-details {
   color: var(--color-primary);
 }
 
-/* Nhiều hình thức thì xuống hàng trong khung, không ép chữ */
-.filter-segments.payment-methods {
-  flex-wrap: wrap;
-  max-width: none;
-}
-
-.payment-methods > .filter-button {
-  flex: 1 1 auto;
-  padding-inline: 0.75rem;
-}
-
-.payment-methods > .filter-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 /* Nhãn bên trái, ô nhập bên phải; chữ to thì ô xuống hàng dưới */
 .payment-part-row {
   display: flex;

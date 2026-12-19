@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { quantityDifference } from '../../../calculations/quantity'
 import { ApiError } from '../../../shared/api/ApiError'
@@ -75,7 +75,7 @@ export function NewStockDocumentPage() {
 
   return (
     <div className="inventory-page">
-      <BreadcrumbHeading to={inventoryPath} parentLabel="Tồn kho" title="Phiếu kho" />
+      <PageHeader title="Phiếu kho" back={{ to: inventoryPath, label: 'Tồn kho' }} />
       <ScreenStateView
         state={state}
         emptyMessage=""
@@ -249,7 +249,7 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
         }}
       />
       {values.lines.length > 0 && (
-        <ul className="inventory-rows" aria-label="Các dòng hàng">
+        <ul className="inventory-rows card-rows" aria-label="Các dòng hàng">
           {values.lines.map((line) => (
             <li key={line.product.id} className="inventory-line">
               <StockLineEditor
@@ -288,7 +288,7 @@ function StockDocumentForm({ initialValues, products, funds }: StockDocumentForm
         )}
       </OptionalField>
       {hasUnitPrice(values.kind) && (
-        <dl className="inventory-total">
+        <dl className="total-card">
           <div>
             <dt>Tổng</dt>
             <dd className="amount">{formatMoney(totalAmountOf(values))}</dd>

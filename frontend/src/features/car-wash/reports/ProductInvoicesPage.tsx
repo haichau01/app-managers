@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { orderDetailPath } from '../sales/salesPaths'
@@ -72,10 +72,7 @@ export function ProductInvoicesPage() {
 
   return (
     <div className="report-page list-page">
-      <PageHeading
-        title={header?.productName ?? 'Hoá đơn chứa hàng hoá'}
-        className="visually-hidden-on-desktop"
-      />
+      <PageHeader title={header?.productName ?? 'Hoá đơn chứa hàng hoá'} />
       {header && <Breadcrumb header={header} context={context} />}
       <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams}>
         <ExportButton

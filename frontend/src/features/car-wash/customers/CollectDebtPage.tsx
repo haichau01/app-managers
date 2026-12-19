@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -43,10 +43,9 @@ export function CollectDebtPage() {
 
   return (
     <div className="collect-debt-page">
-      <BreadcrumbHeading
-        to={backPath}
-        parentLabel={fromOrderId === null ? 'Khách hàng' : 'Đơn hàng'}
+      <PageHeader
         title="Thu nợ"
+        back={{ to: backPath, label: fromOrderId === null ? 'Khách hàng' : 'Đơn hàng' }}
       />
       <ScreenStateView
         state={combineScreenStates(
@@ -199,14 +198,10 @@ function CollectDebtForm({
         )
       }}
     >
-      <dl className="customer-details fact-rows">
+      <dl className="total-card">
         <div>
-          <dt>Khách</dt>
-          <dd>{customer.name}</dd>
-        </div>
-        <div>
-          <dt>Còn nợ</dt>
-          <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>
+          <dt>{customer.name} còn nợ</dt>
+          <dd className="amount danger-amount">{formatMoney(customer.remainingDebt)}</dd>
         </div>
       </dl>
       {fromOrderId !== null && fromInvoice === undefined && (
@@ -214,28 +209,30 @@ function CollectDebtForm({
       )}
       <fieldset className="plain-fieldset">
         <legend className="field-label">Trừ vào</legend>
-        <label className="switch">
-          <input
-            type="radio"
-            name="allocation-mode"
-            checked={mode === 'OLDEST_FIRST'}
-            onChange={() => {
-              changeAllocation('OLDEST_FIRST', orderId)
-            }}
-          />
-          Hoá đơn cũ nhất trước
-        </label>
-        <label className="switch">
-          <input
-            type="radio"
-            name="allocation-mode"
-            checked={mode === 'SINGLE_INVOICE'}
-            onChange={() => {
-              changeAllocation('SINGLE_INVOICE', orderId)
-            }}
-          />
-          Một hoá đơn
-        </label>
+        <div className="segmented allocation-modes">
+          <label className="segmented-option">
+            <input
+              type="radio"
+              name="allocation-mode"
+              checked={mode === 'OLDEST_FIRST'}
+              onChange={() => {
+                changeAllocation('OLDEST_FIRST', orderId)
+              }}
+            />
+            Hoá đơn cũ nhất trước
+          </label>
+          <label className="segmented-option">
+            <input
+              type="radio"
+              name="allocation-mode"
+              checked={mode === 'SINGLE_INVOICE'}
+              onChange={() => {
+                changeAllocation('SINGLE_INVOICE', orderId)
+              }}
+            />
+            Một hoá đơn
+          </label>
+        </div>
         {mode === 'SINGLE_INVOICE' && (
           <div className="field">
             <label className="visually-hidden" htmlFor="collect-invoice">
@@ -259,7 +256,11 @@ function CollectDebtForm({
           </div>
         )}
       </fieldset>
-      <div className="filter-buttons" role="group" aria-label="Hình thức">
+      <div
+        className="filter-buttons filter-segments payment-methods"
+        role="group"
+        aria-label="Hình thức"
+      >
         {options.paymentMethods.map((candidate) => (
           <button
             key={candidate.id}
@@ -276,22 +277,24 @@ function CollectDebtForm({
         ))}
       </div>
       {!isCash && <AccountField options={options} fundId={fundId} onChange={setFundId} />}
-      <RequiredField
-        id="collect-amount"
-        label={isCash ? 'Khách đưa' : 'Số tiền'}
-        error={preview.ok ? undefined : preview.reason}
-      >
-        {(describedBy) => (
-          <MoneyInput
-            id="collect-amount"
-            value={amountDigits}
-            describedBy={describedBy}
-            isRequired
-            isInvalid={!preview.ok}
-            onChange={setAmountDigits}
-          />
-        )}
-      </RequiredField>
+      <div className="main-amount">
+        <RequiredField
+          id="collect-amount"
+          label={isCash ? 'Khách đưa' : 'Số tiền'}
+          error={preview.ok ? undefined : preview.reason}
+        >
+          {(describedBy) => (
+            <MoneyInput
+              id="collect-amount"
+              value={amountDigits}
+              describedBy={describedBy}
+              isRequired
+              isInvalid={!preview.ok}
+              onChange={setAmountDigits}
+            />
+          )}
+        </RequiredField>
+      </div>
       {preview.ok && (
         <dl className="collect-debt-totals">
           <div>

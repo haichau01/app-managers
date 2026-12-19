@@ -162,7 +162,8 @@ input {
   width: 100%;
   min-height: var(--touch-target);
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-border);
+  /* Viền ô nhập đậm hơn viền thẻ để phân biệt chỗ gõ được với thẻ chỉ xem */
+  border: 1px solid #aeb6bf;
   border-radius: var(--radius);
   background: var(--color-card);
   color: var(--color-text);
@@ -273,45 +274,6 @@ select.text-input {
 
 .form-success:empty {
   display: none;
-}
-
-/* Tiêu đề dạng đường dẫn "Khách hàng › Chị Lan" (BreadcrumbHeading): cùng cỡ chữ để đọc liền một câu;
-   tên dài thì xuống dòng. Lề dưới bằng lề của h1 thường */
-.breadcrumb-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.25rem;
-  margin-bottom: 1rem;
-  font-size: var(--font-size-title);
-}
-
-.breadcrumb-heading h1 {
-  margin: 0;
-}
-
-.breadcrumb-separator {
-  /* Liên kết bên trái đã có 0,5rem lề trong; thêm bên phải cho dấu › cách đều hai bên */
-  margin-right: 0.5rem;
-  color: var(--color-text-muted);
-}
-
-/* Tên trang cha là liên kết chữ xanh, không khối nền để tên trang này vẫn nổi nhất.
-   Vùng bấm 48 px (8.3); lề âm để chữ thẳng mép với nội dung bên dưới */
-.breadcrumb-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  margin-left: -0.5rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius);
-  color: var(--color-primary);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.breadcrumb-link:hover {
-  background: var(--color-primary-soft);
 }
 
 /* Thanh chuyển trang: điện thoại câu "Đang xem" ở trên, nút ở dưới; máy tính câu bên trái, nút bên phải */
@@ -509,6 +471,11 @@ select.text-input {
   white-space: nowrap;
 }
 
+.status-chip-primary {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
 .status-chip-success {
   background: #e8f5e9;
   color: #1b5e20;
@@ -545,22 +512,91 @@ select.text-input {
   }
 }
 
+/* Danh sách trong một thẻ, các dòng ngăn bằng đường kẻ (bản thiết kế 18/12/2026) */
+.card-rows {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+  list-style: none;
+}
+
+.card-rows > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Thẻ cắt phần tràn nên viền focus vẽ vào trong */
+.card-rows a:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .card-rows > li > a:hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+/* Thẻ tổng: nhãn xám bên trái, số lớn bên phải */
+.total-card {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.total-card > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.total-card dt {
+  color: var(--color-text-muted);
+}
+
+.total-card dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Ô số tiền chính của form thu nợ, tạo phiếu: chữ lớn để đọc lại trước khi lưu */
+.main-amount .text-input {
+  min-height: 3.5rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
 /* Tiêu đề cột của danh sách dạng bảng: chỉ có trên máy tính, mỗi trang tự đặt lưới cột cùng với dòng (B3) */
 .list-columns-header {
   display: none;
 }
 
 @media (min-width: 1200px) {
+  /* Đầu bảng: liền với thẻ danh sách ngay dưới, bù đúng khoảng cách 1rem giữa các khối của trang */
   .list-columns-header {
     display: grid;
-    align-items: end;
+    align-items: center;
     gap: 0.75rem;
-    /* Sát danh sách hơn khoảng cách giữa các khối */
-    margin-bottom: -0.5rem;
-    padding: 0 1rem;
+    margin-bottom: -1rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--color-page);
     color: var(--color-text-muted);
     font-size: var(--font-size-note);
     font-weight: 600;
+  }
+
+  .list-columns-header + .card-rows {
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
   }
 
   /* Dấu · nối các phần trên điện thoại; máy tính mỗi phần một cột */
@@ -671,23 +707,6 @@ select.text-input {
   gap: var(--touch-gap);
 }
 
-/* Thẻ tổng và nút Xuất cùng một hàng (M21, M23): thẻ giãn, Xuất cao bằng thẻ ở bên phải */
-.summary-row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--touch-gap);
-}
-
-.summary-row > dl {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Không có thẻ tổng (đang tải) thì Xuất vẫn nằm bên phải */
-.summary-row > .button {
-  margin-left: auto;
-}
-
 /* Nhóm 2–4 lựa chọn loại trừ nhau (kỳ, tab, loại phiếu): luôn một hàng, chia đều, không để một nút lẻ rớt
    xuống dòng dưới ở 360 px. Chữ dài thì xuống dòng trong nút; giới hạn bề rộng để máy tính không kéo dài */
 .filter-segments {
@@ -725,6 +744,69 @@ select.text-input {
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font-weight: 600;
+}
+
+/* Chọn một trong hai (VNĐ/%, Đang bán/Ngừng bán): khung chia ô như .filter-segments, mỗi ô cao 48 px */
+.segmented {
+  display: flex;
+  gap: 3px;
+  max-width: 20rem;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.segmented-option {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+  padding: 0 0.75rem;
+  border-radius: calc(var(--radius) - 3px);
+  cursor: pointer;
+}
+
+.segmented-option:has(input:checked) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Nút tròn gốc ẩn đi nhưng vẫn nhận bàn phím; viền focus vẽ quanh cả ô */
+.segmented-option {
+  position: relative;
+}
+
+.segmented-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Nhiều hình thức thì xuống hàng trong khung, không ép chữ */
+.filter-segments.payment-methods {
+  flex-wrap: wrap;
+  max-width: none;
+}
+
+.payment-methods > .filter-button {
+  flex: 1 1 auto;
+  padding-inline: 0.75rem;
+}
+
+.payment-methods > .filter-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Nhiều danh mục thì cuộn ngang, không đẩy danh sách xuống quá xa trên điện thoại */
@@ -862,9 +944,11 @@ select.text-input {
     grid-column: 1 / -1;
   }
 
-  .list-page > :is(.search-field, .period-button) {
+  /* Hàng đầu: tên trang bên trái, nút chính bên phải; tìm và lọc ở hàng dưới */
+  .list-page > .page-header {
     grid-column: 1;
     grid-row: 1;
+    margin-bottom: 0;
   }
 
   .list-page > .list-page-action {
@@ -917,18 +1001,18 @@ select.text-input {
   min-height: var(--touch-target);
   padding: 0 1rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--color-card);
   color: var(--color-text);
-  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .filter-button[aria-pressed='true'] {
-  border: 2px solid var(--color-primary);
+  border-color: var(--color-primary);
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  font-weight: 600;
 }
 
 /* Công tắc: cả dòng bấm được, cao 48 px */
@@ -938,11 +1022,47 @@ select.text-input {
   justify-content: space-between;
   gap: 1rem;
   min-height: var(--touch-target);
-  font-weight: 600;
   cursor: pointer;
 }
 
-.switch input {
+/* Công tắc gạt: vẫn là ô đánh dấu thật nên bàn phím và trình đọc màn hình dùng như cũ */
+.switch input[type='checkbox'] {
+  position: relative;
+  width: 3rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  appearance: none;
+  background: #8a939c;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.switch input[type='checkbox']::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.75rem - 6px);
+  height: calc(1.75rem - 6px);
+  border-radius: 50%;
+  background: #ffffff;
+  content: '';
+  transition: transform 0.15s;
+}
+
+.switch input[type='checkbox']:checked {
+  background: var(--color-primary);
+}
+
+.switch input[type='checkbox']:checked::before {
+  transform: translateX(1.25rem);
+}
+
+.switch input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.switch input[type='radio'] {
   flex-shrink: 0;
   width: 1.5rem;
   height: 1.5rem;
@@ -962,4 +1082,29 @@ select.text-input {
 
 .negative-amount {
   color: var(--color-danger);
+}
+
+/* Trang xếp các khối bằng gap: thanh đầu trang không cần lề dưới riêng */
+.app-content
+  :is(
+    .list-page,
+    .customers-page,
+    .collect-debt-page,
+    .inventory-page,
+    .cashbook-page,
+    .cashbook-form-page,
+    .cashbook-settings,
+    .sync-page
+  )
+  > .page-header {
+  margin-bottom: 0;
+}
+
+/* Lọc phụ dạng khung chia ô cạnh hàng danh mục (M11): khung tự có viền nên không cần vạch ngăn */
+@media (min-width: 1200px) {
+  .filter-segments.filter-row-side {
+    flex: 0 0 15rem;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+  }
 }

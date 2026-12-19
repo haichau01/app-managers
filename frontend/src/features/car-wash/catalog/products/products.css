@@ -17,27 +17,24 @@
   max-width: 40rem;
 }
 
-.product-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--touch-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Cả thẻ bấm được để mở hàng hoá; cao từ 48 px */
 .product-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.125rem 0.75rem;
   min-height: var(--touch-target);
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  align-items: center;
+  padding: 0.625rem 0.875rem;
   color: var(--color-text);
   text-decoration: none;
+}
+
+.product-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.5rem;
+  min-width: 0;
 }
 
 .product-name {
@@ -59,25 +56,6 @@
   font-weight: 600;
 }
 
-/* Nhãn có chữ, không chỉ dựa vào màu (8.1) */
-/* Hai nhãn chung một ô để không đè nhau trên máy tính (8.1: trạng thái luôn đọc được) */
-.product-labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  grid-column: 1;
-}
-
-.product-labels:empty {
-  display: none;
-}
-
-.product-label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
-  font-weight: 600;
-}
-
 /* Màn hẹp hoặc chữ to: giá xuống dòng dưới tên thay vì ép tên thành cột hẹp */
 @media (max-width: 22.5rem) {
   .product-item {
@@ -95,7 +73,7 @@
 @media (min-width: 75rem) {
   .product-columns,
   .product-item {
-    grid-template-columns: minmax(0, 3fr) 7rem minmax(0, 1.5fr) 5rem minmax(0, 1.5fr) 10rem;
+    grid-template-columns: minmax(0, 3fr) 7rem minmax(0, 1.5fr) 5rem 13rem;
     column-gap: 0.75rem;
     align-items: center;
   }
@@ -110,6 +88,16 @@
   }
 
   /* Mọi dòng cao bằng nhau để tính số dòng vừa một màn; tên đủ ở trang hàng hoá */
+  .product-title {
+    flex-wrap: nowrap;
+  }
+
+  .product-item {
+    min-height: var(--touch-target);
+    padding: 0.375rem 1rem;
+  }
+
+  .product-title,
   .product-name,
   .product-meta > span {
     grid-row: 1;
@@ -130,15 +118,8 @@
     grid-column: 4;
   }
 
-  .product-labels {
-    grid-column: 5;
-    grid-row: 1;
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-
   .product-price {
-    grid-column: 6;
+    grid-column: 5;
     grid-row: 1;
   }
 }
@@ -170,38 +151,6 @@
 }
 
 .product-status .note {
-  margin: 0;
-}
-
-/* Chọn một trong hai (VNĐ/%, Đang bán/Ngừng bán): mỗi lựa chọn là nút cao 48 px */
-.segmented {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--touch-gap);
-}
-
-.segmented-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--touch-target);
-  padding: 0 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.segmented-option:has(input:checked) {
-  border: 2px solid var(--color-primary);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.segmented-option input {
-  width: 1.25rem;
-  height: 1.25rem;
   margin: 0;
 }
 

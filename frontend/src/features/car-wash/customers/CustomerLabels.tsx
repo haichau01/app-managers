@@ -7,8 +7,8 @@ export function CustomerLabels({ customer }: { customer: CustomerSummary }) {
   }
   return (
     <span className="customer-labels">
-      {customer.canOweDebt && <span className="customer-label">Được nợ</span>}
-      {!customer.isActive && <span className="customer-label">Ngừng dùng</span>}
+      {customer.canOweDebt && <span className="status-chip status-chip-primary">Được nợ</span>}
+      {!customer.isActive && <span className="status-chip">Ngừng dùng</span>}
     </span>
   )
 }

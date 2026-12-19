@@ -4,7 +4,8 @@ import { useSession } from '../../auth/session'
 import { canManageCarWash } from '../../auth/userRole'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
+import { backToMore } from '../../../shared/morePage'
+import { PageHeader } from '../../../shared/PageHeader'
 import { SearchIcon } from '../../../shared/SearchIcon'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -30,6 +31,8 @@ export function CustomersPage() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<CustomerFilter>('ALL')
   const [isAdding, setIsAdding] = useState(false)
+  const { user } = useSession()
+  const isOwner = canManageCarWash(user.role)
   const navigate = useNavigate()
   const listFilter: CustomerListFilter = {
     search: useDebouncedValue(search, searchDelayMs),
@@ -38,8 +41,20 @@ export function CustomersPage() {
 
   return (
     <div className="customers-page list-page">
-      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
-      <PageHeading title="Khách hàng" className="visually-hidden-on-desktop" />
+      {/* Thu ngân có mục Khách hàng ở menu dưới nên không cần quay lại; Xuất chỉ chủ tiệm */}
+      <PageHeader
+        title="Khách hàng"
+        back={isOwner ? backToMore : undefined}
+        actions={
+          isOwner && (
+            <ExportButton
+              title="Công nợ"
+              target={{ report: 'debts', params: {} }}
+              filterLines={['Mọi khách còn nợ, tại lúc xuất']}
+            />
+          )
+        }
+      />
       <div className="search-field">
         <SearchIcon />
         <label className="visually-hidden" htmlFor="customers-search">
@@ -106,23 +121,13 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
   return (
     <>
       {/* Tổng nợ chỉ chủ tiệm (M21); máy chủ cũng chỉ gửi cho chủ tiệm */}
-      {/* Tổng nợ, Xuất chỉ chủ tiệm (M21); máy chủ cũng chỉ gửi cho chủ tiệm. Xuất cạnh tổng, không chiếm một hàng */}
-      {canManageCarWash(user.role) && (
-        <div className="summary-row">
-          {totalDebt !== null && (
-            <dl className="customer-total">
-              <div>
-                <dt>Tổng nợ</dt>
-                <dd className="amount">{formatMoney(totalDebt)}</dd>
-              </div>
-            </dl>
-          )}
-          <ExportButton
-            title="Công nợ"
-            target={{ report: 'debts', params: {} }}
-            filterLines={['Mọi khách còn nợ, tại lúc xuất']}
-          />
-        </div>
+      {canManageCarWash(user.role) && totalDebt !== null && (
+        <dl className="total-card">
+          <div>
+            <dt>Tổng nợ</dt>
+            <dd className="amount danger-amount">{formatMoney(totalDebt)}</dd>
+          </div>
+        </dl>
       )}
       <ScreenStateView
         state={list.state}
@@ -139,7 +144,7 @@ function CustomerList({ filter }: { filter: CustomerListFilter }) {
               <span />
               <span>Còn nợ</span>
             </div>
-            <ul ref={list.listRef} className="customer-rows">
+            <ul ref={list.listRef} className="card-rows">
               {customers.map((customer) => (
                 <li key={customer.id}>
                   <CustomerRow customer={customer} />
@@ -167,10 +172,15 @@ function CustomerRow({ customer }: { customer: CustomerSummary }) {
       </span>
       {customer.remainingDebt > 0 && (
         <span className="customer-debt">
-          <span className="visually-hidden-on-desktop">Còn nợ </span>
+          <span className="visually-hidden">Còn nợ </span>
           {formatMoney(customer.remainingDebt)}
-          {customer.oldestDebtAt !== null &&
-            ` · từ ${formatDate(vietnamDateOf(new Date(customer.oldestDebtAt)))}`}
+          {customer.oldestDebtAt !== null && (
+            <span className="customer-debt-since">
+              {' '}
+              <span className="wide-only">· </span>từ{' '}
+              {formatDate(vietnamDateOf(new Date(customer.oldestDebtAt)))}
+            </span>
+          )}
         </span>
       )}
       <CustomerLabels customer={customer} />

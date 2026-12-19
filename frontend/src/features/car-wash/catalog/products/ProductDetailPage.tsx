@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useId, type ReactNode } from 'react'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { Link, useNavigate } from 'react-router'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
@@ -31,7 +31,7 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <BreadcrumbHeading to=".." parentLabel="Hàng hoá" title={title} />
+      <PageHeader title={title} back={{ to: '..', label: 'Hàng hoá' }} />
       <ScreenStateView
         state={state}
         emptyMessage={productNotFoundMessage}

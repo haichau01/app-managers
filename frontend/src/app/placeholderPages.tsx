@@ -1,12 +1,15 @@
 import { Link } from 'react-router'
 import { LogoutButton } from '../features/auth/LogoutButton'
+import { nameInitial } from '../features/auth/nameInitial'
+import { useSession } from '../features/auth/session'
 import { SignedInAs } from '../features/auth/SignedInAs'
+import { roleLabels } from '../features/settings/users/userLabels'
 import { homePath } from '../shared/homePath'
-import { PageHeading } from '../shared/PageHeading'
+import { PageHeader } from '../shared/PageHeader'
 import { serverErrorMessage } from '../shared/api/errorMessages'
 import { ForbiddenView } from '../shared/screen-state/ScreenStateView'
 import type { MenuItem } from './menus'
-import { NavIcon } from './navIcons'
+import { LogoutIcon, NavIcon } from './navIcons'
 import type { AppPage } from './pages'
 import './placeholderPages.css'
 
@@ -14,7 +17,7 @@ import './placeholderPages.css'
 export function ComingSoonPage({ page }: { page: AppPage }) {
   return (
     <>
-      <PageHeading title={page.title} />
+      <PageHeader title={page.title} />
       <p>Mục này đang được xây dựng, sẽ có ở giai đoạn {page.readyInPhase}.</p>
     </>
   )
@@ -22,10 +25,17 @@ export function ComingSoonPage({ page }: { page: AppPage }) {
 
 /** Trang danh sách liên kết, cuối cùng là Đăng xuất: "Thêm" của chủ tiệm, "Tài khoản tôi" (mục 3.2). */
 export function MenuListPage({ title, items }: { title: string; items: readonly MenuItem[] }) {
+  const { user } = useSession()
   return (
     <>
-      <PageHeading title={title} />
-      <SignedInAs className="menu-list-user" />
+      <PageHeader title={title} />
+      <div className="menu-list-user">
+        <span className="menu-list-avatar" aria-hidden="true">
+          {nameInitial(user.firstName)}
+        </span>
+        <SignedInAs className="menu-list-user-name" />
+        <span className="status-chip status-chip-primary">{roleLabels[user.role]}</span>
+      </div>
       {/* Cùng kiểu danh sách Cài đặt: biểu tượng, tên, dấu › */}
       <ul className="menu-list">
         {items.map((item) => (
@@ -39,6 +49,9 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
       </ul>
       {/* Đăng xuất tách riêng, chữ đỏ, như khung tài khoản trên máy tính */}
       <div className="menu-list menu-list-logout">
+        <span className="menu-list-icon" aria-hidden="true">
+          <LogoutIcon />
+        </span>
         <LogoutButton className="menu-list-button" />
       </div>
     </>
@@ -48,7 +61,7 @@ export function MenuListPage({ title, items }: { title: string; items: readonly 
 export function NotFoundPage() {
   return (
     <>
-      <PageHeading title="Không tìm thấy trang" />
+      <PageHeader title="Không tìm thấy trang" />
       <p>Đường dẫn này không có trong app.</p>
       <Link className="button" to={homePath}>
         Về Tổng quan
@@ -61,7 +74,7 @@ export function NotFoundPage() {
 export function ForbiddenPage() {
   return (
     <>
-      <PageHeading title="Không có quyền" />
+      <PageHeader title="Không có quyền" />
       <ForbiddenView />
     </>
   )
@@ -74,7 +87,7 @@ export function ForbiddenPage() {
 export function RouteErrorPage() {
   return (
     <main className="app-content">
-      <PageHeading title="Có lỗi" />
+      <PageHeader title="Có lỗi" />
       <p>{serverErrorMessage}</p>
       {/* Thẻ a thường để nạp lại cả trang, bỏ trạng thái đang lỗi */}
       <a className="button" href={homePath}>

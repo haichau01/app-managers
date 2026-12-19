@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useMatch } from 'react-router'
-import { PageHeading } from '../../shared/PageHeading'
+import { backToMore } from '../../shared/morePage'
+import { PageHeader } from '../../shared/PageHeader'
 import { settingsPath, settingsSections } from './settingsSections'
 import './SettingsLayout.css'
 
@@ -13,7 +14,7 @@ export function SettingsLayout() {
   return (
     <div className="settings-layout" data-view={isIndex ? 'index' : 'section'}>
       {/* Máy tính: Cài đặt nằm trong nút tài khoản, menu ngang không tô mục nào nên luôn hiện tiêu đề (mục 3.2, 1.28) */}
-      {isIndex && <PageHeading title="Cài đặt" />}
+      {isIndex && <PageHeader title="Cài đặt" back={backToMore} />}
       <div className="settings-columns">
         <nav className="settings-nav" aria-label="Mục cài đặt">
           <ul className="settings-nav-list">

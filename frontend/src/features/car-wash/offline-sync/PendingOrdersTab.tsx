@@ -62,7 +62,7 @@ export function PendingOrdersTab() {
                 )}
               </span>
             </p>
-            <ul className="sync-list">
+            <ul className="card-rows">
               {orders.map((order) => (
                 <li key={order.summary.id} className="sync-item">
                   <PendingOrderSummaryView order={order} />

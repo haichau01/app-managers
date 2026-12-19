@@ -5,55 +5,43 @@
   max-width: 40rem;
 }
 
-/* Danh sách danh mục dạng thẻ; danh mục con thụt vào dưới cha (F39). Mỗi thẻ cao từ 48 px (8.3) */
-.category-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--touch-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* Danh sách danh mục trong một thẻ; danh mục con thụt vào dưới cha, có đường nối (F39). Dòng cao từ 48 px (8.3) */
 .category-item {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: var(--touch-target);
-  padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  min-height: 4rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
 }
 
-.category-child {
-  margin-left: 1.5rem;
+.category-child .category-text {
+  padding-left: 1.75rem;
 }
 
 /* Đường nối kiểu cây từ cha xuống từng con, để nhìn là biết con thuộc cha nào */
 .category-child::before,
 .category-child:has(+ .category-child)::after {
-  content: '';
   position: absolute;
-  left: calc(-1rem - 1px);
+  left: 1.375rem;
   width: 0.75rem;
-  border-left: 2px solid var(--color-border);
+  border-left: 2px solid #aeb6bf;
+  content: '';
   pointer-events: none;
 }
 
-/* Hình └ đi từ đáy thẻ phía trên vào giữa thẻ con */
+/* Hình └ đi từ mép trên vào giữa dòng con */
 .category-child::before {
-  top: calc(-1 * var(--touch-gap) - 1px);
+  top: -0.5rem;
   bottom: 50%;
-  border-bottom: 2px solid var(--color-border);
+  border-bottom: 2px solid #aeb6bf;
   border-bottom-left-radius: 6px;
 }
 
 /* Còn con phía dưới thì kéo đường dọc tiếp xuống */
 .category-child:has(+ .category-child)::after {
   top: 50%;
-  bottom: -1px;
+  bottom: 0;
 }
 
 .category-child .category-name {
@@ -80,7 +68,6 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--radius);
 }
 
 /* Viền bàn phím bao cả thẻ, đúng vùng bấm được */
@@ -90,7 +77,7 @@
 
 .category-name:focus-visible::after {
   outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
 .category-text .note {
@@ -99,9 +86,7 @@
 
 /* Trạng thái có chữ, không chỉ dựa vào màu (8.1) */
 .category-hidden {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
-  font-weight: 600;
+  align-self: flex-start;
 }
 
 /* Nút ⋯ vuông 48 px, nằm trên lớp phủ của tên để bấm riêng */
@@ -155,7 +140,13 @@
 
   /* Mọi dòng cao bằng nhau (bằng nút ⋯) để tính số dòng vừa một màn; tên đủ ở trang danh mục */
   .category-item {
+    min-height: var(--touch-target);
     padding-block: 0;
+    padding-left: 1rem;
+  }
+
+  .category-child .category-name {
+    padding-left: 1.75rem;
   }
 
   .category-name,

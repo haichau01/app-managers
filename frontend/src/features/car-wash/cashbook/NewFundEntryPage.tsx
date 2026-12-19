@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -51,7 +51,7 @@ export function NewFundEntryPage() {
   const balancesQuery = useBalances(today, today)
   return (
     <div className="cashbook-form-page">
-      <BreadcrumbHeading to={cashbookPath} parentLabel="Sổ quỹ" title="Tạo phiếu" />
+      <PageHeader title="Tạo phiếu" back={{ to: cashbookPath, label: 'Sổ quỹ' }} />
       <ScreenStateView
         state={queryScreenState(balancesQuery)}
         emptyMessage=""
@@ -154,20 +154,22 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
           </button>
         ))}
       </div>
-      <RequiredField id="entry-amount" label="Số tiền" error={errors.amount}>
-        {(describedBy) => (
-          <MoneyInput
-            id="entry-amount"
-            value={values.amountDigits}
-            describedBy={describedBy}
-            isRequired
-            isInvalid={errors.amount !== undefined}
-            onChange={(amountDigits) => {
-              change({ amountDigits })
-            }}
-          />
-        )}
-      </RequiredField>
+      <div className="main-amount">
+        <RequiredField id="entry-amount" label="Số tiền" error={errors.amount}>
+          {(describedBy) => (
+            <MoneyInput
+              id="entry-amount"
+              value={values.amountDigits}
+              describedBy={describedBy}
+              isRequired
+              isInvalid={errors.amount !== undefined}
+              onChange={(amountDigits) => {
+                change({ amountDigits })
+              }}
+            />
+          )}
+        </RequiredField>
+      </div>
       <FundSelect
         id="entry-fund"
         label={isTransfer ? 'Từ quỹ' : 'Quỹ'}
@@ -261,7 +263,7 @@ function FundSelect({ id, label, funds, value, error, onChange }: FundSelectProp
           <option value="">Chọn quỹ</option>
           {funds.map((item) => (
             <option key={item.fund.id} value={item.fund.id}>
-              {item.fund.name}
+              {item.fund.name} (còn {formatMoney(item.balance.closing)})
             </option>
           ))}
         </select>
@@ -312,7 +314,8 @@ function DescriptionField({
             <button
               key={suggestion}
               type="button"
-              className="button"
+              className="filter-button"
+              aria-pressed={value === suggestion}
               onClick={() => {
                 onChange(suggestion)
               }}

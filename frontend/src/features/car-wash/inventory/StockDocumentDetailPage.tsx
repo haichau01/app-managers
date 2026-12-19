@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
@@ -32,7 +32,7 @@ export function StockDocumentDetailPage() {
   return (
     <div className="inventory-page">
       {documentQuery.data === undefined && (
-        <BreadcrumbHeading to={inventoryPath} parentLabel="Tồn kho" />
+        <PageHeader back={{ to: inventoryPath, label: 'Tồn kho' }} />
       )}
       <ScreenStateView
         state={queryScreenState(documentQuery)}
@@ -53,11 +53,7 @@ function StockDocumentView({ document }: { document: StockDocumentDetail }) {
   const isPurchase = document.kind === 'PURCHASE'
   return (
     <>
-      <BreadcrumbHeading
-        to={inventoryPath}
-        parentLabel="Tồn kho"
-        title={`Phiếu ${document.code}`}
-      />
+      <PageHeader title={`Phiếu ${document.code}`} back={{ to: inventoryPath, label: 'Tồn kho' }} />
       {isCancelled && (
         <p className="inventory-warning" role="status">
           Phiếu đã huỷ. Số lượng và giá của phiếu không còn tính vào kho.
@@ -86,7 +82,7 @@ function StockDocumentView({ document }: { document: StockDocumentDetail }) {
           </>
         )}
       </dl>
-      <ul className="inventory-rows" aria-label="Các dòng hàng">
+      <ul className="inventory-rows card-rows" aria-label="Các dòng hàng">
         {document.lines.map((line) => (
           <li key={line.productId} className="inventory-line">
             <LineView kind={document.kind} line={line} />

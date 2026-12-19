@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
 import {
   periodFromParams,
@@ -39,8 +39,11 @@ export function FundBalancesPage() {
 
   return (
     <div className="cashbook-page cashbook-funds-page">
-      {/* Tiêu đề chỉ cho trình đọc màn hình; trang mở từ menu Sổ quỹ nên không cần nút quay lại */}
-      <PageHeading title="Chi tiết quỹ" className="visually-hidden" />
+      <PageHeader
+        title="Số dư các quỹ"
+        back={{ to: cashbookPath, label: 'Sổ quỹ' }}
+        actions={<FundReportExportButton period={period} />}
+      />
       <div className="cashbook-toolbar cashbook-funds-toolbar">
         <PeriodPicker
           period={period}
@@ -56,7 +59,6 @@ export function FundBalancesPage() {
             )
           }}
         />
-        <FundReportExportButton period={period} />
         <Link className="button cashbook-funds-accounts" to={fundsSettingsPath}>
           Thêm, sửa tài khoản
         </Link>
@@ -155,12 +157,12 @@ function FundRow({ item, period, onEditOpening }: FundRowProps) {
   const { fund, balance } = item
   const details = [fund.bankName, maskedAccountNumber(fund.accountNumber)].filter(Boolean)
   return (
-    <div className="settings-row cashbook-fund">
+    <div className="settings-row cashbook-fund cashbook-fund-card">
       <div className="settings-row-text">
         <span className="settings-row-name">{fund.name}</span>
         {details.length > 0 && <span className="note">{details.join(' · ')}</span>}
-        {fund.isDefault && <span className="settings-label">Mặc định</span>}
-        {!fund.isActive && <span className="settings-label">Ngừng dùng</span>}
+        {fund.isDefault && <span className="status-chip status-chip-primary">Mặc định</span>}
+        {!fund.isActive && <span className="status-chip">Ngừng dùng</span>}
         <span className="note">
           Số dư ban đầu {formatMoney(fund.openingBalance)} từ ngày {formatDate(fund.startDate)}
         </span>

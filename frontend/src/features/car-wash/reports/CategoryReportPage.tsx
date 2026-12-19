@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
-import { PageHeading } from '../../../shared/PageHeading'
+import { backToMore } from '../../../shared/morePage'
+import { PageHeader } from '../../../shared/PageHeader'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import type { CategoryReport, CategoryReportRow } from './reportsApi'
@@ -34,7 +35,7 @@ export function CategoryReportPage() {
   return (
     <div className="report-page list-page">
       {/* Tab đã nói đang xem báo cáo nào: không thêm đường dẫn "Báo cáo › Theo danh mục" (C13) */}
-      <PageHeading title="Báo cáo theo danh mục" className="visually-hidden-on-desktop" />
+      <PageHeader title="Báo cáo theo danh mục" back={backToMore} />
       <ReportToolbar view="CATEGORIES" context={context} today={today} changeParams={changeParams}>
         <ExportButton
           title="Doanh thu theo danh mục"

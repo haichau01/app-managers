@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
 import { newOrderPath, returnToParam } from '../../sales/salesPaths'
@@ -19,13 +19,9 @@ export function ProductCreatePage() {
   return (
     <>
       {opensFromOrder(searchParams) ? (
-        <BreadcrumbHeading
-          to={newOrderPath}
-          parentLabel="Đơn đang nhập"
-          title="Thêm mới hàng hoá"
-        />
+        <PageHeader title="Thêm mới hàng hoá" back={{ to: newOrderPath, label: 'Đơn đang nhập' }} />
       ) : (
-        <BreadcrumbHeading to=".." parentLabel="Hàng hoá" title="Thêm mới hàng hoá" />
+        <PageHeader title="Thêm mới hàng hoá" back={{ to: '..', label: 'Hàng hoá' }} />
       )}
       <ScreenStateView state={state} emptyMessage="" onRetry={retry}>
         {(catalog) => <ProductCreateForm catalog={catalog} />}

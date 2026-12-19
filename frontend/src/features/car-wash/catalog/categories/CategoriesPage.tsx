@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
-import { PageHeading } from '../../../../shared/PageHeading'
+import { backToMore } from '../../../../shared/morePage'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { SearchIcon } from '../../../../shared/SearchIcon'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
@@ -33,55 +33,52 @@ export function CategoriesPage() {
   const opensFromOrder = searchParams.get(returnToParam) === newOrderPath
 
   return (
-    <>
+    <div className="categories-page list-page">
       {opensFromOrder ? (
-        <BreadcrumbHeading to={newOrderPath} parentLabel="Đơn đang nhập" title="Danh mục" />
+        <PageHeader title="Danh mục" back={{ to: newOrderPath, label: 'Đơn đang nhập' }} />
       ) : (
-        // Máy tính: menu trên đã tô đậm "Danh mục"; bỏ chữ tiêu đề cho gọn như M11
-        <PageHeading title="Danh mục" className="visually-hidden-on-desktop" />
+        <PageHeader title="Danh mục" back={backToMore} />
       )}
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
       </p>
-      <div className="categories-page list-page">
-        {/* Như ô tìm M11: kính lúp thay nhãn chữ; trình đọc màn hình đọc aria-label */}
-        <div className="search-field">
-          <SearchIcon />
-          <input
-            className="text-input"
-            type="search"
-            aria-label="Tìm danh mục"
-            value={search}
-            placeholder="Tên danh mục, gõ không dấu cũng được"
-            autoComplete="off"
-            onChange={(event) => {
-              setSearch(event.target.value)
-              // Kết quả tìm khác, bắt đầu lại từ trang 1
-              const next = new URLSearchParams(searchParams)
-              next.delete(pageSearchParam)
-              setSearchParams(next, { replace: true })
-            }}
-          />
-        </div>
-        <ScreenStateView
-          state={queryScreenState(query, (categories) => categories.length === 0)}
-          emptyMessage="Chưa có danh mục"
-          onRetry={() => {
-            void query.refetch()
+      {/* Như ô tìm M11: kính lúp thay nhãn chữ; trình đọc màn hình đọc aria-label */}
+      <div className="search-field">
+        <SearchIcon />
+        <input
+          className="text-input"
+          type="search"
+          aria-label="Tìm danh mục"
+          value={search}
+          placeholder="Tên danh mục, gõ không dấu cũng được"
+          autoComplete="off"
+          onChange={(event) => {
+            setSearch(event.target.value)
+            // Kết quả tìm khác, bắt đầu lại từ trang 1
+            const next = new URLSearchParams(searchParams)
+            next.delete(pageSearchParam)
+            setSearchParams(next, { replace: true })
           }}
-        >
-          {(categories) => <CategoryList categories={categories} search={search} />}
-        </ScreenStateView>
-        {/* Nút chính cố định dưới màn trên điện thoại (8.3), góc phải trên cùng ở máy tính như M11 */}
-        <Link
-          className="button-primary full-width sticky-action categories-add list-page-action"
-          to="new"
-        >
-          Thêm danh mục
-        </Link>
+        />
       </div>
-    </>
+      <ScreenStateView
+        state={queryScreenState(query, (categories) => categories.length === 0)}
+        emptyMessage="Chưa có danh mục"
+        onRetry={() => {
+          void query.refetch()
+        }}
+      >
+        {(categories) => <CategoryList categories={categories} search={search} />}
+      </ScreenStateView>
+      {/* Nút chính cố định dưới màn trên điện thoại (8.3), góc phải trên cùng ở máy tính như M11 */}
+      <Link
+        className="button-primary full-width sticky-action categories-add list-page-action"
+        to="new"
+      >
+        Thêm danh mục
+      </Link>
+    </div>
   )
 }
 
@@ -119,7 +116,7 @@ function CategoryList({
         <span>Hàng hoá đang bán</span>
         <span>Trạng thái</span>
       </div>
-      <ul ref={listRef} className="category-list" aria-label="Danh sách danh mục">
+      <ul ref={listRef} className="category-list card-rows" aria-label="Danh sách danh mục">
         {pageRows.map((row, index) => (
           <CategoryListItem
             key={row.category.id}
@@ -169,7 +166,7 @@ function CategoryListItem({ row, showsParentName }: CategoryListItemProps) {
           <span className="visually-hidden-on-desktop"> hàng hoá đang bán</span>
         </span>
         {visibility !== 'VISIBLE' && (
-          <span className="category-hidden">{visibilityLabels[visibility]}</span>
+          <span className="category-hidden status-chip">{visibilityLabels[visibility]}</span>
         )}
       </div>
       <Link

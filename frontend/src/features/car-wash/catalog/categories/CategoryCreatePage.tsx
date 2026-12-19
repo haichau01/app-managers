@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
-import { BreadcrumbHeading } from '../../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { useNavigate } from 'react-router'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
@@ -23,7 +23,7 @@ export function CategoryCreatePage() {
 
   return (
     <>
-      <BreadcrumbHeading to=".." parentLabel="Danh mục" title="Thêm danh mục" />
+      <PageHeader title="Thêm danh mục" back={{ to: '..', label: 'Danh mục' }} />
       {/* Cần danh sách để chọn danh mục cha */}
       <ScreenStateView
         state={queryScreenState(query)}

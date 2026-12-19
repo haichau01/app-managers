@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { PageHeading } from '../../shared/PageHeading'
+import { PageHeader } from '../../shared/PageHeader'
 import { ApiError } from '../../shared/api/ApiError'
 import { errorMessageOf } from '../../shared/api/errorMessages'
 import { RequiredField } from '../../shared/form/RequiredField'
@@ -64,7 +64,7 @@ export function ChangePasswordPage() {
 
   return (
     <>
-      <PageHeading title="Đổi mật khẩu" />
+      <PageHeader title="Đổi mật khẩu" />
       <p className="note">
         Đổi xong, mọi máy đang dùng tài khoản này phải đăng nhập lại bằng mật khẩu mới.
       </p>

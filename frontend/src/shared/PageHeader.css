@@ -40,6 +40,10 @@
     background: var(--color-card);
   }
 
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
+
   .page-back {
     justify-content: center;
     width: var(--touch-target);

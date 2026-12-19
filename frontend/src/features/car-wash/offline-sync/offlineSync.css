@@ -12,22 +12,11 @@
   font-weight: 600;
 }
 
-.sync-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .sync-item {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  padding: 0.75rem 0.875rem;
 }
 
 .sync-item-content {

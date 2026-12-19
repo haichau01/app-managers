@@ -138,8 +138,7 @@
   }
 
   /* Danh mục đã ở bên trái: bỏ "Cài đặt ›" trước tên mục, chỉ giữ tên (C16). Trang con như "Người dùng › Thêm" giữ nguyên */
-  .settings-content .breadcrumb-link[href='/settings'],
-  .settings-content .breadcrumb-link[href='/settings'] + .breadcrumb-separator {
+  .settings-content .page-back[href='/settings'] {
     display: none;
   }
 

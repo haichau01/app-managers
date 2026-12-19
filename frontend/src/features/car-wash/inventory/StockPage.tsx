@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
-import { PageHeading } from '../../../shared/PageHeading'
+import { backToMore } from '../../../shared/morePage'
+import { PageHeader } from '../../../shared/PageHeader'
 import { SearchIcon } from '../../../shared/SearchIcon'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -37,8 +38,17 @@ export function StockPage() {
 
   return (
     <div className="inventory-page list-page">
-      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
-      <PageHeading title="Tồn kho" className="visually-hidden-on-desktop" />
+      <PageHeader
+        title="Tồn kho"
+        back={backToMore}
+        actions={
+          <ExportButton
+            title="Tồn kho"
+            target={{ report: 'stock', params: {} }}
+            filterLines={['Mọi hàng theo dõi kho, tại lúc xuất']}
+          />
+        }
+      />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
@@ -107,22 +117,14 @@ function StockList({ filter }: { filter: StockListFilter }) {
 
   return (
     <>
-      {/* Xuất cạnh tổng, không chiếm một hàng riêng */}
-      <div className="summary-row">
-        {totalStockValue !== undefined && (
-          <dl className="inventory-total">
-            <div>
-              <dt>Tổng giá trị tồn</dt>
-              <dd className="amount">{formatMoney(totalStockValue)}</dd>
-            </div>
-          </dl>
-        )}
-        <ExportButton
-          title="Tồn kho"
-          target={{ report: 'stock', params: {} }}
-          filterLines={['Mọi hàng theo dõi kho, tại lúc xuất']}
-        />
-      </div>
+      {totalStockValue !== undefined && (
+        <dl className="total-card">
+          <div>
+            <dt>Tổng giá trị tồn</dt>
+            <dd className="amount">{formatMoney(totalStockValue)}</dd>
+          </div>
+        </dl>
+      )}
       <ScreenStateView
         state={list.state}
         emptyMessage={emptyMessageOf(filter)}
@@ -138,7 +140,7 @@ function StockList({ filter }: { filter: StockListFilter }) {
               <span>Giá vốn</span>
               <span>Giá trị tồn</span>
             </div>
-            <ul ref={list.listRef} className="inventory-rows">
+            <ul ref={list.listRef} className="inventory-rows card-rows">
               {items.map((item) => (
                 <li key={item.productId}>
                   <StockRow item={item} />

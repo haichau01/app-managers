@@ -139,7 +139,8 @@ describe('sổ quỹ', () => {
     expect(screen.getByText('Đầu kỳ').nextElementSibling).toHaveTextContent('2.000.000đ')
     expect(await screen.findByText('Chuyển sang Tài khoản A')).toBeInTheDocument()
     expect(screen.getByText('−400.000đ')).toBeInTheDocument()
-    expect(screen.getByText('+500.000đ')).toBeInTheDocument()
+    // Tổng thu và dòng giao dịch cùng ghi dấu +
+    expect(screen.getAllByText('+500.000đ')).toHaveLength(2)
     expect(screen.getByRole('link', { name: /Thu bán hàng HD000001/ })).toHaveAttribute(
       'href',
       '/orders/7',

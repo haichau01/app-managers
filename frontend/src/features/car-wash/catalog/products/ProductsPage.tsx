@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { PageHeading } from '../../../../shared/PageHeading'
+import { backToMore } from '../../../../shared/morePage'
+import { PageHeader } from '../../../../shared/PageHeader'
 import { Pagination } from '../../../../shared/Pagination'
 import { formatMoney } from '../../../../shared/format/money'
 import { SearchIcon } from '../../../../shared/SearchIcon'
@@ -26,9 +27,8 @@ export function ProductsPage() {
   const [notice] = useNoticeFromPreviousPage()
 
   return (
-    <>
-      {/* Máy tính: menu trên đã tô đậm "Hàng hoá", tab trình duyệt có tên trang, nhãn ô tìm nói "hàng hoá"; bỏ chữ tiêu đề cho gọn */}
-      <PageHeading title="Hàng hoá" className="visually-hidden-on-desktop" />
+    <div className="product-catalog list-page">
+      <PageHeader title="Hàng hoá" back={backToMore} />
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
@@ -36,7 +36,7 @@ export function ProductsPage() {
       <ScreenStateView state={state} emptyMessage="" onRetry={retry}>
         {(catalog) => <ProductCatalog catalog={catalog} />}
       </ScreenStateView>
-    </>
+    </div>
   )
 }
 
@@ -77,7 +77,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
   }
 
   return (
-    <div className="product-catalog list-page">
+    <>
       {/* Kính lúp thay nhãn chữ cho gọn; trình đọc màn hình đọc aria-label */}
       <div className="search-field">
         <SearchIcon />
@@ -104,7 +104,11 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
             }}
           />
         </div>
-        <div className="filter-buttons filter-row-side" role="group" aria-label="Trạng thái">
+        <div
+          className="filter-buttons filter-segments filter-row-side"
+          role="group"
+          aria-label="Trạng thái"
+        >
           {productStatuses.map((filter) => (
             <button
               key={filter}
@@ -147,7 +151,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
       >
         Thêm mới hàng hoá
       </Link>
-    </div>
+    </>
   )
 }
 
@@ -195,14 +199,21 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
         <span>Mã</span>
         <span>Danh mục</span>
         <span>Đơn vị</span>
-        <span />
         <span>Giá bán</span>
       </div>
-      <ul ref={listRef} className="product-list" aria-label="Danh sách hàng hoá">
+      <ul ref={listRef} className="product-list card-rows" aria-label="Danh sách hàng hoá">
         {products.map((product) => (
           <li key={product.id}>
             <Link className="product-item" to={String(product.id)}>
-              <span className="product-name">{product.name}</span>
+              <span className="product-title">
+                <span className="product-name">{product.name}</span>
+                {product.requiresPriceAtSale && (
+                  <span className="status-chip status-chip-warning">Nhập giá khi bán</span>
+                )}
+                {product.status === 'DISCONTINUED' && (
+                  <span className="status-chip">Ngừng bán</span>
+                )}
+              </span>
               {/* Điện thoại: một dòng nối bằng dấu ·; máy tính: mỗi phần một cột */}
               <span className="product-meta note">
                 <span className="product-code">{product.code}</span>
@@ -217,14 +228,6 @@ function ProductList({ listRef, products, categories, emptyMessage }: ProductLis
               </span>
               <span className="product-price">
                 <PriceText product={product} />
-              </span>
-              <span className="product-labels">
-                {product.requiresPriceAtSale && (
-                  <span className="product-label">Nhập giá khi bán</span>
-                )}
-                {product.status === 'DISCONTINUED' && (
-                  <span className="product-label">Ngừng bán</span>
-                )}
               </span>
             </Link>
           </li>

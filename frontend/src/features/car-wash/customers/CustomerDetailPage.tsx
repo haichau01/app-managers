@@ -9,7 +9,7 @@ import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 import { formatDate, formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
@@ -40,7 +40,7 @@ export function CustomerDetailPage() {
   return (
     <div className="customers-page">
       {/* Đang tải hoặc lỗi chưa có tên khách, vẫn cần đường quay lại */}
-      {customerQuery.data === undefined && <BreadcrumbHeading to=".." parentLabel="Khách hàng" />}
+      {customerQuery.data === undefined && <PageHeader back={{ to: '..', label: 'Khách hàng' }} />}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -73,8 +73,11 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
 
   return (
     <>
-      <BreadcrumbHeading to=".." parentLabel="Khách hàng" title={customer.name} />
-      <CustomerLabels customer={customer} />
+      <PageHeader
+        title={customer.name}
+        back={{ to: '..', label: 'Khách hàng' }}
+        actions={<CustomerLabels customer={customer} />}
+      />
       {/* Thông tin và các nút gom trong một thẻ để không trôi giữa nền trang */}
       <section className="customer-card" aria-label="Thông tin khách">
         <dl className="customer-details fact-rows">
@@ -88,7 +91,9 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
           </div>
           <div>
             <dt>Còn nợ</dt>
-            <dd className="amount">{formatMoney(customer.remainingDebt)}</dd>
+            <dd className={customer.remainingDebt > 0 ? 'amount danger-amount' : 'amount'}>
+              {formatMoney(customer.remainingDebt)}
+            </dd>
           </div>
         </dl>
         {customer.remainingDebt > 0 && (
@@ -207,8 +212,8 @@ function OwedInvoices({ invoices }: { invoices: readonly OwedInvoice[] }) {
   }
   return (
     <section className="customer-section" aria-label="Hoá đơn còn nợ">
-      <h2 className="customer-section-title">Hoá đơn còn nợ</h2>
-      <ul className="customer-rows">
+      <h2 className="section-label">Hoá đơn còn nợ</h2>
+      <ul className="card-rows">
         {invoices.map((invoice) => (
           <li key={invoice.orderId}>
             <OwedInvoiceRow invoice={invoice} />
@@ -255,8 +260,8 @@ function DebtReceipts({
   }
   return (
     <section className="customer-section" aria-label="Lịch sử thu nợ">
-      <h2 className="customer-section-title">Lịch sử thu nợ</h2>
-      <ul className="customer-rows">
+      <h2 className="section-label">Lịch sử thu nợ</h2>
+      <ul className="card-rows">
         {receipts.map((receipt) => (
           <li key={receipt.id} className="customer-row">
             <span className="customer-row-name">

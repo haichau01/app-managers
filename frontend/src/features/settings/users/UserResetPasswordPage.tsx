@@ -1,4 +1,4 @@
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
 import { canResetPasswordOf } from '../../auth/userRole'
@@ -15,10 +15,9 @@ export function UserResetPasswordPage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to=".."
-        parentLabel={state.kind === 'ready' ? state.data.fullName : 'Người dùng'}
+      <PageHeader
         title="Đặt lại mật khẩu"
+        back={{ to: '..', label: state.kind === 'ready' ? state.data.fullName : 'Người dùng' }}
       />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {/* T29, bảng 2.2: gõ thẳng đường dẫn thì nói rõ lý do, không hiện form để máy chủ từ chối */}

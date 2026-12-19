@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { useNavigate } from 'react-router'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -29,10 +29,9 @@ export function UserEditPage() {
 
   return (
     <>
-      <BreadcrumbHeading
-        to=".."
-        parentLabel={state.kind === 'ready' ? state.data.fullName : 'Người dùng'}
+      <PageHeader
         title="Sửa người dùng"
+        back={{ to: '..', label: state.kind === 'ready' ? state.data.fullName : 'Người dùng' }}
       />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {(user) => <UserEditForm user={user} />}

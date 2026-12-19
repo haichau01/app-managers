@@ -1,4 +1,5 @@
 import type { UserRole } from '../features/auth/userRole'
+import { morePath } from '../shared/morePage'
 import { homePath } from '../shared/homePath'
 
 /** Giai đoạn có màn này (mục 13.1). Trang chưa làm hiện câu báo, để menu đúng mục 3.2 ngay từ đầu. */
@@ -41,7 +42,7 @@ export const appPages = {
 
 /** Trang chỉ là danh sách liên kết, có sẵn từ bước 5. */
 export const menuPages = {
-  more: { path: '/more', title: 'Thêm', allowedRoles: ownerOnly },
+  more: { path: morePath, title: 'Thêm', allowedRoles: ownerOnly },
   account: { path: '/account', title: 'Tài khoản tôi', allowedRoles: everyone },
 } as const satisfies Record<string, Omit<AppPage, 'readyInPhase'>>
 

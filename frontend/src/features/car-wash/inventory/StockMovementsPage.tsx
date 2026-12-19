@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { formatDateTime } from '../../../shared/format/dateTime'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { formatDecimal } from '../../../shared/format/money'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
@@ -33,7 +33,7 @@ export function StockMovementsPage() {
 
   return (
     <div className="inventory-page">
-      <BreadcrumbHeading to={inventoryPath} parentLabel="Tồn kho" title={title} />
+      <PageHeader title={title} back={{ to: inventoryPath, label: 'Tồn kho' }} />
       <ScreenStateView
         state={productState}
         emptyMessage={productNotFoundMessage}
@@ -58,7 +58,11 @@ function MovementList({ productId, unit }: { productId: number; unit: string | n
         onRetry={list.retry}
       >
         {(items) => (
-          <ul ref={list.listRef} className="inventory-rows" aria-label="Lịch sử nhập xuất">
+          <ul
+            ref={list.listRef}
+            className="inventory-rows card-rows"
+            aria-label="Lịch sử nhập xuất"
+          >
             {items.map((movement) => (
               <li key={movement.id} className="inventory-movement">
                 <MovementRow movement={movement} unit={unit} />

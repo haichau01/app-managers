@@ -1,4 +1,4 @@
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { useUsers } from '../users/useUsers'
 import { auditLogsApi, auditLogsQueryKey } from './auditLogsApi'
 import { AuditLogView } from './AuditLogView'
@@ -9,7 +9,7 @@ export function AuditLogsPage() {
 
   return (
     <>
-      <BreadcrumbHeading to=".." parentLabel="Cài đặt" title="Nhật ký" />
+      <PageHeader title="Nhật ký" back={{ to: '..', label: 'Cài đặt' }} />
       {users.isError && (
         <UsersLoadError
           onRetry={() => {

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { useSession } from '../../auth/session'
 import { canManageCarWash } from '../../auth/userRole'
 import { ordersPath } from '../sales/salesPaths'
@@ -26,12 +26,12 @@ export function SyncPage() {
   return (
     <div className="sync-page">
       {/* Mở từ Đơn hàng (nút Chờ đồng bộ): có đường quay lại như các trang khác (C19) */}
-      <BreadcrumbHeading to={ordersPath} parentLabel="Đơn hàng" title="Chờ đồng bộ" />
+      <PageHeader title="Chờ đồng bộ" back={{ to: ordersPath, label: 'Đơn hàng' }} />
       {isOwner && (
-        <div className="filter-buttons filter-segments" role="group" aria-label="Loại đơn chờ">
+        <div className="page-tabs" role="group" aria-label="Loại đơn chờ">
           <button
             type="button"
-            className="filter-button"
+            className="page-tab"
             aria-pressed={tab === 'DEVICE'}
             onClick={() => {
               setTab('DEVICE')
@@ -41,7 +41,7 @@ export function SyncPage() {
           </button>
           <button
             type="button"
-            className="filter-button"
+            className="page-tab"
             aria-pressed={tab === 'PENDING'}
             onClick={() => {
               setTab('PENDING')

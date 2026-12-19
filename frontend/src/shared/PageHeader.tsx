@@ -1,6 +1,6 @@
-import { useContext, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { PageHeaderStatusContext } from './PageHeaderStatus'
+import { PageHeaderStatusSlot } from './PageHeaderStatusSlot'
 import { PageHeading } from './PageHeading'
 import './PageHeader.css'
 
@@ -9,6 +9,8 @@ export interface PageBack {
   readonly to: string
   /** Tên trang cha. */
   readonly label: string
+  /** Trang cha chỉ có trên điện thoại, như trang Thêm: máy tính đã có menu ngang nên ẩn. */
+  readonly isPhoneOnly?: boolean
 }
 
 interface PageHeaderProps {
@@ -22,11 +24,14 @@ interface PageHeaderProps {
 
 /** Đầu trang (rửa xe và phòng trọ): điện thoại là thanh trắng có mũi tên quay lại; máy tính là đường dẫn, tiêu đề và nút bên phải. */
 export function PageHeader({ title, back, note, actions }: PageHeaderProps) {
-  const status = useContext(PageHeaderStatusContext)
   return (
     <header className="page-header">
       {back && (
-        <Link className="page-back" to={back.to} relative="path">
+        <Link
+          className={back.isPhoneOnly ? 'page-back narrow-only' : 'page-back'}
+          to={back.to}
+          relative="path"
+        >
           <span className="page-back-label">{back.label}</span>
         </Link>
       )}
@@ -35,7 +40,7 @@ export function PageHeader({ title, back, note, actions }: PageHeaderProps) {
         {note && <p className="note">{note}</p>}
       </div>
       {actions && <div className="page-header-actions">{actions}</div>}
-      {status && <div className="page-header-status">{status}</div>}
+      <PageHeaderStatusSlot />
     </header>
   )
 }

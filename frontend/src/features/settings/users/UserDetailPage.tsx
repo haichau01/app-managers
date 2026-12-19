@@ -1,4 +1,4 @@
-import { BreadcrumbHeading } from '../../../shared/BreadcrumbHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { Link } from 'react-router'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
@@ -20,7 +20,7 @@ export function UserDetailPage() {
 
   return (
     <>
-      <BreadcrumbHeading to=".." parentLabel="Người dùng" title={title} />
+      <PageHeader title={title} back={{ to: '..', label: 'Người dùng' }} />
       <ScreenStateView state={state} emptyMessage={userNotFoundMessage} onRetry={retry}>
         {(user) => <UserDetail user={user} />}
       </ScreenStateView>

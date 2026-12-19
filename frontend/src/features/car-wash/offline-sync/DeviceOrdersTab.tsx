@@ -85,7 +85,7 @@ function DeviceOrders({ orders }: { orders: readonly OfflineOrder[] }) {
       <p className="sync-summary">
         {orders.length} đơn · <span className="amount">{formatMoney(total)}</span>
       </p>
-      <ul className="sync-list">
+      <ul className="card-rows">
         {orders.map((order) => (
           <li key={order.paymentAttemptId} className="sync-item">
             <DeviceOrderSummary order={order} />

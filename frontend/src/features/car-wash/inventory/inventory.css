@@ -5,15 +5,6 @@
   max-width: 40rem;
 }
 
-.inventory-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--touch-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Cả dòng bấm được, cao từ 48 px (8.3) */
 .inventory-row,
 .inventory-movement {
@@ -22,12 +13,23 @@
   align-items: flex-start;
   gap: 0.125rem;
   min-height: var(--touch-target);
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  padding: 0.625rem 0.875rem;
   color: var(--color-text);
   text-decoration: none;
+}
+
+/* Điện thoại: tên một hàng; mã và tồn cạnh nhau; giá vốn, giá trị hàng dưới */
+@media (max-width: 1199.98px) {
+  .inventory-row {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0 0.5rem;
+  }
+
+  .inventory-row-name,
+  .inventory-row-cost {
+    flex-basis: 100%;
+  }
 }
 
 .inventory-row-name {
@@ -46,6 +48,7 @@
     display: grid;
     align-items: center;
     gap: 0.75rem;
+    padding: 0.375rem 1rem;
   }
 
   /* Hàng hoá, Mã, Tồn, Giá vốn, Giá trị tồn; hai cột tiền căn phải (8.2, B3) */
@@ -72,7 +75,7 @@
   /* Dòng có nút Hoá đơn, Phiếu cao 48 px: mọi dòng chừa bằng đó để cao bằng nhau */
   .inventory-movement {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 2.5fr) 12rem;
-    min-height: calc(var(--touch-target) + 1.5rem + 2px);
+    min-height: calc(var(--touch-target) + 0.75rem);
   }
 
   .inventory-row > *,
@@ -101,36 +104,12 @@
   font-weight: 600;
 }
 
-.inventory-total {
-  margin: 0;
-  padding: 1rem;
-  border-radius: var(--radius);
-  background: var(--color-primary-soft);
-  font-size: var(--font-size-title);
-  font-weight: 700;
-}
-
-.inventory-total > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.inventory-total dt,
-.inventory-total dd {
-  margin: 0;
-}
-
 /* Một dòng hàng ở M24, chi tiết phiếu */
 .inventory-line {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-card);
+  padding: 0.75rem 0.875rem;
 }
 
 .inventory-warning {
@@ -173,4 +152,9 @@
 
 .inventory-actions > * {
   flex: 1;
+}
+
+/* Hai nút dính dưới: nền trang che danh sách ở khe giữa hai nút */
+.inventory-actions.sticky-action {
+  background: var(--color-page);
 }

@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { formatDateTime, formatTime, vietnamDateOf } from '../../../shared/format/dateTime'
-import { PageHeading } from '../../../shared/PageHeading'
+import { PageHeader } from '../../../shared/PageHeader'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
 import {
   periodFromParams,
@@ -62,6 +62,8 @@ export function CashbookPage() {
     kind: fundEntryKinds.find((kind) => kind === searchParams.get(cashbookParams.kind)) ?? null,
   }
 
+  const balancesLink = `${fundBalancesPath}?${periodSearch(period)}`
+
   function changeParams(change: (params: URLSearchParams) => void) {
     setSearchParams(
       (current) => {
@@ -75,8 +77,17 @@ export function CashbookPage() {
 
   return (
     <div className="cashbook-page list-page">
-      {/* Máy tính: menu trên đã tô đậm trang đang mở, bỏ chữ tiêu đề cho gọn */}
-      <PageHeading title="Sổ quỹ" className="visually-hidden-on-desktop" />
+      <PageHeader
+        title="Sổ quỹ"
+        actions={
+          <>
+            <Link className="button wide-only" to={balancesLink}>
+              Số dư các quỹ
+            </Link>
+            <FundReportExportButton period={period} />
+          </>
+        }
+      />
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -90,7 +101,6 @@ export function CashbookPage() {
             })
           }}
         />
-        <FundReportExportButton period={period} />
       </div>
       <div className="filter-buttons filter-segments" role="group" aria-label="Quỹ">
         {scopes.map((candidate) => (
@@ -121,11 +131,8 @@ export function CashbookPage() {
         {(balances) => (
           <>
             <BalanceView balance={balanceOf(balances, scope)}>
-              <Link
-                className="cashbook-balance-link"
-                to={`${fundBalancesPath}?${periodSearch(period)}`}
-              >
-                Xem chi tiết ›
+              <Link className="cashbook-balance-link narrow-only" to={balancesLink}>
+                Xem chi tiết các quỹ ›
               </Link>
             </BalanceView>
             <EntryFilters
@@ -222,7 +229,10 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
             <>
               {/* Tiêu đề cột chỉ để mắt dò; trình đọc màn hình đọc đủ chữ trong từng dòng */}
               <div
-                className={desktopTableClass(entries, 'cashbook-row cashbook-table-head')}
+                className={desktopTableClass(
+                  entries,
+                  'cashbook-row cashbook-table-head list-columns-header',
+                )}
                 aria-hidden="true"
               >
                 <span>Ngày giờ</span>
@@ -235,7 +245,7 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
               </div>
               <ul
                 ref={list.listRef}
-                className={desktopTableClass(entries, 'cashbook-rows')}
+                className={desktopTableClass(entries, 'cashbook-rows card-rows')}
                 aria-label="Giao dịch"
               >
                 {entries.map((entry) => (
@@ -249,8 +259,8 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
             <div className="cashbook-days">
               {groupByDay(entries).map((group) => (
                 <section key={group.date} aria-label={dayHeading(group.date, today)}>
-                  <h2 className="cashbook-day-heading">{dayHeading(group.date, today)}</h2>
-                  <ul className="cashbook-rows">
+                  <h2 className="section-label">{dayHeading(group.date, today)}</h2>
+                  <ul className="cashbook-rows card-rows">
                     {group.items.map((entry) => (
                       <li key={entry.id}>
                         <FundEntryRow entry={entry} timeText={formatTime(entry.occurredAt)} />
@@ -274,7 +284,8 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
  */
 function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText: string }) {
   const isCancelled = entry.status === 'CANCELLED'
-  const amountClass = entry.direction === 'IN' ? 'positive-amount' : 'negative-amount'
+  // Tiền ra không tô đỏ: dấu − đã đủ rõ, đỏ dành cho số âm và lỗi (bản thiết kế M12)
+  const amountClass = entry.direction === 'IN' ? 'positive-amount' : ''
   const rowClass = [
     'cashbook-row',
     entry.isInternalTransfer && 'cashbook-row-muted',
