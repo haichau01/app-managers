@@ -331,13 +331,6 @@ button.sales-product-details {
     display: none;
   }
 
-  .new-order-filters .filter-scroll {
-    flex-wrap: wrap;
-    overflow: visible;
-    animation: none;
-    mask-image: none;
-  }
-
   .sales-products {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
