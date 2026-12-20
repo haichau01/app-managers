@@ -3,7 +3,7 @@ using Npgsql;
 namespace AppManagers.IntegrationTests.Database;
 
 /// <summary>
-/// Kiểm tra máy chạy được PostgreSQL thật cho test transaction và khoá dòng (CLAUDE.md, "Cách làm").
+/// Kiểm tra máy chạy được PostgreSQL thật cho test transaction và khoá dòng (docs/code-conventions.md, "Khi thay đổi").
 /// </summary>
 public sealed class PostgreSqlContainerTests(PostgreSqlFixture database)
 {

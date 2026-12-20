@@ -3,7 +3,7 @@ import { errorMessageOf } from '../../../../shared/api/errorMessages'
 
 export type CategoryField = 'name' | 'parentId'
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (docs/design/glossary.md)
 const fieldByCode: Readonly<Record<string, CategoryField>> = {
   INVALID_NAME: 'name',
   CATEGORY_NAME_TAKEN: 'name',

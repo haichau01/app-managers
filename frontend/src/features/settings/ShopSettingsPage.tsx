@@ -18,7 +18,7 @@ const fieldOrder: readonly ShopField[] = ['name', 'address', 'phone']
 // Mục 9.3: độ dài tối đa của từng cột; ô nhập dừng ở đó để người dùng không gõ thừa
 const maxLength: Readonly<Record<ShopField, number>> = { name: 100, address: 200, phone: 20 }
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (docs/design/glossary.md)
 const fieldErrorByCode: Readonly<Record<string, { field: ShopField; message: string }>> = {
   INVALID_NAME: { field: 'name', message: 'Nhập tên tiệm, tối đa 100 ký tự' },
   INVALID_ADDRESS: { field: 'address', message: 'Địa chỉ tối đa 200 ký tự' },

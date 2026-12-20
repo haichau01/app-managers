@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace Rental.Domain.Billing;
 
-/// <summary>Lỗi của chốt chỉ số, hoá đơn phòng (.claude/glossary.md, "Mã lỗi nghiệp vụ").</summary>
+/// <summary>Lỗi của chốt chỉ số, hoá đơn phòng (docs/design/glossary.md, "Mã lỗi nghiệp vụ").</summary>
 public static class BillingErrors
 {
     public const string InvalidPeriodCode = "INVALID_BILLING_PERIOD";

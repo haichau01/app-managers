@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace AppManagers.Shared.Auth.Application;
 
-/// <summary>Mã lỗi khi quản lý người dùng (.claude/glossary.md), dùng chung cho M20 và lệnh admin.</summary>
+/// <summary>Mã lỗi khi quản lý người dùng (docs/design/glossary.md), dùng chung cho M20 và lệnh admin.</summary>
 public static class UserErrors
 {
     public const string UsernameTakenCode = "USERNAME_TAKEN";

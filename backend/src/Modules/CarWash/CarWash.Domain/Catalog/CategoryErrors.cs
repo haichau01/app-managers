@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Catalog;
 
-/// <summary>Mã lỗi danh mục (.claude/glossary.md), câu báo theo M10.</summary>
+/// <summary>Mã lỗi danh mục (docs/design/glossary.md), câu báo theo M10.</summary>
 public static class CategoryErrors
 {
     public const string NotFoundCode = "CATEGORY_NOT_FOUND";

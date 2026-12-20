@@ -13,7 +13,7 @@
     -->
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
 
-    <!-- Chuỗi kết nối lúc chạy bằng dotnet run: dotnet user-secrets, không ghi vào appsettings (CLAUDE.md) -->
+    <!-- Chuỗi kết nối lúc chạy bằng dotnet run: dotnet user-secrets, không ghi vào appsettings (docs/code-conventions.md) -->
     <UserSecretsId>app-managers-host</UserSecretsId>
   </PropertyGroup>
 

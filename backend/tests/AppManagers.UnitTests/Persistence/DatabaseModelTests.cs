@@ -9,7 +9,7 @@ using Rental.Infrastructure;
 namespace AppManagers.UnitTests.Persistence;
 
 /// <summary>
-/// Tên bảng, cột trong model EF phải lấy từ từ vựng (CLAUDE.md, "Đặt tên"), để một khái niệm chỉ có một tên.
+/// Tên bảng, cột trong model EF phải lấy từ từ vựng (docs/code-conventions.md, "Đặt tên"), để một khái niệm chỉ có một tên.
 /// Chỉ dựng model, không kết nối cơ sở dữ liệu.
 /// </summary>
 public sealed class DatabaseModelTests

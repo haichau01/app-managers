@@ -3,7 +3,7 @@ using CarWash.Domain.Catalog;
 
 namespace CarWash.Domain.Inventory;
 
-/// <summary>Mã lỗi phiếu kho (.claude/glossary.md), câu báo theo M24.</summary>
+/// <summary>Mã lỗi phiếu kho (docs/design/glossary.md), câu báo theo M24.</summary>
 public static class InventoryErrors
 {
     public const string EmptyDocumentCode = "EMPTY_STOCK_DOCUMENT";

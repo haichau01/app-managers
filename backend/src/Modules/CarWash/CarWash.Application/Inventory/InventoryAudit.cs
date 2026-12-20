@@ -1,6 +1,6 @@
 namespace CarWash.Application.Inventory;
 
-/// <summary>Tên việc nhật ký về kho (.claude/glossary.md; mục 11.5).</summary>
+/// <summary>Tên việc nhật ký về kho (docs/design/glossary.md; mục 11.5).</summary>
 internal static class InventoryAudit
 {
     public const string StockDocumentsTable = "stock_documents";

@@ -2,7 +2,7 @@ import { ApiError } from '../../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import type { ProductField } from './productFormValues'
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md). INVALID_PRICE dùng cho cả giá bán
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (docs/design/glossary.md). INVALID_PRICE dùng cho cả giá bán
 // lẫn giá vốn nên báo chung cho form
 const fieldByCode: Readonly<Record<string, ProductField>> = {
   INVALID_NAME: 'name',

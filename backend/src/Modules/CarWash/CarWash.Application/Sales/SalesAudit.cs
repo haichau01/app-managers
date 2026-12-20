@@ -1,6 +1,6 @@
 namespace CarWash.Application.Sales;
 
-/// <summary>Tên việc nhật ký về đơn hàng (.claude/glossary.md).</summary>
+/// <summary>Tên việc nhật ký về đơn hàng (docs/design/glossary.md).</summary>
 internal static class SalesAudit
 {
     public const string OrdersTable = "orders";

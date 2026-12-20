@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Catalog;
 
-/// <summary>Mã lỗi hàng hoá (.claude/glossary.md), câu báo theo mục 5.2 và M11.</summary>
+/// <summary>Mã lỗi hàng hoá (docs/design/glossary.md), câu báo theo mục 5.2 và M11.</summary>
 public static class ProductErrors
 {
     public const string NotFoundCode = "PRODUCT_NOT_FOUND";

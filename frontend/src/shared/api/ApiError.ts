@@ -1,10 +1,10 @@
-/** Mã lỗi phía React, khi lỗi không đến từ app (.claude/glossary.md, "Mã lỗi API chung"). */
+/** Mã lỗi phía React, khi lỗi không đến từ app (docs/design/glossary.md, "Mã lỗi API chung"). */
 export const ClientErrorCode = {
   networkUnavailable: 'NETWORK_UNAVAILABLE',
   invalidResponse: 'INVALID_RESPONSE',
 } as const
 
-/** Mã lỗi chung của máy chủ mà phần chung của React cần nhận ra (.claude/glossary.md, "Mã lỗi API chung"). */
+/** Mã lỗi chung của máy chủ mà phần chung của React cần nhận ra (docs/design/glossary.md, "Mã lỗi API chung"). */
 export const CommonErrorCode = {
   unauthenticated: 'UNAUTHENTICATED',
   forbidden: 'FORBIDDEN',

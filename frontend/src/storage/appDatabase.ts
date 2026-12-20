@@ -2,7 +2,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 /**
  * Nơi duy nhất mở và nâng cấp IndexedDB của app. Nâng cấp không xoá kho để tạo lại, để không
- * làm mất đơn trên máy khi cập nhật app (CLAUDE.md, Ngoại tuyến). Phần dùng kho tự kiểm tra nội dung đọc ra.
+ * làm mất đơn trên máy khi cập nhật app (docs/code-conventions.md, "Ngoại tuyến"). Phần dùng kho tự kiểm tra nội dung đọc ra.
  */
 const databaseName = 'app-managers'
 const databaseVersion = 2

@@ -1,6 +1,6 @@
 namespace Rental.Application.Records;
 
-/// <summary>Tên việc và tên bảng trong nhật ký phòng trọ (.claude/glossary.md, "Việc ghi nhật ký").</summary>
+/// <summary>Tên việc và tên bảng trong nhật ký phòng trọ (docs/design/glossary.md, "Việc ghi nhật ký").</summary>
 internal static class RentalAudit
 {
     public const string PropertiesTable = "properties";

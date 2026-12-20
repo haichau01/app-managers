@@ -31,7 +31,7 @@ const emptyPasswords: Passwords = { currentPassword: '', filePassword: '', confi
 // Cùng mức máy chủ kiểm tra (INVALID_BACKUP_PASSWORD); báo sớm để không phải gõ lại cả ba ô
 const minFilePasswordLength = 12
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (docs/design/glossary.md)
 const fieldErrorByCode: Readonly<Record<string, { field: PasswordField; message: string }>> = {
   CURRENT_PASSWORD_WRONG: { field: 'currentPassword', message: 'Mật khẩu đăng nhập không đúng' },
   INVALID_BACKUP_PASSWORD: { field: 'filePassword', message: 'Mật khẩu file từ 12 đến 128 ký tự' },

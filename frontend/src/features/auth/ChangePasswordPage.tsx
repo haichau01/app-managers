@@ -112,7 +112,7 @@ export function ChangePasswordPage() {
   )
 }
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (docs/design/glossary.md)
 function fieldOfErrorCode(code: string): PasswordField | undefined {
   if (code === currentPasswordWrongCode) {
     return 'currentPassword'

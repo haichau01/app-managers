@@ -1,6 +1,6 @@
 namespace CarWash.Application.Catalog;
 
-/// <summary>Tên việc nhật ký về hàng hoá (.claude/glossary.md).</summary>
+/// <summary>Tên việc nhật ký về hàng hoá (docs/design/glossary.md).</summary>
 internal static class ProductAudit
 {
     public const string ProductsTable = "products";

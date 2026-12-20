@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace Rental.Domain.Common;
 
-/// <summary>Lỗi nghiệp vụ của phòng trọ (.claude/glossary.md, "Mã lỗi nghiệp vụ").</summary>
+/// <summary>Lỗi nghiệp vụ của phòng trọ (docs/design/glossary.md, "Mã lỗi nghiệp vụ").</summary>
 public static class RentalErrors
 {
     public const string PropertyNotFoundCode = "PROPERTY_NOT_FOUND";

@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace Rental.Domain.Leasing;
 
-/// <summary>Lỗi của khách thuê, hợp đồng, tiền cọc (.claude/glossary.md, "Mã lỗi nghiệp vụ").</summary>
+/// <summary>Lỗi của khách thuê, hợp đồng, tiền cọc (docs/design/glossary.md, "Mã lỗi nghiệp vụ").</summary>
 public static class LeasingErrors
 {
     public const string TenantNotFoundCode = "TENANT_NOT_FOUND";

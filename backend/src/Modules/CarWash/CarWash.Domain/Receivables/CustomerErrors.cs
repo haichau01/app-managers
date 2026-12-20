@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Receivables;
 
-/// <summary>Mã lỗi khách hàng (.claude/glossary.md), câu báo theo M21.</summary>
+/// <summary>Mã lỗi khách hàng (docs/design/glossary.md), câu báo theo M21.</summary>
 public static class CustomerErrors
 {
     public const string NotFoundCode = "CUSTOMER_NOT_FOUND";

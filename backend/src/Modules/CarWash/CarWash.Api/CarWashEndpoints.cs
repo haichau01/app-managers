@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace CarWash.Api;
 
-/// <summary>Mọi API của module ở /api/car-wash/... (CLAUDE.md); Host gọi một lần ở Program.cs.</summary>
+/// <summary>Mọi API của module ở /api/car-wash/... (docs/code-conventions.md); Host gọi một lần ở Program.cs.</summary>
 public static class CarWashEndpoints
 {
     public static IEndpointRouteBuilder MapCarWashEndpoints(this IEndpointRouteBuilder endpoints)

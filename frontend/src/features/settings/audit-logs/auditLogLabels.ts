@@ -7,7 +7,7 @@ import type { ActorType } from './auditLogsApi'
 /** Bảng người dùng trong nhật ký (mục 9.3): dòng về người dùng thì hiện thêm người bị tác động. */
 export const usersEntityType = 'users'
 
-// Chữ tiếng Việt cho từng việc ghi nhật ký (.claude/glossary.md, phần "Việc ghi nhật ký"). Việc chưa có chữ thì hiện mã
+// Chữ tiếng Việt cho từng việc ghi nhật ký (docs/design/glossary.md, phần "Việc ghi nhật ký"). Việc chưa có chữ thì hiện mã
 const actionLabels: Readonly<Record<string, string>> = {
   CREATE_SHOP_SETTINGS: 'Tạo thông tin tiệm',
   UPDATE_SHOP_SETTINGS: 'Sửa thông tin tiệm',

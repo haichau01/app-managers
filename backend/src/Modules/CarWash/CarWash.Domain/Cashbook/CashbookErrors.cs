@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Cashbook;
 
-/// <summary>Mã lỗi của quỹ, tài khoản, hình thức thanh toán (.claude/glossary.md), câu báo theo M13, M20.</summary>
+/// <summary>Mã lỗi của quỹ, tài khoản, hình thức thanh toán (docs/design/glossary.md), câu báo theo M13, M20.</summary>
 public static class CashbookErrors
 {
     public const string FundNotFoundCode = "FUND_NOT_FOUND";

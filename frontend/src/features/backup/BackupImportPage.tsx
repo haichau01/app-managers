@@ -27,7 +27,7 @@ interface ImportForm {
 const fieldOrder: readonly ImportField[] = ['file', 'filePassword', 'currentPassword']
 const emptyForm: ImportForm = { file: null, filePassword: '', currentPassword: '' }
 
-// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (.claude/glossary.md)
+// Mã lỗi máy chủ thuộc về một ô thì báo ngay dưới ô đó (docs/design/glossary.md)
 const fieldErrorByCode: Readonly<Record<string, { field: ImportField; message: string }>> = {
   CURRENT_PASSWORD_WRONG: { field: 'currentPassword', message: 'Mật khẩu đăng nhập không đúng' },
   BACKUP_FILE_UNREADABLE: {

@@ -16,7 +16,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Kiểm tra chặt (CLAUDE.md: bật strict, không dùng any) */
+    /* Kiểm tra chặt (docs/code-conventions.md: bật strict, không dùng any) */
     "strict": true,
     "noUncheckedIndexedAccess": true,
 

@@ -3,14 +3,14 @@ using AppManagers.UnitTests.Architecture;
 
 namespace AppManagers.UnitTests.Persistence;
 
-/// <summary>Tên bảng và cột đọc từ .claude/glossary.md, nơi chốt một tên tiếng Anh cho mỗi khái niệm.</summary>
+/// <summary>Tên bảng và cột đọc từ docs/design/glossary.md, nơi chốt một tên tiếng Anh cho mỗi khái niệm.</summary>
 internal static partial class GlossaryNames
 {
     private const string TablesSectionTitle = "## Bảng và phân hệ sở hữu";
     private const string RentalTablesTitle = "### Phòng trọ (schema `rental`)";
     private const string ColumnsSectionTitle = "## Cột của từng bảng";
 
-    private static readonly string Glossary = File.ReadAllText(Path.Combine(RepositoryPaths.Root, ".claude", "glossary.md"));
+    private static readonly string Glossary = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "docs", "design", "glossary.md"));
 
     private static readonly string[] TableSections = ReadSection(TablesSectionTitle).Split(RentalTablesTitle);
 

@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Receivables;
 
-/// <summary>Mã lỗi thu nợ (.claude/glossary.md), câu báo theo M22.</summary>
+/// <summary>Mã lỗi thu nợ (docs/design/glossary.md), câu báo theo M22.</summary>
 public static class DebtErrors
 {
     public const string InvalidAmountCode = "INVALID_DEBT_COLLECTION_AMOUNT";

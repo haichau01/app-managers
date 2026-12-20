@@ -25,7 +25,7 @@ public sealed class AppDbContext(
         DatabaseNaming.Apply(modelBuilder.Model);
     }
 
-    // Không xoá hoá đơn, phiếu đã ghi (CLAUDE.md, "Ghi dữ liệu"). Xoá bản ghi còn được trỏ tới thì
+    // Không xoá hoá đơn, phiếu đã ghi (docs/code-conventions.md, "Ghi dữ liệu"). Xoá bản ghi còn được trỏ tới thì
     // cơ sở dữ liệu chặn, không xoá dây chuyền (ví dụ xoá hàng hoá đã vào đơn)
     private static void RestrictDeletes(ModelBuilder modelBuilder)
     {

@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace Rental.Domain.Cashbook;
 
-/// <summary>Lỗi của sổ quỹ khu; cùng mã với sổ quỹ rửa xe để app dùng chung câu báo (.claude/glossary.md).</summary>
+/// <summary>Lỗi của sổ quỹ khu; cùng mã với sổ quỹ rửa xe để app dùng chung câu báo (docs/design/glossary.md).</summary>
 public static class CashbookErrors
 {
     public const string FundNotFoundCode = "FUND_NOT_FOUND";

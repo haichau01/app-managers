@@ -1,4 +1,4 @@
-// Vai trò người dùng, cùng giá trị với API (.claude/glossary.md: CHU_TIEM, THU_NGAN, cấp cao nhất, quản lý khu)
+// Vai trò người dùng, cùng giá trị với API (docs/design/glossary.md: CHU_TIEM, THU_NGAN, cấp cao nhất, quản lý khu)
 export type UserRole = 'OWNER' | 'CASHIER' | 'SUPER_ADMIN' | 'PROPERTY_MANAGER'
 
 /** Vai trò vào được rửa xe (bảng 2.2). Quản lý khu chỉ vào phòng trọ (mục 17.2). */

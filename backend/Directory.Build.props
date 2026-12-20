@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
-    <!-- Cảnh báo là lỗi: quy tắc máy kiểm tra được thì không để lọt (CLAUDE.md, Clean code). -->
+    <!-- Cảnh báo là lỗi: quy tắc máy kiểm tra được thì không để lọt (docs/code-conventions.md, "Cách viết"). -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

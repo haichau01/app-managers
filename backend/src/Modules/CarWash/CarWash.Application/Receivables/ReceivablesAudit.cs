@@ -1,6 +1,6 @@
 namespace CarWash.Application.Receivables;
 
-/// <summary>Tên việc nhật ký về công nợ (.claude/glossary.md; mục 11.5).</summary>
+/// <summary>Tên việc nhật ký về công nợ (docs/design/glossary.md; mục 11.5).</summary>
 internal static class ReceivablesAudit
 {
     public const string DebtReceiptsTable = "debt_receipts";

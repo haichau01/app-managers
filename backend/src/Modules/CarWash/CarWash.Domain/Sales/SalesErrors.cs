@@ -2,7 +2,7 @@ using AppManagers.Shared.Common;
 
 namespace CarWash.Domain.Sales;
 
-/// <summary>Mã lỗi khi tính tiền và thanh toán đơn (.claude/glossary.md), câu báo theo M04–M06.</summary>
+/// <summary>Mã lỗi khi tính tiền và thanh toán đơn (docs/design/glossary.md), câu báo theo M04–M06.</summary>
 public static class SalesErrors
 {
     public const string InvalidLineDiscountCode = "INVALID_LINE_DISCOUNT";

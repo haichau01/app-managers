@@ -3,7 +3,7 @@ using AppManagers.Shared.Auth.Domain;
 
 namespace AppManagers.Shared.Auth.Application;
 
-/// <summary>Tên việc và nội dung nhật ký về người dùng (.claude/glossary.md), một chỗ cho lệnh init, M20 và đổi mật khẩu.</summary>
+/// <summary>Tên việc và nội dung nhật ký về người dùng (docs/design/glossary.md), một chỗ cho lệnh init, M20 và đổi mật khẩu.</summary>
 public static class UserAudit
 {
     public const string UsersTable = "users";

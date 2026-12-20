@@ -1,6 +1,6 @@
 import { StrokeIcon } from '../../../../shared/icons/StrokeIcon'
 
-/** Biểu tượng nét của màn bán hàng, theo bản thiết kế ở docs/rua-xe-thiet-ke. */
+/** Biểu tượng nét của màn bán hàng, theo bản thiết kế ở docs/mockups/car-wash. */
 export function SettingsIcon() {
   return (
     <StrokeIcon>

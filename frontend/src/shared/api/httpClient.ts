@@ -1,10 +1,10 @@
 import { ApiError, ClientErrorCode, type FieldErrors } from './ApiError'
 import { notifySessionExpired } from './sessionExpiry'
 
-// Luôn gọi đường dẫn tương đối: cùng một bản build chạy ở máy tiệm, LAN_IP hay VPS (CLAUDE.md, Ngoại tuyến)
+// Luôn gọi đường dẫn tương đối: cùng một bản build chạy ở máy tiệm, LAN_IP hay VPS (docs/code-conventions.md, "Ngoại tuyến")
 const apiPrefix = '/api/'
 
-// Máy chủ trả 401 khi chưa đăng nhập hoặc phiên đã hết; đăng nhập sai trả 400, 403 (.claude/glossary.md)
+// Máy chủ trả 401 khi chưa đăng nhập hoặc phiên đã hết; đăng nhập sai trả 400, 403 (docs/design/glossary.md)
 const unauthorizedStatus = 401
 
 // Wi-Fi còn mà máy chủ treo thì fetch chờ hàng phút: quá 15 giây coi như mất mạng, để lần ghi đi tiếp sang hỏi lại hoặc

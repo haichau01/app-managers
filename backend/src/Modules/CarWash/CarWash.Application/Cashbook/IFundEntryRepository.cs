@@ -2,7 +2,7 @@ using CarWash.Domain.Cashbook;
 
 namespace CarWash.Application.Cashbook;
 
-/// <summary>Ghi phiếu quỹ trong cùng transaction với hoá đơn (CLAUDE.md, "Ghi dữ liệu"); nạp phiếu tay để huỷ.</summary>
+/// <summary>Ghi phiếu quỹ trong cùng transaction với hoá đơn (docs/code-conventions.md, "Ghi dữ liệu"); nạp phiếu tay để huỷ.</summary>
 public interface IFundEntryRepository
 {
     void Add(FundEntry entry);

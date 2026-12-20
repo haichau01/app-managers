@@ -13,7 +13,7 @@ export default defineConfig([
     files: ['**/*.{ts,tsx,js}'],
     extends: [
       js.configs.recommended,
-      // Bộ luật chặt có đọc kiểu: cấm any, bắt lỗi Promise bị bỏ quên... (CLAUDE.md, Clean code)
+      // Bộ luật chặt có đọc kiểu: cấm any, bắt lỗi Promise bị bỏ quên... (docs/code-conventions.md, "Cách viết")
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
       reactHooks.configs.flat.recommended,
