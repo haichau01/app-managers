@@ -75,8 +75,7 @@ Desktop.ini
 /video-mota/
 .neon
 
-# Tài liệu, ghi chép và cấu hình Claude: chỉ giữ trên máy
+# Ghi chép và tài liệu cũ: chỉ giữ trên máy
 docs/ghi-chep/
 tai-lieu-thiet-ke/
-.claude/
 PROMPT-thiet-ke-app-rua-xe.md
