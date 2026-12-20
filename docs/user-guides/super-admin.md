@@ -1,0 +1,44 @@
+# Hướng dẫn cấp cao nhất
+
+Cấp cao nhất làm được mọi việc của [chủ tiệm](owner.md) và [quản lý nhà trọ](rental-manager.md). Cả hệ thống chỉ có **một** tài khoản này. Trang này ghi những việc chỉ cấp cao nhất làm được.
+
+Không ai trong app đặt lại được mật khẩu cho bạn. Cất mật khẩu cẩn thận; quên thì phải nhờ người quản trị máy chủ.
+
+## Tài khoản của tiệm
+
+**Rửa xe → Cài đặt → Người dùng:** tạo chủ tiệm và thu ngân, đổi vai trò, đặt lại mật khẩu cho chủ tiệm, khoá tài khoản.
+
+## Nhà trọ và người quản lý
+
+**Phòng trọ → Quản trị phòng trọ:**
+
+| Việc | Lưu ý |
+|---|---|
+| Thêm nhà trọ | Mã ngắn nằm trong mã phiếu và **không đổi được** sau khi tạo |
+| Thêm quản lý nhà trọ | Mỗi người chỉ quản lý một nhà trọ |
+| Giao nhà trọ cho chủ tiệm | Chủ tiệm dùng được cả rửa xe và nhà trọ đó |
+| Đổi nhà trọ, khoá, đặt lại mật khẩu | Người quản lý bị đăng xuất khỏi mọi máy |
+| Bật bảo trì | Người quản lý chỉ xem được, không ghi. Nhà trọ khác không bị ảnh hưởng |
+
+Bạn cũng chuyển được tiền giữa hai nhà trọ, xem **Báo cáo tất cả nhà trọ**, và xoá ảnh CCCD của khách cũ. Nên xoá ảnh khi không còn cần.
+
+## Nhật ký
+
+Chỉ bạn xem được ai đã làm gì:
+
+- Rửa xe: **Cài đặt → Nhật ký**.
+- Phòng trọ: **Quản trị phòng trọ**, mục nhật ký.
+
+## Tải bản sao lưu
+
+Làm **mỗi tuần**, và sau mỗi lần cập nhật app. Nên dùng máy tính.
+
+1. Mở **Sao lưu dữ liệu**, chọn **Cả hai**.
+2. Nhập mật khẩu đăng nhập, rồi đặt mật khẩu cho file, từ 12 ký tự.
+3. Bấm **Tải bản sao lưu**, chờ xong mới đóng trang.
+
+Cất file và mật khẩu file ở hai nơi khác nhau. **Quên mật khẩu file thì không ai mở được.** File có thông tin khách và ảnh CCCD; xoá các file cũ không cần nữa.
+
+## Nạp bản sao lưu
+
+Chỉ dùng khi có sự cố và đã thống nhất với người quản trị máy chủ. Xem [Nạp file đã tải từ app](../guides/backup-and-restore.md#7-nạp-file-đã-tải-từ-app).
