@@ -1,5 +1,5 @@
 # Bộ THẬT trên VPS (mục 16.4): phần khác với bộ ở tiệm, chồng lên deploy/prod/compose.yml.
-# Không chạy trong repo: chép ra VPS theo docs/huong-dan/cai-dat-vps.md. COMPOSE_FILE trong .env nối hai file,
+# Không chạy trong repo: chép ra VPS theo docs/guides/install-vps.md. COMPOSE_FILE trong .env nối hai file,
 # nên mọi lệnh "docker compose ..." giống bộ ở tiệm.
 services:
   caddy:

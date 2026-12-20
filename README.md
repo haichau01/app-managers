@@ -12,12 +12,12 @@
 
 | Bạn muốn | Đọc |
 |---|---|
-| Chạy thử trên máy mình, hoặc sửa code | [Chạy thử và phát triển](docs/huong-dan/chay-thu-va-phat-trien.md) |
-| Cài để dùng thật trên VPS, vào được từ mọi nơi | [Cài trên VPS](docs/huong-dan/cai-dat-vps.md) |
-| Cài để dùng thật trên máy Windows tại tiệm, chỉ vào được qua Wi-Fi của tiệm | [Cài trên máy tại tiệm](docs/huong-dan/cai-dat-may-tai-tiem.md) |
-| Đưa bản xem thử lên Internet, không bán thật | [Bản demo trên Render](docs/huong-dan/ban-demo-render.md) |
-| Quản trị hằng ngày: tài khoản, cập nhật, xử lý lỗi, nhận bàn giao | [Vận hành](docs/huong-dan/van-hanh.md) |
-| Bật sao lưu, khôi phục khi có sự cố | [Sao lưu và khôi phục](docs/huong-dan/sao-luu-khoi-phuc.md) |
+| Chạy thử trên máy mình, hoặc sửa code | [Chạy thử và phát triển](docs/guides/development.md) |
+| Cài để dùng thật trên VPS, vào được từ mọi nơi | [Cài trên VPS](docs/guides/install-vps.md) |
+| Cài để dùng thật trên máy Windows tại tiệm, chỉ vào được qua Wi-Fi của tiệm | [Cài trên máy tại tiệm](docs/guides/install-shop-pc.md) |
+| Đưa bản xem thử lên Internet, không bán thật | [Bản demo trên Render](docs/guides/demo-render.md) |
+| Quản trị hằng ngày: tài khoản, cập nhật, xử lý lỗi, nhận bàn giao | [Vận hành](docs/guides/operations.md) |
+| Bật sao lưu, khôi phục khi có sự cố | [Sao lưu và khôi phục](docs/guides/backup-and-restore.md) |
 
 **Chạy thử nhanh** (cần Docker Desktop, PowerShell ở thư mục gốc repo):
 
@@ -27,6 +27,10 @@ docker compose run --rm --build migrate             # tạo bảng dữ liệu
 docker compose run --rm --build app init            # tạo tiệm và chủ tiệm đầu tiên
 docker compose up -d --build                        # mở https://localhost:8443
 ```
+
+**Hướng dẫn sử dụng** cho người dùng app: [bắt đầu](docs/user-guides/getting-started.md) · [thu ngân](docs/user-guides/cashier.md) · [chủ tiệm](docs/user-guides/owner.md) · [quản lý nhà trọ](docs/user-guides/rental-manager.md) · [cấp cao nhất](docs/user-guides/super-admin.md)
+
+**Tài liệu cho người phát triển và nghiệm thu:** [thiết kế](docs/design/README.md) · [quy ước code](docs/code-conventions.md) · [lịch sử phiên bản](CHANGELOG.md) · [biên bản nghiệm thu](docs/acceptance/acceptance-report.md)
 
 ## Hệ thống gồm gì
 
@@ -49,7 +53,7 @@ docker compose up -d --build                        # mở https://localhost:844
 | `deploy/vps/` | Phần cấu hình riêng của VPS |
 | `deploy/postgres/` | Image PostgreSQL có sao lưu, script tạo tài khoản và khôi phục |
 | `scripts/` | Tạo migration, chứng chỉ, dữ liệu mẫu |
-| `docs/rua-xe-thiet-ke/`, `docs/phong-tro-thiet-ke/` | Bản vẽ màn hình |
+| `docs/` | Hướng dẫn, tài liệu thiết kế, bản vẽ màn hình (`mockups/`) |
 
 ## Từ dùng trong tài liệu
 
@@ -63,7 +67,7 @@ docker compose up -d --build                        # mở https://localhost:844
 | Bộ thử, bộ thật | Hai bản cài tách hẳn nhau: `app-managers-dev` để thử, `app-managers-prod` để bán |
 | WAL | Nhật ký thay đổi của PostgreSQL, gửi liên tục lên nơi sao lưu |
 
-Trong code có chú thích dạng "mục 4.3", "F07", "M12" hoặc dẫn tới `CLAUDE.md`, `glossary.md`. Đó là tài liệu thiết kế và quy ước nội bộ, không nằm trong repo. Không cần chúng để cài và vận hành.
+Chú thích trong code ghi "mục 4.3", "F07", "M12", "T36" là dẫn tới [tài liệu thiết kế](docs/design/README.md#các-loại-mã).
 
 ## Ba điều không được làm
 

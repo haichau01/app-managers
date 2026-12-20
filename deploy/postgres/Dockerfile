@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # PostgreSQL của bộ thật, có WAL-G để sao lưu liên tục lên Cloudflare R2 (mục 11.4, 16.5).
 # Build ở thư mục gốc repo, cùng thẻ với image app:
-#   docker build -t app-managers-db:2026-12-07 deploy/postgres
+#   docker build -t app-managers-db:1.0.0 deploy/postgres
 # Bộ thử vẫn dùng postgres:17-trixie, không sao lưu.
 
 # WAL-G (Apache 2.0). Đổi bản thì đổi WALG_VERSION và cả hai mã sha256, lấy từ file .sha256 cùng trang phát hành.
