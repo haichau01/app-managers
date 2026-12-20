@@ -1,12 +1,11 @@
 # Thiết kế màn hình module phòng trọ
 
-Bản lưu ngày 12/12/2026 của bản thiết kế "Phòng trọ · Thiết kế màn hình" (chủ tiệm duyệt 12/12/2026).
+Bản vẽ để tham khảo khi sửa giao diện. App không dùng các file này lúc chạy; app và bản vẽ khác nhau thì theo app.
 
-- Bản xem được: https://claude.ai/artifact/BJWXDtc2QMiXmVs3zuzNbq (chỉ chủ tài khoản mở được).
 - Các file `.dc.html` là mã nguồn từng màn. Chúng cần công cụ thiết kế để hiện đúng (dòng `support.js`), mở thẳng bằng trình duyệt sẽ thiếu kiểu chữ và bố cục.
 - `canvas.json` ghi vị trí, tên các màn trên bản thiết kế.
-- Nghiệp vụ, mã màn (PM01–PM16) theo `tai-lieu-thiet-ke/07-phong-tro.md`.
-- Số liệu, tên người là dữ liệu mẫu theo ví dụ mục 17.6, không phải dữ liệu thật. Mật khẩu trong form thêm quản lý khu cũng là giá trị mẫu.
+- PM01–PM16 là mã màn hình, cũng được ghi trong chú thích của code.
+- Tên người, số liệu, mật khẩu trong bản vẽ đều là dữ liệu mẫu.
 
 | Nhóm | File |
 |---|---|

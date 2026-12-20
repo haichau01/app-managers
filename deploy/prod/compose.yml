@@ -1,13 +1,13 @@
 # Bộ THẬT trên máy tính ở tiệm (mục 16.3).
 # Không chạy file này trong repo: chép thư mục deploy/prod và deploy/postgres/initdb ra thư mục riêng,
 # ví dụ C:\app-managers-prod, để sửa code trong repo không đụng tới app đang bán.
-# Cách cài và cập nhật: docs/ghi-chep/huong-dan-ban-that.md.
+# Cách cài và cập nhật: docs/huong-dan/cai-dat-may-tai-tiem.md.
 #
 #   docker compose up -d                   mở https://LAN_IP
 #   docker compose run --rm migrate        chạy migration (ngoài giờ bán, sao lưu trước)
 #   docker compose run --rm app init       khởi tạo tiệm một lần
-#   docker compose run --rm migrate reset-test-data car-wash   xoá dữ liệu thử trước ngày bán thật (hướng dẫn, phần 6)
-#   restore-backup                         khôi phục từ R2 vào volume mới, không chạy qua Compose (hướng dẫn, phần 7, 8)
+#   docker compose run --rm migrate reset-test-data car-wash   xoá dữ liệu thử trước ngày bán thật (docs/huong-dan/van-hanh.md, phần 2)
+#   restore-backup                         khôi phục từ R2 vào volume mới, không chạy qua Compose (docs/huong-dan/sao-luu-khoi-phuc.md)
 #
 # Khác bộ thử: không build tại đây (dùng image đã build, ghi ở APP_VERSION), không mở cổng
 # cơ sở dữ liệu, cổng 443, chứng chỉ theo mục 16.3, volume external để "down -v" không xoá được,
