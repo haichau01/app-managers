@@ -9,6 +9,7 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 - **Vai trò Quản trị:** mọi quyền ở rửa xe và nhà trọ, gồm cả sao lưu. Tạo ở Người dùng.
 - **Điện thoại:** đầu trang có nút chuyển Quản trị, Rửa xe, Nhà trọ; có biểu tượng app riêng cho iPhone.
 - **iPhone:** đầu trang không còn bị mờ khi mở app từ Màn hình chính.
+- **Máy tính:** menu nhà trọ không còn thanh cuộn ngang; mục "Quản trị nhà trọ" trên menu ghi gọn là "Quản trị".
 - **Cho thuê phòng gọn hơn:** gõ thẳng tên khách, nhập cọc ngay ở trang phòng, bỏ ngày hết hạn.
 - **Tiền phòng luôn đủ một tháng**, kể cả tháng khách vào hoặc trả phòng. Hoá đơn đã tạo giữ nguyên.
 - **Nhà trọ mới** mặc định nước khoán 100.000đ mỗi phòng. Nhà trọ đang có thì đổi ở Quản trị nhà trọ.

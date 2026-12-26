@@ -380,7 +380,9 @@ html {
   /* Phòng trọ (17.7): khu đang mở, sau nút chuyển phần */
   .open-property {
     display: flex;
-    flex-shrink: 0;
+    /* Thiếu chỗ thì chỉ ô này co (số co rất lớn để các mục menu không mất vài px mà hiện thanh cuộn), tên dài cắt bằng "…" */
+    flex: 0 10000 auto;
+    min-width: 7rem;
     align-items: center;
     gap: 0.5rem;
     max-width: 14rem;
@@ -391,6 +393,12 @@ html {
     font-weight: 600;
   }
 
+  .open-property-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .open-property svg {
     flex-shrink: 0;
     width: 1.25rem;
@@ -399,7 +407,8 @@ html {
   }
 
   .top-menu-bar .property-picker {
-    flex: 0 1 9rem;
+    flex: 0 10000 9rem;
+    min-width: 7rem;
   }
 
   .top-menu-bar:has(.module-switch, .open-property, .property-picker) ul {

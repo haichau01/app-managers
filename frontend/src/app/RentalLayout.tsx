@@ -82,9 +82,9 @@ function OpenProperty() {
     return <PropertyPicker id="menu-property" />
   }
   return (
-    <span className="open-property">
+    <span className="open-property" title={property.name}>
       <PropertyIcon />
-      {property.name}
+      <span className="open-property-name">{property.name}</span>
     </span>
   )
 }
@@ -112,7 +112,7 @@ export function RentalMorePage() {
   const items = [
     meterSheetItem && { ...meterSheetItem, label: 'Chốt chỉ số' },
     reportItem,
-    settingsItem,
+    settingsItem && { ...settingsItem, label: 'Quản trị nhà trọ' },
     adminItem,
     canManageCarWash(user.role) ? carWashItem : undefined,
     backupItem,
@@ -180,7 +180,7 @@ function useManagementItems(): {
         ? undefined
         : {
             path: rentalPaths.propertySettings(propertyId),
-            label: 'Quản trị nhà trọ',
+            label: 'Quản trị',
             icon: <PropertyIcon />,
           },
     adminItem: access?.isSuperAdmin
