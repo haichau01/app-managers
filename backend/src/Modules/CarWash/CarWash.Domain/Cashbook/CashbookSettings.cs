@@ -9,6 +9,13 @@ public sealed class CashbookSettings(IReadOnlyList<Fund> funds, IReadOnlyList<Pa
     // Tên đã qua NameRules nên cùng dạng NFC; PostgreSQL so bằng collation ICU là lớp chặn cuối
     private static readonly StringComparer NameComparer = StringComparer.OrdinalIgnoreCase;
 
+    public bool HasPaymentMethods => paymentMethods.Count > 0;
+
+    public bool HasBankAccounts => funds.Any(fund => fund.IsBankAccount);
+
+    /// <summary>Trống khi tiệm chưa có dữ liệu ban đầu (mục 9.5).</summary>
+    public Fund? FindCashFund() => funds.SingleOrDefault(fund => fund.Kind == FundKind.Cash);
+
     public Fund CashFund => funds.Single(fund => fund.Kind == FundKind.Cash);
 
     public Fund GetBankAccount(long fundId) =>

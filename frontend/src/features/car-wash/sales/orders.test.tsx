@@ -361,6 +361,45 @@ describe('chi tiết và huỷ hoá đơn', () => {
     expect(await screen.findByRole('heading', { name: 'Đơn DH000009' })).toBeInTheDocument()
   })
 
+  it('Nhân đôi đơn: đơn mới theo giá đang bán, bỏ hàng đã ngừng bán', async () => {
+    const stopped = { ...savedLine, id: 82, productId: 999, productName: 'Hàng đã ngừng' }
+    fakeApi({
+      'GET /api/car-wash/orders/7': () =>
+        jsonResponse(200, { ...paidInvoice, lines: [savedLine, stopped] }),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+      'GET /api/car-wash/sales/catalog': () =>
+        jsonResponse(200, { categories: [], products: [{ ...carWash, id: 1, salePrice: 60_000 }] }),
+    })
+    const router = renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nhân đôi đơn' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/orders/new/cart')
+    })
+    expect(await screen.findByRole('heading', { name: 'Đơn mới' })).toBeInTheDocument()
+    expect(screen.queryByText('Hàng đã ngừng')).not.toBeInTheDocument()
+    await waitFor(async () => {
+      const draft = await draftOrderStore.load(signedInUserId)
+      expect(draft).toMatchObject({ saved: null, lines: [{ quantity: '2', unitPrice: 60_000 }] })
+    })
+  })
+
+  it('Xem trước hoá đơn như khách sẽ thấy', async () => {
+    fakeApi({
+      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
+      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
+    })
+    renderApp('OWNER', '/orders/7')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem trước hoá đơn' }))
+
+    const sheet = screen.getByRole('dialog', { name: 'Xem trước hoá đơn' })
+    expect(within(sheet).getByText(/HD000007/)).toBeInTheDocument()
+    expect(within(sheet).getByText('Rửa xe máy')).toBeInTheDocument()
+    expect(within(sheet).getByRole('button', { name: 'Gửi cho khách' })).toBeEnabled()
+  })
+
   it('Huỷ và tạo lại bắt sửa số lượng lẻ khi hàng hoá nay chỉ bán số nguyên', async () => {
     const fractionalLine = { ...savedLine, quantity: '5.5', allowsFractionalQuantity: false }
     const recreated = orderDetail({ id: 9, orderCode: 'DH000009', lines: [fractionalLine] })

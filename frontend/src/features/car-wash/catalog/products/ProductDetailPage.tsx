@@ -16,6 +16,7 @@ import {
 } from '../../../../shared/useNoticeFromPreviousPage'
 import { formatStockQuantity } from '../../common/stockQuantity'
 import { useCategories } from '../categories/useCategories'
+import { sourceProductParam } from './productFilters'
 import { productsApi, type ProductSummary } from './productsApi'
 import { productStatusLabel } from './productLabels'
 import { StockTrackingControl } from './StockTrackingControl'
@@ -57,6 +58,13 @@ function ProductDetail({ product }: { product: ProductSummary }) {
       <p className="form-success" role="status">
         {notice}
       </p>
+      <Link
+        className="button full-width"
+        to={`../new?${sourceProductParam}=${String(product.id)}`}
+        relative="path"
+      >
+        Nhân đôi
+      </Link>
       {/* F06: đã có trong đơn thì chỉ ngừng bán. Xoá đặt trên các nút khác, xa nút chính Sửa ở cuối trang, để khó bấm nhầm (8.3) */}
       {!product.hasSales && (
         <DeleteWithConfirm

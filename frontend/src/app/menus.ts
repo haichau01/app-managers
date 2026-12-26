@@ -32,10 +32,11 @@ const ownerBottomMenu: RoleMenu = {
   after: [item(appPages.cashbook), item(menuPages.more)],
 }
 
-// Cấp cao nhất có mọi quyền của chủ tiệm, nên cùng menu (bảng 2.2)
+// Quản trị, cấp cao nhất có mọi quyền của chủ tiệm, nên cùng menu (bảng 2.2)
 export const bottomMenus: Readonly<Record<CarWashRole, RoleMenu>> = {
   OWNER: ownerBottomMenu,
   SUPER_ADMIN: ownerBottomMenu,
+  ADMINISTRATOR: ownerBottomMenu,
   CASHIER: {
     before: [item(appPages.overview), item(appPages.orders)],
     createOrder: item(appPages.newOrder, 'Tạo đơn'),
@@ -61,6 +62,7 @@ const ownerTopMenu: RoleMenu = {
 export const topMenus: Readonly<Record<CarWashRole, RoleMenu>> = {
   OWNER: ownerTopMenu,
   SUPER_ADMIN: ownerTopMenu,
+  ADMINISTRATOR: ownerTopMenu,
   CASHIER: {
     before: [item(appPages.overview), item(appPages.orders), item(appPages.customers)],
     createOrder: item(appPages.newOrder),
@@ -79,6 +81,7 @@ const ownerTopMoreItems = [
 export const topMoreMenus: Readonly<Record<CarWashRole, readonly MenuItem[]>> = {
   OWNER: ownerTopMoreItems,
   SUPER_ADMIN: ownerTopMoreItems,
+  ADMINISTRATOR: ownerTopMoreItems,
   CASHIER: [],
 }
 

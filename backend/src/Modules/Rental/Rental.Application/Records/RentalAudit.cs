@@ -19,6 +19,7 @@ internal static class RentalAudit
     public const string EndMaintenance = "END_MAINTENANCE";
     public const string CreateRoom = "CREATE_ROOM";
     public const string UpdateRoom = "UPDATE_ROOM";
+    public const string DeleteRoom = "DELETE_ROOM";
     public const string CreateServiceFee = "CREATE_SERVICE_FEE";
     public const string UpdateServiceFee = "UPDATE_SERVICE_FEE";
     public const string CreateFund = "CREATE_FUND";

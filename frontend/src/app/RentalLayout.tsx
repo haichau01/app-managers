@@ -13,6 +13,7 @@ import { AccountMenu } from './AccountMenu'
 import type { MenuItem } from './menus'
 import { CarWashIcon, CashbookIcon, NavIcon, RentalIcon, RoomsIcon } from './navIcons'
 import { ModuleSwitch } from './ModuleSwitch'
+import { ModuleTabs } from './ModuleTabs'
 import { appPages, menuPages } from './pages'
 import { MenuListPage } from './placeholderPages'
 import { useBackupMenuItem } from './useBackupMenuItem'
@@ -55,6 +56,10 @@ export function RentalLayout() {
         </div>
       </nav>
       <main className="app-content">
+        <ModuleTabs
+          current="rental"
+          mainPaths={[...propertyItems, moreItem].map((item) => item.path)}
+        />
         <Outlet />
       </main>
       <ScrollRestoration />

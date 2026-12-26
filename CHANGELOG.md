@@ -2,6 +2,18 @@
 
 Ghi những thay đổi mà người dùng hoặc người quản trị cần biết, bản mới nhất ở trên. Mỗi phiên bản có một thẻ Git cùng số, ví dụ `v1.0.0`. Cách phát hành ở [quy ước code](docs/code-conventions.md#7-phát-hành-phiên-bản).
 
+## Chưa phát hành
+
+**Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới.
+
+- **Vai trò Quản trị:** mọi quyền ở rửa xe và nhà trọ, gồm cả sao lưu. Tạo ở Người dùng.
+- **Điện thoại:** đầu trang có nút chuyển Quản trị, Rửa xe, Nhà trọ; có biểu tượng app riêng cho iPhone.
+- **Cho thuê phòng gọn hơn:** gõ thẳng tên khách, nhập cọc ngay ở trang phòng, bỏ ngày hết hạn.
+- **Tiền phòng luôn đủ một tháng**, kể cả tháng khách vào hoặc trả phòng. Hoá đơn đã tạo giữ nguyên.
+- **Nhà trọ mới** mặc định nước khoán 100.000đ mỗi phòng. Nhà trọ đang có thì đổi ở Quản trị nhà trọ.
+- **Thanh toán rửa xe:** tự có sẵn Tiền mặt và Chuyển khoản khi tiệm chưa có hình thức nào.
+- **Nhân đôi** phòng, đơn hàng, hàng hoá; **xem trước** hoá đơn; **xoá** phòng chưa từng cho thuê.
+
 ## 1.0.0 (20/12/2026)
 
 Bản đầu tiên.

@@ -1,23 +1,28 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
+import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { DeleteWithConfirm } from '../../../shared/DeleteWithConfirm'
 import { formatDate } from '../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
-import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
+import {
+  useNoticeFromPreviousPage,
+  type NoticeState,
+} from '../../../shared/useNoticeFromPreviousPage'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { BillDebtTag } from '../billing/BillDebtTag'
 import { formatPeriod } from '../billing/billingPeriod'
 import { CollectRentSheet } from '../billing/CollectRentSheet'
 import { formatWaterReading } from '../billing/readingText'
-import type { Lease, LeaseBill, RoomDetail } from '../rentalApi'
+import { rentalApi, type Lease, type LeaseBill, type RoomDetail } from '../rentalApi'
 import { ElectricityIcon, WaterIcon } from '../rentalIcons'
-import { roomStatusLabels } from '../rentalLabels'
+import { roomName, roomStatusLabels } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { StatusTag } from '../StatusTag'
-import { useRoom } from '../useRental'
+import { useRefreshRental, useRoom } from '../useRental'
 import { DepositSheet } from './DepositSheet'
 import { formatDayMonth } from './leaseDates'
 import './leasing.css'
@@ -67,7 +72,7 @@ function RoomView({ room }: { room: RoomDetail }) {
   return (
     <>
       <PropertyPageHeader
-        title={`Phòng ${room.code}`}
+        title={roomName(room.code)}
         back={{ to: rentalPaths.rooms(property.id), label: 'Phòng' }}
         note={[property.name, room.floorOrWing, roomStatusLabels[room.status]]
           .filter((part) => part !== null)
@@ -92,6 +97,7 @@ function RoomView({ room }: { room: RoomDetail }) {
         <EmptyRoomSection room={room} />
       )}
       <PastLeases room={room} />
+      {canWrite && <RoomManagement room={room} />}
       {!isDesktop && actions && <div className="sticky-action room-actions">{actions}</div>}
     </>
   )
@@ -103,7 +109,7 @@ function MainAction({ room, onSaved }: { room: RoomDetail; onSaved: (notice: str
   if (room.status === 'VACANT') {
     return (
       <Link className="button-primary room-action" to="lease/new">
-        Tạo hợp đồng
+        Cho thuê
       </Link>
     )
   }
@@ -191,16 +197,52 @@ function ReceiveDepositAction({
   )
 }
 
+/** Nhân đôi, xoá phòng: ít dùng nên ở cuối trang, xa nút chính. */
+function RoomManagement({ room }: { room: RoomDetail }) {
+  const { property } = usePropertyScope()
+  const navigate = useNavigate()
+  const refresh = useRefreshRental()
+  const isNeverLeased = room.currentLease === null && room.pastLeases.length === 0
+
+  return (
+    <div className="room-management">
+      <Link className="button full-width" to={rentalPaths.duplicateRoom(property.id, room.id)}>
+        Nhân đôi phòng
+      </Link>
+      {isNeverLeased && (
+        <DeleteWithConfirm
+          buttonLabel="Xoá phòng"
+          question={
+            <>
+              Xoá <strong>{roomName(room.code)}</strong>? Không lấy lại được.
+            </>
+          }
+          remove={() => rentalApi.deleteRoom(property.id, room.id)}
+          errorMessageOf={errorMessageOf}
+          onAsk={() => undefined}
+          onDeleted={async () => {
+            // Chuyển trang trước: làm mới trước thì trang này hỏi lại phòng vừa xoá
+            await navigate(rentalPaths.rooms(property.id), {
+              state: { notice: `Đã xoá ${roomName(room.code)}.` } satisfies NoticeState,
+            })
+            await refresh()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
 function EmptyRoomSection({ room }: { room: RoomDetail }) {
   return (
     <section className="rental-panel room-empty">
       <p>
         {room.status === 'VACANT'
-          ? 'Phòng đang trống, chưa có hợp đồng.'
+          ? 'Phòng đang trống.'
           : 'Phòng đang sửa. Bấm Sửa, đổi trạng thái sang Trống để cho thuê.'}
       </p>
       <dl className="rental-lines">
-        <Line label="Giá thuê niêm yết" value={`${formatMoney(room.rent)}/tháng`} />
+        <Line label="Giá thuê" value={`${formatMoney(room.rent)}/tháng`} />
         <Line label="Số người tối đa" value={String(room.maxOccupants)} />
       </dl>
     </section>
@@ -237,10 +279,7 @@ function LeaseSections({ lease, onSaved }: { lease: Lease; onSaved: (notice: str
         <div className="room-section-card">
           <dl className="rental-lines">
             <Line label="Từ ngày" value={formatDate(lease.startDate)} />
-            <Line
-              label="Hết hạn"
-              value={lease.endDate === null ? 'Không ghi' : formatDate(lease.endDate)}
-            />
+            {lease.endDate !== null && <Line label="Hết hạn" value={formatDate(lease.endDate)} />}
             <Line label="Giá thuê" value={formatMoney(lease.rent)} />
             <Line label="Tiền cọc đang giữ" value={formatMoney(lease.depositHeld)} />
             {missingDeposit > 0 && (

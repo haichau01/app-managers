@@ -163,6 +163,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_BILLING_DAY: 'Chọn ngày 1–28 hoặc ngày cuối tháng',
   ROOM_NOT_FOUND: 'Không tìm thấy phòng này',
   ROOM_CODE_TAKEN: 'Đã có phòng dùng mã này',
+  ROOM_HAS_LEASES:
+    'Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',
   INVALID_ROOM_CODE: 'Mã phòng từ 1 đến 20 ký tự',
   INVALID_RENT: 'Giá thuê từ 0 đến 999.999.999đ',

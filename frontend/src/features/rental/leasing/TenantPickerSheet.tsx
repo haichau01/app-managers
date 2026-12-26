@@ -9,12 +9,11 @@ import { hasFullIdentity } from './tenantLabels'
 interface TenantPickerSheetProps {
   tenants: readonly TenantSummary[]
   onPick: (tenant: TenantSummary) => void
-  onAddNew: () => void
   onClose: () => void
 }
 
-/** Chọn khách chính của hợp đồng: khách chưa ở phòng nào, hoặc thêm khách mới (PM07). */
-export function TenantPickerSheet({ tenants, onPick, onAddNew, onClose }: TenantPickerSheetProps) {
+/** Chọn lại khách đã ghi mà chưa ở phòng nào (PM07). */
+export function TenantPickerSheet({ tenants, onPick, onClose }: TenantPickerSheetProps) {
   const [search, setSearch] = useState('')
   const freeTenants = tenants.filter((tenant) => tenant.currentRoomCode === null)
   const shownTenants = freeTenants.filter((tenant) =>
@@ -22,11 +21,8 @@ export function TenantPickerSheet({ tenants, onPick, onAddNew, onClose }: Tenant
   )
 
   return (
-    <Sheet title="Chọn khách chính" onClose={onClose}>
+    <Sheet title="Chọn khách cũ" onClose={onClose}>
       <div className="rental-page">
-        <button type="button" className="button full-width" onClick={onAddNew}>
-          + Thêm khách mới
-        </button>
         {freeTenants.length > 0 && (
           <div className="search-field">
             <SearchIcon />

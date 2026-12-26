@@ -1,4 +1,4 @@
-import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { CarWashIcon, NavIcon } from './navIcons'
 import { canManageCarWash, type CarWashRole } from '../features/auth/userRole'
 import { SyncBanner } from '../features/car-wash/offline-sync/SyncBanner'
@@ -7,6 +7,7 @@ import { PageHeaderStatusContext } from '../shared/PageHeaderStatus'
 import { AccountMenu } from './AccountMenu'
 import { MenuDropdown } from './MenuDropdown'
 import { ModuleSwitch } from './ModuleSwitch'
+import { ModuleTabs } from './ModuleTabs'
 import { bottomMenus, topMenus, topMoreMenus, type MenuItem, type RoleMenu } from './menus'
 import { appPages, menuPages } from './pages'
 import { useRentalMenuItem } from './useRentalMenuItem'
@@ -23,6 +24,8 @@ const settingsItem: MenuItem = { path: appPages.settings.path, label: appPages.s
 export function AppLayout({ role }: { role: CarWashRole }) {
   const rentalItem = useRentalMenuItem()
   const topMenu = topMenus[role]
+  const bottomMenu = bottomMenus[role]
+  const { pathname } = useLocation()
 
   return (
     <div className="app-layout">
@@ -54,12 +57,19 @@ export function AppLayout({ role }: { role: CarWashRole }) {
           </div>
         </nav>
         <main className="app-content">
+          <ModuleTabs
+            current={pathname === menuPages.administration.path ? 'administration' : 'carWash'}
+            mainPaths={[
+              menuPages.administration.path,
+              ...[...bottomMenu.before, ...bottomMenu.after].map((item) => item.path),
+            ]}
+          />
           <Outlet />
         </main>
         {/* Trang mới mở ở đầu trang; quay lại thì về đúng chỗ đã cuộn (mục 3.3) */}
         <ScrollRestoration />
         <nav className="bottom-menu" aria-label="Menu dưới">
-          <BottomMenuLinks menu={bottomMenus[role]} />
+          <BottomMenuLinks menu={bottomMenu} />
         </nav>
       </PageHeaderStatusContext>
     </div>

@@ -3,9 +3,8 @@ import { decimalInputToApi, formatDecimal } from '../../../shared/format/money'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
 import { errorMessageForCode } from '../../../shared/api/errorMessages'
 import { isReadingInput } from '../billing/meterSheet'
-import type { Lease, LeaseInput, RoomDetail } from '../rentalApi'
+import type { Lease, LeaseInput } from '../rentalApi'
 import { missingFieldErrors } from '../rentalForm'
-import { defaultEndDate } from './leaseDates'
 
 export type LeaseField =
   | 'startDate'
@@ -51,17 +50,17 @@ const requiredMessages: Readonly<Partial<Record<LeaseField, string>>> = {
   electricityReading: 'Nhập số điện lúc vào',
 }
 
-/** Giá trị gợi ý khi cho thuê: giá và cọc một tháng theo giá niêm yết, hợp đồng một năm, mọi phí đang dùng. */
+/** Giá trị gợi ý khi cho thuê: giá và cọc một tháng theo giá niêm yết, không ghi ngày hết hạn, mọi phí đang dùng. */
 export function newLeaseValues(
-  room: RoomDetail,
+  rent: number,
   activeFeeIds: readonly number[],
   today: string,
 ): LeaseValues {
   return {
     startDate: today,
-    endDate: defaultEndDate(today),
-    rent: String(room.rent),
-    depositAmount: String(room.rent),
+    endDate: '',
+    rent: String(rent),
+    depositAmount: String(rent),
     occupantCount: '1',
     vehicleCount: '0',
     electricityReading: '',
@@ -82,15 +81,6 @@ export function leaseValuesOf(lease: Lease): LeaseValues {
     waterReading: formatDecimal(lease.moveInReading.waterReading ?? ''),
     serviceFeeIds: lease.serviceFees.map((fee) => fee.id),
   }
-}
-
-/** Đổi ngày vào thì ngày hết hạn đi theo, trừ khi người dùng đã tự chọn ngày khác. */
-export function withStartDate(values: LeaseValues, startDate: string): LeaseValues {
-  const isEndDateSuggested =
-    values.startDate !== '' && values.endDate === defaultEndDate(values.startDate)
-  return isEndDateSuggested && startDate !== ''
-    ? { ...values, startDate, endDate: defaultEndDate(startDate) }
-    : { ...values, startDate }
 }
 
 export function leaseErrors(values: LeaseValues, isWaterMetered: boolean): FieldErrors<LeaseField> {

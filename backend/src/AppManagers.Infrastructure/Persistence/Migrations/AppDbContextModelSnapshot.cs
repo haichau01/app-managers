@@ -149,7 +149,7 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_users_last_name_not_blank", "last_name IS NULL OR btrim(last_name) <> ''");
 
-                            t.HasCheckConstraint("ck_users_role", "role IN ('OWNER', 'CASHIER', 'SUPER_ADMIN', 'PROPERTY_MANAGER')");
+                            t.HasCheckConstraint("ck_users_role", "role IN ('OWNER', 'CASHIER', 'SUPER_ADMIN', 'PROPERTY_MANAGER', 'ADMINISTRATOR')");
 
                             t.HasCheckConstraint("ck_users_status", "status IN ('ACTIVE', 'LOCKED')");
 

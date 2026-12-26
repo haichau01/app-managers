@@ -22,13 +22,13 @@ internal static class RentalBackup
             typeof(Fund), typeof(FundEntry), typeof(Bill), typeof(BillLine), typeof(BillAllocation), typeof(DepositDeduction),
             typeof(RentalAuditLog),
         ],
-        [UserRole.PropertyManager, UserRole.SuperAdmin],
+        [UserRole.PropertyManager, UserRole.Administrator, UserRole.SuperAdmin],
         // Mã của khu trọ có dấu gạch, ví dụ KA-PT
         counter => EF.Functions.Like(counter.Prefix, "%-%"),
         SharedAuditLogPart.LeftOutOfShopSettings)
     {
         DeletableTypes =
-            [typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine)],
+            [typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine), typeof(Room)],
         RecordGroups =
         [
             new BackupRecordGroup("leases", [typeof(Lease)]),

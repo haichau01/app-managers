@@ -39,6 +39,7 @@ import {
   type MoveOutPreview,
   type RoomDetail,
 } from '../rentalApi'
+import { bareRoomCode, roomName } from '../rentalLabels'
 import { hasErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
 import { rentalPaths } from '../rentalPaths'
@@ -61,9 +62,9 @@ export function MoveOutPage() {
   return (
     <div className="rental-page">
       <PropertyPageHeader
-        title={room ? `Trả phòng ${room.code}` : 'Trả phòng'}
+        title={room ? `Trả phòng ${bareRoomCode(room.code)}` : 'Trả phòng'}
         note={lease && `${lease.mainTenant.fullName} · cọc ${formatMoney(lease.depositHeld)}`}
-        back={{ to: '..', label: room ? `Phòng ${room.code}` : 'Phòng' }}
+        back={{ to: '..', label: room ? roomName(room.code) : 'Phòng' }}
       />
       <ScreenStateView
         state={combineScreenStates(
@@ -190,7 +191,7 @@ function MoveOutForm({ room, lease, funds }: MoveOutFormProps) {
       // Chuyển trang trước: làm mới trước thì trang này vẽ lại với phòng đã trả
       await navigate(rentalPaths.room(property.id, room.id), {
         state: {
-          notice: `Đã trả phòng ${room.code}. Hoá đơn cuối ${bill.code}.`,
+          notice: `Đã trả phòng ${bareRoomCode(room.code)}. Hoá đơn cuối ${bill.code}.`,
         } satisfies NoticeState,
       })
       await refresh()
@@ -432,11 +433,11 @@ function confirmQuestionOf(roomCode: string, preview: MoveOutPreview, fund?: Fun
   if (preview.refundAmount > 0) {
     const debt =
       preview.remainingDebt > 0 ? `, khách còn nợ ${formatMoney(preview.remainingDebt)}` : ''
-    return `Trả phòng ${roomCode}, chi lại ${formatMoney(preview.refundAmount)} từ ${fund?.name ?? 'quỹ'}${debt}?`
+    return `Trả phòng ${bareRoomCode(roomCode)}, chi lại ${formatMoney(preview.refundAmount)} từ ${fund?.name ?? 'quỹ'}${debt}?`
   }
   return preview.remainingDebt > 0
-    ? `Trả phòng ${roomCode}, khách còn nợ ${formatMoney(preview.remainingDebt)}?`
-    : `Trả phòng ${roomCode}?`
+    ? `Trả phòng ${bareRoomCode(roomCode)}, khách còn nợ ${formatMoney(preview.remainingDebt)}?`
+    : `Trả phòng ${bareRoomCode(roomCode)}?`
 }
 
 function submitLabelOf(preview: MoveOutPreview | undefined): string {

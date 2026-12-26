@@ -10,7 +10,7 @@ import {
 import { showOnDesktop } from '../../../test/showOnDesktop'
 import { renderApp } from '../../../test/renderApp'
 import type { BillDetail, BillLine } from '../rentalApi'
-import { createBillImage, wrapText } from './billImage'
+import { createBillImage, drawBillCanvas, wrapText } from './billImage'
 import { billRowsOf } from './billLines'
 import { shiftPeriod } from './billingPeriod'
 
@@ -18,6 +18,7 @@ import { shiftPeriod } from './billingPeriod'
 vi.mock('./billImage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./billImage')>()),
   createBillImage: vi.fn(() => Promise.resolve(new Blob(['ảnh'], { type: 'image/png' }))),
+  drawBillCanvas: vi.fn(() => Promise.resolve(document.createElement('canvas'))),
 }))
 
 const api = '/api/rental/properties/1'
@@ -304,6 +305,35 @@ describe('chốt chỉ số và tạo hoá đơn (PM08, PF03, PF04, PF20)', () =
     await waitFor(() => {
       expect(sentBody(fetchMock, 'POST', `${api}/bills`)).toMatchObject({
         readings: [{ leaseId: 9, water: null }],
+      })
+    })
+  })
+
+  it('xem trước: hiện hoá đơn máy chủ tính, chưa ghi gì; bấm Tạo mới ghi', async () => {
+    const fetchMock = fakeApi({
+      ...sheetApi,
+      ...listApi,
+      [`POST ${api}/bills/preview`]: ok([
+        { leaseId: 9, roomCode: '101', lines: bill.lines, totalAmount: bill.totalAmount },
+      ]),
+      [`POST ${api}/bills`]: ok([{ id: 71, code: 'KA-HD00012' }]),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/meter-readings`)
+    await screen.findByLabelText('Số mới điện phòng 101')
+    type('Số mới điện phòng 101', '1370')
+    type('Số mới nước phòng 101', '91,5')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem trước' }))
+
+    const preview = await screen.findByRole('dialog', { name: /Xem trước hoá đơn/ })
+    expect(within(preview).getByText('3.187.500đ')).toBeInTheDocument()
+    const createCalls = () => fetchMock.mock.calls.filter(([url]) => url === `${api}/bills`)
+    expect(createCalls()).toHaveLength(0)
+
+    fireEvent.click(within(preview).getByRole('button', { name: 'Tạo 1 hoá đơn' }))
+    await waitFor(() => {
+      expect(sentBody(fetchMock, 'POST', `${api}/bills`)).toMatchObject({
+        readings: [{ leaseId: 9 }],
       })
     })
   })
@@ -619,6 +649,29 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     })
     fireEvent.click(button)
     expect(await screen.findByText(/Máy không tạo được ảnh/)).toBeInTheDocument()
+  })
+
+  it('xem trước ảnh hoá đơn; máy không vẽ được thì chỉ sang gửi bằng chữ', async () => {
+    fakeApi({
+      ...accessApi,
+      [`GET ${api}/bills/71`]: ok(bill),
+      [`GET ${api}/funds`]: ok([cash]),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/bills/71`)
+    const button = await screen.findByRole('button', { name: 'Xem trước ảnh hoá đơn' })
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
+    fireEvent.click(button)
+    const image = await screen.findByRole('img', { name: 'Ảnh hoá đơn KA-HD00012' })
+    await waitFor(() => {
+      expect(image.querySelector('canvas')).not.toBeNull()
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng' }))
+
+    vi.mocked(drawBillCanvas).mockRejectedValueOnce(new Error('Không có canvas'))
+    fireEvent.click(button)
+    expect(await screen.findByText(/Máy không vẽ được ảnh/)).toBeInTheDocument()
   })
 
   it('chữ trên ảnh xuống dòng giữa hai từ, từ quá dài thì đứng riêng một dòng', () => {

@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
 import { saveDownloadedFile } from '../../../shared/api/saveDownloadedFile'
 import { isTouchScreen } from '../../../shared/isTouchScreen'
 import { shareText } from '../../../shared/shareText'
@@ -6,6 +7,7 @@ import { usePropertyScope } from '../properties/usePropertyScope'
 import type { BillDetail } from '../rentalApi'
 import { useFunds } from '../useRental'
 import { createBillImage } from './billImage'
+import { BillImagePreviewSheet } from './BillImagePreviewSheet'
 import { billMessageOf } from './billMessage'
 
 /**
@@ -17,6 +19,7 @@ export function ShareBill({ bill }: { bill: BillDetail }) {
   const funds = useFunds(property.id)
   // Chờ có số tài khoản rồi mới cho bấm: điện thoại chỉ mở bảng chia sẻ ngay sau lúc bấm, không chờ tải thêm được
   const isReady = funds.data !== undefined
+  const [isPreviewing, setIsPreviewing] = useState(false)
   const share = useMutation({
     mutationFn: async (format: 'IMAGE' | 'TEXT') => {
       const accounts = funds.data ?? []
@@ -32,6 +35,26 @@ export function ShareBill({ bill }: { bill: BillDetail }) {
 
   return (
     <div className="bill-share">
+      <button
+        type="button"
+        className="button full-width"
+        disabled={!isReady}
+        onClick={() => {
+          setIsPreviewing(true)
+        }}
+      >
+        Xem trước ảnh hoá đơn
+      </button>
+      {isPreviewing && funds.data && (
+        <BillImagePreviewSheet
+          bill={bill}
+          propertyName={property.name}
+          funds={funds.data}
+          onClose={() => {
+            setIsPreviewing(false)
+          }}
+        />
+      )}
       <div className="bill-actions">
         <button
           type="button"

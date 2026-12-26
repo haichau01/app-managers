@@ -11,4 +11,9 @@ public enum UserRole
 
     /// <summary>Quản lý khu trọ: chỉ vào phòng trọ, không vào rửa xe (mục 17.2).</summary>
     PropertyManager,
+
+    /// <summary>
+    /// Quản trị: mọi quyền của cấp cao nhất ở cả rửa xe và nhà trọ, có thể nhiều tài khoản và tạo ngay trong app (mục 2.1).
+    /// </summary>
+    Administrator,
 }

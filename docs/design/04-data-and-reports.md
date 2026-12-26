@@ -439,7 +439,7 @@ Chỉ thêm, không sửa, không xoá.
 
 **8 danh mục**, đều là danh mục cha, chưa có danh mục con, theo thứ tự: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác.
 
-**Hình thức và quỹ:** Tiền mặt, Chuyển khoản; 1 quỹ Tiền mặt. Chưa có tài khoản, chủ tiệm tự thêm.
+**Hình thức và quỹ:** Tiền mặt, Chuyển khoản; quỹ Tiền mặt và tài khoản tên "Ngân hàng" nhận chuyển khoản mặc định; chủ tiệm đổi tên, thêm số tài khoản sau. Tiệm chưa có hình thức thanh toán nào thì app tự thêm hai hình thức này khi mở màn bán hàng hoặc màn Hình thức thanh toán. Hình thức chủ tiệm đã ngừng dùng thì không tự bật lại.
 
 **Hàng hoá mẫu.** Giá là giá bình quân tham khảo; **chủ tiệm phải kiểm tra trước khi dùng thật**.
 

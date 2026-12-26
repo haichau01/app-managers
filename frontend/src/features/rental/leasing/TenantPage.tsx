@@ -11,6 +11,7 @@ import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type Lease, type RoomDetail, type TenantDetail } from '../rentalApi'
+import { bareRoomCode, roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys, useRefreshRental, useRoom } from '../useRental'
 import { TenantForm } from './TenantForm'
@@ -69,8 +70,8 @@ function TenantEditForm({ room, tenant }: RoomTenant) {
     <TenantForm
       title="Khách thuê"
       heading={isCoOccupant ? 'Người ở cùng' : 'Khách chính'}
-      note={`Phòng ${room.code} · ${property.name}`}
-      back={{ to: roomPath, label: `Phòng ${room.code}` }}
+      note={`${roomName(room.code)} · ${property.name}`}
+      back={{ to: roomPath, label: roomName(room.code) }}
       tenant={tenant}
       coOccupantOfLeaseId={null}
       onSaved={async () => {
@@ -138,7 +139,7 @@ function RemoveOccupant({ room, tenant, lease }: RoomTenant & { lease: Lease }) 
       await refresh()
       await navigate(rentalPaths.room(property.id, room.id), {
         state: {
-          notice: `${tenant.fullName} không còn ở phòng ${room.code}.`,
+          notice: `${tenant.fullName} không còn ở phòng ${bareRoomCode(room.code)}.`,
         } satisfies NoticeState,
       })
     },
@@ -170,7 +171,7 @@ function RemoveOccupant({ room, tenant, lease }: RoomTenant & { lease: Lease }) 
   return (
     <ConfirmPanel
       label="Xác nhận bỏ người ở cùng"
-      question={`Bỏ ${tenant.fullName} khỏi phòng ${room.code}? Hồ sơ và ảnh CCCD vẫn giữ để tra cứu.`}
+      question={`Bỏ ${tenant.fullName} khỏi phòng ${bareRoomCode(room.code)}? Hồ sơ và ảnh CCCD vẫn giữ để tra cứu.`}
     >
       <div className="confirm-actions">
         <button

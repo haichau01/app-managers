@@ -11,6 +11,7 @@ public static class RentalErrors
     public const string RoomNotFoundCode = "ROOM_NOT_FOUND";
     public const string RoomCodeTakenCode = "ROOM_CODE_TAKEN";
     public const string RoomOccupiedCode = "ROOM_OCCUPIED";
+    public const string RoomHasLeasesCode = "ROOM_HAS_LEASES";
     public const string ServiceFeeNotFoundCode = "SERVICE_FEE_NOT_FOUND";
     public const string AccountNotAssignableCode = "ACCOUNT_NOT_ASSIGNABLE";
     public const string AccountAlreadyAssignedCode = "ACCOUNT_ALREADY_ASSIGNED";
@@ -33,6 +34,10 @@ public static class RentalErrors
 
     public static BusinessRuleException RoomOccupied() =>
         new(BusinessRuleKind.Conflict, RoomOccupiedCode, "Phòng đang thuê, chỉ đổi trạng thái khi trả phòng.");
+
+    /// <summary>Xoá thì mất lịch sử thuê, hoá đơn, phiếu quỹ của phòng.</summary>
+    public static BusinessRuleException RoomHasLeases() =>
+        new(BusinessRuleKind.Conflict, RoomHasLeasesCode, "Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa.");
 
     public static BusinessRuleException ServiceFeeNotFound() =>
         new(BusinessRuleKind.NotFound, ServiceFeeNotFoundCode, "Không tìm thấy phí dịch vụ này.");

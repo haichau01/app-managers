@@ -145,11 +145,17 @@ Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng 
 | Vai trò | Công việc | Thiết bị chính |
 |---|---|---|
 | Cấp cao nhất | **Đúng một** tài khoản. Toàn quyền rửa xe và mọi khu trọ; tạo mọi tài khoản, giao khu, bảo trì khu | Điện thoại và máy tính |
+| Quản trị | `[YC]` Mọi quyền như cấp cao nhất, kể cả sao lưu và nhật ký; tạo được nhiều tài khoản | Điện thoại và máy tính |
 | Chủ tiệm | Quản lý toàn bộ **tiệm rửa xe**; cũng có thể bán hàng; tạo tài khoản thu ngân. Không vào phòng trọ | Điện thoại và máy tính |
 | Thu ngân | Tạo đơn, thu tiền. Không vào phòng trọ | Điện thoại |
 | Quản lý khu | Toàn quyền **một** khu trọ được giao (mục 17.2). Không vào rửa xe | Điện thoại |
 
 Mỗi người dùng một tài khoản riêng, một vai trò, để biết ai đã tạo hoặc huỷ đơn. Tài khoản rửa xe không thấy phòng trọ và ngược lại; riêng **chủ tiệm** có thể được cấp cao nhất giao thêm **một** khu trọ, khi đó thấy cả rửa xe và khu đó, với quyền như quản lý khu (mục 17.2). Thu ngân làm thêm việc trọ thì dùng tài khoản khác. Luôn phải còn ít nhất một chủ tiệm đang hoạt động.
+
+`[YC]` Tài khoản **Quản trị**: ở mọi mục khác của tài liệu, "cấp cao nhất" hiểu là cả Quản trị, trừ:
+
+- Tạo và quản lý trong app như tài khoản thường; chỉ cấp cao nhất hoặc Quản trị khác làm được. Chủ tiệm không thấy và không sửa được.
+- Bản sao lưu nào cũng kèm tài khoản Quản trị, như cấp cao nhất.
 
 `[YC]` Tài khoản cấp cao nhất:
 
@@ -240,7 +246,7 @@ flowchart TD
     M17 --> M09
 ```
 
-M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuất báo cáo) mở từ M12, M13, M15, M16, M17. M26 (sao lưu dữ liệu) mở từ nút tài khoản, chỉ cấp cao nhất.
+M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuất báo cáo) mở từ M12, M13, M15, M16, M17. M26 (sao lưu dữ liệu) mở từ nút tài khoản, chỉ cấp cao nhất và Quản trị.
 
 ### 3.2 Menu
 
@@ -253,6 +259,8 @@ M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuấ
 Nút tài khoản trên máy tính nằm ở góc phải, gồm hình tròn có chữ cái đầu của tên, tên và dấu ▾, ví dụ "(L) Lan ▾". Bấm vào mở họ tên đầy đủ, vai trò, Cài đặt (chỉ chủ tiệm), Đổi mật khẩu, Đăng xuất. Vì sao: menu ngang của chủ tiệm không có chỗ cho Đổi mật khẩu, Đăng xuất; cả hai vai trò dùng cùng một nút để dễ nhận ra ai đang đăng nhập. Trên điện thoại, đầu trang "Thêm" và "Tài khoản tôi" ghi "Đang đăng nhập" kèm họ tên đầy đủ.
 
 Ngoài nút tài khoản, mọi chỗ ghi người (người tạo, người thu tiền, người huỷ, nhật ký, danh sách người dùng) dùng họ tên đầy đủ.
+
+`[YC]` Trên điện thoại, người vào được nhiều phần thấy dải nút **Quản trị · Rửa xe · Nhà trọ** ở đầu các trang chính; trang con không có dải này. Quản trị chỉ hiện với cấp cao nhất và Quản trị, mở trang gom mọi mục cài đặt.
 
 "Tài khoản tôi" chỉ có đổi mật khẩu và đăng xuất.
 

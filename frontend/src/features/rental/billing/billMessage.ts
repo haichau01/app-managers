@@ -1,5 +1,6 @@
 import { formatMoney } from '../../../shared/format/money'
 import type { BillDetail, Fund } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { formatPeriod } from './billingPeriod'
 import { billRowsOf } from './billLines'
 
@@ -25,7 +26,7 @@ export function billMessageOf(
   const amountToPay = amountToPayOf(bill)
 
   return [
-    `${propertyName} - Phòng ${bill.roomCode}`,
+    `${propertyName} - ${roomName(bill.roomCode)}`,
     `Hoá đơn tháng ${formatPeriod(bill.period)} (${bill.code})`,
     '',
     ...billRowsOf(bill).map((row) => `- ${row.label}: ${formatMoney(row.amount)} (${row.note})`),

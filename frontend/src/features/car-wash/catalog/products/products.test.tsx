@@ -449,6 +449,14 @@ describe('sửa và trang hàng hoá', () => {
     expect([cost.selectionStart, cost.selectionEnd]).toEqual([0, cost.value.length])
   })
 
+  it('Nhân đôi mở form thêm điền sẵn, tên có chữ bản sao', async () => {
+    catalogApi()
+    renderApp('OWNER', '/products/new?from=6')
+
+    expect(await screen.findByLabelText(/^Tên/)).toHaveValue('Nhớt Đỏ (bản sao)')
+    expect(screen.getByLabelText(/^Giá bán/)).toHaveValue('280.000')
+  })
+
   it('form sửa điền sẵn; đổi giá có ghi chú; lưu gửi PUT', async () => {
     const fetchMock = catalogApi({
       [`GET ${productsPath}/6`]: () => jsonResponse(200, redOil),

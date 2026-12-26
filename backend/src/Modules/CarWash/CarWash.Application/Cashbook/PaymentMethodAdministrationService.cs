@@ -12,13 +12,23 @@ public sealed class PaymentMethodAdministrationService(
     ICarWashRowLocks carWashLocks,
     IPaymentMethodRepository paymentMethods,
     ICashbookQueries cashbookQueries,
+    DefaultPaymentMethods defaultPaymentMethods,
     IAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
-    public Task<IReadOnlyList<PaymentMethodSummary>> ListAsync(CancellationToken cancellationToken) =>
-        cashbookQueries.ListPaymentMethodsAsync(cancellationToken);
+    public async Task<IReadOnlyList<PaymentMethodSummary>> ListAsync(CancellationToken cancellationToken)
+    {
+        var methods = await cashbookQueries.ListPaymentMethodsAsync(cancellationToken);
+        if (methods.Count > 0)
+        {
+            return methods;
+        }
+
+        await defaultPaymentMethods.EnsureAsync(cancellationToken);
+        return await cashbookQueries.ListPaymentMethodsAsync(cancellationToken);
+    }
 
     /// <returns>Id của hình thức mới.</returns>
     public Task<long> CreateAsync(PaymentMethodInput input, CancellationToken cancellationToken) =>

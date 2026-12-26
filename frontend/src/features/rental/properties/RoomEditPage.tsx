@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { rentalApi } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { useRoom } from '../useRental'
 import { PropertyPageHeader } from './PropertyPageHeader'
@@ -18,7 +19,7 @@ export function RoomEditPage() {
     <>
       <PropertyPageHeader
         title="Sửa phòng"
-        back={{ to: '..', label: query.data ? `Phòng ${query.data.code}` : 'Phòng' }}
+        back={{ to: '..', label: query.data ? roomName(query.data.code) : 'Phòng' }}
       />
       <ScreenStateView
         state={queryScreenState(query)}

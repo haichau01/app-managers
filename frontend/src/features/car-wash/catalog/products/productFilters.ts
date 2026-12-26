@@ -2,6 +2,9 @@ import { toUnaccentedLowercase } from '../../../../shared/format/search'
 import type { CategorySummary } from '../categories/categoriesApi'
 import type { ProductStatus, ProductSummary } from './productsApi'
 
+/** Hàng hoá làm mẫu khi nhân đôi (M11). */
+export const sourceProductParam = 'from'
+
 export interface ProductFilter {
   readonly search: string
   /** Trống là mọi danh mục. Chọn danh mục cha thì gồm cả hàng hoá ở danh mục con (F39). */

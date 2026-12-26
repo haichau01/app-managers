@@ -24,15 +24,15 @@ public sealed class BillingRulesTests
         Assert.Equal(3_187_500, bill.TotalAmount);
     }
 
-    // PNT02: ngày vào cũng tính; phí dịch vụ không chia ngày
+    // PNT02: vào giữa tháng vẫn đủ tiền phòng một tháng; phí dịch vụ không chia ngày
     [Fact]
     public void MovingInDuringTheMonthMatchesExampleTwo()
     {
         var bill = NewBill(NewLease(new DateOnly(2026, 12, 10)), From(2_000m, 50m), Input(2_080m), Input(54m));
 
-        Assert.Equal([1_774_194, 280_000, 60_000, 50_000, 20_000, 100_000], bill.Lines.Select(line => line.LineAmount));
-        Assert.Equal(22m, bill.Lines[0].Quantity);
-        Assert.Equal(2_284_194, bill.TotalAmount);
+        Assert.Equal([2_500_000, 280_000, 60_000, 50_000, 20_000, 100_000], bill.Lines.Select(line => line.LineAmount));
+        Assert.Equal(31m, bill.Lines[0].Quantity);
+        Assert.Equal(3_010_000, bill.TotalAmount);
     }
 
     // PNT06

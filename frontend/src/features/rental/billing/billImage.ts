@@ -1,6 +1,7 @@
 import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import type { BillDetail, Fund } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { amountToPayOf, transferAccountsOf } from './billMessage'
 import { formatPeriod } from './billingPeriod'
 import { billRowsOf } from './billLines'
@@ -35,6 +36,24 @@ export async function createBillImage(
   propertyName: string,
   funds: readonly Fund[],
 ): Promise<Blob> {
+  const canvas = await drawBillCanvas(bill, propertyName, funds)
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob === null) {
+        reject(new Error('Máy không tạo được ảnh hoá đơn.'))
+      } else {
+        resolve(blob)
+      }
+    }, 'image/png')
+  })
+}
+
+/** Hoá đơn đã vẽ, để xem trước ngay trong trang. */
+export async function drawBillCanvas(
+  bill: BillDetail,
+  propertyName: string,
+  funds: readonly Fund[],
+): Promise<HTMLCanvasElement> {
   // Canvas không tự tải phông: chưa có phông thì chữ ra phông khác, sai độ rộng
   const sample = `${propertyName} Hoá đơn tiền phòng`
   await Promise.all(
@@ -56,15 +75,7 @@ export async function createBillImage(
   context.fillRect(0, 0, width, height)
   drawBill(context, bill, propertyName, funds)
 
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (blob === null) {
-        reject(new Error('Máy không tạo được ảnh hoá đơn.'))
-      } else {
-        resolve(blob)
-      }
-    }, 'image/png')
-  })
+  return canvas
 }
 
 /** @returns Chiều cao của hoá đơn. */
@@ -100,7 +111,7 @@ function drawBill(
   write('HOÁ ĐƠN TIỀN PHÒNG', { ...center, size: 34, isBold: true })
   write(`Tháng ${formatPeriod(bill.period)}`, { ...center, size: 24 })
   y += 16
-  write(`Phòng ${bill.roomCode}`, { size: 26, isBold: true })
+  write(roomName(bill.roomCode), { size: 26, isBold: true })
   write(`Số ${bill.code} · Ngày lập ${formatDate(vietnamDateOf(new Date(bill.createdAt)))}`, {
     size: 18,
     color: mutedColor,

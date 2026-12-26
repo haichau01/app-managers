@@ -1,68 +1,80 @@
 import { useState } from 'react'
+import { RequiredField } from '../../../shared/form/RequiredField'
 import type { TenantSummary } from '../rentalApi'
-import { IdentityTag, TenantPickerSheet } from './TenantPickerSheet'
+import { TenantPickerSheet } from './TenantPickerSheet'
+
+export const maxTenantNameLength = 100
 
 interface MainTenantFieldProps {
+  /** Khách đã ghi của khu, để chọn lại khách cũ. */
   tenants: readonly TenantSummary[]
+  /** Khách cũ đã chọn; undefined là khách mới, chỉ có tên đang gõ. */
   tenant: TenantSummary | undefined
+  name: string
   error: string | undefined
   inputRef: (element: HTMLElement | null) => void
-  onPick: (tenantId: number) => void
-  onAddNew: () => void
+  onNameChange: (name: string) => void
+  onPick: (tenant: TenantSummary) => void
 }
 
-/** Ô "Khách chính" của PM07: bấm để chọn khách đã có hoặc thêm khách mới. */
+/** Ô "Tên khách" của PM07: gõ thẳng tên, khỏi qua bước thêm khách. Điện thoại, CCCD bổ sung sau ở trang phòng nếu cần. */
 export function MainTenantField({
   tenants,
   tenant,
+  name,
   error,
   inputRef,
+  onNameChange,
   onPick,
-  onAddNew,
 }: MainTenantFieldProps) {
   const [isPicking, setIsPicking] = useState(false)
+  const hasFreeTenants = tenants.some((candidate) => candidate.currentRoomCode === null)
 
   return (
-    <div className="field">
-      <span id="lease-tenant-label" className="field-label">
-        Khách chính{' '}
-        <span className="required-mark" aria-hidden="true">
-          *
-        </span>
-      </span>
-      <button
-        ref={inputRef}
+    <div className="lease-tenant">
+      <RequiredField
         id="lease-tenant"
-        type="button"
-        className="text-input lease-tenant"
-        aria-labelledby="lease-tenant-label lease-tenant"
-        aria-describedby={error === undefined ? undefined : 'lease-tenant-error'}
-        onClick={() => {
-          setIsPicking(true)
-        }}
+        label="Tên khách"
+        hint={tenant === undefined ? undefined : 'Khách cũ, dùng lại hồ sơ đã có'}
+        error={error}
       >
-        {tenant === undefined ? (
-          <span className="rental-muted">Chọn hoặc thêm khách</span>
-        ) : (
-          <>
-            <span>{tenant.fullName}</span>
-            <IdentityTag tenant={tenant} />
-          </>
+        {(describedBy) => (
+          <input
+            ref={inputRef}
+            id="lease-tenant"
+            className="text-input"
+            type="text"
+            autoCapitalize="words"
+            autoComplete="off"
+            maxLength={maxTenantNameLength}
+            value={name}
+            aria-describedby={describedBy}
+            aria-required="true"
+            aria-invalid={error !== undefined}
+            onChange={(event) => {
+              onNameChange(event.target.value)
+            }}
+          />
         )}
-      </button>
-      {error !== undefined && (
-        <p id="lease-tenant-error" className="field-error">
-          {error}
-        </p>
+      </RequiredField>
+      {hasFreeTenants && (
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => {
+            setIsPicking(true)
+          }}
+        >
+          Chọn khách cũ
+        </button>
       )}
       {isPicking && (
         <TenantPickerSheet
           tenants={tenants}
           onPick={(picked) => {
-            onPick(picked.id)
+            onPick(picked)
             setIsPicking(false)
           }}
-          onAddNew={onAddNew}
           onClose={() => {
             setIsPicking(false)
           }}

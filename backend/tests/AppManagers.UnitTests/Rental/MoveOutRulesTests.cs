@@ -21,23 +21,23 @@ public sealed class MoveOutRulesTests
         var bill = NewFinalBill(lease, new DateOnly(2026, 12, 15), BillAdjustment.CreateAddition("Hỏng khoá cửa", 200_000));
         var settlement = MoveOutSettlement.Of(depositHeld: 2_500_000, previousDebt: 0, bill.TotalAmount, billPaid: 0);
 
-        Assert.Equal([1_209_677, 175_000, 30_000, 50_000, 20_000, 100_000, 200_000], bill.Lines.Select(line => line.LineAmount));
-        Assert.Equal(15m, bill.Lines[0].Quantity);
-        Assert.Equal(1_784_677, bill.TotalAmount);
-        Assert.Equal(new MoveOutSettlement(Deducted: 1_784_677, DepositRefund: 715_323, RentRefund: 0, RemainingDebt: 0), settlement);
+        Assert.Equal([2_500_000, 175_000, 30_000, 50_000, 20_000, 100_000, 200_000], bill.Lines.Select(line => line.LineAmount));
+        Assert.Equal(31m, bill.Lines[0].Quantity);
+        Assert.Equal(3_075_000, bill.TotalAmount);
+        Assert.Equal(new MoveOutSettlement(Deducted: 2_500_000, DepositRefund: 0, RentRefund: 0, RemainingDebt: 575_000), settlement);
     }
 
-    // 17.5 quy tắc 6: ngày vào và ngày ra đều tính; ở trọn tháng thì đúng giá thuê
+    // 17.5 quy tắc 6: không tính lẻ ngày, ở một ngày hay trọn tháng cũng đúng giá thuê
     [Theory]
-    [InlineData("2026-12-10", "2026-12-10", 1, 80_645)]
-    [InlineData("2026-12-10", "2026-12-12", 3, 241_935)]
-    [InlineData("2026-11-01", "2026-12-31", 31, 2_500_000)]
-    public void RentCountsBothTheFirstAndTheLastDay(string startDate, string moveOutDate, int days, long rent)
+    [InlineData("2026-12-10", "2026-12-10")]
+    [InlineData("2026-12-10", "2026-12-12")]
+    [InlineData("2026-11-01", "2026-12-31")]
+    public void RentIsAlwaysAFullMonth(string startDate, string moveOutDate)
     {
         var bill = NewFinalBill(NewLease(DateOnly.ParseExact(startDate, "yyyy-MM-dd", CultureInfo.InvariantCulture)), DateOnly.ParseExact(moveOutDate, "yyyy-MM-dd", CultureInfo.InvariantCulture));
 
-        Assert.Equal(days, bill.Lines[0].Quantity);
-        Assert.Equal(rent, bill.Lines[0].LineAmount);
+        Assert.Equal(31, bill.Lines[0].Quantity);
+        Assert.Equal(2_500_000, bill.Lines[0].LineAmount);
     }
 
     // 17.5 quy tắc 17, 18
@@ -51,7 +51,7 @@ public sealed class MoveOutRulesTests
             new MoveOutSettlement(deducted, refund, RentRefund: 0, remainingDebt),
             MoveOutSettlement.Of(depositHeld, previousDebt: 0, billTotal: totalDebt, billPaid: 0));
 
-    // 17.5 quy tắc 17a, ví dụ 3a: hoá đơn cuối 1.784.677 thay hoá đơn tháng đã thu đủ, thu một phần, chưa thu, và còn nợ tháng trước
+    // 17.5 quy tắc 17a, hoá đơn cuối 1.784.677 thay hoá đơn tháng đã thu đủ, thu một phần, chưa thu, và còn nợ tháng trước
     [Theory]
     [InlineData(0, 3_187_500, 0, 2_500_000, 1_402_823, 0)]
     [InlineData(0, 1_000_000, 784_677, 1_715_323, 0, 0)]

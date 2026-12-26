@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState, type SubmitEvent } from 'react'
+import { useState, type ReactNode, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
+import { MoreFields } from '../../../shared/form/MoreFields'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { selectAllOnFocus } from '../../../shared/form/selectAllOnFocus'
 import { useFieldErrors } from '../../../shared/form/useFieldErrors'
@@ -10,7 +11,7 @@ import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import type { Room, RoomInput, RoomStatus } from '../rentalApi'
 import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
-import { choicesOf, roomStatusLabels } from '../rentalLabels'
+import { roomStatusLabels } from '../rentalLabels'
 import { useRefreshRental } from '../useRental'
 import { usePropertyScope } from './usePropertyScope'
 
@@ -32,40 +33,61 @@ const fieldByCode: Readonly<Record<string, RoomField>> = {
 }
 
 const maxRoomCodeLength = 20
+const usualMaxOccupants = 4
 const maxFloorOrWingLength = 30
 
-// "Đang thuê" tự đổi theo hợp đồng, không chọn tay
-const editableStatusLabels: Readonly<Record<Exclude<RoomStatus, 'OCCUPIED'>, string>> = {
-  VACANT: roomStatusLabels.VACANT,
-  UNDER_REPAIR: roomStatusLabels.UNDER_REPAIR,
-}
+// Sửa phòng thì "Đang thuê" tự đổi theo việc cho thuê, trả phòng, không chọn tay
+const editableStatuses: readonly RoomStatus[] = ['VACANT', 'UNDER_REPAIR']
+// Thêm phòng đang có người ở: ghi luôn khách và tiền cọc
+const newRoomStatuses: readonly RoomStatus[] = ['VACANT', 'OCCUPIED', 'UNDER_REPAIR']
+
+export type RoomDefaults = Pick<Room, 'code' | 'floorOrWing' | 'rent' | 'maxOccupants'>
 
 interface RoomFormProps {
   /** Bỏ trống khi thêm phòng mới. */
   room?: Room
+  /** Điền sẵn khi nhân đôi phòng. */
+  defaults?: RoomDefaults
+  /**
+   * Các ô khách thuê khi thêm phòng đang có người ở, nhận giá thuê đang gõ để gợi ý tiền cọc; bỏ trống thì không chọn được
+   * "Đang thuê".
+   */
+  renderTenancy?: (rent: string) => ReactNode
+  /** Kiểm tra các ô khách thuê, tự hiện lỗi. */
+  isTenancyValid?: () => boolean
   savedNotice: string
   /** Trang để về khi lưu xong hoặc bỏ dở. */
   returnTo: string
-  save: (room: RoomInput) => Promise<void>
+  save: (room: RoomInput, isOccupied: boolean) => Promise<void>
 }
 
 /** Form phòng của PM05, dùng cho thêm và sửa (PF01). */
-export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
+export function RoomForm({
+  room,
+  defaults = room,
+  renderTenancy,
+  isTenancyValid = () => true,
+  savedNotice,
+  returnTo,
+  save,
+}: RoomFormProps) {
   const { canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
   const [hasChanges, setHasChanges] = useState(false)
   const [values, setValues] = useState<Record<RoomField, string>>({
-    code: room?.code ?? '',
-    rent: room ? String(room.rent) : '',
-    maxOccupants: room ? String(room.maxOccupants) : '',
+    code: defaults?.code ?? '',
+    rent: defaults ? String(defaults.rent) : '',
+    maxOccupants: String(defaults?.maxOccupants ?? usualMaxOccupants),
   })
-  const [floorOrWing, setFloorOrWing] = useState(room?.floorOrWing ?? '')
-  const [isUnderRepair, setIsUnderRepair] = useState(room?.status === 'UNDER_REPAIR')
+  const [floorOrWing, setFloorOrWing] = useState(defaults?.floorOrWing ?? '')
+  const [status, setStatus] = useState<RoomStatus>(room?.status ?? 'VACANT')
+  const statuses = renderTenancy === undefined ? editableStatuses : newRoomStatuses
+  const isNewlyOccupied = room === undefined && status === 'OCCUPIED'
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
 
   const submit = useMutation({
-    mutationFn: save,
+    mutationFn: (input: RoomInput) => save(input, isNewlyOccupied),
     onSuccess: async () => {
       await refresh()
       await navigate(returnTo, {
@@ -81,7 +103,9 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
     event.preventDefault()
     const errors = missingFieldErrors(values, requiredMessages)
     showFieldErrors(errors)
-    if (hasErrors(errors)) {
+    // Kiểm tra cả hai phần để mọi ô sai cùng hiện một lần
+    const isTenancyReady = !isNewlyOccupied || isTenancyValid()
+    if (hasErrors(errors) || !isTenancyReady) {
       return
     }
     submit.mutate({
@@ -89,7 +113,7 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
       floorOrWing,
       rent: Number(values.rent),
       maxOccupants: Number(values.maxOccupants),
-      isUnderRepair,
+      isUnderRepair: status === 'UNDER_REPAIR',
     })
   }
 
@@ -127,28 +151,7 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
           />
         )}
       </RequiredField>
-      <div className="field">
-        <label htmlFor="room-floor-or-wing">
-          Tầng hoặc dãy <span className="rental-optional">(không bắt buộc)</span>
-        </label>
-        <input
-          id="room-floor-or-wing"
-          className="text-input"
-          type="text"
-          maxLength={maxFloorOrWingLength}
-          autoComplete="off"
-          value={floorOrWing}
-          onChange={(event) => {
-            setFloorOrWing(event.target.value)
-          }}
-        />
-      </div>
-      <RequiredField
-        id="room-rent"
-        label="Giá thuê niêm yết"
-        hint="Hợp đồng có thể ghi giá khác."
-        error={fieldErrors.rent}
-      >
+      <RequiredField id="room-rent" label="Giá thuê" error={fieldErrors.rent}>
         {(describedBy) => (
           <span className="input-with-unit">
             <MoneyInput
@@ -168,55 +171,83 @@ export function RoomForm({ room, savedNotice, returnTo, save }: RoomFormProps) {
           </span>
         )}
       </RequiredField>
-      <RequiredField
-        id="room-max-occupants"
-        label="Số người tối đa"
-        error={fieldErrors.maxOccupants}
-      >
-        {(describedBy) => (
-          <input
-            ref={inputRef('maxOccupants')}
-            id="room-max-occupants"
-            className="text-input"
-            type="text"
-            inputMode="numeric"
-            maxLength={2}
-            autoComplete="off"
-            value={values.maxOccupants}
-            aria-describedby={describedBy}
-            aria-required="true"
-            aria-invalid={fieldErrors.maxOccupants !== undefined}
-            onFocus={selectAllOnFocus}
-            onChange={(event) => {
-              setValues({ ...values, maxOccupants: event.target.value.replace(/\D/g, '') })
-            }}
-          />
-        )}
-      </RequiredField>
       {room?.status === 'OCCUPIED' ? (
-        <p className="note">Trạng thái: Đang thuê (tự đổi theo hợp đồng).</p>
+        <p className="note">Trạng thái: Đang thuê (tự đổi khi trả phòng).</p>
       ) : (
         <div className="field">
           <span id="room-status-label" className="field-label">
             Trạng thái
           </span>
           <div className="rental-segments" role="group" aria-labelledby="room-status-label">
-            {choicesOf(editableStatusLabels).map((choice) => (
+            {statuses.map((choice) => (
               <button
-                key={choice.value}
+                key={choice}
                 type="button"
-                aria-pressed={isUnderRepair === (choice.value === 'UNDER_REPAIR')}
+                aria-pressed={status === choice}
                 onClick={() => {
-                  setIsUnderRepair(choice.value === 'UNDER_REPAIR')
+                  setStatus(choice)
+                  setHasChanges(true)
                 }}
               >
-                {choice.label}
+                {roomStatusLabels[choice]}
               </button>
             ))}
           </div>
-          <p className="note">“Đang thuê” tự bật khi tạo hợp đồng.</p>
+          <p className="note">
+            {renderTenancy === undefined
+              ? '“Đang thuê” tự bật khi cho thuê phòng.'
+              : 'Phòng có người ở thì chọn “Đang thuê” để ghi tên khách và tiền cọc.'}
+          </p>
         </div>
       )}
+      {isNewlyOccupied && renderTenancy?.(values.rent)}
+      <MoreFields
+        label="Tầng, số người tối đa"
+        isInitiallyOpen={room !== undefined}
+        hasError={fieldErrors.maxOccupants !== undefined}
+      >
+        <div className="field">
+          <label htmlFor="room-floor-or-wing">
+            Tầng hoặc dãy <span className="rental-optional">(không bắt buộc)</span>
+          </label>
+          <input
+            id="room-floor-or-wing"
+            className="text-input"
+            type="text"
+            maxLength={maxFloorOrWingLength}
+            autoComplete="off"
+            value={floorOrWing}
+            onChange={(event) => {
+              setFloorOrWing(event.target.value)
+            }}
+          />
+        </div>
+        <RequiredField
+          id="room-max-occupants"
+          label="Số người tối đa"
+          error={fieldErrors.maxOccupants}
+        >
+          {(describedBy) => (
+            <input
+              ref={inputRef('maxOccupants')}
+              id="room-max-occupants"
+              className="text-input"
+              type="text"
+              inputMode="numeric"
+              maxLength={2}
+              autoComplete="off"
+              value={values.maxOccupants}
+              aria-describedby={describedBy}
+              aria-required="true"
+              aria-invalid={fieldErrors.maxOccupants !== undefined}
+              onFocus={selectAllOnFocus}
+              onChange={(event) => {
+                setValues({ ...values, maxOccupants: event.target.value.replace(/\D/g, '') })
+              }}
+            />
+          )}
+        </RequiredField>
+      </MoreFields>
       <SubmitArea
         label="Lưu phòng"
         isPending={submit.isPending}

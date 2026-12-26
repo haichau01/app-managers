@@ -71,6 +71,24 @@ public sealed class RoomService(
                 }
             },
             cancellationToken);
+
+    /// <summary>Xoá hẳn phòng thêm nhầm: chỉ khi chưa từng có hợp đồng nào.</summary>
+    public Task DeleteAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                // Khoá khu: không có hợp đồng nào được tạo cho phòng này trong lúc đang xoá
+                await access.LockForWriteAsync(propertyId, transactionToken);
+                var room = await properties.FindRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
+                if (await properties.RoomHasLeasesAsync(roomId, transactionToken))
+                {
+                    throw RentalErrors.RoomHasLeases();
+                }
+
+                properties.Remove(room);
+                auditLogger.Log(propertyId, RentalAudit.DeleteRoom, RentalAudit.RoomsTable, roomId, RoomView.Of(room), null);
+            },
+            cancellationToken);
 }
 
 /// <param name="IsUnderRepair">Đang sửa; không thì Trống. Đang thuê do hợp đồng đặt.</param>

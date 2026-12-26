@@ -25,7 +25,7 @@ internal static class CarWashBackup
             typeof(StockDocument), typeof(StockDocumentLine), typeof(StockMovement),
             typeof(FundEntry),
         ],
-        [UserRole.Owner, UserRole.Cashier, UserRole.SuperAdmin],
+        [UserRole.Owner, UserRole.Cashier, UserRole.Administrator, UserRole.SuperAdmin],
         // Chỉ mã của khu trọ có dấu gạch, ví dụ KA-PT
         counter => !EF.Functions.Like(counter.Prefix, "%-%"),
         SharedAuditLogPart.ShownInShopSettings)

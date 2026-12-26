@@ -60,6 +60,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   END_MAINTENANCE: 'Tắt bảo trì nhà trọ',
   CREATE_ROOM: 'Thêm phòng',
   UPDATE_ROOM: 'Sửa phòng',
+  DELETE_ROOM: 'Xoá phòng',
   CREATE_SERVICE_FEE: 'Thêm phí dịch vụ',
   UPDATE_SERVICE_FEE: 'Sửa phí dịch vụ',
   CREATE_TENANT: 'Thêm khách thuê',

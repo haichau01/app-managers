@@ -71,6 +71,26 @@ public sealed class SalesCatalogEndpointsTests : IClassFixture<MigratedDatabaseF
         Assert.Contains(onSale, productIds);
     }
 
+    // Tiệm không tạo bằng lệnh init: mở màn thanh toán là có sẵn Tiền mặt, Chuyển khoản, mở cùng lúc cũng chỉ một bộ
+    [Fact]
+    public async Task ShopWithoutPaymentMethodsGetsTheDefaultOnes()
+    {
+        await using (var connection = new Npgsql.NpgsqlConnection(_database.ConnectionString))
+        {
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
+            await using var command = new Npgsql.NpgsqlCommand("DELETE FROM payment_methods; DELETE FROM funds;", connection);
+            await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        }
+
+        using var cashier = await SignInCashierAsync();
+
+        var options = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => cashier.GetJsonAsync(PaymentOptionsPath)));
+
+        Assert.All(options, option => Assert.Equal(
+            ["CASH", "BANK_TRANSFER"], option.GetProperty("paymentMethods").EnumerateArray().Select(method => method.GetProperty("kind").GetString())));
+        Assert.True(Assert.Single(options[0].GetProperty("accounts").EnumerateArray()).GetProperty("isDefault").GetBoolean());
+    }
+
     // TC F17 (phần M06): hình thức mới dùng được ngay; thu ngân thấy tên tài khoản, không thấy số tài khoản hay số dư
     [Fact]
     public async Task CashierSeesActivePaymentMethodsAndAccountNamesOnly()

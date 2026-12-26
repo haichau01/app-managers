@@ -44,10 +44,12 @@ public sealed class LeaseService(
                     var moveIn = await leasing.GetMoveInReadingAsync(recorded.Id, transactionToken);
                     var fees = await leasing.ListLeaseServiceFeesAsync(recorded.Id, transactionToken);
                     var deposit = await cashbook.FindByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken);
+                    var recordedTenant = await FindTenantAsync(propertyId, recorded.MainTenantId, transactionToken);
+                    var isSameNewTenant = input.MainTenantId is null && NameRules.Normalize(input.MainTenantName) == recordedTenant?.FullName;
                     IdempotencyCheck.EnsureSameContent(
                         (
                             roomId,
-                            input.MainTenantId,
+                            isSameNewTenant ? recorded.MainTenantId : input.MainTenantId,
                             terms,
                             JoinIds(input.ServiceFeeIds ?? []),
                             input.ElectricityReading,
@@ -70,8 +72,10 @@ public sealed class LeaseService(
                     return recorded.Id;
                 }
 
-                var tenant = await FindTenantAsync(propertyId, input.MainTenantId, transactionToken) ?? throw LeasingErrors.TenantNotFound();
                 var now = timeProvider.GetUtcNow();
+                var tenant = input is { MainTenantId: null, MainTenantName: { } newTenantName }
+                    ? await AddTenantAsync(propertyId, room, newTenantName, idempotencyKey, now, transactionToken)
+                    : await FindTenantAsync(propertyId, input.MainTenantId, transactionToken) ?? throw LeasingErrors.TenantNotFound();
                 var lease = Lease.Create(room, tenant.Id, terms, idempotencyKey, now);
                 leasing.Add(lease);
 
@@ -262,6 +266,20 @@ public sealed class LeaseService(
 
     private async Task<Tenant?> FindTenantAsync(long propertyId, long? tenantId, CancellationToken cancellationToken) =>
         tenantId is { } id ? await leasing.FindTenantAsync(propertyId, id, cancellationToken) : null;
+
+    // Chỉ có tên: điện thoại, CCCD bổ sung sau ở trang khách. Dùng lại mã chống trùng của hợp đồng vì khách và hợp đồng ghi cùng lúc
+    private async Task<Tenant> AddTenantAsync(
+        long propertyId, Room room, string fullName, string idempotencyKey, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var tenant = Tenant.Create(propertyId, fullName, phone: null, birthDate: null, idNumber: null, idempotencyKey, now);
+        leasing.Add(tenant);
+
+        // Lưu để có id nối vào hợp đồng và ghi nhật ký
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        var values = new { tenant.FullName, tenant.Phone, tenant.BirthDate, RoomCode = room.Code };
+        auditLogger.Log(propertyId, RentalAudit.CreateTenant, RentalAudit.TenantsTable, tenant.Id, null, values);
+        return tenant;
+    }
 
     private static LeaseTerms TermsOf(Lease lease) =>
         LeaseTerms.Create(lease.StartDate, lease.EndDate, lease.Rent, lease.DepositAmount, lease.OccupantCount, lease.VehicleCount);

@@ -19,6 +19,7 @@ import {
 } from '../features/auth/userRole'
 import { rentalPath } from '../features/rental/rentalPaths'
 import { rentalRoutes } from '../features/rental/rentalRoutes'
+import { AdministrationPage } from './AdministrationPage'
 import { AppLayout } from './AppLayout'
 import { CarWashShell } from './CarWashShell'
 import { accountMenuItems } from './menus'
@@ -144,6 +145,10 @@ function createAppRoutes(role: CarWashRole): RouteObject[] {
         {
           path: menuPages.more.path,
           element: onlyFor(menuPages.more, <MorePage />),
+        },
+        {
+          path: menuPages.administration.path,
+          element: onlyFor(menuPages.administration, <AdministrationPage />),
         },
         {
           path: menuPages.account.path,

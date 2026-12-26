@@ -16,11 +16,11 @@ export interface AppPage {
   readonly readyInPhase: Phase
 }
 
-const everyone: readonly UserRole[] = ['OWNER', 'CASHIER', 'SUPER_ADMIN']
-// Cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2)
-export const ownerOnly: readonly UserRole[] = ['OWNER', 'SUPER_ADMIN']
+const everyone: readonly UserRole[] = ['OWNER', 'CASHIER', 'SUPER_ADMIN', 'ADMINISTRATOR']
+// Quản trị, cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2)
+export const ownerOnly: readonly UserRole[] = ['OWNER', 'SUPER_ADMIN', 'ADMINISTRATOR']
 // Bản sao lưu và nhật ký (mục 2.1, 2.2, 4.11)
-export const superAdminOnly: readonly UserRole[] = ['SUPER_ADMIN']
+export const superAdminOnly: readonly UserRole[] = ['SUPER_ADMIN', 'ADMINISTRATOR']
 
 export const appPages = {
   overview: { path: homePath, title: 'Tổng quan', allowedRoles: everyone, readyInPhase: 4 },
@@ -52,6 +52,8 @@ export const appPages = {
 /** Trang chỉ là danh sách liên kết, có sẵn từ bước 5. */
 export const menuPages = {
   more: { path: morePath, title: 'Thêm', allowedRoles: ownerOnly },
+  /** Mọi việc quản trị của cả hai phần, gom một chỗ (mục 3.2). */
+  administration: { path: '/administration', title: 'Quản trị', allowedRoles: superAdminOnly },
   account: { path: '/account', title: 'Tài khoản tôi', allowedRoles: everyone },
 } as const satisfies Record<string, Omit<AppPage, 'readyInPhase'>>
 

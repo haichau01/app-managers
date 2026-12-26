@@ -79,6 +79,51 @@ html {
   background: var(--color-create-order-hover);
 }
 
+/* Chuyển Quản trị, Rửa xe, Nhà trọ trên điện thoại: dải sát mép trên, liền với thanh trắng của trang */
+.module-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: -1rem -1rem 1rem;
+  padding: 0.375rem 0.75rem;
+  background: var(--color-primary);
+}
+
+.module-tab {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: var(--touch-target);
+  border-radius: var(--radius);
+  color: #ffffff;
+  font-size: var(--font-size-note);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.module-tab svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.module-tab[aria-current] {
+  background: var(--color-card);
+  color: var(--color-primary);
+}
+
+.module-tab:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -5px;
+}
+
+.module-tab[aria-current]:focus-visible {
+  outline-color: var(--color-primary);
+}
+
 /* Dưới 1.200 px: menu dưới, mỗi mục chia đều bề rộng (8.6) */
 .top-menu {
   display: none;
@@ -356,7 +401,8 @@ html {
     padding: 0 0.5rem;
   }
 
-  .bottom-menu {
+  .bottom-menu,
+  .module-tabs {
     display: none;
   }
 

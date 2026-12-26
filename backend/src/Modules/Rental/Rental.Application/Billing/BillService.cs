@@ -58,12 +58,7 @@ public sealed class BillService(
                 var period = ParsePeriod(input.Period);
                 var inputs = (input.Readings ?? []).ToLookup(reading => reading.LeaseId);
                 var leaseIds = inputs.Select(group => group.Key).ToList();
-                var leases = await billing.ListActiveLeasesAsync(propertyId, leaseIds, transactionToken);
-                if (leases.Count == 0 || leases.Count != leaseIds.Count || leases.Any(row => row.Lease.StartDate > ReadOnOf(period)))
-                {
-                    throw LeasingErrors.LeaseNotFound();
-                }
-
+                var leases = await ListBillableLeasesAsync(propertyId, leaseIds, period, transactionToken);
                 var readings = (await billing.ListReadingsAsync(leaseIds, transactionToken)).ToLookup(reading => reading.LeaseId);
                 var billsFromPeriod = await billing.ListActiveBillsFromAsync(leaseIds, period, transactionToken);
                 var bills = billsFromPeriod.Where(bill => bill.Period == period.FirstDay).ToDictionary(bill => bill.LeaseId);
@@ -90,6 +85,41 @@ public sealed class BillService(
 
                 return (IReadOnlyList<BillReference>)
                     [.. leases.Select(row => bills[row.Lease.Id]).Select(bill => new BillReference(bill.Id, bill.Code))];
+            },
+            cancellationToken);
+
+    /// <summary>Tính đúng như lúc tạo hoá đơn nhưng không ghi gì, để app cho xem trước. Mọi đối tượng tạo ở đây không thêm vào repository.</summary>
+    public Task<IReadOnlyList<BillPreview>> PreviewAsync(long propertyId, NewBillsInput input, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
+                var period = ParsePeriod(input.Period);
+                var inputs = (input.Readings ?? []).ToLookup(reading => reading.LeaseId);
+                var leaseIds = inputs.Select(group => group.Key).ToList();
+                var leases = await ListBillableLeasesAsync(propertyId, leaseIds, period, transactionToken);
+                var readings = (await billing.ListReadingsAsync(leaseIds, transactionToken)).ToLookup(reading => reading.LeaseId);
+                var fees = await billing.ListActiveServiceFeesAsync(leaseIds, transactionToken);
+                var now = timeProvider.GetUtcNow();
+                return (IReadOnlyList<BillPreview>)
+                [
+                    .. leases.Select(row =>
+                    {
+                        var (electricity, water) = MeterInputsOf(inputs[row.Lease.Id].First());
+                        var current = MeterReading.CreatePeriodic(
+                            row.Lease, period.FirstDay, ReadOnOf(period), property.WaterPricing, electricity, water, now);
+                        var previous = MonthlyReading.PreviousOf(period, readings[row.Lease.Id].ToList());
+                        var bill = Bill.CreateMonthly(
+                            code: "",
+                            property,
+                            row.Lease,
+                            new MonthlyReading(period, row.RoomCode, previous, current),
+                            [.. fees[row.Lease.Id]],
+                            CurrentUserId(),
+                            now);
+                        return new BillPreview(row.Lease.Id, row.RoomCode, [.. bill.Lines.Select(BillLineView.Of)], bill.TotalAmount);
+                    }),
+                ];
             },
             cancellationToken);
 
@@ -143,6 +173,18 @@ public sealed class BillService(
             },
             cancellationToken);
 
+    private async Task<IReadOnlyList<(Lease Lease, string RoomCode)>> ListBillableLeasesAsync(
+        long propertyId, List<long> leaseIds, BillingPeriod period, CancellationToken cancellationToken)
+    {
+        var leases = await billing.ListActiveLeasesAsync(propertyId, leaseIds, cancellationToken);
+        return leases.Count == 0 || leases.Count != leaseIds.Count || leases.Any(row => row.Lease.StartDate > ReadOnOf(period))
+            ? throw LeasingErrors.LeaseNotFound()
+            : leases;
+    }
+
+    private static (MeterInput Electricity, MeterInput Water) MeterInputsOf(LeaseReadingInput input) =>
+        ((input.Electricity ?? throw LeasingErrors.InvalidMeterReading()).ToInput(), input.Water?.ToInput() ?? new MeterInput(null, null, null));
+
     /// <returns>Lần chốt của kỳ, mới hoặc đã sửa.</returns>
     private MeterReading Record(
         Property property,
@@ -154,8 +196,7 @@ public sealed class BillService(
         HashSet<long> lockedLeaseIds,
         DateTimeOffset now)
     {
-        var electricity = (input.Electricity ?? throw LeasingErrors.InvalidMeterReading()).ToInput();
-        var water = input.Water?.ToInput() ?? new MeterInput(null, null, null);
+        var (electricity, water) = MeterInputsOf(input);
         var recorded = readingsOfLease.SingleOrDefault(reading => reading.Period == period.FirstDay);
         if (recorded is not null && recorded.HasSameNumbers(property.WaterPricing, electricity, water))
         {

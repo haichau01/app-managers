@@ -7,6 +7,7 @@ import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
 import { BillDebtTag } from '../billing/BillDebtTag'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type PastLease, type RoomDetail } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 
@@ -94,9 +95,9 @@ function CancelMoveOutSheet({ roomCode, lease, onClose }: CancelMoveOutSheetProp
       onClose={onClose}
     >
       <p>
-        Phòng {roomCode} trở lại đang cho {lease.mainTenantName} thuê. Hoá đơn cuối và phần trừ cọc
-        bị huỷ, chỉ số cuối không còn tính. Tháng trả phòng đã có hoá đơn từ trước thì hoá đơn đó có
-        hiệu lực trở lại, phiếu trả lại tiền phòng huỷ cùng lúc.
+        {roomName(roomCode)} trở lại đang cho {lease.mainTenantName} thuê. Hoá đơn cuối và phần trừ
+        cọc bị huỷ, chỉ số cuối không còn tính. Tháng trả phòng đã có hoá đơn từ trước thì hoá đơn
+        đó có hiệu lực trở lại, phiếu trả lại tiền phòng huỷ cùng lúc.
       </p>
       <p>Đã chi trả cọc thì huỷ phiếu chi đó ở Sổ quỹ trước.</p>
     </CancelReasonSheet>

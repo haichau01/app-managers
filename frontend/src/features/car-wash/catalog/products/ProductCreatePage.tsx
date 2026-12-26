@@ -4,14 +4,19 @@ import { PageHeader } from '../../../../shared/PageHeader'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import type { NoticeState } from '../../../../shared/useNoticeFromPreviousPage'
 import { newOrderPath, returnToParam } from '../../sales/salesPaths'
-import { categoryIdParam } from './productFilters'
-import { emptyProductForm, toProductRequest, type ProductFormValues } from './productFormValues'
+import { categoryIdParam, sourceProductParam } from './productFilters'
+import {
+  duplicateProductForm,
+  emptyProductForm,
+  toProductRequest,
+  type ProductFormValues,
+} from './productFormValues'
 import { ProductForm, type ProductSaveAction } from './ProductForm'
 import { productsApi } from './productsApi'
 import { ProductStatusField } from './ProductStatusField'
 import { useCatalog, useRefreshProducts, type Catalog } from './useProducts'
 
-/** M11: Thêm mới hàng hoá (F05). Danh mục tự điền danh mục đang mở (5.2). */
+/** M11: Thêm mới hàng hoá (F05), hoặc nhân đôi một hàng hoá đã có. Danh mục tự điền danh mục đang mở (5.2). */
 export function ProductCreatePage() {
   const { state, retry } = useCatalog()
   const [searchParams] = useSearchParams()
@@ -35,6 +40,8 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
   const refreshProducts = useRefreshProducts()
   const [searchParams] = useSearchParams()
   const [lastAdded, setLastAdded] = useState('')
+  const sourceProductId = Number(searchParams.get(sourceProductParam))
+  const sourceProduct = catalog.products.find((product) => product.id === sourceProductId)
 
   /** @returns "SP000017 Tên" để báo người dùng. */
   async function create(values: ProductFormValues): Promise<string> {
@@ -83,7 +90,11 @@ function ProductCreateForm({ catalog }: { catalog: Catalog }) {
       </p>
       <ProductForm
         idPrefix="new-product"
-        initialValues={emptyProductForm(categoryIdParam(searchParams, catalog.categories))}
+        initialValues={
+          sourceProduct === undefined
+            ? emptyProductForm(categoryIdParam(searchParams, catalog.categories))
+            : duplicateProductForm(sourceProduct)
+        }
         categories={catalog.categories}
         products={catalog.products}
         actions={actions}

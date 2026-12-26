@@ -87,6 +87,9 @@ Các lần đổi thiết kế và lý do. Nội dung đang áp dụng nằm ở
 | T80 | 19/12/2026 | Tài khoản dùng chung nên có trong cả hai phần; khi nạp thì thêm tài khoản thiếu, giữ bản sửa mới hơn, không xoá | Mỗi phần phải tự nạp được vào máy chủ trống | Mục 4.11 |
 | T81 | 20/12/2026 | Mọi nhật ký chỉ cấp cao nhất xem được; chủ tiệm và quản lý khu không còn mục Nhật ký | Chủ dự án yêu cầu | Mục 2.2, 11.5, 17.2, M20, PM15, PM16 |
 | T82 | 20/12/2026 | Lần tải, nạp bản sao lưu ghi ở nhật ký chung, kể cả phần nhà trọ | Nhật ký phòng trọ phải gắn với một khu | Mục 11.5 |
+| T83 | 26/12/2026 | Thêm vai trò **Quản trị** có mọi quyền như cấp cao nhất, tạo được trong app | Chủ dự án cần người khác quản lý cả rửa xe lẫn nhà trọ mà không dùng chung tài khoản cấp cao nhất | Mục 2.1, 17.2 |
+| T84 | 26/12/2026 | Tiệm chưa có hình thức thanh toán nào thì app tự thêm Tiền mặt, Chuyển khoản và tài khoản "Ngân hàng" | Màn thanh toán báo chưa có hình thức nào, không bán được | Mục 9.5 |
+| T85 | 26/12/2026 | Nhân đôi đơn và hàng hoá; xem trước hoá đơn. Đơn nhân đôi lấy giá hiện tại, bỏ hàng đã ngừng bán | Chủ dự án yêu cầu | M06, M09, M11 |
 | N31 | 04/12/2026 | Gửi lại phiếu thu nợ, phiếu kho, phiếu quỹ với **cùng mã chống trùng nhưng khác nội dung**: từ chối, cho xem phiếu đã ghi | Phiếu bị treo, người dùng sửa số tiền rồi gửi lại. Nếu máy chủ trả phiếu cũ, người dùng tưởng đã ghi số mới | Mục 16.2, NT19, trường hợp 42 |
 | N32 | 04/12/2026 | Gửi lại Lưu tạm: giống hệt thì thành công; khác nội dung thì xét như một lần sửa, theo phiên bản | Mã chống trùng của đơn giữ suốt đời đơn. Nếu coi mọi lần gửi trùng mã là gửi lại thì lần sửa sau bị mất | Mục 4.3 |
 | N33 | 04/12/2026 | Hai máy cùng huỷ một phiếu: chỉ huỷ một lần, máy sau thấy trạng thái mới | Huỷ phiếu nhập hai lần sẽ trừ kho hai lần; huỷ phiếu thu nợ cùng lúc huỷ hoá đơn có thể hoàn tiền sai | Mục 16.2, trường hợp 43 |
@@ -139,11 +142,16 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 | D39 | 13/12/2026 | Xoá được hợp đồng tạo nhầm: tự huỷ phiếu nhận cọc, chặn khi còn hoá đơn, xác nhận kỹ |
 | D40 | 13/12/2026 | Chia sẻ hoá đơn bằng ảnh như hoá đơn giấy; vẫn gửi được bằng chữ |
 | D41 | 13/12/2026 | Khoá cả khu khi ghi (theo code); nút Huỷ hoá đơn viền đỏ, đặt cuối trang (theo 8.3, khác bản vẽ) |
+| D42 | 26/12/2026 | Tiền phòng luôn đủ một tháng, kể cả vào hay ra giữa tháng (thay phần lẻ ngày của D18). Người dùng thử thấy hoá đơn chia ngày là sai với cách tiệm đang thu |
+| D43 | 26/12/2026 | Cho thuê làm trên một màn: gõ thẳng tên khách, cọc nằm cùng phòng; bỏ ô ngày hết hạn. Hồ sơ khách và hợp đồng vẫn có ở phía sau để giữ lịch sử, cọc, trả phòng |
+| D44 | 26/12/2026 | Khu mới mặc định nước khoán 100.000đ mỗi phòng; khu đang có giữ nguyên |
+| D45 | 26/12/2026 | Xoá được phòng chưa từng cho thuê; đã có hợp đồng thì không, để không mất lịch sử |
 
 ## Thay đổi về giao diện và cách gọi
 
 | Ngày | Thay đổi |
 |---|---|
+| 26/12/2026 | Điện thoại: đầu các trang chính có dải nút Quản trị, Rửa xe, Nhà trọ cho người vào được nhiều phần (mục 3.2, 17.7); trước đây phải vào Thêm mới thấy. Thêm trang Quản trị gom mọi mục cài đặt. |
 | 19/12/2026 | Tên trang và tiêu đề nhỏ có vạch đứng màu chính ở trước (mục 8.2); trên máy tính, phòng trọ dùng nút chuyển phần cùng kiểu với rửa xe (mục 17.7). |
 | 18/12/2026 | M02 trên điện thoại bỏ nút Tạo đơn hàng lớn, vì nút Tạo đơn màu cam ở giữa thanh dưới đã đáp ứng F10 (mục 7). |
 | 18/12/2026 | Báo mất mạng đổi từ dải vàng trên cùng sang nút nhỏ trên thanh đầu trang, để nội dung không bị đẩy xuống (mục 7, bảng trạng thái chung). |

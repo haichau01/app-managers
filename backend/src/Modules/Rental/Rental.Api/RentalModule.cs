@@ -22,14 +22,16 @@ public static class RentalModule
     /// </summary>
     public const string RentalUsersPolicy = "RentalUsers";
 
-    /// <summary>Trang quản trị phòng trọ (PM14): chỉ cấp cao nhất.</summary>
+    /// <summary>Trang quản trị phòng trọ (PM14): cấp cao nhất và quản trị.</summary>
     public const string RentalAdministratorsPolicy = "RentalAdministrators";
 
     public static IServiceCollection AddRentalModule(this IServiceCollection services)
     {
         services.AddAuthorizationBuilder()
             .AddPolicy(RentalUsersPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new RentalUsersRequirement()))
-            .AddPolicy(RentalAdministratorsPolicy, policy => policy.RequireRole(AuthorizationPolicies.SuperAdminRole));
+            .AddPolicy(
+                RentalAdministratorsPolicy,
+                policy => policy.RequireRole(AuthorizationPolicies.AdministratorRole, AuthorizationPolicies.SuperAdminRole));
         services.AddScoped<IAuthorizationHandler, RentalUsersHandler>();
 
         services.AddScoped<RentalAccess>();

@@ -6,6 +6,7 @@ import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
 import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type Lease, type RoomDetail } from '../rentalApi'
+import { bareRoomCode, roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 
@@ -66,7 +67,7 @@ function DeleteLeaseSheet({ room, lease, onClose }: DeleteLeaseProps & { onClose
       // Chuyển trang trước: làm mới trước thì trang này vẽ lại với phòng không còn hợp đồng
       await navigate(rentalPaths.room(property.id, room.id), {
         state: {
-          notice: `Đã xoá hợp đồng. Phòng ${room.code} đang trống.`,
+          notice: `Đã xoá hợp đồng. ${roomName(room.code)} đang trống.`,
         } satisfies NoticeState,
       })
       await refresh()
@@ -74,7 +75,8 @@ function DeleteLeaseSheet({ room, lease, onClose }: DeleteLeaseProps & { onClose
   })
 
   function handleConfirm(reason: string) {
-    const isWrong = roomCode.trim().toLowerCase() !== room.code.toLowerCase()
+    const isWrong =
+      bareRoomCode(roomCode.trim()).toLowerCase() !== bareRoomCode(room.code).toLowerCase()
     setIsRoomCodeWrong(isWrong)
     if (isWrong) {
       roomCodeRef.current?.focus()
@@ -85,7 +87,7 @@ function DeleteLeaseSheet({ room, lease, onClose }: DeleteLeaseProps & { onClose
 
   return (
     <CancelReasonSheet
-      title={`Xoá hợp đồng phòng ${room.code}`}
+      title={`Xoá hợp đồng phòng ${bareRoomCode(room.code)}`}
       verb="xoá"
       isPending={remove.isPending}
       error={remove.error}
@@ -104,7 +106,7 @@ function DeleteLeaseSheet({ room, lease, onClose }: DeleteLeaseProps & { onClose
       </ul>
       <div className="field">
         <label className="field-label" htmlFor="delete-lease-room">
-          Gõ lại số phòng {room.code} để xác nhận{' '}
+          Gõ lại số phòng {bareRoomCode(room.code)} để xác nhận{' '}
           <span className="required-mark" aria-hidden="true">
             *
           </span>
@@ -125,7 +127,7 @@ function DeleteLeaseSheet({ room, lease, onClose }: DeleteLeaseProps & { onClose
         />
         {isRoomCodeWrong && (
           <p id="delete-lease-room-error" className="field-error">
-            Số phòng chưa đúng. Gõ {room.code}
+            Số phòng chưa đúng. Gõ {bareRoomCode(room.code)}
           </p>
         )}
       </div>

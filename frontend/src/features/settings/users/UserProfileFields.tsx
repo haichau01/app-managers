@@ -1,6 +1,6 @@
 import type { UserRole } from '../../auth/userRole'
 import type { FieldErrors } from '../../../shared/form/useFieldErrors'
-import { roleLabels } from './userLabels'
+import { roleHints, roleLabels } from './userLabels'
 import { UserNameFields, type NameValues, type ProfileField } from './UserNameFields'
 
 export interface ProfileValues extends NameValues {
@@ -46,19 +46,25 @@ export function UserProfileFields({
       >
         <legend className="field-label">Vai trò</legend>
         {roles.map((role) => (
-          <label key={role} className="role-option">
-            <input
-              type="radio"
-              name={`${idPrefix}-role`}
-              value={role}
-              checked={values.role === role}
-              disabled={roleLockedReason !== undefined}
-              onChange={() => {
-                onChange({ ...values, role })
-              }}
-            />
-            {roleLabels[role]}
-          </label>
+          <div key={role}>
+            <label className="role-option">
+              <input
+                type="radio"
+                name={`${idPrefix}-role`}
+                value={role}
+                checked={values.role === role}
+                disabled={roleLockedReason !== undefined}
+                aria-describedby={`${idPrefix}-role-${role}`}
+                onChange={() => {
+                  onChange({ ...values, role })
+                }}
+              />
+              {roleLabels[role]}
+            </label>
+            <p id={`${idPrefix}-role-${role}`} className="note role-hint">
+              {roleHints[role]}
+            </p>
+          </div>
         ))}
         {roleLockedReason && (
           <p id={`${idPrefix}-role-note`} className="note">

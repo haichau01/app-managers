@@ -5,6 +5,7 @@ import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { rentalQueryKeys } from '../useRental'
 import { formatPeriod } from './billingPeriod'
@@ -25,7 +26,7 @@ export function BillPage() {
       <PropertyPageHeader
         title={bill?.code}
         back={{ to: rentalPaths.bills(property.id, bill?.period), label: 'Hoá đơn' }}
-        note={bill && `Phòng ${bill.roomCode} · Tháng ${formatPeriod(bill.period)}`}
+        note={bill && `${roomName(bill.roomCode)} · Tháng ${formatPeriod(bill.period)}`}
       />
       <ScreenStateView
         state={queryScreenState(query)}

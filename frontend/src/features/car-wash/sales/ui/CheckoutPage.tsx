@@ -40,6 +40,8 @@ import { DeviceNotConnectedError, useCheckout, type CheckoutState } from './useC
 import { CheckoutOrderSummary } from './CheckoutOrderSummary'
 import { DebtorPicker } from './DebtorPicker'
 import { orderTitleOf } from './orderTitle'
+import { receiptOfDraft } from './receipt'
+import { ReceiptSheet } from './ReceiptSheet'
 import { SavedOrderOfflineWarning } from './SavedOrderOfflineWarning'
 import { useDraftOrder } from './useDraftOrder'
 import './sales.css'
@@ -61,6 +63,7 @@ export function CheckoutPage() {
   // Đang gửi hay đang hỏi lại kết quả thì ẩn nút quay lại: rời màn là mất câu dặn đừng thu tiền lần nữa (M06)
   const [isPaymentInFlight, setIsPaymentInFlight] = useState(false)
 
+  const [isPreviewing, setIsPreviewing] = useState(false)
   const isDraftLoaded = draft !== null
 
   // Mã lần thanh toán sinh khi mở M06, sau khi đã đọc đơn trên máy; đã có thì giữ (4.3)
@@ -92,7 +95,29 @@ export function CheckoutPage() {
   return (
     <div className="checkout-page">
       {/* Đang gửi thanh toán thì không cho quay lại giỏ hàng */}
-      <PageHeader title="Thanh toán" back={isPaymentInFlight ? undefined : backToCart} />
+      <PageHeader
+        title="Thanh toán"
+        back={isPaymentInFlight ? undefined : backToCart}
+        actions={
+          <button
+            type="button"
+            className="button button-plain"
+            onClick={() => {
+              setIsPreviewing(true)
+            }}
+          >
+            Xem trước
+          </button>
+        }
+      />
+      {isPreviewing && (
+        <ReceiptSheet
+          receipt={receiptOfDraft(draft, pricing.price)}
+          onClose={() => {
+            setIsPreviewing(false)
+          }}
+        />
+      )}
       {/* Máy tính: hai cột, tóm tắt đơn bên trái, khoản thanh toán bên phải (M06) */}
       <div className="checkout-columns">
         <CheckoutOrderSummary draft={draft} price={pricing.price} />

@@ -6,6 +6,7 @@ import { formatMoney } from '../../../shared/format/money'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type BillDetail } from '../rentalApi'
+import { bareRoomCode } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { useRefreshRental } from '../useRental'
 import { AdjustmentsSheet } from './AdjustmentsSheet'
@@ -147,7 +148,7 @@ function CancelHint({ bill }: { bill: BillDetail }) {
         {bill.isFinal ? 'Đây là hoá đơn cuối lúc trả phòng.' : 'Khách đã trả phòng.'} Muốn huỷ thì
         vào{' '}
         <Link className="room-link" to={rentalPaths.room(property.id, bill.roomId)}>
-          phòng {bill.roomCode}
+          phòng {bareRoomCode(bill.roomCode)}
         </Link>{' '}
         bấm Huỷ trả phòng.
       </p>
@@ -188,8 +189,8 @@ function CancelBillSheet({ bill, onClose }: { bill: BillDetail; onClose: () => v
       onClose={onClose}
     >
       <p>
-        Hoá đơn {bill.code} phòng {bill.roomCode} sẽ bị huỷ, vẫn giữ lại để tra cứu. Chỉ số đã chốt
-        còn nguyên: vào Chốt chỉ số để sửa và tạo lại hoá đơn.
+        Hoá đơn {bill.code} phòng {bareRoomCode(bill.roomCode)} sẽ bị huỷ, vẫn giữ lại để tra cứu.
+        Chỉ số đã chốt còn nguyên: vào Chốt chỉ số để sửa và tạo lại hoá đơn.
       </p>
     </CancelReasonSheet>
   )

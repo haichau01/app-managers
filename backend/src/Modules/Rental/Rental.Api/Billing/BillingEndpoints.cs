@@ -16,6 +16,7 @@ internal static class BillingEndpoints
         property.MapGet("/meter-sheet", GetMeterSheetAsync);
         property.MapGet("/bills", ListBillsAsync);
         property.MapPost("/bills", CreateBillsAsync);
+        property.MapPost("/bills/preview", PreviewBillsAsync);
         property.MapGet("/bills/{billId:long}", GetBillAsync);
         property.MapPut("/bills/{billId:long}/adjustments", SetAdjustmentsAsync);
         property.MapPost("/bills/{billId:long}/cancel", CancelBillAsync);
@@ -36,6 +37,10 @@ internal static class BillingEndpoints
     private static Task<IReadOnlyList<BillReference>> CreateBillsAsync(
         long propertyId, NewBillsInput body, BillService service, CancellationToken cancellationToken) =>
         service.CreateAsync(propertyId, body, cancellationToken);
+
+    private static Task<IReadOnlyList<BillPreview>> PreviewBillsAsync(
+        long propertyId, NewBillsInput body, BillService service, CancellationToken cancellationToken) =>
+        service.PreviewAsync(propertyId, body, cancellationToken);
 
     private static Task<BillDetail> GetBillAsync(long propertyId, long billId, BillService service, CancellationToken cancellationToken) =>
         service.GetAsync(propertyId, billId, cancellationToken);

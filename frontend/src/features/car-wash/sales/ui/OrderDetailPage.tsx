@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../../auth/session'
 import { canManageCarWash } from '../../../auth/userRole'
+import { errorMessageOf } from '../../../../shared/api/errorMessages'
+import { ConfirmPanel } from '../../../../shared/ConfirmPanel'
 import { formatDateTime } from '../../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
@@ -20,8 +22,12 @@ import { CancelOrderSheet, type CancelMode } from './CancelOrderSheet'
 import { lineDiscountLabel, orderDiscountLabel } from './discountLabels'
 import { useOrder, useOrderFundEntries } from './salesQueries'
 import { OpenDraftPrompt } from './OpenDraftPrompt'
+import { receiptOfOrder } from './receipt'
+import { ReceiptSheet } from './ReceiptSheet'
+import { useDuplicateOrder } from './useDuplicateOrder'
 import { useOpenDraft } from './useOpenDraft'
 import './orders.css'
+import './sales.css'
 
 const backToOrders = { to: ordersPath, label: 'Đơn hàng' }
 
@@ -59,6 +65,7 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
   const buttons = (
     <div className="order-detail-actions">
       <DebtCollectionLink order={order} />
+      <CopyActions order={order} />
       <OrderActions order={order} isOwner={isOwner} onCancel={setCancelMode} />
     </div>
   )
@@ -335,6 +342,65 @@ function HistorySection({ order }: { order: OrderDetail }) {
         )}
       </dl>
     </section>
+  )
+}
+
+/** Xem trước hoá đơn để gửi khách, và nhân đôi thành đơn mới; đơn nào cũng làm được, không đổi gì ở đơn này. */
+function CopyActions({ order }: { order: OrderDetail }) {
+  const [isPreviewing, setIsPreviewing] = useState(false)
+  const duplicate = useDuplicateOrder(order)
+  // Nhân đôi cần giá đang bán từ máy chủ
+  const isOnline = useOnlineStatus()
+
+  return (
+    <div className="order-actions">
+      <button
+        type="button"
+        className="button"
+        onClick={() => {
+          setIsPreviewing(true)
+        }}
+      >
+        Xem trước hoá đơn
+      </button>
+      {duplicate.isConfirming ? (
+        <ConfirmPanel
+          label="Nhân đôi đơn"
+          question="Máy đang có đơn khác chưa xong. Nhân đôi thì đơn trên máy sẽ được thay."
+        >
+          <div className="confirm-actions">
+            <button type="button" className="button" onClick={duplicate.cancel}>
+              Ở lại
+            </button>
+            <button type="button" className="button" onClick={duplicate.confirm}>
+              Thay bằng đơn nhân đôi
+            </button>
+          </div>
+        </ConfirmPanel>
+      ) : (
+        <button
+          type="button"
+          className="button"
+          disabled={!isOnline || duplicate.isPending}
+          onClick={duplicate.request}
+        >
+          Nhân đôi đơn
+        </button>
+      )}
+      {duplicate.error && (
+        <p className="form-error" role="alert">
+          {errorMessageOf(duplicate.error)}
+        </p>
+      )}
+      {isPreviewing && (
+        <ReceiptSheet
+          receipt={receiptOfOrder(order)}
+          onClose={() => {
+            setIsPreviewing(false)
+          }}
+        />
+      )}
+    </div>
   )
 }
 

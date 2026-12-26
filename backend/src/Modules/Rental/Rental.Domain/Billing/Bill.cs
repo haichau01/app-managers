@@ -24,9 +24,9 @@ public sealed class Bill
     /// <param name="fees">Phí áp dụng cho hợp đồng và khu còn dùng.</param>
     public static Bill CreateMonthly(
         string code, Property property, Lease lease, MonthlyReading reading, IReadOnlyList<ServiceFee> fees, long createdById, DateTimeOffset now) =>
-        Create(code, property, lease, reading, reading.Period.LastDay, fees, createdById, now);
+        Create(code, property, lease, reading, fees, createdById, now);
 
-    /// <summary>Hoá đơn cuối: tiền phòng tính đến hết ngày trả, phí dịch vụ vẫn cả tháng (17.5 quy tắc 6, 7; ví dụ 3).</summary>
+    /// <summary>Hoá đơn cuối: tiền phòng và phí dịch vụ vẫn cả tháng, điện nước đến ngày trả (17.5 quy tắc 6, 7; ví dụ 3).</summary>
     /// <param name="adjustments">Bồi thường và khoản cộng, trừ khác.</param>
     public static Bill CreateFinal(
         string code,
@@ -38,7 +38,7 @@ public sealed class Bill
         long createdById,
         DateTimeOffset now)
     {
-        var bill = Create(code, property, lease, reading, reading.Current.ReadOn, fees, createdById, now);
+        var bill = Create(code, property, lease, reading, fees, createdById, now);
         bill.SetAdjustments(adjustments, paidAmount: 0, now);
         return bill;
     }
@@ -48,7 +48,6 @@ public sealed class Bill
         Property property,
         Lease lease,
         MonthlyReading reading,
-        DateOnly lastDay,
         IReadOnlyList<ServiceFee> fees,
         long createdById,
         DateTimeOffset now)
@@ -63,7 +62,7 @@ public sealed class Bill
             CreatedById = createdById,
             CreatedAt = now,
         };
-        bill._lines.Add(BillLine.CreateRent(lease, reading.Period, lastDay, now));
+        bill._lines.Add(BillLine.CreateRent(lease, reading.Period, now));
         bill._lines.Add(BillLine.CreateElectricity(reading.ElectricityUsage(), property.ElectricityPrice, now));
         bill._lines.Add(BillLine.CreateWater(
             property, lease, property.WaterPricing == WaterPricing.PerCubicMeter ? reading.WaterUsage() : null, now));

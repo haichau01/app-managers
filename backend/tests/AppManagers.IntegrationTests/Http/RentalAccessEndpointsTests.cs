@@ -1,5 +1,6 @@
 using System.Net;
 using AppManagers.IntegrationTests.Database;
+using AppManagers.Shared.Auth.Domain;
 using static AppManagers.IntegrationTests.Http.RentalTestApp;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -64,6 +65,52 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
         await AssertEveryRouteAnswersAsync(
             manager, ownPropertyId, [.. _app.RoutesUnder(AdministrationPrefix), PropertyLogsRoute], HttpStatusCode.Forbidden, "FORBIDDEN");
         await AssertEveryRouteAnswersAsync(manager, otherPropertyId, [PropertyLogsRoute], HttpStatusCode.Forbidden, "FORBIDDEN");
+    }
+
+    // Mục 2.1: quản trị có mọi quyền ở rửa xe và mọi khu, không cần giao khu
+    [Fact]
+    public async Task AdministratorHasEveryRightInBothModules()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var username = await _app.Auth.CreateUserAsync();
+        await _app.Auth.SetRoleAsync(username, UserRole.Administrator);
+        using var administrator = await _app.SignInAsync(username);
+
+        Assert.True((await administrator.GetJsonAsync("/api/rental/access")).GetProperty("isSuperAdmin").GetBoolean());
+        foreach (var path in new[]
+        {
+            $"/api/rental/properties/{propertyId}/rooms", "/api/rental/admin/managers", "/api/rental/admin/audit-logs",
+            "/api/car-wash/sales/catalog", "/api/car-wash/funds", "/api/users", "/api/audit-logs", "/api/backups/last-downloads",
+        })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await administrator.GetAsync(path)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task RoomIsDeletedOnlyBeforeItsFirstLease()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = $"/api/rental/properties/{propertyId}";
+        var emptyRoomId = await ReadIdAsync(await CreateRoomAsync(superAdmin, propertyId, "101"));
+        var leasedRoomId = await ReadIdAsync(await CreateRoomAsync(superAdmin, propertyId, "102"));
+
+        // Gõ thẳng tên khách: khách và hợp đồng ghi cùng lúc, gửi lại không ghi hai lần
+        var lease = new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(), mainTenantName = " Đỗ Thị Mai ", startDate = "2026-11-01", rent = 2_000_000,
+            depositAmount = 0, occupantCount = 1, vehicleCount = 0, electricityReading = "1250", waterReading = "85",
+        };
+        var leaseId = await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{leasedRoomId}/leases", lease));
+        Assert.Equal(leaseId, await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{leasedRoomId}/leases", lease)));
+        Assert.Equal("Đỗ Thị Mai", Assert.Single((await superAdmin.GetJsonAsync($"{path}/tenants")).EnumerateArray()).GetProperty("fullName").GetString());
+
+        Assert.Equal(HttpStatusCode.NoContent, (await superAdmin.SendAsync(HttpMethod.Delete, $"{path}/rooms/{emptyRoomId}")).StatusCode);
+        var refused = await superAdmin.SendAsync(HttpMethod.Delete, $"{path}/rooms/{leasedRoomId}");
+        Assert.Equal((HttpStatusCode.Conflict, "ROOM_HAS_LEASES"), (refused.StatusCode, await ApiTestClient.ReadErrorCodeAsync(refused)));
+        Assert.Equal(1, (await superAdmin.GetJsonAsync($"{path}/rooms")).GetArrayLength());
     }
 
     // Giao và bỏ giao có tác dụng từ yêu cầu kế tiếp, máy đang bán rửa xe không bị đăng xuất

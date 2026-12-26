@@ -124,7 +124,8 @@ describe('thêm người dùng', () => {
   // Bảng 2.2 (sửa ở 1.33): chủ tiệm chỉ tạo mới thu ngân; cấp cao nhất tạo cả chủ tiệm
   it.each([
     ['OWNER', ['Thu ngân']],
-    ['SUPER_ADMIN', ['Thu ngân', 'Chủ tiệm']],
+    ['SUPER_ADMIN', ['Thu ngân', 'Chủ tiệm', 'Quản trị']],
+    ['ADMINISTRATOR', ['Thu ngân', 'Chủ tiệm', 'Quản trị']],
   ] as const)('%s chọn được vai trò %j', (role, labels) => {
     fakeApi({})
     renderApp(role, '/settings/users/new')

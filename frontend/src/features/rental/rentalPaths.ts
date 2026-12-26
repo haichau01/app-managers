@@ -1,6 +1,9 @@
 /** Đường dẫn phòng trọ. Id khu luôn nằm trên đường dẫn, để tải lại trang vẫn đúng khu (mục 17.2). */
 export const rentalPath = '/rental'
 
+/** Phòng làm mẫu khi nhân đôi. */
+export const sourceRoomParam = 'from'
+
 export const rentalPaths = {
   more: `${rentalPath}/more`,
   admin: `${rentalPath}/admin`,
@@ -18,6 +21,8 @@ export const rentalPaths = {
   report: (propertyId: number, period?: string) =>
     `${propertyRoot(propertyId)}/report${period === undefined ? '' : `?period=${period}`}`,
   rooms: (propertyId: number) => `${propertyRoot(propertyId)}/rooms`,
+  duplicateRoom: (propertyId: number, sourceRoomId: number) =>
+    `${propertyRoot(propertyId)}/rooms/new?${sourceRoomParam}=${String(sourceRoomId)}`,
   /** Chi tiết phòng (PM03); các trang sửa phòng, hợp đồng, khách nằm dưới đường dẫn này. */
   room: (propertyId: number, roomId: number) =>
     `${propertyRoot(propertyId)}/rooms/${String(roomId)}`,

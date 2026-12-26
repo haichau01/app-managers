@@ -137,8 +137,9 @@ public sealed class ShopInitializerTests(MigratedDatabaseFixture database) : ICl
 
     private static async Task AssertCashbookAsync(AppDbContext dbContext)
     {
-        var cashFund = await dbContext.Set<Fund>().SingleAsync(TestContext.Current.CancellationToken);
-        Assert.Equal(FundKind.Cash, cashFund.Kind);
+        var cashFund = await dbContext.Set<Fund>().SingleAsync(fund => fund.Kind == FundKind.Cash, TestContext.Current.CancellationToken);
+        var bankAccount = await dbContext.Set<Fund>().SingleAsync(fund => fund.Kind == FundKind.BankAccount, TestContext.Current.CancellationToken);
+        Assert.True(bankAccount.IsDefault);
         Assert.Equal(0, cashFund.OpeningBalance);
         Assert.Equal(new DateOnly(2026, 12, 5), cashFund.StartDate);
 

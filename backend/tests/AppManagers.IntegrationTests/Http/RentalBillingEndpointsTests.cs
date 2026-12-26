@@ -48,6 +48,25 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(November, Assert.Single(lease.GetProperty("bills").EnumerateArray()).GetProperty("period").GetString());
     }
 
+    // Vào giữa tháng: xem trước đúng bằng hoá đơn thật, đủ tiền phòng một tháng, và không ghi gì
+    [Fact]
+    public async Task PreviewMatchesTheBillAndRecordsNothing()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = PathOf(propertyId);
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var body = new { period = November, readings = new[] { Reading(room.LeaseId, "1370", "91.5") } };
+
+        var response = await superAdmin.SendAsync(HttpMethod.Post, $"{path}/bills/preview", body);
+        response.EnsureSuccessStatusCode();
+        using var preview = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal(2_550_000, Assert.Single(preview.RootElement.EnumerateArray()).GetProperty("totalAmount").GetInt64());
+        Assert.Equal(0, (await superAdmin.GetJsonAsync($"{path}/bills?period={November}")).GetArrayLength());
+        Assert.Equal(JsonValueKind.Null, (await SheetRowAsync(superAdmin, path, November, "101")).GetProperty("current").ValueKind);
+    }
+
     [Fact]
     public async Task OneWrongRoomRecordsNothing()
     {

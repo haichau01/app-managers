@@ -41,6 +41,19 @@ export const fundEntryKindLabels: Readonly<Record<FundEntryKind, string>> = {
   RENT_OUT: 'Trả lại tiền phòng',
 }
 
+// Nhiều người đặt mã phòng là "Phòng 4": không ghi thành "Phòng Phòng 4"
+const roomWordPattern = /^phòng\s+/i
+
+/** "Phòng 101", kể cả khi mã đã có sẵn chữ Phòng. */
+export function roomName(code: string): string {
+  return `Phòng ${bareRoomCode(code)}`
+}
+
+/** Mã bỏ chữ Phòng ở đầu, để ghép vào câu như "Thu tiền phòng 4". */
+export function bareRoomCode(code: string): string {
+  return code.normalize('NFC').replace(roomWordPattern, '')
+}
+
 /** Số tiền có dấu: + thu, − chi (PM12). */
 export function signedAmount(direction: FundDirection, amount: number): string {
   return `${direction === 'IN' ? '+' : '−'}${formatMoney(amount)}`

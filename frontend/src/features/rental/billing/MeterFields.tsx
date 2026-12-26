@@ -3,6 +3,7 @@ import { selectAllOnFocus } from '../../../shared/form/selectAllOnFocus'
 import { formatDecimal } from '../../../shared/format/money'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import type { MeterSheet, MeterSheetRow } from '../rentalApi'
+import { bareRoomCode } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import {
   previousReadingOf,
@@ -71,7 +72,7 @@ function MeterInput({
       autoComplete="off"
       maxLength={12}
       placeholder={isReadOnly ? undefined : placeholder}
-      aria-label={`${label} ${meterNames[meter]} phòng ${row.roomCode}`}
+      aria-label={`${label} ${meterNames[meter]} phòng ${bareRoomCode(row.roomCode)}`}
       aria-invalid={problems[meter] !== null}
       aria-describedby={problems[meter] === null ? undefined : problemIdOf(row, meter)}
       readOnly={isReadOnly}
@@ -117,7 +118,7 @@ export function MeterProblem({ meter, ...props }: MeterRowProps & { meter: Meter
         <button
           type="button"
           className="button button-plain"
-          aria-label={`Thay đồng hồ ${meterNames[meter]} phòng ${row.roomCode}`}
+          aria-label={`Thay đồng hồ ${meterNames[meter]} phòng ${bareRoomCode(row.roomCode)}`}
           onClick={() => {
             onChange(meter, { ...values[meter], isReplaced: true, newMeterStart: '0' })
           }}

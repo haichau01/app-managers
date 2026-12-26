@@ -135,3 +135,6 @@ public sealed record BillLineView(
 
 /// <summary>Hoá đơn chưa huỷ của một hợp đồng, hiện ở chi tiết phòng (PM03).</summary>
 public sealed record LeaseBillView(long Id, string Code, string Period, long TotalAmount, long DebtAmount);
+
+/// <summary>Hoá đơn tính thử của một phòng, chưa ghi (PM08).</summary>
+public sealed record BillPreview(long LeaseId, string RoomCode, IReadOnlyList<BillLineView> Lines, long TotalAmount);

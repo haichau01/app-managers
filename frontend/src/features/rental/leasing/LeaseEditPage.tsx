@@ -16,6 +16,7 @@ import {
   type RoomDetail,
   type ServiceFee,
 } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { errorOutsideFields, hasErrors, serverFieldErrors } from '../rentalForm'
 import { SubmitArea } from '../RentalFormParts'
 import { rentalPaths } from '../rentalPaths'
@@ -50,8 +51,8 @@ export function LeaseEditPage() {
     <>
       <PropertyPageHeader
         title="Sửa hợp đồng"
-        note={room && `Phòng ${room.code} · ${property.name}`}
-        back={{ to: '../..', label: room ? `Phòng ${room.code}` : 'Phòng' }}
+        note={room && `${roomName(room.code)} · ${property.name}`}
+        back={{ to: '../..', label: room ? roomName(room.code) : 'Phòng' }}
       />
       <ScreenStateView
         state={combineScreenStates(
@@ -155,6 +156,8 @@ function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {
         isWaterMetered={isWaterMetered}
         maxOccupants={room.maxOccupants}
         isBilled={isBilled}
+        isEditing
+        hasEndDate={lease.endDate !== null}
       />
       <SubmitArea
         label="Lưu hợp đồng"

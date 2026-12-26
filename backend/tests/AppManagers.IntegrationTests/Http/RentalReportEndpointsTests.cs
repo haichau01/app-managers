@@ -83,7 +83,8 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
         using var superAdmin = await _app.SignInSuperAdminAsync();
         var property = await CreateBilledPropertyAsync(superAdmin);
         (await property.CollectAsync(NovemberRevenue)).EnsureSuccessStatusCode();
-        const long FinalBillTotal = 64_516 + 35_000;
+        // Đủ một tháng 2.000.000 + 10 × 3.500 − bớt 1.000.000
+        const long FinalBillTotal = 2_000_000 + 35_000 - 1_000_000;
 
         (await property.PostAsync($"/leases/{property.LeaseId}/move-out", new
         {
@@ -91,7 +92,7 @@ public sealed class RentalReportEndpointsTests(MigratedDatabaseFixture database)
             moveOutDate = "2026-12-01",
             electricity = new { reading = "1380" },
             water = new { reading = "91.5" },
-            adjustments = Array.Empty<object>(),
+            adjustments = new[] { new { kind = "DEDUCTION", description = "Bớt", amount = 1_000_000 } },
             refundAmount = 1_500_000 - FinalBillTotal,
             remainingDebt = 0,
             refundFundId = property.CashFundId,

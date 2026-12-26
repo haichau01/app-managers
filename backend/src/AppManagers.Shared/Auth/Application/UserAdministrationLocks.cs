@@ -31,6 +31,12 @@ internal static class UserAdministrationLocks
             throw UserErrors.UserNotFound();
         }
 
+        // Tự sửa họ tên của mình thì được
+        if (user.Id != actorUserId && !UserAdministrationScope.CanAdminister(actor.Role, user.Role))
+        {
+            throw UserErrors.SuperAdminOnly();
+        }
+
         return (user, actor.Role, lockedUsers.Count(candidate => candidate.IsActiveOwner));
     }
 }

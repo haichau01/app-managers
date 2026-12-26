@@ -11,7 +11,7 @@ public static class AuthorizationPolicies
     /// <summary>Phần riêng của chủ tiệm; cấp cao nhất có mọi quyền của chủ tiệm (bảng 2.2).</summary>
     public const string Owner = "Owner";
 
-    /// <summary>Chỉ cấp cao nhất: tải, nạp bản sao lưu, xem nhật ký (mục 2.1, 2.2, 4.11).</summary>
+    /// <summary>Cấp cao nhất và quản trị: tải, nạp bản sao lưu, xem nhật ký (mục 2.1, 2.2, 4.11).</summary>
     public const string SuperAdmin = "SuperAdmin";
 
     /// <summary>
@@ -28,4 +28,7 @@ public static class AuthorizationPolicies
 
     /// <summary>Giá trị claim vai trò của cấp cao nhất.</summary>
     public const string SuperAdminRole = nameof(UserRole.SuperAdmin);
+
+    /// <summary>Giá trị claim vai trò của quản trị.</summary>
+    public const string AdministratorRole = nameof(UserRole.Administrator);
 }

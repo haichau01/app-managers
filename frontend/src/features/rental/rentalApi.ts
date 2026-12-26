@@ -192,7 +192,9 @@ export interface LeaseInput {
 
 export interface NewLease extends LeaseInput {
   readonly idempotencyKey: string
-  readonly mainTenantId: number
+  /** Khách đã có; null thì máy chủ tạo khách mới theo `mainTenantName`. */
+  readonly mainTenantId: number | null
+  readonly mainTenantName: string | null
   /** Số cọc nhận lúc này, có thể ít hơn `depositAmount`. */
   readonly depositReceived: number
   /** null khi chưa nhận cọc. */
@@ -282,6 +284,14 @@ export interface LeaseReadingInput {
   readonly electricity: MeterNumbers
   /** null khi khu không tính nước theo khối. */
   readonly water: MeterNumbers | null
+}
+
+/** Hoá đơn máy chủ tính thử, chưa ghi gì. */
+export interface BillPreview {
+  readonly leaseId: number
+  readonly roomCode: string
+  readonly lines: readonly BillLine[]
+  readonly totalAmount: number
 }
 
 export interface BillListItem {
@@ -565,8 +575,15 @@ export const rentalApi = {
     return httpClient.get<RoomDetail>(path, signal)
   },
 
-  async createRoom(propertyId: number, room: RoomInput): Promise<void> {
-    await httpClient.post<Created>(`${propertyPath(propertyId)}/rooms`, room)
+  /** @returns Id của phòng mới. */
+  async createRoom(propertyId: number, room: RoomInput): Promise<number> {
+    const created = await httpClient.post<Created>(`${propertyPath(propertyId)}/rooms`, room)
+    return created.id
+  },
+
+  /** Chỉ xoá được phòng chưa từng cho thuê. */
+  async deleteRoom(propertyId: number, roomId: number): Promise<void> {
+    await httpClient.delete<undefined>(`${propertyPath(propertyId)}/rooms/${String(roomId)}`)
   },
 
   async updateRoom(propertyId: number, roomId: number, room: RoomInput): Promise<void> {
@@ -695,6 +712,14 @@ export const rentalApi = {
     readings: readonly LeaseReadingInput[],
   ): Promise<readonly { readonly id: number; readonly code: string }[]> {
     return httpClient.post(`${propertyPath(propertyId)}/bills`, { period, readings })
+  },
+
+  previewBills(
+    propertyId: number,
+    period: string,
+    readings: readonly LeaseReadingInput[],
+  ): Promise<readonly BillPreview[]> {
+    return httpClient.post(`${propertyPath(propertyId)}/bills/preview`, { period, readings })
   },
 
   listBills(

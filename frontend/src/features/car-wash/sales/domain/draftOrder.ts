@@ -172,6 +172,38 @@ export function draftFromOrder(userId: number, order: OrderDetail): DraftOrder {
   }
 }
 
+/**
+ * Nhân đôi đơn: đơn mới hoàn toàn, chép khách, hàng, số lượng và giảm giá, không chép khoản thanh toán. Đơn giá lấy theo giá đang
+ * bán (6.1 quy tắc 11), trừ hàng nhập giá khi bán; hàng đã ngừng bán thì bỏ.
+ */
+export function duplicateOrder(
+  userId: number,
+  clientOrderId: string,
+  order: OrderDetail,
+  products: readonly SalesProduct[],
+): DraftOrder {
+  const copied = draftFromOrder(userId, order)
+  const lines = copied.lines.flatMap((line): DraftOrderLine[] => {
+    const product = products.find((candidate) => candidate.id === line.productId)
+    if (product === undefined) {
+      return []
+    }
+    const unitPrice = product.requiresPriceAtSale ? line.unitPrice : product.salePrice
+    // Giá đã đổi thì mức giảm cũ có thể vượt giá mới: dùng giảm giá mặc định đang áp dụng
+    const isSamePrice = unitPrice === line.unitPrice
+    return [
+      {
+        ...newLineOf(product, line.key),
+        quantity: line.quantity,
+        unitPrice,
+        note: line.note,
+        ...(isSamePrice && { discount: line.discount }),
+      },
+    ]
+  })
+  return { ...copied, clientOrderId, saved: null, lines }
+}
+
 /** Tiền xem trước theo 6.1; máy chủ tính lại khi lưu và thanh toán. */
 export function priceDraft(draft: DraftOrder): OrderPricingResult {
   return priceOrder(

@@ -7,7 +7,7 @@ using static AppManagers.IntegrationTests.Http.RentalTestApp;
 namespace AppManagers.IntegrationTests.Http;
 
 /// <summary>
-/// Trả phòng, trả cọc, huỷ trả phòng (PF10, PF11, PNT05) với PostgreSQL thật. Phòng 2.000.000đ, cọc 2.500.000đ, điện 3.500đ, nước
+/// Trả phòng, trả cọc, huỷ trả phòng (PF10, PF11, PNT05) với PostgreSQL thật. Phòng 2.000.000đ, cọc 4.000.000đ, điện 3.500đ, nước
 /// 20.000đ; vào 01/11/2026, trả 10/12/2026.
 /// </summary>
 public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
@@ -15,8 +15,8 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
     private const string MoveOutDate = "2026-12-10";
     private const long NovemberTotal = 2_420_000;
 
-    // 2.000.000 × 10 ÷ 31 + 20 × 3.500 + 1 × 20.000 + bồi thường 200.000
-    private const long FinalBillTotal = 645_161 + 70_000 + 20_000 + 200_000;
+    // Đủ một tháng 2.000.000 + 20 × 3.500 + 1 × 20.000 + bồi thường 200.000
+    private const long FinalBillTotal = 2_000_000 + 70_000 + 20_000 + 200_000;
 
     // Cả tháng 12 với cùng chỉ số: 2.000.000 + 20 × 3.500 + 1 × 20.000
     private const long DecemberTotal = 2_090_000;
@@ -33,14 +33,14 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         {
             idempotencyKey = NewKey(), amount = NovemberTotal - 400_000, fundId = stay.CashFundId,
         })).EnsureSuccessStatusCode();
-        const long Refund = 2_500_000 - 400_000 - FinalBillTotal;
+        const long Refund = 4_000_000 - 400_000 - FinalBillTotal;
 
         var previewResponse = await stay.PostAsync($"/leases/{stay.LeaseId}/move-out/preview", MoveOutBody());
         previewResponse.EnsureSuccessStatusCode();
         using var preview = JsonDocument.Parse(await previewResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(FinalBillTotal, Read(preview.RootElement, "billTotal"));
         Assert.Equal(400_000, Read(preview.RootElement, "previousDebt"));
-        Assert.Equal(2_500_000, Read(preview.RootElement, "depositHeld"));
+        Assert.Equal(4_000_000, Read(preview.RootElement, "depositHeld"));
         Assert.Equal(400_000 + FinalBillTotal, Read(preview.RootElement, "depositDeducted"));
         Assert.Equal(Refund, Read(preview.RootElement, "refundAmount"));
         Assert.NotEqual(JsonValueKind.Null, (await stay.GetRoomAsync()).GetProperty("currentLease").ValueKind);
@@ -57,7 +57,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(0, Read(await stay.GetAsync($"/bills/{november}"), "debtAmount"));
 
         // Trừ cọc không có phiếu quỹ: quỹ chỉ có nhận cọc, thu tháng 11 và trả cọc
-        Assert.Equal(2_500_000 + NovemberTotal - 400_000 - Refund, await stay.CashBalanceAsync());
+        Assert.Equal(4_000_000 + NovemberTotal - 400_000 - Refund, await stay.CashBalanceAsync());
         var entries = (await stay.GetAsync("/fund-entries")).GetProperty("items").EnumerateArray().ToList();
         Assert.Equal(3, entries.Count);
         var refundEntry = Assert.Single(entries, entry => entry.GetProperty("kind").GetString() == "DEPOSIT_OUT");
@@ -85,14 +85,14 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         using var superAdmin = await _app.SignInSuperAdminAsync();
         var stay = await StartStayAsync(superAdmin);
         await CreateNovemberBillAsync(stay);
-        const long RemainingDebt = 2_420_000 + FinalBillTotal - 2_500_000;
+        const long RemainingDebt = 2_420_000 + FinalBillTotal - 4_000_000;
 
         // Giá vừa đổi ở máy khác thì số nợ đang thấy không còn đúng
         await AssertErrorAsync(
             await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: RemainingDebt - 1)), HttpStatusCode.Conflict, "MOVE_OUT_AMOUNT_CHANGED");
         var finalBillId = await ReadIdAsync(await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: RemainingDebt)));
 
-        Assert.Equal(2_500_000, await stay.CashBalanceAsync());
+        Assert.Equal(4_000_000, await stay.CashBalanceAsync());
 
         // 17.5 quy tắc 12: Tổng quan như danh sách phòng, chỉ tính khách đang thuê
         Assert.Equal(0, (await stay.GetAsync("/overview")).GetProperty("indebtedRooms").GetArrayLength());
@@ -136,7 +136,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
     {
         using var superAdmin = await _app.SignInSuperAdminAsync();
         var stay = await StartStayAsync(superAdmin);
-        const long Refund = 2_500_000 - FinalBillTotal;
+        const long Refund = 4_000_000 - FinalBillTotal;
         await CreateNovemberBillAsync(stay);
         await PayAsync(stay, NovemberTotal);
         var firstBody = MoveOutBody(Refund, stay.CashFundId);
@@ -151,7 +151,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var room = await stay.GetRoomAsync();
         Assert.Equal("OCCUPIED", room.GetProperty("status").GetString());
         Assert.Equal(0, room.GetProperty("pastLeases").GetArrayLength());
-        Assert.Equal(2_500_000, Read(room.GetProperty("currentLease"), "depositHeld"));
+        Assert.Equal(4_000_000, Read(room.GetProperty("currentLease"), "depositHeld"));
         Assert.Equal(0, Read(room.GetProperty("currentLease"), "debtAmount"));
         var cancelledBill = await stay.GetAsync($"/bills/{firstBillId}");
         Assert.Equal(("CANCELLED", 0), (cancelledBill.GetProperty("status").GetString(), Read(cancelledBill, "depositDeducted")));
@@ -172,31 +172,33 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         await PayAsync(stay, NovemberTotal);
         var december = await CreateDecemberBillAsync(stay);
         await PayAsync(stay, DecemberTotal);
-        const long RentRefund = DecemberTotal - FinalBillTotal;
-        const long Refund = 2_500_000 + RentRefund;
+        const long Discount = 500_000;
+        const long ReducedTotal = DecemberTotal - Discount;
+        const long RentRefund = DecemberTotal - ReducedTotal;
+        const long Refund = 4_000_000 + RentRefund;
 
-        var previewResponse = await stay.PostAsync($"/leases/{stay.LeaseId}/move-out/preview", MoveOutBody());
+        var previewResponse = await stay.PostAsync($"/leases/{stay.LeaseId}/move-out/preview", MoveOutBody(discount: Discount));
         previewResponse.EnsureSuccessStatusCode();
         using var preview = JsonDocument.Parse(await previewResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(
-            (FinalBillTotal, DecemberTotal, 0, 0),
+            (ReducedTotal, DecemberTotal, 0, 0),
             (Read(preview.RootElement, "billTotal"), Read(preview.RootElement, "billPaid"), Read(preview.RootElement, "previousDebt"), Read(preview.RootElement, "depositDeducted")));
         Assert.Equal((RentRefund, Refund), (Read(preview.RootElement, "rentRefund"), Read(preview.RootElement, "refundAmount")));
         Assert.Equal("ACTIVE", (await stay.GetAsync($"/bills/{december}")).GetProperty("status").GetString());
 
-        var body = MoveOutBody(Refund, stay.CashFundId);
+        var body = MoveOutBody(Refund, stay.CashFundId, discount: Discount);
         var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => stay.MoveOutAsync(body)));
         var finalBillId = Assert.Single((await Task.WhenAll(responses.Select(ReadIdAsync))).Distinct());
 
         var finalBill = await stay.GetAsync($"/bills/{finalBillId}");
-        Assert.Equal((FinalBillTotal, FinalBillTotal, 0), (Read(finalBill, "totalAmount"), Read(finalBill, "paidAmount"), Read(finalBill, "debtAmount")));
+        Assert.Equal((ReducedTotal, ReducedTotal, 0), (Read(finalBill, "totalAmount"), Read(finalBill, "paidAmount"), Read(finalBill, "debtAmount")));
         Assert.Equal("CANCELLED", (await stay.GetAsync($"/bills/{december}")).GetProperty("status").GetString());
-        Assert.Equal(NovemberTotal + FinalBillTotal, await stay.CashBalanceAsync());
+        Assert.Equal(NovemberTotal + ReducedTotal, await stay.CashBalanceAsync());
         var refundEntry = Assert.Single((await stay.GetAsync("/fund-entries?kind=RENT_OUT")).GetProperty("items").EnumerateArray());
         Assert.Equal((RentRefund, "Trả lại tiền phòng 101"), (Read(refundEntry, "amount"), refundEntry.GetProperty("description").GetString()));
         var report = await stay.GetAsync("/report?period=2026-12");
-        Assert.Equal((NovemberTotal + FinalBillTotal, 0), (Read(report, "receivedAmount"), Read(report, "expenseAmount")));
-        Assert.Equal((FinalBillTotal, 0), (Read(report.GetProperty("revenue"), "total"), Read(report, "debtAmount")));
+        Assert.Equal((NovemberTotal + ReducedTotal, 0), (Read(report, "receivedAmount"), Read(report, "expenseAmount")));
+        Assert.Equal((ReducedTotal, 0), (Read(report.GetProperty("revenue"), "total"), Read(report, "debtAmount")));
 
         // Quy tắc 21, 22: phiếu trả lại tiền phòng chỉ huỷ cùng lần trả phòng; hoá đơn tháng trở lại như trước
         await AssertErrorAsync(
@@ -210,8 +212,8 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
             (restored.GetProperty("status").GetString(), Read(restored, "paidAmount"), Read(restored, "debtAmount")));
         Assert.Equal(JsonValueKind.Null, restored.GetProperty("cancelReason").ValueKind);
         Assert.Equal("CANCELLED", (await stay.GetAsync($"/bills/{finalBillId}")).GetProperty("status").GetString());
-        Assert.Equal(2_500_000 + NovemberTotal + DecemberTotal, await stay.CashBalanceAsync());
-        (await stay.MoveOutAsync(MoveOutBody(Refund, stay.CashFundId))).EnsureSuccessStatusCode();
+        Assert.Equal(4_000_000 + NovemberTotal + DecemberTotal, await stay.CashBalanceAsync());
+        (await stay.MoveOutAsync(MoveOutBody(Refund, stay.CashFundId, discount: Discount))).EnsureSuccessStatusCode();
     }
 
     // Phần đã thu của hoá đơn tháng tính vào hoá đơn cuối, phần thiếu trừ cọc
@@ -230,7 +232,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
             await PayAsync(stay, paid);
         }
 
-        var refund = 2_500_000 - (FinalBillTotal - paid);
+        var refund = 4_000_000 - (FinalBillTotal - paid);
         var finalBillId = await ReadIdAsync(await stay.MoveOutAsync(MoveOutBody(refund, stay.CashFundId)));
 
         var finalBill = await stay.GetAsync($"/bills/{finalBillId}");
@@ -256,7 +258,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         await AssertErrorAsync(await stay.CancelLeaseAsync(), HttpStatusCode.Conflict, "LEASE_HAS_BILLS");
         (await stay.PostAsync($"/bills/{november}/cancel", new { reason = "Hợp đồng nhầm" })).EnsureSuccessStatusCode();
         await AssertErrorAsync(await stay.CancelLeaseAsync(" "), HttpStatusCode.BadRequest, "INVALID_NAME");
-        Assert.Equal(2_500_000, await stay.CashBalanceAsync());
+        Assert.Equal(4_000_000, await stay.CashBalanceAsync());
         (await stay.CancelLeaseAsync()).EnsureSuccessStatusCode();
 
         Assert.Equal(0, await stay.CashBalanceAsync());
@@ -301,7 +303,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         await PayAsync(stay, NovemberTotal);
         var accountId = await ReadIdAsync(await stay.PostAsync(
             "/funds", new { name = "Vietcombank", bankName = "Vietcombank", accountNumber = "0123456789", openingBalance = 0 }));
-        const long Refund = 2_500_000 - FinalBillTotal;
+        const long Refund = 4_000_000 - FinalBillTotal;
         var key = NewKey();
         await ReadIdAsync(await stay.MoveOutAsync(Body(stay.CashFundId, "Hỏng khoá cửa")));
 
@@ -331,7 +333,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         await CreateNovemberBillAsync(stay);
 
         var responses = await Task.WhenAll(
-            stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: 2_420_000 + FinalBillTotal - 2_500_000)),
+            stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: 2_420_000 + FinalBillTotal - 4_000_000)),
             stay.PostAsync($"/leases/{stay.LeaseId}/rent-receipts", new { idempotencyKey = NewKey(), amount = 2_420_000, fundId = stay.CashFundId }));
 
         Assert.Single(responses, response => response.IsSuccessStatusCode);
@@ -357,7 +359,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var stay = await StartStayAsync(superAdmin);
         await CreateNovemberBillAsync(stay);
         await PayAsync(stay, NovemberTotal);
-        const long Refund = 2_500_000 - FinalBillTotal;
+        const long Refund = 4_000_000 - FinalBillTotal;
 
         await AssertErrorAsync(
             await stay.MoveOutAsync(MoveOutBody(Refund + 1, stay.CashFundId)), HttpStatusCode.Conflict, "MOVE_OUT_AMOUNT_CHANGED");
@@ -377,7 +379,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
 
         Assert.Equal("OCCUPIED", (await stay.GetRoomAsync()).GetProperty("status").GetString());
         Assert.Equal(0, (await stay.GetAsync("/bills?period=2026-12")).GetArrayLength());
-        Assert.Equal(2_500_000 + 2_420_000, await stay.CashBalanceAsync());
+        Assert.Equal(4_000_000 + 2_420_000, await stay.CashBalanceAsync());
     }
 
     // 17.5 quy tắc 17a: chỉ hoá đơn của tháng sau ngày trả mới chặn
@@ -412,7 +414,7 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
 
         await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Delete, deletePath), HttpStatusCode.Conflict, "TENANT_IN_ROOM");
         await CreateNovemberBillAsync(stay);
-        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: 2_420_000 + FinalBillTotal - 2_500_000))).EnsureSuccessStatusCode();
+        (await stay.MoveOutAsync(MoveOutBody(refundAmount: 0, remainingDebt: 2_420_000 + FinalBillTotal - 4_000_000))).EnsureSuccessStatusCode();
 
         Assert.Equal(HttpStatusCode.Forbidden, (await manager.SendAsync(HttpMethod.Delete, deletePath)).StatusCode);
         (await superAdmin.GetAsync(photoPath)).EnsureSuccessStatusCode();
@@ -427,7 +429,12 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
     private static string NewKey() => Guid.NewGuid().ToString();
 
     private static object MoveOutBody(
-        long? refundAmount = null, long? refundFundId = null, long remainingDebt = 0, string date = MoveOutDate, string electricity = "1370") => new
+        long? refundAmount = null,
+        long? refundFundId = null,
+        long remainingDebt = 0,
+        string date = MoveOutDate,
+        string electricity = "1370",
+        long? discount = null) => new
     {
         idempotencyKey = NewKey(),
         refundAmount,
@@ -436,10 +443,15 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         moveOutDate = date,
         electricity = new { reading = electricity },
         water = new { reading = "92" },
-        adjustments = new[] { new { kind = "ADDITION", description = "Hỏng khoá cửa", amount = 200_000 } },
+        adjustments = new[]
+        {
+            discount is { } amount
+                ? new { kind = "DEDUCTION", description = "Bớt vì dọn sớm", amount }
+                : new { kind = "ADDITION", description = "Hỏng khoá cửa", amount = 200_000L },
+        },
     };
 
-    private static async Task<Stay> StartStayAsync(ApiTestClient client, long deposit = 2_500_000)
+    private static async Task<Stay> StartStayAsync(ApiTestClient client, long deposit = 4_000_000)
     {
         var propertyId = await CreatePropertyAsync(client);
         var path = $"/api/rental/properties/{propertyId}";

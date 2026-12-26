@@ -16,6 +16,7 @@ import { occurredAtErrorOf, occurredAtToApi } from '../occurredAt'
 import { OccurredAtField } from '../OccurredAtField'
 import { receiptMutationKey, useIsSavingReceipt, useReceiptKey } from '../../../shared/receiptKey'
 import { rentalApi, type Fund } from '../rentalApi'
+import { bareRoomCode } from '../rentalLabels'
 import { SubmitArea } from '../RentalFormParts'
 import { useFunds, useRefreshRental } from '../useRental'
 import './billing.css'
@@ -47,7 +48,7 @@ export function CollectRentSheet(props: CollectRentSheetProps) {
   }
 
   return (
-    <Sheet title={`Thu tiền phòng ${props.roomCode}`} onClose={close}>
+    <Sheet title={`Thu tiền phòng ${bareRoomCode(props.roomCode)}`} onClose={close}>
       <ScreenStateView
         state={queryScreenState(query)}
         emptyMessage=""

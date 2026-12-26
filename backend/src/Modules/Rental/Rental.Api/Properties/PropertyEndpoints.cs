@@ -24,6 +24,7 @@ internal static class PropertyEndpoints
         property.MapPost("/rooms", CreateRoomAsync);
         property.MapGet("/rooms/{roomId:long}", GetRoomAsync);
         property.MapPut("/rooms/{roomId:long}", UpdateRoomAsync);
+        property.MapDelete("/rooms/{roomId:long}", DeleteRoomAsync);
 
         property.MapGet("/service-fees", ListServiceFeesAsync);
         property.MapPost("/service-fees", CreateServiceFeeAsync);
@@ -61,6 +62,12 @@ internal static class PropertyEndpoints
         long propertyId, long roomId, RoomInput body, RoomService service, CancellationToken cancellationToken)
     {
         await service.UpdateAsync(propertyId, roomId, body, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> DeleteRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(propertyId, roomId, cancellationToken);
         return Results.NoContent();
     }
 

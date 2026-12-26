@@ -9,7 +9,7 @@ import {
   sentBody,
 } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
-import { defaultEndDate, isExpiringSoon } from './leaseDates'
+import { isExpiringSoon } from './leaseDates'
 import { maskIdNumber, maskPhone, occupancyOf } from './tenantLabels'
 
 vi.mock('./shrinkPhoto', () => ({
@@ -136,43 +136,42 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
+describe('cho thuê và nhận cọc (PM07, PF09, PF10)', () => {
   it('chọn khách, điền chỉ số rồi gửi đúng hợp đồng, về lại phòng', async () => {
     const fetchMock = fakeApi({
       ...leaseFormApi,
       [`POST ${api}/rooms/14/leases`]: () => jsonResponse(201, { id: 9 }),
     })
     const router = renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
-    fireEvent.click(await screen.findByRole('link', { name: 'Tạo hợp đồng' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Cho thuê' }))
 
-    fireEvent.click(await screen.findByRole('button', { name: /Khách chính/ }))
-    const picker = screen.getByRole('dialog', { name: 'Chọn khách chính' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Chọn khách cũ' }))
+    const picker = screen.getByRole('dialog', { name: 'Chọn khách cũ' })
     expect(within(picker).queryByText('Nguyễn Thị Hằng')).not.toBeInTheDocument()
     fireEvent.click(within(picker).getByRole('button', { name: /Võ Minh Khôi/ }))
-    expect(screen.getByRole('button', { name: /Khách chính/ })).toHaveTextContent('Đủ CCCD')
+    expect(screen.getByLabelText(/Tên khách/)).toHaveValue('Võ Minh Khôi')
 
-    expect(screen.getByLabelText(/Hết hạn/)).toHaveValue('2027-12-09')
-    // Ví dụ 2, mục 17.6
-    expect(screen.getAllByText(/10\/12–31\/12 = 22 ngày/)[0]).toBeInTheDocument()
-    expect(screen.getAllByText('1.774.194đ')[0]).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Hết hạn/)).not.toBeInTheDocument()
+    expect(screen.getByText(/luôn tính đủ 1 tháng/)).toBeInTheDocument()
     type(/Số người/, '2')
     type(/Số xe/, '1')
     type(/Điện lúc vào/, '2.000')
     type(/Nước lúc vào/, '50,5')
     fireEvent.click(screen.getByRole('checkbox', { name: 'Giữ xe' }))
     fireEvent.click(screen.getByRole('button', { name: 'Chuyển khoản' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Tạo hợp đồng, nhận cọc 2.500.000đ' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cho thuê, nhận cọc 2.500.000đ' }))
 
-    expect(await screen.findByText('Đã tạo hợp đồng phòng 104.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã cho thuê phòng 104.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(`${page}/rooms/14`)
     expect(sentBody(fetchMock, 'POST', `${api}/rooms/14/leases`)).toEqual({
       idempotencyKey: expect.any(String) as string,
       mainTenantId: 5,
+      mainTenantName: null,
       depositReceived: 2500000,
       depositFundId: 32,
       depositOccurredAt: null,
       startDate: '2026-12-10',
-      endDate: '2027-12-09',
+      endDate: null,
       rent: 2500000,
       depositAmount: 2500000,
       occupantCount: 2,
@@ -189,23 +188,25 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
       [`POST ${api}/rooms/14/leases`]: () => jsonResponse(201, { id: 9 }),
     })
     renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/new`)
-    fireEvent.click(await screen.findByRole('button', { name: /Khách chính/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Võ Minh Khôi/ }))
+    await screen.findByLabelText(/Tên khách/)
+    type(/Tên khách/, 'Đỗ Thị Mai')
     type(/Điện lúc vào/, '2.000')
     type(/Nước lúc vào/, '50,5')
 
     type(/Nhận cọc lúc này/, '2500001')
-    fireEvent.click(screen.getByRole('button', { name: /^Tạo hợp đồng/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cho thuê/ }))
     expect(screen.getByText('Không quá tiền cọc 2.500.000đ')).toBeInTheDocument()
 
     type(/Nhận cọc lúc này/, '0')
     expect(screen.queryByRole('button', { name: 'Chuyển khoản' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tạo hợp đồng' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cho thuê' })).toBeInTheDocument()
 
     type(/Nhận cọc lúc này/, '1000000')
-    fireEvent.click(screen.getByRole('button', { name: 'Tạo hợp đồng, nhận cọc 1.000.000đ' }))
-    expect(await screen.findByText('Đã tạo hợp đồng phòng 104.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cho thuê, nhận cọc 1.000.000đ' }))
+    expect(await screen.findByText('Đã cho thuê phòng 104.')).toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', `${api}/rooms/14/leases`)).toMatchObject({
+      mainTenantId: null,
+      mainTenantName: 'Đỗ Thị Mai',
       depositAmount: 2500000,
       depositReceived: 1000000,
     })
@@ -217,9 +218,9 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
     await screen.findByLabelText(/Điện lúc vào/)
 
     type(/Nước lúc vào/, '50.5')
-    fireEvent.click(screen.getByRole('button', { name: /^Tạo hợp đồng/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Cho thuê/ }))
 
-    expect(screen.getByText('Chọn khách chính')).toBeInTheDocument()
+    expect(screen.getByText('Nhập tên khách')).toBeInTheDocument()
     expect(screen.getByText('Nhập số điện lúc vào')).toBeInTheDocument()
     expect(screen.getByText(/Tối đa 1 số lẻ sau dấu phẩy/)).toBeInTheDocument()
     expect(sentBody(fetchMock, 'POST', `${api}/rooms/14/leases`)).toBeUndefined()
@@ -233,7 +234,7 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
     expect(screen.queryByLabelText(/Nước lúc vào/)).not.toBeInTheDocument()
     type(/Tiền cọc/, '0')
     expect(screen.queryByRole('button', { name: 'Tiền mặt' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tạo hợp đồng' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cho thuê' })).toBeInTheDocument()
   })
 
   it('đang điền mà rời trang thì hỏi lại, ở lại thì còn đủ các ô', async () => {
@@ -248,57 +249,141 @@ describe('tạo hợp đồng và nhận cọc (PM07, PF09, PF10)', () => {
     expect(router.state.location.pathname).toBe(`${page}/rooms/14/lease/new`)
   })
 
-  it('đang gõ khách mới mà bấm Back của máy thì hỏi lại trước khi về form hợp đồng', async () => {
-    fakeApi(leaseFormApi)
-    const router = renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/new`)
-    fireEvent.click(await screen.findByRole('button', { name: /Khách chính/ }))
-    fireEvent.click(screen.getByRole('button', { name: '+ Thêm khách mới' }))
-    await screen.findByLabelText(/Họ tên/)
-    type(/Họ tên/, 'Võ Minh Khôi')
-    await act(() => router.navigate(-1))
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Ở lại' }))
-    expect(screen.getByLabelText(/Họ tên/)).toHaveValue('Võ Minh Khôi')
-  })
-
-  it('thêm khách mới giữa chừng không mất các ô đã gõ, khách mới được chọn luôn', async () => {
-    const tenants = vi.fn(() => jsonResponse(200, [hang]))
+  it('chọn khách cũ rồi sửa tên thì thành khách mới', async () => {
     const fetchMock = fakeApi({
       ...leaseFormApi,
-      [`GET ${api}/tenants`]: tenants,
-      [`POST ${api}/tenants`]: () => {
-        tenants.mockImplementation(() => jsonResponse(200, [khoi, hang]))
-        return jsonResponse(201, { id: 5 })
-      },
-      [`PUT ${api}/tenants/5/documents/FRONT`]: noContentResponse,
+      [`POST ${api}/rooms/14/leases`]: () => jsonResponse(201, { id: 9 }),
     })
     renderApp('PROPERTY_MANAGER', `${page}/rooms/14/lease/new`)
-    await screen.findByLabelText(/Điện lúc vào/)
+    fireEvent.click(await screen.findByRole('button', { name: 'Chọn khách cũ' }))
+    fireEvent.click(screen.getByRole('button', { name: /Võ Minh Khôi/ }))
+    type(/Tên khách/, 'Võ Minh Khoa')
     type(/Điện lúc vào/, '2.000')
-    fireEvent.click(screen.getByRole('button', { name: /Khách chính/ }))
-    fireEvent.click(screen.getByRole('button', { name: '+ Thêm khách mới' }))
+    type(/Nước lúc vào/, '50,5')
+    fireEvent.click(screen.getByRole('button', { name: /^Cho thuê/ }))
 
-    await screen.findByLabelText(/Họ tên/)
-    type(/Họ tên/, 'Võ Minh Khôi')
-    type('Số CCCD', '079096001234')
-    fireEvent.change(screen.getByLabelText('Chọn ảnh mặt trước'), {
-      target: { files: [new File(['ảnh'], 'truoc.jpg', { type: 'image/jpeg' })] },
+    expect(await screen.findByText('Đã cho thuê phòng 104.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', `${api}/rooms/14/leases`)).toMatchObject({
+      mainTenantId: null,
+      mainTenantName: 'Võ Minh Khoa',
     })
-    expect(await screen.findByText('Đã chọn, bấm Lưu để gửi')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu khách thuê' }))
+  })
+})
 
-    expect(await screen.findByRole('button', { name: /Khách chính.*Võ Minh Khôi/ })).toBeVisible()
-    expect(screen.getByLabelText(/Điện lúc vào/)).toHaveValue('2.000')
-    expect(sentBody(fetchMock, 'POST', `${api}/tenants`)).toEqual({
-      fullName: 'Võ Minh Khôi',
-      phone: null,
-      birthDate: null,
-      idNumber: '079096001234',
-      coOccupantOfLeaseId: null,
+describe('thêm phòng đang có người ở, nhân đôi, xoá phòng', () => {
+  const flatWater = { ...settings, waterPricing: 'PER_ROOM', waterPrice: 100000 }
+
+  it('ghi phòng, tên khách và tiền cọc trong một form', async () => {
+    const fetchMock = fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}`]: ok(flatWater),
+      [`GET ${api}/rooms`]: ok([]),
+      [`POST ${api}/rooms`]: () => jsonResponse(201, { id: 20 }),
+      [`POST ${api}/rooms/20/leases`]: () => jsonResponse(201, { id: 9 }),
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/new`)
+    await screen.findByLabelText(/Mã phòng/)
+    expect(screen.queryByLabelText(/Tiền cọc/)).not.toBeInTheDocument()
+    type(/Mã phòng/, 'Phòng 7')
+    type(/Giá thuê/, '1.500.000')
+    fireEvent.click(screen.getByRole('button', { name: 'Đang thuê' }))
+
+    expect(await screen.findByLabelText(/Tiền cọc/)).toHaveValue('1.500.000')
+    expect(screen.queryByLabelText(/Số nước/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
+    expect(screen.getByText('Nhập tên khách')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', `${api}/rooms`)).toBeUndefined()
+
+    type(/Tên khách/, 'Chị Lan')
+    type(/Tiền cọc/, '1.000.000')
+    type(/Số điện hiện tại/, '100')
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
+
+    expect(await screen.findByText('Đã thêm phòng.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', `${api}/rooms`)).toMatchObject({
+      code: 'Phòng 7',
+      rent: 1500000,
+      isUnderRepair: false,
+    })
+    expect(sentBody(fetchMock, 'POST', `${api}/rooms/20/leases`)).toEqual({
       idempotencyKey: expect.any(String) as string,
+      mainTenantId: null,
+      mainTenantName: 'Chị Lan',
+      depositReceived: 1000000,
+      depositFundId: 31,
+      depositOccurredAt: null,
+      startDate: '2026-12-10',
+      endDate: null,
+      rent: 1500000,
+      depositAmount: 1000000,
+      occupantCount: 1,
+      vehicleCount: 0,
+      serviceFeeIds: [21, 22],
+      electricityReading: '100',
+      waterReading: null,
     })
-    const photoCall = fetchMock.mock.calls.find(([, init]) => init?.body instanceof Blob)
-    expect(photoCall?.[0]).toBe(`${api}/tenants/5/documents/FRONT`)
+  })
+
+  it('phòng đã thêm mà chưa ghi được khách: bấm lại không thêm phòng thứ hai', async () => {
+    const leases = vi.fn(() => problemResponse(400, 'INVALID_DEPOSIT'))
+    const createRoom = vi.fn(() => jsonResponse(201, { id: 20 }))
+    fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}`]: ok(flatWater),
+      [`GET ${api}/rooms`]: ok([]),
+      [`POST ${api}/rooms`]: createRoom,
+      [`PUT ${api}/rooms/20`]: noContentResponse,
+      [`POST ${api}/rooms/20/leases`]: leases,
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/new`)
+    await screen.findByLabelText(/Mã phòng/)
+    type(/Mã phòng/, '107')
+    type(/Giá thuê/, '1.500.000')
+    fireEvent.click(screen.getByRole('button', { name: 'Đang thuê' }))
+    await screen.findByLabelText(/Tên khách/)
+    type(/Tên khách/, 'Chị Lan')
+    type(/Số điện hiện tại/, '100')
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
+    expect(await screen.findByText(/Phòng đã thêm, nhưng chưa ghi được khách/)).toBeInTheDocument()
+
+    leases.mockImplementation(() => jsonResponse(201, { id: 9 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phòng' }))
+
+    expect(await screen.findByText('Đã thêm phòng.')).toBeInTheDocument()
+    expect(createRoom).toHaveBeenCalledTimes(1)
+  })
+
+  it('nhân đôi phòng điền sẵn giá và gợi ý mã kế tiếp', async () => {
+    fakeApi({ ...leaseFormApi, [`GET ${api}/rooms/14`]: ok(leasedRoom) })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
+    fireEvent.click(await screen.findByRole('link', { name: 'Nhân đôi phòng' }))
+
+    expect(await screen.findByLabelText(/Mã phòng/)).toHaveValue('105')
+    expect(screen.getByLabelText(/Giá thuê/)).toHaveValue('2.500.000')
+    expect(screen.queryByLabelText(/Tên khách/)).not.toBeInTheDocument()
+  })
+
+  it('chỉ phòng chưa từng cho thuê mới xoá được, có hỏi lại', async () => {
+    const remove = vi.fn(noContentResponse)
+    fakeApi({
+      ...leaseFormApi,
+      [`GET ${api}/rooms`]: ok([]),
+      [`DELETE ${api}/rooms/14`]: remove,
+    })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá phòng' }))
+    expect(remove).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá phòng' }))
+
+    expect(await screen.findByText('Đã xoá Phòng 104.')).toBeInTheDocument()
+    expect(remove).toHaveBeenCalledTimes(1)
+  })
+
+  it('phòng đang thuê không có nút xoá', async () => {
+    fakeApi({ ...leaseFormApi, [`GET ${api}/rooms/14`]: ok(leasedRoom) })
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
+    await screen.findByRole('link', { name: 'Nhân đôi phòng' })
+    expect(screen.queryByRole('button', { name: 'Xoá phòng' })).not.toBeInTheDocument()
   })
 })
 
@@ -311,7 +396,7 @@ describe('chi tiết phòng (PM03)', () => {
     expect(screen.getByRole('heading', { name: 'Chỉ số gần nhất · 01/06' })).toBeInTheDocument()
     expect(screen.getByText('31/05/2027')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Nhận cọc/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Tạo hợp đồng' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cho thuê' })).not.toBeInTheDocument()
   })
 
   it('đang nợ thì nút chính là thu tổng nợ, vẫn nhận cọc còn thiếu được', async () => {
@@ -485,7 +570,7 @@ describe('xoá hợp đồng tạo nhầm (17.5 quy tắc 23a)', () => {
     expect(await screen.findByText('Đã xoá hợp đồng. Phòng 104 đang trống.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(`${page}/rooms/14`)
     expect(sentBody(fetchMock, 'POST', cancelPath)).toEqual({ reason: 'Chọn nhầm phòng' })
-    expect(await screen.findByRole('link', { name: 'Tạo hợp đồng' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Cho thuê' })).toBeInTheDocument()
   })
 
   it('đã có hoá đơn thì không có nút xoá, nhắc huỷ hoá đơn trước', async () => {
@@ -650,12 +735,6 @@ describe('danh sách phòng có khách (PM02)', () => {
 })
 
 describe('cách hiện ngày, số của khách thuê', () => {
-  it('hợp đồng một năm, kể cả bắt đầu ngày 29/02 và đầu tháng', () => {
-    expect(defaultEndDate('2026-12-10')).toBe('2027-12-09')
-    expect(defaultEndDate('2027-01-01')).toBe('2027-12-31')
-    expect(defaultEndDate('2028-02-29')).toBe('2029-02-28')
-  })
-
   it('sắp hết hạn là còn trong 30 ngày (mục 17.3)', () => {
     const today = vietnamDateOf(new Date('2026-12-10T03:00:00Z'))
     expect(isExpiringSoon('2027-01-09', today)).toBe(true)

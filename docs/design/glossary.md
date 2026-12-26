@@ -155,7 +155,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 |---|---|---|---|
 | Tôi vào được khu nào | `GetView` | `GET /access` | Mọi người đã đăng nhập; trống khi không được giao khu |
 | Xem, sửa cài đặt khu (PM04) | `GetAsync`, `UpdateAsync` | `GET`, `PUT /properties/{propertyId}` | Không sửa được mã ngắn |
-| Phòng (PM02, PM05) | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync` | `/properties/{propertyId}/rooms`, `/rooms/{roomId}` | |
+| Phòng (PM02, PM05) | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` | `/properties/{propertyId}/rooms`, `/rooms/{roomId}` | Chỉ xoá được phòng chưa từng cho thuê |
 | Phí dịch vụ (PM04) | như trên | `/properties/{propertyId}/service-fees`, `/service-fees/{serviceFeeId}` | Ngừng dùng bằng `isActive` |
 | Quỹ của khu: số dư, thêm tài khoản, số dư ban đầu (PM12, PM16) | `ListAsync`, `CreateBankAccountAsync`, `UpdateAsync` | `/properties/{propertyId}/funds`, `/funds/{fundId}` | Quỹ tiền mặt chỉ sửa được số dư ban đầu, ngày bắt đầu |
 | Phiếu thu, chi, chuyển quỹ của khu; huỷ phiếu (PM12) | `ListAsync`, `GetAsync`, `CreateAsync`, `CancelAsync` | `/properties/{propertyId}/fund-entries`, `/fund-entries/{fundEntryId}`, `/cancel` | `toFundId` của khu khác: chỉ cấp cao nhất |
@@ -166,6 +166,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Xoá hợp đồng tạo nhầm (PM03) | `CancelAsync` | `POST /leases/{leaseId}/cancel` | Bắt buộc lý do; huỷ luôn phiếu nhận cọc |
 | Trả phòng: xem trước quyết toán, trả phòng, huỷ trả phòng (PM11) | `PreviewAsync`, `MoveOutAsync`, `CancelAsync` | `POST /leases/{leaseId}/move-out/preview`, `/move-out`, `/move-out/cancel` | Mã chống trùng `idempotencyKey`; gửi lại số tiền trả khách đã thấy ở bản xem trước |
 | Bảng chốt chỉ số của một kỳ (PM08) | `GetMeterSheetAsync` | `GET /properties/{propertyId}/meter-sheet?period=2026-12` | Kỳ (tháng) là `period`, trong code là `BillingPeriod` |
+| Xem trước hoá đơn từ chỉ số đang gõ (PM08) | `PreviewAsync` | `POST /properties/{propertyId}/bills/preview` | Không ghi gì |
 | Lưu chỉ số và tạo hoá đơn (PM08) | `CreateAsync` | `POST /properties/{propertyId}/bills` | Một hoá đơn chưa huỷ mỗi hợp đồng mỗi kỳ, nên gửi lại không ghi hai lần |
 | Hoá đơn theo kỳ, chi tiết, khoản cộng trừ, huỷ (PM09, PM10) | `ListAsync`, `GetAsync`, `SetAdjustmentsAsync`, `CancelAsync` | `GET /properties/{propertyId}/bills?period=`, `/bills/{billId}`, `PUT /adjustments`, `POST /cancel` | |
 | Xoá ảnh CCCD của khách đã trả phòng | `DeleteDocumentsAsync` | `DELETE /admin/properties/{propertyId}/tenants/{tenantId}/documents` | Chỉ cấp cao nhất |
@@ -349,6 +350,7 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Phòng không có trong khu | `ROOM_NOT_FOUND` | `NotFound` |
 | Mã phòng trùng trong khu, không phân biệt hoa thường | `ROOM_CODE_TAKEN` | `Conflict` |
 | Đổi trạng thái phòng đang thuê | `ROOM_OCCUPIED` | `Conflict` |
+| Xoá phòng đã từng cho thuê | `ROOM_HAS_LEASES` | `Conflict` |
 | Mã phòng trống hoặc quá dài; giá thuê, số người tối đa sai | `INVALID_ROOM_CODE`, `INVALID_RENT`, `INVALID_MAX_OCCUPANTS` | `Invalid` |
 | Phí dịch vụ không có trong khu | `SERVICE_FEE_NOT_FOUND` | `NotFound` |
 | Chọn giá trị không có trong danh sách (cách tính nước, phí) | `INVALID_CHOICE` | `Invalid` |
@@ -442,7 +444,7 @@ Nhật ký phòng trọ (`rental.audit_logs.action`) dùng lại `CREATE_USER`, 
 |---|---|
 | Thêm khu, sửa cài đặt khu | `CREATE_PROPERTY`, `UPDATE_PROPERTY` |
 | Bật, tắt bảo trì khu | `START_MAINTENANCE`, `END_MAINTENANCE` |
-| Thêm, sửa phòng | `CREATE_ROOM`, `UPDATE_ROOM` |
+| Thêm, sửa, xoá phòng | `CREATE_ROOM`, `UPDATE_ROOM`, `DELETE_ROOM` |
 | Thêm, sửa quỹ; tạo, huỷ phiếu quỹ: dùng tên như rửa xe. Chuyển giữa hai khu ghi ở nhật ký của cả hai, không ghi tên khu kia | `CREATE_FUND`, `UPDATE_FUND`, `CREATE_FUND_ENTRY`, `CANCEL_FUND_ENTRY` |
 | Thêm, sửa phí dịch vụ | `CREATE_SERVICE_FEE`, `UPDATE_SERVICE_FEE` |
 | Thêm, sửa khách thuê (không ghi số CCCD); lưu, xoá ảnh CCCD; bỏ tên người ở cùng | `CREATE_TENANT`, `UPDATE_TENANT`, `SAVE_TENANT_DOCUMENT`, `DELETE_TENANT_DOCUMENTS`, `REMOVE_OCCUPANT` |
@@ -459,7 +461,7 @@ Dùng chung cho cơ sở dữ liệu và JSON.
 | Tài liệu | Trong code |
 |---|---|
 | CHU_TIEM, THU_NGAN | `OWNER`, `CASHIER` |
-| Cấp cao nhất, Quản lý khu (vai trò, mục 2.1, 17.2) | `SUPER_ADMIN`, `PROPERTY_MANAGER` |
+| Cấp cao nhất, Quản trị, Quản lý khu (vai trò, mục 2.1, 17.2) | `SUPER_ADMIN`, `ADMINISTRATOR`, `PROPERTY_MANAGER` |
 | HOAT_DONG, KHOA | `ACTIVE`, `LOCKED` |
 | DANG_BAN, NGUNG_BAN | `ON_SALE`, `DISCONTINUED` |
 | LUU_TAM, HOAN_TAT, DA_HUY (đơn) | `DRAFT`, `COMPLETED`, `CANCELLED` |

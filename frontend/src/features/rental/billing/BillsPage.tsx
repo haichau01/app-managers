@@ -11,6 +11,7 @@ import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPrevious
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type BillListItem } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { RentalSearch } from '../RentalSearch'
 import { StatusTag } from '../StatusTag'
@@ -354,7 +355,7 @@ function BillPanel({ billId }: { billId: number }) {
             <div className="bill-panel-header">
               <div>
                 <h2>
-                  {bill.code} · Phòng {bill.roomCode}
+                  {bill.code} · {roomName(bill.roomCode)}
                 </h2>
                 <p className="note">{bill.mainTenantName}</p>
               </div>

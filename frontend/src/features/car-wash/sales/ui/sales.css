@@ -1268,3 +1268,20 @@ button.sales-product-details {
   align-items: flex-start;
   text-align: left;
 }
+
+/* --- Xem trước hoá đơn --- */
+.receipt p {
+  margin: 0;
+}
+
+.receipt-title {
+  font-weight: 700;
+}
+
+.receipt-note {
+  display: block;
+}
+
+.receipt .cart-totals {
+  margin: 0.75rem 0 1rem;
+}

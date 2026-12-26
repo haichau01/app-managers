@@ -23,7 +23,7 @@ Phần này chỉ nói về phòng trọ. Quy tắc chung của app (tiền, là
 | R-Q3 | Quỹ phòng trọ và quỹ rửa xe **không liên quan nhau**: không chuyển tiền giữa hai bên, không ghi tiền bên này vào sổ bên kia | `[YC]` |
 | R-Q4 | Không làm khi mất mạng. Mất mạng thì app báo, không ghi | `[YC]` |
 | R-Q5 | Lưu số CCCD **và ảnh CCCD** của khách thuê (mục 17.8) | `[YC]` |
-| R-Q6 | Cách tính nước, tiền phòng lẻ ngày, kỳ hoá đơn, doanh thu, trừ cọc: theo mục 17.5, chỉnh được sau | `[ĐX]` |
+| R-Q6 | Cách tính nước, tiền phòng, kỳ hoá đơn, doanh thu, trừ cọc: theo mục 17.5, chỉnh được sau | `[ĐX]` |
 
 **Không làm ở bản này:** giá điện bậc thang, mã QR thanh toán, khách thuê tự đăng nhập, nhắn tin tự động, hợp đồng điện tử, khai tạm trú trực tuyến, làm khi mất mạng, màn tổng hợp chung rửa xe và phòng trọ, bật tắt từng quyền nhỏ.
 
@@ -31,14 +31,14 @@ Phần này chỉ nói về phòng trọ. Quy tắc chung của app (tiền, là
 
 Vai trò chung của app ở mục 2.1. Phần phòng trọ:
 
-Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ ở khu được giao.
+Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ ở khu được giao. Mục 17 viết "cấp cao nhất" thì hiểu là cả vai trò **Quản trị** (mục 2.1). `[YC]` Quản lý khu xem, thêm, sửa, xoá, nhân đôi, xem trước được mọi thứ trong khu của mình.
 
-| Việc | Cấp cao nhất | Quản lý khu | Chủ tiệm, thu ngân rửa xe chưa được giao khu |
+| Việc | Cấp cao nhất, Quản trị | Quản lý khu | Chủ tiệm, thu ngân rửa xe chưa được giao khu |
 |---|:---:|:---:|:---:|
 | Vào phòng trọ | Mọi khu | Chỉ **khu được giao** | Không |
 | Thêm, sửa khu; giá điện, nước, phí dịch vụ của khu | Có | Sửa khu của mình; không tạo khu mới | Không |
 | Đặt mã ngắn của khu | Chỉ lúc tạo khu; **không đổi được** sau đó | Không | Không |
-| Phòng, khách thuê, hợp đồng, cọc, trả phòng | Có | Có | Không |
+| Phòng (thêm, sửa, xoá, nhân đôi), khách thuê, hợp đồng, cọc, trả phòng | Có | Có | Không |
 | Xem số và ảnh CCCD | Có | Có | Không |
 | Chốt chỉ số, tạo, sửa, huỷ hoá đơn | Có | Có | Không |
 | Thu tiền, phiếu thu, chi, chuyển quỹ trong khu, huỷ phiếu | Có | Có | Không |
@@ -63,12 +63,12 @@ Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ 
 
 ```mermaid
 flowchart LR
-    A["Chọn phòng trống"] --> B["Thêm khách thuê, CCCD, người ở cùng"]
-    B --> C["Tạo hợp đồng: ngày vào, giá thuê, tiền cọc, phí dịch vụ, số xe"]
-    C --> D["Chốt chỉ số điện nước lúc vào"]
-    D --> E["Nhận tiền cọc vào quỹ của khu"]
-    E --> F["Phòng: Đang thuê"]
+    A["Thêm phòng, chọn Đang thuê; hoặc mở phòng trống, bấm Cho thuê"] --> B["Gõ tên khách, giá thuê, tiền cọc, ngày vào, số điện lúc vào"]
+    B --> C["Cọc vào quỹ của khu"]
+    C --> D["Phòng: Đang thuê"]
 ```
+
+`[YC]` Làm trên **một màn**: không phải tạo khách thuê hay hợp đồng ở bước riêng. App tự tạo hồ sơ khách và hợp đồng phía sau, trong cùng một giao dịch. CCCD, điện thoại, người ở cùng không bắt buộc, thêm sau ở chi tiết phòng.
 
 **Hằng tháng**, mỗi khu chọn một ngày làm hoá đơn (mặc định ngày cuối tháng):
 
@@ -80,7 +80,7 @@ flowchart LR
 **Trả phòng:**
 
 1. Chọn ngày trả, chốt chỉ số cuối.
-2. App làm hoá đơn cuối: tiền phòng lẻ ngày, điện nước đến số cuối, phí dịch vụ, khoản bồi thường nếu có.
+2. App làm hoá đơn cuối: tiền phòng đủ tháng, điện nước đến số cuối, phí dịch vụ, khoản bồi thường nếu có.
 3. Trừ cọc vào số còn nợ (hoá đơn cuối và nợ cũ của hợp đồng). Thừa thì trả khách bằng phiếu chi; thiếu thì khách còn nợ.
 4. Hợp đồng kết thúc, phòng về Trống.
 
@@ -105,7 +105,7 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF09 | Hợp đồng: phòng, khách chính, người ở cùng, ngày vào, ngày hết hạn, giá thuê, tiền cọc, phí dịch vụ áp dụng, số xe | `[ĐX]` | P1 | Giá thuê hợp đồng khác giá niêm yết thì hoá đơn lấy giá hợp đồng |
 | PF10 | Tiền cọc: nhận, trừ vào nợ, trả lại | `[ĐX]` | P1 | PNT05 |
 | PF11 | Trả phòng: chốt số cuối, hoá đơn cuối, trừ cọc | `[ĐX]` | P1 | PNT05 |
-| PF12 | Tiền phòng lẻ ngày khi vào hoặc ra giữa kỳ | `[ĐX]` | P1 | PNT02 |
+| PF12 | Vào hoặc ra giữa kỳ: tiền phòng vẫn đủ một tháng | `[YC]` | P1 | PNT02 |
 | PF13 | Phí dịch vụ của khu: theo phòng, theo người hoặc theo xe (wifi, rác, giữ xe...) | `[ĐX]` | P1 | PNT01 |
 | PF14 | Nước: theo khối, theo người hoặc khoán theo phòng; mỗi khu chọn một cách | `[ĐX]` | P1 | PNT06 |
 | PF15 | Chốt chỉ số và tạo hoá đơn cả khu một lần | `[ĐX]` | P2 | 10 phòng chốt và tạo hoá đơn xong trong 5 phút trên điện thoại |
@@ -117,13 +117,14 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF21 | Tài khoản và phân quyền: tạo tài khoản, giao khu, khoá, chế độ bảo trì khu (mục 17.2, 2.2) | `[YC]` | P1 | PNT09 |
 | PF22 | Sổ quỹ của khu: số dư ban đầu, phiếu thu, chi, chuyển quỹ giữa quỹ **cùng khu** hoặc **giữa các khu**, huỷ phiếu kèm lý do | `[YC]` | P1 | PNT07 |
 | PF23 | Xuất báo cáo khu ra Excel | `[ĐX]` | P2 | File khớp số trên màn hình |
+| PF24 | Xoá phòng tạo nhầm; nhân đôi phòng; xem trước hoá đơn trước khi tạo | `[YC]` | P2 | Phòng đã từng cho thuê không xoá được; bản xem trước đúng bằng hoá đơn tạo ra |
 
 **Nghiệm thu:**
 
 | Mã | Tiêu chí |
 |---|---|
 | PNT01 | Ví dụ 1 (mục 17.6) ra đúng mọi con số |
-| PNT02 | Ví dụ 2 vào giữa tháng ra đúng tiền phòng lẻ ngày |
+| PNT02 | Ví dụ 2 vào giữa tháng ra đủ một tháng tiền phòng |
 | PNT03 | Số mới nhỏ hơn số cũ thì báo lỗi; ví dụ thay đồng hồ ra đúng 75 kWh |
 | PNT04 | Ví dụ 4 thu một phần ra đúng còn nợ, doanh thu theo tháng, tiền thu theo ngày |
 | PNT05 | Ví dụ 3 trả phòng ra đúng hoá đơn cuối và tiền trả lại khách; tiền cọc không tính doanh thu |
@@ -147,7 +148,7 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 **Tiền phòng:**
 
 5. Ở cả kỳ: tiền phòng = giá thuê theo hợp đồng.
-6. Vào hoặc ra giữa kỳ: tiền phòng = làm tròn(giá thuê × số ngày ở ÷ số ngày của tháng). Ngày vào và ngày ra **đều tính**.
+6. `[YC]` Vào hoặc ra giữa kỳ: **vẫn đủ một tháng**, không chia ngày. Muốn bớt cho khách thì dùng khoản trừ trên hoá đơn. Hoá đơn lập theo cách chia ngày trước đây giữ nguyên số đã ghi.
 7. Phí dịch vụ (kể cả phí theo người) tính **cả tháng**, không chia ngày. Cần chỉnh cho một phòng thì dùng khoản cộng, khoản trừ trên hoá đơn.
 
 **Điện, nước:**
@@ -221,39 +222,39 @@ Khu A: giá điện 3.500đ/kWh; nước theo khối 15.000đ/m³; wifi 50.000đ
 
 | Khoản | Cách tính | Tiền |
 |---|---|---:|
-| Tiền phòng | 10/12 đến 31/12 = 22 ngày; 2.500.000 × 22 ÷ 31 = 1.774.193,55 | 1.774.194 |
+| Tiền phòng | Đủ tháng, không chia ngày | 2.500.000 |
 | Điện | 80 kWh × 3.500 | 280.000 |
 | Nước | 4,0 m³ × 15.000 | 60.000 |
 | Dịch vụ | Cả tháng | 170.000 |
-| **Tổng** | | **2.284.194** |
+| **Tổng** | | **3.010.000** |
 
-**Ví dụ 3: trả phòng ngày 15/12**. Phòng, giá và phí như ví dụ 1, nhưng là tình huống khác: hợp đồng từ tháng trước, đã nhận cọc 2.500.000đ, không nợ cũ; lần chốt trước (cuối tháng 11) là điện 1.370, nước 91,5. Số cuối: điện 1.420, nước 93,5. Làm hỏng khoá cửa, bồi thường 200.000đ.
+**Ví dụ 3: trả phòng ngày 15/12**. Phòng, giá và phí như ví dụ 1, nhưng là tình huống khác: hợp đồng từ tháng trước, đã nhận cọc 4.000.000đ, không nợ cũ; lần chốt trước (cuối tháng 11) là điện 1.370, nước 91,5. Số cuối: điện 1.420, nước 93,5. Làm hỏng khoá cửa, bồi thường 200.000đ.
 
 | Khoản | Cách tính | Tiền |
 |---|---|---:|
-| Tiền phòng | 01/12 đến 15/12 = 15 ngày; 2.500.000 × 15 ÷ 31 = 1.209.677,42 | 1.209.677 |
+| Tiền phòng | Đủ tháng, không chia ngày | 2.500.000 |
 | Điện | 50 kWh × 3.500 | 175.000 |
 | Nước | 2,0 m³ × 15.000 | 30.000 |
 | Dịch vụ | Cả tháng | 170.000 |
 | Khoản cộng: bồi thường khoá | | 200.000 |
-| **Tổng hoá đơn cuối** | | **1.784.677** |
-| Trừ cọc | Không có phiếu quỹ | −1.784.677 |
-| **Trả lại khách** | 2.500.000 − 1.784.677; phiếu chi Trả cọc | **715.323** |
+| **Tổng hoá đơn cuối** | | **3.075.000** |
+| Trừ cọc | Không có phiếu quỹ | −3.075.000 |
+| **Trả lại khách** | 4.000.000 − 3.075.000; phiếu chi Trả cọc | **925.000** |
 
-Doanh thu tháng 12 của phòng: 1.784.677. Quỹ tiền mặt: +2.500.000 lúc nhận cọc, −715.323 lúc trả. Cọc đang giữ sau khi trả phòng: 0.
+Doanh thu tháng 12 của phòng: 3.075.000. Quỹ tiền mặt: +4.000.000 lúc nhận cọc, −925.000 lúc trả. Cọc đang giữ sau khi trả phòng: 0.
 
 **Ví dụ 3a: như ví dụ 3, nhưng tháng 12 đã có hoá đơn 3.187.500 và khách đã trả đủ**
 
 | Khoản | Cách tính | Tiền |
 |---|---|---:|
-| Hoá đơn cuối, thay hoá đơn tháng 12 | Như ví dụ 3 | 1.784.677 |
+| Hoá đơn cuối, thay hoá đơn tháng 12 | Như ví dụ 3 | 3.075.000 |
 | Đã thu của hoá đơn tháng 12 | | −3.187.500 |
 | Trừ cọc | Không còn nợ | 0 |
-| Phiếu chi Trả lại tiền phòng | 3.187.500 − 1.784.677 | 1.402.823 |
-| Phiếu chi Trả cọc | | 2.500.000 |
-| **Trả lại khách** | | **3.902.823** |
+| Phiếu chi Trả lại tiền phòng | 3.187.500 − 3.075.000 | 112.500 |
+| Phiếu chi Trả cọc | | 4.000.000 |
+| **Trả lại khách** | | **4.112.500** |
 
-Doanh thu tháng 12 của phòng: 1.784.677. Tiền đã thu: 3.187.500 − 1.402.823 = 1.784.677.
+Doanh thu tháng 12 của phòng: 3.075.000. Tiền đã thu: 3.187.500 − 112.500 = 3.075.000.
 
 **Ví dụ 4: thu một phần**
 
@@ -284,12 +285,12 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM02 | Danh sách phòng: mã, trạng thái, khách, còn nợ; lọc Trống / Đang thuê / Còn nợ | Cả hai |
 | PM03 | Chi tiết phòng: hợp đồng hiện tại, khách, chỉ số gần nhất, hoá đơn, lịch sử thuê | Cả hai |
 | PM04 | Cài đặt khu: giá điện, cách tính và giá nước, phí dịch vụ, ngày làm hoá đơn, quỹ. **Là một phần của PM16**, không phải trang riêng | Cả hai |
-| PM05 | Thêm, sửa phòng | Cả hai |
+| PM05 | Thêm, sửa phòng. Thêm phòng chọn **Đang thuê** thì ghi luôn tên khách, tiền cọc, ngày vào, số điện. Nhân đôi, xoá ở PM03 | Cả hai |
 | PM06 | Khách thuê: thông tin, CCCD, chụp ảnh hai mặt | Cả hai |
-| PM07 | Tạo hợp đồng và nhận cọc, đủ hoặc một phần | Cả hai |
-| PM08 | Chốt chỉ số cả khu: danh sách phòng, mỗi dòng ô điện và ô nước, nhảy ô tiếp theo bằng phím Tiếp | Cả hai |
+| PM07 | Cho thuê phòng: gõ thẳng tên khách (hoặc chọn khách cũ), giá thuê, tiền cọc, ngày vào, số điện; việc ít dùng gấp lại. Không hỏi ngày hết hạn; nước khoán hay theo người thì không hỏi số nước | Cả hai |
+| PM08 | Chốt chỉ số cả khu: danh sách phòng, mỗi dòng ô điện và ô nước (nước khoán hay theo người thì chỉ hiện giá), nhảy ô tiếp theo bằng phím Tiếp; **Xem trước** hoá đơn trước khi tạo | Cả hai |
 | PM09 | Hoá đơn tháng: tạo cho cả khu, danh sách theo kỳ, lọc Còn nợ | Cả hai |
-| PM10 | Chi tiết hoá đơn: các khoản, đã thu, còn nợ; Thu tiền, Chia sẻ, Huỷ | Cả hai |
+| PM10 | Chi tiết hoá đơn: các khoản, đã thu, còn nợ; Thu tiền, Xem trước ảnh, Chia sẻ, Huỷ | Cả hai |
 | PM11 | Trả phòng: ngày trả, số cuối, bồi thường, trừ cọc, tiền trả lại | Cả hai |
 | PM12 | Sổ quỹ khu: số dư từng quỹ, giao dịch, phiếu thu, chi, chuyển quỹ | Cả hai |
 | PM13 | Báo cáo khu: doanh thu theo khoản (phòng, điện, nước, dịch vụ, khác), đã thu, còn nợ, chi phí, lợi nhuận, cọc đang giữ; theo tháng. Cấp cao nhất có thêm tổng các khu | Cả hai; tổng chỉ cấp cao nhất |
@@ -297,7 +298,7 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM14 | **Quản trị phòng trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu | Cấp cao nhất |
 | PM15 | Nhật ký khu: việc đã làm trong khu, mới nhất trước. **Là một phần của PM16** | Cấp cao nhất |
 
-Menu của quản lý khu: Tổng quan, Phòng, Hoá đơn, Sổ quỹ, Thêm (Chốt chỉ số, Báo cáo, Quản trị khu PM16, Tài khoản). Nút chuyển giữa **Rửa xe** và **Phòng trọ** hiện với cấp cao nhất và chủ tiệm được giao khu. Trên máy tính, hai phần dùng cùng một kiểu nút ở góc trái menu ngang: biểu tượng, tên phần đang mở và ▾; bấm mở ra phần kia.
+Menu của quản lý khu: Tổng quan, Phòng, Hoá đơn, Sổ quỹ, Thêm (Chốt chỉ số, Báo cáo, Quản trị khu PM16, Tài khoản). Nút chuyển giữa **Rửa xe** và **Phòng trọ** hiện với cấp cao nhất, Quản trị và chủ tiệm được giao khu. Trên điện thoại là dải nút **Quản trị, Rửa xe, Nhà trọ** ở đầu các trang chính (mục 3.2). Trên máy tính, hai phần dùng cùng một kiểu nút ở góc trái menu ngang: biểu tượng, tên phần đang mở và ▾; bấm mở ra phần kia.
 
 ### 17.8 Dữ liệu cá nhân và ảnh CCCD
 

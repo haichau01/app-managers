@@ -1,12 +1,12 @@
 # Hướng dẫn cấp cao nhất
 
-Cấp cao nhất làm được mọi việc của [chủ tiệm](owner.md) và [quản lý nhà trọ](rental-manager.md). Cả hệ thống chỉ có **một** tài khoản này. Trang này ghi những việc chỉ cấp cao nhất làm được.
+Cấp cao nhất làm được mọi việc của [chủ tiệm](owner.md) và [quản lý nhà trọ](rental-manager.md). Cả hệ thống chỉ có **một** tài khoản này. Người khác cũng cần toàn quyền thì tạo cho họ tài khoản vai trò **Quản trị**, làm được mọi việc trong trang này.
 
 Không ai trong app đặt lại được mật khẩu cho bạn. Cất mật khẩu cẩn thận; quên thì phải nhờ người quản trị máy chủ.
 
 ## Tài khoản của tiệm
 
-**Rửa xe → Cài đặt → Người dùng:** tạo chủ tiệm và thu ngân, đổi vai trò, đặt lại mật khẩu cho chủ tiệm, khoá tài khoản.
+**Rửa xe → Cài đặt → Người dùng:** tạo người quản trị, chủ tiệm (quản lý rửa xe) và thu ngân, đổi vai trò, đặt lại mật khẩu cho chủ tiệm, khoá tài khoản.
 
 ## Nhà trọ và người quản lý
 

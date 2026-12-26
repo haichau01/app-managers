@@ -80,6 +80,16 @@ export function productFormFrom(product: ProductSummary): ProductFormValues {
   }
 }
 
+/** Nhân đôi: mọi ô như hàng hoá gốc, tên thêm chữ để phân biệt. */
+export function duplicateProductForm(product: ProductSummary): ProductFormValues {
+  const suffix = ' (bản sao)'
+  return {
+    ...productFormFrom(product),
+    name: `${product.name.slice(0, maxNameLength - suffix.length)}${suffix}`,
+    status: 'ON_SALE',
+  }
+}
+
 function discountValueOf(product: ProductSummary): string {
   if (product.discountType === 'AMOUNT') {
     return String(product.discountAmount ?? '')

@@ -24,8 +24,9 @@ export const emptyPropertyValues: PropertyFormValues = {
   name: '',
   address: '',
   electricityPrice: '',
-  waterPricing: 'PER_CUBIC_METER',
-  waterPrice: '',
+  // Cách thu hay dùng nhất: mỗi phòng một số tiền cố định, không phải chốt đồng hồ nước
+  waterPricing: 'PER_ROOM',
+  waterPrice: '100000',
   billingDay: '',
 }
 

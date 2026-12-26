@@ -18,12 +18,18 @@ internal static class AuthSetup
             .SetFallbackPolicy(SignedInUnlessNoEndpoint())
             .AddPolicy(
                 AuthorizationPolicies.Owner,
-                policy => policy.RequireRole(AuthorizationPolicies.OwnerRole, AuthorizationPolicies.SuperAdminRole))
-            .AddPolicy(AuthorizationPolicies.SuperAdmin, policy => policy.RequireRole(AuthorizationPolicies.SuperAdminRole))
+                policy => policy.RequireRole(
+                    AuthorizationPolicies.OwnerRole, AuthorizationPolicies.AdministratorRole, AuthorizationPolicies.SuperAdminRole))
+            .AddPolicy(
+                AuthorizationPolicies.SuperAdmin,
+                policy => policy.RequireRole(AuthorizationPolicies.AdministratorRole, AuthorizationPolicies.SuperAdminRole))
             .AddPolicy(
                 AuthorizationPolicies.CarWashUsers,
                 policy => policy.RequireRole(
-                    AuthorizationPolicies.OwnerRole, AuthorizationPolicies.CashierRole, AuthorizationPolicies.SuperAdminRole));
+                    AuthorizationPolicies.OwnerRole,
+                    AuthorizationPolicies.CashierRole,
+                    AuthorizationPolicies.AdministratorRole,
+                    AuthorizationPolicies.SuperAdminRole));
 
         return services;
     }

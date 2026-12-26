@@ -32,7 +32,7 @@ public static class UserErrors
 
     // Bảng 2.2 (1.37)
     internal static BusinessRuleException SuperAdminOnly() =>
-        new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Chỉ tài khoản quản trị cấp cao nhất làm được việc này.");
+        new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Chỉ tài khoản quản trị làm được việc này.");
 
     internal static BusinessRuleException NoLongerOwner() =>
         new(BusinessRuleKind.Forbidden, NoLongerOwnerCode, "Bạn không còn quyền chủ tiệm.");

@@ -9,6 +9,7 @@ import { daysInPeriod, formatPeriod } from '../billing/billingPeriod'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type PropertyOverview } from '../rentalApi'
+import { bareRoomCode, roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { StatusTag, type TagTone } from '../StatusTag'
 import { rentalQueryKeys, useRentalAccess } from '../useRental'
@@ -130,7 +131,7 @@ function TodoList({ overview }: { overview: PropertyOverview }) {
                   {indebtedRooms.map((room) => (
                     <li key={room.roomId}>
                       <Link className="rental-row" to={rentalPaths.room(property.id, room.roomId)}>
-                        <span className="rental-row-text">Phòng {room.roomCode}</span>{' '}
+                        <span className="rental-row-text">{roomName(room.roomCode)}</span>{' '}
                         <span className="visually-hidden">còn nợ</span>{' '}
                         <span className="todo-debt">{formatMoney(room.debtAmount)}</span>
                       </Link>
@@ -147,7 +148,7 @@ function TodoList({ overview }: { overview: PropertyOverview }) {
               tone="info"
               mark="!"
             >
-              Hợp đồng phòng {lease.roomCode}{' '}
+              Hợp đồng phòng {bareRoomCode(lease.roomCode)}{' '}
               {lease.endDate < vietnamDateOf(new Date()) ? 'đã hết hạn từ' : 'hết hạn'}{' '}
               {formatDate(lease.endDate)}
             </TodoLink>

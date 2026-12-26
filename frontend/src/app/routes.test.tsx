@@ -1,8 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CarWashRole, UserRole } from '../features/auth/userRole'
 import { accountMenuItems, bottomMenus, moreMenuItems, topMenus, type MenuItem } from './menus'
 import { appPages, canOpen, menuPages } from './pages'
+import { fakeApi, jsonResponse } from '../test/fakeApi'
 import { renderApp } from '../test/renderApp'
 
 // Mở app đã đăng nhập; trang nào gọi máy chủ thì chỉ hiện trạng thái lỗi, test chỉ xem menu và khung trang
@@ -222,6 +223,47 @@ describe('tiêu đề trang', () => {
 
     expect(document.title).toBe('Cài đặt – Quản lý rửa xe')
     expect(screen.getByRole('heading', { name: 'Cài đặt' })).toHaveFocus()
+  })
+})
+
+// Mục 3.2: chuyển phần ngay ở đầu trang trên điện thoại
+describe('dải nút chuyển phần', () => {
+  const property = { id: 1, code: 'KA', name: 'Khu A', underMaintenanceSince: null }
+
+  function fakeAccess(isSuperAdmin: boolean, properties: readonly unknown[]) {
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, { isSuperAdmin, properties }),
+    })
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('quản trị thấy cả ba phần, trang Quản trị gom cài đặt hai bên và sao lưu', async () => {
+    fakeAccess(true, [property])
+    openApp('ADMINISTRATOR', menuPages.administration.path)
+
+    await screen.findByRole('navigation', { name: 'Chuyển phần' })
+    expect(menuLabels('Chuyển phần')).toEqual(['Quản trị', 'Rửa xe', 'Nhà trọ'])
+    const main = within(screen.getByRole('main'))
+    expect(main.getByRole('link', { name: /Người dùng rửa xe/ })).toBeInTheDocument()
+    expect(main.getByRole('link', { name: /Người quản lý nhà trọ/ })).toBeInTheDocument()
+    expect(main.getByRole('link', { name: /Sao lưu dữ liệu/ })).toBeInTheDocument()
+  })
+
+  it('chủ tiệm được giao nhà trọ chỉ thấy Rửa xe, Nhà trọ', async () => {
+    fakeAccess(false, [property])
+    openApp('OWNER')
+
+    await screen.findByRole('navigation', { name: 'Chuyển phần' })
+    expect(menuLabels('Chuyển phần')).toEqual(['Rửa xe', 'Nhà trọ'])
+  })
+
+  it('chủ tiệm không mở được trang Quản trị', () => {
+    openApp('OWNER', menuPages.administration.path)
+
+    expect(screen.queryByRole('heading', { level: 1, name: 'Quản trị' })).not.toBeInTheDocument()
   })
 })
 

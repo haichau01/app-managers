@@ -7,7 +7,7 @@ Dành cho mọi người dùng app. Đọc trang này trước, rồi đọc tra
 | Thu ngân | [Hướng dẫn thu ngân](cashier.md) |
 | Chủ tiệm | [Hướng dẫn chủ tiệm](owner.md), và cả phần thu ngân |
 | Quản lý nhà trọ | [Hướng dẫn quản lý nhà trọ](rental-manager.md) |
-| Cấp cao nhất | [Hướng dẫn cấp cao nhất](super-admin.md), và cả ba phần trên |
+| Quản trị, cấp cao nhất | [Hướng dẫn cấp cao nhất](super-admin.md), và cả ba phần trên |
 
 ## Mở app và đăng nhập
 

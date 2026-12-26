@@ -2,6 +2,7 @@ using AppManagers.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
 using Rental.Domain.Cashbook;
+using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
 namespace Rental.Infrastructure.Repositories;
@@ -28,9 +29,14 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
     public Task<ServiceFee?> FindServiceFeeAsync(long propertyId, long serviceFeeId, CancellationToken cancellationToken) =>
         dbContext.Set<ServiceFee>().SingleOrDefaultAsync(fee => fee.Id == serviceFeeId && fee.PropertyId == propertyId, cancellationToken);
 
+    public Task<bool> RoomHasLeasesAsync(long roomId, CancellationToken cancellationToken) =>
+        dbContext.Set<Lease>().AnyAsync(lease => lease.RoomId == roomId, cancellationToken);
+
     public void Add(Property property) => dbContext.Add(property);
 
     public void Add(Room room) => dbContext.Add(room);
+
+    public void Remove(Room room) => dbContext.Remove(room);
 
     public void Add(ServiceFee serviceFee) => dbContext.Add(serviceFee);
 
