@@ -37,12 +37,43 @@
   /* Chiều cao menu dưới, để nội dung không bị che */
   --bottom-nav-height: 4rem;
 
+  /* Chiều cao dải trắng trên cùng; chỉ khác 0 ở app iPhone, iPad mở từ Màn hình chính */
+  --ios-top-strip-height: 0px;
+
   /* Chưa tải xong Be Vietnam Pro thì tạm dùng phông của thiết bị (8.2) */
   font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   font-size: 100%;
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-page);
+}
+
+.ios-top-strip {
+  display: none;
+}
+
+/*
+ * iOS làm mờ mép trên của app mở từ Màn hình chính, trừ khi ở đó có phần tử cố định, nền đặc, rộng hết màn: khi đó iOS
+ * tô vùng thanh giờ bằng màu của phần tử (WebKit: _shouldHideTopScrollPocket, LocalFrameView::fixedContainerEdges).
+ * Phải cao hơn 10 px và giữ một màu ở mọi trang. -webkit-touch-callout chỉ iOS có; cầm ngang không có thanh giờ.
+ */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (display-mode: standalone) and (orientation: portrait) and (max-width: 1199.98px) {
+    :root {
+      --ios-top-strip-height: 12px;
+    }
+
+    .ios-top-strip {
+      display: block;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 10;
+      height: var(--ios-top-strip-height);
+      background: var(--color-card);
+    }
+  }
 }
 
 /* 8.2 Chữ trên máy tính; 8.6 menu ngang từ 1.200 px */
