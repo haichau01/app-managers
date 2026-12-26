@@ -18,34 +18,6 @@ export function PlusIcon() {
   )
 }
 
-/** Dịch vụ (rửa, vá): giọt nước. */
-export function DropIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
-    </StrokeIcon>
-  )
-}
-
-/** Hàng theo dõi kho (nhớt, dung dịch): chai. */
-export function BottleIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M10 2h4M10 2v4l-2 3v11a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9l-2-3V2" />
-      <path d="M8 13h8" />
-    </StrokeIcon>
-  )
-}
-
-/** Công việc nhập giá khi bán: cờ lê. */
-export function WrenchIcon() {
-  return (
-    <StrokeIcon>
-      <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
-    </StrokeIcon>
-  )
-}
-
 export function CheckIcon() {
   return (
     <StrokeIcon>

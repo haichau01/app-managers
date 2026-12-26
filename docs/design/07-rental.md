@@ -86,7 +86,7 @@ flowchart LR
 
 Tháng trả phòng đã có hoá đơn thì không phải huỷ trước: hoá đơn cuối thay hoá đơn đó (17.5 quy tắc 17a).
 
-**Nhắc việc** ở tổng quan khu: phòng chưa chốt chỉ số tháng này, hoá đơn còn nợ, hợp đồng hết hạn trong 30 ngày, số phòng trống.
+**Nhắc việc** ở tổng quan khu: phòng chưa chốt chỉ số tháng này, hoá đơn còn nợ, số phòng trống.
 
 ### 17.4 Yêu cầu chức năng
 
@@ -102,7 +102,7 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF06 | Đã thu, còn nợ theo hoá đơn, phòng, khu | `[YC]` | P1 | PNT04 |
 | PF07 | Báo cáo doanh thu riêng từng khu và tổng các khu | `[YC]` | P1 | PNT07 |
 | PF08 | Khách thuê: họ tên, điện thoại, số CCCD, ảnh CCCD hai mặt, người ở cùng | `[YC]` | P1 | PNT08 |
-| PF09 | Hợp đồng: phòng, khách chính, người ở cùng, ngày vào, ngày hết hạn, giá thuê, tiền cọc, phí dịch vụ áp dụng, số xe | `[ĐX]` | P1 | Giá thuê hợp đồng khác giá niêm yết thì hoá đơn lấy giá hợp đồng |
+| PF09 | Hợp đồng: phòng, khách chính, người ở cùng, ngày vào, giá thuê, tiền cọc, phí dịch vụ áp dụng, số xe | `[ĐX]` | P1 | Giá thuê hợp đồng khác giá niêm yết thì hoá đơn lấy giá hợp đồng |
 | PF10 | Tiền cọc: nhận, trừ vào nợ, trả lại | `[ĐX]` | P1 | PNT05 |
 | PF11 | Trả phòng: chốt số cuối, hoá đơn cuối, trừ cọc | `[ĐX]` | P1 | PNT05 |
 | PF12 | Vào hoặc ra giữa kỳ: tiền phòng vẫn đủ một tháng | `[YC]` | P1 | PNT02 |

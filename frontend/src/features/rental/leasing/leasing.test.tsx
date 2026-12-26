@@ -1,6 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { vietnamDateOf } from '../../../shared/format/dateTime'
 import {
   fakeApi,
   jsonResponse,
@@ -9,7 +8,6 @@ import {
   sentBody,
 } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
-import { isExpiringSoon } from './leaseDates'
 import { maskIdNumber, maskPhone, occupancyOf } from './tenantLabels'
 
 vi.mock('./shrinkPhoto', () => ({
@@ -171,7 +169,6 @@ describe('cho thuê và nhận cọc (PM07, PF09, PF10)', () => {
       depositFundId: 32,
       depositOccurredAt: null,
       startDate: '2026-12-10',
-      endDate: null,
       rent: 2500000,
       depositAmount: 2500000,
       occupantCount: 2,
@@ -313,7 +310,6 @@ describe('thêm phòng đang có người ở, nhân đôi, xoá phòng', () => 
       depositFundId: 31,
       depositOccurredAt: null,
       startDate: '2026-12-10',
-      endDate: null,
       rent: 1500000,
       depositAmount: 1000000,
       occupantCount: 1,
@@ -394,7 +390,7 @@ describe('chi tiết phòng (PM03)', () => {
 
     expect(await screen.findByText(/0909 \*\*\* 412 · 3 người · 1 xe/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Chỉ số gần nhất · 01/06' })).toBeInTheDocument()
-    expect(screen.getByText('31/05/2027')).toBeInTheDocument()
+    expect(screen.queryByText('31/05/2027')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Nhận cọc/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Cho thuê' })).not.toBeInTheDocument()
   })
@@ -457,8 +453,12 @@ describe('chi tiết phòng (PM03)', () => {
       [`PUT ${api}/leases/9`]: noContentResponse,
     })
     renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
-    fireEvent.click(await screen.findByRole('link', { name: 'Sửa hợp đồng' }))
+    const editLink = await screen.findByRole('link', { name: 'Sửa hợp đồng' })
+    // Hợp đồng cũ còn ngày hết hạn ở máy chủ nhưng app không hiện nữa (D46)
+    expect(screen.queryByText('Hết hạn')).not.toBeInTheDocument()
+    fireEvent.click(editLink)
     expect(await screen.findByLabelText(/Nước lúc vào/)).toHaveValue('85,5')
+    expect(screen.queryByLabelText(/Hết hạn/)).not.toBeInTheDocument()
 
     type(/Giá thuê/, '2.600.000')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu hợp đồng' }))
@@ -710,7 +710,7 @@ describe('khách thuê và CCCD (PM06, PF08, mục 17.8)', () => {
 })
 
 describe('danh sách phòng có khách (PM02)', () => {
-  it('tìm theo tên khách không dấu; dòng báo hợp đồng sắp hết hạn', async () => {
+  it('tìm theo tên khách không dấu; hợp đồng cũ có ngày hết hạn thì không báo nữa', async () => {
     const summary = {
       mainTenantName: 'Bùi Đức Long',
       occupantCount: 1,
@@ -727,7 +727,8 @@ describe('danh sách phòng có khách (PM02)', () => {
     })
     renderApp('PROPERTY_MANAGER', `${page}/rooms`)
 
-    expect(await screen.findByText('Hết hạn 05/01/2027')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Bùi Đức Long/ })).toBeInTheDocument()
+    expect(screen.queryByText(/Hết hạn/)).not.toBeInTheDocument()
     type('Tìm phòng, tên khách', 'duc long')
     expect(screen.queryByRole('link', { name: /Phòng 104/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Bùi Đức Long/ })).toBeInTheDocument()
@@ -735,12 +736,6 @@ describe('danh sách phòng có khách (PM02)', () => {
 })
 
 describe('cách hiện ngày, số của khách thuê', () => {
-  it('sắp hết hạn là còn trong 30 ngày (mục 17.3)', () => {
-    const today = vietnamDateOf(new Date('2026-12-10T03:00:00Z'))
-    expect(isExpiringSoon('2027-01-09', today)).toBe(true)
-    expect(isExpiringSoon('2027-01-10', today)).toBe(false)
-  })
-
   it('che số điện thoại, số CCCD; không có xe thì không ghi xe', () => {
     expect(maskPhone('0909123412')).toBe('0909 *** 412')
     expect(maskIdNumber('079096001234')).toBe('079 096 ••• •••')

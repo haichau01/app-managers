@@ -119,7 +119,6 @@ describe('vào phòng trọ', () => {
       occupantCount: 1,
       vehicleCount: 0,
       startDate: '2026-01-01',
-      endDate: null,
       debtAmount: 1187500,
     }
     fakeApi({

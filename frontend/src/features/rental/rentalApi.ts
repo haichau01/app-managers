@@ -61,7 +61,6 @@ export interface RoomLeaseSummary {
   readonly occupantCount: number
   readonly vehicleCount: number
   readonly startDate: string
-  readonly endDate: string | null
   /** Còn nợ của mọi hoá đơn (PF06). */
   readonly debtAmount: number
 }
@@ -114,11 +113,6 @@ export interface PropertyOverview {
     readonly roomId: number
     readonly roomCode: string
     readonly debtAmount: number
-  }[]
-  readonly expiringLeases: readonly {
-    readonly roomId: number
-    readonly roomCode: string
-    readonly endDate: string
   }[]
   readonly vacantRooms: readonly { readonly roomId: number; readonly roomCode: string }[]
 }
@@ -178,7 +172,6 @@ export type DocumentSide = 'FRONT' | 'BACK'
 
 export interface LeaseInput {
   readonly startDate: string
-  readonly endDate: string | null
   readonly rent: number
   readonly depositAmount: number
   readonly occupantCount: number
@@ -208,7 +201,6 @@ export interface Lease {
   readonly mainTenant: TenantSummary
   readonly coOccupants: readonly TenantSummary[]
   readonly startDate: string
-  readonly endDate: string | null
   readonly rent: number
   readonly depositAmount: number
   /** Thấp hơn `depositAmount` khi phiếu nhận cọc đã huỷ. */

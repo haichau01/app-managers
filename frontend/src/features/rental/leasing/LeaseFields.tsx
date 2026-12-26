@@ -1,7 +1,6 @@
 import type { HTMLInputTypeAttribute, ReactNode } from 'react'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { MoreFields } from '../../../shared/form/MoreFields'
-import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
 import { selectAllOnFocus } from '../../../shared/form/selectAllOnFocus'
 import type { FieldErrors } from '../../../shared/form/useFieldErrors'
@@ -21,8 +20,6 @@ interface LeaseFieldsProps {
   isBilled?: boolean
   /** Sửa hợp đồng đang có: mở sẵn các ô phụ. */
   isEditing?: boolean
-  /** Hợp đồng đã ghi ngày hết hạn. */
-  hasEndDate?: boolean
 }
 
 const digitsOnly = (text: string) => text.replace(/\D/g, '')
@@ -38,7 +35,6 @@ export function LeaseFields({
   maxOccupants,
   isBilled = false,
   isEditing = false,
-  hasEndDate = false,
 }: LeaseFieldsProps) {
   const fieldProps = (field: LeaseField) => ({
     id: `lease-${field}`,
@@ -89,11 +85,7 @@ export function LeaseFields({
       <MoreFields
         label={serviceFees.length > 0 ? 'Số người, số xe, phí dịch vụ' : 'Số người, số xe'}
         isInitiallyOpen={isEditing}
-        hasError={
-          errors.occupantCount !== undefined ||
-          errors.vehicleCount !== undefined ||
-          errors.endDate !== undefined
-        }
+        hasError={errors.occupantCount !== undefined || errors.vehicleCount !== undefined}
       >
         <div className="rental-pair">
           <LeaseInputField
@@ -116,16 +108,6 @@ export function LeaseFields({
             clean={digitsOnly}
           />
         </div>
-        {/* Cho thuê mới không hỏi ngày hết hạn; hợp đồng cũ đã ghi thì vẫn sửa, xoá được */}
-        {hasEndDate && (
-          <LeaseInputField
-            {...fieldProps('endDate')}
-            label="Hết hạn"
-            type="date"
-            hint="Để trống nếu thuê không thời hạn"
-            Field={OptionalField}
-          />
-        )}
         {serviceFees.length > 0 && (
           <fieldset className="rental-choices">
             <legend className="field-label">Phí dịch vụ áp dụng</legend>
@@ -170,7 +152,6 @@ interface LeaseInputFieldProps extends FieldProps {
   isDisabled?: boolean
   /** Bỏ chữ không nhận ngay khi gõ. */
   clean?: (text: string) => string
-  Field?: typeof RequiredField | typeof OptionalField
 }
 
 export function LeaseInputField({
@@ -187,10 +168,9 @@ export function LeaseInputField({
   unit,
   isDisabled = false,
   clean = (text) => text,
-  Field = RequiredField,
 }: LeaseInputFieldProps) {
   return (
-    <Field id={id} label={label} hint={hint} error={error}>
+    <RequiredField id={id} label={label} hint={hint} error={error}>
       {(describedBy) => (
         <WithUnit unit={unit}>
           <input
@@ -204,7 +184,7 @@ export function LeaseInputField({
             disabled={isDisabled}
             value={value}
             aria-describedby={describedBy}
-            aria-required={Field === RequiredField}
+            aria-required
             aria-invalid={error !== undefined}
             onFocus={type === 'text' ? selectAllOnFocus : undefined}
             onChange={(event) => {
@@ -213,7 +193,7 @@ export function LeaseInputField({
           />
         </WithUnit>
       )}
-    </Field>
+    </RequiredField>
   )
 }
 

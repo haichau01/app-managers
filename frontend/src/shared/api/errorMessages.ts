@@ -177,7 +177,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   TENANT_IN_ROOM: 'Khách đang ở phòng, chưa xoá ảnh CCCD được',
   LEASE_NOT_FOUND: 'Không tìm thấy hợp đồng này. Có thể khách đã trả phòng',
   ROOM_NOT_VACANT: 'Phòng không còn trống. Quay lại danh sách phòng để xem',
-  INVALID_LEASE_DATES: 'Ngày hết hạn không được trước ngày vào',
+  INVALID_LEASE_DATES: 'Chọn ngày vào',
   INVALID_DEPOSIT: 'Tiền cọc từ 0 đến 999.999.999đ',
   INVALID_OCCUPANT_COUNT: 'Số người từ 1 đến 99, không ít hơn số khách đã ghi tên ở phòng',
   INVALID_VEHICLE_COUNT: 'Số xe từ 0 đến 99',

@@ -40,7 +40,6 @@ const lease = {
   mainTenant: mai,
   coOccupants: [],
   startDate: '2026-11-01',
-  endDate: null,
   rent: 2500000,
   depositAmount: 2500000,
   depositHeld: 2500000,

@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { formatDate, vietnamDateOf } from '../../../shared/format/dateTime'
+import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { matchesSearch } from '../../../shared/format/search'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
-import { formatDayMonth, isExpiringSoon } from '../leasing/leaseDates'
+import { formatDayMonth } from '../leasing/leaseDates'
 import { occupancyOf } from '../leasing/tenantLabels'
 import { rentalApi, type RoomLeaseSummary, type RoomListItem, type RoomStatus } from '../rentalApi'
 import { choicesOf, roomStatusLabels } from '../rentalLabels'
@@ -188,12 +188,9 @@ function RoomList({ rooms, search }: { rooms: readonly RoomListItem[]; search: s
   )
 }
 
-/** Điều đáng chú ý nhất của hợp đồng: sắp hết hạn, mới vào tháng này, còn lại là số người và xe. */
+/** Điều đáng chú ý nhất của hợp đồng: mới vào tháng này, còn lại là số người và xe. */
 function leaseNoteOf(lease: RoomLeaseSummary): string {
   const today = vietnamDateOf(new Date())
-  if (lease.endDate !== null && isExpiringSoon(lease.endDate, today)) {
-    return `Hết hạn ${formatDate(lease.endDate)}`
-  }
   return lease.startDate.slice(0, 7) === today.slice(0, 7)
     ? `Vào ${formatDayMonth(lease.startDate)}`
     : occupancyOf(lease)

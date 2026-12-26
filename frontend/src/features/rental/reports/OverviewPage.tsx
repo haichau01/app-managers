@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { formatDate, formatTime, vietnamDateOf } from '../../../shared/format/dateTime'
+import { formatTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -9,7 +9,7 @@ import { daysInPeriod, formatPeriod } from '../billing/billingPeriod'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type PropertyOverview } from '../rentalApi'
-import { bareRoomCode, roomName } from '../rentalLabels'
+import { roomName } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { StatusTag, type TagTone } from '../StatusTag'
 import { rentalQueryKeys, useRentalAccess } from '../useRental'
@@ -95,12 +95,9 @@ function OverviewFigures({ overview }: { overview: PropertyOverview }) {
 /** Việc cần làm của khu (mục 17.3 "Nhắc việc"). */
 function TodoList({ overview }: { overview: PropertyOverview }) {
   const { property } = usePropertyScope()
-  const { unreadRoomCount, indebtedRooms, expiringLeases, vacantRooms } = overview
+  const { unreadRoomCount, indebtedRooms, vacantRooms } = overview
   const hasNothingToDo =
-    unreadRoomCount === 0 &&
-    indebtedRooms.length === 0 &&
-    expiringLeases.length === 0 &&
-    vacantRooms.length === 0
+    unreadRoomCount === 0 && indebtedRooms.length === 0 && vacantRooms.length === 0
 
   return (
     <section className="rental-section">
@@ -141,18 +138,6 @@ function TodoList({ overview }: { overview: PropertyOverview }) {
               </details>
             </li>
           )}
-          {expiringLeases.map((lease) => (
-            <TodoLink
-              key={lease.roomId}
-              to={rentalPaths.room(property.id, lease.roomId)}
-              tone="info"
-              mark="!"
-            >
-              Hợp đồng phòng {bareRoomCode(lease.roomCode)}{' '}
-              {lease.endDate < vietnamDateOf(new Date()) ? 'đã hết hạn từ' : 'hết hạn'}{' '}
-              {formatDate(lease.endDate)}
-            </TodoLink>
-          ))}
           {vacantRooms.length > 0 && (
             <TodoLink
               to={rentalPaths.rooms(property.id)}
@@ -171,7 +156,7 @@ function TodoList({ overview }: { overview: PropertyOverview }) {
 interface TodoLinkProps {
   to: string
   tone: TagTone
-  /** Số việc, hoặc "!" khi dòng chỉ nói một việc. */
+  /** Số việc. */
   mark: string
   children: ReactNode
 }

@@ -56,7 +56,7 @@ Trên điện thoại, "bảng trượt" là khung trượt lên từ cạnh dư
 |---|---|
 | Mục đích, người dùng | Chọn hàng nhanh; cả hai vai trò |
 | Bố cục | Thanh tiêu đề → tìm kiếm → tab danh mục cha cuộn ngang → hàng nút danh mục con, chỉ hiện khi danh mục đang chọn có con, mặc định Tất cả → danh sách → thanh giỏ hàng cố định dưới |
-| Dữ liệu | Danh mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; hàng hoá đang bán: ảnh hoặc biểu tượng, tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
+| Dữ liệu | Danh mục đang hiện; hàng theo dõi kho ghi "Còn 24,5 lít", hết hàng thì chữ đỏ nhưng vẫn chọn được; hàng hoá đang bán: tên, giá, đơn vị, giảm giá mặc định, số lượng đã chọn |
 | Nút | Xem bảng nút bên dưới |
 | Kiểm tra | Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu |
 | Trạng thái riêng | Danh mục trống: "Chưa có hàng hoá" và nút Thêm mới (chủ tiệm). Tìm không thấy: "Không tìm thấy 'abc'". Mất mạng: vẫn chọn được từ danh sách đã tải |

@@ -1,14 +1,11 @@
 import type { FieldErrors } from '../../../shared/form/useFieldErrors'
 import { decimalInputToApi, formatDecimal } from '../../../shared/format/money'
-import { emptyToNull } from '../../../shared/form/emptyToNull'
-import { errorMessageForCode } from '../../../shared/api/errorMessages'
 import { isReadingInput } from '../billing/meterSheet'
 import type { Lease, LeaseInput } from '../rentalApi'
 import { missingFieldErrors } from '../rentalForm'
 
 export type LeaseField =
   | 'startDate'
-  | 'endDate'
   | 'rent'
   | 'depositAmount'
   | 'occupantCount'
@@ -22,7 +19,6 @@ export interface LeaseValues extends Readonly<Record<LeaseField, string>> {
 
 export const leaseFieldOrder: readonly LeaseField[] = [
   'startDate',
-  'endDate',
   'rent',
   'depositAmount',
   'occupantCount',
@@ -32,7 +28,7 @@ export const leaseFieldOrder: readonly LeaseField[] = [
 ]
 
 export const leaseFieldByCode: Readonly<Record<string, LeaseField>> = {
-  INVALID_LEASE_DATES: 'endDate',
+  INVALID_LEASE_DATES: 'startDate',
   INVALID_RENT: 'rent',
   INVALID_DEPOSIT: 'depositAmount',
   DEPOSIT_EXCEEDED: 'depositAmount',
@@ -50,7 +46,7 @@ const requiredMessages: Readonly<Partial<Record<LeaseField, string>>> = {
   electricityReading: 'Nhập số điện lúc vào',
 }
 
-/** Giá trị gợi ý khi cho thuê: giá và cọc một tháng theo giá niêm yết, không ghi ngày hết hạn, mọi phí đang dùng. */
+/** Giá trị gợi ý khi cho thuê: giá và cọc một tháng theo giá niêm yết, mọi phí đang dùng. */
 export function newLeaseValues(
   rent: number,
   activeFeeIds: readonly number[],
@@ -58,7 +54,6 @@ export function newLeaseValues(
 ): LeaseValues {
   return {
     startDate: today,
-    endDate: '',
     rent: String(rent),
     depositAmount: String(rent),
     occupantCount: '1',
@@ -72,7 +67,6 @@ export function newLeaseValues(
 export function leaseValuesOf(lease: Lease): LeaseValues {
   return {
     startDate: lease.startDate,
-    endDate: lease.endDate ?? '',
     rent: String(lease.rent),
     depositAmount: String(lease.depositAmount),
     occupantCount: String(lease.occupantCount),
@@ -90,9 +84,6 @@ export function leaseErrors(values: LeaseValues, isWaterMetered: boolean): Field
       ? { ...requiredMessages, waterReading: 'Nhập số nước lúc vào' }
       : requiredMessages,
   )
-  if (values.endDate !== '' && values.endDate < values.startDate) {
-    errors.endDate = errorMessageForCode('INVALID_LEASE_DATES')
-  }
   for (const field of readingFieldsOf(isWaterMetered)) {
     if (errors[field] === undefined && !isReadingInput(values[field])) {
       errors[field] = 'Tối đa 1 số lẻ sau dấu phẩy, ví dụ 50,5'
@@ -104,7 +95,6 @@ export function leaseErrors(values: LeaseValues, isWaterMetered: boolean): Field
 export function toLeaseInput(values: LeaseValues, isWaterMetered: boolean): LeaseInput {
   return {
     startDate: values.startDate,
-    endDate: emptyToNull(values.endDate),
     rent: Number(values.rent),
     depositAmount: Number(values.depositAmount),
     occupantCount: Number(values.occupantCount),

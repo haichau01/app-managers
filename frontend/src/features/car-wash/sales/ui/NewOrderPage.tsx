@@ -13,7 +13,7 @@ import { PageHeaderStatusSlot } from '../../../../shared/PageHeaderStatusSlot'
 import { PageHeader } from '../../../../shared/PageHeader'
 import { PageHeading } from '../../../../shared/PageHeading'
 import { SearchIcon } from '../../../../shared/SearchIcon'
-import { BottleIcon, DropIcon, PlusIcon, SettingsIcon, WrenchIcon } from './salesIcons'
+import { PlusIcon, SettingsIcon } from './salesIcons'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
 import { priceDraft, type DraftOrder } from '../domain/draftOrder'
@@ -380,7 +380,7 @@ interface SalesProductRowProps {
 }
 
 /**
- * Biểu tượng, tên, nhãn giảm giá, giá (có giảm thì kèm giá gốc), đơn vị, nút + (M03). Đã chọn thì nút ghi số lượng
+ * Tên, nhãn giảm giá, giá (có giảm thì kèm giá gốc), đơn vị, nút + (M03). Đã chọn thì nút ghi số lượng
  * và dòng mở M05. Máy tính: mỗi hàng là một ô, bấm cả ô để thêm (CSS).
  */
 function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProductRowProps) {
@@ -403,7 +403,6 @@ function SalesProductRow({ product, selectedQuantity, onAdd, onOpen }: SalesProd
   )
   return (
     <li className={isSelected ? 'sales-product sales-product-selected' : 'sales-product'}>
-      <ProductPicture product={product} />
       {isSelected ? (
         <button type="button" className="sales-product-details" onClick={onOpen}>
           {details}
@@ -456,22 +455,6 @@ function discountTagOf(product: SalesProduct): string {
     return `−${formatDecimal(product.discountPercent)}%`
   }
   return `−${formatMoney(product.discountAmount ?? 0)}`
-}
-
-/** Chưa có ảnh hàng hoá: biểu tượng theo loại (nhập giá khi bán, theo dõi kho, dịch vụ). */
-function ProductPicture({ product }: { product: SalesProduct }) {
-  if (product.requiresPriceAtSale) {
-    return (
-      <span className="sales-product-picture sales-product-picture-work" aria-hidden="true">
-        <WrenchIcon />
-      </span>
-    )
-  }
-  return (
-    <span className="sales-product-picture" aria-hidden="true">
-      {product.stockQuantity === null ? <DropIcon /> : <BottleIcon />}
-    </span>
-  )
 }
 
 /** Hàng theo dõi kho: "Còn 24,5 lít"; hết hàng chữ đỏ nhưng vẫn chọn được (M03). */

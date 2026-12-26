@@ -279,7 +279,6 @@ function LeaseSections({ lease, onSaved }: { lease: Lease; onSaved: (notice: str
         <div className="room-section-card">
           <dl className="rental-lines">
             <Line label="Từ ngày" value={formatDate(lease.startDate)} />
-            {lease.endDate !== null && <Line label="Hết hạn" value={formatDate(lease.endDate)} />}
             <Line label="Giá thuê" value={formatMoney(lease.rent)} />
             <Line label="Tiền cọc đang giữ" value={formatMoney(lease.depositHeld)} />
             {missingDeposit > 0 && (

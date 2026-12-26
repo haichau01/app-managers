@@ -65,10 +65,6 @@ const overviewOfA = {
     { roomId: 11, roomCode: '101', debtAmount: 1187500 },
     { roomId: 12, roomCode: '102', debtAmount: 5000000 },
   ],
-  expiringLeases: [
-    { roomId: 13, roomCode: '103', endDate: '2020-01-05' },
-    { roomId: 14, roomCode: '106', endDate: '2999-01-15' },
-  ],
   vacantRooms: [{ roomId: 15, roomCode: '206' }],
 }
 
@@ -114,8 +110,6 @@ describe('tổng quan khu (PM01)', () => {
       'href',
       '/rental/properties/1/rooms/12',
     )
-    expect(screen.getByRole('link', { name: /phòng 103 đã hết hạn từ 05\/01\/2020/ })).toBeVisible()
-    expect(screen.getByRole('link', { name: /phòng 106 hết hạn 15\/01\/2999/ })).toBeVisible()
     expect(screen.getByRole('link', { name: /phòng trống: 206/ })).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'Tất cả nhà trọ' })).not.toBeInTheDocument()
   })
@@ -128,7 +122,6 @@ describe('tổng quan khu (PM01)', () => {
           ...overviewOfA,
           unreadRoomCount: 0,
           indebtedRooms: [],
-          expiringLeases: [],
           vacantRooms: [],
         }),
     })

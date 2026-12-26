@@ -157,7 +157,6 @@ function LeaseEditForm({ room, lease, settings, fees }: LeaseEditFormProps) {
         maxOccupants={room.maxOccupants}
         isBilled={isBilled}
         isEditing
-        hasEndDate={lease.endDate !== null}
       />
       <SubmitArea
         label="Lưu hợp đồng"

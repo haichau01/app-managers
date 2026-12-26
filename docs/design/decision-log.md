@@ -146,11 +146,13 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 | D43 | 26/12/2026 | Cho thuê làm trên một màn: gõ thẳng tên khách, cọc nằm cùng phòng; bỏ ô ngày hết hạn. Hồ sơ khách và hợp đồng vẫn có ở phía sau để giữ lịch sử, cọc, trả phòng |
 | D44 | 26/12/2026 | Khu mới mặc định nước khoán 100.000đ mỗi phòng; khu đang có giữ nguyên |
 | D45 | 26/12/2026 | Xoá được phòng chưa từng cho thuê; đã có hợp đồng thì không, để không mất lịch sử |
+| D46 | 26/12/2026 | Bỏ hẳn ngày hết hạn hợp đồng trên giao diện, kể cả hợp đồng cũ: trang phòng, form sửa, danh sách phòng, nhắc việc. Ngày đã ghi vẫn nằm ở máy chủ, sửa hợp đồng thì được xoá |
 
 ## Thay đổi về giao diện và cách gọi
 
 | Ngày | Thay đổi |
 |---|---|
+| 27/12/2026 | M03 trên điện thoại bỏ biểu tượng trước tên hàng hoá, theo yêu cầu người dùng; máy tính vốn đã không hiện. |
 | 26/12/2026 | Điện thoại: đầu các trang chính có dải nút Quản trị, Rửa xe, Nhà trọ cho người vào được nhiều phần (mục 3.2, 17.7); trước đây phải vào Thêm mới thấy. Thêm trang Quản trị gom mọi mục cài đặt. |
 | 19/12/2026 | Tên trang và tiêu đề nhỏ có vạch đứng màu chính ở trước (mục 8.2); trên máy tính, phòng trọ dùng nút chuyển phần cùng kiểu với rửa xe (mục 17.7). |
 | 18/12/2026 | M02 trên điện thoại bỏ nút Tạo đơn hàng lớn, vì nút Tạo đơn màu cam ở giữa thanh dưới đã đáp ứng F10 (mục 7). |

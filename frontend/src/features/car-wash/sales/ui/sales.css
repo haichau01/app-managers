@@ -96,12 +96,18 @@
 
   .new-order-header {
     margin: -1rem -1rem -0.75rem;
-    padding: 0.25rem 0.25rem 0;
+    padding: 0 0.25rem;
     background: var(--color-card);
   }
 
   .new-order-header h1 {
     font-size: 1.1875rem;
+  }
+
+  /* Dải trắng của iOS chỉ dồn khoảng trống lên trên: kéo chữ, biểu tượng về giữa; vùng bấm 48 px đứng yên để dải không che */
+  .new-order-header :is(h1, .icon-button-plain svg) {
+    position: relative;
+    top: calc(var(--ios-top-strip-height) / -2);
   }
 
   .new-order-filters {
@@ -145,29 +151,6 @@
 
 .sales-product-selected {
   background: #f7fbff;
-}
-
-/* Chưa có ảnh: biểu tượng theo loại trên nền nhạt */
-.sales-product-picture {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 10px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.sales-product-picture svg {
-  width: 1.375rem;
-  height: 1.375rem;
-}
-
-.sales-product-picture-work {
-  background: var(--color-warning-background);
-  color: var(--color-warning-text);
 }
 
 .sales-product-details {
@@ -361,12 +344,8 @@ button.sales-product-details {
     background: #f7fbff;
   }
 
-  .sales-product:has(.sales-product-picture-work) {
+  .sales-product:has(.sales-product-enter-price) {
     background: #fffbf0;
-  }
-
-  .sales-product-picture {
-    display: none;
   }
 
   .sales-product-details {
