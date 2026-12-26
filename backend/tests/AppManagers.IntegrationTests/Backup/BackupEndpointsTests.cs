@@ -33,7 +33,7 @@ public sealed class BackupEndpointsTests(MigratedDatabaseFixture database) : ICl
         Assert.Equal("app-managers-backup", file.Header.GetProperty("format").GetString());
         Assert.Equal("Tiệm \"thử\" \\ 1", file.Header.GetProperty("shopName").GetString());
         Assert.Equal(["car-wash", "rental"], file.Header.GetProperty("modules").EnumerateArray().Select(module => module.GetString()));
-        Assert.EndsWith("AddTenantIdempotencyKey", file.Header.GetProperty("schemaVersion").GetString(), StringComparison.Ordinal);
+        Assert.EndsWith("AddAdministratorRole", file.Header.GetProperty("schemaVersion").GetString(), StringComparison.Ordinal);
         Assert.Equal(
             file.Tables.Values.Select(rows => (long)rows.Count),
             file.Footer.GetProperty("rowCounts").EnumerateArray().Select(count => count.GetInt64()));
