@@ -308,6 +308,13 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | la_mac_dinh, dang_dung | có/không | Có | Tối đa một tài khoản mặc định |
 | mang_kinh_doanh | chuỗi 30 | Có | Mặc định RUA_XE |
 
+**loai_chi: Loại chi**
+
+| Trường | Kiểu | BB | Ghi chú |
+|---|---|:---:|---|
+| ten | chuỗi 50 | Có | Không trùng, không phân biệt hoa thường |
+| dang_dung | có/không | Có | Không xoá, chỉ ngừng dùng |
+
 **giao_dich_quy: Giao dịch quỹ**
 
 | Trường | Kiểu | BB | Ghi chú |
@@ -324,6 +331,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | phieu_thu_no_id | FK | Khi là THU_NO | |
 | phan_bo_thu_no_id | FK | Khi là HOAN_TIEN của tiền thu nợ | |
 | phieu_kho_id | FK | Khi là NHAP_HANG | |
+| loai_chi_id | FK loai_chi | | Chỉ có ở CHI_KHAC; trống là chưa phân loại |
 | ma_chong_trung | chuỗi 36 | Khi tạo thủ công ở M14 | Không trùng, trừ hai đầu của một lần chuyển quỹ |
 | trang_thai | HIEU_LUC / DA_HUY | Có | |
 | ly_do_huy, nguoi_huy_id, huy_luc | – | Khi huỷ | |
@@ -440,6 +448,8 @@ Chỉ thêm, không sửa, không xoá.
 **8 danh mục**, đều là danh mục cha, chưa có danh mục con, theo thứ tự: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác.
 
 **Hình thức và quỹ:** Tiền mặt, Chuyển khoản; quỹ Tiền mặt và tài khoản tên "Ngân hàng" nhận chuyển khoản mặc định; chủ tiệm đổi tên, thêm số tài khoản sau. Tiệm chưa có hình thức thanh toán nào thì app tự thêm hai hình thức này khi mở màn bán hàng hoặc màn Hình thức thanh toán. Hình thức chủ tiệm đã ngừng dùng thì không tự bật lại.
+
+**Loại chi:** Tiền điện, Tiền nước, Trả lương, "Ăn uống, đi chợ", Nguyên liệu rửa xe, Chi khác. App tự thêm khi mở màn tạo phiếu hoặc màn Loại chi mà chưa có loại nào.
 
 **Hàng hoá mẫu.** Giá là giá bình quân tham khảo; **chủ tiệm phải kiểm tra trước khi dùng thật**.
 
@@ -562,3 +572,14 @@ Danh mục có con thì không xuất dòng cha, chỉ xuất các con và dòng
 |---|---|---|
 | Công nợ, tại lúc xuất | Khách, Điện thoại, Biển số, Số hoá đơn nợ, Còn nợ, Nợ từ ngày | Số khách, tổng còn nợ |
 | Tồn kho, tại lúc xuất | Mã hàng, Tên hàng, Đơn vị, Tồn, Giá vốn, Giá trị tồn | Số mặt hàng, tổng giá trị tồn |
+
+### 10.7 Khoản chi
+
+File `KhoanChi_2026-12-01_2026-12-31.xlsx` có 2 sheet; bản in có 2 phần tương ứng. Số liệu theo quy tắc 22 mục 6.1, khớp M27.
+
+| Sheet | Cột | Dòng tổng |
+|---|---|---|
+| Theo loại | Loại chi, Số phiếu, Số tiền | Số loại, tổng tiền |
+| Chi tiết phiếu | Thời gian, Mã phiếu, Loại chi, Nội dung, Quỹ, Số tiền, Người tạo | Tổng tiền |
+
+Phiếu nhập có hàng của nhiều danh mục thì mỗi danh mục một dòng, ghi phần tiền của danh mục đó.

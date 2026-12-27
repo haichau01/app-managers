@@ -12,6 +12,7 @@ import { renderApp } from '../../../test/renderApp'
 import type {
   BalanceSummary,
   CashbookBalances,
+  ExpenseTypeSummary,
   FundEntryDetail,
   FundEntryListItem,
   FundEntryListPage,
@@ -234,6 +235,14 @@ describe('chi tiết quỹ', () => {
 
 // M14 (F27, F28, NT19)
 describe('tạo phiếu', () => {
+  const expenseTypes: ExpenseTypeSummary[] = [
+    { id: 1, name: 'Tiền điện', isActive: true },
+    { id: 2, name: 'Quảng cáo', isActive: false },
+  ]
+  const expenseTypesApi = {
+    'GET /api/car-wash/expense-types': () => jsonResponse(200, expenseTypes),
+  }
+
   function todayBalancesPath() {
     const today = vietnamDateOf(new Date())
     return `GET /api/car-wash/funds/balances?from=${today}&to=${today}`
@@ -246,13 +255,14 @@ describe('tạo phiếu', () => {
 
   it('lưu phiếu chi từ quỹ tiền mặt rồi về sổ quỹ', async () => {
     const fetchMock = fakeApi({
+      ...expenseTypesApi,
       [todayBalancesPath()]: todayBalances,
       'POST /api/car-wash/fund-entries': () => jsonResponse(200, { id: 9, code: 'PC000002' }),
     })
     const router = renderApp('OWNER', '/cashbook/new')
 
     fireEvent.change(await screen.findByLabelText(/Số tiền/), { target: { value: '300000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Tiền điện' }))
+    fireEvent.change(screen.getByLabelText(/Loại chi/), { target: { value: '1' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phiếu' }))
 
     await waitFor(() => {
@@ -264,13 +274,71 @@ describe('tạo phiếu', () => {
       amount: 300_000,
       fundId: 10,
       toFundId: null,
-      description: 'Tiền điện',
+      expenseTypeId: 1,
+      description: null,
       occurredAt: null,
     })
   })
 
+  // F52: form thêm loại chi nằm trong form phiếu, lưu loại chi không được lưu luôn phiếu
+  it('thêm loại chi ngay ở form phiếu thì chọn luôn loại đó, chưa lưu phiếu', async () => {
+    const types = [...expenseTypes]
+    const fetchMock = fakeApi({
+      [todayBalancesPath()]: todayBalances,
+      'GET /api/car-wash/expense-types': () => jsonResponse(200, types),
+      'POST /api/car-wash/expense-types': () => {
+        types.push({ id: 3, name: 'Khăn lau', isActive: true })
+        return jsonResponse(201, { id: 3 })
+      },
+    })
+    renderApp('OWNER', '/cashbook/new')
+
+    fireEvent.change(await screen.findByLabelText(/Số tiền/), { target: { value: '300000' } })
+    expect(screen.queryByRole('option', { name: 'Quảng cáo' })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/Loại chi/), { target: { value: '1' } })
+    fireEvent.click(screen.getByRole('button', { name: '+ Thêm loại chi' }))
+    const sheet = screen.getByRole('dialog', { name: 'Thêm loại chi' })
+    fireEvent.change(within(sheet).getByLabelText(/Tên loại chi/), {
+      target: { value: ' Khăn lau ' },
+    })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Lưu' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(screen.getByLabelText(/Loại chi/)).toHaveDisplayValue('Khăn lau')
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/expense-types')).toEqual({ name: 'Khăn lau' })
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/fund-entries')).toBeUndefined()
+  })
+
+  it('thêm loại chi trùng tên thì chỉ cách dùng lại loại đã ngừng', async () => {
+    fakeApi({
+      ...expenseTypesApi,
+      [todayBalancesPath()]: todayBalances,
+      'POST /api/car-wash/expense-types': () => problemResponse(409, 'EXPENSE_TYPE_NAME_TAKEN'),
+    })
+    renderApp('OWNER', '/cashbook/new')
+
+    fireEvent.click(await screen.findByRole('button', { name: '+ Thêm loại chi' }))
+    fireEvent.change(screen.getByLabelText(/Tên loại chi/), { target: { value: 'Quảng cáo' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('bấm Dùng lại')
+  })
+
+  it('phiếu chi chưa chọn loại chi thì báo lỗi, không gửi', async () => {
+    const fetchMock = fakeApi({ ...expenseTypesApi, [todayBalancesPath()]: todayBalances })
+    renderApp('OWNER', '/cashbook/new')
+
+    fireEvent.change(await screen.findByLabelText(/Số tiền/), { target: { value: '300000' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu phiếu' }))
+
+    expect(screen.getByLabelText(/Loại chi/)).toBeInvalid()
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/fund-entries')).toBeUndefined()
+  })
+
   it('chi nhiều hơn số còn trong quỹ thì cảnh báo, vẫn cho lưu', async () => {
-    fakeApi({ [todayBalancesPath()]: todayBalances })
+    fakeApi({ ...expenseTypesApi, [todayBalancesPath()]: todayBalances })
     renderApp('OWNER', '/cashbook/new')
 
     fireEvent.change(await screen.findByLabelText(/Số tiền/), { target: { value: '2000000' } })
@@ -283,6 +351,7 @@ describe('tạo phiếu', () => {
     const today = vietnamDateOf(new Date())
     const newAccount = { ...accountA, startDate: today }
     const fetchMock = fakeApi({
+      ...expenseTypesApi,
       [todayBalancesPath()]: () =>
         jsonResponse(200, {
           ...balancesOf(today, today),
@@ -299,7 +368,7 @@ describe('tạo phiếu', () => {
     fireEvent.change(screen.getByLabelText(/Đến quỹ/), { target: { value: '20' } })
     fireEvent.click(screen.getByRole('button', { name: 'Chi' }))
     fireEvent.change(screen.getByLabelText(/Số tiền/), { target: { value: '300000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Tiền điện' }))
+    fireEvent.change(screen.getByLabelText(/Loại chi/), { target: { value: '1' } })
     fireEvent.change(screen.getByLabelText(/Thời gian/), { target: { value: '2026-11-15T08:00' } })
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phiếu' }))
 
@@ -313,7 +382,7 @@ describe('tạo phiếu', () => {
   })
 
   it('chuyển quỹ vào chính quỹ đó thì báo hai quỹ phải khác nhau', async () => {
-    const fetchMock = fakeApi({ [todayBalancesPath()]: todayBalances })
+    const fetchMock = fakeApi({ ...expenseTypesApi, [todayBalancesPath()]: todayBalances })
     renderApp('OWNER', '/cashbook/new')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Chuyển quỹ' }))
@@ -326,7 +395,7 @@ describe('tạo phiếu', () => {
   })
 
   it('bấm Lưu phiếu khi còn ô sai thì đưa con trỏ về ô sai đầu tiên', async () => {
-    fakeApi({ [todayBalancesPath()]: todayBalances })
+    fakeApi({ ...expenseTypesApi, [todayBalancesPath()]: todayBalances })
     renderApp('OWNER', '/cashbook/new')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Lưu phiếu' }))
@@ -338,6 +407,7 @@ describe('tạo phiếu', () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     let calls = 0
     const fetchMock = fakeApi({
+      ...expenseTypesApi,
       [todayBalancesPath()]: todayBalances,
       'POST /api/car-wash/fund-entries': () => {
         calls += 1
@@ -387,6 +457,7 @@ const manualEntry: FundEntryDetail = {
   cancelledByName: null,
   cancelledAt: null,
   isManual: true,
+  expenseTypeName: 'Tiền điện',
 }
 
 // Chi tiết phiếu, huỷ phiếu (F27)
@@ -421,6 +492,7 @@ describe('chi tiết phiếu', () => {
       orderId: 7,
       invoiceCode: 'HD000001',
       isManual: false,
+      expenseTypeName: null,
     }
     fakeApi({ 'GET /api/car-wash/fund-entries/2': () => jsonResponse(200, saleEntry) })
     renderApp('OWNER', '/cashbook/entries/2')
@@ -431,5 +503,26 @@ describe('chi tiết phiếu', () => {
       'href',
       '/orders/7',
     )
+  })
+})
+
+// M20, mục Loại chi (F52)
+describe('cài đặt loại chi', () => {
+  it('ngừng dùng loại chi', async () => {
+    let isActive = true
+    const fetchMock = fakeApi({
+      'GET /api/car-wash/expense-types': () =>
+        jsonResponse(200, [{ id: 1, name: 'Tiền điện', isActive }]),
+      'POST /api/car-wash/expense-types/1/deactivate': () => {
+        isActive = false
+        return noContentResponse()
+      },
+    })
+    renderApp('OWNER', '/settings/expense-types')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ngừng dùng Tiền điện' }))
+
+    expect(await screen.findByRole('button', { name: 'Dùng lại Tiền điện' })).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', '/api/car-wash/expense-types/1/deactivate')).toEqual({})
   })
 })

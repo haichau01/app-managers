@@ -19,6 +19,14 @@ export function useCategoryReport(range: DateRange) {
   })
 }
 
+export function useExpenseReport(range: DateRange) {
+  return useQuery({
+    queryKey: [...reportsQueryKey, 'expenses', range.from, range.to],
+    queryFn: ({ signal }) => reportsApi.expenses(range, signal),
+    staleTime: freshEachVisit,
+  })
+}
+
 export function useProductReport(range: DateRange, category: CategoryFilter, search: string) {
   return useQuery({
     queryKey: [...reportsQueryKey, 'products', range, category, search],

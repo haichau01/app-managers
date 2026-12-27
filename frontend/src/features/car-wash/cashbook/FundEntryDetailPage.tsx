@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { PageHeader } from '../../../shared/PageHeader'
+import { Link, useLocation, useParams } from 'react-router'
+import { PageHeader, type PageBack } from '../../../shared/PageHeader'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
@@ -17,9 +17,10 @@ import './cashbook.css'
 export function FundEntryDetailPage() {
   const fundEntryId = Number(useParams().fundEntryId)
   const entryQuery = useFundEntry(fundEntryId)
+  const back = backOf(useLocation().state)
   return (
     <div className="cashbook-form-page">
-      {entryQuery.data === undefined && <PageHeader back={{ to: cashbookPath, label: 'Sổ quỹ' }} />}
+      {entryQuery.data === undefined && <PageHeader back={back} />}
       <ScreenStateView
         state={queryScreenState(entryQuery)}
         emptyMessage=""
@@ -27,18 +28,26 @@ export function FundEntryDetailPage() {
           void entryQuery.refetch()
         }}
       >
-        {(entry) => <FundEntryView entry={entry} />}
+        {(entry) => <FundEntryView entry={entry} back={back} />}
       </ScreenStateView>
     </div>
   )
 }
 
-function FundEntryView({ entry }: { entry: FundEntryDetail }) {
+// Mở từ báo cáo khoản chi thì quay lại đúng báo cáo, đúng kỳ đang xem (M27)
+function backOf(state: unknown): PageBack {
+  const expenseReport = (state as { expenseReport?: string } | null)?.expenseReport
+  return expenseReport === undefined
+    ? { to: cashbookPath, label: 'Sổ quỹ' }
+    : { to: expenseReport, label: 'Khoản chi' }
+}
+
+function FundEntryView({ entry, back }: { entry: FundEntryDetail; back: PageBack }) {
   const [isCancelling, setIsCancelling] = useState(false)
   const isCancelled = entry.status === 'CANCELLED'
   return (
     <>
-      <PageHeader title={`Phiếu ${entry.code}`} back={{ to: cashbookPath, label: 'Sổ quỹ' }} />
+      <PageHeader title={`Phiếu ${entry.code}`} back={back} />
       {isCancelled && (
         <p className="cashbook-warning" role="status">
           Phiếu đã huỷ. Tiền của phiếu không còn tính vào quỹ.
@@ -46,10 +55,23 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
       )}
       <dl className="cashbook-detail fact-rows">
         <DetailRow label="Loại" value={fundEntryKindLabel(entry.kind)} />
-        <DetailRow label="Số tiền" value={signedAmount(entry.direction, entry.amount)} />
+        <DetailRow
+          label="Số tiền"
+          value={signedAmount(entry.direction, entry.amount)}
+          valueClassName={entry.direction === 'OUT' ? 'negative-amount' : undefined}
+        />
         <DetailRow label={entry.counterpartFundName ? 'Từ quỹ' : 'Quỹ'} value={fromFundOf(entry)} />
         {entry.counterpartFundName && <DetailRow label="Đến quỹ" value={toFundOf(entry)} />}
-        <DetailRow label="Lý do" value={entry.description} />
+        {entry.kind === 'OTHER_OUT' && (
+          <DetailRow label="Loại chi" value={entry.expenseTypeName ?? 'Chưa phân loại'} />
+        )}
+        {/* Để trống ghi chú thì nội dung là tên loại chi, không cần hiện lần nữa */}
+        {entry.description !== entry.expenseTypeName && (
+          <DetailRow
+            label={entry.expenseTypeName === null ? 'Lý do' : 'Ghi chú'}
+            value={entry.description}
+          />
+        )}
         <DetailRow label="Thời gian" value={formatDateTime(entry.occurredAt)} />
         <DetailRow
           label="Người tạo"
@@ -68,6 +90,9 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
         </Link>
       )}
       {!entry.isManual && <p className="note">{cancelHintOf(entry.kind)}</p>}
+      {entry.isManual && !isCancelled && (
+        <p className="note">Ghi sai thì huỷ phiếu này rồi tạo phiếu mới.</p>
+      )}
       {entry.isManual && !isCancelled && (
         <button
           type="button"
@@ -91,11 +116,19 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
   )
 }
 
-function DetailRow({ label, value }: { label: string; value: string }) {
+function DetailRow({
+  label,
+  value,
+  valueClassName,
+}: {
+  label: string
+  value: string
+  valueClassName?: string
+}) {
   return (
     <div>
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd className={valueClassName}>{value}</dd>
     </div>
   )
 }

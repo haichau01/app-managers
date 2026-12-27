@@ -60,6 +60,11 @@ export function categoryReportPath(context: ReportContext): string {
   return `${reportsPath}?${contextSearch({ ...context, ...wholeCategory(null) })}`
 }
 
+/** M27 */
+export function expenseReportPath(context: ReportContext): string {
+  return `${reportsPath}/expenses?${contextSearch({ ...context, ...wholeCategory(null) })}`
+}
+
 /** M16; danh mục trống là mở trực tiếp ("Tất cả"). */
 export function productReportPath(context: ReportContext): string {
   return `${reportsPath}/products?${contextSearch(context)}`

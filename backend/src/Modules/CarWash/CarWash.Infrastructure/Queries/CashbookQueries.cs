@@ -142,7 +142,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             row.CounterpartFundId is { } counterpartId ? fundNames[counterpartId] : null,
             row.Entry.Amount,
             row.Entry.OccurredAt,
-            row.Entry.Description,
+            DescriptionWithType(row),
             row.Entry.OrderId,
             row.InvoiceCode,
             userNames[row.Entry.CreatedById],
@@ -185,8 +185,16 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             entry.CancelReason,
             entry.CancelledById is { } cancelledById ? userNames[cancelledById] : null,
             entry.CancelledAt,
-            entry.IsManual);
+            entry.IsManual,
+            row.ExpenseTypeName);
     }
+
+    public async Task<IReadOnlyList<ExpenseTypeSummary>> ListExpenseTypesAsync(CancellationToken cancellationToken) =>
+        await dbContext.Set<ExpenseType>()
+            .AsNoTracking()
+            .OrderBy(type => type.Id)
+            .Select(type => new ExpenseTypeSummary(type.Id, type.Name, type.IsActive))
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<PaymentMethodSummary>> ListPaymentMethodsAsync(CancellationToken cancellationToken)
     {
@@ -228,7 +236,14 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
                     .FirstOrDefault()
                 : null,
             InvoiceCode = dbContext.Set<Order>().Where(order => order.Id == entry.OrderId).Select(order => order.InvoiceCode).FirstOrDefault(),
+            ExpenseTypeName = dbContext.Set<ExpenseType>().Where(type => type.Id == entry.ExpenseTypeId).Select(type => type.Name).FirstOrDefault(),
         });
+
+    // Ghi chú như "kỳ tháng 12" đứng một mình thì không biết chi gì; ghi chú để trống đã là tên loại chi (M14)
+    private static string DescriptionWithType(FundEntryRow row) =>
+        row.ExpenseTypeName is null || row.ExpenseTypeName == row.Entry.Description
+            ? row.Entry.Description
+            : $"{row.ExpenseTypeName}: {row.Entry.Description}";
 
     // Quỹ của mảng chỉ vài dòng: nạp hết để ghép tên
     private Task<Dictionary<long, string>> FundNamesAsync(CancellationToken cancellationToken) =>
@@ -241,6 +256,8 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
         public long? CounterpartFundId { get; init; }
 
         public string? InvoiceCode { get; init; }
+
+        public string? ExpenseTypeName { get; init; }
     }
 
     private sealed class FundMovementRow

@@ -115,6 +115,34 @@ export interface ProductInvoiceFilter extends DateRange, CategoryFilter {
   readonly direction: SortDirection
 }
 
+/** Một phiếu chi trong một nhóm; phiếu nhập nhiều danh mục thì `amount` là phần của danh mục đó. */
+export interface ExpenseEntry {
+  readonly fundEntryId: number
+  readonly code: string
+  readonly occurredAt: string
+  readonly description: string
+  readonly fundName: string
+  readonly createdByName: string
+  readonly amount: number
+}
+
+export interface ExpenseReportRow {
+  readonly source: 'EXPENSE_TYPE' | 'STOCK_PURCHASE'
+  /** Trống là phiếu chi tay chưa phân loại. */
+  readonly groupId: number | null
+  readonly name: string
+  readonly amount: number
+  readonly entries: readonly ExpenseEntry[]
+}
+
+/** M27, đúng `ExpenseReport` ở máy chủ: nhóm chi nhiều nhất trước. */
+export interface ExpenseReport {
+  readonly from: string
+  readonly to: string
+  readonly totalAmount: number
+  readonly rows: readonly ExpenseReportRow[]
+}
+
 export const reportsQueryKey = ['car-wash', 'reports'] as const
 
 const reportsApiPath = '/api/car-wash/reports'
@@ -134,6 +162,10 @@ function withCategory(query: URLSearchParams, filter: CategoryFilter): URLSearch
 export const reportsApi = {
   categories(range: DateRange, signal?: AbortSignal): Promise<CategoryReport> {
     return httpClient.get(`${reportsApiPath}/categories?${rangeQuery(range).toString()}`, signal)
+  },
+
+  expenses(range: DateRange, signal?: AbortSignal): Promise<ExpenseReport> {
+    return httpClient.get(`${reportsApiPath}/expenses?${rangeQuery(range).toString()}`, signal)
   },
 
   products(

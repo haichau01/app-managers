@@ -21,7 +21,7 @@ describe('SettingsLayout', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('cấp cao nhất thấy đủ 5 mục (M20, sửa ở 1.40)', () => {
+  it('cấp cao nhất thấy đủ 6 mục (M20, sửa ở 1.40)', () => {
     fakeApi({})
     renderApp('SUPER_ADMIN', '/settings')
 
@@ -34,6 +34,7 @@ describe('SettingsLayout', () => {
       'Thông tin tiệm',
       'Hình thức thanh toán',
       'Tài khoản và quỹ',
+      'Loại chi',
       'Người dùng',
       'Nhật ký',
     ])

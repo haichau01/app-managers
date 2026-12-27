@@ -28,6 +28,7 @@ public static class CarWashModule
         services.AddScoped<ManualFundEntryService>();
         services.AddScoped<FundEntryViewService>();
         services.AddScoped<PaymentMethodAdministrationService>();
+        services.AddScoped<ExpenseTypeAdministrationService>();
         services.AddScoped<CustomerService>();
         services.AddScoped<DebtCollectionService>();
         services.AddScoped<DebtReceiptCancellationService>();
@@ -49,10 +50,12 @@ public static class CarWashModule
         services.AddScoped<OrderViewService>();
         services.AddScoped<OrderListService>();
         services.AddScoped<SalesReportService>();
+        services.AddScoped<ExpenseReportService>();
         services.AddScoped<OverviewService>();
         services.AddScoped<ExportStamps>();
         services.AddScoped<FundReportExporter>();
         services.AddScoped<SalesReportExporter>();
+        services.AddScoped<ExpenseReportExporter>();
         services.AddScoped<DebtReportExporter>();
         services.AddScoped<StockReportExporter>();
         return services;

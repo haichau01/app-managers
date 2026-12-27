@@ -191,7 +191,7 @@ Bảng dưới là phần **rửa xe**. Cấp cao nhất có mọi quyền của
 | Bán khi mất mạng | Có | Có |
 | Xử lý đơn đồng bộ bị vướng, gửi hộ đơn chờ của người khác (mục 4.10) | Có | Không |
 | Thêm, sửa danh mục và hàng hoá | Có | Không |
-| Sổ quỹ, phiếu thu/chi, chuyển quỹ | Có | Không |
+| Sổ quỹ, phiếu thu/chi, chuyển quỹ, loại chi, báo cáo khoản chi | Có | Không |
 | Báo cáo, xuất và in báo cáo | Có | Không |
 | Cài đặt tiệm, hình thức thanh toán, tài khoản | Có | Không |
 | Người dùng: tạo, khoá, đặt lại mật khẩu | Chỉ tài khoản chủ tiệm và thu ngân; chỉ tạo mới được thu ngân. Không thấy cấp cao nhất và quản lý khu. Chỉ đặt lại mật khẩu cho thu ngân; đặt lại mật khẩu của chủ tiệm và đổi vai trò thì chỉ cấp cao nhất | Không |
@@ -244,9 +244,11 @@ flowchart TD
     M15 --> M16
     M16 --> M17["M17 Hoá đơn chứa hàng hoá"]
     M17 --> M09
+    M15 --> M27["M27 Khoản chi"]
+    M27 --> M14
 ```
 
-M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17. M19 (xuất báo cáo) mở từ M12, M13, M15, M16, M17. M26 (sao lưu dữ liệu) mở từ nút tài khoản, chỉ cấp cao nhất và Quản trị.
+M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17, M27. M19 (xuất báo cáo) mở từ M12, M13, M15, M16, M17, M27. M26 (sao lưu dữ liệu) mở từ nút tài khoản, chỉ cấp cao nhất và Quản trị.
 
 ### 3.2 Menu
 

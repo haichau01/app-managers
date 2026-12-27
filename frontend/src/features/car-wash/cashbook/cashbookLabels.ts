@@ -26,7 +26,7 @@ const fundEntryKindLabels: Record<FundEntryKind, string> = {
   REFUND: 'Hoàn tiền',
   STOCK_PURCHASE: 'Nhập hàng',
   OTHER_IN: 'Thu khác',
-  OTHER_OUT: 'Chi khác',
+  OTHER_OUT: 'Phiếu chi',
   FUND_TRANSFER: 'Chuyển quỹ',
 }
 

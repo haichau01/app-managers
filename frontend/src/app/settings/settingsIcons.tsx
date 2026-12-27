@@ -42,6 +42,15 @@ export function FundsIcon() {
   )
 }
 
+export function ExpenseTypesIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M4 5h9l7 7-8 8-8-8V5z" />
+      <path d="M8.5 9.5h.01" />
+    </StrokeIcon>
+  )
+}
+
 export function AuditLogsIcon() {
   return (
     <StrokeIcon>

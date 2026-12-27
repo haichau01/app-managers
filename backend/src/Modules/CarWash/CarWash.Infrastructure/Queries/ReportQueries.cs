@@ -1,5 +1,6 @@
 using AppManagers.Infrastructure.Persistence;
 using CarWash.Application.Reports;
+using CarWash.Domain.Cashbook;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
 using CarWash.Domain.Inventory;
@@ -230,6 +231,72 @@ internal sealed class ReportQueries(AppDbContext dbContext) : IReportQueries
             IsMissingCost = line.CostAmount == 0 && dbContext.Set<StockMovement>().Any(movement =>
                 movement.OrderId == order.Id && movement.ProductId == line.ProductId && movement.Kind == StockMovementKind.Sale),
         };
+
+    public async Task<IReadOnlyList<GroupedExpense>> ListExpensesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        CancellationToken cancellationToken)
+    {
+        var entries =
+            from entry in dbContext.Set<FundEntry>().AsNoTracking()
+            join fund in dbContext.Set<Fund>() on entry.FundId equals fund.Id
+            where fund.BusinessLine == businessLine
+                && entry.Status == DocumentStatus.Active
+                && entry.OccurredAt >= periodStart
+                && entry.OccurredAt < periodEnd
+            select new
+            {
+                entry.Id,
+                entry.Code,
+                entry.OccurredAt,
+                entry.Description,
+                entry.CreatedById,
+                entry.Kind,
+                entry.Amount,
+                entry.ExpenseTypeId,
+                entry.StockDocumentId,
+                FundName = fund.Name,
+            };
+
+        var manualPayments = await (
+            from row in entries
+            where row.Kind == FundEntryKind.OtherOut
+            join type in dbContext.Set<ExpenseType>() on row.ExpenseTypeId equals type.Id into types
+            from type in types.DefaultIfEmpty()
+            select new { row.Id, row.Code, row.OccurredAt, row.Description, row.CreatedById, row.FundName, row.Amount, GroupId = row.ExpenseTypeId, GroupName = (string?)type.Name })
+            .ToListAsync(cancellationToken);
+
+        // Phiếu chi nhập hàng bằng đúng tổng các dòng của phiếu nhập, nên chia theo danh mục không lệch đồng nào
+        var purchases = await (
+            from row in entries
+            where row.Kind == FundEntryKind.StockPurchase
+            join line in dbContext.Set<StockDocumentLine>() on row.StockDocumentId equals line.StockDocumentId
+            join product in dbContext.Set<Product>() on line.ProductId equals product.Id
+            join category in dbContext.Set<Category>() on product.CategoryId equals category.Id
+            join topCategory in dbContext.Set<Category>() on category.ParentId ?? category.Id equals topCategory.Id
+            where line.LineAmount > 0
+            select new { row.Id, row.Code, row.OccurredAt, row.Description, row.CreatedById, row.FundName, GroupId = topCategory.Id, GroupName = topCategory.Name, Amount = line.LineAmount })
+            .ToListAsync(cancellationToken);
+
+        var userIds = manualPayments.Select(row => row.CreatedById).Concat(purchases.Select(row => row.CreatedById));
+        var userNames = await UserNames.LoadAsync(dbContext, userIds.Select(id => (long?)id), cancellationToken);
+        return
+        [
+            .. manualPayments.Select(row => new GroupedExpense(
+                new ExpenseGroupKey(ExpenseSources.ExpenseType, row.GroupId, row.GroupName),
+                new ExpenseEntry(row.Id, row.Code, row.OccurredAt, row.Description, row.FundName, userNames[row.CreatedById], row.Amount))),
+            .. purchases
+                .GroupBy(row => new { row.Id, row.GroupId })
+                .Select(lines =>
+                {
+                    var first = lines.First();
+                    return new GroupedExpense(
+                        new ExpenseGroupKey(ExpenseSources.StockPurchase, first.GroupId, first.GroupName),
+                        new ExpenseEntry(first.Id, first.Code, first.OccurredAt, first.Description, first.FundName, userNames[first.CreatedById], lines.Sum(line => line.Amount)));
+                }),
+        ];
+    }
 
     private sealed class SoldLine
     {

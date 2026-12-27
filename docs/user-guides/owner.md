@@ -46,9 +46,10 @@ Doanh thu tính đủ ở ngày bán. Khách trả nợ chỉ làm tăng quỹ, 
 **Sổ quỹ** có ba tab **Tiền mặt**, **Ngân hàng**, **Tổng quỹ**, mỗi tab có đầu kỳ, tổng thu, tổng chi, cuối kỳ.
 
 - Bán hàng và thu nợ tự tạo phiếu thu.
-- Tiền điện, nước, lương, mua đồ: bấm **+** → **Chi**.
-- Nộp tiền mặt vào ngân hàng: bấm **+** → **Chuyển quỹ**.
-- Ghi sai thì mở phiếu và chọn **Huỷ phiếu**. Phiếu từ hoá đơn thì phải huỷ hoá đơn.
+- Trả tiền điện, lương, đi chợ, mua khăn lau: bấm **Tạo phiếu** → **Chi**, chọn **Loại chi**. Chưa có loại cần dùng thì bấm **+ Thêm loại chi**. Đổi tên hoặc ngừng dùng ở **Cài đặt → Loại chi**.
+- Mua hàng để bán như nước hoa, nhớt: dùng **Tồn kho → Nhập hàng** và chọn quỹ đã trả tiền; hàng phải bật **Theo dõi tồn kho** trước. Đừng ghi thêm phiếu chi, nếu không sẽ bị tính hai lần.
+- Nộp tiền mặt vào ngân hàng: bấm **Tạo phiếu** → **Chuyển quỹ**.
+- Ghi sai thì mở phiếu và chọn **Huỷ phiếu**, rồi tạo phiếu mới và chọn đúng ngày cũ ở ô Thời gian. Phiếu từ hoá đơn thì phải huỷ hoá đơn.
 
 App chỉ biết tiền rửa xe. Két dùng chung với việc khác thì số trong app sẽ không bằng tiền thật.
 
@@ -66,7 +67,9 @@ Hết hàng trên sổ vẫn bán được, app chỉ cảnh báo. Phiếu nhậ
 
 **Báo cáo** đi từ danh mục → hàng hoá → hoá đơn: bấm vào dòng để xem sâu hơn. Chọn thời gian ở trên. Bật **Hiện lợi nhuận** để xem giá vốn và lợi nhuận gộp (chưa trừ điện, nước, lương).
 
-Nút **Xuất** cho tải Excel, hoặc in; muốn có file PDF thì chọn "Lưu thành PDF" trong hộp thoại in.
+**Báo cáo → Khoản chi** cho biết mỗi loại đã chi bao nhiêu trong thời gian đang chọn. Bấm một loại để xem từng phiếu. Dòng "Nhập hàng: Nhớt" lấy từ phiếu nhập có chọn quỹ trả tiền. Phiếu chi cũ chưa có loại nằm ở "Chưa phân loại". So với **Tổng chi** ở tab Tổng quỹ thì thiếu đúng phần tiền hoàn cho khách.
+
+Nút **Xuất** cho tải Excel, hoặc in; trên điện thoại, tải xong chọn Zalo để gửi; muốn có file PDF thì chọn "Lưu thành PDF" trong hộp thoại in.
 
 ## Đơn chờ xử lý
 

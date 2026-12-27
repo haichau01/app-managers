@@ -3,7 +3,7 @@ namespace CarWash.Application.Cashbook;
 
 /// <summary>
 /// Form M14. <see cref="FundId"/> là quỹ nhận tiền (thu), quỹ trả tiền (chi) hoặc quỹ chuyển đi; <see cref="ToFundId"/> chỉ
-/// có khi chuyển quỹ. Thiếu <see cref="OccurredAt"/> thì lấy giờ máy chủ; có là ghi lùi ngày.
+/// có khi chuyển quỹ; <see cref="ExpenseTypeId"/> chỉ có khi chi, bản app cũ không gửi. Thiếu <see cref="OccurredAt"/> thì lấy giờ máy chủ; có là ghi lùi ngày.
 /// </summary>
 public sealed record ManualFundEntryInput(
     string IdempotencyKey,
@@ -11,6 +11,7 @@ public sealed record ManualFundEntryInput(
     long Amount,
     long FundId,
     long? ToFundId,
+    long? ExpenseTypeId,
     string? Description,
     DateTimeOffset? OccurredAt);
 

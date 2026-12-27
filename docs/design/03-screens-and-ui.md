@@ -373,10 +373,10 @@ Cách lấy thời gian của từng tab:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Ghi tiền vào, ra ngoài đơn hàng; chủ tiệm |
-| Bố cục | Loại: Thu / Chi / Chuyển quỹ → số tiền → quỹ (chuyển quỹ: từ quỹ, đến quỹ) → lý do → thời gian → **Lưu phiếu** |
-| Dữ liệu | Gợi ý lý do chi: điện, nước, lương, mua hàng, khác; người tạo tự ghi |
-| Nút | **Lưu phiếu** → M12. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do |
-| Kiểm tra | Số tiền là số nguyên lớn hơn 0, tối đa 999.999.999.999đ. Lý do 1–200 ký tự; chuyển quỹ không bắt buộc. Hai quỹ phải khác nhau. Chỉ chọn quỹ đang dùng; phiếu đã ghi ở quỹ ngừng dùng vẫn huỷ được. Thời gian không ở tương lai, không trước ngày bắt đầu của quỹ. Mỗi lần mở form có một mã chống trùng, nên bấm hoặc gửi lại nhiều lần chỉ ghi một phiếu |
+| Bố cục | Loại: Thu / Chi / Chuyển quỹ → số tiền → quỹ (chuyển quỹ: từ quỹ, đến quỹ) → loại chi (chỉ khi chi) → lý do (khi chi ghi "Ghi chú") → thời gian → **Lưu phiếu** |
+| Dữ liệu | Loại chi: các loại đang dùng ở M20 (F52). Dưới ô có câu nhắc: mua hàng để bán thì dùng Nhập hàng (M24) và chọn quỹ đã trả tiền, không ghi phiếu chi, để khỏi tính hai lần |
+| Nút | **Lưu phiếu** → M12. **+ Thêm loại chi** → bảng trượt nhập tên, lưu xong chọn luôn loại đó. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do |
+| Kiểm tra | Số tiền là số nguyên lớn hơn 0, tối đa 999.999.999.999đ. Chi: loại chi bắt buộc; ghi chú tối đa 200 ký tự, để trống thì nội dung phiếu là tên loại chi. Thu: lý do 1–200 ký tự. Chuyển quỹ: lý do không bắt buộc. Hai quỹ phải khác nhau. Chỉ chọn quỹ đang dùng; phiếu đã ghi ở quỹ ngừng dùng vẫn huỷ được. Thời gian không ở tương lai, không trước ngày bắt đầu của quỹ. Mỗi lần mở form có một mã chống trùng, nên bấm hoặc gửi lại nhiều lần chỉ ghi một phiếu |
 | Trạng thái riêng | Chi làm quỹ âm: cảnh báo, vẫn cho lưu. Ghi lùi ngày: "Số dư từ ngày này trở đi sẽ thay đổi". Phiếu tự tạo từ đơn: không có nút Huỷ phiếu, ghi "Muốn huỷ, hãy huỷ hoá đơn". Mất kết nối khi gửi: tự hỏi lại bằng mã chống trùng như M22 |
 | Máy tính | Hộp thoại |
 
@@ -385,7 +385,7 @@ Cách lấy thời gian của từng tab:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Xem doanh thu từng danh mục; chủ tiệm |
-| Bố cục | Chuyển Theo danh mục / Theo hàng hoá → thời gian → **thẻ tổng** (doanh thu thuần, số danh mục có bán) → bảng |
+| Bố cục | Chuyển Theo danh mục / Theo hàng hoá / Khoản chi (M27) → thời gian → **thẻ tổng** (doanh thu thuần, số danh mục có bán) → bảng |
 | Dữ liệu | Danh mục, SL bán, Doanh thu thuần, **Tỷ trọng** (thanh ngang và % doanh thu thuần của dòng so với tổng). Chỉ hiện danh mục có bán trong kỳ. Danh mục có con: mũi tên ▸ mở các con thụt vào, nối với cha bằng đường chữ L, và dòng "Trực tiếp" nếu có bán ở cha. Thẻ tổng chỉ cộng danh mục cha. Công tắc **Hiện lợi nhuận** (mặc định tắt) thêm cột Giá vốn và Lợi nhuận gộp, dùng chung cho M15–M17 và file xuất |
 | Nút | **Danh mục** → M16 lọc danh mục đó; danh mục cha gồm cả các con. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Chỉ có bộ lọc thời gian |
@@ -512,12 +512,12 @@ Máy tính:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Thiết lập tiệm; chủ tiệm |
-| Bố cục | 5 mục: Thông tin tiệm · Người dùng · Hình thức thanh toán · Tài khoản và quỹ · Nhật ký. Chủ tiệm chỉ thấy 4 mục đầu; Nhật ký chỉ cấp cao nhất thấy |
-| Dữ liệu | Tiệm: tên, địa chỉ, số điện thoại. Người dùng: họ tên đầy đủ, vai trò, trạng thái; form có hai ô "Họ và tên đệm" (không bắt buộc) và "Tên". Hình thức: tên, loại, tài khoản mặc định, thứ tự. Nhật ký: thời gian, người, việc, trước/sau |
+| Bố cục | 6 mục: Thông tin tiệm · Người dùng · Hình thức thanh toán · Tài khoản và quỹ · Loại chi · Nhật ký. Chủ tiệm chỉ thấy 5 mục đầu; Nhật ký chỉ cấp cao nhất thấy |
+| Dữ liệu | Tiệm: tên, địa chỉ, số điện thoại. Người dùng: họ tên đầy đủ, vai trò, trạng thái; form có hai ô "Họ và tên đệm" (không bắt buộc) và "Tên". Hình thức: tên, loại, tài khoản mặc định, thứ tự. Loại chi: tên, trạng thái. Nhật ký: thời gian, người, việc, trước/sau |
 | Nút | **Thêm/Sửa** → form. **Khoá/Mở khoá** người dùng. **Đặt lại mật khẩu**. **Ngừng dùng** hình thức. **Tài khoản và quỹ** → M13. Sửa người dùng chỉ đổi họ tên và vai trò; tên đăng nhập không đổi sau khi tạo. Đặt lại mật khẩu: chủ tiệm gõ mật khẩu mới hai lần, mọi phiên của người đó kết thúc |
-| Kiểm tra | Tên tiệm bắt buộc. Tên đăng nhập 4–30 ký tự, không dấu, không trùng. Tên người dùng bắt buộc, họ và tên đệm không bắt buộc, mỗi ô tối đa 50 ký tự. Mật khẩu từ 8 ký tự. Hình thức: tên không trùng; loại Tiền mặt hoặc Chuyển khoản, không đổi loại sau khi đã dùng |
+| Kiểm tra | Tên tiệm bắt buộc. Tên đăng nhập 4–30 ký tự, không dấu, không trùng. Tên người dùng bắt buộc, họ và tên đệm không bắt buộc, mỗi ô tối đa 50 ký tự. Mật khẩu từ 8 ký tự. Loại chi: tên 1–50 ký tự, không trùng, không phân biệt hoa thường. Hình thức: tên không trùng; loại Tiền mặt hoặc Chuyển khoản, không đổi loại sau khi đã dùng |
 | Phạm vi người dùng | Đây là **trang quản trị rửa xe**; phòng trọ có trang quản trị riêng (PM14, mục 17.7). Chỉ thấy và sửa tài khoản chủ tiệm, thu ngân; nhật ký ở đây chỉ có phần rửa xe và chỉ cấp cao nhất xem. Chủ tiệm chỉ tạo thu ngân; cấp cao nhất tạo cả chủ tiệm. Chủ tiệm chỉ đặt lại mật khẩu cho thu ngân và không đổi được vai trò; hai việc này với chủ tiệm chỉ cấp cao nhất làm. Tiệm chưa có cấp cao nhất thì admin dùng lệnh trên máy chủ |
-| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Nhật ký chỉ xem. Chủ tiệm không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình ở đây; đổi mật khẩu của mình dùng Đổi mật khẩu. Không hạ được chủ tiệm cuối cùng xuống thu ngân. Nhật ký mới nhất trước, lọc theo khoảng ngày và người |
+| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Loại chi không xoá, chỉ ngừng dùng. Nhật ký chỉ xem. Chủ tiệm không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình ở đây; đổi mật khẩu của mình dùng Đổi mật khẩu. Không hạ được chủ tiệm cuối cùng xuống thu ngân. Nhật ký mới nhất trước, lọc theo khoảng ngày và người |
 | Máy tính | Menu cài đặt bên trái có biểu tượng, nội dung bên phải. Danh sách người dùng: vòng tròn chữ cái đầu tên, nhãn chỉ hiện khi "Đã khoá"; Sửa, Đặt lại mật khẩu, Khoá nằm trong nút ⋯, Khoá có hỏi xác nhận; người đang khoá có sẵn nút **Mở khoá**. Điện thoại: các mục chia nhóm Tiệm · Bán hàng · Người dùng · Nhật ký (nhóm cuối chỉ cấp cao nhất thấy), mỗi mục có dòng tóm tắt |
 
 ### M21: Khách hàng và công nợ
@@ -593,6 +593,18 @@ Máy tính:
 | Câu nhắc | Ở phần Tải về: "Quên mật khẩu này thì không ai mở được file. Cất mật khẩu ở nơi khác với máy chứa file." và "File có thông tin khách hàng. Nên tải bằng máy tính." (có phần nhà trọ: "File có thông tin và ảnh CCCD của khách thuê...") |
 | Trạng thái riêng | Chưa tải lần nào: "Chưa có bản sao lưu nào được tải về". Quá 7 ngày: cảnh báo "Đã N ngày chưa tải bản sao lưu". Tính riêng từng phần; tải Cả hai thì tính cho cả hai. Phần không nạp được: thẻ bị khoá, ghi lý do. File chỉ có một phần: chỉ hiện thẻ của phần đó. Đang tải, đang nạp: hiện tiến trình, khoá nút, nhắc không đóng trang. Mất mạng: không tải, không nạp được. Mất kết nối khi đang nạp: "Đang kiểm tra kết quả", có mạng thì hỏi lại máy chủ, không tự nạp lần nữa. Nạp xong rửa xe hoặc cả hai: "Đã nạp xong, mời đăng nhập lại"; chỉ nhà trọ: "Đã nạp xong". Máy khác đang ghi lúc nạp: "Hệ thống đang nạp dữ liệu, thử lại sau ít phút" |
 | Máy tính | Nội dung một cột giữa trang |
+
+### M27: Khoản chi
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Biết mỗi loại đã chi bao nhiêu, ví dụ tiền điện, đi chợ, nhập nhớt (F53); chủ tiệm |
+| Bố cục | Chuyển Theo danh mục / Theo hàng hoá / Khoản chi → thời gian → thẻ tổng (tổng chi, số loại) → danh sách loại, chi nhiều nhất trước |
+| Dữ liệu | Mỗi loại: tên, số tiền, số phiếu, tỷ trọng. Cách tính theo quy tắc 22 mục 6.1 |
+| Nút | **Một loại** → mở các phiếu của loại đó ngay bên dưới. **Phiếu** → chi tiết phiếu, nút quay lại về đúng báo cáo và kỳ đang xem. **Xuất** → M19 |
+| Kiểm tra | Chỉ có bộ lọc thời gian |
+| Trạng thái riêng | Không có: "Không có khoản chi trong thời gian này" |
+| Máy tính | Bộ lọc bên trái, danh sách bên phải như M15 |
 
 ---
 

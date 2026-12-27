@@ -36,4 +36,14 @@ public interface IReportQueries
 
     /// <summary>Mã, tên hàng ở lần bán cuối trước <paramref name="before"/>; chưa bán lần nào thì hiện tại; không có thì trống.</summary>
     Task<(string Code, string Name)?> FindProductLabelAsync(BusinessLine businessLine, long productId, DateTimeOffset before, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Khoản chi trong kỳ theo giờ của phiếu (6.1 quy tắc 22): phiếu chi tay theo loại chi, phiếu chi nhập hàng chia theo danh mục
+    /// cấp 1 hiện tại của hàng. Không có phiếu đã huỷ, chuyển quỹ, hoàn tiền.
+    /// </summary>
+    Task<IReadOnlyList<GroupedExpense>> ListExpensesAsync(
+        BusinessLine businessLine,
+        DateTimeOffset periodStart,
+        DateTimeOffset periodEnd,
+        CancellationToken cancellationToken);
 }

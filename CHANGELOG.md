@@ -4,8 +4,10 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 
 ## Chưa phát hành
 
-**Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới.
+**Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới và loại chi. Bản sao lưu tải từ bản cũ, cả rửa xe và nhà trọ, không nạp được vào bản này: cập nhật xong nên tải bản mới ngay.
 
+- **Phiếu chi có loại chi:** chọn từ danh sách, tự thêm loại mới ngay lúc tạo phiếu hoặc ở Cài đặt → Loại chi.
+- **Báo cáo khoản chi:** tổng tiền theo từng loại chi và từng nhóm hàng nhập, xuất Excel và in.
 - **Vai trò Quản trị:** mọi quyền ở rửa xe và nhà trọ, gồm cả sao lưu. Tạo ở Người dùng.
 - **Điện thoại:** đầu trang có nút chuyển Quản trị, Rửa xe, Nhà trọ; có biểu tượng app riêng cho iPhone.
 - **iPhone:** đầu trang không còn bị mờ khi mở app từ Màn hình chính.

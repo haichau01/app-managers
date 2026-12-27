@@ -17,6 +17,7 @@ public sealed class ManualFundEntryService(
     ICarWashRowLocks carWashLocks,
     CashbookSettingsLock settingsLock,
     IFundEntryRepository fundEntries,
+    IExpenseTypeRepository expenseTypes,
     ICodeGenerator codeGenerator,
     ICurrentUser currentUser,
     IAuditLogger auditLogger,
@@ -40,7 +41,8 @@ public sealed class ManualFundEntryService(
                 var settings = await settingsLock.LockAsync(CurrentBusinessLine, transactionToken);
                 var fund = settings.GetFund(input.FundId);
                 var toFund = kind == FundEntryKind.FundTransfer ? settings.GetFund(input.ToFundId ?? throw CashbookErrors.FundNotFound()) : null;
-                var sent = SentContent(kind, input, fund, toFund);
+                var expenseType = await FindExpenseTypeAsync(input.ExpenseTypeId, transactionToken);
+                var sent = SentContent(kind, input, fund, toFund, expenseType);
 
                 var recorded = await fundEntries.ListByIdempotencyKeyAsync(input.IdempotencyKey, transactionToken);
                 if (recorded.Count > 0)
@@ -57,7 +59,7 @@ public sealed class ManualFundEntryService(
                     FundEntryKind.OtherIn =>
                         [FundEntry.ManualReceipt(codes[0], fund, input.Amount, sent.Description, input.IdempotencyKey, userId, occurredAt, now)],
                     FundEntryKind.OtherOut =>
-                        [FundEntry.ManualPayment(codes[0], fund, input.Amount, sent.Description, input.IdempotencyKey, userId, occurredAt, now)],
+                        [FundEntry.ManualPayment(codes[0], fund, input.Amount, expenseType, input.Description, input.IdempotencyKey, userId, occurredAt, now)],
                     _ => FundEntry.ManualTransfer(codes[0], fund, toFund!, input.Amount, input.Description, input.IdempotencyKey, userId, occurredAt, now),
                 };
                 foreach (var entry in entries)
@@ -73,7 +75,7 @@ public sealed class ManualFundEntryService(
                     CashbookAudit.FundEntriesTable,
                     first.Id,
                     null,
-                    new { first.Code, Kind = input.Kind, first.Amount, FundId = fund.Id, ToFundId = toFund?.Id, first.Description, first.OccurredAt });
+                    new { first.Code, Kind = input.Kind, first.Amount, FundId = fund.Id, ToFundId = toFund?.Id, first.ExpenseTypeId, first.Description, first.OccurredAt });
                 return new ManualFundEntryResult(first.Id, first.Code);
             },
             cancellationToken);
@@ -118,12 +120,12 @@ public sealed class ManualFundEntryService(
     };
 
     // Chuẩn hoá như lúc ghi; giờ chỉ so khi app gửi giờ, vì thiếu thì máy chủ tự lấy
-    private static EntryContent SentContent(FundEntryKind kind, ManualFundEntryInput input, Fund fund, Fund? toFund)
+    private static EntryContent SentContent(FundEntryKind kind, ManualFundEntryInput input, Fund fund, Fund? toFund, ExpenseType? expenseType)
     {
         var description = toFund is null
-            ? FundEntry.RequireDescription(input.Description ?? "")
+            ? FundEntry.PaymentDescription(expenseType, input.Description)
             : FundEntry.TransferDescription(fund, toFund, input.Description);
-        return new EntryContent(kind, input.Amount, fund.Id, toFund?.Id, description, input.OccurredAt);
+        return new EntryContent(kind, input.Amount, fund.Id, toFund?.Id, expenseType?.Id, description, input.OccurredAt);
     }
 
     private static ManualFundEntryResult Replay(EntryContent sent, IReadOnlyList<FundEntry> recorded)
@@ -138,6 +140,7 @@ public sealed class ManualFundEntryService(
             first.Amount,
             first.FundId,
             toFundId,
+            first.ExpenseTypeId,
             first.Description,
             sent.OccurredAt is null ? null : first.OccurredAt);
 
@@ -145,8 +148,13 @@ public sealed class ManualFundEntryService(
         return new ManualFundEntryResult(first.Id, first.Code);
     }
 
+    private async Task<ExpenseType?> FindExpenseTypeAsync(long? expenseTypeId, CancellationToken transactionToken) =>
+        expenseTypeId is { } id
+            ? await expenseTypes.FindForChangeAsync(id, transactionToken) ?? throw CashbookErrors.ExpenseTypeNotFound()
+            : null;
+
     private long CurrentUserId() =>
         currentUser.UserId ?? throw new InvalidOperationException("Phiếu quỹ chỉ tạo, huỷ từ app khi đã đăng nhập.");
 
-    private sealed record EntryContent(FundEntryKind Kind, long Amount, long FundId, long? ToFundId, string Description, DateTimeOffset? OccurredAt);
+    private sealed record EntryContent(FundEntryKind Kind, long Amount, long FundId, long? ToFundId, long? ExpenseTypeId, string Description, DateTimeOffset? OccurredAt);
 }

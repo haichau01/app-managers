@@ -46,6 +46,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         {
             table.HasCheckConstraint("ck_fund_entries_amount", "amount > 0");
             table.HasCheckConstraint("ck_fund_entries_links_match_kind", LinksMatchKind);
+            table.HasCheckConstraint("ck_fund_entries_expense_type_only_for_manual_payment", "expense_type_id IS NULL OR kind = 'OTHER_OUT'");
             table.HasCheckConstraint("ck_fund_entries_manual_has_idempotency_key", ManualEntryHasIdempotencyKey);
             table.HasCheckConstraint("ck_fund_entries_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
@@ -61,6 +62,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
         builder.HasOne<DebtReceipt>().WithMany().HasForeignKey(entry => entry.DebtReceiptId);
         builder.HasOne<DebtAllocation>().WithMany().HasForeignKey(entry => entry.DebtAllocationId);
         builder.HasOne<StockDocument>().WithMany().HasForeignKey(entry => entry.StockDocumentId);
+        builder.HasOne<ExpenseType>().WithMany().HasForeignKey(entry => entry.ExpenseTypeId);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(entry => entry.CancelledById);
 

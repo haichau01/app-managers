@@ -10,7 +10,7 @@
 
 **Khi thiếu thời gian:** bỏ P3 trước, rồi đến P2. Bỏ phần nào thì bỏ phần nghiệm thu tương ứng. Yêu cầu `[YC]` luôn là P1.
 
-Mã NT01–NT31 trỏ tới danh sách nghiệm thu ở mục 5.9.
+Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 
 ### 5.1 Tài khoản và phân quyền
 
@@ -101,6 +101,7 @@ Mã NT01–NT31 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F28 | Nhập số dư ban đầu mỗi quỹ | `[YC]` (A4) | P1 | Số dư ban đầu không làm tăng doanh thu |
 | | Chuyển tiền giữa hai quỹ | `[ĐX]` | P2 | Tổng quỹ không đổi sau khi chuyển; NT19 |
 | F29 | Xuất báo cáo quỹ chi tiết: tiền mặt, tài khoản, tổng cả hai | `[YC]` | P1 | NT07 |
+| F52 | Phiếu chi chọn **loại chi** từ danh sách; chủ tiệm tự thêm, đổi tên, ngừng dùng loại chi | `[YC]`; không xoá `[ĐX]` | P1 | Thêm loại chi ngay lúc tạo phiếu; loại ngừng dùng không chọn được, phiếu cũ vẫn giữ tên |
 
 ### 5.7 Báo cáo, thời gian, xuất file
 
@@ -109,6 +110,7 @@ Mã NT01–NT31 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F30 | Báo cáo theo danh mục; bấm danh mục ra hàng hoá | `[YC]` | P1 | NT05, NT06 |
 | F31 | Báo cáo theo hàng hoá, mở được trực tiếp; bấm hàng hoá ra hoá đơn | `[YC]` | P1 | NT05, NT06 |
 | F32 | Hoá đơn chứa một hàng hoá; chỉ tính phần tiền của hàng hoá đó | `[YC]`; cách tính `[ĐX]` | P1 | NT06 |
+| F53 | Báo cáo khoản chi theo loại chi và theo danh mục hàng nhập, xuất Excel và in | `[YC]`; cách tính `[ĐX]` | P1 | NT32 |
 | | Bấm hoá đơn mở chi tiết; giữ thời gian, hiện đường dẫn; bấm tiêu đề cột để sắp xếp | `[ĐX]` | P1; sắp xếp: P2 | NT06 |
 | F33 | Xuất báo cáo doanh thu ra Excel và PDF | `[ĐX]` | P2 | Số liệu khớp màn hình cùng bộ lọc |
 | | In báo cáo trên máy tính | `[ĐX]` | P2 | In khổ A4 dọc không mất cột |
@@ -158,6 +160,7 @@ Mã NT01–NT31 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | NT29 | File cũ hơn, rẽ nhánh, tiệm khác, khác phiên bản, sai mật khẩu, hỏng hoặc thiếu đuôi: không nạp, nói đúng lý do, dữ liệu không đổi. Chỉ đăng nhập thêm sau khi khôi phục thì không bị coi là rẽ nhánh |
 | NT30 `[ĐX]` | Ngắt máy chủ giữa lúc nạp: mở lại thì dữ liệu như trước khi nạp |
 | NT31 | File rửa xe không có dữ liệu nhà trọ và ngược lại. Nạp một phần thì mọi bản ghi của phần kia không đổi. Phần kia có dữ liệu mới không làm phần này bị coi là rẽ nhánh. Nạp lần lượt hai file vào máy chủ trống, theo cả hai thứ tự, đều đủ dữ liệu. File cả hai nạp được cả hai hoặc chỉ một phần; nạp cả hai mà một phần lỗi giữa chừng thì không phần nào đổi; một phần rẽ nhánh thì phần kia vẫn nạp được |
+| NT32 | Tổng khoản chi + tiền hoàn khách = tổng chi của Tổng quỹ cùng kỳ. File xuất khớp màn hình. Phiếu đã huỷ, chuyển quỹ và phiếu nhập không trả từ quỹ không có trong báo cáo |
 
 ### 5.10 Danh mục con, công nợ, kho
 
@@ -251,6 +254,10 @@ Dùng thống nhất ở mọi màn hình và file xuất. Máy chủ luôn tín
 19. Giá trị đơn trung bình = doanh thu thuần ÷ số hoá đơn, làm tròn. Không có hoá đơn thì hiện 0đ.
 20. SL bán ở dòng tổng là phép cộng đơn thuần, kể cả khác đơn vị (1 lần + 5,5 lít = 6,5), giống báo cáo tham chiếu. Áp dụng cho file xuất và thẻ tổng M17; thẻ tổng M15, M16 trên màn không hiện SL.
 21. Gộp báo cáo theo mã danh mục và mã hàng hoá đã lưu trong dòng hàng. Tên hiển thị là tên ở lần bán cuối trong kỳ (B8).
+22. Khoản chi trong kỳ, tính theo thời gian của phiếu, gồm:
+    - Phiếu chi tay, gộp theo **loại chi**. Phiếu không có loại chi (tạo trước khi có F52, hoặc từ bản app cũ) vào dòng "Chưa phân loại".
+    - Phiếu chi tự tạo từ phiếu nhập hàng, chia theo **danh mục cha hiện tại** của từng dòng hàng, ghi "Nhập hàng: Nhớt".
+    - Không gồm phiếu đã huỷ, chuyển quỹ, hoàn tiền khách, và phiếu nhập không trả tiền từ quỹ.
 
 ### 6.2 Ví dụ 1: đơn mẫu
 

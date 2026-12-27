@@ -13,6 +13,9 @@ public static class CashbookErrors
     public const string PaymentMethodNotFoundCode = "PAYMENT_METHOD_NOT_FOUND";
     public const string PaymentMethodNameTakenCode = "PAYMENT_METHOD_NAME_TAKEN";
     public const string PaymentMethodKindLockedCode = "PAYMENT_METHOD_KIND_LOCKED";
+    public const string ExpenseTypeNotFoundCode = "EXPENSE_TYPE_NOT_FOUND";
+    public const string ExpenseTypeNameTakenCode = "EXPENSE_TYPE_NAME_TAKEN";
+    public const string ExpenseTypeInactiveCode = "EXPENSE_TYPE_INACTIVE";
     public const string LastPaymentMethodCode = "LAST_PAYMENT_METHOD";
     public const string InvalidDefaultFundCode = "INVALID_DEFAULT_FUND";
     public const string InvalidFundStartDateCode = "INVALID_FUND_START_DATE";
@@ -64,6 +67,15 @@ public static class CashbookErrors
 
     public static BusinessRuleException PaymentMethodKindLocked() =>
         new(BusinessRuleKind.Conflict, PaymentMethodKindLockedCode, "Hình thức đã dùng để thu tiền nên không đổi loại được.");
+
+    public static BusinessRuleException ExpenseTypeNotFound() =>
+        new(BusinessRuleKind.NotFound, ExpenseTypeNotFoundCode, "Không có loại chi này.");
+
+    public static BusinessRuleException ExpenseTypeNameTaken() =>
+        new(BusinessRuleKind.Conflict, ExpenseTypeNameTakenCode, "Đã có loại chi cùng tên.");
+
+    public static BusinessRuleException ExpenseTypeInactive() =>
+        new(BusinessRuleKind.Conflict, ExpenseTypeInactiveCode, "Loại chi này đã ngừng dùng. Hãy chọn loại chi khác.");
 
     public static BusinessRuleException LastPaymentMethod() =>
         new(BusinessRuleKind.Conflict, LastPaymentMethodCode, "Phải còn ít nhất một hình thức thanh toán đang dùng.");

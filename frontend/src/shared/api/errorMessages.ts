@@ -73,6 +73,10 @@ const messageByCode: Readonly<Record<string, string>> = {
   PAYMENT_METHOD_NOT_FOUND: 'Không tìm thấy hình thức thanh toán này',
   PAYMENT_METHOD_NAME_TAKEN: 'Đã có hình thức thanh toán cùng tên',
   PAYMENT_METHOD_KIND_LOCKED: 'Hình thức đã dùng để thu tiền nên không đổi loại được',
+  EXPENSE_TYPE_NOT_FOUND: 'Không tìm thấy loại chi này. Tải lại trang rồi chọn lại',
+  EXPENSE_TYPE_NAME_TAKEN:
+    'Đã có loại chi tên này. Không thấy trong danh sách thì vào Cài đặt → Loại chi, bấm Dùng lại',
+  EXPENSE_TYPE_INACTIVE: 'Loại chi này đã ngừng dùng. Hãy chọn loại khác',
   LAST_PAYMENT_METHOD: 'Phải còn ít nhất một hình thức thanh toán đang dùng',
   // Sổ quỹ (M12–M14)
   INVALID_FUND_START_DATE:

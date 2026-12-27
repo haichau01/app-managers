@@ -347,10 +347,15 @@
   max-width: 40rem;
 }
 
-.cashbook-suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--touch-gap);
+/* Câu nhắc thuộc ô Loại chi: nằm sát ô, không cách như một mục riêng */
+.expense-type-note {
+  margin: 0;
+}
+
+@media (min-width: 1200px) {
+  .expense-type-add {
+    align-self: flex-start;
+  }
 }
 
 .cashbook-detail {
@@ -548,5 +553,13 @@
   .cashbook-settings > .button-primary.full-width {
     align-self: flex-start;
     width: auto;
+  }
+}
+
+/* Điện thoại: giá trị dài xuống dòng vẫn nằm bên phải như các dòng khác */
+@media (max-width: 1199.98px) {
+  .cashbook-detail dd {
+    margin-left: auto;
+    text-align: right;
   }
 }

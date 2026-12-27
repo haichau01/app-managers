@@ -33,6 +33,7 @@ public static class CarWashInfrastructureSetup
 
         services.AddSingleton(new KnownConstraint("ux_funds_name_business_line", CashbookErrors.FundNameTaken));
         services.AddSingleton(new KnownConstraint("ux_payment_methods_name", CashbookErrors.PaymentMethodNameTaken));
+        services.AddSingleton(new KnownConstraint("ux_expense_types_name", CashbookErrors.ExpenseTypeNameTaken));
         // Cùng mã lần thanh toán mà khác mã chống trùng của đơn là lỗi phía app
         services.AddSingleton(new KnownConstraint("ux_orders_payment_attempt_id", SalesErrors.PaymentAttemptReused));
 
@@ -40,6 +41,7 @@ public static class CarWashInfrastructureSetup
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IFundRepository, FundRepository>();
         services.AddScoped<IPaymentMethodRepository, PaymentMethodRepository>();
+        services.AddScoped<IExpenseTypeRepository, ExpenseTypeRepository>();
         services.AddScoped<ICatalogQueries, CatalogQueries>();
         services.AddScoped<ICashbookQueries, CashbookQueries>();
         services.AddScoped<IInventoryQueries, InventoryQueries>();

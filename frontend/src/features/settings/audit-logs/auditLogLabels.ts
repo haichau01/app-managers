@@ -38,6 +38,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_FUND: 'Sửa tài khoản, quỹ',
   CREATE_PAYMENT_METHOD: 'Thêm hình thức thanh toán',
   UPDATE_PAYMENT_METHOD: 'Sửa hình thức thanh toán',
+  CREATE_EXPENSE_TYPE: 'Thêm loại chi',
+  UPDATE_EXPENSE_TYPE: 'Sửa loại chi',
   CREATE_FUND_ENTRY: 'Tạo phiếu quỹ',
   CANCEL_FUND_ENTRY: 'Huỷ phiếu quỹ',
   CREATE_CUSTOMER: 'Thêm khách hàng',
@@ -214,7 +216,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
       label: 'Loại phiếu',
       valueLabels: {
         OTHER_IN: 'Thu khác',
-        OTHER_OUT: 'Chi khác',
+        OTHER_OUT: 'Phiếu chi',
         FUND_TRANSFER: 'Chuyển quỹ',
         EXPENSE: 'Chi phí',
         DEPOSIT_IN: 'Nhận cọc',

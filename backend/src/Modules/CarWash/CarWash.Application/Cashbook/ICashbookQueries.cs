@@ -51,5 +51,8 @@ public interface ICashbookQueries
     /// <summary>Theo thứ tự rồi theo id; kèm hình thức đã dùng để thu tiền hay thu nợ chưa.</summary>
     Task<IReadOnlyList<PaymentMethodSummary>> ListPaymentMethodsAsync(CancellationToken cancellationToken);
 
+    /// <summary>Theo id, gồm cả loại đã ngừng dùng.</summary>
+    Task<IReadOnlyList<ExpenseTypeSummary>> ListExpenseTypesAsync(CancellationToken cancellationToken);
+
     Task<bool> PaymentMethodHasPaymentsAsync(long paymentMethodId, CancellationToken cancellationToken);
 }

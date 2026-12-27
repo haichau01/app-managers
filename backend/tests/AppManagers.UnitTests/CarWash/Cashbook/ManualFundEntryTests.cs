@@ -24,9 +24,34 @@ public sealed class ManualFundEntryTests
     public void AmountOutsideTheAllowedRangeIsRejected(long amount)
     {
         var error = Assert.Throws<BusinessRuleException>(() =>
-            FundEntry.ManualPayment("PC000001", Cash, amount, "Tiền điện", Key, UserId, Now, Now));
+            FundEntry.ManualPayment("PC000001", Cash, amount, null, "Tiền điện", Key, UserId, Now, Now));
 
         Assert.Equal(CashbookErrors.InvalidFundEntryAmountCode, error.Code);
+    }
+
+    // F52: ghi chú để trống thì nội dung là tên loại chi
+    [Theory]
+    [InlineData(null, "Tiền điện")]
+    [InlineData("  ", "Tiền điện")]
+    [InlineData(" Kỳ tháng 12 ", "Kỳ tháng 12")]
+    public void PaymentWithoutNoteIsDescribedByItsExpenseType(string? note, string expectedDescription)
+    {
+        var entry = FundEntry.ManualPayment("PC000001", Cash, 300_000, ExpenseType.Create("Tiền điện", Now), note, Key, UserId, Now, Now);
+
+        Assert.Equal(expectedDescription, entry.Description);
+    }
+
+    // F52: loại chi đã ngừng dùng không ghi thêm phiếu
+    [Fact]
+    public void PaymentWithAnInactiveExpenseTypeIsRejected()
+    {
+        var type = ExpenseType.Create("Tiền điện", Now);
+        type.Deactivate(Now);
+
+        var error = Assert.Throws<BusinessRuleException>(() =>
+            FundEntry.ManualPayment("PC000001", Cash, 300_000, type, null, Key, UserId, Now, Now));
+
+        Assert.Equal(CashbookErrors.ExpenseTypeInactiveCode, error.Code);
     }
 
     // M14: lý do 1–200 ký tự với phiếu thu, chi
@@ -46,7 +71,7 @@ public sealed class ManualFundEntryTests
         var lastMomentBefore = VietnamClock.StartOf(StartDate).AddTicks(-1);
 
         var error = Assert.Throws<BusinessRuleException>(() =>
-            FundEntry.ManualPayment("PC000001", Cash, 100_000, "Tiền điện", Key, UserId, lastMomentBefore, Now));
+            FundEntry.ManualPayment("PC000001", Cash, 100_000, null, "Tiền điện", Key, UserId, lastMomentBefore, Now));
 
         Assert.Equal(CashbookErrors.InvalidFundEntryTimeCode, error.Code);
     }
@@ -55,7 +80,7 @@ public sealed class ManualFundEntryTests
     public void EntryInTheFutureIsRejected()
     {
         var error = Assert.Throws<BusinessRuleException>(() =>
-            FundEntry.ManualPayment("PC000001", Cash, 100_000, "Tiền điện", Key, UserId, Now + TimeSpan.FromMinutes(1), Now));
+            FundEntry.ManualPayment("PC000001", Cash, 100_000, null, "Tiền điện", Key, UserId, Now + TimeSpan.FromMinutes(1), Now));
 
         Assert.Equal(CashbookErrors.InvalidFundEntryTimeCode, error.Code);
     }
@@ -65,7 +90,7 @@ public sealed class ManualFundEntryTests
     {
         var startOfDay = VietnamClock.StartOf(StartDate);
 
-        var entry = FundEntry.ManualPayment("PC000001", Cash, 300_000, " Tiền điện ", Key, UserId, startOfDay, Now);
+        var entry = FundEntry.ManualPayment("PC000001", Cash, 300_000, null, " Tiền điện ", Key, UserId, startOfDay, Now);
 
         Assert.Equal(startOfDay, entry.OccurredAt);
         Assert.Equal("Tiền điện", entry.Description);

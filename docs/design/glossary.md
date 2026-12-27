@@ -18,6 +18,7 @@ Chỉ phân hệ sở hữu được ghi bảng của mình. `Records`, `Auth`, 
 | `san_pham` | `products` | `Product` | Catalog |
 | `quy` | `funds` | `Fund` | Cashbook |
 | `hinh_thuc_thanh_toan` | `payment_methods` | `PaymentMethod` | Cashbook |
+| `loai_chi` | `expense_types` | `ExpenseType` | Cashbook |
 | `giao_dich_quy` | `fund_entries` | `FundEntry` | Cashbook |
 | `khach_hang` | `customers` | `Customer` | Receivables |
 | `phieu_thu_no` | `debt_receipts` | `DebtReceipt` | Receivables |
@@ -265,6 +266,9 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Ngừng dùng tài khoản đang là tài khoản nhận tiền của một hình thức đang dùng | `FUND_USED_BY_PAYMENT_METHOD` | `Conflict` |
 | Hình thức thanh toán không có (M20) | `PAYMENT_METHOD_NOT_FOUND` | `NotFound` |
 | Tên hình thức thanh toán trùng, không phân biệt hoa thường (M20) | `PAYMENT_METHOD_NAME_TAKEN` | `Conflict` |
+| Loại chi không có (M14, M20) | `EXPENSE_TYPE_NOT_FOUND` | `NotFound` |
+| Tên loại chi trùng, không phân biệt hoa thường (M20) | `EXPENSE_TYPE_NAME_TAKEN` | `Conflict` |
+| Tạo phiếu chi với loại chi đã ngừng dùng (M14) | `EXPENSE_TYPE_INACTIVE` | `Conflict` |
 | Đổi loại hình thức đã dùng để thu tiền (M20) | `PAYMENT_METHOD_KIND_LOCKED` | `Conflict` |
 | Ngừng dùng hình thức thanh toán cuối cùng (M20) | `LAST_PAYMENT_METHOD` | `Conflict` |
 | Tài khoản nhận tiền không phải tài khoản đang dùng (M20, M13) | `INVALID_DEFAULT_FUND` | `Invalid` |
@@ -422,6 +426,8 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa, đặt mặc định, ngừng dùng, dùng lại tài khoản; sửa số dư ban đầu, ngày bắt đầu của quỹ (M13, F28) | `UPDATE_FUND` |
 | Thêm hình thức thanh toán (M20) | `CREATE_PAYMENT_METHOD` |
 | Sửa, ngừng dùng, dùng lại hình thức thanh toán (M20) | `UPDATE_PAYMENT_METHOD` |
+| Thêm loại chi (M14, M20, F52) | `CREATE_EXPENSE_TYPE` |
+| Đổi tên, ngừng dùng, dùng lại loại chi (M20, F52) | `UPDATE_EXPENSE_TYPE` |
 | Tạo phiếu thu, chi, chuyển quỹ tay (M14, F27) | `CREATE_FUND_ENTRY` |
 | Huỷ phiếu quỹ tay; chuyển quỹ huỷ cả hai đầu (M14, F27) | `CANCEL_FUND_ENTRY` |
 | Thêm khách hàng (M21, M06) | `CREATE_CUSTOMER` |
@@ -539,7 +545,7 @@ Cột trong cơ sở dữ liệu viết snake_case; thuộc tính C# là bản P
 | `payment_methods` | quy_mac_dinh_id → `default_fund_id` |
 | `payments` | ten_hinh_thuc → `payment_method_name` |
 | `funds` | ten_ngan_hang → `bank_name`; so_tai_khoan → `account_number`; so_du_ban_dau → `opening_balance`; ngay_bat_dau → `start_date`; la_mac_dinh → `is_default` |
-| `fund_entries` | ma_phieu → `code`; chieu → `direction`; noi_dung → `description`; khoan_thanh_toan_id → `payment_id`; phieu_thu_no_id → `debt_receipt_id`; phan_bo_thu_no_id → `debt_allocation_id`; phieu_kho_id → `stock_document_id` |
+| `fund_entries` | ma_phieu → `code`; chieu → `direction`; noi_dung → `description`; khoan_thanh_toan_id → `payment_id`; phieu_thu_no_id → `debt_receipt_id`; phan_bo_thu_no_id → `debt_allocation_id`; phieu_kho_id → `stock_document_id`; loai_chi_id → `expense_type_id` |
 | `customers` | cho_phep_no → `can_owe_debt` |
 | `debt_receipts` | cach_tru → `allocation_mode` |
 | `stock_documents` | nha_cung_cap → `supplier_name`; tong_tien → `total_amount` |

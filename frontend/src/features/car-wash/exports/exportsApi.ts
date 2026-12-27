@@ -52,7 +52,7 @@ export interface ExportTarget {
 
 // Chỉ các báo cáo này; bản in đọc `report` từ địa chỉ trang nên phải kiểm tra trước khi gọi API
 const knownReports =
-  /^(funds|report-categories|report-products|report-products\/\d+\/invoices|debts|stock)$/
+  /^(funds|expenses|report-categories|report-products|report-products\/\d+\/invoices|debts|stock)$/
 
 export const fundsReport = 'funds'
 

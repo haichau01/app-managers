@@ -19,7 +19,7 @@ internal static class CarWashBackup
         [
             // Chỉ đơn rửa xe trỏ tới thiết bị
             typeof(Device),
-            typeof(Category), typeof(Product), typeof(Customer), typeof(Fund), typeof(PaymentMethod),
+            typeof(Category), typeof(Product), typeof(Customer), typeof(Fund), typeof(PaymentMethod), typeof(ExpenseType),
             typeof(Order), typeof(OrderLine), typeof(Payment), typeof(PendingOrder),
             typeof(DebtReceipt), typeof(DebtAllocation),
             typeof(StockDocument), typeof(StockDocumentLine), typeof(StockMovement),

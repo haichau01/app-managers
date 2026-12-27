@@ -16,6 +16,7 @@ internal static class ReportEndpoints
         var reports = endpoints.MapGroup("/reports").RequireAuthorization(AuthorizationPolicies.Owner);
 
         reports.MapGet("/categories", GetCategoryReportAsync);
+        reports.MapGet("/expenses", GetExpenseReportAsync);
         reports.MapGet("/products", GetProductReportAsync);
         reports.MapGet("/products/{productId:long}/invoices", ListProductInvoicesAsync);
 
@@ -33,6 +34,12 @@ internal static class ReportEndpoints
 
         return Results.Ok(await service.GetCategoryReportAsync(fromDate, toDate, cancellationToken));
     }
+
+    /// <summary>Khoản chi theo loại, kèm từng phiếu (M27, F53).</summary>
+    private static async Task<IResult> GetExpenseReportAsync(DateOnly? from, DateOnly? to, ExpenseReportService service, CancellationToken cancellationToken) =>
+        from is { } fromDate && to is { } toDate
+            ? Results.Ok(await service.GetAsync(fromDate, toDate, cancellationToken))
+            : Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = [PeriodRule] });
 
     /// <param name="categoryId">Danh mục lúc bán; danh mục cha gồm các con. Trống là "Tất cả".</param>
     /// <param name="parentCategoryId">Có khi mở dòng danh mục con ở M15.</param>

@@ -4,7 +4,7 @@ import { fakeApi, jsonResponse } from '../../../test/fakeApi'
 import { renderApp } from '../../../test/renderApp'
 import { showOnDesktop } from '../../../test/showOnDesktop'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
-import type { CategoryReport, ProductInvoicePage, ProductReport } from './reportsApi'
+import type { CategoryReport, ExpenseReport, ProductInvoicePage, ProductReport } from './reportsApi'
 
 const today = vietnamDateOf(new Date())
 const range = `from=${today}&to=${today}`
@@ -319,5 +319,78 @@ describe('hoá đơn chứa một hàng hoá', () => {
       '/reports/products?period=TODAY&category=2',
     )
     expect(screen.getByText('Báo cáo › Nhớt ·')).toBeInTheDocument()
+  })
+})
+
+// M27 (F53)
+describe('khoản chi', () => {
+  const expenseReport: ExpenseReport = {
+    from: today,
+    to: today,
+    totalAmount: 1_550_000,
+    rows: [
+      {
+        source: 'EXPENSE_TYPE',
+        groupId: 1,
+        name: 'Tiền điện',
+        amount: 1_200_000,
+        entries: [
+          {
+            fundEntryId: 9,
+            code: 'PC000009',
+            occurredAt: '2026-12-01T08:10:00Z',
+            description: 'Kỳ tháng 11',
+            fundName: 'Tiền mặt',
+            createdByName: 'Chủ tiệm',
+            amount: 1_200_000,
+          },
+        ],
+      },
+      {
+        source: 'STOCK_PURCHASE',
+        groupId: 1,
+        name: 'Nhập hàng: Nước hoa',
+        amount: 350_000,
+        entries: [],
+      },
+    ],
+  }
+
+  it('hiện tổng chi, bấm loại chi thì mở các phiếu của loại đó', async () => {
+    fakeApi({
+      [`GET /api/car-wash/reports/expenses?${range}`]: () => jsonResponse(200, expenseReport),
+    })
+    renderApp('OWNER', '/reports/expenses')
+
+    expect(await screen.findByText('1.550.000đ')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Nhập hàng: Nước hoa/ })).toHaveTextContent(
+      '350.000đ',
+    )
+    expect(screen.queryByRole('link', { name: /PC000009/ })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Tiền điện/ }))
+
+    expect(screen.getByRole('link', { name: /PC000009/ })).toHaveAttribute(
+      'href',
+      '/cashbook/entries/9',
+    )
+  })
+
+  it('mở phiếu từ báo cáo thì quay lại đúng báo cáo, đúng kỳ', async () => {
+    const period = 'period=CUSTOM&from=2026-12-01&to=2026-12-02'
+    fakeApi({
+      'GET /api/car-wash/reports/expenses?from=2026-12-01&to=2026-12-02': () =>
+        jsonResponse(200, expenseReport),
+      'GET /api/car-wash/fund-entries/9': () => jsonResponse(500, {}),
+    })
+    renderApp('OWNER', `/reports/expenses?${period}`)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Tiền điện/ }))
+    fireEvent.click(screen.getByRole('link', { name: /PC000009/ }))
+
+    expect(await screen.findByRole('link', { name: 'Khoản chi' })).toHaveAttribute(
+      'href',
+      `/reports/expenses?${period}`,
+    )
   })
 })

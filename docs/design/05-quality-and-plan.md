@@ -171,7 +171,7 @@ Bộ chọn thời gian (F34) làm bản đơn giản từ giai đoạn 2 để 
 
 ## 14. Bảng đối chiếu
 
-NT01–NT31 nằm ở mục 5.9. "TC Fxx" nghĩa là dùng tiêu chí ghi ngay ở dòng yêu cầu đó.
+NT01–NT32 nằm ở mục 5.9. "TC Fxx" nghĩa là dùng tiêu chí ghi ngay ở dòng yêu cầu đó.
 
 | Yêu cầu | Màn hình | Dữ liệu | Nghiệm thu |
 |---|---|---|---|
@@ -226,6 +226,8 @@ NT01–NT31 nằm ở mục 5.9. "TC Fxx" nghĩa là dùng tiêu chí ghi ngay �
 | [F49](02-requirements-and-calculations.md#511-bán-khi-mất-mạng) Đơn chờ xử lý | [M25](03-screens-and-ui.md#m25-chờ-đồng-bộ-và-đơn-chờ-xử-lý) | don_cho_xu_ly | [NT22](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT25](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
 | [F50](02-requirements-and-calculations.md#512-tải-và-nạp-bản-sao-lưu) Tải bản sao lưu | [M26](03-screens-and-ui.md#m26-sao-lưu-dữ-liệu) | bảng của phần được chọn (đọc), nhat_ky | [NT27](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT31](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
 | [F51](02-requirements-and-calculations.md#512-tải-và-nạp-bản-sao-lưu) Nạp bản sao lưu | [M26](03-screens-and-ui.md#m26-sao-lưu-dữ-liệu) | bảng của phần được chọn, nguoi_dung | [NT28](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT29](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT30](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT31](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
+| [F52](02-requirements-and-calculations.md#56-sổ-quỹ) Loại chi | [M14](03-screens-and-ui.md#m14-tạo-phiếu-thuchichuyển-quỹ), [M20](03-screens-and-ui.md#m20-cài-đặt) | loai_chi, giao_dich_quy | TC [F52](02-requirements-and-calculations.md#56-sổ-quỹ) |
+| [F53](02-requirements-and-calculations.md#57-báo-cáo-thời-gian-xuất-file) Báo cáo khoản chi | [M27](03-screens-and-ui.md#m27-khoản-chi), [M19](03-screens-and-ui.md#m19-xuất-báo-cáo) | giao_dich_quy, loai_chi, dong_phieu_kho | [NT32](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
 
 ---
 

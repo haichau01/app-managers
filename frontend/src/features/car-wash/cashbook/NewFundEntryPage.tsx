@@ -16,28 +16,29 @@ import { formatMoney } from '../../../shared/format/money'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
 import { OptionalField } from '../../../shared/form/OptionalField'
 import { RequiredField } from '../../../shared/form/RequiredField'
+import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import {
   cashbookApi,
   type CashbookBalances,
+  type ExpenseTypeSummary,
   type FundBalanceSummary,
   type FundEntryRequest,
   type ManualFundEntryKind,
 } from './cashbookApi'
+import { newStockDocumentPath } from '../inventory/inventoryPaths'
 import { fundEntryKindLabel } from './cashbookLabels'
 import { maxCashbookAmount } from './cashbookLimits'
 import { cashbookPath, fundEntryDetailPath } from './cashbookPaths'
-import { useBalances, useRefreshFundEntries } from './useCashbook'
+import { ExpenseTypeSheet } from './ExpenseTypeSheet'
+import { useBalances, useExpenseTypes, useRefreshFundEntries } from './useCashbook'
 import './cashbook.css'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
 import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
 
 const manualKinds: readonly ManualFundEntryKind[] = ['OTHER_IN', 'OTHER_OUT', 'FUND_TRANSFER']
-
-// M14: gợi ý lý do chi
-const paymentReasonSuggestions = ['Tiền điện', 'Tiền nước', 'Trả lương', 'Mua hàng', 'Chi khác']
 
 // FundEntry.MaxDescriptionLength ở máy chủ
 const maxDescriptionLength = 200
@@ -50,17 +51,26 @@ const recordedDocumentIdField = 'documentId'
 export function NewFundEntryPage() {
   const today = vietnamDateOf(new Date())
   const balancesQuery = useBalances(today, today)
+  const expenseTypesQuery = useExpenseTypes()
+  const state = combineScreenStates(
+    queryScreenState(balancesQuery),
+    queryScreenState(expenseTypesQuery),
+    (balances, expenseTypes) => ({ balances, expenseTypes }),
+  )
   return (
     <div className="cashbook-form-page">
       <PageHeader title="Tạo phiếu" back={{ to: cashbookPath, label: 'Sổ quỹ' }} />
       <ScreenStateView
-        state={queryScreenState(balancesQuery)}
+        state={state}
         emptyMessage=""
         onRetry={() => {
           void balancesQuery.refetch()
+          void expenseTypesQuery.refetch()
         }}
       >
-        {(balances) => <FundEntryForm balances={balances} />}
+        {({ balances, expenseTypes }) => (
+          <FundEntryForm balances={balances} expenseTypes={expenseTypes} />
+        )}
       </ScreenStateView>
     </div>
   )
@@ -71,15 +81,22 @@ interface FormValues {
   readonly amountDigits: string
   readonly fundId: number | null
   readonly toFundId: number | null
+  readonly expenseTypeId: number | null
   readonly description: string
   /** Trống là bây giờ; có là ghi lùi ngày, giờ Việt Nam dạng "2026-12-01T13:46". */
   readonly occurredAt: string
 }
 
-type FieldName = 'amount' | 'fund' | 'toFund' | 'description' | 'occurredAt'
+type FieldName = 'amount' | 'fund' | 'toFund' | 'expenseType' | 'description' | 'occurredAt'
 type FormErrors = Partial<Record<FieldName, string>>
 
-function FundEntryForm({ balances }: { balances: CashbookBalances }) {
+function FundEntryForm({
+  balances,
+  expenseTypes,
+}: {
+  balances: CashbookBalances
+  expenseTypes: readonly ExpenseTypeSummary[]
+}) {
   // Chỉ chọn quỹ đang dùng (T43)
   const activeFunds = balances.funds.filter((item) => item.fund.isActive)
   const cashFund = activeFunds.find((item) => item.fund.kind === 'CASH')
@@ -91,6 +108,7 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
     amountDigits: '',
     fundId: cashFund?.fund.id ?? activeFunds[0]?.fund.id ?? null,
     toFundId: null,
+    expenseTypeId: null,
     description: '',
     occurredAt: '',
   })
@@ -193,9 +211,18 @@ function FundEntryForm({ balances }: { balances: CashbookBalances }) {
           }}
         />
       )}
+      {values.kind === 'OTHER_OUT' && (
+        <ExpenseTypeField
+          expenseTypes={expenseTypes}
+          value={values.expenseTypeId}
+          error={errors.expenseType}
+          onChange={(expenseTypeId) => {
+            change({ expenseTypeId })
+          }}
+        />
+      )}
       <DescriptionField
-        isRequired={!isTransfer}
-        showSuggestions={values.kind === 'OTHER_OUT'}
+        kind={values.kind}
         value={values.description}
         error={errors.description}
         onChange={(description) => {
@@ -273,60 +300,101 @@ function FundSelect({ id, label, funds, value, error, onChange }: FundSelectProp
   )
 }
 
+interface ExpenseTypeFieldProps {
+  expenseTypes: readonly ExpenseTypeSummary[]
+  value: number | null
+  error: string | undefined
+  onChange: (expenseTypeId: number | null) => void
+}
+
+/** Loại chi (F52): chọn loại đang dùng, hoặc thêm loại mới ngay tại đây rồi chọn luôn loại đó. */
+function ExpenseTypeField({ expenseTypes, value, error, onChange }: ExpenseTypeFieldProps) {
+  const [isAdding, setIsAdding] = useState(false)
+  return (
+    <>
+      <RequiredField id="entry-expense-type" label="Loại chi" error={error}>
+        {(describedBy) => (
+          <select
+            id="entry-expense-type"
+            className="text-input"
+            value={value ?? ''}
+            aria-describedby={describedBy}
+            aria-required
+            aria-invalid={error !== undefined}
+            onChange={(event) => {
+              onChange(event.target.value === '' ? null : Number(event.target.value))
+            }}
+          >
+            <option value="">Chọn loại chi</option>
+            {expenseTypes
+              .filter((type) => type.isActive)
+              .map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+          </select>
+        )}
+      </RequiredField>
+      <p className="note expense-type-note">
+        Mua hàng để bán (nước hoa, nhớt, phụ tùng): dùng{' '}
+        <Link to={newStockDocumentPath('PURCHASE')}>Nhập hàng</Link> và chọn quỹ đã trả tiền. Đừng
+        ghi thêm phiếu chi, để khỏi tính hai lần.
+      </p>
+      <button
+        type="button"
+        className="button button-dashed expense-type-add"
+        onClick={() => {
+          setIsAdding(true)
+        }}
+      >
+        + Thêm loại chi
+      </button>
+      {isAdding && (
+        <ExpenseTypeSheet
+          type={null}
+          onSaved={onChange}
+          onClose={() => {
+            setIsAdding(false)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
 interface DescriptionFieldProps {
-  isRequired: boolean
-  showSuggestions: boolean
+  kind: ManualFundEntryKind
   value: string
   error: string | undefined
   onChange: (description: string) => void
 }
 
-/** Lý do 1–200 ký tự; chuyển quỹ không bắt buộc (máy chủ tự ghi "Chuyển từ ... sang ..."). */
-function DescriptionField({
-  isRequired,
-  showSuggestions,
-  value,
-  error,
-  onChange,
-}: DescriptionFieldProps) {
+/**
+ * Tối đa 200 ký tự. Phiếu thu bắt buộc có lý do. Chi và chuyển quỹ để trống được: máy chủ ghi tên loại chi, hoặc "Chuyển từ
+ * ... sang ...".
+ */
+function DescriptionField({ kind, value, error, onChange }: DescriptionFieldProps) {
+  const isRequired = kind === 'OTHER_IN'
   const Field = isRequired ? RequiredField : OptionalField
   return (
-    <>
-      <Field id="entry-description" label="Lý do" error={error}>
-        {(describedBy) => (
-          <input
-            id="entry-description"
-            className="text-input"
-            type="text"
-            maxLength={maxDescriptionLength}
-            value={value}
-            aria-describedby={describedBy}
-            aria-required={isRequired}
-            aria-invalid={error !== undefined}
-            onChange={(event) => {
-              onChange(event.target.value)
-            }}
-          />
-        )}
-      </Field>
-      {showSuggestions && (
-        <div className="cashbook-suggestions" role="group" aria-label="Gợi ý lý do chi">
-          {paymentReasonSuggestions.map((suggestion) => (
-            <button
-              key={suggestion}
-              type="button"
-              className="filter-button"
-              aria-pressed={value === suggestion}
-              onClick={() => {
-                onChange(suggestion)
-              }}
-            >
-              {suggestion}
-            </button>
-          ))}
-        </div>
+    <Field id="entry-description" label={kind === 'OTHER_OUT' ? 'Ghi chú' : 'Lý do'} error={error}>
+      {(describedBy) => (
+        <input
+          id="entry-description"
+          className="text-input"
+          type="text"
+          maxLength={maxDescriptionLength}
+          value={value}
+          aria-describedby={describedBy}
+          aria-required={isRequired}
+          aria-invalid={error !== undefined}
+          onChange={(event) => {
+            onChange(event.target.value)
+          }}
+        />
       )}
-    </>
+    </Field>
   )
 }
 
@@ -416,7 +484,10 @@ function validate(
       errors.toFund = toFundError
     }
   }
-  if (values.kind !== 'FUND_TRANSFER' && values.description.trim() === '') {
+  if (values.kind === 'OTHER_OUT' && values.expenseTypeId === null) {
+    errors.expenseType = 'Chọn loại chi'
+  }
+  if (values.kind === 'OTHER_IN' && values.description.trim() === '') {
     errors.description = 'Nhập lý do'
   }
   // Quỹ đến chọn từ lúc còn là Chuyển quỹ vẫn giữ trong form; phiếu khác không đụng tới quỹ đó
@@ -470,6 +541,7 @@ function toRequest(
     amount: Number(values.amountDigits),
     fundId,
     toFundId: values.kind === 'FUND_TRANSFER' ? toFundId : null,
+    expenseTypeId: values.kind === 'OTHER_OUT' ? values.expenseTypeId : null,
     description: description === '' ? null : description,
     occurredAt: values.occurredAt === '' ? null : instantOfVietnamDateTimeInput(values.occurredAt),
   }

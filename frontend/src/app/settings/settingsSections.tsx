@@ -3,10 +3,18 @@ import type { RouteObject } from 'react-router'
 import { ShopSettingsPage } from '../../features/settings/ShopSettingsPage'
 import { AuditLogsPage } from '../../features/settings/audit-logs/AuditLogsPage'
 import { usersRoutes } from '../../features/settings/users/usersRoutes'
+import { ExpenseTypesPage } from '../../features/car-wash/cashbook/ExpenseTypesPage'
 import { FundsPage } from '../../features/car-wash/cashbook/FundsPage'
 import { PaymentMethodsPage } from '../../features/car-wash/cashbook/PaymentMethodsPage'
 import { ownerOnly, superAdminOnly, type AppPage } from '../pages'
-import { AuditLogsIcon, FundsIcon, PaymentMethodsIcon, ShopIcon, UsersIcon } from './settingsIcons'
+import {
+  AuditLogsIcon,
+  ExpenseTypesIcon,
+  FundsIcon,
+  PaymentMethodsIcon,
+  ShopIcon,
+  UsersIcon,
+} from './settingsIcons'
 
 export interface SettingsSection {
   /** Đường dẫn con dưới /settings. */
@@ -64,8 +72,8 @@ export interface SettingsGroup {
 }
 
 /**
- * Năm mục của M20, chia nhóm trên điện thoại (sửa ở 1.40); Nhật ký chỉ cấp cao nhất thấy (sửa ở 1.46). App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần
- * chung (settings); Hình thức thanh toán, Tài khoản và quỹ thuộc car-wash (mục 13.1).
+ * Sáu mục của M20, chia nhóm trên điện thoại (sửa ở 1.40); Nhật ký chỉ cấp cao nhất thấy (sửa ở 1.46). App lắp: Thông tin tiệm, Người dùng, Nhật ký thuộc phần
+ * chung (settings); Hình thức thanh toán, Tài khoản và quỹ, Loại chi thuộc car-wash (mục 13.1).
  */
 export const settingsGroups: readonly SettingsGroup[] = [
   {
@@ -102,6 +110,15 @@ export const settingsGroups: readonly SettingsGroup[] = [
         tone: 'success',
         readyInPhase: 2,
         element: <FundsPage />,
+      }),
+      section({
+        path: 'expense-types',
+        title: 'Loại chi',
+        hint: 'Tiền điện, trả lương, đi chợ...',
+        icon: <ExpenseTypesIcon />,
+        tone: 'success',
+        readyInPhase: 3,
+        element: <ExpenseTypesPage />,
       }),
     ],
   },

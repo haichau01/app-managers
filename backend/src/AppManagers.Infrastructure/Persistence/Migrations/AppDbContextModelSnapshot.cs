@@ -361,6 +361,44 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.ToTable("shop_settings", (string)null);
                 });
 
+            modelBuilder.Entity("CarWash.Domain.Cashbook.ExpenseType", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_expense_types");
+
+                    b.HasIndex(new[] { "Name" }, "ux_expense_types_name")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex(new[] { "Name" }, "ux_expense_types_name"), new[] { "case_insensitive" });
+
+                    b.ToTable("expense_types", (string)null);
+                });
+
             modelBuilder.Entity("CarWash.Domain.Cashbook.Fund", b =>
                 {
                     b.Property<long>("Id")
@@ -508,6 +546,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("direction");
 
+                    b.Property<long?>("ExpenseTypeId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("expense_type_id");
+
                     b.Property<long>("FundId")
                         .HasColumnType("bigint")
                         .HasColumnName("fund_id");
@@ -566,6 +608,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_fund_entries_debt_receipt_id");
 
+                    b.HasIndex("ExpenseTypeId")
+                        .HasDatabaseName("ix_fund_entries_expense_type_id");
+
                     b.HasIndex("OrderId")
                         .HasDatabaseName("ix_fund_entries_order_id");
 
@@ -603,6 +648,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_fund_entries_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status <> 'CANCELLED' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
 
                             t.HasCheckConstraint("ck_fund_entries_direction", "direction IN ('IN', 'OUT')");
+
+                            t.HasCheckConstraint("ck_fund_entries_expense_type_only_for_manual_payment", "expense_type_id IS NULL OR kind = 'OTHER_OUT'");
 
                             t.HasCheckConstraint("ck_fund_entries_kind", "kind IN ('SALE', 'DEBT_COLLECTION', 'REFUND', 'STOCK_PURCHASE', 'OTHER_IN', 'OTHER_OUT', 'FUND_TRANSFER')");
 
@@ -3165,6 +3212,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("DebtReceiptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_fund_entries_debt_receipt_id");
+
+                    b.HasOne("CarWash.Domain.Cashbook.ExpenseType", null)
+                        .WithMany()
+                        .HasForeignKey("ExpenseTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_fund_entries_expense_type_id");
 
                     b.HasOne("CarWash.Domain.Cashbook.Fund", null)
                         .WithMany()

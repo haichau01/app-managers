@@ -112,6 +112,7 @@ internal static class FundEntryEndpoints
             body.Amount!.Value,
             body.FundId!.Value,
             body.Kind == ManualFundEntryKinds.FundTransfer ? body.ToFundId : null,
+            body.Kind == ManualFundEntryKinds.OtherOut ? body.ExpenseTypeId : null,
             body.Description,
             body.OccurredAt);
         return Results.Ok(await service.CreateAsync(input, cancellationToken));
@@ -123,13 +124,14 @@ internal static class FundEntryEndpoints
         return Results.NoContent();
     }
 
-    /// <summary>Form M14. Thiếu <c>occurredAt</c> thì lấy giờ máy chủ; có là ghi lùi ngày.</summary>
+    /// <summary>Form M14. Thiếu <c>occurredAt</c> thì lấy giờ máy chủ; có là ghi lùi ngày. <c>expenseTypeId</c> chỉ dùng khi chi; bản app cũ không gửi.</summary>
     internal sealed record CreateBody(
         string? IdempotencyKey,
         string? Kind,
         long? Amount,
         long? FundId,
         long? ToFundId,
+        long? ExpenseTypeId,
         string? Description,
         DateTimeOffset? OccurredAt);
 

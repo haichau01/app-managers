@@ -517,14 +517,24 @@ async function main() {
       occurredAt: new Date(Math.min(vietnamTime(daysAgo, 18, 0), Date.now())).toISOString(),
       ...extra,
     })
-  await fundEntry('OTHER_OUT', 450_000, 'Tiền điện tháng 11', 5)
-  await fundEntry('OTHER_OUT', 180_000, 'Tiền nước tháng 11', 5)
-  await fundEntry('OTHER_OUT', 120_000, 'Mua nước rửa xe, khăn lau', 3)
+  const expenseTypes = await owner.get(`${api}/expense-types`)
+  const expense = (typeName) => ({
+    expenseTypeId: expenseTypes.find((type) => type.name === typeName).id,
+  })
+  await fundEntry('OTHER_OUT', 450_000, 'Tháng 11', 5, expense('Tiền điện'))
+  await fundEntry('OTHER_OUT', 180_000, 'Tháng 11', 5, expense('Tiền nước'))
+  await fundEntry(
+    'OTHER_OUT',
+    120_000,
+    'Nước rửa xe, khăn lau',
+    3,
+    expense('Nguyên liệu rửa xe'),
+  )
   await fundEntry('OTHER_IN', 300_000, 'Bán ve chai, thùng nhớt cũ', 2)
   await fundEntry('FUND_TRANSFER', 1_000_000, 'Nộp tiền mặt vào tài khoản', 1, {
     toFundId: bankFund.id,
   })
-  const mistake = await fundEntry('OTHER_OUT', 99_000, 'Ghi nhầm số tiền', 0)
+  const mistake = await fundEntry('OTHER_OUT', 99_000, 'Ghi nhầm số tiền', 0, expense('Chi khác'))
   await owner.post(`${api}/fund-entries/${mistake.id}/cancel`, { reason: 'Ghi nhầm, đã ghi lại' })
   console.log('✓ Phiếu thu, chi, chuyển quỹ, một phiếu huỷ')
 

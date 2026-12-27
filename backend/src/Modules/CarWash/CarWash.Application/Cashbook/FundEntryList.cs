@@ -20,7 +20,7 @@ public sealed record FundEntryListFilter(string Scope, DateOnly From, DateOnly T
 
 /// <summary>
 /// Một giao dịch ở M12. Phiếu đã huỷ vẫn có, app gạch ngang (F27). <see cref="IsInternalTransfer"/>: chuyển quỹ mà quỹ bên kia
-/// cũng trong tab, không tính thu chi, app hiện màu xám (M12). <see cref="CounterpartFundName"/> chỉ có khi chuyển quỹ.
+/// cũng trong tab, không tính thu chi, app hiện màu xám (M12). <see cref="Description"/> của phiếu chi có ghi chú kèm tên loại chi ở trước. <see cref="CounterpartFundName"/> chỉ có khi chuyển quỹ.
 /// </summary>
 public sealed record FundEntryListItem(
     long Id,
@@ -44,7 +44,7 @@ public sealed record FundEntryListPage(IReadOnlyList<FundEntryListItem> Items, i
 
 /// <summary>
 /// Chi tiết phiếu ở M14. <see cref="IsManual"/>: phiếu tạo tay, có nút Huỷ phiếu; phiếu tự tạo từ đơn thì app ghi
-/// "Muốn huỷ, hãy huỷ hoá đơn". Chuyển quỹ có quỹ bên kia.
+/// "Muốn huỷ, hãy huỷ hoá đơn". Chuyển quỹ có quỹ bên kia; phiếu chi tay có tên loại chi, trống là chưa phân loại.
 /// </summary>
 public sealed record FundEntryDetail(
     long Id,
@@ -66,4 +66,5 @@ public sealed record FundEntryDetail(
     string? CancelReason,
     string? CancelledByName,
     DateTimeOffset? CancelledAt,
-    bool IsManual);
+    bool IsManual,
+    string? ExpenseTypeName);

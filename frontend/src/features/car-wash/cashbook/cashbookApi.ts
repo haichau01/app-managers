@@ -119,6 +119,8 @@ export interface FundEntryDetail {
   readonly cancelledByName: string | null
   readonly cancelledAt: string | null
   readonly isManual: boolean
+  /** Chỉ có ở phiếu chi tay; trống là chưa phân loại (F52). */
+  readonly expenseTypeName: string | null
 }
 
 /** Form M14. Thiếu `occurredAt` thì máy chủ lấy giờ của nó; có là ghi lùi ngày. */
@@ -128,6 +130,8 @@ export interface FundEntryRequest {
   readonly amount: number
   readonly fundId: number
   readonly toFundId: number | null
+  /** Chỉ có khi chi (F52). */
+  readonly expenseTypeId: number | null
   readonly description: string | null
   readonly occurredAt: string | null
 }
@@ -161,6 +165,14 @@ export interface PaymentMethodRequest {
   readonly defaultFundId: number | null
 }
 
+/** Loại chi ở M14, M20 (F52). */
+export interface ExpenseTypeSummary {
+  readonly id: number
+  readonly name: string
+  readonly isActive: boolean
+}
+
+export const expenseTypesQueryKey = ['car-wash', 'expense-types'] as const
 export const fundsQueryKey = ['car-wash', 'funds'] as const
 export const paymentMethodsQueryKey = ['car-wash', 'payment-methods'] as const
 export const fundEntriesQueryKey = ['car-wash', 'fund-entries'] as const
@@ -180,6 +192,7 @@ export function fundEntryQueryKey(fundEntryId: number) {
 
 const fundsPath = '/api/car-wash/funds'
 const paymentMethodsPath = '/api/car-wash/payment-methods'
+const expenseTypesPath = '/api/car-wash/expense-types'
 const fundEntriesPath = '/api/car-wash/fund-entries'
 
 /** API quỹ, sổ quỹ và hình thức thanh toán, chỉ chủ tiệm (bảng 2.2). */
@@ -247,6 +260,23 @@ export const cashbookApi = {
     action: 'set-default' | 'deactivate' | 'activate',
   ): Promise<void> {
     await httpClient.post<undefined>(`${fundsPath}/${String(fundId)}/${action}`, {})
+  },
+
+  expenseTypes(signal?: AbortSignal): Promise<readonly ExpenseTypeSummary[]> {
+    return httpClient.get<readonly ExpenseTypeSummary[]>(expenseTypesPath, signal)
+  },
+
+  createExpenseType(name: string): Promise<{ id: number }> {
+    return httpClient.post<{ id: number }>(expenseTypesPath, { name })
+  },
+
+  async renameExpenseType(expenseTypeId: number, name: string): Promise<{ id: number }> {
+    await httpClient.put<undefined>(`${expenseTypesPath}/${String(expenseTypeId)}`, { name })
+    return { id: expenseTypeId }
+  },
+
+  async expenseTypeAction(expenseTypeId: number, action: 'deactivate' | 'activate'): Promise<void> {
+    await httpClient.post<undefined>(`${expenseTypesPath}/${String(expenseTypeId)}/${action}`, {})
   },
 
   paymentMethods(signal?: AbortSignal): Promise<readonly PaymentMethodSummary[]> {

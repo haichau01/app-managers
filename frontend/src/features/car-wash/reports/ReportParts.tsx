@@ -6,13 +6,14 @@ import { writePeriodParams } from '../../../shared/period/period'
 import type { SoldFigures, SortDirection } from './reportsApi'
 import {
   categoryReportPath,
+  expenseReportPath,
   productReportPath,
   reportParams,
   wholeCategory,
   type ReportContext,
 } from './reportsPaths'
 
-type ReportView = 'CATEGORIES' | 'PRODUCTS'
+type ReportView = 'CATEGORIES' | 'PRODUCTS' | 'EXPENSES'
 
 interface ReportToolbarProps {
   view: ReportView
@@ -36,25 +37,37 @@ export function ReportToolbar({
 }: ReportToolbarProps) {
   return (
     <div className="report-toolbar">
-      <nav className="filter-buttons filter-segments" aria-label="Loại báo cáo">
-        <Link
-          className="filter-button"
-          aria-current={view === 'CATEGORIES' ? 'page' : undefined}
-          to={categoryReportPath(context)}
-        >
-          Theo danh mục
-        </Link>
-        <Link
-          className="filter-button"
-          aria-current={view === 'PRODUCTS' ? 'page' : undefined}
-          to={productReportPath({ ...context, ...wholeCategory(null) })}
-        >
-          Theo hàng hoá
-        </Link>
-      </nav>
+      <ReportNav view={view} context={context} />
       <ReportPeriodAndProfit context={context} today={today} changeParams={changeParams} />
       {children}
     </div>
+  )
+}
+
+/** Chuyển giữa M15, M16, M27, giữ thời gian đang xem. */
+export function ReportNav({ view, context }: { view: ReportView; context: ReportContext }) {
+  const links = [
+    { view: 'CATEGORIES', label: 'Theo danh mục', to: categoryReportPath(context) },
+    {
+      view: 'PRODUCTS',
+      label: 'Theo hàng hoá',
+      to: productReportPath({ ...context, ...wholeCategory(null) }),
+    },
+    { view: 'EXPENSES', label: 'Khoản chi', to: expenseReportPath(context) },
+  ] as const
+  return (
+    <nav className="filter-buttons filter-segments" aria-label="Loại báo cáo">
+      {links.map((link) => (
+        <Link
+          key={link.view}
+          className="filter-button"
+          aria-current={link.view === view ? 'page' : undefined}
+          to={link.to}
+        >
+          {link.label}
+        </Link>
+      ))}
+    </nav>
   )
 }
 

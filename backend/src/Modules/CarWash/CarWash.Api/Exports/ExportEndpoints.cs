@@ -36,6 +36,7 @@ internal static class ExportEndpoints
         exports.MapGet("/report-categories", ExportCategoriesAsync);
         exports.MapGet("/report-products", ExportProductsAsync);
         exports.MapGet("/report-products/{productId:long}/invoices", ExportProductInvoicesAsync);
+        exports.MapGet("/expenses", ExportExpensesAsync);
         exports.MapGet("/debts", ExportDebtsAsync);
         exports.MapGet("/stock", ExportStockAsync);
 
@@ -133,6 +134,17 @@ internal static class ExportEndpoints
         var document = await exporter.ProductInvoicesAsync(filter, productId, categoryId, parentCategoryId, selectedSort, selectedDirection, AuthorOf(user), cancellationToken);
         return Respond(document, format);
     }
+
+    private static async Task<IResult> ExportExpensesAsync(
+        DateOnly? from,
+        DateOnly? to,
+        string? format,
+        ClaimsPrincipal user,
+        ExpenseReportExporter exporter,
+        CancellationToken cancellationToken) =>
+        from is { } fromDate && to is { } toDate && IsKnownFormat(format)
+            ? Respond(await exporter.CreateAsync(fromDate, toDate, AuthorOf(user), cancellationToken), format)
+            : Invalid($"{PeriodRule} {FormatRule}");
 
     private static async Task<IResult> ExportDebtsAsync(string? format, ClaimsPrincipal user, DebtReportExporter exporter, CancellationToken cancellationToken) =>
         IsKnownFormat(format) ? Respond(await exporter.CreateAsync(AuthorOf(user), cancellationToken), format) : Invalid(FormatRule);

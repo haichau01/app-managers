@@ -4,6 +4,7 @@ import { paymentOptionsQueryKey } from '../sales/salesApi'
 import {
   balancesQueryKey,
   cashbookApi,
+  expenseTypesQueryKey,
   fundEntriesQueryKey,
   fundEntryListQueryKey,
   fundEntryQueryKey,
@@ -50,6 +51,13 @@ export function useRefreshFundEntries() {
       queryClient.invalidateQueries({ queryKey: fundsQueryKey }),
       queryClient.invalidateQueries({ queryKey: fundEntriesQueryKey }),
     ])
+}
+
+export function useExpenseTypes() {
+  return useQuery({
+    queryKey: expenseTypesQueryKey,
+    queryFn: ({ signal }) => cashbookApi.expenseTypes(signal),
+  })
 }
 
 export function usePaymentMethods() {

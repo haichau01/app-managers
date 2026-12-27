@@ -167,17 +167,35 @@ public sealed class FundEntry
         DateTimeOffset now) =>
         Manual(code, fund, FundDirection.In, FundEntryKind.OtherIn, amount, RequireDescription(description), idempotencyKey, createdById, occurredAt, now);
 
-    /// <summary>Phiếu chi tay ở M14 (F27), loại chi khác.</summary>
+    /// <summary>Phiếu chi tay ở M14 (F27, F52).</summary>
+    /// <param name="expenseType">Trống khi bản app cũ gửi: báo cáo ghi "Chưa phân loại".</param>
     public static FundEntry ManualPayment(
         string code,
         Fund fund,
         long amount,
-        string description,
+        ExpenseType? expenseType,
+        string? description,
         string idempotencyKey,
         long createdById,
         DateTimeOffset occurredAt,
-        DateTimeOffset now) =>
-        Manual(code, fund, FundDirection.Out, FundEntryKind.OtherOut, amount, RequireDescription(description), idempotencyKey, createdById, occurredAt, now);
+        DateTimeOffset now)
+    {
+        if (expenseType is { IsActive: false })
+        {
+            throw CashbookErrors.ExpenseTypeInactive();
+        }
+
+        var text = PaymentDescription(expenseType, description);
+        var entry = Manual(code, fund, FundDirection.Out, FundEntryKind.OtherOut, amount, text, idempotencyKey, createdById, occurredAt, now);
+        entry.ExpenseTypeId = expenseType?.Id;
+        return entry;
+    }
+
+    /// <summary>Nội dung sẽ ghi cho phiếu chi tay: đã chọn loại chi thì ghi chú để trống được, khi đó lấy tên loại chi (M14).</summary>
+    public static string PaymentDescription(ExpenseType? expenseType, string? description) =>
+        expenseType is null
+            ? RequireDescription(description ?? "")
+            : NameRules.OptionalName(description, MaxDescriptionLength, "Ghi chú") ?? expenseType.Name;
 
     /// <summary>
     /// Chuyển quỹ ở M14 (F28): hai dòng cùng mã CQ và mã chống trùng, chi ở quỹ đi, thu ở quỹ đến (mục 9.3). Lý do không bắt
@@ -211,7 +229,7 @@ public sealed class FundEntry
     public static string TransferDescription(Fund fromFund, Fund toFund, string? description) =>
         NameRules.OptionalName(description, MaxDescriptionLength, "Lý do") is { } text ? text : $"Chuyển từ {fromFund.Name} sang {toFund.Name}";
 
-    /// <summary>Nội dung sẽ ghi cho phiếu thu, chi tay: lý do 1–200 ký tự (M14).</summary>
+    /// <summary>Nội dung sẽ ghi cho phiếu thu tay, hay phiếu chi chưa có loại chi: lý do 1–200 ký tự (M14).</summary>
     public static string RequireDescription(string description) => NameRules.RequireName(description, MaxDescriptionLength, "Lý do");
 
     /// <summary>Phiếu tạo tay ở M14. Phiếu tự tạo từ hoá đơn, thu nợ, phiếu nhập chỉ huỷ theo chứng từ gốc.</summary>
@@ -370,6 +388,9 @@ public sealed class FundEntry
     public long? DebtAllocationId { get; private set; }
 
     public long? StockDocumentId { get; private set; }
+
+    /// <summary>Chỉ có ở phiếu chi tay (F52); trống là chưa phân loại.</summary>
+    public long? ExpenseTypeId { get; private set; }
 
     public string? IdempotencyKey { get; private set; }
 

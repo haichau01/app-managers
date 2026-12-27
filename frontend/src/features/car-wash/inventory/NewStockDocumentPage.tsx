@@ -337,7 +337,12 @@ function ProductAdder({ products, hasAnyTrackedProduct, error, onAdd }: ProductA
     )
   }
   return (
-    <RequiredField id="stock-add-product" label="Thêm hàng" error={error}>
+    <RequiredField
+      id="stock-add-product"
+      label="Thêm hàng"
+      hint="Không thấy hàng? Vào Hàng hoá, mở hàng đó, bật Theo dõi tồn kho."
+      error={error}
+    >
       {(describedBy) => (
         <select
           id="stock-add-product"
@@ -497,7 +502,7 @@ function PaymentFundField({ funds, fundId, totalAmount, onChange }: PaymentFundF
       <OptionalField
         id="stock-fund"
         label="Trả tiền từ quỹ"
-        hint="Chọn quỹ thì tự tạo phiếu chi bằng tổng phiếu."
+        hint="Đã trả tiền thì chọn quỹ, app tự tạo phiếu chi. Không chọn thì tiền không trừ quỹ và không có trong báo cáo Khoản chi."
       >
         {(describedBy) => (
           <select

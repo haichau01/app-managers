@@ -1064,13 +1064,12 @@ select.text-input {
   cursor: pointer;
 }
 
-/* Chip của rửa xe (danh mục, gợi ý lý do, lọc bật tắt) bo tròn hẳn (bản thiết kế 18/12/2026); phòng trọ giữ bo góc thường */
-:is(.filter-scroll, .cashbook-suggestions, .orders-filters, .filter-row-side:not(.filter-segments))
-  > .filter-button {
+/* Chip của rửa xe (danh mục, lọc bật tắt) bo tròn hẳn (bản thiết kế 18/12/2026); phòng trọ giữ bo góc thường */
+:is(.filter-scroll, .orders-filters, .filter-row-side:not(.filter-segments)) > .filter-button {
   border-radius: 999px;
 }
 
-:is(.filter-scroll, .cashbook-suggestions, .orders-filters, .filter-row-side:not(.filter-segments))
+:is(.filter-scroll, .orders-filters, .filter-row-side:not(.filter-segments))
   > .filter-button:not([aria-pressed='true']) {
   font-weight: 400;
 }
