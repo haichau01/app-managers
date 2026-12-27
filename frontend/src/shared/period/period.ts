@@ -82,13 +82,13 @@ export function customPeriod(from: string, to: string, today: string): CustomPer
   return { ok: true, period: { preset: 'CUSTOM', from, to } }
 }
 
-/** Chữ trên nút chọn thời gian: tên mục và ngày cụ thể bên cạnh (M18). */
+/** Chữ trên nút chọn thời gian: chỉ ngày, không kèm tên mục nhanh để vừa một dòng (M18). */
 export function periodLabel(period: Period): string {
   // Ngày bắt đầu của Toàn thời gian là ngày kỹ thuật, không có ý nghĩa với người dùng
   if (period.preset === 'ALL_TIME') {
     return presetName(period.preset)
   }
-  return `${presetName(period.preset)} ${periodDates(period)}`
+  return periodDates(period)
 }
 
 /** Chỉ phần ngày: "07/12/2026" hoặc "01/12/2026 – 07/12/2026"; Toàn thời gian không có ngày. */

@@ -267,7 +267,7 @@ Cách lấy thời gian của từng tab:
 ```text
 +--------------------------------------+
 | Đơn hàng                        🔍   |
-| [ Hôm nay 01/12/2026 v ]   [ Lọc ]   |
+| [ 01/12/2026 v ]           [ Lọc ]   |
 | [Hoá đơn]    Đang chờ (2)   Đã huỷ   |
 +--------------------------------------+
 | Doanh thu                 1.500.000đ |
@@ -335,7 +335,7 @@ Cách lấy thời gian của từng tab:
 ```text
 +--------------------------------------+
 | Sổ quỹ                      [ Xuất ] |
-| [ Hôm nay 01/12/2026 v ]   [ Lọc ]   |
+| [ 01/12/2026 v ]           [ Lọc ]   |
 | [Tiền mặt]   Ngân hàng    Tổng quỹ   |
 +--------------------------------------+
 | Đầu kỳ                    2.000.000đ |
@@ -464,7 +464,7 @@ Máy tính:
 +--------------------------------------+
 | <  Nhớt (lít)                [Xuất]  |
 |    Báo cáo › Nhớt · SP000014         |
-| [ Hôm nay 01/12/2026             v ] |
+| [ 01/12/2026                     v ] |
 | Doanh thu thuần · 1 hoá đơn · SL 5,5 |
 | 1.414.286đ                           |
 | [Niêm yết 1.540.000đ][Lệch 125.714đ] |
@@ -481,7 +481,7 @@ Máy tính:
 |---|---|
 | Mục đích, người dùng | Chọn kỳ xem, dùng chung; chủ tiệm (thu ngân luôn là Hôm nay) |
 | Bố cục | Hôm nay → Hôm qua → Tuần này → 7 ngày qua → Tháng này → Tháng trước → Toàn thời gian → Tuỳ chỉnh → Đóng |
-| Dữ liệu | Dấu chọn ở mục đang dùng; hiện ngày cụ thể bên cạnh |
+| Dữ liệu | Dấu chọn ở mục đang dùng; hiện ngày cụ thể bên cạnh. Nút mở bảng chỉ ghi ngày, không kèm tên mục; Toàn thời gian thì ghi tên |
 | Nút | **Mục nhanh** → áp dụng ngay. **Tuỳ chỉnh** → lịch; chạm một ngày để xem ngày đó, chạm hai ngày để chọn khoảng; **Áp dụng** |
 | Kiểm tra | Từ ngày không sau đến ngày; không chọn ngày tương lai |
 | Trạng thái riêng | Không cần mạng để chọn; sau khi chọn thì màn trước tải lại |

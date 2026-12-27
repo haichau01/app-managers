@@ -120,7 +120,7 @@ describe('danh sách đơn', () => {
     expect(screen.getByText('Doanh thu').nextSibling).toHaveTextContent('1.500.000đ')
     expect(screen.getByRole('button', { name: 'Đang chờ (1)' })).toBeInTheDocument()
     // Thu ngân không chọn được ngày khác (bảng 2.2)
-    expect(screen.queryByRole('button', { name: /Hôm nay .* ▾/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /\d ▾$/ })).not.toBeInTheDocument()
   })
 
   it('chủ tiệm chọn Hôm qua thì tải đơn hôm qua', async () => {
@@ -138,7 +138,7 @@ describe('danh sách đơn', () => {
     renderApp('OWNER', '/orders')
 
     expect(await screen.findByText('Không có hoá đơn trong thời gian này')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Hôm nay .* ▾$/ }))
+    fireEvent.click(screen.getByRole('button', { name: /\d ▾$/ }))
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Hôm qua/ }))
 
     expect(await screen.findByText('HD000007')).toBeInTheDocument()

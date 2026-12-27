@@ -70,11 +70,9 @@ describe('tuỳ chỉnh', () => {
 })
 
 describe('nhãn và địa chỉ trang', () => {
-  it('hiện tên mục kèm ngày cụ thể', () => {
-    expect(periodLabel(presetPeriod('TODAY', today))).toBe('Hôm nay 03/12/2026')
-    expect(periodLabel(presetPeriod('LAST_7_DAYS', today))).toBe(
-      '7 ngày qua 27/11/2026 – 03/12/2026',
-    )
+  it('chỉ hiện ngày, không kèm tên mục nhanh', () => {
+    expect(periodLabel(presetPeriod('TODAY', today))).toBe('03/12/2026')
+    expect(periodLabel(presetPeriod('LAST_7_DAYS', today))).toBe('27/11/2026 – 03/12/2026')
   })
 
   it('ghi rồi đọc lại kỳ tuỳ chỉnh từ địa chỉ trang', () => {

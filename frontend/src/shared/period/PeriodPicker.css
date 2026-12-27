@@ -4,7 +4,7 @@
   gap: 0.5rem;
   padding: 0.375rem 0.75rem;
   font-weight: 400;
-  /* "Tháng này 01/12 – 19/12" dài: xuống dòng trong nút, không tràn ở 360 px chữ 130% */
+  /* Khoảng ngày dài: xuống dòng trong nút, không tràn ở 360 px chữ 130% */
   text-align: left;
   color: var(--color-text);
   transition:

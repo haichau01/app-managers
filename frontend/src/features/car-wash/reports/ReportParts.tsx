@@ -147,7 +147,7 @@ export function ReportBreadcrumb({ crumbs }: { crumbs: readonly Crumb[] }) {
 }
 
 interface ReportTotalCardProps {
-  /** "Doanh thu thuần · Hôm nay 18/12/2026", hoặc "Tổng theo bộ lọc" khi đang tìm. */
+  /** "Doanh thu thuần · 18/12/2026", hoặc "Tổng theo bộ lọc" khi đang tìm. */
   title: ReactNode
   countLabel: string
   count: number
