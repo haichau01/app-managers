@@ -185,8 +185,35 @@
     font-weight: 700;
   }
 
+  /* Tiền còn lại là số cần nhìn đầu tiên */
+  .list-page .cashbook-balance-rows > .cashbook-closing {
+    border-color: var(--color-total-border);
+    background: var(--color-total-background);
+  }
+
+  /* Quỹ bên trái, kỳ bên phải trên một hàng */
+  .list-page .cashbook-toolbar {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  .list-page .cashbook-toolbar > .filter-segments {
+    flex: 0 1 32rem;
+  }
+
+  /* Ô lọc cùng hàng với tên danh sách vì chỉ lọc danh sách, không đổi bốn số ở trên */
+  .list-page .cashbook-filters {
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+
+  .list-page .cashbook-filters h2 {
+    margin: 0 auto 0 0;
+    font-size: 1.125rem;
+  }
+
   .list-page .cashbook-filters .field {
-    flex: 0 1 18rem;
+    flex: 0 1 15rem;
   }
 }
 
@@ -389,6 +416,15 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--touch-gap);
+}
+
+/* M12: điện thoại xếp kỳ rồi tới quỹ, mỗi phần một hàng */
+@media (max-width: 1199.98px) {
+  .list-page .cashbook-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
 }
 
 /* M13: thêm nút tài khoản nên cho xuống dòng ở 360 px; máy tính dồn nút về bên phải */

@@ -101,25 +101,25 @@ export function CashbookPage() {
             })
           }}
         />
-      </div>
-      <div className="filter-buttons filter-segments" role="group" aria-label="Quỹ">
-        {scopes.map((candidate) => (
-          <button
-            key={candidate.scope}
-            type="button"
-            className="filter-button"
-            aria-pressed={candidate.scope === scope}
-            onClick={() => {
-              changeParams((params) => {
-                params.set(cashbookParams.scope, candidate.scope)
-                // Quỹ đang lọc có thể không thuộc tab mới
-                params.delete(cashbookParams.fundId)
-              })
-            }}
-          >
-            {candidate.label}
-          </button>
-        ))}
+        <div className="filter-buttons filter-segments" role="group" aria-label="Quỹ">
+          {scopes.map((candidate) => (
+            <button
+              key={candidate.scope}
+              type="button"
+              className="filter-button"
+              aria-pressed={candidate.scope === scope}
+              onClick={() => {
+                changeParams((params) => {
+                  params.set(cashbookParams.scope, candidate.scope)
+                  // Quỹ đang lọc có thể không thuộc tab mới
+                  params.delete(cashbookParams.fundId)
+                })
+              }}
+            >
+              {candidate.label}
+            </button>
+          ))}
+        </div>
       </div>
       <ScreenStateView
         state={queryScreenState(balancesQuery)}
@@ -167,6 +167,7 @@ interface EntryFiltersProps {
 function EntryFilters({ filter, funds, onChange }: EntryFiltersProps) {
   return (
     <div className="cashbook-filters">
+      <h2 className="wide-only">Giao dịch</h2>
       <div className="field">
         <label className="visually-hidden" htmlFor="cashbook-kind">
           Lọc loại giao dịch

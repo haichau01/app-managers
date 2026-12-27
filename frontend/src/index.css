@@ -1014,6 +1014,22 @@ select.text-input {
     max-width: none;
   }
 
+  /* Cao bằng các nút bên cạnh ở đầu trang */
+  .list-page > .list-page-action.button-primary,
+  .list-page > .list-page-action > .button-primary {
+    min-height: var(--touch-target);
+  }
+
+  /* Danh sách trống vẫn có khung, để thấy đây là chỗ của danh sách chứ không phải trang chưa tải xong */
+  .list-page > .screen-state-empty {
+    align-items: center;
+    padding: 2.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    color: var(--color-text-muted);
+  }
+
   /* Nút trong ô hành động giữ đủ chữ trên một dòng ("Nhập hàng" không bị gãy đôi) */
   .list-page > .list-page-action > * {
     white-space: nowrap;

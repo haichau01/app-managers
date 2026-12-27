@@ -190,6 +190,14 @@ describe('menu', () => {
     )
     expect(within(menu).getByRole('link', { name: 'Đơn hàng' })).not.toHaveAttribute('aria-current')
   })
+
+  it('trang con vẫn đánh dấu mục cha', () => {
+    openApp('OWNER', '/reports/products')
+
+    const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
+    expect(within(menu).getByRole('link', { name: 'Báo cáo' })).toHaveClass('active')
+    expect(within(menu).getByRole('link', { name: 'Tổng quan' })).not.toHaveClass('active')
+  })
 })
 
 describe('trang', () => {

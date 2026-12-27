@@ -330,7 +330,7 @@ Cách lấy thời gian của từng tab:
 | Nút | **Thời gian** → M18. **Xem chi tiết** → M13. **Giao dịch** → hoá đơn (M09) hoặc chi tiết phiếu. **+** → M14. **Xuất** → M19 |
 | Kiểm tra | Không có ô nhập; lọc theo loại giao dịch và tài khoản |
 | Trạng thái riêng | Cuối kỳ âm: chữ đỏ và "Quỹ đang âm, hãy kiểm tra phiếu". Kỳ có số dư ban đầu: ghi chú dưới đầu kỳ. Chuyển quỹ ở Tổng quỹ: hiện màu xám, ghi "không tính thu/chi". Lọc giao dịch không làm đổi 4 số tổng |
-| Máy tính | 4 số nằm ngang; giao dịch dạng bảng; bộ lọc bên trái |
+| Máy tính | Tab quỹ bên trái, thời gian bên phải trên một hàng; 4 số nằm ngang, Cuối kỳ có nền xanh nhạt; dòng "Giao dịch" có ô lọc bên phải; giao dịch dạng bảng, trống thì câu báo nằm trong khung |
 
 ```text
 +--------------------------------------+

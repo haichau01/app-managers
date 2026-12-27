@@ -436,6 +436,13 @@ button.rental-row {
   max-width: 100%;
 }
 
+/* Máy tính: nút chọn kỳ vừa chữ, không kéo hết hàng */
+@media (min-width: 1200px) {
+  .rental-filters > .period-button {
+    flex: 0 1 auto;
+  }
+}
+
 /* --- Form --- */
 .rental-form {
   max-width: 40rem;

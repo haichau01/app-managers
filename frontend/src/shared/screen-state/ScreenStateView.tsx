@@ -32,7 +32,7 @@ export function ScreenStateView<TData>({
       return <LoadingView onRetry={onRetry} />
     case 'empty':
       return (
-        <section className="screen-state">
+        <section className="screen-state screen-state-empty">
           <p>{emptyMessage}</p>
           {emptyAction}
         </section>

@@ -106,10 +106,15 @@ function CreateOrderLabel({ item }: { item: MenuItem }) {
 }
 
 function MenuLink({ item }: { item: MenuItem }) {
-  // Chỉ sáng khi đúng đường dẫn: đang Tạo đơn hàng (/orders/new) thì Đơn hàng không sáng cùng
+  // Trang con (chi tiết, báo cáo khác) vẫn sáng mục cha; riêng Tạo đơn hàng (/orders/new) có nút riêng nên Đơn hàng không sáng
+  const { pathname } = useLocation()
   return (
     <li>
-      <NavLink className="menu-link" to={item.path} end>
+      <NavLink
+        className="menu-link"
+        to={item.path}
+        end={pathname.startsWith(appPages.newOrder.path)}
+      >
         {/* Biểu tượng chỉ hiện ở menu dưới (CSS); menu ngang chỉ có chữ */}
         <span className="menu-icon">
           <NavIcon path={item.path} />
