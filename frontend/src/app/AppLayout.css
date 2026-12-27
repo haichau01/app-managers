@@ -108,9 +108,10 @@ html {
   min-height: var(--touch-target);
   border-radius: var(--radius);
   color: #ffffff;
-  font-size: var(--font-size-note);
+  font-size: min(var(--font-size-note), 4vw);
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -163,9 +164,9 @@ html {
 .bottom-menu ul {
   min-height: var(--bottom-nav-height);
   align-items: stretch;
-  /* Các mục cách nhau ít nhất 8 px (mục 8.3) */
-  gap: var(--touch-gap);
-  padding: 0 var(--touch-gap);
+  /* Các mục cách nhau 8 px (mục 8.3), không lớn theo chữ để nhãn còn chỗ nằm một dòng */
+  gap: 8px;
+  padding: 0 8px;
 }
 
 .bottom-menu li {
@@ -187,8 +188,8 @@ html {
   margin: 0.375rem 0;
 }
 
-/* Biểu tượng trên, nhãn dưới chữ 12 px để vừa một dòng ở 360 px; chữ phóng 130% thì nhãn được xuống dòng,
-   không bị cắt */
+/* Biểu tượng trên, nhãn dưới chữ 12 px để vừa một dòng ở 360 px; chữ phóng to thì nhãn chỉ lớn tới mức còn vừa.
+   Màn hẹp hơn nữa thì nhãn được xuống dòng, không bị cắt */
 .menu-icon {
   display: none;
 }
@@ -199,7 +200,7 @@ html {
   gap: 0.125rem;
   /* Không lề ngang: "Tổng quan" vừa một dòng ở 360 px mà các mục vẫn cách nhau 8 px (8.3) */
   padding-inline: 0;
-  font-size: 0.75rem;
+  font-size: min(0.75rem, max(12px, 3.3vw));
   line-height: 1.15;
 }
 

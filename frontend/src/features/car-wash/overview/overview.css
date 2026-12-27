@@ -54,7 +54,7 @@
 }
 
 .overview-revenue-amount {
-  font-size: 1.875rem;
+  font-size: min(1.875rem, 8.4vw);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;

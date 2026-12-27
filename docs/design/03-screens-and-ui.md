@@ -679,7 +679,7 @@ Tên trang có vạch đứng màu chính ở trước, cao hết cả dòng ghi
 | 768–1.199 px | Như điện thoại, nội dung rộng hơn; M03 có hai cột |
 | Từ 1.200 px | Menu ngang, bộ lọc bên trái, bảng bên phải |
 
-Thiết kế kiểm tra ở bề rộng nhỏ nhất 360 px và khi người dùng phóng chữ 130%.
+Thiết kế kiểm tra ở bề rộng nhỏ nhất 360 px và khi người dùng phóng chữ 130%. Khi phóng chữ, tên trang, số tiền lớn, nhãn menu, tab và nút ngày chỉ lớn tới mức còn vừa bề ngang màn; nội dung, ô nhập và câu báo lỗi vẫn lớn theo cài đặt. Không chữ nào co xuống dưới 12 px.
 
 ### 8.7 Câu chữ
 

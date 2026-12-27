@@ -56,11 +56,12 @@
 
 /* Mục nhanh: cả hàng bấm được, cao từ 48 px; đang chọn có viền đậm, nền và dấu ✓, không chỉ đổi màu (8.1) */
 .period-preset {
+  font-size: min(1rem, 4.4vw);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
+  gap: 0.25rem 0.5rem;
   width: 100%;
   min-height: var(--touch-target);
   padding: 0.5rem 0.75rem;
@@ -82,6 +83,7 @@
 }
 
 .period-preset .note {
+  font-size: min(var(--font-size-note), 3.9vw);
   white-space: nowrap;
   color: var(--color-text-muted);
   font-weight: 400;

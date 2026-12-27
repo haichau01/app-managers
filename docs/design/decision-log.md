@@ -153,6 +153,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 
 | Ngày | Thay đổi |
 |---|---|
+| 27/12/2026 | Trên điện thoại, tên trang, số tiền lớn, nhãn menu, tab và nút ngày có trần cỡ chữ theo bề ngang màn (mục 8.6), theo yêu cầu người dùng: phóng chữ 130% ở 360 px làm các chỗ này xuống hai dòng. Nội dung và ô nhập không giới hạn để người cần chữ to vẫn đọc được. |
 | 27/12/2026 | Nút chọn thời gian, thẻ tổng của báo cáo trên máy tính và dòng thời gian ở file xuất, bản in chỉ ghi ngày, bỏ tên mục như "Tháng này" (M18), theo yêu cầu người dùng: chữ dài làm nút xuống hai dòng ở 360 px. Mục nhanh trong bảng chọn giữ nguyên. |
 | 27/12/2026 | Rà 69 trang ở 360 px, theo yêu cầu người dùng: chữ trên giao diện thống nhất "Nhà trọ"; PM14 ghi "Tất cả nhà trọ", PM16 ghi "Cài đặt nhà trọ này"; nút xoá, khoá xuống cuối trang chi tiết; rút ngắn nhãn nút, gợi ý ô tìm, dòng sổ quỹ; giá trị dài xuống dòng vẫn căn phải; điện thoại không lặp khoảng ngày ở thẻ tổng báo cáo. |
 | 27/12/2026 | M03 trên điện thoại bỏ biểu tượng trước tên hàng hoá, theo yêu cầu người dùng; máy tính vốn đã không hiện. |

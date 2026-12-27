@@ -22,8 +22,9 @@
   --color-create-order: #c2410c;
   --color-create-order-hover: #9a3412;
 
-  /* 8.2 Chữ trên điện thoại */
-  --font-size-title: 1.375rem; /* 22px */
+  /* 8.2 Chữ trên điện thoại. Tiêu đề, số lớn và nhãn menu có trần theo bề ngang (vw): chữ thường không đổi,
+     chữ phóng to thì không lấn hết màn hẹp. Nội dung và ô nhập vẫn lớn theo cài đặt của người dùng */
+  --font-size-title: min(1.375rem, 6.2vw); /* 22px */
   --font-size-body: 1rem; /* 16px */
   --font-size-note: 0.875rem; /* 14px */
 
@@ -605,7 +606,7 @@ select.text-input {
 
 .total-card dd {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: min(1.375rem, 6.2vw);
   font-weight: 700;
   line-height: 1.3;
 }

@@ -114,9 +114,15 @@
     margin-bottom: 0.5rem;
   }
 
+  /* Mục rộng theo chữ để "Khách cũ", "Nhật ký" vừa một dòng */
   .rental-section-links li {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .rental-section-link {
+    padding-inline: 0.25rem;
+    font-size: min(1rem, 4.4vw);
   }
 }
 

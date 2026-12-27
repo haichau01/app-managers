@@ -144,7 +144,7 @@
 }
 
 .report-total-main dd {
-  font-size: 1.875rem;
+  font-size: min(1.875rem, 8.4vw);
   line-height: 1.2;
 }
 

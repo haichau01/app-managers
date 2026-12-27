@@ -966,7 +966,7 @@ button.sales-product-details {
 }
 
 .checkout-amount-due strong {
-  font-size: 2rem;
+  font-size: min(2rem, 8.9vw);
   line-height: 1.25;
 }
 
@@ -1202,7 +1202,7 @@ button.sales-product-details {
 }
 
 .payment-success-change strong {
-  font-size: 2.25rem;
+  font-size: min(2.25rem, 10vw);
   line-height: 1.2;
 }
 

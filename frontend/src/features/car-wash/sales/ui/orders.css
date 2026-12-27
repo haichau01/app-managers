@@ -148,7 +148,7 @@
 }
 
 .orders-summary > div:first-child dd {
-  font-size: 1.375rem;
+  font-size: min(1.375rem, 6.2vw);
   font-weight: 700;
   line-height: 1.25;
 }
