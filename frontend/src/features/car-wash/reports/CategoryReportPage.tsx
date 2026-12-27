@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { backToMore } from '../../../shared/morePage'
 import { PageHeader } from '../../../shared/PageHeader'
-import { periodLabel } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
@@ -24,6 +23,7 @@ import {
   ReportTotalCard,
   RevenueNote,
   SortHeader,
+  TotalTitle,
 } from './ReportParts'
 import { ShareCell } from './RevenueShare'
 import { useCategoryReport } from './useReports'
@@ -133,7 +133,7 @@ function CategoryReportView({ report, context, sort, onSort }: CategoryTableProp
   return (
     <>
       <ReportTotalCard
-        title={`Doanh thu thuần · ${periodLabel(context.period)}`}
+        title={<TotalTitle label="Doanh thu thuần" period={context.period} />}
         countLabel="Danh mục có bán"
         count={report.categoryCount}
         figures={report}

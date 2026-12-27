@@ -5,13 +5,13 @@ import { formatMoney } from '../../../shared/format/money'
 import { StrokeIcon } from '../../../shared/icons/StrokeIcon'
 import { backToMore } from '../../../shared/morePage'
 import { PageHeader } from '../../../shared/PageHeader'
-import { periodLabel, writePeriodParams } from '../../../shared/period/period'
+import { periodLabel, writePeriodParams, type Period } from '../../../shared/period/period'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { fundEntryDetailPath } from '../cashbook/cashbookPaths'
 import { ExportButton } from '../exports/ExportButton'
-import { ReportNav } from './ReportParts'
+import { ReportNav, TotalTitle } from './ReportParts'
 import type { ExpenseReport, ExpenseReportRow } from './reportsApi'
 import { ShareBar } from './RevenueShare'
 import { shareLabel } from './shareLabel'
@@ -63,7 +63,7 @@ export function ExpenseReportPage() {
         >
           {(report) => (
             <>
-              <ExpenseTotalCard report={report} periodText={periodLabel(period)} />
+              <ExpenseTotalCard report={report} period={period} />
               <ul className="card-rows">
                 {report.rows.map((row) => (
                   <ExpenseRow
@@ -84,11 +84,13 @@ export function ExpenseReportPage() {
   )
 }
 
-function ExpenseTotalCard({ report, periodText }: { report: ExpenseReport; periodText: string }) {
+function ExpenseTotalCard({ report, period }: { report: ExpenseReport; period: Period }) {
   return (
     <dl className="report-total-card">
       <div className="report-total-main">
-        <dt>Tổng chi · {periodText}</dt>
+        <dt>
+          <TotalTitle label="Tổng chi" period={period} />
+        </dt>
         <dd>{formatMoney(report.totalAmount)}</dd>
       </div>
       <div>

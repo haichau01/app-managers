@@ -356,6 +356,7 @@
 }
 
 .order-customer-time {
+  margin-left: auto;
   text-align: right;
 }
 
@@ -469,8 +470,9 @@
 }
 
 @media (max-width: 74.99rem) {
+  /* Mỗi nhóm nút một hàng cao vừa nút; khung cột lồng khung xuống hàng làm nút cao gấp đôi */
   .order-detail-actions {
-    flex-direction: column;
+    display: grid;
     margin-top: 0.5rem;
     padding-top: 0.75rem;
     border-top: 1px solid var(--color-border);

@@ -14,5 +14,5 @@ export function useRentalMenuItem(): MenuItem | null {
   const { data: access } = useRentalAccess(canManageCarWash(user.role))
   const canOpenRental =
     access !== undefined && (access.isSuperAdmin || access.properties.length > 0)
-  return canOpenRental ? { path: rentalPath, label: 'Phòng trọ', icon: <RentalIcon /> } : null
+  return canOpenRental ? { path: rentalPath, label: 'Nhà trọ', icon: <RentalIcon /> } : null
 }

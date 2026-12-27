@@ -27,7 +27,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_PRODUCT: 'Sửa hàng hoá',
   DELETE_PRODUCT: 'Xoá hàng hoá',
   RESET_TEST_DATA: 'Xoá dữ liệu thử',
-  RESET_RENTAL_TEST_DATA: 'Xoá dữ liệu thử phòng trọ',
+  RESET_RENTAL_TEST_DATA: 'Xoá dữ liệu thử nhà trọ',
   DOWNLOAD_CAR_WASH_BACKUP: 'Tải bản sao lưu rửa xe',
   DOWNLOAD_RENTAL_BACKUP: 'Tải bản sao lưu nhà trọ',
   IMPORT_CAR_WASH_BACKUP: 'Nạp bản sao lưu rửa xe',
@@ -210,6 +210,10 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     defaultFundId: hiddenField,
     isActive: { label: 'Trạng thái', valueLabels: inUse },
   },
+  expense_types: {
+    name: { label: 'Tên' },
+    isActive: { label: 'Trạng thái', valueLabels: inUse },
+  },
   fund_entries: {
     code: { label: 'Mã phiếu' },
     kind: {
@@ -229,6 +233,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     fundName: { label: 'Quỹ' },
     fundId: hiddenField,
     toFundId: hiddenField,
+    expenseType: { label: 'Loại chi', emptyLabel: 'Không có' },
     description: { label: 'Lý do' },
     occurredAt: { label: 'Lúc', format: formatDateTime },
     status: documentStatus,

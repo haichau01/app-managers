@@ -210,9 +210,11 @@
   margin: 0;
 }
 
+/* Hai ô mỗi hàng ở 360 px: số tiền giữ trên một dòng, chữ co theo bề rộng màn */
 .bill-summary-value {
-  font-size: 1.375rem;
+  font-size: clamp(1rem, 5vw, 1.375rem);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .bill-row-amount {

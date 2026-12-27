@@ -295,10 +295,10 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM12 | Sổ quỹ khu: số dư từng quỹ, giao dịch, phiếu thu, chi, chuyển quỹ | Cả hai |
 | PM13 | Báo cáo khu: doanh thu theo khoản (phòng, điện, nước, dịch vụ, khác), đã thu, còn nợ, chi phí, lợi nhuận, cọc đang giữ; theo tháng. Cấp cao nhất có thêm tổng các khu | Cả hai; tổng chỉ cấp cao nhất |
 | PM16 | **Quản trị khu** (gom PM04, PM15 vào một trang): cài đặt khu (thông tin, giá điện nước, ngày hoá đơn, phí dịch vụ), quỹ và tài khoản ngân hàng; nhật ký khu chỉ cấp cao nhất thấy. Không chọn được khu khác | Quản lý khu, chủ tiệm được giao khu (khu của mình) |
-| PM14 | **Quản trị phòng trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu | Cấp cao nhất |
+| PM14 | Quản trị phòng trọ, giao diện ghi **Tất cả nhà trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu | Cấp cao nhất |
 | PM15 | Nhật ký khu: việc đã làm trong khu, mới nhất trước. **Là một phần của PM16** | Cấp cao nhất |
 
-Menu của quản lý khu: Tổng quan, Phòng, Hoá đơn, Sổ quỹ, Thêm (Chốt chỉ số, Báo cáo, Quản trị khu PM16, Tài khoản). Nút chuyển giữa **Rửa xe** và **Phòng trọ** hiện với cấp cao nhất, Quản trị và chủ tiệm được giao khu. Trên điện thoại là dải nút **Quản trị, Rửa xe, Nhà trọ** ở đầu các trang chính (mục 3.2). Trên máy tính, hai phần dùng cùng một kiểu nút ở góc trái menu ngang: biểu tượng, tên phần đang mở và ▾; bấm mở ra phần kia.
+Menu của quản lý khu: Tổng quan, Phòng, Hoá đơn, Sổ quỹ, Thêm (Chốt chỉ số, Báo cáo, Cài đặt nhà trọ này PM16, Tài khoản). Nút chuyển giữa **Rửa xe** và **Nhà trọ** hiện với cấp cao nhất, Quản trị và chủ tiệm được giao khu. Trên điện thoại là dải nút **Quản trị, Rửa xe, Nhà trọ** ở đầu các trang chính (mục 3.2). Trên máy tính, hai phần dùng cùng một kiểu nút ở góc trái menu ngang: biểu tượng, tên phần đang mở và ▾; bấm mở ra phần kia.
 
 ### 17.8 Dữ liệu cá nhân và ảnh CCCD
 

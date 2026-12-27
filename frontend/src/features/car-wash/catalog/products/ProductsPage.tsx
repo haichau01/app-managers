@@ -87,7 +87,7 @@ function ProductCatalog({ catalog }: { catalog: Catalog }) {
             type="search"
             aria-label="Tìm hàng hoá"
             value={search}
-            placeholder="Tên hoặc mã, gõ không dấu cũng được"
+            placeholder="Tìm tên hoặc mã"
             autoComplete="off"
             onChange={(event) => {
               setSearch(event.target.value)

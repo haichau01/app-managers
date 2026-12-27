@@ -75,7 +75,7 @@ public sealed class ManualFundEntryService(
                     CashbookAudit.FundEntriesTable,
                     first.Id,
                     null,
-                    new { first.Code, Kind = input.Kind, first.Amount, FundId = fund.Id, ToFundId = toFund?.Id, first.ExpenseTypeId, first.Description, first.OccurredAt });
+                    new { first.Code, Kind = input.Kind, first.Amount, FundId = fund.Id, ToFundId = toFund?.Id, ExpenseType = expenseType?.Name, first.Description, first.OccurredAt });
                 return new ManualFundEntryResult(first.Id, first.Code);
             },
             cancellationToken);

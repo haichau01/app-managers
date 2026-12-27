@@ -361,7 +361,7 @@ function CopyActions({ order }: { order: OrderDetail }) {
           setIsPreviewing(true)
         }}
       >
-        Xem trước hoá đơn
+        Xem trước
       </button>
       {duplicate.isConfirming ? (
         <ConfirmPanel

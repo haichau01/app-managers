@@ -51,7 +51,7 @@ export function CategoriesPage() {
           type="search"
           aria-label="Tìm danh mục"
           value={search}
-          placeholder="Tên danh mục, gõ không dấu cũng được"
+          placeholder="Tìm tên danh mục"
           autoComplete="off"
           onChange={(event) => {
             setSearch(event.target.value)

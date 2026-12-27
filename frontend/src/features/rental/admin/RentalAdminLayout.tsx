@@ -39,9 +39,7 @@ export function RentalAdminLayout() {
   return (
     <RentalSections
       label="Mục quản trị phòng trọ"
-      header={
-        <PageHeader title="Quản trị phòng trọ" back={{ to: rentalPaths.more, label: 'Thêm' }} />
-      }
+      header={<PageHeader title="Tất cả nhà trọ" back={{ to: rentalPaths.more, label: 'Thêm' }} />}
       sections={[
         { path: rentalPaths.admin, label: 'Nhà trọ', icon: <PropertyIcon /> },
         { path: rentalPaths.managers, label: 'Quản lý nhà trọ', icon: <ManagersIcon /> },

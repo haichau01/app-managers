@@ -1030,6 +1030,14 @@ select.text-input {
   }
 }
 
+/* Điện thoại: giá trị dài phải xuống dòng thì vẫn nằm bên phải như các dòng khác */
+@media (max-width: 1199.98px) {
+  .fact-rows > div > dd {
+    margin-left: auto;
+    text-align: right;
+  }
+}
+
 /* Trang chi tiết trên máy tính: nhãn một cột, giá trị ngay bên cạnh như chi tiết hàng hoá;
    để hai đầu hàng thì mắt phải đi xa mới ghép được nhãn với giá trị */
 @media (min-width: 1200px) {

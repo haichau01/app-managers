@@ -11,7 +11,7 @@ Dành cho người quản trị bộ thật. Lệnh chạy ở **thư mục bộ
 | Thu ngân | Bán hàng, thu tiền. Không thấy giá vốn, lợi nhuận, sổ quỹ | Chủ tiệm hoặc cấp cao nhất |
 | Quản lý nhà trọ | Quản lý một nhà trọ được giao | Cấp cao nhất |
 
-Mỗi người dùng một tài khoản riêng. Tạo, khoá tài khoản chủ tiệm và thu ngân ở **Cài đặt → Người dùng**; quản lý nhà trọ ở **Phòng trọ → Quản trị phòng trọ**.
+Mỗi người dùng một tài khoản riêng. Tạo, khoá tài khoản chủ tiệm và thu ngân ở **Cài đặt → Người dùng**; quản lý nhà trọ ở **Nhà trọ → Thêm → Tất cả nhà trọ**.
 
 **Quên mật khẩu:** thu ngân thì nhờ chủ tiệm, chủ tiệm thì nhờ cấp cao nhất đặt lại ở **Cài đặt → Người dùng**. Cấp cao nhất quên, hoặc không có ai đặt lại được, thì người quản trị xác minh đúng người rồi chạy lệnh dưới. Mọi máy của người đó phải đăng nhập lại.
 

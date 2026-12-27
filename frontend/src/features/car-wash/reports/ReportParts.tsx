@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
-import { writePeriodParams } from '../../../shared/period/period'
+import { periodLabel, writePeriodParams, type Period } from '../../../shared/period/period'
+import { useIsDesktop } from '../../../shared/useIsDesktop'
 import type { SoldFigures, SortDirection } from './reportsApi'
 import {
   categoryReportPath,
@@ -44,13 +45,29 @@ export function ReportToolbar({
   )
 }
 
+/** "Doanh thu thuần · Hôm nay..."; điện thoại bỏ phần thời gian vì nút chọn thời gian ở ngay trên. */
+export function TotalTitle({ label, period }: { label: string; period: Period }) {
+  return (
+    <>
+      {label}
+      <span className="wide-only"> · {periodLabel(period)}</span>
+    </>
+  )
+}
+
 /** Chuyển giữa M15, M16, M27, giữ thời gian đang xem. */
 export function ReportNav({ view, context }: { view: ReportView; context: ReportContext }) {
+  // Điện thoại ghi ngắn để ba nút nằm trên một dòng
+  const isDesktop = useIsDesktop()
   const links = [
-    { view: 'CATEGORIES', label: 'Theo danh mục', to: categoryReportPath(context) },
+    {
+      view: 'CATEGORIES',
+      label: isDesktop ? 'Theo danh mục' : 'Danh mục',
+      to: categoryReportPath(context),
+    },
     {
       view: 'PRODUCTS',
-      label: 'Theo hàng hoá',
+      label: isDesktop ? 'Theo hàng hoá' : 'Hàng hoá',
       to: productReportPath({ ...context, ...wholeCategory(null) }),
     },
     { view: 'EXPENSES', label: 'Khoản chi', to: expenseReportPath(context) },
@@ -131,7 +148,7 @@ export function ReportBreadcrumb({ crumbs }: { crumbs: readonly Crumb[] }) {
 
 interface ReportTotalCardProps {
   /** "Doanh thu thuần · Hôm nay 18/12/2026", hoặc "Tổng theo bộ lọc" khi đang tìm. */
-  title: string
+  title: ReactNode
   countLabel: string
   count: number
   figures: SoldFigures

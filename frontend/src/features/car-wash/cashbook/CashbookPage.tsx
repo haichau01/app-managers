@@ -250,7 +250,11 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
               >
                 {entries.map((entry) => (
                   <li key={entry.id}>
-                    <FundEntryRow entry={entry} timeText={formatDateTime(entry.occurredAt)} />
+                    <FundEntryRow
+                      entry={entry}
+                      timeText={formatDateTime(entry.occurredAt)}
+                      showsFund
+                    />
                   </li>
                 ))}
               </ul>
@@ -263,7 +267,12 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
                   <ul className="cashbook-rows card-rows">
                     {group.items.map((entry) => (
                       <li key={entry.id}>
-                        <FundEntryRow entry={entry} timeText={formatTime(entry.occurredAt)} />
+                        <FundEntryRow
+                          entry={entry}
+                          timeText={formatTime(entry.occurredAt)}
+                          // Tab Tiền mặt chỉ có một quỹ, ghi lại chỉ làm dòng dài thêm
+                          showsFund={filter.scope !== 'CASH'}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -282,7 +291,15 @@ function FundEntryList({ filter, today }: { filter: FundEntryListFilter; today: 
  * Nội dung, giờ, người tạo, mã phiếu, quỹ, số tiền (M12). Phiếu của hoá đơn mở M09, phiếu khác mở chi tiết phiếu.
  * Phiếu đã huỷ gạch ngang (F27); chuyển quỹ trong tab hiện xám, ghi "không tính thu/chi".
  */
-function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText: string }) {
+function FundEntryRow({
+  entry,
+  timeText,
+  showsFund,
+}: {
+  entry: FundEntryListItem
+  timeText: string
+  showsFund: boolean
+}) {
   const isCancelled = entry.status === 'CANCELLED'
   // Tiền ra không tô đỏ: dấu − đã đủ rõ, đỏ dành cho số âm và lỗi (bản thiết kế M12)
   const amountClass = entry.direction === 'IN' ? 'positive-amount' : ''
@@ -313,8 +330,12 @@ function FundEntryRow({ entry, timeText }: { entry: FundEntryListItem; timeText:
         <span className="cashbook-row-creator">{entry.createdByName}</span>
         <span className="cashbook-row-separator"> · </span>
         <span className="cashbook-row-code">{entry.code}</span>
-        <span className="cashbook-row-separator"> · </span>
-        <span className="cashbook-row-fund">{entry.fundName}</span>
+        {showsFund && (
+          <>
+            <span className="cashbook-row-separator"> · </span>
+            <span className="cashbook-row-fund">{entry.fundName}</span>
+          </>
+        )}
       </span>
       {statusNotes.length > 0 && (
         <span className="note cashbook-row-meta cashbook-row-status">

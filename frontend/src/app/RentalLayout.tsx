@@ -46,7 +46,7 @@ export function RentalLayout() {
         <div className="top-menu-bar">
           {canManageCarWash(user.role) && (
             <ModuleSwitch
-              current={{ label: 'Phòng trọ', icon: <RentalIcon /> }}
+              current={{ label: 'Nhà trọ', icon: <RentalIcon /> }}
               other={carWashItem}
             />
           )}
@@ -112,7 +112,7 @@ export function RentalMorePage() {
   const items = [
     meterSheetItem && { ...meterSheetItem, label: 'Chốt chỉ số' },
     reportItem,
-    settingsItem && { ...settingsItem, label: 'Quản trị nhà trọ' },
+    settingsItem && { ...settingsItem, label: 'Cài đặt nhà trọ này' },
     adminItem,
     canManageCarWash(user.role) ? carWashItem : undefined,
     backupItem,
@@ -180,13 +180,13 @@ function useManagementItems(): {
         ? undefined
         : {
             path: rentalPaths.propertySettings(propertyId),
-            label: 'Quản trị',
+            label: 'Cài đặt',
             icon: <PropertyIcon />,
           },
     adminItem: access?.isSuperAdmin
       ? {
           path: rentalPaths.admin,
-          label: 'Quản trị phòng trọ',
+          label: 'Tất cả nhà trọ',
           icon: <NavIcon path={appPages.settings.path} />,
         }
       : undefined,

@@ -392,7 +392,7 @@ describe('chi tiết và huỷ hoá đơn', () => {
     })
     renderApp('OWNER', '/orders/7')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Xem trước hoá đơn' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem trước' }))
 
     const sheet = screen.getByRole('dialog', { name: 'Xem trước hoá đơn' })
     expect(within(sheet).getByText(/HD000007/)).toBeInTheDocument()

@@ -10,7 +10,7 @@ Không ai trong app đặt lại được mật khẩu cho bạn. Cất mật kh
 
 ## Nhà trọ và người quản lý
 
-**Phòng trọ → Quản trị phòng trọ:**
+**Nhà trọ → Thêm → Tất cả nhà trọ:**
 
 | Việc | Lưu ý |
 |---|---|
@@ -27,7 +27,7 @@ Bạn cũng chuyển được tiền giữa hai nhà trọ, xem **Báo cáo tấ
 Chỉ bạn xem được ai đã làm gì:
 
 - Rửa xe: **Cài đặt → Nhật ký**.
-- Phòng trọ: **Quản trị phòng trọ**, mục nhật ký.
+- Nhà trọ: **Tất cả nhà trọ**, mục Nhật ký.
 
 ## Tải bản sao lưu
 

@@ -32,8 +32,17 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
       <p className="form-success" role="status">
         {notice}
       </p>
+      {/* Chủ tiệm đã bị đổi thành thu ngân thì chỉ còn bỏ giao khu */}
+      {manager.role !== 'CASHIER' && (
+        <Link className="button-primary full-width" to="edit">
+          {manager.role === 'PROPERTY_MANAGER' ? 'Sửa' : 'Đổi nhà trọ'}
+        </Link>
+      )}
       {manager.role === 'PROPERTY_MANAGER' ? (
         <>
+          <Link className="button full-width" to="reset-password">
+            Đặt lại mật khẩu
+          </Link>
           <LockControl
             user={manager}
             lock={() => rentalApi.lockManager(manager.userId)}
@@ -41,18 +50,9 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
             refresh={refresh}
             onNotice={setNotice}
           />
-          <Link className="button full-width" to="reset-password">
-            Đặt lại mật khẩu
-          </Link>
         </>
       ) : (
         <UnassignControl owner={manager} />
-      )}
-      {/* Chủ tiệm đã bị đổi thành thu ngân thì chỉ còn bỏ giao khu */}
-      {manager.role !== 'CASHIER' && (
-        <Link className="button-primary full-width" to="edit">
-          {manager.role === 'PROPERTY_MANAGER' ? 'Sửa' : 'Đổi nhà trọ'}
-        </Link>
       )}
     </div>
   )

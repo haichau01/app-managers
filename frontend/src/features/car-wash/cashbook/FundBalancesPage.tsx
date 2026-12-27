@@ -170,10 +170,10 @@ function FundRow({ item, period, onEditOpening }: FundRowProps) {
       <BalanceView balance={balance} />
       <div className="settings-row-actions">
         <Link className="button" to={fundEntriesLink(fund, period)}>
-          Xem giao dịch
+          Giao dịch
         </Link>
         <button type="button" className="button" onClick={onEditOpening}>
-          Sửa số dư ban đầu
+          Sửa số dư
         </button>
       </div>
     </div>

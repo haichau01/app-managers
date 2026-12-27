@@ -154,6 +154,21 @@ afterEach(() => {
 })
 
 describe('trả phòng (PM11, PF10, PF11, PNT05)', () => {
+  it('tháng đã có hoá đơn thì ô chỉ số cuối để trống, không báo lỗi khi chưa gõ', async () => {
+    const billed = { ...row, billId: 5, isLocked: true, current: finalReadings }
+    fakeApi({
+      ...formApi,
+      [`GET ${api}/meter-sheet?period=2026-12`]: ok({ ...sheet, rows: [billed] }),
+    })
+    renderApp('PROPERTY_MANAGER', moveOutPage)
+
+    for (const label of ['Số mới điện phòng 103', 'Số mới nước phòng 103']) {
+      const input = await screen.findByLabelText(label)
+      expect(input).toHaveValue('')
+      expect(input).toBeValid()
+    }
+  })
+
   it('ví dụ 3: hiện quyết toán của máy chủ, gửi đúng số tiền đã thấy rồi về phòng', async () => {
     const fetchMock = fakeApi({
       ...formApi,

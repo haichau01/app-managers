@@ -50,19 +50,15 @@ function UserDetail({ user }: { user: UserSummary }) {
       <p className="form-success" role="status">
         {notice}
       </p>
+      <Link className="button-primary full-width" to="edit">
+        Sửa
+      </Link>
       {/* T29: không tự khoá, tự đặt lại mật khẩu của mình; ẩn nút, máy chủ vẫn chặn */}
       {isSelf ? (
         <OwnAccountNote />
       ) : (
-        // Khoá xa nút chính Sửa ở cuối trang, để khó bấm nhầm
+        // Nút chính Sửa ở đầu, Khoá ở cuối cùng, để khó bấm nhầm (8.3)
         <>
-          <LockControl
-            user={user}
-            lock={() => usersApi.lock(user.id)}
-            unlock={() => usersApi.unlock(user.id)}
-            refresh={refreshUsers}
-            onNotice={setNotice}
-          />
           {canResetPasswordOf(signedInUser.role, user.role) ? (
             <Link className="button full-width" to="reset-password">
               Đặt lại mật khẩu
@@ -70,11 +66,15 @@ function UserDetail({ user }: { user: UserSummary }) {
           ) : (
             <OwnerPasswordNote />
           )}
+          <LockControl
+            user={user}
+            lock={() => usersApi.lock(user.id)}
+            unlock={() => usersApi.unlock(user.id)}
+            refresh={refreshUsers}
+            onNotice={setNotice}
+          />
         </>
       )}
-      <Link className="button-primary full-width sticky-action" to="edit">
-        Sửa
-      </Link>
     </div>
   )
 }

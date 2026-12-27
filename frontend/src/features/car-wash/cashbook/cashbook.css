@@ -555,11 +555,3 @@
     width: auto;
   }
 }
-
-/* Điện thoại: giá trị dài xuống dòng vẫn nằm bên phải như các dòng khác */
-@media (max-width: 1199.98px) {
-  .cashbook-detail dd {
-    margin-left: auto;
-    text-align: right;
-  }
-}

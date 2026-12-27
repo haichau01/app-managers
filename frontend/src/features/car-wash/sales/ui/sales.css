@@ -646,9 +646,13 @@ button.sales-product-details {
   min-height: 2rem;
 }
 
-.cart-totals dt,
-.cart-totals dd {
+.cart-totals dt {
   margin: 0;
+}
+
+/* Nhãn dài đẩy số tiền xuống dòng thì số vẫn nằm bên phải */
+.cart-totals dd {
+  margin: 0 0 0 auto;
 }
 
 .cart-totals > div:first-child dt {

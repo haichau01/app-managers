@@ -223,7 +223,7 @@ function CollectDebtForm({
                 changeAllocation('OLDEST_FIRST', orderId)
               }}
             />
-            Hoá đơn cũ nhất trước
+            Cũ nhất trước
           </label>
           <label className="segmented-option">
             <input

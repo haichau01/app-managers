@@ -22,7 +22,7 @@ export function RentalLogsPage() {
   return (
     <>
       <SectionHeading
-        title="Nhật ký phòng trọ"
+        title="Nhật ký nhà trọ"
         note="Chỉ xem. Lưu riêng với nhật ký rửa xe; chủ tiệm rửa xe không thấy."
       />
       <RentalLogs

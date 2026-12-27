@@ -112,8 +112,12 @@ function factsOf(entry: FundEntryDetail): readonly Fact[] {
     ...fundFactsOf(entry),
     { label: 'Lý do', value: entry.description },
     { label: 'Thời gian', value: formatDateTime(entry.occurredAt) },
-    { label: 'Người tạo', value: `${entry.createdByName}, lúc ${formatDateTime(entry.createdAt)}` },
+    { label: 'Người tạo', value: entry.createdByName },
   ]
+  // Chỉ khác Thời gian khi phiếu ghi lùi ngày
+  if (formatDateTime(entry.createdAt) !== formatDateTime(entry.occurredAt)) {
+    facts.push({ label: 'Ghi lúc', value: formatDateTime(entry.createdAt) })
+  }
   if (entry.cancelledAt !== null) {
     facts.push(
       {

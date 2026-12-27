@@ -48,7 +48,7 @@ export function FundField({
         ))}
       </div>
       {bankAccounts.length === 0 && (
-        <p className="note">Chưa có tài khoản ngân hàng. Thêm ở Quản trị nhà trọ, mục Quỹ.</p>
+        <p className="note">Chưa có tài khoản ngân hàng. Thêm ở Cài đặt nhà trọ này, mục Quỹ.</p>
       )}
       {fund.kind === 'BANK_ACCOUNT' && bankAccounts.length > 1 && (
         <RequiredField id="receiving-bank-account" label={accountLabel}>

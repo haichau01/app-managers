@@ -73,10 +73,11 @@ function FundEntryView({ entry, back }: { entry: FundEntryDetail; back: PageBack
           />
         )}
         <DetailRow label="Thời gian" value={formatDateTime(entry.occurredAt)} />
-        <DetailRow
-          label="Người tạo"
-          value={`${entry.createdByName}, lúc ${formatDateTime(entry.createdAt)}`}
-        />
+        <DetailRow label="Người tạo" value={entry.createdByName} />
+        {/* Chỉ khác Thời gian khi phiếu ghi lùi ngày */}
+        {formatDateTime(entry.createdAt) !== formatDateTime(entry.occurredAt) && (
+          <DetailRow label="Ghi lúc" value={formatDateTime(entry.createdAt)} />
+        )}
         {isCancelled && (
           <>
             <DetailRow label="Người huỷ" value={cancelledByText(entry)} />

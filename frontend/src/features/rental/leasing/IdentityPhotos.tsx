@@ -106,8 +106,8 @@ function PhotoButton({ side, hasPhoto, isDisabled, onPick }: PhotoButtonProps) {
       />
       <CameraIcon />
       <span className="narrow-only">
-        Chụp {hasPhoto && 'lại '}
-        {hasPhoto ? sideLabels[side] : `mặt ${sideLabels[side]}`}
+        {/* Biểu tượng máy ảnh đã nói là chụp; ghi ngắn để vừa nửa hàng */}
+        {hasPhoto ? 'Chụp lại' : `Mặt ${sideLabels[side]}`}
       </span>
       <span className="wide-only">
         Chọn {hasPhoto && 'lại '}mặt {sideLabels[side]}

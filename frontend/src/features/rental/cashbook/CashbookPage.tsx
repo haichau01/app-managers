@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router'
-import { formatDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
+import { formatDateTime, formatShortDateTime, vietnamDateOf } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { PagedListFooter } from '../../../shared/PagedListFooter'
 import { PeriodPicker } from '../../../shared/period/PeriodPicker'
@@ -208,7 +208,7 @@ function FundEntryList({ propertyId, filter }: { propertyId: number; filter: Fun
             <ul ref={list.listRef} className="fund-entry-rows" aria-label="Giao dịch">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <FundEntryRow propertyId={propertyId} entry={entry} />
+                  <FundEntryRow propertyId={propertyId} entry={entry} isDesktop={list.isDesktop} />
                 </li>
               ))}
             </ul>
@@ -221,7 +221,15 @@ function FundEntryList({ propertyId, filter }: { propertyId: number; filter: Fun
 }
 
 /** Phiếu đã huỷ gạch ngang và có chữ "Đã huỷ", không chỉ dựa vào màu (8.1). */
-function FundEntryRow({ propertyId, entry }: { propertyId: number; entry: FundEntryListItem }) {
+function FundEntryRow({
+  propertyId,
+  entry,
+  isDesktop,
+}: {
+  propertyId: number
+  entry: FundEntryListItem
+  isDesktop: boolean
+}) {
   const isCancelled = entry.status === 'CANCELLED'
   const amountClass = entry.direction === 'IN' ? 'positive-amount' : 'negative-amount'
   return (
@@ -239,7 +247,9 @@ function FundEntryRow({ propertyId, entry }: { propertyId: number; entry: FundEn
       <span className="note fund-entry-note">
         <span className="fund-entry-code">{entry.code}</span>
         <span className="list-separator"> · </span>
-        <span className="fund-entry-time">{formatDateTime(entry.occurredAt)}</span>
+        <span className="fund-entry-time">
+          {isDesktop ? formatDateTime(entry.occurredAt) : formatShortDateTime(entry.occurredAt)}
+        </span>
         <span className="list-separator"> · </span>
         <span className="fund-entry-fund">{entry.fundName}</span>
       </span>

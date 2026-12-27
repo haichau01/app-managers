@@ -6,7 +6,6 @@ import { PageHeader } from '../../../shared/PageHeader'
 import { Pagination } from '../../../shared/Pagination'
 import { defaultPageSize } from '../../../shared/usePagedList'
 import { SearchIcon } from '../../../shared/SearchIcon'
-import { periodLabel } from '../../../shared/period/period'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
@@ -30,6 +29,7 @@ import {
   RevenueNote,
   SortHeader,
   SortSelect,
+  TotalTitle,
 } from './ReportParts'
 import { useProductReport } from './useReports'
 import { useReportContext } from './useReportContext'
@@ -110,7 +110,7 @@ export function ProductReportPage() {
               type="search"
               maxLength={maxSearchLength}
               value={search}
-              placeholder="Tên hoặc mã, gõ không dấu cũng được"
+              placeholder="Tìm tên hoặc mã"
               autoComplete="off"
               onChange={(event) => {
                 setSearch(event.target.value)
@@ -217,9 +217,11 @@ function ProductReportView({ report, context, sort, onSort }: ProductTableProps)
     <>
       <ReportTotalCard
         title={
-          report.isFiltered
-            ? 'Tổng theo bộ lọc'
-            : `Doanh thu thuần · ${periodLabel(context.period)}`
+          report.isFiltered ? (
+            'Tổng theo bộ lọc'
+          ) : (
+            <TotalTitle label="Doanh thu thuần" period={context.period} />
+          )
         }
         countLabel="Hàng hoá có bán"
         count={report.productCount}

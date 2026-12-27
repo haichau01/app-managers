@@ -192,9 +192,10 @@ describe('nút chuyển giữa rửa xe và phòng trọ (17.7)', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
     fireEvent.click(
-      await within(menu).findByRole('button', { name: 'Đang ở phần Rửa xe. Đổi sang Phòng trọ' }),
+      await within(menu).findByRole('button', { name: 'Đang ở phần Rửa xe. Đổi sang Nhà trọ' }),
     )
-    expect(screen.getAllByRole('link', { name: 'Phòng trọ' })).toHaveLength(2)
+    // Dải nút đầu trang điện thoại, menu ngang, danh sách của trang Thêm
+    expect(screen.getAllByRole('link', { name: 'Nhà trọ' })).toHaveLength(3)
   })
 
   it('ở phòng trọ cùng kiểu nút, dẫn về rửa xe', async () => {
@@ -204,7 +205,7 @@ describe('nút chuyển giữa rửa xe và phòng trọ (17.7)', () => {
 
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
     fireEvent.click(
-      within(menu).getByRole('button', { name: 'Đang ở phần Phòng trọ. Đổi sang Rửa xe' }),
+      within(menu).getByRole('button', { name: 'Đang ở phần Nhà trọ. Đổi sang Rửa xe' }),
     )
     expect(within(menu).getByRole('link', { name: 'Rửa xe' })).toHaveAttribute('href', '/')
     // Chờ quyền phòng trọ tải xong để không cập nhật sau khi test kết thúc
@@ -220,7 +221,7 @@ describe('nút chuyển giữa rửa xe và phòng trọ (17.7)', () => {
     await waitFor(() => {
       expect(access).toHaveBeenCalled()
     })
-    expect(screen.queryByRole('link', { name: 'Phòng trọ' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Nhà trọ' })).not.toBeInTheDocument()
   })
 
   it('thu ngân không hỏi quyền phòng trọ và không mở được', () => {
@@ -567,7 +568,7 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
     await screen.findByLabelText(/Chủ tiệm/)
 
     type(/Chủ tiệm/, '8')
-    type(/Nhà trọ/, '1')
+    fireEvent.change(screen.getByRole('combobox', { name: /Nhà trọ/ }), { target: { value: '1' } })
     fireEvent.click(screen.getByRole('button', { name: 'Giao nhà trọ' }))
 
     expect(await screen.findByText('Đã giao nhà trọ cho chủ tiệm.')).toBeInTheDocument()

@@ -54,7 +54,7 @@ export function UnassignControl({ owner }: { owner: PropertyManager }) {
       question={
         <>
           Bỏ giao {owner.propertyName} cho <strong>{owner.fullName}</strong>? Người này không vào
-          được phòng trọ nữa; phần rửa xe không đổi.
+          được nhà trọ nữa; phần rửa xe không đổi.
         </>
       }
     >

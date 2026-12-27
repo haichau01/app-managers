@@ -374,7 +374,7 @@ Cách lấy thời gian của từng tab:
 |---|---|
 | Mục đích, người dùng | Ghi tiền vào, ra ngoài đơn hàng; chủ tiệm |
 | Bố cục | Loại: Thu / Chi / Chuyển quỹ → số tiền → quỹ (chuyển quỹ: từ quỹ, đến quỹ) → loại chi (chỉ khi chi) → lý do (khi chi ghi "Ghi chú") → thời gian → **Lưu phiếu** |
-| Dữ liệu | Loại chi: các loại đang dùng ở M20 (F52). Dưới ô có câu nhắc: mua hàng để bán thì dùng Nhập hàng (M24) và chọn quỹ đã trả tiền, không ghi phiếu chi, để khỏi tính hai lần |
+| Dữ liệu | Loại chi: các loại đang dùng ở M20 (F52). Dưới ô có câu nhắc: mua hàng để bán thì dùng Nhập hàng (M24), để khỏi tính hai lần |
 | Nút | **Lưu phiếu** → M12. **+ Thêm loại chi** → bảng trượt nhập tên, lưu xong chọn luôn loại đó. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do |
 | Kiểm tra | Số tiền là số nguyên lớn hơn 0, tối đa 999.999.999.999đ. Chi: loại chi bắt buộc; ghi chú tối đa 200 ký tự, để trống thì nội dung phiếu là tên loại chi. Thu: lý do 1–200 ký tự. Chuyển quỹ: lý do không bắt buộc. Hai quỹ phải khác nhau. Chỉ chọn quỹ đang dùng; phiếu đã ghi ở quỹ ngừng dùng vẫn huỷ được. Thời gian không ở tương lai, không trước ngày bắt đầu của quỹ. Mỗi lần mở form có một mã chống trùng, nên bấm hoặc gửi lại nhiều lần chỉ ghi một phiếu |
 | Trạng thái riêng | Chi làm quỹ âm: cảnh báo, vẫn cho lưu. Ghi lùi ngày: "Số dư từ ngày này trở đi sẽ thay đổi". Phiếu tự tạo từ đơn: không có nút Huỷ phiếu, ghi "Muốn huỷ, hãy huỷ hoá đơn". Mất kết nối khi gửi: tự hỏi lại bằng mã chống trùng như M22 |
@@ -385,7 +385,7 @@ Cách lấy thời gian của từng tab:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Xem doanh thu từng danh mục; chủ tiệm |
-| Bố cục | Chuyển Theo danh mục / Theo hàng hoá / Khoản chi (M27) → thời gian → **thẻ tổng** (doanh thu thuần, số danh mục có bán) → bảng |
+| Bố cục | Chuyển Theo danh mục / Theo hàng hoá / Khoản chi (M27); điện thoại ghi Danh mục / Hàng hoá / Khoản chi → thời gian → **thẻ tổng** (doanh thu thuần, số danh mục có bán) → bảng |
 | Dữ liệu | Danh mục, SL bán, Doanh thu thuần, **Tỷ trọng** (thanh ngang và % doanh thu thuần của dòng so với tổng). Chỉ hiện danh mục có bán trong kỳ. Danh mục có con: mũi tên ▸ mở các con thụt vào, nối với cha bằng đường chữ L, và dòng "Trực tiếp" nếu có bán ở cha. Thẻ tổng chỉ cộng danh mục cha. Công tắc **Hiện lợi nhuận** (mặc định tắt) thêm cột Giá vốn và Lợi nhuận gộp, dùng chung cho M15–M17 và file xuất |
 | Nút | **Danh mục** → M16 lọc danh mục đó; danh mục cha gồm cả các con. **Tiêu đề cột** → sắp xếp. **Xuất/In** → M19 |
 | Kiểm tra | Chỉ có bộ lọc thời gian |
@@ -537,7 +537,7 @@ Máy tính:
 | Mục | Nội dung |
 |---|---|
 | Mục đích, người dùng | Ghi tiền khách trả nợ; cả hai vai trò |
-| Bố cục | Tên khách, còn nợ → số tiền → hình thức, tài khoản → trừ vào: Hoá đơn cũ nhất trước / Một hoá đơn → còn nợ sau khi thu → **Thu nợ** |
+| Bố cục | Tên khách, còn nợ → số tiền → hình thức, tài khoản → trừ vào: Cũ nhất trước / Một hoá đơn → còn nợ sau khi thu → **Thu nợ** |
 | Dữ liệu | Điền sẵn toàn bộ số nợ; mở từ M09 thì điền nợ của hoá đơn đó |
 | Nút | **Thu nợ** → lưu, hiện mã phiếu, về màn trước. Ở chi tiết phiếu: **Huỷ phiếu** kèm lý do (chủ tiệm) |
 | Kiểm tra | Theo mục 6.5. Chuyển khoản không vượt số nợ; tiền mặt dư thì hiện tiền thối |
@@ -647,7 +647,7 @@ Tên trang có vạch đứng màu chính ở trước, cao hết cả dòng ghi
 - Vùng bấm tối thiểu 48 × 48 px; cách nhau ít nhất 8 px.
 - Nút chính cao 52 px, nền xanh, cố định ở dưới trên điện thoại. Mỗi màn chỉ một nút chính. Form ngắn (M01, Đổi mật khẩu) để nút ngay dưới ô cuối, không cố định dưới, vì bàn phím dễ che nút cố định.
 - Nút, ô nhập, thẻ và mục menu bo góc 12 px cho mềm mại.
-- Nút nguy hiểm (huỷ, xoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận.
+- Nút nguy hiểm (huỷ, xoá, khoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận. Trang chi tiết danh mục, người dùng, quản lý nhà trọ: nút chính ở đầu, nút nguy hiểm ở cuối cùng.
 - Ô tiền và số lượng mở bàn phím số; ô số lượng có dấu thập phân. Chạm vào ô thì chọn hết số cũ.
 - Ô bắt buộc có dấu * đỏ.
 

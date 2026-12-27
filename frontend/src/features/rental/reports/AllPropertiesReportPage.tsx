@@ -140,7 +140,7 @@ function ReportCard({ title, reports, link }: ReportCardProps) {
       </dl>
       {link !== undefined && (
         <Link className="button rental-section-action" to={link}>
-          Xem báo cáo {title}
+          Xem báo cáo<span className="visually-hidden"> {title}</span>
         </Link>
       )}
     </section>

@@ -75,7 +75,11 @@ describe('xuất báo cáo', () => {
   it('Tải Excel gửi đúng bộ lọc của màn trước và lưu file', async () => {
     const createObjectURL = vi.fn(() => 'blob:bao-cao')
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }))
-    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
     // jsdom không tải file thật được
     const clickLink = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')

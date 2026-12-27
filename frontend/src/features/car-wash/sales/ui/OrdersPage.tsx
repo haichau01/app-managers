@@ -179,7 +179,7 @@ function SearchField({
         type="search"
         maxLength={maxSearchLength}
         value={text}
-        placeholder="Tìm mã, biển số, tên, số điện thoại..."
+        placeholder="Tìm mã, biển số, khách"
         autoComplete="off"
         onChange={(event) => {
           setText(event.target.value)

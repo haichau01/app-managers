@@ -153,6 +153,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 
 | Ngày | Thay đổi |
 |---|---|
+| 27/12/2026 | Rà 69 trang ở 360 px, theo yêu cầu người dùng: chữ trên giao diện thống nhất "Nhà trọ"; PM14 ghi "Tất cả nhà trọ", PM16 ghi "Cài đặt nhà trọ này"; nút xoá, khoá xuống cuối trang chi tiết; rút ngắn nhãn nút, gợi ý ô tìm, dòng sổ quỹ; giá trị dài xuống dòng vẫn căn phải; điện thoại không lặp khoảng ngày ở thẻ tổng báo cáo. |
 | 27/12/2026 | M03 trên điện thoại bỏ biểu tượng trước tên hàng hoá, theo yêu cầu người dùng; máy tính vốn đã không hiện. |
 | 26/12/2026 | Điện thoại: đầu các trang chính có dải nút Quản trị, Rửa xe, Nhà trọ cho người vào được nhiều phần (mục 3.2, 17.7); trước đây phải vào Thêm mới thấy. Thêm trang Quản trị gom mọi mục cài đặt. |
 | 19/12/2026 | Tên trang và tiêu đề nhỏ có vạch đứng màu chính ở trước (mục 8.2); trên máy tính, phòng trọ dùng nút chuyển phần cùng kiểu với rửa xe (mục 17.7). |

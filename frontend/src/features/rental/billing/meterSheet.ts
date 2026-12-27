@@ -64,12 +64,14 @@ function meterValuesOf(
   numbers: MeterNumbers | null | undefined,
   format: (text: string) => string,
 ): MeterValues {
+  // Trống thì để trống: định dạng số nước thêm ",0" vào cả ô chưa gõ
+  const formatTyped = (text: string | null) => (text === null || text === '' ? '' : format(text))
   return numbers
     ? {
-        reading: format(numbers.reading),
+        reading: formatTyped(numbers.reading),
         isReplaced: numbers.oldMeterFinal !== null,
-        oldMeterFinal: format(numbers.oldMeterFinal ?? ''),
-        newMeterStart: numbers.newMeterStart === null ? '' : format(numbers.newMeterStart),
+        oldMeterFinal: formatTyped(numbers.oldMeterFinal),
+        newMeterStart: formatTyped(numbers.newMeterStart),
       }
     : emptyMeter
 }

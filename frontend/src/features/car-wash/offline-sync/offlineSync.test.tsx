@@ -438,10 +438,9 @@ describe('đăng xuất từ phòng trọ', () => {
     })
     renderApp('SUPER_ADMIN', '/more')
     await screen.findByText(/1 đơn chờ đồng bộ/)
-    fireEvent.click(
-      await within(screen.getByRole('main')).findByRole('link', { name: 'Phòng trọ' }),
-    )
-    await screen.findByRole('heading', { name: 'Quản trị phòng trọ' })
+    const moduleTabs = await screen.findByRole('navigation', { name: 'Chuyển phần' })
+    fireEvent.click(within(moduleTabs).getByRole('link', { name: 'Nhà trọ' }))
+    await screen.findByRole('heading', { name: 'Tất cả nhà trọ' })
 
     const menu = screen.getByRole('navigation', { name: 'Menu dưới' })
     fireEvent.click(within(menu).getByRole('link', { name: 'Thêm' }))

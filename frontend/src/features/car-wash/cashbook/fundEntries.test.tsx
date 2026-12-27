@@ -204,7 +204,7 @@ describe('chi tiết quỹ', () => {
     renderApp('OWNER', `/cashbook/funds?${periodQuery}`)
 
     const cashSection = await screen.findByRole('region', { name: 'Tiền mặt' })
-    fireEvent.click(within(cashSection).getByRole('button', { name: 'Sửa số dư ban đầu' }))
+    fireEvent.click(within(cashSection).getByRole('button', { name: 'Sửa số dư' }))
     const sheet = screen.getByRole('dialog', { name: 'Số dư ban đầu: Tiền mặt' })
     fireEvent.change(within(sheet).getByLabelText(/Số dư ban đầu/), {
       target: { value: '150.000' },
@@ -226,7 +226,7 @@ describe('chi tiết quỹ', () => {
     renderApp('OWNER', `/cashbook/funds?${periodQuery}`)
 
     const bankSection = await screen.findByRole('region', { name: 'Ngân hàng' })
-    expect(within(bankSection).getByRole('link', { name: 'Xem giao dịch' })).toHaveAttribute(
+    expect(within(bankSection).getByRole('link', { name: 'Giao dịch' })).toHaveAttribute(
       'href',
       `/cashbook?${periodQuery}&tab=BANK_ACCOUNTS&fund=20`,
     )

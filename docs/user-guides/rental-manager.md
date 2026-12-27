@@ -2,11 +2,11 @@
 
 Dành cho người được giao một nhà trọ, gồm cả chủ tiệm được giao thêm. Đọc [Bắt đầu sử dụng](getting-started.md) trước. Phần này cần có mạng.
 
-Bạn chỉ thấy nhà trọ của mình. Chủ tiệm chuyển giữa **Rửa xe** và **Phòng trọ** bằng nút chuyển phần: góc trái menu trên máy tính, hoặc dải nút ở đầu trang trên điện thoại.
+Bạn chỉ thấy nhà trọ của mình. Chủ tiệm chuyển giữa **Rửa xe** và **Nhà trọ** bằng nút chuyển phần: góc trái menu trên máy tính, hoặc dải nút ở đầu trang trên điện thoại.
 
 ## Thiết lập lần đầu
 
-1. **Quản trị nhà trọ → Cài đặt nhà trọ:** giá điện, cách tính và giá nước, ngày làm hoá đơn.
+1. **Cài đặt nhà trọ này → Cài đặt:** giá điện, cách tính và giá nước, ngày làm hoá đơn.
 2. Thêm **phí dịch vụ**: wifi, rác, giữ xe... theo phòng, theo người hoặc theo xe.
 3. Phần quỹ: thêm tài khoản ngân hàng của nhà trọ, nhập số dư ban đầu.
 4. **Phòng → Thêm:** mã phòng, giá thuê. Phòng đang có người ở thì chọn **Đang thuê**, ghi luôn tên khách và tiền cọc. Các phòng giống nhau thì mở một phòng, bấm **Nhân đôi phòng**.

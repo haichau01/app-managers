@@ -337,9 +337,7 @@ function ExpenseTypeField({ expenseTypes, value, error, onChange }: ExpenseTypeF
         )}
       </RequiredField>
       <p className="note expense-type-note">
-        Mua hàng để bán (nước hoa, nhớt, phụ tùng): dùng{' '}
-        <Link to={newStockDocumentPath('PURCHASE')}>Nhập hàng</Link> và chọn quỹ đã trả tiền. Đừng
-        ghi thêm phiếu chi, để khỏi tính hai lần.
+        Mua hàng để bán thì dùng <Link to={newStockDocumentPath('PURCHASE')}>Nhập hàng</Link>.
       </p>
       <button
         type="button"

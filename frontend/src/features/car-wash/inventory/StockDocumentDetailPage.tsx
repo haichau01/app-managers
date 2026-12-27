@@ -71,10 +71,8 @@ function StockDocumentView({ document }: { document: StockDocumentDetail }) {
           <DetailRow label="Trả tiền từ quỹ" value={document.fundName} />
         )}
         {document.note !== null && <DetailRow label="Ghi chú" value={document.note} />}
-        <DetailRow
-          label="Người tạo"
-          value={`${document.createdByName}, lúc ${formatDateTime(document.createdAt)}`}
-        />
+        <DetailRow label="Thời gian" value={formatDateTime(document.createdAt)} />
+        <DetailRow label="Người tạo" value={document.createdByName} />
         {isCancelled && (
           <>
             <DetailRow label="Người huỷ" value={cancelledByText(document)} />

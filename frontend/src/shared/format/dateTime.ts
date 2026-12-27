@@ -24,6 +24,13 @@ export function formatDateTime(isoInstant: string): string {
   return `${part('day')}/${part('month')}/${part('year')} ${part('hour')}:${part('minute')}`
 }
 
+/** "02/12 13:46" cho dòng hẹp; năm khác năm nay thì vẫn ghi đủ. */
+export function formatShortDateTime(isoInstant: string, now = new Date()): string {
+  const full = formatDateTime(isoInstant)
+  const thisYear = `/${vietnamDateOf(now).slice(0, 4)}`
+  return full.replace(thisYear, '')
+}
+
 const isoDateFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: vietnamTimeZone,
   year: 'numeric',
