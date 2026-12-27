@@ -481,7 +481,7 @@ Máy tính:
 |---|---|
 | Mục đích, người dùng | Chọn kỳ xem, dùng chung; chủ tiệm (thu ngân luôn là Hôm nay) |
 | Bố cục | Hôm nay → Hôm qua → Tuần này → 7 ngày qua → Tháng này → Tháng trước → Toàn thời gian → Tuỳ chỉnh → Đóng |
-| Dữ liệu | Dấu chọn ở mục đang dùng; hiện ngày cụ thể bên cạnh. Nút mở bảng chỉ ghi ngày, không kèm tên mục; Toàn thời gian thì ghi tên |
+| Dữ liệu | Dấu chọn ở mục đang dùng; hiện ngày cụ thể bên cạnh. Nút mở bảng chỉ ghi ngày, không kèm tên mục; Toàn thời gian thì ghi tên. Ngày luôn nằm một dòng: màn hẹp mà chữ phóng to thì chữ trên nút tự nhỏ lại |
 | Nút | **Mục nhanh** → áp dụng ngay. **Tuỳ chỉnh** → lịch; chạm một ngày để xem ngày đó, chạm hai ngày để chọn khoảng; **Áp dụng** |
 | Kiểm tra | Từ ngày không sau đến ngày; không chọn ngày tương lai |
 | Trạng thái riêng | Không cần mạng để chọn; sau khi chọn thì màn trước tải lại |
