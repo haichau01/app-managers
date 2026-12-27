@@ -374,6 +374,12 @@
   max-width: 40rem;
 }
 
+.expense-type-field {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 /* Câu nhắc thuộc ô Loại chi: nằm sát ô, không cách như một mục riêng */
 .expense-type-note {
   margin: 0;
@@ -583,11 +589,4 @@
 /* Tên nhóm sát thẻ của nhóm, không cộng thêm khoảng cách giữa các khối */
 .cashbook-settings > .section-label {
   margin-bottom: -0.5rem;
-}
-
-@media (min-width: 1200px) {
-  .cashbook-settings > .button-primary.full-width {
-    align-self: flex-start;
-    width: auto;
-  }
 }

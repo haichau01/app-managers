@@ -24,7 +24,7 @@ export function PaymentMethodsPage() {
   )
 
   return (
-    <div className="cashbook-settings">
+    <div className="cashbook-settings list-page">
       <PageHeader title="Hình thức thanh toán" back={{ to: '..', label: 'Cài đặt' }} />
       <ScreenStateView
         state={state}
@@ -108,7 +108,7 @@ function PaymentMethodList({
       </ul>
       <button
         type="button"
-        className="button-primary full-width"
+        className="button-primary full-width list-page-action"
         onClick={() => {
           setEditing({ kind: 'new' })
         }}

@@ -671,6 +671,10 @@ describe('bố cục máy tính (17.7)', () => {
     expect(within(ownerRow).getByText('Thấy cả rửa xe')).toBeInTheDocument()
     expect(within(ownerRow).queryByRole('link', { name: 'Đặt lại mật khẩu' })).toBeNull()
     expect(within(lockedRow).getByRole('button', { name: 'Mở khoá' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tạo tài khoản' })).toBeInTheDocument()
+    // Form thêm ở trang riêng để bảng đủ rộng
+    expect(screen.getByRole('link', { name: '+ Thêm quản lý nhà trọ' })).toHaveAttribute(
+      'href',
+      '/rental/admin/managers/new',
+    )
   })
 })

@@ -12,7 +12,6 @@ import { rentalPaths } from '../rentalPaths'
 import { SectionHeading } from '../RentalSections'
 import { StatusTag } from '../StatusTag'
 import { useManagers, useProperties, useRefreshRental } from '../useRental'
-import { ManagerCreateForm } from './ManagerCreatePage'
 import { UnassignControl } from './UnassignControl'
 import '../../settings/users/users.css'
 
@@ -27,6 +26,11 @@ export function ManagersPage() {
       Giao nhà trọ cho chủ tiệm
     </Link>
   )
+  const newManagerLink = (
+    <Link className="button-primary sticky-action" to={rentalPaths.newManager}>
+      + Thêm quản lý nhà trọ
+    </Link>
+  )
   const maintainedIds = new Set(
     properties
       .filter((property) => property.underMaintenanceSince !== null)
@@ -34,49 +38,42 @@ export function ManagersPage() {
   )
 
   return (
-    <div className={isDesktop ? 'rental-with-side-form' : 'rental-page'}>
-      <div className="rental-section">
-        <SectionHeading
-          title="Quản lý nhà trọ"
-          note="Mỗi người quản lý đúng một nhà trọ, toàn quyền ở đó."
-          action={isDesktop && assignOwnerLink}
-        />
-        <p className="form-success" role="status">
-          {notice}
-        </p>
-        <ScreenStateView
-          state={queryScreenState(query, (managers) => managers.length === 0)}
-          emptyMessage="Chưa giao nhà trọ cho ai"
-          onRetry={() => {
-            void query.refetch()
-          }}
-        >
-          {(managers) =>
-            isDesktop ? (
-              <ManagerTable
-                managers={managers}
-                maintainedIds={maintainedIds}
-                onNotice={setNotice}
-              />
-            ) : (
-              <ManagerCards managers={managers} maintainedIds={maintainedIds} />
-            )
-          }
-        </ScreenStateView>
-        {!isDesktop && (
-          <>
-            {assignOwnerLink}
-            <Link className="button-primary sticky-action" to={rentalPaths.newManager}>
-              + Thêm quản lý nhà trọ
-            </Link>
-          </>
-        )}
-      </div>
-      {isDesktop && properties.length > 0 && (
-        <section className="rental-panel">
-          <h2>Thêm quản lý nhà trọ</h2>
-          <ManagerCreateForm properties={properties} />
-        </section>
+    <div className="rental-section">
+      <SectionHeading
+        title="Quản lý nhà trọ"
+        note="Mỗi người quản lý đúng một nhà trọ, toàn quyền ở đó."
+        action={
+          isDesktop && (
+            <div className="rental-heading-actions">
+              {assignOwnerLink}
+              {newManagerLink}
+            </div>
+          )
+        }
+      />
+      <p className="form-success" role="status">
+        {notice}
+      </p>
+      <ScreenStateView
+        state={queryScreenState(query, (managers) => managers.length === 0)}
+        emptyMessage="Chưa giao nhà trọ cho ai"
+        onRetry={() => {
+          void query.refetch()
+        }}
+      >
+        {(managers) =>
+          isDesktop ? (
+            <ManagerTable managers={managers} maintainedIds={maintainedIds} onNotice={setNotice} />
+          ) : (
+            <ManagerCards managers={managers} maintainedIds={maintainedIds} />
+          )
+        }
+      </ScreenStateView>
+      {!isDesktop && (
+        <>
+          {assignOwnerLink}
+          {newManagerLink}
+        </>
       )}
     </div>
   )

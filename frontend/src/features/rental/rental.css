@@ -169,6 +169,16 @@
   flex-shrink: 0;
 }
 
+.rental-heading-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--touch-gap);
+}
+
+.rental-heading-actions > .button-primary {
+  min-height: var(--touch-target);
+}
+
 .rental-section-heading h2 {
   font-size: 1.25rem;
 }
@@ -797,32 +807,8 @@ button.rental-row {
   gap: 0.75rem;
 }
 
-.rental-with-side-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: flex-start;
-}
-
-/* Chữ phóng to không đủ chỗ cho bảng thì form xuống dưới */
-.rental-with-side-form > .rental-section {
-  flex: 1 1 34rem;
-}
-
-.rental-with-side-form > .rental-panel {
-  flex: 0 1 19rem;
-}
-
 .rental-place-cell {
   min-width: 5rem;
-}
-
-.rental-with-side-form .rental-submit > .button-primary {
-  width: 100%;
-}
-
-.rental-with-side-form .form {
-  margin-top: 1rem;
 }
 
 /* --- Nhật ký: thẻ trên điện thoại, cột trên máy tính --- */

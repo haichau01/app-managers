@@ -131,16 +131,17 @@ interface FundGroupProps {
 
 /**
  * Một nhóm (Tổng quỹ, Tiền mặt, Ngân hàng): dòng tổng của nhóm rồi từng quỹ trong nhóm.
- * Nhóm chỉ có một quỹ thì bốn số của nhóm trùng của quỹ: chỉ giữ tên nhóm.
+ * Nhóm chỉ có một quỹ thì tên và bốn số của nhóm trùng của quỹ: bỏ dòng tổng của nhóm.
  */
 function FundGroup({ title, balance, rows = [] }: FundGroupProps) {
-  const hasOwnTotals = rows.length !== 1
   return (
     <section className="cashbook-section" aria-label={title}>
-      <div className="cashbook-fund-group">
-        <h2 className="settings-group-title">{title}</h2>
-        {hasOwnTotals && <BalanceView balance={balance} />}
-      </div>
+      {rows.length !== 1 && (
+        <div className="cashbook-fund-group">
+          <h2 className="settings-group-title">{title}</h2>
+          <BalanceView balance={balance} />
+        </div>
+      )}
       {rows}
     </section>
   )

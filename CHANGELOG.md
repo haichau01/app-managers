@@ -14,6 +14,7 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 - **Bảng báo cáo trên máy tính:** cột tên danh mục, hàng hoá, nhà trọ rộng hơn, không còn mỗi dòng một từ; bảng hoá đơn của một hàng hoá không còn đẩy cả trang cuộn ngang.
 - **Điện thoại phóng chữ to:** menu trên, menu dưới, tên trang và bảng Chọn thời gian vẫn nằm một dòng; nội dung vẫn to theo cài đặt máy.
 - **Sổ quỹ trên máy tính** gọn hơn, thấy nhiều giao dịch hơn; "Cuối kỳ" nổi bật. Menu vẫn sáng mục đang xem khi mở trang con, ví dụ Báo cáo → Khoản chi.
+- **Máy tính gọn hơn:** nút Thêm ở Cài đặt nằm trên cùng, form xếp hai cột, nút không còn kéo dài hết màn, Số dư các quỹ không lặp tên.
 - **Vai trò Quản trị:** mọi quyền ở rửa xe và nhà trọ, gồm cả sao lưu. Tạo ở Người dùng.
 - **Điện thoại:** đầu trang có nút chuyển Quản trị, Rửa xe, Nhà trọ; có biểu tượng app riêng cho iPhone.
 - **iPhone:** đầu trang không còn bị mờ khi mở app từ Màn hình chính.

@@ -980,7 +980,6 @@ select.text-input {
       .product-form,
       .category-detail,
       .category-list,
-      .category-form,
       .categories-add,
       .user-detail,
       .settings-content .form,
@@ -988,6 +987,25 @@ select.text-input {
       .resume-choice
     ) {
     max-width: none;
+  }
+
+  /* Form dài: các ô ngắn xếp hai cột, không để ô số tiền kéo hết màn; nút, câu báo chiếm cả hàng */
+  :is(.product-form, .cashbook-form-page > .form) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    align-items: start;
+  }
+
+  :is(.product-form, .cashbook-form-page > .form)
+    > :not(.field, fieldset, .main-amount, .expense-type-field) {
+    grid-column: 1 / -1;
+  }
+
+  :is(.product-form, .cashbook-form-page > .form) > .full-width {
+    justify-self: start;
+    width: auto;
+    min-width: 12rem;
   }
 
   .list-page {

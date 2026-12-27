@@ -243,7 +243,25 @@
 /* Máy tính: ba thông tin xếp ngang, nhãn trên giá trị dưới, lấp chỗ trống của màn rộng */
 @media (min-width: 1200px) {
   .customer-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     padding: 1.25rem 1.5rem;
+  }
+
+  .customer-card > * {
+    grid-column: 1 / -1;
+  }
+
+  /* Thu nợ đứng cạnh số nợ, không kéo hết hàng */
+  .customer-card > .customer-details {
+    grid-column: 1;
+  }
+
+  .customer-card > .button-primary.full-width {
+    grid-column: 2;
+    width: auto;
+    min-width: 10rem;
   }
 
   .customer-card .fact-rows {

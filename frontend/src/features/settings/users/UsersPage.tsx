@@ -22,7 +22,7 @@ export function UsersPage() {
   const [notice, setNotice] = useNoticeFromPreviousPage()
 
   return (
-    <div className="users-page">
+    <div className="users-page list-page">
       <PageHeader title="Người dùng" back={{ to: '..', label: 'Cài đặt' }} />
       <p className="form-success" role="status">
         {notice}
@@ -45,8 +45,8 @@ export function UsersPage() {
           </ul>
         )}
       </ScreenStateView>
-      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại (8.3) */}
-      <Link className="button-primary full-width sticky-action users-add" to="new">
+      {/* Nút chính cuối danh sách, cố định dưới màn trên điện thoại; máy tính nằm cạnh tiêu đề (8.3) */}
+      <Link className="button-primary full-width sticky-action list-page-action" to="new">
         Thêm người dùng
       </Link>
     </div>

@@ -67,8 +67,7 @@ export function ManagerCreatePage() {
   )
 }
 
-/** Dùng ở trang thêm (điện thoại) và cạnh bảng quản lý khu (máy tính). */
-export function ManagerCreateForm({ properties }: { properties: readonly PropertySummary[] }) {
+function ManagerCreateForm({ properties }: { properties: readonly PropertySummary[] }) {
   const navigate = useNavigate()
   const refresh = useRefreshRental()
   const [propertyId, setPropertyId] = useState('')

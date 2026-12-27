@@ -311,7 +311,7 @@ interface ExpenseTypeFieldProps {
 function ExpenseTypeField({ expenseTypes, value, error, onChange }: ExpenseTypeFieldProps) {
   const [isAdding, setIsAdding] = useState(false)
   return (
-    <>
+    <div className="expense-type-field">
       <RequiredField id="entry-expense-type" label="Loại chi" error={error}>
         {(describedBy) => (
           <select
@@ -357,7 +357,7 @@ function ExpenseTypeField({ expenseTypes, value, error, onChange }: ExpenseTypeF
           }}
         />
       )}
-    </>
+    </div>
   )
 }
 

@@ -23,7 +23,7 @@ type EditingAccount =
 export function FundsPage() {
   const fundsQuery = useFunds()
   return (
-    <div className="cashbook-settings">
+    <div className="cashbook-settings list-page">
       <PageHeader title="Tài khoản và quỹ" back={{ to: '..', label: 'Cài đặt' }} />
       <ScreenStateView
         state={queryScreenState(fundsQuery)}
@@ -127,7 +127,7 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
       </ul>
       <button
         type="button"
-        className="button-primary full-width"
+        className="button-primary full-width list-page-action"
         onClick={() => {
           setEditing({ kind: 'new' })
         }}

@@ -77,11 +77,6 @@
   .user-row-edit {
     width: auto;
   }
-
-  .users-page > .button-primary.users-add {
-    align-self: flex-start;
-    width: auto;
-  }
 }
 
 .user-menu {

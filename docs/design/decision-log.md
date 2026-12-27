@@ -153,6 +153,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 
 | Ngày | Thay đổi |
 |---|---|
+| 27/12/2026 | Máy tính, theo yêu cầu người dùng sau khi rà 40 trang: nút Thêm ở các mục Cài đặt lên cạnh tiêu đề; form Tạo phiếu, hàng hoá xếp hai cột; nút ở chi tiết danh mục, khách hàng rộng vừa chữ; M13 bỏ dòng nhóm khi nhóm chỉ có một quỹ; PM14 thêm quản lý ở trang riêng thay vì cạnh bảng; PM16 tiêu đề ghi "Cài đặt"; tên nhà trọ trên menu một dòng. Điện thoại không đổi, trừ M13 bỏ tên nhóm trùng. |
 | 27/12/2026 | M12 trên máy tính: tab quỹ và thời gian chung một hàng, ô lọc giao dịch nằm cạnh tên danh sách, không để cột lọc bên trái. Người dùng thấy ba hàng điều khiển gần như trống; bảng giao dịch nhiều cột nên không thêm cột lọc. |
 | 27/12/2026 | Trên điện thoại, tên trang, số tiền lớn, nhãn menu, tab và nút ngày có trần cỡ chữ theo bề ngang màn (mục 8.6), theo yêu cầu người dùng: phóng chữ 130% ở 360 px làm các chỗ này xuống hai dòng. Nội dung và ô nhập không giới hạn để người cần chữ to vẫn đọc được. |
 | 27/12/2026 | Nút chọn thời gian, thẻ tổng của báo cáo trên máy tính và dòng thời gian ở file xuất, bản in chỉ ghi ngày, bỏ tên mục như "Tháng này" (M18), theo yêu cầu người dùng: chữ dài làm nút xuống hai dòng ở 360 px. Mục nhanh trong bảng chọn giữ nguyên. |

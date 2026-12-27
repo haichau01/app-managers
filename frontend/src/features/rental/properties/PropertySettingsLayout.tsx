@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router'
 import { FundsIcon, LockIcon, LogsIcon, SettingsIcon } from '../rentalIcons'
 import { PageHeader } from '../../../shared/PageHeader'
+import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { rentalPaths } from '../rentalPaths'
 import { RentalSections } from '../RentalSections'
 import { useRentalAccess } from '../useRental'
@@ -11,13 +12,18 @@ import { usePropertyScope } from './usePropertyScope'
 export function PropertySettingsLayout() {
   const scope = usePropertyScope()
   const { data: access } = useRentalAccess()
+  const isDesktop = useIsDesktop()
   const { id, name } = scope.property
 
   return (
     <RentalSections
       label="Mục quản trị nhà trọ"
       header={
-        <PageHeader title="Cài đặt nhà trọ này" back={{ to: rentalPaths.more, label: 'Thêm' }} />
+        <PageHeader
+          // Máy tính: cột hẹp, và tên nhà trọ đã có trên menu
+          title={isDesktop ? 'Cài đặt' : 'Cài đặt nhà trọ này'}
+          back={{ to: rentalPaths.more, label: 'Thêm' }}
+        />
       }
       sections={[
         {

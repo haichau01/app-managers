@@ -16,7 +16,7 @@ import './cashbook.css'
 export function ExpenseTypesPage() {
   const typesQuery = useExpenseTypes()
   return (
-    <div className="cashbook-settings">
+    <div className="cashbook-settings list-page">
       <PageHeader title="Loại chi" back={{ to: '..', label: 'Cài đặt' }} />
       <ScreenStateView
         state={queryScreenState(typesQuery)}
@@ -92,7 +92,7 @@ function ExpenseTypeList({ types }: { types: readonly ExpenseTypeSummary[] }) {
       </ul>
       <button
         type="button"
-        className="button-primary full-width"
+        className="button-primary full-width list-page-action"
         onClick={() => {
           setEditing('new')
         }}

@@ -408,8 +408,19 @@ html {
   }
 
   .top-menu-bar .property-picker {
-    flex: 0 10000 9rem;
+    flex: 0 10000 15rem;
     min-width: 7rem;
+  }
+
+  /* Tên nhà trọ một dòng, dài quá thì cắt trước mũi tên; tên đủ có trong danh sách mở ra */
+  .top-menu-bar .property-picker .text-input {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: content-box;
+    line-height: calc(var(--touch-target) - 2px);
+    padding-block: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .top-menu-bar:has(.module-switch, .open-property, .property-picker) ul {
