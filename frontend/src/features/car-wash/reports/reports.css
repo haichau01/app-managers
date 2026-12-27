@@ -399,6 +399,7 @@ a.report-row-name:focus-visible::after {
 
 .report-table .report-share-column {
   width: 14rem;
+  min-width: 8rem;
 }
 
 .report-table .report-chevron {
@@ -421,19 +422,15 @@ a.report-row-name:focus-visible::after {
   border-collapse: collapse;
 }
 
-/* Bảng M17 không bọc khung cuộn vì phải cùng cha với thanh chuyển trang để đo số dòng */
-.report-table-card {
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-collapse: separate;
-  border-radius: var(--radius);
-  border-spacing: 0;
-  background: var(--color-card);
+/* Cột tên giữ đủ chỗ cho tên dài; màn hẹp thì các cột số nhường trước, hết chỗ nữa mới cuộn ngang */
+.report-tree th:first-child,
+.report-table th:has(> .report-product) {
+  min-width: 13rem;
 }
 
 .report-table th,
 .report-table td {
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 0.625rem;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   font-weight: 400;

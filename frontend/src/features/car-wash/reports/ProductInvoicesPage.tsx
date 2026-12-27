@@ -193,37 +193,44 @@ interface InvoiceTableProps {
 function InvoiceTable({ items, showsProfit, sort, listRef, onSort }: InvoiceTableProps) {
   const headerProps = { current: sort, onSort }
   return (
-    <table className="report-table report-table-card">
-      <thead>
-        <tr>
-          <th scope="col">Mã HĐ</th>
-          <SortHeader sortKey="COMPLETED_AT" label="Thời gian" isNumber={false} {...headerProps} />
-          <SortHeader sortKey="QUANTITY" label="SL" {...headerProps} />
-          <SortHeader sortKey="LIST_AMOUNT" label="Niêm yết" {...headerProps} />
-          <SortHeader sortKey="NET_REVENUE" label="DT thuần" {...headerProps} />
-          <SortHeader sortKey="DIFFERENCE" label="Chênh lệch" {...headerProps} />
-          {showsProfit && (
-            <>
-              <SortHeader sortKey="COST_AMOUNT" label="Giá vốn" {...headerProps} />
-              <SortHeader sortKey="GROSS_PROFIT" label="Lợi nhuận gộp" {...headerProps} />
-            </>
-          )}
-          <td />
-        </tr>
-      </thead>
-      <tbody ref={listRef}>
-        {items.map((item) => (
-          <tr key={item.orderId}>
-            <th scope="row">
-              <Link to={orderDetailPath(item.orderId)}>{item.invoiceCode}</Link>
-            </th>
-            <td>{formatDateTime(item.completedAt)}</td>
-            <InvoiceAmountCells row={item} showsProfit={showsProfit} />
-            <ChevronCell />
+    <div className="report-table-scroll">
+      <table className="report-table">
+        <thead>
+          <tr>
+            <th scope="col">Mã HĐ</th>
+            <SortHeader
+              sortKey="COMPLETED_AT"
+              label="Thời gian"
+              isNumber={false}
+              {...headerProps}
+            />
+            <SortHeader sortKey="QUANTITY" label="SL" {...headerProps} />
+            <SortHeader sortKey="LIST_AMOUNT" label="Niêm yết" {...headerProps} />
+            <SortHeader sortKey="NET_REVENUE" label="DT thuần" {...headerProps} />
+            <SortHeader sortKey="DIFFERENCE" label="Chênh lệch" {...headerProps} />
+            {showsProfit && (
+              <>
+                <SortHeader sortKey="COST_AMOUNT" label="Giá vốn" {...headerProps} />
+                <SortHeader sortKey="GROSS_PROFIT" label="Lợi nhuận gộp" {...headerProps} />
+              </>
+            )}
+            <td />
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody ref={listRef}>
+          {items.map((item) => (
+            <tr key={item.orderId}>
+              <th scope="row">
+                <Link to={orderDetailPath(item.orderId)}>{item.invoiceCode}</Link>
+              </th>
+              <td>{formatDateTime(item.completedAt)}</td>
+              <InvoiceAmountCells row={item} showsProfit={showsProfit} />
+              <ChevronCell />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

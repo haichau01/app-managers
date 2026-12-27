@@ -741,6 +741,11 @@ button.rental-row {
   text-decoration: none;
 }
 
+/* Cột tên đủ chỗ, không bị các cột số ép còn một từ mỗi dòng */
+.rental-table th > .rental-table-link {
+  min-width: 9rem;
+}
+
 .rental-table .rental-table-link + .note {
   margin-top: -0.625rem;
 }

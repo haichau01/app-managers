@@ -11,6 +11,7 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 - **Trả phòng:** ô nước cuối không còn tự hiện ",0" và báo lỗi khi tháng đó đã có hoá đơn.
 - **Dễ đọc hơn trên điện thoại:** nhãn nút, sổ quỹ, báo cáo gọn hơn; nút xoá, khoá nằm cuối trang. Mục "Quản trị phòng trọ" đổi tên thành "Tất cả nhà trọ", "Quản trị nhà trọ" thành "Cài đặt nhà trọ này".
 - **Nút chọn thời gian** chỉ ghi ngày, ví dụ "01/12/2026 – 27/12/2026"; bấm vào vẫn chọn nhanh Hôm nay, Tuần này, Tháng này.
+- **Bảng báo cáo trên máy tính:** cột tên danh mục, hàng hoá, nhà trọ rộng hơn, không còn mỗi dòng một từ; bảng hoá đơn của một hàng hoá không còn đẩy cả trang cuộn ngang.
 - **Vai trò Quản trị:** mọi quyền ở rửa xe và nhà trọ, gồm cả sao lưu. Tạo ở Người dùng.
 - **Điện thoại:** đầu trang có nút chuyển Quản trị, Rửa xe, Nhà trọ; có biểu tượng app riêng cho iPhone.
 - **iPhone:** đầu trang không còn bị mờ khi mở app từ Màn hình chính.
