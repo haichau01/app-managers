@@ -38,7 +38,7 @@ Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ 
 | Vào phòng trọ | Mọi khu | Chỉ **khu được giao** | Không |
 | Thêm, sửa khu; giá điện, nước, phí dịch vụ của khu | Có | Sửa khu của mình; không tạo khu mới | Không |
 | Đặt mã ngắn của khu | Chỉ lúc tạo khu; **không đổi được** sau đó | Không | Không |
-| Phòng (thêm, sửa, xoá, nhân đôi), khách thuê, hợp đồng, cọc, trả phòng | Có | Có | Không |
+| Phòng (thêm, sửa, xoá phòng chưa từng cho thuê, nhân đôi), khách thuê, hợp đồng, cọc, trả phòng | Có | Có | Không |
 | Xem số và ảnh CCCD | Có | Có | Không |
 | Chốt chỉ số, tạo, sửa, huỷ hoá đơn | Có | Có | Không |
 | Thu tiền, phiếu thu, chi, chuyển quỹ trong khu, huỷ phiếu | Có | Có | Không |
@@ -46,6 +46,7 @@ Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ 
 | Chuyển quỹ giữa các khu | Có | Không | Không |
 | Báo cáo tổng các khu | Có | Không | Không |
 | Bật, tắt chế độ bảo trì khu | Có | Không | Không |
+| Xoá mềm phòng đã từng cho thuê (PF24); xoá khu (PF25) | Có | Không | Không |
 | Xoá ảnh CCCD của khách đã trả phòng | Có | Không | Không |
 | Nhật ký thao tác của khu | Có | Không | Không |
 
@@ -117,7 +118,8 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF21 | Tài khoản và phân quyền: tạo tài khoản, giao khu, khoá, chế độ bảo trì khu (mục 17.2, 2.2) | `[YC]` | P1 | PNT09 |
 | PF22 | Sổ quỹ của khu: số dư ban đầu, phiếu thu, chi, chuyển quỹ giữa quỹ **cùng khu** hoặc **giữa các khu**, huỷ phiếu kèm lý do | `[YC]` | P1 | PNT07 |
 | PF23 | Xuất báo cáo khu ra Excel | `[ĐX]` | P2 | File khớp số trên màn hình |
-| PF24 | Xoá phòng tạo nhầm; nhân đôi phòng; xem trước hoá đơn trước khi tạo | `[YC]` | P2 | Phòng đã từng cho thuê không xoá được; bản xem trước đúng bằng hoá đơn tạo ra |
+| PF24 | Xoá phòng; nhân đôi phòng; xem trước hoá đơn trước khi tạo | `[YC]` | P2 | Phòng chưa từng có hợp đồng thì xoá hẳn. Đã từng có thì chỉ cấp cao nhất xoá mềm được, khi không còn người thuê, nợ, cọc; hoá đơn, báo cáo cũ không đổi, số phòng dùng lại được. Bản xem trước đúng bằng hoá đơn tạo ra |
+| PF25 | Xoá nhà trọ | `[YC]` | P2 | Chưa có phòng, khách, phiếu quỹ, tài khoản được giao, số dư ban đầu thì xoá hẳn, mã dùng lại được. Đã có một trong các thứ đó thì xoá mềm: phải gõ lại mã; chặn khi còn phòng đang thuê, nợ, cọc, hoặc có quỹ khác 0. Báo cáo các tháng cũ không đổi số |
 
 **Nghiệm thu:**
 
@@ -285,7 +287,7 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM02 | Danh sách phòng: mã, trạng thái, khách, còn nợ; lọc Trống / Đang thuê / Còn nợ | Cả hai |
 | PM03 | Chi tiết phòng: hợp đồng hiện tại, khách, chỉ số gần nhất, hoá đơn, lịch sử thuê | Cả hai |
 | PM04 | Cài đặt khu: giá điện, cách tính và giá nước, phí dịch vụ, ngày làm hoá đơn, quỹ. **Là một phần của PM16**, không phải trang riêng | Cả hai |
-| PM05 | Thêm, sửa phòng. Thêm phòng chọn **Đang thuê** thì ghi luôn tên khách, tiền cọc, ngày vào, số điện. Nhân đôi, xoá ở PM03 | Cả hai |
+| PM05 | Thêm, sửa phòng. Thêm phòng chọn **Đang thuê** thì ghi luôn tên khách, tiền cọc, ngày vào, số điện. Nhân đôi, xoá ở PM03 (PF24) | Cả hai |
 | PM06 | Khách thuê: thông tin, CCCD, chụp ảnh hai mặt | Cả hai |
 | PM07 | Cho thuê phòng: gõ thẳng tên khách (hoặc chọn khách cũ), giá thuê, tiền cọc, ngày vào, số điện; việc ít dùng gấp lại. Không hỏi ngày hết hạn; nước khoán hay theo người thì không hỏi số nước | Cả hai |
 | PM08 | Chốt chỉ số cả khu: danh sách phòng, mỗi dòng ô điện và ô nước (nước khoán hay theo người thì chỉ hiện giá), nhảy ô tiếp theo bằng phím Tiếp; **Xem trước** hoá đơn trước khi tạo | Cả hai |
@@ -294,7 +296,7 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM11 | Trả phòng: ngày trả, số cuối, bồi thường, trừ cọc, tiền trả lại | Cả hai |
 | PM12 | Sổ quỹ khu: số dư từng quỹ, giao dịch, phiếu thu, chi, chuyển quỹ | Cả hai |
 | PM13 | Báo cáo khu: doanh thu theo khoản (phòng, điện, nước, dịch vụ, khác), đã thu, còn nợ, chi phí, lợi nhuận, cọc đang giữ; theo tháng. Cấp cao nhất có thêm tổng các khu | Cả hai; tổng chỉ cấp cao nhất |
-| PM16 | **Quản trị khu** (gom PM04, PM15 vào một trang): cài đặt khu (thông tin, giá điện nước, ngày hoá đơn, phí dịch vụ), quỹ và tài khoản ngân hàng; nhật ký khu chỉ cấp cao nhất thấy. Không chọn được khu khác | Quản lý khu, chủ tiệm được giao khu (khu của mình) |
+| PM16 | **Quản trị khu** (gom PM04, PM15 vào một trang): cài đặt khu (thông tin, giá điện nước, ngày hoá đơn, phí dịch vụ), quỹ và tài khoản ngân hàng; nhật ký khu và nút **Xoá nhà trọ** ở cuối trang Cài đặt (PF25) chỉ cấp cao nhất thấy. Không chọn được khu khác | Quản lý khu, chủ tiệm được giao khu (khu của mình) |
 | PM14 | Quản trị phòng trọ, giao diện ghi **Tất cả nhà trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu | Cấp cao nhất |
 | PM15 | Nhật ký khu: việc đã làm trong khu, mới nhất trước. **Là một phần của PM16** | Cấp cao nhất |
 
@@ -319,8 +321,8 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
 
 | Bảng | Trường chính | Ràng buộc |
 |---|---|---|
-| khu_tro | ten, ma_ngan, dia_chi, gia_dien, cach_tinh_nuoc (THEO_KHOI / THEO_NGUOI / KHOAN), gia_nuoc, ngay_lam_hoa_don, dang_bao_tri | ma_ngan không trùng, 2–4 chữ hoa, đặt lúc tạo khu và **không sửa được** |
-| phong | khu_id, ma_phong, tang_hoac_day (không bắt buộc, *1.35*), gia_thue, so_nguoi_toi_da, trang_thai | ma_phong không trùng trong khu |
+| khu_tro | ten, ma_ngan, dia_chi, gia_dien, cach_tinh_nuoc (THEO_KHOI / THEO_NGUOI / KHOAN), gia_nuoc, ngay_lam_hoa_don, dang_bao_tri, xoa_luc | ma_ngan không trùng, 2–4 chữ hoa, đặt lúc tạo khu và **không sửa được** |
+| phong | khu_id, ma_phong, tang_hoac_day (không bắt buộc, *1.35*), gia_thue, so_nguoi_toi_da, trang_thai, xoa_luc | ma_phong không trùng trong khu, không tính phòng đã xoá |
 | khach_thue | khu_id, ho_ten, dien_thoai, ngay_sinh (*1.35*), so_cccd | Chỉ họ tên bắt buộc |
 | anh_cccd | khach_thue_id, mat (TRUOC / SAU), noi_dung, kieu_anh, kich_thuoc | ≤ 2 MB |
 | phi_dich_vu | khu_id, ten, cach_tinh (THEO_PHONG / THEO_NGUOI / THEO_XE), don_gia, dang_dung | |
@@ -338,6 +340,8 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
 
 - Mã phiếu theo khu, lấy từ bộ đếm chung trong cùng giao dịch: `<mã ngắn khu>-HD00001` (hoá đơn), `-PT`, `-PC`, `-CQ`. Tiền tố có mã khu nên mỗi khu một dãy số, không chung dãy với HD, PT, PC của rửa xe.
 - Không xoá hoá đơn, phiếu; huỷ kèm lý do.
+- **Xoá mềm** phòng, khu: ghi giờ xoá (`xoa_luc`), không đổi, không xoá dữ liệu nào khác, kể cả ảnh CCCD và việc giao khu. Phòng, khu đã xoá không mở, không ghi được nữa; phiếu của phòng đã xoá không huỷ được. Báo cáo mọi khu vẫn tính khu đã xoá ở tháng có số, tên ghi thêm "(đã xoá)". Không khôi phục được trong app.
+- **Xoá hẳn** khu: xoá cả quỹ 0đ và phí dịch vụ của khu. Nhật ký vẫn giữ, nên dòng nhật ký không buộc phải trỏ tới một khu còn tồn tại.
 - **Chuyển quỹ giữa hai khu**: ghi **hai phiếu** trong một giao dịch, mỗi khu một phiếu mang mã của khu đó (`KA-CQ...` ở khu chuyển, `KB-CQ...` ở khu nhận), nối nhau qua `phieu_doi_ung_id`. Huỷ một phiếu thì huỷ cả hai. Chỉ cấp cao nhất làm, nên khu đang bảo trì không chặn việc này.
 - Thu tiền, phân bổ vào hoá đơn và ghi quỹ trong **một giao dịch** cơ sở dữ liệu. Mọi việc ghi của một khu khoá **cả khu** trước, nên các lần ghi cùng khu chạy lần lượt; chuyển quỹ giữa hai khu thì khoá hai khu theo id tăng dần.
 

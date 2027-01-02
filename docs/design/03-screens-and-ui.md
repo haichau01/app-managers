@@ -315,7 +315,7 @@ Cách lấy thời gian của từng tab:
 | Bố cục danh sách | Tìm kiếm → tab danh mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới hàng hoá** |
 | Bố cục form | Tên* → Danh mục* → Giá bán* → Giảm giá (VNĐ/%) → Giá sau giảm → Đơn vị → Cho phép số lượng lẻ → Nhập giá khi bán → Theo dõi tồn kho → Giá vốn → Ảnh → Trạng thái → **Lưu** cố định dưới |
 | Dữ liệu | Mã, tên, giá, giảm giá, đơn vị, trạng thái |
-| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ danh mục. **Ngừng bán/Bán lại**. **Xoá**: chỉ hiện khi chưa có trong đơn nào |
+| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ danh mục. **Ngừng bán/Bán lại**. **Xoá**: chủ tiệm chỉ thấy khi hàng chưa có lịch sử; cấp cao nhất và Quản trị luôn thấy (F06) |
 | Kiểm tra | Theo bảng ở mục 5.2. Giá vốn từ 0; hàng theo dõi kho thì chỉ xem, tự tính. Bật theo dõi: mở M24 nhập tồn ban đầu. Chỉ tắt được khi tồn bằng 0. Công tắc Theo dõi tồn kho chỉ hiện từ giai đoạn 3 |
 | Trạng thái riêng | Trùng tên: cảnh báo vàng, vẫn lưu được. Thoát khi chưa lưu: hỏi lại. Đổi giá: ghi chú "Chỉ áp dụng khi thêm vào đơn từ bây giờ" |
 | Máy tính | Danh sách dạng bảng; form là khung bên phải |

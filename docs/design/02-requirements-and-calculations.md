@@ -26,7 +26,7 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F03 | Tạo nhiều danh mục. Có sẵn: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác | `[YC]` | P1 | Danh mục mới hiện ngay thành tab ở M03 |
 | F04 | Đổi tên, sắp xếp, ẩn danh mục; chỉ xoá danh mục trống chưa từng có hàng bán | `[ĐX]` | Đổi tên: P1; sắp xếp, ẩn, xoá: P2 | Xoá danh mục còn hàng hoá bị chặn, có giải thích. Danh mục ẩn không hiện ở M03 nhưng vẫn có trong báo cáo |
 | F05 | Nút **Thêm mới hàng hoá** trong mỗi danh mục, gồm tên, giá, giảm giá | `[YC]` | P1 | NT01 |
-| F06 | Mã tự sinh (SP000001), đơn vị, ảnh, đang bán/ngừng bán. Hàng hoá đã có trong đơn thì chỉ ngừng bán, không xoá | `[ĐX]` | P1; ảnh: P3 | Hàng hoá ngừng bán không hiện ở M03, vẫn có trong báo cáo cũ |
+| F06 | Mã tự sinh (SP000001), đơn vị, ảnh, đang bán/ngừng bán. Hàng chưa có lịch sử (chưa bán, chưa nhập xuất kho) thì xoá hẳn; đã có lịch sử thì ngừng bán, hoặc cấp cao nhất và Quản trị **xoá mềm**: ẩn hàng, giữ hoá đơn và báo cáo cũ; còn tồn kho thì chưa xoá được | `[ĐX]`; xoá `[YC]` | P1; ảnh: P3 | Hàng hoá ngừng bán không hiện ở M03, vẫn có trong báo cáo cũ. Hàng đã xoá mềm cũng vậy; huỷ hoá đơn cũ làm tồn khác 0 thì hàng hiện lại ở trạng thái ngừng bán |
 | F07 | Công tắc **Cho phép số lượng lẻ**, mặc định tắt; bật sẵn cho nhớt và nước kính | `[ĐX]` | P1 | Hàng hoá tắt công tắc: nhập 1,5 bị báo lỗi |
 | F08 | Phụ thu công việc thêm, tính như một hàng hoá | `[YC]` | P1 | NT11 |
 | | Cách làm: công tắc **Nhập giá khi bán**. Giá ở hàng hoá chỉ là gợi ý; giá thật nhập trong đơn. Mỗi lần bấm + tạo một dòng riêng | `[ĐX]` | P1 | NT11 |

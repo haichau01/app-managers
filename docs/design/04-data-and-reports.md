@@ -230,6 +230,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ton_kho | decimal(13,3) | Có | Mặc định 0, cho phép âm; luôn bằng tổng `bien_dong_kho` |
 | gia_von | decimal(15,4) | Có | Mặc định 0; một đơn vị. Theo dõi kho thì tự tính theo mục 6.6 |
 | trang_thai | DANG_BAN / NGUNG_BAN | Có | |
+| xoa_luc | thời gian | Không | Lúc xoá mềm (F06); trống là chưa xoá |
 
 **don_hang: Đơn hàng**
 

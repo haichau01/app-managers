@@ -91,6 +91,7 @@ Các lần đổi thiết kế và lý do. Nội dung đang áp dụng nằm ở
 | T84 | 26/12/2026 | Tiệm chưa có hình thức thanh toán nào thì app tự thêm Tiền mặt, Chuyển khoản và tài khoản "Ngân hàng" | Màn thanh toán báo chưa có hình thức nào, không bán được | Mục 9.5 |
 | T85 | 26/12/2026 | Nhân đôi đơn và hàng hoá; xem trước hoá đơn. Đơn nhân đôi lấy giá hiện tại, bỏ hàng đã ngừng bán | Chủ dự án yêu cầu | M06, M09, M11 |
 | T86 | 27/12/2026 | Phiếu chi tay chọn loại chi, chủ tiệm tự thêm loại (F52); báo cáo khoản chi theo loại, xuất Excel (F53, M27). Hàng để bán ghi bằng phiếu nhập, báo cáo tự chia theo danh mục; đồ dùng trong tiệm ghi bằng phiếu chi | Chủ tiệm muốn biết mỗi tháng tiền điện, đi chợ, nhập nước hoa, nhập nhớt là bao nhiêu; lý do gõ tự do thì không cộng được. Một lần mua ghi cả hai nơi sẽ bị tính hai lần | Mục 6.1 quy tắc 22, 9.3, 9.5, 10.7, M14, M15, M20, M27 |
+| T87 | 02/01/2027 | Hàng hoá chưa có lịch sử thì xoá hẳn, đã có thì cấp cao nhất và Quản trị xoá mềm | Chủ dự án yêu cầu; hoá đơn, báo cáo cũ phải giữ nguyên | F06, mục 2.2, M11 |
 | N31 | 04/12/2026 | Gửi lại phiếu thu nợ, phiếu kho, phiếu quỹ với **cùng mã chống trùng nhưng khác nội dung**: từ chối, cho xem phiếu đã ghi | Phiếu bị treo, người dùng sửa số tiền rồi gửi lại. Nếu máy chủ trả phiếu cũ, người dùng tưởng đã ghi số mới | Mục 16.2, NT19, trường hợp 42 |
 | N32 | 04/12/2026 | Gửi lại Lưu tạm: giống hệt thì thành công; khác nội dung thì xét như một lần sửa, theo phiên bản | Mã chống trùng của đơn giữ suốt đời đơn. Nếu coi mọi lần gửi trùng mã là gửi lại thì lần sửa sau bị mất | Mục 4.3 |
 | N33 | 04/12/2026 | Hai máy cùng huỷ một phiếu: chỉ huỷ một lần, máy sau thấy trạng thái mới | Huỷ phiếu nhập hai lần sẽ trừ kho hai lần; huỷ phiếu thu nợ cùng lúc huỷ hoá đơn có thể hoàn tiền sai | Mục 16.2, trường hợp 43 |
@@ -148,6 +149,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 | D44 | 26/12/2026 | Khu mới mặc định nước khoán 100.000đ mỗi phòng; khu đang có giữ nguyên |
 | D45 | 26/12/2026 | Xoá được phòng chưa từng cho thuê; đã có hợp đồng thì không, để không mất lịch sử |
 | D46 | 26/12/2026 | Bỏ hẳn ngày hết hạn hợp đồng trên giao diện, kể cả hợp đồng cũ: trang phòng, form sửa, danh sách phòng, nhắc việc. Ngày đã ghi vẫn nằm ở máy chủ, sửa hợp đồng thì được xoá |
+| D47 | 02/01/2027 | Thay D45: phòng đã từng cho thuê thì cấp cao nhất xoá mềm được; xoá nhà trọ trống thì xoá hẳn, đã có dữ liệu thì xoá mềm và không đổi dữ liệu nào khác (PF24, PF25) |
 
 ## Thay đổi về giao diện và cách gọi
 
