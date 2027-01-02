@@ -419,7 +419,7 @@ select.text-input {
   width: 100%;
 }
 
-/* Hàng nút ngay dưới tên trang ở trang chi tiết (8.3): điện thoại chia đều hàng, máy tính vừa chữ, nút xoá đứng riêng bên phải.
+/* Mọi nút của trang chi tiết trong một hàng (8.3): điện thoại ngay dưới tên trang, chia đều hàng; máy tính ngang tên trang.
    Mỗi nút có khối riêng kèm câu dặn, câu lỗi: bỏ khung của khối để nút nằm chung hàng, còn câu và khung hỏi lại xuống dưới */
 .head-actions {
   display: flex;
@@ -451,12 +451,26 @@ select.text-input {
 }
 
 @media (min-width: 1200px) {
-  .head-actions :is(.button, .button-primary):not(.confirm-panel *) {
-    flex: 0 0 auto;
+  .page-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--touch-gap);
+    align-items: flex-end;
+    margin-bottom: 1rem;
   }
 
-  .head-actions .button-danger:not(.confirm-panel *, :only-child) {
-    margin-left: auto;
+  .page-top > :first-child {
+    flex: 1 1 0;
+    min-width: 12rem;
+    margin-bottom: 0;
+  }
+
+  .page-top > .head-actions {
+    display: contents;
+  }
+
+  .head-actions :is(.button, .button-primary):not(.confirm-panel *) {
+    flex: 0 0 auto;
   }
 }
 

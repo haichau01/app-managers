@@ -20,11 +20,13 @@ interface PageHeaderProps {
   note?: ReactNode
   /** Nút của trang, nằm bên phải tiêu đề. */
   actions?: ReactNode
+  /** Mọi nút của trang chi tiết, kể cả xoá, chung một hàng: máy tính ngang tên trang, điện thoại ngay dưới (8.3). */
+  actionRow?: ReactNode
 }
 
 /** Đầu trang (rửa xe và phòng trọ): điện thoại là thanh trắng có mũi tên quay lại; máy tính là đường dẫn, tiêu đề và nút bên phải. */
-export function PageHeader({ title, back, note, actions }: PageHeaderProps) {
-  return (
+export function PageHeader({ title, back, note, actions, actionRow }: PageHeaderProps) {
+  const header = (
     <header className="page-header">
       {back && (
         <Link
@@ -42,5 +44,14 @@ export function PageHeader({ title, back, note, actions }: PageHeaderProps) {
       {actions && <div className="page-header-actions">{actions}</div>}
       <PageHeaderStatusSlot />
     </header>
+  )
+
+  return actionRow ? (
+    <div className="page-top">
+      {header}
+      <div className="head-actions">{actionRow}</div>
+    </div>
+  ) : (
+    header
   )
 }

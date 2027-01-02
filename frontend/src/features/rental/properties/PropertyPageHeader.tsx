@@ -14,6 +14,8 @@ interface PropertyPageHeaderProps {
   /** Thay cho tên khu và tóm tắt, ví dụ "Phòng 101 · Khu A". */
   note?: ReactNode
   actions?: ReactNode
+  /** Xem {@link PageHeader}. */
+  actionRow?: ReactNode
 }
 
 /** Đầu mọi trang của một khu. Máy tính đã có tên khu ở menu ngang nên chỉ điện thoại hiện tên khu ở đây. */
@@ -24,6 +26,7 @@ export function PropertyPageHeader({
   wideSummary,
   note,
   actions,
+  actionRow,
 }: PropertyPageHeaderProps) {
   const { property } = usePropertyScope()
 
@@ -33,6 +36,7 @@ export function PropertyPageHeader({
         title={title}
         back={back}
         actions={actions}
+        actionRow={actionRow}
         note={
           note ?? (
             <>

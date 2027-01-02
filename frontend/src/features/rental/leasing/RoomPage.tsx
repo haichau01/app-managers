@@ -55,19 +55,8 @@ export function RoomPage() {
 
 function RoomView({ room }: { room: RoomDetail }) {
   const { property, canWrite } = usePropertyScope()
-  const isDesktop = useIsDesktop()
   const [notice, setNotice] = useNoticeFromPreviousPage()
   const lease = room.currentLease
-  const actions = canWrite && (
-    <>
-      {lease && (
-        <Link className="button" to="move-out">
-          Trả phòng
-        </Link>
-      )}
-      <MainAction room={room} onSaved={setNotice} />
-    </>
-  )
 
   return (
     <>
@@ -77,18 +66,21 @@ function RoomView({ room }: { room: RoomDetail }) {
         note={[property.name, room.floorOrWing, roomStatusLabels[room.status]]
           .filter((part) => part !== null)
           .join(' · ')}
-        actions={
+        actionRow={
           <>
-            <Link className="button button-plain" to="edit">
-              <span>
-                Sửa<span className="wide-only"> phòng</span>
-              </span>
+            {canWrite && <MainAction room={room} onSaved={setNotice} />}
+            {canWrite && lease && (
+              <Link className="button" to="move-out">
+                Trả phòng
+              </Link>
+            )}
+            <Link className="button" to="edit">
+              Sửa phòng
             </Link>
-            {isDesktop && actions}
+            {canWrite && <RoomManagement room={room} />}
           </>
         }
       />
-      {canWrite && <RoomManagement room={room} />}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -98,7 +90,6 @@ function RoomView({ room }: { room: RoomDetail }) {
         <EmptyRoomSection room={room} />
       )}
       <PastLeases room={room} />
-      {!isDesktop && actions && <div className="sticky-action room-actions">{actions}</div>}
     </>
   )
 }
@@ -108,7 +99,7 @@ function MainAction({ room, onSaved }: { room: RoomDetail; onSaved: (notice: str
   const lease = room.currentLease
   if (room.status === 'VACANT') {
     return (
-      <Link className="button-primary room-action" to="lease/new">
+      <Link className="button-primary" to="lease/new">
         Cho thuê
       </Link>
     )
@@ -119,7 +110,7 @@ function MainAction({ room, onSaved }: { room: RoomDetail; onSaved: (notice: str
   return lease.debtAmount > 0 ? (
     <CollectRentAction roomCode={room.code} lease={lease} onSaved={onSaved} />
   ) : (
-    <ReceiveDepositAction lease={lease} className="button-primary room-action" onSaved={onSaved} />
+    <ReceiveDepositAction lease={lease} className="button-primary" onSaved={onSaved} />
   )
 }
 
@@ -137,7 +128,7 @@ function CollectRentAction({
     <>
       <button
         type="button"
-        className="button-primary room-action"
+        className="button-primary"
         onClick={() => {
           setIsCollecting(true)
         }}
@@ -197,7 +188,7 @@ function ReceiveDepositAction({
   )
 }
 
-/** Nhân đôi, xoá phòng: ở đầu trang cho dễ thấy; xoá luôn hỏi lại (8.3). */
+/** Nhân đôi, xoá phòng: cuối hàng nút; xoá luôn hỏi lại (8.3). */
 function RoomManagement({ room }: { room: RoomDetail }) {
   const { property } = usePropertyScope()
   const navigate = useNavigate()
@@ -207,7 +198,7 @@ function RoomManagement({ room }: { room: RoomDetail }) {
   const canDelete = !room.hasLeases || (access?.isSuperAdmin === true && room.currentLease === null)
 
   return (
-    <div className="head-actions">
+    <>
       <Link className="button" to={rentalPaths.duplicateRoom(property.id, room.id)}>
         Nhân đôi phòng
       </Link>
@@ -236,7 +227,7 @@ function RoomManagement({ room }: { room: RoomDetail }) {
           }}
         />
       )}
-    </div>
+    </>
   )
 }
 

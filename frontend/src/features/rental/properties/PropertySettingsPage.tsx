@@ -48,7 +48,10 @@ export function PropertySettingsPage() {
     >
       {(settings) => (
         <>
-          {access?.isSuperAdmin === true && <DeletePropertyControl propertyId={property.id} />}
+          <div className="page-top">
+            <SectionHeading title="Cài đặt nhà trọ" />
+            {access?.isSuperAdmin === true && <DeletePropertyControl propertyId={property.id} />}
+          </div>
           {isDesktop ? <SettingsForm property={settings} /> : <SettingsRows property={settings} />}
         </>
       )}
@@ -101,7 +104,6 @@ function SettingsForm({ property }: { property: Property }) {
 
   return (
     <>
-      <SectionHeading title="Cài đặt nhà trọ" />
       <form id={settingsFormId} className="form" noValidate onSubmit={handleSubmit}>
         <PropertyInfoFields {...fields} codeField={<FixedCode code={property.code} />} />
         <PropertyBillingFields {...fields} />

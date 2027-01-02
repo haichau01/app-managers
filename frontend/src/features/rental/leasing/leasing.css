@@ -98,22 +98,6 @@
   font-weight: 400;
 }
 
-/* Điện thoại: Trả phòng và việc chính cạnh nhau như P03; chữ phóng to không đủ chỗ thì xuống hàng */
-.room-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--touch-gap);
-  background: var(--color-page);
-}
-
-.room-actions > .button {
-  flex: 1 1 8rem;
-}
-
-.room-actions > .room-action {
-  flex: 1.4 1 10rem;
-}
-
 .room-section-past > h2 {
   margin: 0 0 0.5rem;
   font-size: 1.0625rem;
