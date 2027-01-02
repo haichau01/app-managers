@@ -492,6 +492,30 @@ export interface PropertySummary extends PropertyChoice {
   readonly managerNames: readonly string[]
 }
 
+/** Nhà trọ và phòng đã xoá còn khôi phục được (PF24, PF25). */
+export interface RentalTrash {
+  readonly properties: readonly DeletedProperty[]
+  readonly rooms: readonly DeletedRoom[]
+}
+
+export interface DeletedProperty {
+  readonly id: number
+  readonly code: string
+  readonly name: string
+  readonly deletedAt: string
+  readonly deletedByName: string
+  /** Lúc máy chủ tự xoá hẳn. */
+  readonly permanentlyDeletedAt: string
+}
+
+export interface DeletedRoom {
+  readonly id: number
+  readonly code: string
+  readonly propertyId: number
+  readonly propertyName: string
+  readonly deletedAt: string
+}
+
 /** Một người được giao khu: quản lý khu, hoặc chủ tiệm. CASHIER là chủ tiệm đã bị đổi vai trò, không còn vào được khu. */
 export interface PropertyManager {
   readonly userId: number
@@ -584,6 +608,11 @@ export const rentalApi = {
   /** Ẩn phòng đã từng cho thuê, giữ hoá đơn cũ (PF24). Chỉ cấp cao nhất và quản trị. */
   async softDeleteRoom(propertyId: number, roomId: number): Promise<void> {
     const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/soft-delete`
+    await httpClient.post<undefined>(path, {})
+  },
+
+  async restoreRoom(propertyId: number, roomId: number): Promise<void> {
+    const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/restore`
     await httpClient.post<undefined>(path, {})
   },
 
@@ -871,10 +900,25 @@ export const rentalApi = {
     return created.id
   },
 
-  /** Xoá hẳn nhà trọ cùng mọi số liệu của nó (PF25). */
+  /** Chuyển nhà trọ vào Thùng rác (PF25). */
   async deleteProperty(propertyId: number, confirmedCode: string): Promise<void> {
     await httpClient.delete<undefined>(
       `${adminPropertyPath(propertyId)}?confirmedCode=${encodeURIComponent(confirmedCode)}`,
+    )
+  },
+
+  getTrash(signal?: AbortSignal): Promise<RentalTrash> {
+    return httpClient.get<RentalTrash>('/api/rental/admin/trash', signal)
+  },
+
+  async restoreProperty(propertyId: number): Promise<void> {
+    await httpClient.post<undefined>(`/api/rental/admin/trash/${String(propertyId)}/restore`, {})
+  },
+
+  /** Xoá hẳn nhà trọ trong Thùng rác cùng mọi số liệu của nó, không khôi phục được (PF25). */
+  async deletePropertyPermanently(propertyId: number, confirmedCode: string): Promise<void> {
+    await httpClient.delete<undefined>(
+      `/api/rental/admin/trash/${String(propertyId)}?confirmedCode=${encodeURIComponent(confirmedCode)}`,
     )
   },
 

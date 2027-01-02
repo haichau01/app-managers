@@ -394,7 +394,7 @@ describe('thêm phòng đang có người ở, nhân đôi, xoá phòng', () => 
     renderApp('SUPER_ADMIN', `${page}/rooms/14`)
     fireEvent.click(await screen.findByRole('button', { name: 'Xoá phòng' }))
     expect(screen.getByRole('region', { name: 'Xác nhận xoá' })).toHaveTextContent(
-      'hoá đơn và báo cáo cũ vẫn giữ nguyên',
+      'Hoá đơn và báo cáo cũ vẫn giữ nguyên',
     )
     fireEvent.click(screen.getByRole('button', { name: 'Xoá phòng' }))
 

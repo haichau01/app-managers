@@ -14,10 +14,12 @@ public sealed class PropertyAdministrationService(
     IUnitOfWork unitOfWork,
     IPropertyRepository properties,
     IPropertyQueries queries,
+    ICurrentUser currentUser,
     IRentalAuditLogger auditLogger,
     TimeProvider timeProvider)
 {
     private const int MaxReasonLength = 200;
+    private const string ExpiredReason = "Tự xoá sau 30 ngày trong Thùng rác";
 
     public Task<IReadOnlyList<PropertySummary>> ListAsync(CancellationToken cancellationToken) =>
         queries.ListSummariesAsync(cancellationToken);
@@ -74,27 +76,91 @@ public sealed class PropertyAdministrationService(
             },
             cancellationToken);
 
-    /// <summary>
-    /// Xoá hẳn khu cùng mọi số liệu của khu, kể cả khi còn người thuê, nợ, cọc, tiền trong quỹ; không khôi phục được (PF25).
-    /// Nhật ký vẫn giữ.
-    /// </summary>
+    /// <summary>Nhà trọ và phòng khôi phục được.</summary>
+    public Task<RentalTrash> ListTrashAsync(CancellationToken cancellationToken) => queries.ListTrashAsync(cancellationToken);
+
+    /// <summary>Chuyển khu vào Thùng rác, kể cả khi còn người thuê, nợ, cọc, tiền trong quỹ; không đổi số liệu nào (PF25).</summary>
     /// <param name="confirmedCode">Mã khu người dùng gõ lại.</param>
-    public Task DeleteAsync(long propertyId, string? confirmedCode, CancellationToken cancellationToken) =>
+    public Task MoveToTrashAsync(long propertyId, string? confirmedCode, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                // Mọi việc ghi của khu đều khoá khu trước, nên không có dữ liệu nào chen vào trong lúc xoá
                 var property = await GetForUpdateAsync(propertyId, transactionToken);
-                if (!string.Equals(confirmedCode?.Trim(), property.Code, StringComparison.OrdinalIgnoreCase))
-                {
-                    throw RentalErrors.PropertyCodeMismatch();
-                }
+                EnsureCodeConfirmed(property, confirmedCode);
+
+                var userId = currentUser.UserId ?? throw new InvalidOperationException("Chỉ xoá nhà trọ từ app khi đã đăng nhập.");
+                property.MoveToTrash(userId, timeProvider.GetUtcNow());
+                auditLogger.Log(
+                    propertyId, RentalAudit.TrashProperty, RentalAudit.PropertiesTable, propertyId, new { property.Code, property.Name }, null);
+            },
+            cancellationToken);
+
+    public Task RestoreAsync(long propertyId, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var property = await GetInTrashForUpdateAsync(propertyId, transactionToken);
+                property.Restore(timeProvider.GetUtcNow());
+                auditLogger.Log(
+                    propertyId, RentalAudit.RestoreProperty, RentalAudit.PropertiesTable, propertyId, null, new { property.Code, property.Name });
+            },
+            cancellationToken);
+
+    /// <summary>Xoá hẳn khu trong Thùng rác cùng mọi số liệu của khu, không khôi phục được. Nhật ký vẫn giữ.</summary>
+    /// <param name="confirmedCode">Mã khu người dùng gõ lại.</param>
+    public Task DeletePermanentlyAsync(long propertyId, string? confirmedCode, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                var property = await GetInTrashForUpdateAsync(propertyId, transactionToken);
+                EnsureCodeConfirmed(property, confirmedCode);
 
                 await properties.DeleteWithAllDataAsync(propertyId, timeProvider.GetUtcNow(), transactionToken);
                 auditLogger.Log(
                     propertyId, RentalAudit.DeleteProperty, RentalAudit.PropertiesTable, propertyId, new { property.Code, property.Name }, null);
             },
             cancellationToken);
+
+    /// <summary>Xoá hẳn khu đã ở Thùng rác đủ 30 ngày. Nhật ký ghi tên người đã bấm xoá.</summary>
+    public async Task DeleteExpiredTrashAsync(CancellationToken cancellationToken)
+    {
+        var latestDeletedAt = timeProvider.GetUtcNow() - Property.TrashRetention;
+        foreach (var propertyId in await properties.ListIdsInTrashSinceAsync(latestDeletedAt, cancellationToken))
+        {
+            await unitOfWork.RunInTransactionAsync(
+                async transactionToken =>
+                {
+                    // Xem lại sau khi khoá: có thể vừa được khôi phục
+                    var property = await properties.FindInTrashForUpdateAsync(propertyId, transactionToken);
+                    if (property is not { DeletedById: { } deletedById } || property.DeletedAt > latestDeletedAt)
+                    {
+                        return;
+                    }
+
+                    await properties.DeleteWithAllDataAsync(propertyId, timeProvider.GetUtcNow(), transactionToken);
+                    auditLogger.LogOnBehalfOf(
+                        deletedById,
+                        propertyId,
+                        RentalAudit.DeleteProperty,
+                        RentalAudit.PropertiesTable,
+                        propertyId,
+                        new { property.Code, property.Name },
+                        new { reason = ExpiredReason });
+                },
+                cancellationToken);
+        }
+    }
+
+    private static void EnsureCodeConfirmed(Property property, string? confirmedCode)
+    {
+        if (!string.Equals(confirmedCode?.Trim(), property.Code, StringComparison.OrdinalIgnoreCase))
+        {
+            throw RentalErrors.PropertyCodeMismatch();
+        }
+    }
+
+    private async Task<Property> GetInTrashForUpdateAsync(long propertyId, CancellationToken cancellationToken) =>
+        await properties.FindInTrashForUpdateAsync(propertyId, cancellationToken) ?? throw RentalErrors.PropertyNotFound();
 
     private async Task<Property> GetForUpdateAsync(long propertyId, CancellationToken cancellationToken) =>
         await properties.FindForUpdateAsync(propertyId, cancellationToken) ?? throw RentalErrors.PropertyNotFound();
@@ -110,3 +176,13 @@ public sealed record PropertySummary(
     int OccupiedRoomCount,
     IReadOnlyList<string> ManagerNames,
     DateTimeOffset? UnderMaintenanceSince);
+
+/// <summary>Thùng rác (PM14).</summary>
+/// <param name="Rooms">Phòng đã xoá mềm của các khu đang dùng; không tự mất (PF24).</param>
+public sealed record RentalTrash(IReadOnlyList<DeletedProperty> Properties, IReadOnlyList<DeletedRoom> Rooms);
+
+/// <param name="PermanentlyDeletedAt">Lúc app sẽ tự xoá hẳn.</param>
+public sealed record DeletedProperty(
+    long Id, string Code, string Name, DateTimeOffset DeletedAt, string DeletedByName, DateTimeOffset PermanentlyDeletedAt);
+
+public sealed record DeletedRoom(long Id, string Code, long PropertyId, string PropertyName, DateTimeOffset DeletedAt);

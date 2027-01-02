@@ -49,19 +49,58 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
         (await superAdmin.SendAsync(
             HttpMethod.Post, $"/api/rental/properties/{propertyId}/service-fees", new { name = "Rác", basis = "PER_ROOM", unitPrice = 20_000 }))
             .EnsureSuccessStatusCode();
-        var path = $"/api/rental/admin/properties/{propertyId}";
+        var path = $"/api/rental/admin/trash/{propertyId}";
+        await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Delete, $"{path}?confirmedCode={code}"), HttpStatusCode.NotFound, "PROPERTY_NOT_FOUND");
+        await AssertErrorAsync(await MoveToTrashAsync(superAdmin, propertyId, "SAI"), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
+        (await MoveToTrashAsync(superAdmin, propertyId, code)).EnsureSuccessStatusCode();
+        await AssertErrorAsync(
+            await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(code)), HttpStatusCode.Conflict, "PROPERTY_CODE_TAKEN");
         await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Delete, path), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
         await AssertErrorAsync(
             await superAdmin.SendAsync(HttpMethod.Delete, $"{path}?confirmedCode=SAI"), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
 
-        (await DeletePropertyAsync(superAdmin, propertyId, code)).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Delete, $"{path}?confirmedCode={code}")).EnsureSuccessStatusCode();
 
         Assert.False(await _app.Auth.QueryAsync(dbContext =>
             dbContext.Set<Fund>().AnyAsync(fund => fund.PropertyId == propertyId, TestContext.Current.CancellationToken)));
         (await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(code))).EnsureSuccessStatusCode();
         var logs = (await superAdmin.GetJsonAsync($"/api/rental/admin/audit-logs?propertyId={propertyId}")).GetProperty("items").EnumerateArray();
         Assert.Equal(
-            ["DELETE_PROPERTY", "CREATE_SERVICE_FEE", "CREATE_PROPERTY"], logs.Select(log => log.GetProperty("action").GetString()));
+            ["DELETE_PROPERTY", "TRASH_PROPERTY", "CREATE_SERVICE_FEE", "CREATE_PROPERTY"], logs.Select(log => log.GetProperty("action").GetString()));
+    }
+
+    // PF25: hết 30 ngày thì app tự xoá hẳn, nhật ký ghi tên người đã bấm xoá; chưa đủ ngày thì còn khôi phục được
+    [Fact]
+    public async Task TrashIsDeletedPermanentlyAfterThirtyDays()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var (expired, expiredCode) = await CreateWithCodeAsync();
+        var (recent, recentCode) = await CreateWithCodeAsync();
+        (await MoveToTrashAsync(superAdmin, expired, expiredCode)).EnsureSuccessStatusCode();
+        (await MoveToTrashAsync(superAdmin, recent, recentCode)).EnsureSuccessStatusCode();
+        await _app.Auth.QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE rental.properties SET deleted_at = deleted_at - CASE id WHEN {expired} THEN interval '30 days' ELSE interval '29 days' END
+            WHERE id IN ({expired}, {recent})
+            """,
+            TestContext.Current.CancellationToken));
+
+        await _app.DeleteExpiredTrashAsync();
+
+        var trash = (await superAdmin.GetJsonAsync("/api/rental/admin/trash")).GetProperty("properties").EnumerateArray()
+            .Select(property => property.GetProperty("id").GetInt64()).ToList();
+        Assert.DoesNotContain(expired, trash);
+        Assert.Contains(recent, trash);
+        var log = (await superAdmin.GetJsonAsync($"/api/rental/admin/audit-logs?propertyId={expired}")).GetProperty("items")[0];
+        Assert.Equal("DELETE_PROPERTY", log.GetProperty("action").GetString());
+        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/trash/{recent}/restore")).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.OK, (await superAdmin.GetAsync($"/api/rental/properties/{recent}")).StatusCode);
+
+        async Task<(long Id, string Code)> CreateWithCodeAsync()
+        {
+            var code = NewPropertyCode();
+            return (await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(code))), code);
+        }
     }
 
     // PF25: quản lý của khu đã xoá không vào được khu nào, nhưng còn trong danh sách để giao khu khác
@@ -76,9 +115,15 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
         var (manager, userId) = await _app.SignInNewManagerAsync(superAdmin, deletedId);
         using var managerScope = manager;
 
-        (await DeletePropertyAsync(superAdmin, deletedId, deletedCode)).EnsureSuccessStatusCode();
+        (await MoveToTrashAsync(superAdmin, deletedId, deletedCode)).EnsureSuccessStatusCode();
 
         Assert.Equal(HttpStatusCode.Forbidden, (await manager.GetAsync($"/api/rental/properties/{deletedId}")).StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await FindManagerAsync()).GetProperty("propertyId").ValueKind);
+
+        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/trash/{deletedId}/restore")).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync($"/api/rental/properties/{deletedId}")).StatusCode);
+
+        await DeletePropertyPermanentlyAsync(superAdmin, deletedId, deletedCode);
         Assert.Equal(JsonValueKind.Null, (await FindManagerAsync()).GetProperty("propertyId").ValueKind);
 
         (await superAdmin.SendAsync(

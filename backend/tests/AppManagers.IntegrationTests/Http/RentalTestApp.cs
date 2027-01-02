@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Rental.Application.Administration;
 
 namespace AppManagers.IntegrationTests.Http;
 
@@ -71,7 +72,21 @@ internal sealed partial class RentalTestApp : IAsyncDisposable
     public static async Task<long> CreatePropertyAsync(ApiTestClient superAdmin, string name = "Khu thử") =>
         await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(NewPropertyCode(), name)));
 
-    public static Task<HttpResponseMessage> DeletePropertyAsync(ApiTestClient superAdmin, long propertyId, string confirmedCode) =>
+    /// <summary>Việc TrashCleanupWorker làm mỗi giờ.</summary>
+    public async Task DeleteExpiredTrashAsync()
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<PropertyAdministrationService>()
+            .DeleteExpiredTrashAsync(TestContext.Current.CancellationToken);
+    }
+
+    public static async Task DeletePropertyPermanentlyAsync(ApiTestClient superAdmin, long propertyId, string code)
+    {
+        (await MoveToTrashAsync(superAdmin, propertyId, code)).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/trash/{propertyId}?confirmedCode={code}")).EnsureSuccessStatusCode();
+    }
+
+    public static Task<HttpResponseMessage> MoveToTrashAsync(ApiTestClient superAdmin, long propertyId, string confirmedCode) =>
         superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{propertyId}?confirmedCode={confirmedCode}");
 
     public static object PropertyBody(string code, string name = "Khu thử") =>

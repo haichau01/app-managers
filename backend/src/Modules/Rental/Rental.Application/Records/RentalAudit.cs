@@ -15,12 +15,17 @@ internal static class RentalAudit
 
     public const string CreateProperty = "CREATE_PROPERTY";
     public const string UpdateProperty = "UPDATE_PROPERTY";
+    public const string TrashProperty = "TRASH_PROPERTY";
+    public const string RestoreProperty = "RESTORE_PROPERTY";
+
+    /// <summary>Chỉ ghi khi xoá hẳn: nạp bản sao lưu dựa vào dòng này để xoá theo (mục 4.11, quy tắc 4).</summary>
     public const string DeleteProperty = "DELETE_PROPERTY";
     public const string StartMaintenance = "START_MAINTENANCE";
     public const string EndMaintenance = "END_MAINTENANCE";
     public const string CreateRoom = "CREATE_ROOM";
     public const string UpdateRoom = "UPDATE_ROOM";
     public const string DeleteRoom = "DELETE_ROOM";
+    public const string RestoreRoom = "RESTORE_ROOM";
     public const string CreateServiceFee = "CREATE_SERVICE_FEE";
     public const string UpdateServiceFee = "UPDATE_SERVICE_FEE";
     public const string CreateFund = "CREATE_FUND";

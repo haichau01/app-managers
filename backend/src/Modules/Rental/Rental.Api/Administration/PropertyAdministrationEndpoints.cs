@@ -15,7 +15,10 @@ internal static class PropertyAdministrationEndpoints
     {
         endpoints.MapGet("/properties", ListAsync);
         endpoints.MapPost("/properties", CreateAsync);
-        endpoints.MapDelete("/properties/{propertyId:long}", DeleteAsync);
+        endpoints.MapDelete("/properties/{propertyId:long}", MoveToTrashAsync);
+        endpoints.MapGet("/trash", ListTrashAsync);
+        endpoints.MapPost("/trash/{propertyId:long}/restore", RestoreAsync);
+        endpoints.MapDelete("/trash/{propertyId:long}", DeletePermanentlyAsync);
         endpoints.MapPost("/properties/{propertyId:long}/start-maintenance", StartMaintenanceAsync);
         endpoints.MapPost("/properties/{propertyId:long}/end-maintenance", EndMaintenanceAsync);
         endpoints.MapGet("/audit-logs", ListAuditLogsAsync);
@@ -35,10 +38,28 @@ internal static class PropertyAdministrationEndpoints
     }
 
     /// <param name="confirmedCode">Mã khu người dùng gõ lại để chắc là xoá đúng khu.</param>
-    private static async Task<IResult> DeleteAsync(
+    private static async Task<IResult> MoveToTrashAsync(
         long propertyId, string? confirmedCode, PropertyAdministrationService service, CancellationToken cancellationToken)
     {
-        await service.DeleteAsync(propertyId, confirmedCode, cancellationToken);
+        await service.MoveToTrashAsync(propertyId, confirmedCode, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static Task<RentalTrash> ListTrashAsync(PropertyAdministrationService service, CancellationToken cancellationToken) =>
+        service.ListTrashAsync(cancellationToken);
+
+    private static async Task<IResult> RestoreAsync(
+        long propertyId, PropertyAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.RestoreAsync(propertyId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    /// <param name="confirmedCode">Mã khu người dùng gõ lại: sau bước này không khôi phục được nữa.</param>
+    private static async Task<IResult> DeletePermanentlyAsync(
+        long propertyId, string? confirmedCode, PropertyAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.DeletePermanentlyAsync(propertyId, confirmedCode, cancellationToken);
         return Results.NoContent();
     }
 

@@ -11,19 +11,24 @@ namespace Rental.Infrastructure.Repositories;
 
 internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepository
 {
-    public Task<Property?> FindForUpdateAsync(long propertyId, CancellationToken cancellationToken)
-    {
-        // Khoá ngoài transaction thì mở ngay sau câu lệnh, không chặn được việc ghi song song
-        if (dbContext.Database.CurrentTransaction is null)
-        {
-            throw new InvalidOperationException("Khoá nhà trọ phải nằm trong RunInTransactionAsync.");
-        }
+    public Task<Property?> FindForUpdateAsync(long propertyId, CancellationToken cancellationToken) =>
+        LockAsync(
+            $"SELECT * FROM rental.properties WHERE id = {propertyId} AND deleted_at IS NULL FOR NO KEY UPDATE", cancellationToken);
 
-        // FOR NO KEY UPDATE: không chặn việc kiểm tra khoá ngoại của dòng trỏ tới khu
-        return dbContext.Set<Property>()
-            .FromSql($"SELECT * FROM rental.properties WHERE id = {propertyId} FOR NO KEY UPDATE")
-            .SingleOrDefaultAsync(cancellationToken);
-    }
+    public Task<Property?> FindInTrashForUpdateAsync(long propertyId, CancellationToken cancellationToken) =>
+        LockAsync(
+            $"SELECT * FROM rental.properties WHERE id = {propertyId} AND deleted_at IS NOT NULL FOR NO KEY UPDATE", cancellationToken);
+
+    public async Task<IReadOnlyList<long>> ListIdsInTrashSinceAsync(DateTimeOffset latestDeletedAt, CancellationToken cancellationToken) =>
+        await dbContext.Set<Property>()
+            .Where(property => property.DeletedAt <= latestDeletedAt)
+            .OrderBy(property => property.Id)
+            .Select(property => property.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<Room?> FindDeletedRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
+        dbContext.Set<Room>().SingleOrDefaultAsync(
+            room => room.Id == roomId && room.PropertyId == propertyId && room.DeletedAt != null, cancellationToken);
 
     public Task<Room?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
         dbContext.Set<Room>().SingleOrDefaultAsync(
@@ -91,4 +96,16 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
     public void Add(ServiceFee serviceFee) => dbContext.Add(serviceFee);
 
     public void Add(Fund fund) => dbContext.Add(fund);
+
+    // FOR NO KEY UPDATE: không chặn việc kiểm tra khoá ngoại của dòng trỏ tới khu
+    private Task<Property?> LockAsync(FormattableString selectForUpdate, CancellationToken cancellationToken)
+    {
+        // Khoá ngoài transaction thì mở ngay sau câu lệnh, không chặn được việc ghi song song
+        if (dbContext.Database.CurrentTransaction is null)
+        {
+            throw new InvalidOperationException("Khoá nhà trọ phải nằm trong RunInTransactionAsync.");
+        }
+
+        return dbContext.Set<Property>().FromSql(selectForUpdate).SingleOrDefaultAsync(cancellationToken);
+    }
 }

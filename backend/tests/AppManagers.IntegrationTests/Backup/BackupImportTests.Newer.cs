@@ -117,7 +117,7 @@ public sealed partial class BackupImportTests
         await ImportAsync(target, "all", older);
         await ImportAsync(diverged, "all", older);
 
-        (await RentalTestApp.DeletePropertyAsync(sourceAdmin, propertyId, code)).EnsureSuccessStatusCode();
+        await RentalTestApp.DeletePropertyPermanentlyAsync(sourceAdmin, propertyId, code);
 
         Assert.Equal("UP_TO_DATE", (await CompareAsync(sourceAdmin, older))["rental"].GetProperty("outcome").GetString());
         var newer = await DownloadAsync(sourceAdmin, "rental");
@@ -293,7 +293,7 @@ public sealed partial class BackupImportTests
         await SetDefaultAccountAsync(superAdmin, await ScalarAsync(source, "SELECT min(id) FROM funds WHERE kind <> 'CASH'"));
         await DeleteOldCategoryAsync(superAdmin);
         var emptyPropertyId = await ScalarAsync(source, "SELECT id FROM rental.properties WHERE code = 'ZZZZ'");
-        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{emptyPropertyId}?confirmedCode=ZZZZ")).EnsureSuccessStatusCode();
+        await RentalTestApp.DeletePropertyPermanentlyAsync(superAdmin, emptyPropertyId, "ZZZZ");
         (await superAdmin.SendAsync(
             HttpMethod.Post,
             "/api/users",

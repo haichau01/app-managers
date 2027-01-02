@@ -75,7 +75,7 @@ public sealed class DeletePropertiesCompletelyMigrationTests(PostgreSqlFixture p
             SELECT id, 1, 'CREATE_PROPERTY', 'properties', id, now() FROM rental.properties;
             """);
 
-        await MigrateToAsync(migration: null);
+        await MigrateToAsync("20270102075836_DeletePropertiesCompletely");
 
         string[] tables =
         [

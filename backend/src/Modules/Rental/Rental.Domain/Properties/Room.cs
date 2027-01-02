@@ -66,6 +66,12 @@ public sealed class Room
         UpdatedAt = now;
     }
 
+    public void Restore(DateTimeOffset now)
+    {
+        DeletedAt = null;
+        UpdatedAt = now;
+    }
+
     /// <summary>Có hợp đồng mới. Một phòng chỉ có một hợp đồng còn hiệu lực (PF02).</summary>
     internal void Occupy(DateTimeOffset now)
     {

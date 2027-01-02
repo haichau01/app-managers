@@ -152,6 +152,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 | D46 | 26/12/2026 | Bỏ hẳn ngày hết hạn hợp đồng trên giao diện, kể cả hợp đồng cũ: trang phòng, form sửa, danh sách phòng, nhắc việc. Ngày đã ghi vẫn nằm ở máy chủ, sửa hợp đồng thì được xoá |
 | D47 | 02/01/2027 | Thay D45: phòng đã từng cho thuê thì cấp cao nhất xoá mềm được; xoá nhà trọ trống thì xoá hẳn, đã có dữ liệu thì xoá mềm và không đổi dữ liệu nào khác (PF24, PF25) |
 | D48 | 02/01/2027 | Thay phần nhà trọ của D47: xoá nhà trọ là xoá hẳn cùng mọi số liệu, không chặn khi còn người thuê, nợ, cọc, tiền quỹ; nhà trọ đã xoá mềm trước đây cũng xoá hẳn khi cập nhật app. Người dùng yêu cầu, đã biết báo cáo cũ mất số và không khôi phục được (PF25) |
+| D49 | 02/01/2027 | Thay cách xoá ở D48: nhà trọ vào Thùng rác 30 ngày, khôi phục được, rồi mới xoá hẳn; phòng đã xoá mềm cũng khôi phục được, không thời hạn vì hoá đơn cũ vẫn cần phòng. Người dùng yêu cầu lấy lại được khi xoá nhầm (PF24, PF25) |
 
 ## Thay đổi về giao diện và cách gọi
 

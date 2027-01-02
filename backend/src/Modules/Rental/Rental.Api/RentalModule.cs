@@ -2,6 +2,7 @@ using AppManagers.Shared.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Rental.Api.Access;
+using Rental.Api.Administration;
 using Rental.Application.Access;
 using Rental.Application.Administration;
 using Rental.Application.Billing;
@@ -35,6 +36,7 @@ public static class RentalModule
         services.AddScoped<IAuthorizationHandler, RentalUsersHandler>();
 
         services.AddScoped<RentalAccess>();
+        services.AddHostedService<TrashCleanupWorker>();
         services.AddScoped<PropertySettingsService>();
         services.AddScoped<RoomService>();
         services.AddScoped<ServiceFeeService>();

@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Shared.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Rental.Domain.Common;
@@ -19,14 +20,16 @@ internal sealed class PropertyConfiguration : IEntityTypeConfiguration<Property>
             table.HasCheckConstraint(
                 "ck_rental_properties_billing_day",
                 $"billing_day IS NULL OR billing_day BETWEEN 1 AND {PropertySettings.MaxBillingDay}");
+            table.HasCheckConstraint("ck_rental_properties_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
         });
 
         builder.Property(property => property.Code).HasMaxLength(PropertyCode.MaxLength);
         builder.Property(property => property.Name).HasMaxLength(PropertySettings.MaxNameLength);
         builder.Property(property => property.Address).HasMaxLength(PropertySettings.MaxAddressLength);
         builder.Ignore(property => property.IsUnderMaintenance);
+        builder.HasOne<User>().WithMany().HasForeignKey(property => property.DeletedById);
 
-        // Mã đứng đầu mã phiếu nên hai khu cùng mã sẽ chung một dãy số (mục 17.9), tính cả khu đã xoá mềm
+        // Mã đứng đầu mã phiếu nên hai khu cùng mã sẽ chung một dãy số (mục 17.9), tính cả khu trong Thùng rác
         builder.HasIndex(property => property.Code).IsUnique();
     }
 }

@@ -9,6 +9,7 @@ import { PropertiesPage } from './admin/PropertiesPage'
 import { PropertyCreatePage } from './admin/PropertyCreatePage'
 import { RentalAdminLayout, RentalAdminScope } from './admin/RentalAdminLayout'
 import { RentalLogsPage } from './admin/RentalLogsPage'
+import { TrashPage } from './admin/TrashPage'
 import { BillPage } from './billing/BillPage'
 import { BillsPage } from './billing/BillsPage'
 import { MeterSheetPage } from './billing/MeterSheetPage'
@@ -83,6 +84,7 @@ export const rentalRoutes: RouteObject[] = [
           { index: true, element: <PropertiesPage /> },
           { path: 'managers', element: <ManagersPage /> },
           { path: 'audit-logs', element: <RentalLogsPage /> },
+          { path: 'trash', element: <TrashPage /> },
         ],
       },
       { path: 'report', element: <AllPropertiesReportPage /> },

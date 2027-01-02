@@ -28,6 +28,7 @@ internal static class PropertyEndpoints
 
         // Phòng đã từng cho thuê: chỉ cấp cao nhất và quản trị xoá mềm (bảng 17.2)
         property.MapPost("/rooms/{roomId:long}/soft-delete", SoftDeleteRoomAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
+        property.MapPost("/rooms/{roomId:long}/restore", RestoreRoomAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
 
         property.MapGet("/service-fees", ListServiceFeesAsync);
         property.MapPost("/service-fees", CreateServiceFeeAsync);
@@ -77,6 +78,12 @@ internal static class PropertyEndpoints
     private static async Task<IResult> SoftDeleteRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken)
     {
         await service.SoftDeleteAsync(propertyId, roomId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> RestoreRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken)
+    {
+        await service.RestoreAsync(propertyId, roomId, cancellationToken);
         return Results.NoContent();
     }
 

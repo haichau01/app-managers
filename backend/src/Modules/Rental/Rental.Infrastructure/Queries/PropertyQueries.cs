@@ -14,7 +14,7 @@ namespace Rental.Infrastructure.Queries;
 
 internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
 {
-    private IQueryable<Property> Properties => dbContext.Set<Property>().AsNoTracking();
+    private IQueryable<Property> Properties => dbContext.Set<Property>().AsNoTracking().Where(property => property.DeletedAt == null);
 
     private IQueryable<Room> Rooms => dbContext.Set<Room>().AsNoTracking().Where(room => room.DeletedAt == null);
 
@@ -119,5 +119,35 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
             .. rows.Select(row => new PropertySummary(
                 row.Id, row.Code, row.Name, row.Address, row.RoomCount, row.OccupiedRoomCount, [.. managerNames[row.Id]], row.UnderMaintenanceSince)),
         ];
+    }
+
+    public async Task<RentalTrash> ListTrashAsync(CancellationToken cancellationToken)
+    {
+        var properties = await (
+            from property in dbContext.Set<Property>()
+            join user in dbContext.Set<User>() on property.DeletedById equals user.Id
+            where property.DeletedAt != null
+            orderby property.DeletedAt descending
+            select new { property.Id, property.Code, property.Name, DeletedAt = property.DeletedAt!.Value, user.LastName, user.FirstName })
+            .ToListAsync(cancellationToken);
+        var rooms = await (
+            from room in dbContext.Set<Room>()
+            join property in Properties on room.PropertyId equals property.Id
+            where room.DeletedAt != null
+            orderby room.DeletedAt descending
+            select new DeletedRoom(room.Id, room.Code, property.Id, property.Name, room.DeletedAt!.Value))
+            .ToListAsync(cancellationToken);
+
+        return new RentalTrash(
+            [
+                .. properties.Select(row => new DeletedProperty(
+                    row.Id,
+                    row.Code,
+                    row.Name,
+                    row.DeletedAt,
+                    User.ComposeFullName(row.LastName, row.FirstName),
+                    row.DeletedAt + Property.TrashRetention)),
+            ],
+            rooms);
     }
 }

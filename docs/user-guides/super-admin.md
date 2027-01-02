@@ -26,17 +26,23 @@ Bạn cũng chuyển được tiền giữa hai nhà trọ, xem **Báo cáo tấ
 
 **Phòng, hàng hoá:** chưa có dữ liệu thì xoá hoàn toàn. Đã có thì app chỉ ẩn đi; hoá đơn, sổ quỹ, báo cáo cũ giữ nguyên.
 
-**Nhà trọ:** xoá hoàn toàn cùng mọi số liệu: phòng, khách thuê, ảnh CCCD, hợp đồng, hoá đơn, sổ quỹ. Báo cáo các tháng cũ cũng mất số của nhà trọ đó. App không chặn khi còn người thuê, nợ, cọc hay tiền trong quỹ.
-
-**Xoá rồi không khôi phục được trong app.**
+**Nhà trọ:** biến khỏi app cùng mọi số liệu, kể cả báo cáo các tháng cũ. App không chặn khi còn người thuê, nợ, cọc hay tiền trong quỹ. Nhà trọ khác không bị ảnh hưởng.
 
 | Xoá | Ở đâu | Cần làm trước |
 |---|---|---|
 | Hàng hoá | Đầu trang của hàng hoá | Tồn kho về 0, nếu có theo dõi kho |
 | Phòng | Đầu trang của phòng | Trả phòng, thu hết nợ, trả hết cọc |
-| Nhà trọ | Đầu trang **Cài đặt nhà trọ** | Tải bản sao lưu nếu còn cần số liệu. Gõ lại mã nhà trọ để xác nhận |
+| Nhà trọ | Đầu trang **Cài đặt nhà trọ** | Gõ lại mã nhà trọ để xác nhận |
 
-Người quản lý của nhà trọ đã xoá không vào được nhà trọ nào. Tài khoản của họ vẫn còn trong danh sách, ghi "Chưa giao nhà trọ"; bấm **Giao nhà trọ** để giao nhà trọ khác. Nhật ký cũ vẫn giữ. Bản sao lưu đã tải trước đó vẫn có số liệu và ảnh CCCD của nhà trọ này.
+Người quản lý của nhà trọ đã xoá không vào được nhà trọ nào, ghi "Chưa giao nhà trọ" trong danh sách; bấm **Giao nhà trọ** để giao nhà trọ khác.
+
+### Lấy lại khi xoá nhầm
+
+Mở **Tất cả nhà trọ → Thùng rác**, bấm **Khôi phục**.
+
+- **Nhà trọ:** lấy lại được trong **30 ngày**, đủ số liệu như trước lúc xoá. Sau đó app tự xoá hẳn, không lấy lại được nữa. Muốn xoá hẳn ngay thì bấm **Xoá hẳn** và gõ lại mã.
+- **Phòng đã từng cho thuê:** lấy lại lúc nào cũng được. Số phòng đang có phòng khác dùng thì đổi số phòng kia trước.
+- **Hàng hoá, và phòng chưa từng cho thuê:** không lấy lại được.
 
 ## Nhật ký
 

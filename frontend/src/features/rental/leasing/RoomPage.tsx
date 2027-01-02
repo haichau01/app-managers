@@ -207,8 +207,10 @@ function RoomManagement({ room }: { room: RoomDetail }) {
           buttonLabel="Xoá phòng"
           question={
             <>
-              Xoá <strong>{roomName(room.code)}</strong>? Không lấy lại được.
-              {room.hasLeases && ' Phòng đã từng cho thuê: hoá đơn và báo cáo cũ vẫn giữ nguyên.'}
+              Xoá <strong>{roomName(room.code)}</strong>?{' '}
+              {room.hasLeases
+                ? 'Hoá đơn và báo cáo cũ vẫn giữ nguyên. Khôi phục được ở Tất cả nhà trọ → Thùng rác.'
+                : 'Không lấy lại được.'}
             </>
           }
           remove={() =>

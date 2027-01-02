@@ -18,6 +18,7 @@ public sealed class FundEntryService(
     RentalAccess access,
     ICashbookRepository cashbook,
     ILeasingRepository leasing,
+    IPropertyQueries properties,
     ICashbookQueries queries,
     ICodeGenerator codeGenerator,
     ICurrentUser currentUser,
@@ -98,6 +99,14 @@ public sealed class FundEntryService(
             {
                 var documentPropertyIds = await cashbook.ListPropertyIdsOfDocumentAsync(propertyId, fundEntryId, transactionToken);
                 var isSuperAdmin = await access.IsSuperAdminAsync(transactionToken);
+                foreach (var counterpartPropertyId in documentPropertyIds.Where(id => id != propertyId))
+                {
+                    if (isSuperAdmin && !await properties.ExistsAsync(counterpartPropertyId, transactionToken))
+                    {
+                        throw CashbookErrors.CounterpartPropertyDeleted();
+                    }
+                }
+
                 await access.LockAllForWriteAsync(isSuperAdmin ? [propertyId, .. documentPropertyIds] : [propertyId], transactionToken);
                 if (!isSuperAdmin && documentPropertyIds.Any(id => id != propertyId))
                 {

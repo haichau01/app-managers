@@ -2,7 +2,7 @@ import { Outlet } from 'react-router'
 import { PageHeading } from '../../../shared/PageHeading'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ForbiddenView, ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import { LogsIcon, ManagersIcon, PropertyIcon } from '../rentalIcons'
+import { LogsIcon, ManagersIcon, PropertyIcon, TrashIcon } from '../rentalIcons'
 import { PageHeader } from '../../../shared/PageHeader'
 import { rentalPaths } from '../rentalPaths'
 import { RentalSections } from '../RentalSections'
@@ -34,7 +34,7 @@ export function RentalAdminScope() {
   )
 }
 
-/** Ba mục của PM14: khu trọ, quản lý khu, nhật ký phòng trọ. */
+/** Các mục của PM14: khu trọ, quản lý khu, nhật ký phòng trọ, Thùng rác. */
 export function RentalAdminLayout() {
   return (
     <RentalSections
@@ -44,6 +44,7 @@ export function RentalAdminLayout() {
         { path: rentalPaths.admin, label: 'Nhà trọ', icon: <PropertyIcon /> },
         { path: rentalPaths.managers, label: 'Quản lý nhà trọ', icon: <ManagersIcon /> },
         { path: rentalPaths.adminLogs, label: 'Nhật ký', icon: <LogsIcon /> },
+        { path: rentalPaths.trash, label: 'Thùng rác', icon: <TrashIcon /> },
       ]}
       note={
         <>

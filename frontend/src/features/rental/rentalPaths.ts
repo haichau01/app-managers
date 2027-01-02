@@ -13,6 +13,7 @@ export const rentalPaths = {
   manager: (userId: number) => `${rentalPath}/admin/managers/${String(userId)}`,
   assignOwner: `${rentalPath}/admin/managers/assign-owner`,
   adminLogs: `${rentalPath}/admin/audit-logs`,
+  trash: `${rentalPath}/admin/trash`,
   /** Báo cáo mọi khu (PM13), chỉ cấp cao nhất. */
   allReports: (period: string) => `${rentalPath}/admin/report?period=${period}`,
   /** Tổng quan khu (PM01). */

@@ -16,6 +16,7 @@ public static class CashbookErrors
     public const string SameFundTransferCode = "SAME_FUND_TRANSFER";
     public const string AlreadyCancelledCode = "FUND_ENTRY_ALREADY_CANCELLED";
     public const string TransferBetweenPropertiesCode = "TRANSFER_BETWEEN_PROPERTIES";
+    public const string CounterpartPropertyDeletedCode = "COUNTERPART_PROPERTY_DELETED";
     public const string DepositSettledCode = "DEPOSIT_SETTLED";
     public const string EntryOfDeletedRoomCode = "FUND_ENTRY_OF_DELETED_ROOM";
     public const string RentRefundOfMoveOutCode = "RENT_REFUND_OF_MOVE_OUT";
@@ -72,4 +73,11 @@ public static class CashbookErrors
     /// <summary>Huỷ riêng thì hoá đơn cuối thành thu dư (17.5 quy tắc 21).</summary>
     public static BusinessRuleException RentRefundOfMoveOut() =>
         new(BusinessRuleKind.Conflict, RentRefundOfMoveOutCode, "Phiếu này đi cùng lần trả phòng. Mở phòng và chọn Huỷ trả phòng để huỷ cùng lúc.");
+
+    /// <summary>Huỷ một đầu thì phải huỷ cả đầu kia; khu trong Thùng rác không ghi được, khôi phục lại thì hai quỹ sẽ lệch.</summary>
+    public static BusinessRuleException CounterpartPropertyDeleted() =>
+        new(
+            BusinessRuleKind.Conflict,
+            CounterpartPropertyDeletedCode,
+            "Phiếu này chuyển tiền với nhà trọ đang trong Thùng rác. Khôi phục hoặc xoá hẳn nhà trọ đó rồi huỷ phiếu.");
 }

@@ -160,7 +160,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   // Phòng trọ (PM02, PM05, PM14, PM16)
   PROPERTY_NOT_FOUND: 'Không tìm thấy nhà trọ này',
   PROPERTY_UNDER_MAINTENANCE: 'Nhà trọ đang bảo trì, liên hệ quản trị',
-  PROPERTY_CODE_TAKEN: 'Đã có nhà trọ dùng mã này',
+  PROPERTY_CODE_TAKEN: 'Đã có nhà trọ dùng mã này, có thể đang ở Thùng rác',
   INVALID_PROPERTY_CODE: 'Mã nhà trọ gồm 2–4 chữ cái không dấu',
   INVALID_ADDRESS: 'Địa chỉ tối đa 200 ký tự',
   INVALID_ELECTRICITY_PRICE: 'Giá điện từ 0 đến 999.999.999đ',
@@ -171,6 +171,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   ROOM_HAS_LEASES:
     'Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa',
   ROOM_NOT_SETTLED: 'Phòng còn người thuê, còn nợ hoặc còn giữ cọc nên chưa xoá được',
+  COUNTERPART_PROPERTY_DELETED:
+    'Phiếu này chuyển tiền với nhà trọ đang trong Thùng rác. Khôi phục hoặc xoá hẳn nhà trọ đó rồi huỷ phiếu',
   PROPERTY_CODE_MISMATCH: 'Mã nhà trọ gõ lại chưa đúng',
   FUND_ENTRY_OF_DELETED_ROOM: 'Phiếu thuộc phòng đã xoá nên không huỷ được',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',

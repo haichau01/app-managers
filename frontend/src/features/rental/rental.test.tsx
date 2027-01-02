@@ -489,7 +489,7 @@ describe('quản trị khu (PF02)', () => {
 })
 
 describe('quản trị phòng trọ (PM14, PF13)', () => {
-  it('xoá nhà trọ: báo mất mọi số liệu, gõ lại mã rồi về danh sách (PF25)', async () => {
+  it('xoá nhà trọ: gõ lại mã, vào Thùng rác rồi về danh sách (PF25)', async () => {
     const remove = vi.fn(noContentResponse)
     fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
@@ -501,13 +501,64 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
     renderApp('SUPER_ADMIN', '/rental/properties/1/settings')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Xoá nhà trọ' }))
-    expect(screen.getByText(/toàn bộ số liệu/)).toBeInTheDocument()
+    expect(screen.getByText(/Khôi phục được trong 30 ngày/)).toBeInTheDocument()
     expect(screen.getByText(/Đang có 1 phòng có người thuê/)).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Gõ mã KA để xác nhận'), { target: { value: 'KA' } })
     fireEvent.click(screen.getByRole('button', { name: 'Xoá nhà trọ' }))
 
-    expect(await screen.findByText('Đã xoá Khu A.')).toBeInTheDocument()
+    expect(await screen.findByText('Đã chuyển Khu A vào Thùng rác.')).toBeInTheDocument()
     expect(remove).toHaveBeenCalledTimes(1)
+  })
+
+  it('Thùng rác: khôi phục nhà trọ, xoá hẳn phải gõ mã, phòng trùng số thì báo cách làm (PF24, PF25)', async () => {
+    let properties = [
+      {
+        id: 1,
+        code: 'KA',
+        name: 'Khu A',
+        deletedAt: '2027-01-02T08:00:00Z',
+        deletedByName: 'Chủ Nhà',
+        permanentlyDeletedAt: '2027-02-01T08:00:00Z',
+      },
+    ]
+    const deletePermanently = vi.fn(noContentResponse)
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
+      'GET /api/rental/admin/trash': () =>
+        jsonResponse(200, {
+          properties,
+          rooms: [
+            {
+              id: 12,
+              code: '102',
+              propertyId: 2,
+              propertyName: 'Khu B',
+              deletedAt: '2027-01-02T08:00:00Z',
+            },
+          ],
+        }),
+      'DELETE /api/rental/admin/trash/1?confirmedCode=KA': deletePermanently,
+      'POST /api/rental/admin/trash/1/restore': () => {
+        properties = []
+        return noContentResponse()
+      },
+      'POST /api/rental/properties/2/rooms/12/restore': () =>
+        problemResponse(409, 'ROOM_CODE_TAKEN'),
+    })
+    renderApp('SUPER_ADMIN', '/rental/admin/trash')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục Phòng 102, Khu B' }))
+    expect(await screen.findByText(/Số phòng 102 đang dùng cho phòng khác/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }))
+    type('Gõ mã KA để xác nhận', 'KA')
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }))
+    expect(await screen.findByText('Đã xoá hẳn Khu A.')).toBeInTheDocument()
+    expect(deletePermanently).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục Khu A' }))
+    expect(await screen.findByText('Đã khôi phục Khu A.')).toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: 'Khu A' })).not.toBeInTheDocument()
   })
 
   it('quản lý có nhà trọ đã bị xoá: còn trong danh sách, chỉ có việc giao nhà trọ (PF25)', async () => {
@@ -538,7 +589,7 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
     type(/Giá nước/, '20000')
     fireEvent.click(screen.getByRole('button', { name: 'Thêm nhà trọ' }))
 
-    expect(await screen.findByText('Đã có nhà trọ dùng mã này')).toBeInTheDocument()
+    expect(await screen.findByText(/Đã có nhà trọ dùng mã này/)).toBeInTheDocument()
   })
 
   it('tạo quản lý khu kèm khu được giao', async () => {

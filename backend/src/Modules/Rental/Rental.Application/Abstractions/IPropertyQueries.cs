@@ -22,4 +22,7 @@ public interface IPropertyQueries
 
     /// <summary>Danh sách khu ở trang quản trị (PM14).</summary>
     Task<IReadOnlyList<PropertySummary>> ListSummariesAsync(CancellationToken cancellationToken);
+
+    /// <summary>Khu và phòng đã xoá còn khôi phục được, mới xoá trước (PM14).</summary>
+    Task<RentalTrash> ListTrashAsync(CancellationToken cancellationToken);
 }

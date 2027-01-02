@@ -6,8 +6,16 @@ namespace Rental.Application.Abstractions;
 /// <summary>Nạp để sửa và thêm khu, phòng, phí, quỹ của khu. Phần đọc ở <see cref="IPropertyQueries"/>.</summary>
 public interface IPropertyRepository
 {
-    /// <summary>Khoá dòng khu đến hết transaction (FOR NO KEY UPDATE).</summary>
+    /// <summary>Khoá dòng khu đến hết transaction (FOR NO KEY UPDATE). Khu trong Thùng rác thì như không có.</summary>
     Task<Property?> FindForUpdateAsync(long propertyId, CancellationToken cancellationToken);
+
+    /// <summary>Như <see cref="FindForUpdateAsync"/>, chỉ với khu trong Thùng rác.</summary>
+    Task<Property?> FindInTrashForUpdateAsync(long propertyId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<long>> ListIdsInTrashSinceAsync(DateTimeOffset latestDeletedAt, CancellationToken cancellationToken);
+
+    /// <summary>Phòng đã xoá mềm của đúng khu này.</summary>
+    Task<Room?> FindDeletedRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken);
 
     /// <summary>Phòng của đúng khu này; phòng của khu khác, phòng đã xoá thì như không có.</summary>
     Task<Room?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken);

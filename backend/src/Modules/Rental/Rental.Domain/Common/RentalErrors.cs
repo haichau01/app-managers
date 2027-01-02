@@ -26,7 +26,7 @@ public static class RentalErrors
         new(BusinessRuleKind.Forbidden, PropertyUnderMaintenanceCode, "Nhà trọ đang bảo trì, liên hệ quản trị.");
 
     public static BusinessRuleException PropertyCodeTaken() =>
-        new(BusinessRuleKind.Conflict, PropertyCodeTakenCode, "Mã ngắn này đã dùng cho nhà trọ khác.");
+        new(BusinessRuleKind.Conflict, PropertyCodeTakenCode, "Mã ngắn này đã dùng cho nhà trọ khác, hoặc nhà trọ trong Thùng rác.");
 
     public static BusinessRuleException RoomNotFound() =>
         new(BusinessRuleKind.NotFound, RoomNotFoundCode, "Không tìm thấy phòng này.");

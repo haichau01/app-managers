@@ -16,7 +16,7 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
         long? propertyId, BillingPeriod period, CancellationToken cancellationToken)
     {
         var properties = await dbContext.Set<Property>()
-            .Where(property => propertyId == null || property.Id == propertyId)
+            .Where(property => property.DeletedAt == null && (propertyId == null || property.Id == propertyId))
             .OrderBy(property => property.Id)
             .Select(property => new { property.Id, property.Code, property.Name })
             .ToListAsync(cancellationToken);

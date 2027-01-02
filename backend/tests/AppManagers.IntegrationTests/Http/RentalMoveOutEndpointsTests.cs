@@ -105,6 +105,19 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
             "FUND_ENTRY_OF_DELETED_ROOM");
         (await CreateRoomAsync(superAdmin, PropertyIdOf(stay), "101")).EnsureSuccessStatusCode();
         Assert.Equal(reportBefore.GetRawText(), (await stay.GetAsync("/report?period=2026-12")).GetRawText());
+
+        // Khôi phục: số phòng đang có phòng khác dùng thì đổi số phòng kia trước
+        var restorePath = $"/rooms/{stay.RoomId}/restore";
+        var trash = (await superAdmin.GetJsonAsync("/api/rental/admin/trash")).GetProperty("rooms").EnumerateArray();
+        Assert.Contains(trash, room => Read(room, "id") == stay.RoomId);
+        await AssertErrorAsync(await stay.PostAsync(restorePath, new { }), HttpStatusCode.Conflict, "ROOM_CODE_TAKEN");
+        var otherRoomId = Read((await stay.GetAsync("/rooms"))[0], "id");
+        (await superAdmin.SendAsync(
+            HttpMethod.Put, $"{stay.Path}/rooms/{otherRoomId}", new { code = "102", rent = 2_000_000, maxOccupants = 3, isUnderRepair = false }))
+            .EnsureSuccessStatusCode();
+        (await stay.PostAsync(restorePath, new { })).EnsureSuccessStatusCode();
+        Assert.Equal(1, (await stay.GetRoomAsync()).GetProperty("pastLeases").GetArrayLength());
+        await AssertErrorAsync(await stay.PostAsync(restorePath, new { }), HttpStatusCode.NotFound, "ROOM_NOT_FOUND");
     }
 
     // PF25: còn người thuê, nợ, cọc, tiền quỹ vẫn xoá được; mất mọi số liệu của khu, khu khác không đổi
@@ -149,23 +162,43 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var code = (await stay.GetAsync("")).GetProperty("code").GetString()!;
         Assert.DoesNotContain(0, await CountRowsAsync(propertyId));
 
-        (await DeletePropertyAsync(superAdmin, propertyId, code.ToLowerInvariant())).EnsureSuccessStatusCode();
+        var rows = await CountRowsAsync(propertyId);
+        var balance = await stay.CashBalanceAsync();
+        var report = await stay.GetAsync("/report?period=2026-12");
+        var received = await other.FindEntryIdAsync("FUND_TRANSFER");
+
+        // Vào Thùng rác: khu như không còn, nhưng khôi phục thì trở lại đủ
+        (await MoveToTrashAsync(superAdmin, propertyId, code.ToLowerInvariant())).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(stay.Path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await CreateRoomAsync(superAdmin, propertyId, "102")).StatusCode);
+        await AssertNotInReportAsync();
+        await AssertErrorAsync(
+            await other.PostAsync($"/fund-entries/{received}/cancel", new { reason = "Thử" }), HttpStatusCode.Conflict, "COUNTERPART_PROPERTY_DELETED");
+
+        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/trash/{propertyId}/restore")).EnsureSuccessStatusCode();
+        Assert.Equal(rows, await CountRowsAsync(propertyId));
+        Assert.Equal(balance, await stay.CashBalanceAsync());
+        Assert.Equal(report.GetRawText(), (await stay.GetAsync("/report?period=2026-12")).GetRawText());
+
+        await DeletePropertyPermanentlyAsync(superAdmin, propertyId, code);
 
         Assert.All(await CountRowsAsync(propertyId), count => Assert.Equal(0, count));
         Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(stay.Path)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await CreateRoomAsync(superAdmin, propertyId, "102")).StatusCode);
-        Assert.DoesNotContain(
-            (await superAdmin.GetJsonAsync("/api/rental/admin/report?period=2026-12")).GetProperty("properties").EnumerateArray(),
-            report => Read(report, "propertyId") == propertyId);
+        await AssertNotInReportAsync();
 
         Assert.Equal(otherRows, await CountRowsAsync(PropertyIdOf(other)));
         Assert.Equal(otherBalance, await other.CashBalanceAsync());
         Assert.Equal(otherReport.GetRawText(), (await other.GetAsync("/report?period=2026-11")).GetRawText());
 
         // Phiếu nhận tiền của khu còn lại mở và huỷ được dù đầu kia đã mất
-        var received = await other.FindEntryIdAsync("FUND_TRANSFER");
         Assert.Equal(JsonValueKind.Null, (await other.GetAsync($"/fund-entries/{received}")).GetProperty("counterpartCode").ValueKind);
         (await other.PostAsync($"/fund-entries/{received}/cancel", new { reason = "Thử" })).EnsureSuccessStatusCode();
+
+        async Task AssertNotInReportAsync() =>
+            Assert.DoesNotContain(
+                (await superAdmin.GetJsonAsync("/api/rental/admin/report?period=2026-12")).GetProperty("properties").EnumerateArray(),
+                row => Read(row, "propertyId") == propertyId);
 
         async Task TransferAsync(long toFundId) =>
             (await stay.PostAsync("/fund-entries", new

@@ -11,7 +11,10 @@ namespace Rental.Infrastructure.Queries;
 
 internal sealed class PropertyManagerQueries(AppDbContext dbContext) : IPropertyManagerQueries
 {
-    private IQueryable<PropertyManager> Managers => dbContext.Set<PropertyManager>().AsNoTracking();
+    // Khu trong Thùng rác thì người được giao như chưa có khu; khôi phục khu là vào lại được (PF25)
+    private IQueryable<PropertyManager> Managers => dbContext.Set<PropertyManager>()
+        .AsNoTracking()
+        .Where(manager => dbContext.Set<Property>().Any(property => property.Id == manager.PropertyId && property.DeletedAt == null));
 
     public async Task<RentalUser?> FindRentalUserAsync(long userId, CancellationToken cancellationToken)
     {

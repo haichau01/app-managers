@@ -18,6 +18,7 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
     [
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
+        "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/restore",
     ];
 
     private readonly RentalTestApp _app = new(database);

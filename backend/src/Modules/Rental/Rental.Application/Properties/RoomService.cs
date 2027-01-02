@@ -108,6 +108,18 @@ public sealed class RoomService(
                 auditLogger.Log(propertyId, RentalAudit.DeleteRoom, RentalAudit.RoomsTable, roomId, RoomView.Of(room), null);
             },
             cancellationToken);
+
+    /// <summary>Đưa phòng đã xoá mềm trở lại (PF24). Số phòng đã có phòng khác dùng thì chỉ mục chặn, báo RoomCodeTaken.</summary>
+    public Task RestoreAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
+        unitOfWork.RunInTransactionAsync(
+            async transactionToken =>
+            {
+                await access.LockForWriteAsync(propertyId, transactionToken);
+                var room = await properties.FindDeletedRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
+                room.Restore(timeProvider.GetUtcNow());
+                auditLogger.Log(propertyId, RentalAudit.RestoreRoom, RentalAudit.RoomsTable, roomId, null, RoomView.Of(room));
+            },
+            cancellationToken);
 }
 
 /// <param name="IsUnderRepair">Đang sửa; không thì Trống. Đang thuê do hợp đồng đặt.</param>

@@ -2933,6 +2933,14 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DeletedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deleted_by_id");
+
                     b.Property<long>("ElectricityPrice")
                         .HasColumnType("bigint")
                         .HasColumnName("electricity_price");
@@ -2968,11 +2976,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_rental_properties_code");
 
+                    b.HasIndex("DeletedById")
+                        .HasDatabaseName("ix_rental_properties_deleted_by_id");
+
                     b.ToTable("properties", "rental", t =>
                         {
                             t.HasCheckConstraint("ck_rental_properties_billing_day", "billing_day IS NULL OR billing_day BETWEEN 1 AND 28");
 
                             t.HasCheckConstraint("ck_rental_properties_code", "code ~ '^[A-Z]{2,4}$'");
+
+                            t.HasCheckConstraint("ck_rental_properties_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
 
                             t.HasCheckConstraint("ck_rental_properties_prices", "electricity_price BETWEEN 0 AND 999999999 AND water_price BETWEEN 0 AND 999999999");
 
@@ -3751,6 +3764,15 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_tenant_documents_tenant_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Properties.Property", b =>
+                {
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_properties_deleted_by_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Properties.Room", b =>
