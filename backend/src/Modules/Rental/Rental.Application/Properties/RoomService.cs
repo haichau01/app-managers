@@ -73,53 +73,6 @@ public sealed class RoomService(
                 }
             },
             cancellationToken);
-
-    /// <summary>Xoá hẳn phòng thêm nhầm: chỉ khi chưa từng có hợp đồng nào. Đã có thì dùng <see cref="SoftDeleteAsync"/>.</summary>
-    public Task DeleteAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                // Khoá khu: không có hợp đồng nào được tạo cho phòng này trong lúc đang xoá
-                await access.LockForWriteAsync(propertyId, transactionToken);
-                var room = await properties.FindRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
-                if (await properties.RoomHasLeasesAsync(roomId, transactionToken))
-                {
-                    throw RentalErrors.RoomHasLeases();
-                }
-
-                properties.Remove(room);
-                auditLogger.Log(propertyId, RentalAudit.DeleteRoom, RentalAudit.RoomsTable, roomId, RoomView.Of(room), null);
-            },
-            cancellationToken);
-
-    /// <summary>Ẩn phòng đã từng cho thuê, giữ hợp đồng và hoá đơn cũ (PF24). Endpoint chỉ cho cấp cao nhất và quản trị.</summary>
-    public Task SoftDeleteAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                await access.LockForWriteAsync(propertyId, transactionToken);
-                var room = await properties.FindRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
-                if (!await properties.IsRoomSettledAsync(roomId, transactionToken))
-                {
-                    throw RentalErrors.RoomNotSettled();
-                }
-
-                room.SoftDelete(timeProvider.GetUtcNow());
-                auditLogger.Log(propertyId, RentalAudit.DeleteRoom, RentalAudit.RoomsTable, roomId, RoomView.Of(room), null);
-            },
-            cancellationToken);
-
-    /// <summary>Đưa phòng đã xoá mềm trở lại (PF24). Số phòng đã có phòng khác dùng thì chỉ mục chặn, báo RoomCodeTaken.</summary>
-    public Task RestoreAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                await access.LockForWriteAsync(propertyId, transactionToken);
-                var room = await properties.FindDeletedRoomAsync(propertyId, roomId, transactionToken) ?? throw RentalErrors.RoomNotFound();
-                room.Restore(timeProvider.GetUtcNow());
-                auditLogger.Log(propertyId, RentalAudit.RestoreRoom, RentalAudit.RoomsTable, roomId, null, RoomView.Of(room));
-            },
-            cancellationToken);
 }
 
 /// <param name="IsUnderRepair">Đang sửa; không thì Trống. Đang thuê do hợp đồng đặt.</param>
@@ -144,7 +97,7 @@ public sealed record RoomLeaseSummary(
     string MainTenantName, int OccupantCount, int VehicleCount, DateOnly StartDate, DateOnly? EndDate, long DebtAmount);
 
 /// <param name="PastLeases">Lịch sử thuê (PM03), mới nhất trước.</param>
-/// <param name="HasLeases">Từng có hợp đồng, kể cả hợp đồng đã xoá: chỉ xoá mềm được (PF24).</param>
+/// <param name="HasLeases">Từng có hợp đồng, kể cả hợp đồng đã xoá: chỉ cấp cao nhất và quản trị xoá được (PF26).</param>
 public sealed record RoomDetail(
     long Id,
     string Code,

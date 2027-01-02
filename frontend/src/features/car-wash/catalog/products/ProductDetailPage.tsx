@@ -1,21 +1,18 @@
+import { canDeleteUsedItems } from '../../../auth/userRole'
+import { useSession } from '../../../auth/session'
+import { DeleteCarWashItem } from '../../trash/DeleteCarWashItem'
 import { useMutation } from '@tanstack/react-query'
 import { useId, type ReactNode } from 'react'
 import { PageHeader } from '../../../../shared/PageHeader'
-import { Link, useNavigate } from 'react-router'
-import { useSession } from '../../../auth/session'
-import { canSoftDeleteProducts } from '../../../auth/userRole'
+import { Link } from 'react-router'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
-import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { formatDecimal, formatMoney } from '../../../../shared/format/money'
 import { queryScreenState } from '../../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
-import {
-  useNoticeFromPreviousPage,
-  type NoticeState,
-} from '../../../../shared/useNoticeFromPreviousPage'
+import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { formatStockQuantity } from '../../common/stockQuantity'
 import { useCategories } from '../categories/useCategories'
 import { sourceProductParam } from './productFilters'
@@ -47,9 +44,8 @@ export function ProductDetailPage() {
 }
 
 function ProductDetail({ product }: { product: ProductSummary }) {
-  const navigate = useNavigate()
-  const [notice, setNotice] = useNoticeFromPreviousPage()
   const { user } = useSession()
+  const [notice, setNotice] = useNoticeFromPreviousPage()
 
   return (
     <div className="product-detail">
@@ -69,35 +65,14 @@ function ProductDetail({ product }: { product: ProductSummary }) {
               Nhân đôi
             </Link>
             <StatusControl product={product} onNotice={setNotice} />
-            {/* F06: đã có lịch sử thì chỉ cấp cao nhất và quản trị xoá mềm được. Xoá đứng cuối hàng nút và luôn hỏi lại (8.3) */}
-            {(!product.hasSales || canSoftDeleteProducts(user.role)) && (
-              <DeleteWithConfirm
-                buttonLabel="Xoá hàng hoá"
-                question={
-                  <>
-                    Xoá hàng hoá <strong>{product.name}</strong>? Không lấy lại được.{' '}
-                    {product.hasSales &&
-                      'Hàng đã có lịch sử: hoá đơn và báo cáo cũ vẫn giữ nguyên. '}
-                    Nếu chỉ muốn không bán nữa, hãy ngừng bán.
-                  </>
-                }
-                remove={() =>
-                  product.hasSales
-                    ? productsApi.softDelete(product.id)
-                    : productsApi.remove(product.id)
-                }
-                errorMessageOf={errorMessageOf}
-                onAsk={() => {
-                  setNotice('')
-                }}
-                onDeleted={async () => {
-                  await navigate('..', {
-                    relative: 'path',
-                    state: {
-                      notice: `Đã xoá ${product.code} ${product.name}.`,
-                    } satisfies NoticeState,
-                  })
-                }}
+            {/* Xoá đứng cuối hàng nút (8.3); đã có lịch sử thì máy chủ chỉ cho cấp cao nhất và quản trị (F06, F54) */}
+            {(!product.hasSales || canDeleteUsedItems(user.role)) && (
+              <DeleteCarWashItem
+                kind="PRODUCT"
+                entityId={product.id}
+                label="Xoá hàng hoá"
+                name={product.name}
+                nextPath="/products"
               />
             )}
           </>

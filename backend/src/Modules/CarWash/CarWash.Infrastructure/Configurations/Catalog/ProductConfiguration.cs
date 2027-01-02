@@ -1,7 +1,9 @@
+using AppManagers.Infrastructure.Trash;
 using CarWash.Domain.Catalog;
+using CarWash.Domain.Trash;
 using CarWash.Infrastructure.Configurations.Common;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Catalog;
 
@@ -9,6 +11,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
     {
+        builder.IsTrashable<Product, CarWashTrashEntry>();
         builder.ToTable("products", table =>
         {
             // Mục 5.2: giá bán là số nguyên từ 0 đến 999.999.999

@@ -21,6 +21,4 @@ public interface IProductRepository
     Task<IReadOnlyList<Product>> ListForChangeAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken);
 
     void Add(Product product);
-
-    void Remove(Product product);
 }

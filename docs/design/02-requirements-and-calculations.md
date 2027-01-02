@@ -24,9 +24,9 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | Mã | Yêu cầu | Nguồn | Ưu tiên | Tiêu chí nghiệm thu |
 |---|---|---|---|---|
 | F03 | Tạo nhiều danh mục. Có sẵn: Rửa xe, Vá vỏ, Nước hoa, Phụ tùng, Nhớt, Mỡ, Nước mát, Dịch vụ khác | `[YC]` | P1 | Danh mục mới hiện ngay thành tab ở M03 |
-| F04 | Đổi tên, sắp xếp, ẩn danh mục; chỉ xoá danh mục trống chưa từng có hàng bán | `[ĐX]` | Đổi tên: P1; sắp xếp, ẩn, xoá: P2 | Xoá danh mục còn hàng hoá bị chặn, có giải thích. Danh mục ẩn không hiện ở M03 nhưng vẫn có trong báo cáo |
+| F04 | Đổi tên, sắp xếp, ẩn danh mục; xoá danh mục không còn hàng hoá (mục 4.12) | `[ĐX]` | Đổi tên: P1; sắp xếp, ẩn, xoá: P2 | Xoá danh mục còn hàng hoá bị chặn, có giải thích. Danh mục ẩn không hiện ở M03 nhưng vẫn có trong báo cáo |
 | F05 | Nút **Thêm mới hàng hoá** trong mỗi danh mục, gồm tên, giá, giảm giá | `[YC]` | P1 | NT01 |
-| F06 | Mã tự sinh (SP000001), đơn vị, ảnh, đang bán/ngừng bán. Hàng chưa có lịch sử (chưa bán, chưa nhập xuất kho) thì xoá hẳn; đã có lịch sử thì ngừng bán, hoặc cấp cao nhất và Quản trị **xoá mềm**: ẩn hàng, giữ hoá đơn và báo cáo cũ; còn tồn kho thì chưa xoá được | `[ĐX]`; xoá `[YC]` | P1; ảnh: P3 | Hàng hoá ngừng bán không hiện ở M03, vẫn có trong báo cáo cũ. Hàng đã xoá mềm cũng vậy; huỷ hoá đơn cũ làm tồn khác 0 thì hàng hiện lại ở trạng thái ngừng bán |
+| F06 | Mã tự sinh (SP000001), đơn vị, ảnh, đang bán/ngừng bán. Xoá thì vào Thùng rác (mục 4.12): hoá đơn và báo cáo cũ giữ nguyên; còn tồn kho thì chưa xoá được | `[ĐX]`; xoá `[YC]` | P1; ảnh: P3 | Hàng hoá ngừng bán không hiện ở M03, vẫn có trong báo cáo cũ. Hàng đã xoá cũng vậy |
 | F07 | Công tắc **Cho phép số lượng lẻ**, mặc định tắt; bật sẵn cho nhớt và nước kính | `[ĐX]` | P1 | Hàng hoá tắt công tắc: nhập 1,5 bị báo lỗi |
 | F08 | Phụ thu công việc thêm, tính như một hàng hoá | `[YC]` | P1 | NT11 |
 | | Cách làm: công tắc **Nhập giá khi bán**. Giá ở hàng hoá chỉ là gợi ý; giá thật nhập trong đơn. Mỗi lần bấm + tạo một dòng riêng | `[ĐX]` | P1 | NT11 |
@@ -90,7 +90,7 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F23 | Chi tiết đơn: hàng, tiền, khoản thanh toán, người tạo, lịch sử | `[ĐX]` | P1; lịch sử: P2 | Đơn mẫu hiện đúng số ở mục 6.2 |
 | F24 | Huỷ đơn theo mục 4.4 | `[ĐX]` | P1 | NT09 |
 | | Huỷ và tạo lại theo mục 4.4 | `[ĐX]` | P2 | NT13 |
-| F54 | Xoá hoá đơn vào Thùng rác, khôi phục trong 30 ngày, theo mục 4.4 | `[YC]` | P2 | NT33 |
+| F54 | Xoá mọi phần nhập được vào Thùng rác, có bảng ảnh hưởng trước khi xoá; khôi phục trong 30 ngày, sau đó xoá hẳn (mục 4.4, 4.12) | `[YC]` | P2 | NT33 |
 
 ### 5.6 Sổ quỹ
 
@@ -98,11 +98,11 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 |---|---|---|---|---|
 | F25 | 3 tab Tiền mặt / Ngân hàng / Tổng quỹ; chọn thời gian; đầu kỳ, tổng thu, tổng chi, cuối kỳ; chi tiết từng tài khoản | `[YC]` | P1 | NT07 |
 | F26 | Đơn hoàn tất có tiền trả thì tự tạo phiếu thu; bấm vào mở hoá đơn | `[ĐX]` | P1 | Đơn trả 2 hình thức có 2 phiếu thu |
-| F27 | Tạo phiếu thu/chi thủ công; huỷ phiếu kèm lý do, không xoá | `[ĐX]` | P1 | Phiếu huỷ vẫn hiện, gạch ngang, không cộng vào quỹ; NT19 |
+| F27 | Tạo phiếu thu/chi thủ công; huỷ phiếu kèm lý do; xoá theo mục 4.12 | `[ĐX]` | P1 | Phiếu huỷ vẫn hiện, gạch ngang, không cộng vào quỹ; NT19 |
 | F28 | Nhập số dư ban đầu mỗi quỹ | `[YC]` (A4) | P1 | Số dư ban đầu không làm tăng doanh thu |
 | | Chuyển tiền giữa hai quỹ | `[ĐX]` | P2 | Tổng quỹ không đổi sau khi chuyển; NT19 |
 | F29 | Xuất báo cáo quỹ chi tiết: tiền mặt, tài khoản, tổng cả hai | `[YC]` | P1 | NT07 |
-| F52 | Phiếu chi chọn **loại chi** từ danh sách; chủ tiệm tự thêm, đổi tên, ngừng dùng loại chi | `[YC]`; không xoá `[ĐX]` | P1 | Thêm loại chi ngay lúc tạo phiếu; loại ngừng dùng không chọn được, phiếu cũ vẫn giữ tên |
+| F52 | Phiếu chi chọn **loại chi** từ danh sách; chủ tiệm tự thêm, đổi tên, ngừng dùng, xoá loại chi (mục 4.12) | `[YC]` | P1 | Thêm loại chi ngay lúc tạo phiếu; loại ngừng dùng không chọn được, phiếu cũ vẫn giữ tên |
 
 ### 5.7 Báo cáo, thời gian, xuất file
 
@@ -112,7 +112,7 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F31 | Báo cáo theo hàng hoá, mở được trực tiếp; bấm hàng hoá ra hoá đơn | `[YC]` | P1 | NT05, NT06 |
 | F32 | Hoá đơn chứa một hàng hoá; chỉ tính phần tiền của hàng hoá đó | `[YC]`; cách tính `[ĐX]` | P1 | NT06 |
 | F53 | Báo cáo khoản chi theo loại chi và theo danh mục hàng nhập, xuất Excel và in | `[YC]`; cách tính `[ĐX]` | P1 | NT32 |
-| NT33 | Ví dụ mục 6.7: xoá rồi khôi phục hai lần, mọi con số đúng bảng. Hai máy cùng xoá: kho chỉ cộng một lần. Gửi lại lần thanh toán của hoá đơn đã xoá: không có hoá đơn mới |
+| NT33 | Ví dụ mục 6.7: xoá rồi khôi phục hai lần, mọi con số đúng bảng. Hai máy cùng xoá: kho chỉ cộng một lần. Gửi lại lần thanh toán của hoá đơn đang ở Thùng rác: không có hoá đơn mới. Bảng ảnh hưởng đúng bằng số thay đổi thật của từng quỹ, doanh thu, nợ, tồn; dữ liệu đổi sau khi xem bảng thì chưa xoá. Quá 30 ngày: dữ liệu mất khỏi cơ sở dữ liệu, bản sao lưu cũ không đưa trở lại |
 | | Bấm hoá đơn mở chi tiết; giữ thời gian, hiện đường dẫn; bấm tiêu đề cột để sắp xếp | `[ĐX]` | P1; sắp xếp: P2 | NT06 |
 | F33 | Xuất báo cáo doanh thu ra Excel và PDF | `[ĐX]` | P2 | Số liệu khớp màn hình cùng bộ lọc |
 | | In báo cáo trên máy tính | `[ĐX]` | P2 | In khổ A4 dọc không mất cột |

@@ -1,3 +1,4 @@
+import { PropertyTrashPage } from './properties/PropertyTrashPage'
 import { Navigate, type RouteObject } from 'react-router'
 import { AssignOwnerPage } from './admin/AssignOwnerPage'
 import { ManagerCreatePage } from './admin/ManagerCreatePage'
@@ -68,6 +69,7 @@ export const rentalRoutes: RouteObject[] = [
         children: [
           { index: true, element: <PropertySettingsPage /> },
           { path: 'funds', element: <FundsPage /> },
+          { path: 'trash', element: <PropertyTrashPage /> },
           { path: 'former-tenants', element: <FormerTenantsPage /> },
           { path: 'audit-logs', element: <PropertyLogsPage /> },
         ],

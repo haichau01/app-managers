@@ -16,8 +16,8 @@ public sealed class FundAdministrationService(
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
 
-    public Task<IReadOnlyList<FundSummary>> ListAsync(CancellationToken cancellationToken) =>
-        cashbookQueries.ListFundsAsync(CurrentBusinessLine, cancellationToken);
+    public async Task<IReadOnlyList<FundSummary>> ListAsync(CancellationToken cancellationToken) =>
+        [.. (await cashbookQueries.ListFundsAsync(CurrentBusinessLine, cancellationToken)).Where(fund => !fund.IsDeleted)];
 
     /// <returns>Id của tài khoản mới.</returns>
     public Task<long> CreateBankAccountAsync(BankAccountInput input, bool makeDefault, CancellationToken cancellationToken) =>

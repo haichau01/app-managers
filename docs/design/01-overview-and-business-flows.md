@@ -116,7 +116,7 @@ Nguyên tắc thiết kế: ít bước, chữ và nút đủ lớn để dùng 
 | B9 | Đơn lưu tạm giữ giá lúc thêm hàng hoá vào đơn |
 | B10 | Nhập giá mới thì giá mới là chuẩn; phần trăm chỉ để hiển thị |
 | B11 | Đơn 0đ vẫn hoàn tất được, không tạo phiếu thu |
-| B12 | Phiếu thu/chi nhập sai thì huỷ kèm lý do, không xoá |
+| B12 | Phiếu thu/chi nhập sai thì huỷ kèm lý do; cấp cao nhất và Quản trị xoá được (mục 4.12) |
 | B13 | Quỹ được phép âm, có cảnh báo |
 | B14 | Danh sách hoá đơn ở báo cáo cấp 3 xếp mới nhất trước |
 
@@ -181,7 +181,7 @@ Bảng dưới là phần **rửa xe**. Cấp cao nhất có mọi quyền của
 | Xem hoá đơn và doanh thu các ngày khác | Có | Không; trừ hoá đơn chính mình đã thu khi app gửi lại lần thanh toán sang ngày sau (mục 4.3, bước 2) |
 | Xem đơn đã huỷ | Có | Chỉ hoá đơn **bán và huỷ trong hôm nay**, và đơn lưu tạm huỷ hôm nay |
 | Huỷ hoá đơn, Huỷ và tạo lại | Có | Không |
-| Xoá hoá đơn vào Thùng rác, khôi phục (F54) | Không. Chỉ cấp cao nhất và Quản trị | Không |
+| Xoá hoá đơn, đơn lưu tạm, khách đã có hoá đơn, mọi phiếu; khôi phục (F54) | Không. Chỉ cấp cao nhất và Quản trị | Không |
 | Xem, thêm khách hàng; sửa tên, số điện thoại, biển số; xem số nợ của khách `[ĐX]` (N25) | Có | Có; ở hoá đơn nợ ngày trước chỉ thấy mã, ngày, số còn nợ |
 | Bật "Cho phép nợ", ngừng dùng khách hàng | Có | Không |
 | Ghi nợ khi bán | Có | Chỉ với khách đã được bật "Cho phép nợ" |
@@ -192,8 +192,8 @@ Bảng dưới là phần **rửa xe**. Cấp cao nhất có mọi quyền của
 | Bán khi mất mạng | Có | Có |
 | Xử lý đơn đồng bộ bị vướng, gửi hộ đơn chờ của người khác (mục 4.10) | Có | Không |
 | Thêm, sửa danh mục và hàng hoá | Có | Không |
-| Xoá hẳn hàng hoá chưa có lịch sử (F06) | Có | Không |
-| Xoá mềm hàng hoá đã có lịch sử (F06) | Không. Chỉ cấp cao nhất và Quản trị | Không |
+| Xoá, khôi phục khách hàng, hàng hoá, danh mục, tài khoản, hình thức thanh toán, loại chi **chưa dùng lần nào** (F54) | Có | Không |
+| Xoá, khôi phục các mục trên khi **đã dùng**; xoá tài khoản người dùng; Xoá hẳn trước hạn (F54) | Không. Chỉ cấp cao nhất và Quản trị | Không |
 | Sổ quỹ, phiếu thu/chi, chuyển quỹ, loại chi, báo cáo khoản chi | Có | Không |
 | Báo cáo, xuất và in báo cáo | Có | Không |
 | Cài đặt tiệm, hình thức thanh toán, tài khoản | Có | Không |
@@ -243,7 +243,7 @@ flowchart TD
     M09 --> M22
     M23 --> M24["M24 Phiếu kho"]
     M08 --> M25["M25 Chờ đồng bộ"]
-    M08 --> M28["M28 Thùng rác hoá đơn"]
+    THEM --> M28["M28 Thùng rác"]
 
     M15 --> M16
     M16 --> M17["M17 Hoá đơn chứa hàng hoá"]
@@ -259,7 +259,7 @@ M18 (bộ chọn thời gian) mở từ M08, M12, M13, M15, M16, M17, M27. M19 (
 | Thiết bị | Chủ tiệm | Thu ngân |
 |---|---|---|
 | Điện thoại, menu dưới | Tổng quan · Đơn hàng · **Tạo đơn** (nút giữa) · Sổ quỹ · Thêm. Mỗi mục có biểu tượng trên nhãn | Tổng quan · Đơn hàng · **Tạo đơn** · Khách hàng · Tài khoản (mở trang "Tài khoản tôi"; nhãn ngắn cho vừa một dòng, sửa ở 1.29) |
-| Mục "Thêm" | Danh mục, Hàng hoá, Khách hàng, Tồn kho, Báo cáo, Cài đặt, Đổi mật khẩu, Đăng xuất | Không có |
+| Mục "Thêm" | Danh mục, Hàng hoá, Khách hàng, Tồn kho, Báo cáo, Thùng rác, Cài đặt, Đổi mật khẩu, Đăng xuất | Không có |
 | Máy tính, menu ngang | Tổng quan · Đơn hàng · Khách hàng · Sổ quỹ · Báo cáo · **Thêm ▾** (mở danh sách: Danh mục, Hàng hoá, Tồn kho) · nút **Tạo đơn hàng** · nút tài khoản (có Cài đặt). Menu luôn nằm trên một hàng | Tổng quan · Đơn hàng · Khách hàng · nút **Tạo đơn hàng** · nút tài khoản |
 
 Nút tài khoản trên máy tính nằm ở góc phải, gồm hình tròn có chữ cái đầu của tên, tên và dấu ▾, ví dụ "(L) Lan ▾". Bấm vào mở họ tên đầy đủ, vai trò, Cài đặt (chỉ chủ tiệm), Đổi mật khẩu, Đăng xuất. Vì sao: menu ngang của chủ tiệm không có chỗ cho Đổi mật khẩu, Đăng xuất; cả hai vai trò dùng cùng một nút để dễ nhận ra ai đang đăng nhập. Trên điện thoại, đầu trang "Thêm" và "Tài khoản tôi" ghi "Đang đăng nhập" kèm họ tên đầy đủ.
@@ -413,9 +413,9 @@ Nếu thực tế hoàn bằng cách khác (khách chuyển khoản nhưng hoàn
 
 1. Xoá được cả hoá đơn đang hiệu lực và đã huỷ. Phải gõ lại mã hoá đơn.
 2. Trong cùng một thao tác, hoá đơn và mọi phiếu của nó vào Thùng rác, số liệu như chưa từng có hoá đơn (mục 6.1, quy tắc 23). Không có phiếu hoàn tiền.
-3. Khôi phục được trong 30 ngày. Quá hạn thì không khôi phục được và không hiện ở đâu, nhưng máy chủ vẫn giữ dữ liệu, để đơn gửi lại không thành hoá đơn mới và bản sao lưu vẫn so được.
+3. Khôi phục được trong 30 ngày, sau đó xoá hẳn (mục 4.12).
 
-- Một phiếu thu nợ trả chung cho hoá đơn khác: không xoá được; huỷ phiếu thu nợ đó trước.
+- Một phiếu thu nợ trả chung cho hoá đơn khác: chưa xoá được; xoá hoặc huỷ phiếu thu nợ đó trước.
 - Trả lại tiền thật cho khách thì dùng **Huỷ**, không dùng Xoá.
 
 ### 4.5 Luồng báo cáo 3 cấp
@@ -582,9 +582,52 @@ File chỉ rửa xe không có dữ liệu nhà trọ và ngược lại. File *
 | Không dùng được | File của tiệm khác, hoặc không có phần cần nạp; cùng số tài khoản mà là hai người khác nhau; khác phiên bản cấu trúc dữ liệu; sai mật khẩu hoặc file hỏng; phần đó đã xoá dữ liệu thử sau khi tạo file | Không nạp, nói rõ lý do |
 
 3. Bản ghi đang có mà được tạo hoặc sửa **sau giờ tạo file** là phần mới của hệ thống, không phải phần thiếu. File cũng có phần mới hơn thì là rẽ nhánh. App **không tự gộp** hai nhánh: hai bên có thể cùng có mã HD000120 cho hai đơn khác nhau, gộp sẽ sai quỹ, công nợ, tồn kho và giá vốn.
-4. Bản ghi xoá được (ví dụ món đã bỏ khỏi đơn lưu tạm, danh mục chưa dùng, hợp đồng tạo nhầm, ảnh CCCD): tạo trước giờ tạo file mà file không có nghĩa là đã xoá, nạp thì xoá theo. Hoá đơn, phiếu đã xoá (F54, PF26) vẫn nằm trong dữ liệu và trong file, chỉ có thêm giờ xoá, nên file thiếu hoá đơn hay phiếu đang có là rẽ nhánh hoặc file cũ hơn. Ngoại lệ: **nhà trọ đã xoá** (PF25) mất theo cả hoá đơn, phiếu; app nhận ra nhờ dòng nhật ký xoá nhà trọ ở bên kia, không suy từ việc thiếu dữ liệu.
+4. **Mục trong Thùng rác** vẫn nằm trong dữ liệu và trong file, nên so và nạp như bản ghi bị sửa. **Mục đã xoá hẳn** (mục 4.12) để lại một dòng ở `ban_ghi_da_xoa`: bên kia không có dòng đó thì nạp là xoá theo, không tính là thiếu dữ liệu. Nhà trọ đã xoá hẳn (PF25) nhận ra nhờ dòng nhật ký xoá. Món bỏ khỏi đơn lưu tạm, hợp đồng tạo nhầm, ảnh CCCD: tạo trước giờ tạo file mà file không có nghĩa là đã xoá. File thiếu hoá đơn hay phiếu mà không có dấu đã xoá là rẽ nhánh hoặc file cũ hơn.
 5. Không tính vào phép so: phiên đăng nhập, thiết bị, nhật ký và tài khoản người dùng. Nếu tính thì chỉ cần đăng nhập để bấm nút nạp đã thành rẽ nhánh. Khi nạp rửa xe hoặc cả hai: kết thúc mọi phiên, thiết bị lấy theo file, máy chưa có trong file tự đăng ký lại lúc đăng nhập. Chỉ nạp nhà trọ thì không đụng tới phiên và thiết bị, trừ phiên của người có tài khoản bị đổi. Mọi trường hợp: **nhật ký giữ cả hai bên**, dòng trùng số thì cấp số mới cho dòng thêm vào.
-6. **Tài khoản dùng chung hai phần** nên xử lý riêng: thiếu thì thêm; đã có thì giữ bản có giờ sửa mới hơn (họ tên, mật khẩu, vai trò, khoá). Không xoá tài khoản nào. Trang nạp hiện trước tên các tài khoản sẽ thêm hoặc đổi.
+6. **Tài khoản dùng chung hai phần** nên xử lý riêng: thiếu thì thêm; đã có thì giữ bản có giờ sửa mới hơn (họ tên, mật khẩu, vai trò, khoá, đã xoá). Trang nạp hiện trước tên các tài khoản sẽ thêm hoặc đổi.
 7. Bộ đếm mã lấy số lớn hơn của hai bên, nên mã mới không trùng mã đã cấp.
 
 Ví dụ: hệ thống bị lùi về 10/12, còn đơn 1–400. File tải ngày 17/12 có đơn 1–500. Nạp xong có đủ đơn 1–500; đơn 401–500 được thêm, đơn cũ có thay đổi được cập nhật. Những gì ghi sau lúc tải file thì file không có.
+
+### 4.12 Xoá, Thùng rác và bảng ảnh hưởng `[YC]`
+
+Mọi phần người dùng nhập được đều xoá được. Xoá là vào Thùng rác, khôi phục được trong **30 ngày**, sau đó máy chủ tự **xoá hẳn** khỏi cơ sở dữ liệu. Cấp cao nhất và Quản trị bấm **Xoá hẳn** được trước hạn.
+
+**Xoá gì thì mất gì**
+
+| Nhóm | Mục | Khi xoá |
+|---|---|---|
+| Phần riêng | Hoá đơn, đơn lưu tạm, khách hàng, phiếu thu nợ, phiếu quỹ, phiếu kho; phòng, khách thuê, hoá đơn phòng, phiếu của khu | Mất mọi dữ liệu đi cùng. Ví dụ xoá khách là mất mọi hoá đơn, phiếu thu nợ của khách; xoá phòng là mất hợp đồng, hoá đơn, phiếu của phòng. Còn nợ, còn người thuê không chặn, chỉ cảnh báo |
+| Phần dùng chung | Hàng hoá, danh mục, tài khoản ngân hàng, hình thức thanh toán, loại chi, phí dịch vụ, người dùng | Chỉ mất chính nó. Hoá đơn, phiếu cũ giữ nguyên và vẫn ghi tên, kể cả sau khi xoá hẳn |
+
+Không có nút xoá: nhật ký, thông tin tiệm, quỹ tiền mặt, đơn chờ xử lý, chỉ số điện nước. Nhật ký và biến động kho vẫn giữ sau khi xoá hẳn.
+
+**Các bước**
+
+1. Bấm Xoá. Máy chủ **làm thử đúng việc đó rồi huỷ**, trả về bảng ảnh hưởng: số dòng mất theo, từng quỹ, doanh thu, số nợ, tồn kho trước và sau. Quỹ hoặc kho âm, phòng đang có người thuê thì chữ đỏ.
+2. Mục đã dùng: gõ lại tên hoặc mã. Mục chưa dùng lần nào: chỉ hỏi lại.
+3. Xác nhận. Số liệu đã khác bảng vừa xem thì máy chủ từ chối, app hiện lại bảng mới.
+4. Khôi phục cũng hiện bảng ảnh hưởng trước. Khôi phục xong mọi số về đúng ngày cũ.
+
+**Khi nào chưa xoá được**
+
+| Mục | Làm trước |
+|---|---|
+| Hoá đơn có phiếu thu nợ trả chung cho hoá đơn khác | Xoá hoặc huỷ phiếu đó |
+| Phiếu thu nợ đã trừ vào hoá đơn đã huỷ | Xoá hoá đơn đó, vì lúc huỷ đã hoàn phần tiền này |
+| Phiếu quỹ đi theo hoá đơn, phiếu thu nợ, phiếu nhập | Xoá hoá đơn hoặc phiếu gốc |
+| Phiếu tồn ban đầu, hàng đã nhập hoặc bán sau đó | Dùng phiếu kiểm kho |
+| Hàng hoá còn tồn | Kiểm kho về 0 |
+| Danh mục còn danh mục con hoặc hàng hoá | Chuyển hoặc xoá các mục đó |
+| Tài khoản mặc định, đang gắn với hình thức thanh toán, còn số dư | Chọn tài khoản khác, chuyển hết tiền |
+| Hình thức thanh toán cuối cùng, chủ tiệm cuối cùng, chính mình | Không xoá được |
+
+**Khôi phục bị từ chối** khi trả lại sẽ sai sổ, ví dụ khách hoặc tài khoản của phiếu đang ở Thùng rác (khôi phục mục đó trước), hoá đơn đã được trả bằng phiếu khác. App ghi rõ cần làm gì.
+
+**Chi tiết**
+
+- Xoá phiếu kho: tồn về như chưa có phiếu; giá vốn tính lại từ lúc đó, lãi của đơn đã bán giữ nguyên.
+- Xoá người dùng: đăng xuất mọi máy ngay. Xoá hẳn thì bỏ tên đăng nhập, mật khẩu, chỉ giữ họ tên cho đơn cũ.
+- Mục đã xoá hẳn để lại số bản ghi ở `ban_ghi_da_xoa`, không có nội dung, để bản sao lưu cũ không đưa dữ liệu trở lại (mục 4.11).
+- Đơn gửi lại của hoá đơn đang ở Thùng rác bị từ chối, không tạo hoá đơn mới.
+- Xoá hẳn một mục thì xoá hẳn luôn những lần xoá khác dựa vào nó, ví dụ hoá đơn xoá trước khi xoá khách đó.

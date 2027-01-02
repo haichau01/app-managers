@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useDropdown } from '../../../shared/useDropdown'
 import { useSession } from '../../auth/session'
-import { canResetPasswordOf } from '../../auth/userRole'
+import { canDeleteUsedItems, canResetPasswordOf } from '../../auth/userRole'
 import { LockControl } from './LockControl'
 import { usersApi, type UserSummary } from './usersApi'
 import { useRefreshUsers } from './useUsers'
@@ -58,6 +58,11 @@ export function UserActions({ user, onNotice }: UserActionsProps) {
           {canResetPasswordOf(signedInUser.role, user.role) && (
             <Link className="user-menu-item" to={`${userPath}/reset-password`} onClick={close}>
               Đặt lại mật khẩu
+            </Link>
+          )}
+          {canDeleteUsedItems(signedInUser.role) && (
+            <Link className="user-menu-item" to={userPath} onClick={close}>
+              Xem, xoá tài khoản
             </Link>
           )}
           {/* Khoá hỏi xác nhận ngay trong khung này */}

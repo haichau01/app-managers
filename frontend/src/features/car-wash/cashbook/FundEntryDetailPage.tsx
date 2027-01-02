@@ -1,3 +1,6 @@
+import { useSession } from '../../auth/session'
+import { canDeleteUsedItems } from '../../auth/userRole'
+import { DeleteCarWashItem } from '../trash/DeleteCarWashItem'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
@@ -43,6 +46,7 @@ function backOf(state: unknown): PageBack {
 }
 
 function FundEntryView({ entry, back }: { entry: FundEntryDetail; back: PageBack }) {
+  const { user } = useSession()
   const [isCancelling, setIsCancelling] = useState(false)
   const isCancelled = entry.status === 'CANCELLED'
   return (
@@ -104,6 +108,16 @@ function FundEntryView({ entry, back }: { entry: FundEntryDetail; back: PageBack
         >
           Huỷ phiếu
         </button>
+      )}
+      {entry.isManual && canDeleteUsedItems(user.role) && (
+        <DeleteCarWashItem
+          kind="FUND_ENTRY"
+          entityId={entry.id}
+          label="Xoá phiếu"
+          name={entry.code}
+          className="button button-danger full-width"
+          nextPath={cashbookPath}
+        />
       )}
       {isCancelling && (
         <CancelFundEntrySheet

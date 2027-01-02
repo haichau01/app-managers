@@ -225,20 +225,6 @@ public sealed class StockDocumentEndpointsTests : IClassFixture<MigratedDatabase
         Assert.Equal("STOCK_NOT_TRACKED", await ApiTestClient.ReadErrorCodeAsync(response));
     }
 
-    // F06: hàng đã có phiếu kho thì không xoá, để giữ lịch sử nhập xuất
-    [Fact]
-    public async Task ProductWithStockHistoryCannotBeDeleted()
-    {
-        using var owner = await _sales.SignInOwnerAsync();
-        var setup = await _sales.SetupAsync(owner);
-        await StartTrackingAsync(owner, setup.OilId);
-        await CreateAsync(owner, Opening(setup.OilId, "10", 200_000, book: "0"));
-
-        var response = await owner.SendAsync(HttpMethod.Delete, $"{ProductsPath}/{setup.OilId}");
-
-        Assert.Equal("PRODUCT_HAS_SALES", await ApiTestClient.ReadErrorCodeAsync(response));
-    }
-
     // M23: giá trị tồn = làm tròn(tồn × giá vốn), âm khi tồn âm. F44: lịch sử nhập xuất mới nhất trước, kèm mã hoá đơn, mã phiếu
     [Fact]
     public async Task StockListShowsValueAndHistoryShowsEachMovement()

@@ -22,8 +22,6 @@ public interface ILeasingRepository
     /// <summary>Hợp đồng của đúng khu này, kể cả đã kết thúc, kèm phòng; hợp đồng đã xoá, phòng đã xoá thì như không có.</summary>
     Task<(Lease Lease, Room Room)?> FindLeaseAsync(long propertyId, long leaseId, CancellationToken cancellationToken);
 
-    Task<bool> IsRoomOfLeaseDeletedAsync(long leaseId, CancellationToken cancellationToken);
-
     /// <summary>Phòng đã có hợp đồng tạo sau hợp đồng này, không tính hợp đồng đã xoá.</summary>
     Task<bool> HasNewerLeaseAsync(Lease lease, CancellationToken cancellationToken);
 

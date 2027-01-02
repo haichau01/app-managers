@@ -190,6 +190,14 @@ export function LogoutIcon() {
   )
 }
 
+function TrashIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+    </StrokeIcon>
+  )
+}
+
 // Biểu tượng theo đường dẫn trang của mục menu (mục 3.2)
 const iconsByPath: Readonly<Record<string, () => ReactNode>> = {
   [appPages.overview.path]: OverviewIcon,
@@ -201,6 +209,7 @@ const iconsByPath: Readonly<Record<string, () => ReactNode>> = {
   [appPages.products.path]: ProductsIcon,
   [appPages.inventory.path]: InventoryIcon,
   [appPages.reports.path]: ReportsIcon,
+  [appPages.trash.path]: TrashIcon,
   [appPages.settings.path]: SettingsIcon,
   [appPages.backup.path]: BackupIcon,
   [appPages.changePassword.path]: PasswordIcon,

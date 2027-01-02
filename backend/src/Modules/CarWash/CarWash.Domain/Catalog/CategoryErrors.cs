@@ -8,9 +8,6 @@ public static class CategoryErrors
     public const string NotFoundCode = "CATEGORY_NOT_FOUND";
     public const string NameTakenCode = "CATEGORY_NAME_TAKEN";
     public const string InvalidParentCode = "INVALID_PARENT_CATEGORY";
-    public const string HasChildrenCode = "CATEGORY_HAS_CHILDREN";
-    public const string HasProductsCode = "CATEGORY_HAS_PRODUCTS";
-    public const string HasSalesCode = "CATEGORY_HAS_SALES";
 
     /// <summary>Tên trường kèm theo lỗi <see cref="HasProductsCode"/>, để React ghép câu "Danh mục còn 5 hàng hoá".</summary>
     public const string ProductCountDetail = "productCount";
@@ -30,16 +27,4 @@ public static class CategoryErrors
     public static BusinessRuleException ParentHasChildren() =>
         new(BusinessRuleKind.Invalid, InvalidParentCode, "Danh mục đang có danh mục con nên không chuyển vào danh mục khác được.");
 
-    public static BusinessRuleException HasChildren() =>
-        new(BusinessRuleKind.Conflict, HasChildrenCode, "Danh mục còn danh mục con. Hãy chuyển hoặc xoá danh mục con trước.");
-
-    public static BusinessRuleException HasProducts(int productCount) =>
-        new(
-            BusinessRuleKind.Conflict,
-            HasProductsCode,
-            $"Danh mục còn {productCount} hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục.",
-            new Dictionary<string, object?> { [ProductCountDetail] = productCount });
-
-    public static BusinessRuleException HasSales() =>
-        new(BusinessRuleKind.Conflict, HasSalesCode, "Danh mục đã có hàng bán nên không xoá được, chỉ ẩn được.");
 }

@@ -27,13 +27,8 @@ export function canBackUpData(role: UserRole): boolean {
   return hasEveryRight(role)
 }
 
-/** Xoá mềm hàng hoá đã có lịch sử (F06, bảng 2.2). */
-export function canSoftDeleteProducts(role: UserRole): boolean {
-  return hasEveryRight(role)
-}
-
-/** Xoá, khôi phục hoá đơn rửa xe và nhà trọ (F54, PF26). */
-export function canDeleteInvoices(role: UserRole): boolean {
+/** Xoá, khôi phục hoá đơn, phiếu và mục đã có dữ liệu (F54, PF26); chủ tiệm chỉ xoá mục chưa dùng. */
+export function canDeleteUsedItems(role: UserRole): boolean {
   return hasEveryRight(role)
 }
 

@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Common;
 using CarWash.Application.Common;
 using CarWash.Application.Inventory;
@@ -62,9 +63,12 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 Movement = movement,
                 Invoice = dbContext.Set<Order>()
                     .Where(order => order.Id == movement.OrderId)
-                    .Select(order => new { order.InvoiceCode, order.DeletedAt })
+                    .Select(order => new { order.InvoiceCode, order.TrashEntryId })
                     .FirstOrDefault(),
-                DocumentCode = dbContext.Set<StockDocument>().Where(document => document.Id == movement.StockDocumentId).Select(document => document.Code).FirstOrDefault(),
+                Document = dbContext.Set<StockDocument>()
+                    .Where(document => document.Id == movement.StockDocumentId)
+                    .Select(document => new { document.Code, IsInTrash = EF.Property<long?>(document, TrashModel.TrashEntryId) != null })
+                    .FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
         var items = rows
@@ -75,10 +79,10 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 row.Movement.UnitCostPrice,
                 row.Movement.StockQuantityAfter,
                 row.Movement.CostPriceAfter,
-                row.Invoice?.DeletedAt is null ? row.Movement.OrderId : null,
+                row.Invoice?.TrashEntryId is null ? row.Movement.OrderId : null,
                 row.Invoice?.InvoiceCode,
-                row.Movement.StockDocumentId,
-                row.DocumentCode,
+                row.Document?.IsInTrash == true ? null : row.Movement.StockDocumentId,
+                row.Document?.Code,
                 row.Movement.CreatedAt))
             .ToList();
         return new StockMovementPage(items, totalCount, page.Page, page.Size);
@@ -161,6 +165,6 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
     private IQueryable<Product> ProductsOf(BusinessLine businessLine) =>
         dbContext.Set<Product>()
             .AsNoTracking()
-            .Where(product => product.DeletedAt == null)
+            .Where(product => product.TrashEntryId == null)
             .Where(product => dbContext.Set<Category>().Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine));
 }

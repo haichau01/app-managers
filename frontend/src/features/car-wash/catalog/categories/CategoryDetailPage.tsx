@@ -1,19 +1,15 @@
+import { DeleteCarWashItem } from '../../trash/DeleteCarWashItem'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { PageHeader } from '../../../../shared/PageHeader'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
-import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
 import { useOnlineStatus } from '../../../../shared/network/useOnlineStatus'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { ScreenStateView } from '../../../../shared/screen-state/ScreenStateView'
-import {
-  useNoticeFromPreviousPage,
-  type NoticeState,
-} from '../../../../shared/useNoticeFromPreviousPage'
+import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { categoriesApi } from './categoriesApi'
-import { deleteErrorMessage } from './categoryFormErrors'
 import { visibilityLabels, visibilityOf, type CategoryRow } from './categoryTree'
 import {
   categoryNotFoundMessage,
@@ -37,7 +33,6 @@ export function CategoryDetailPage() {
 
 function CategoryDetail({ row }: { row: CategoryRow }) {
   const { category } = row
-  const navigate = useNavigate()
   const [notice, setNotice] = useNoticeFromPreviousPage()
 
   return (
@@ -56,25 +51,12 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
               Chuyển danh mục cha
             </Link>
             {/* Nút chính ở đầu hàng, xoá ở cuối hàng và luôn hỏi lại (8.3) */}
-            <DeleteWithConfirm
-              buttonLabel="Xoá danh mục"
-              question={
-                <>
-                  Xoá danh mục <strong>{category.name}</strong>? Không lấy lại được. Nếu chỉ muốn
-                  danh mục không hiện ở màn bán hàng, hãy ẩn danh mục.
-                </>
-              }
-              remove={() => categoriesApi.remove(category.id)}
-              errorMessageOf={deleteErrorMessage}
-              onAsk={() => {
-                setNotice('')
-              }}
-              onDeleted={async () => {
-                await navigate('..', {
-                  relative: 'path',
-                  state: { notice: `Đã xoá danh mục ${category.name}.` } satisfies NoticeState,
-                })
-              }}
+            <DeleteCarWashItem
+              kind="CATEGORY"
+              entityId={category.id}
+              label="Xoá danh mục"
+              name={category.name}
+              nextPath="/categories"
             />
           </>
         }

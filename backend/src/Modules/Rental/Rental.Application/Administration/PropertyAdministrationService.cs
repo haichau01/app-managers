@@ -1,9 +1,10 @@
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Common;
+using AppManagers.Shared.Trash;
 using Rental.Application.Abstractions;
 using Rental.Application.Properties;
 using Rental.Application.Records;
-using Rental.Domain.Billing;
+using Rental.Application.Trash;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Common;
 using Rental.Domain.Properties;
@@ -17,6 +18,7 @@ public sealed class PropertyAdministrationService(
     IPropertyQueries queries,
     ICurrentUser currentUser,
     IRentalAuditLogger auditLogger,
+    RentalTrashService trash,
     TimeProvider timeProvider)
 {
     private const int MaxReasonLength = 200;
@@ -78,7 +80,8 @@ public sealed class PropertyAdministrationService(
             cancellationToken);
 
     /// <summary>Nhà trọ và phòng khôi phục được.</summary>
-    public Task<RentalTrash> ListTrashAsync(CancellationToken cancellationToken) => queries.ListTrashAsync(timeProvider.GetUtcNow() - Bill.TrashRetention, cancellationToken);
+    public async Task<RentalTrash> ListTrashAsync(CancellationToken cancellationToken) =>
+        new(await queries.ListTrashAsync(cancellationToken), await trash.ListAllAsync(cancellationToken));
 
     /// <summary>Chuyển khu vào Thùng rác, kể cả khi còn người thuê, nợ, cọc, tiền trong quỹ; không đổi số liệu nào (PF25).</summary>
     /// <param name="confirmedCode">Mã khu người dùng gõ lại.</param>
@@ -179,27 +182,9 @@ public sealed record PropertySummary(
     DateTimeOffset? UnderMaintenanceSince);
 
 /// <summary>Thùng rác (PM14).</summary>
-/// <param name="Rooms">Phòng đã xoá mềm của các khu đang dùng; không tự mất (PF24).</param>
-/// <param name="Bills">Hoá đơn đã xoá của các khu đang dùng, còn trong hạn khôi phục (PF26).</param>
-public sealed record RentalTrash(
-    IReadOnlyList<DeletedProperty> Properties, IReadOnlyList<DeletedRoom> Rooms, IReadOnlyList<DeletedBill> Bills);
+/// <param name="Items">Mục đã xoá của các khu đang dùng (PF26).</param>
+public sealed record RentalTrash(IReadOnlyList<DeletedProperty> Properties, IReadOnlyList<TrashItem> Items);
 
 /// <param name="PermanentlyDeletedAt">Lúc app sẽ tự xoá hẳn.</param>
 public sealed record DeletedProperty(
     long Id, string Code, string Name, DateTimeOffset DeletedAt, string DeletedByName, DateTimeOffset PermanentlyDeletedAt);
-
-/// <param name="Period">Tháng, dạng 2026-12.</param>
-/// <param name="RestorableUntil">Sau lúc này không khôi phục được nữa.</param>
-public sealed record DeletedBill(
-    long Id,
-    string Code,
-    string RoomCode,
-    string Period,
-    long TotalAmount,
-    long PropertyId,
-    string PropertyName,
-    DateTimeOffset DeletedAt,
-    string DeletedByName,
-    DateTimeOffset RestorableUntil);
-
-public sealed record DeletedRoom(long Id, string Code, long PropertyId, string PropertyName, DateTimeOffset DeletedAt);

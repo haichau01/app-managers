@@ -189,28 +189,6 @@ internal sealed class SalesQueries(AppDbContext dbContext) : ISalesQueries
             EnumDatabaseValues.From(row.Entry.Status)))];
     }
 
-    public async Task<IReadOnlyList<DeletedInvoice>> ListDeletedInvoicesAsync(DateTimeOffset deletedAfter, CancellationToken cancellationToken)
-    {
-        var orders = await dbContext.Set<Order>()
-            .IgnoreQueryFilters()
-            .AsNoTracking()
-            .Where(order => order.BusinessLine == BusinessLine.CarWash && order.DeletedAt > deletedAfter)
-            .OrderByDescending(order => order.DeletedAt)
-            .ThenByDescending(order => order.Id)
-            .ToListAsync(cancellationToken);
-        var names = await UserNames.LoadAsync(dbContext, orders.Select(order => order.DeletedById), cancellationToken);
-        return [.. orders.Select(order => new DeletedInvoice(
-            order.Id,
-            order.InvoiceCode!,
-            order.LicensePlate,
-            order.CustomerName,
-            order.AmountDue,
-            order.CompletedAt!.Value,
-            order.DeletedAt!.Value,
-            names[order.DeletedById!.Value],
-            order.DeletedAt!.Value + Order.TrashRetention))];
-    }
-
     private static IQueryable<Order> Sorted(IQueryable<Order> orders, string tab) => tab switch
     {
         // Đang chờ: chờ lâu nhất trước; hai tab còn lại: mới nhất trước (M08)

@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Common;
 using CarWash.Domain.Cashbook;
@@ -20,8 +21,13 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             .Where(fund => fund.BusinessLine == businessLine)
             .OrderBy(fund => fund.Kind == FundKind.Cash ? 0 : 1)
             .ThenBy(fund => fund.Id)
+            .Select(fund => new { Fund = fund, IsDeleted = EF.Property<long?>(fund, TrashModel.TrashEntryId) != null })
             .ToListAsync(cancellationToken);
-        return [.. funds.Select(fund => new FundSummary(
+        return [.. funds.Select(row => (row.Fund, row.IsDeleted)).Select(row => ToSummary(row.Fund, row.IsDeleted))];
+    }
+
+    private static FundSummary ToSummary(Fund fund, bool isDeleted) =>
+        new(
             fund.Id,
             fund.Name,
             FundKinds.From(fund.Kind),
@@ -30,8 +36,8 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             fund.IsDefault,
             fund.IsActive,
             fund.OpeningBalance,
-            fund.StartDate))];
-    }
+            fund.StartDate,
+            isDeleted);
 
     public async Task<IReadOnlyList<FundMovement>> ListFundMovementsAsync(
         BusinessLine businessLine,
@@ -61,7 +67,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
                     AND counterpart.direction <> entry.direction
                 WHERE fund.business_line = {businessLineValue}
                   AND entry.status = {activeValue}
-                  AND entry.deleted_at IS NULL
+                  AND entry.trash_entry_id IS NULL
                   AND entry.occurred_at < {periodEnd}
                 GROUP BY 1, 2, 3, 4
                 """)
@@ -195,6 +201,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
     public async Task<IReadOnlyList<ExpenseTypeSummary>> ListExpenseTypesAsync(CancellationToken cancellationToken) =>
         await dbContext.Set<ExpenseType>()
             .AsNoTracking()
+            .NotInTrash()
             .OrderBy(type => type.Id)
             .Select(type => new ExpenseTypeSummary(type.Id, type.Name, type.IsActive))
             .ToListAsync(cancellationToken);
@@ -203,6 +210,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
     {
         var methods = await dbContext.Set<PaymentMethod>()
             .AsNoTracking()
+            .NotInTrash()
             .OrderBy(method => method.SortOrder)
             .ThenBy(method => method.Id)
             .Select(method => new

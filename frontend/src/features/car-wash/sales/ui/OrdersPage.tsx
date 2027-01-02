@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSession } from '../../../auth/session'
-import { canDeleteInvoices, canManageCarWash } from '../../../auth/userRole'
+import { canManageCarWash } from '../../../auth/userRole'
 import {
   formatDate,
   formatDateTime,
@@ -26,7 +26,7 @@ import { useDebouncedValue } from '../../../../shared/useDebouncedValue'
 import { useNoticeFromPreviousPage } from '../../../../shared/useNoticeFromPreviousPage'
 import { groupByDay, listTimeOf } from '../domain/orderListGroups'
 import type { OrderListFilter, OrderListItem, OrderListPage, OrderListTab } from '../salesApi'
-import { invoiceTrashPath, orderDetailPath } from '../salesPaths'
+import { orderDetailPath } from '../salesPaths'
 import { useOrderCount, useOrderList, usePaymentOptions } from './salesQueries'
 import { OpenDraftPrompt } from './OpenDraftPrompt'
 import { useOpenDraft } from './useOpenDraft'
@@ -144,11 +144,6 @@ export function OrdersPage() {
         ))}
       </div>
       <div className="orders-main">
-        {filter.tab === 'CANCELLED' && canDeleteInvoices(user.role) && (
-          <Link className="button orders-trash-link" to={invoiceTrashPath}>
-            Thùng rác
-          </Link>
-        )}
         <OrderList filter={filter} today={today} emptyMessage={tab?.emptyMessage ?? ''} />
       </div>
     </div>

@@ -1,5 +1,6 @@
 using AppManagers.Shared.Abstractions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
@@ -21,6 +22,8 @@ internal sealed partial class UnitOfWork(
 
     private bool _isRunning;
 
+    private delegate Task FinishTransaction(IDbContextTransaction transaction, CancellationToken cancellationToken);
+
     public Task RunInTransactionAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken) =>
         RunInTransactionAsync(
             async transactionToken =>
@@ -30,9 +33,14 @@ internal sealed partial class UnitOfWork(
             },
             cancellationToken);
 
-    public async Task<TResult> RunInTransactionAsync<TResult>(
-        Func<CancellationToken, Task<TResult>> work,
-        CancellationToken cancellationToken)
+    public Task<TResult> RunInTransactionAsync<TResult>(Func<CancellationToken, Task<TResult>> work, CancellationToken cancellationToken) =>
+        RunAsync(work, CommitAsync, cancellationToken);
+
+    public Task<TResult> RunAndRollBackAsync<TResult>(Func<CancellationToken, Task<TResult>> work, CancellationToken cancellationToken) =>
+        RunAsync(work, RollBackAsync, cancellationToken);
+
+    private async Task<TResult> RunAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> work, FinishTransaction finish, CancellationToken cancellationToken)
     {
         // Gọi lồng nhau thì việc trong cùng không có transaction riêng, dễ hiểu nhầm là đã commit
         if (_isRunning)
@@ -49,7 +57,7 @@ internal sealed partial class UnitOfWork(
         _isRunning = true;
         try
         {
-            return await RunWithDeadlockRetryAsync(work, cancellationToken);
+            return await RunWithDeadlockRetryAsync(work, finish, cancellationToken);
         }
         finally
         {
@@ -70,13 +78,14 @@ internal sealed partial class UnitOfWork(
 
     private async Task<TResult> RunWithDeadlockRetryAsync<TResult>(
         Func<CancellationToken, Task<TResult>> work,
+        FinishTransaction finish,
         CancellationToken cancellationToken)
     {
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                return await RunOnceAsync(work, cancellationToken);
+                return await RunOnceAsync(work, finish, cancellationToken);
             }
             catch (Exception exception)
             {
@@ -101,14 +110,26 @@ internal sealed partial class UnitOfWork(
 
     private async Task<TResult> RunOnceAsync<TResult>(
         Func<CancellationToken, Task<TResult>> work,
+        FinishTransaction finish,
         CancellationToken cancellationToken)
     {
         // Đóng transaction mà chưa commit thì PostgreSQL huỷ mọi thay đổi
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         var result = await work(cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        await finish(transaction, cancellationToken);
         return result;
+    }
+
+    private static Task CommitAsync(IDbContextTransaction transaction, CancellationToken cancellationToken) =>
+        transaction.CommitAsync(cancellationToken);
+
+    private async Task RollBackAsync(IDbContextTransaction transaction, CancellationToken cancellationToken)
+    {
+        await transaction.RollbackAsync(cancellationToken);
+
+        // Entity trong bộ nhớ mang giá trị của lần làm thử, không còn đúng với cơ sở dữ liệu
+        dbContext.ChangeTracker.Clear();
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Gặp deadlock, chạy lại việc ghi lần {Attempt}")]

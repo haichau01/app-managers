@@ -1,7 +1,9 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using CarWash.Domain.Cashbook;
-using Microsoft.EntityFrameworkCore;
+using CarWash.Domain.Trash;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Cashbook;
 
@@ -9,6 +11,7 @@ internal sealed class PaymentMethodConfiguration : IEntityTypeConfiguration<Paym
 {
     public void Configure(EntityTypeBuilder<PaymentMethod> builder)
     {
+        builder.IsTrashable<PaymentMethod, CarWashTrashEntry>();
         // 9.3: tiền mặt luôn vào quỹ tiền mặt, nên hình thức tiền mặt phải có quỹ
         builder.ToTable(
             "payment_methods",
@@ -18,6 +21,6 @@ internal sealed class PaymentMethodConfiguration : IEntityTypeConfiguration<Paym
 
         builder.HasOne<Fund>().WithMany().HasForeignKey(method => method.DefaultFundId);
         // Tên không trùng, không phân biệt hoa thường (M20)
-        builder.HasIndex(method => method.Name, "ux_payment_methods_name").IsUnique().UseCollation(DatabaseCollations.CaseInsensitive);
+        builder.HasIndex(method => method.Name, "ux_payment_methods_name").IsUnique().HasFilter("trash_entry_id IS NULL").UseCollation(DatabaseCollations.CaseInsensitive);
     }
 }

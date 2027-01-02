@@ -63,27 +63,6 @@ internal sealed class BillingRepository(AppDbContext dbContext) : IBillingReposi
         return (row.Bill, row.Code);
     }
 
-    public async Task<(Bill Bill, string RoomCode, Lease Lease)?> FindBillIncludingDeletedAsync(
-        long propertyId, long billId, CancellationToken cancellationToken)
-    {
-        var row = await (
-            from bill in dbContext.Set<Bill>().IgnoreQueryFilters()
-            join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
-            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
-            where bill.Id == billId && room.PropertyId == propertyId
-            select new { Bill = bill, room.Code, Lease = lease })
-            .SingleOrDefaultAsync(cancellationToken);
-        return row is null ? null : (row.Bill, row.Code, row.Lease);
-    }
-
-    public async Task<IReadOnlyList<FundEntry>> ListFundEntriesOfBillAsync(long billId, CancellationToken cancellationToken) =>
-        await dbContext.Set<FundEntry>()
-            .IgnoreQueryFilters()
-            .Include(entry => entry.BillAllocations)
-            .Where(entry => entry.Status == FundEntryStatus.Active && entry.BillAllocations.Any(allocation => allocation.BillId == billId))
-            .OrderBy(entry => entry.Id)
-            .ToListAsync(cancellationToken);
-
     public async Task<(Bill Bill, MeterReading Reading)?> FindFinalBillAsync(long leaseId, CancellationToken cancellationToken)
     {
         var row = await (

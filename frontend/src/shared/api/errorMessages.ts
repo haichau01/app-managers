@@ -50,14 +50,8 @@ const messageByCode: Readonly<Record<string, string>> = {
   CATEGORY_NAME_TAKEN: 'Đã có danh mục cùng tên ở đây',
   INVALID_PARENT_CATEGORY:
     'Không chuyển được: danh mục chỉ có 2 cấp, danh mục đang có con không vào danh mục khác được',
-  CATEGORY_HAS_CHILDREN: 'Danh mục còn danh mục con. Hãy chuyển hoặc xoá danh mục con trước',
-  CATEGORY_HAS_PRODUCTS: 'Danh mục còn hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục',
-  CATEGORY_HAS_SALES: 'Danh mục đã có hàng bán nên không xoá được, chỉ ẩn được',
   // Hàng hoá (M11): câu theo mục 5.2
   PRODUCT_NOT_FOUND: 'Không tìm thấy hàng hoá này. Có thể máy khác vừa xoá',
-  PRODUCT_HAS_SALES:
-    'Hàng hoá đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được',
-  PRODUCT_STILL_IN_STOCK: 'Hàng hoá còn tồn kho nên chưa xoá được. Hãy kiểm kho về 0 trước',
   INVALID_PRICE: 'Giá bán từ 0 đến 999.999.999đ; giá vốn từ 0, tối đa 4 số lẻ',
   INVALID_DISCOUNT: 'Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ',
   INVALID_UNIT: 'Đơn vị tối đa 20 ký tự',
@@ -146,23 +140,15 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',
   ORDER_NOT_COMPLETED: 'Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm',
-  // Thùng rác hoá đơn (F54, PF26)
-  ORDER_NOT_INVOICE: 'Chỉ xoá được hoá đơn. Đơn lưu tạm thì dùng Huỷ đơn',
+  // Thùng rác (F54, PF26, mục 4.12)
+  DELETION_TARGET_NOT_FOUND: 'Không có mục này, hoặc đã xoá rồi',
+  TRASH_ENTRY_NOT_FOUND: 'Mục này không còn trong Thùng rác. Tải lại trang',
+  TRASH_EXPIRED: 'Đã xoá quá 30 ngày, không khôi phục được nữa',
+  IMPACT_CHANGED: 'Dữ liệu vừa thay đổi. Xem lại ảnh hưởng mới rồi xác nhận lại',
+  CONFIRMED_NAME_MISMATCH: 'Chữ gõ lại chưa đúng',
+  DELETION_FORBIDDEN:
+    'Mục này đã có dữ liệu nên chỉ quản trị xoá, khôi phục được. Không dùng nữa thì bấm Ngừng dùng',
   INVOICE_DELETED: 'Đơn này đã thu tiền và hoá đơn đã bị xoá. Đừng thu thêm tiền',
-  INVOICE_CODE_MISMATCH: 'Mã hoá đơn gõ lại chưa đúng',
-  INVOICE_SHARES_RECEIPT:
-    'Có phiếu thu nợ trả chung cho hoá đơn khác nên chưa xoá được. Huỷ phiếu đó ở trang khách hàng trước',
-  INVOICE_TRASH_EXPIRED: 'Hoá đơn đã xoá quá 30 ngày, không khôi phục được nữa',
-  BILL_CODE_MISMATCH: 'Mã hoá đơn gõ lại chưa đúng',
-  BILL_SHARES_RECEIPT:
-    'Có phiếu thu trả chung cho hoá đơn khác nên chưa xoá được. Huỷ phiếu đó ở Sổ quỹ trước',
-  BILL_TRASH_EXPIRED: 'Hoá đơn đã xoá quá 30 ngày, không khôi phục được nữa',
-  BILL_PERIOD_TAKEN:
-    'Phòng đã có hoá đơn khác của tháng này. Xoá hoặc huỷ hoá đơn đó rồi khôi phục lại',
-  LEASE_CHANGED_SINCE_DELETION:
-    'Hợp đồng hoặc chỉ số đã sửa sau khi xoá, hoá đơn cũ không còn đúng. Vào Chốt chỉ số để tạo hoá đơn mới',
-  DELETED_BILL_OF_ENDED_LEASE:
-    'Khách đã trả phòng nên không xoá, không khôi phục hoá đơn được. Mở phòng và bấm Huỷ trả phòng trước',
   // Kho (M11, M23, M24)
   STOCK_NOT_EMPTY: 'Chỉ tắt theo dõi được khi tồn bằng 0. Hãy kiểm kho về 0 trước',
   EMPTY_STOCK_DOCUMENT: 'Thêm ít nhất một hàng',
@@ -185,13 +171,9 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_BILLING_DAY: 'Chọn ngày 1–28 hoặc ngày cuối tháng',
   ROOM_NOT_FOUND: 'Không tìm thấy phòng này',
   ROOM_CODE_TAKEN: 'Đã có phòng dùng mã này',
-  ROOM_HAS_LEASES:
-    'Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa',
-  ROOM_NOT_SETTLED: 'Phòng còn người thuê, còn nợ hoặc còn giữ cọc nên chưa xoá được',
   COUNTERPART_PROPERTY_DELETED:
     'Phiếu này chuyển tiền với nhà trọ đang trong Thùng rác. Khôi phục hoặc xoá hẳn nhà trọ đó rồi huỷ phiếu',
   PROPERTY_CODE_MISMATCH: 'Mã nhà trọ gõ lại chưa đúng',
-  FUND_ENTRY_OF_DELETED_ROOM: 'Phiếu thuộc phòng đã xoá nên không huỷ được',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',
   INVALID_ROOM_CODE: 'Mã phòng từ 1 đến 20 ký tự',
   INVALID_RENT: 'Giá thuê từ 0 đến 999.999.999đ',
@@ -253,10 +235,9 @@ export function errorMessageOf(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return serverErrorMessage
   }
-  const message = errorMessageForCode(error.code)
-  // Phiếu thu trả chung nhiều hoá đơn: phải biết là phiếu nào mới huỷ được (F54, PF26)
-  const { receiptCode } = error.problem
-  return typeof receiptCode === 'string' ? `${receiptCode}: ${message}` : message
+  // Chưa xoá, chưa khôi phục được: máy chủ nói rõ vướng phiếu nào và phải làm gì trước (mục 4.12)
+  const { reason } = error.problem
+  return typeof reason === 'string' ? reason : errorMessageForCode(error.code)
 }
 
 /** Câu theo mã lỗi, cho chỗ React tự phát hiện cùng lỗi mà máy chủ cũng báo (ví dụ khoảng ngày ngược). */

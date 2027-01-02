@@ -1,3 +1,4 @@
+import { DeleteRentalItem } from '../DeleteRentalItem'
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { MoneyInput } from '../../../shared/form/MoneyInput'
@@ -139,6 +140,15 @@ export function ServiceFeeSheet({ fee, onClose }: ServiceFeeSheetProps) {
           isReadOnly={!canWrite}
         />
       </form>
+      {fee && canWrite && (
+        <DeleteRentalItem
+          kind="SERVICE_FEE"
+          entityId={fee.id}
+          label="Xoá phí"
+          name={fee.name}
+          onDeleted={onClose}
+        />
+      )}
     </Sheet>
   )
 }

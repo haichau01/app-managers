@@ -1,3 +1,5 @@
+import { DeleteUserControl } from '../../settings/users/DeleteUserControl'
+import { rentalPaths } from '../rentalPaths'
 import { Link } from 'react-router'
 import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { LockControl } from '../../settings/users/LockControl'
@@ -62,6 +64,16 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
         </>
       ) : (
         <UnassignControl owner={manager} />
+      )}
+      {/* Tài khoản chủ tiệm xoá ở trang quản trị rửa xe */}
+      {manager.role === 'PROPERTY_MANAGER' && (
+        <DeleteUserControl
+          userId={manager.userId}
+          username={manager.username}
+          fullName={manager.fullName}
+          nextPath={rentalPaths.managers}
+          trashPlace="Tất cả nhà trọ → Thùng rác"
+        />
       )}
     </div>
   )

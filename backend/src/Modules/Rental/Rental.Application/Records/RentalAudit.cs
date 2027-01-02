@@ -12,6 +12,7 @@ internal static class RentalAudit
     public const string TenantsTable = "tenants";
     public const string LeasesTable = "leases";
     public const string BillsTable = "bills";
+    public const string TrashEntriesTable = "trash_entries";
 
     public const string CreateProperty = "CREATE_PROPERTY";
     public const string UpdateProperty = "UPDATE_PROPERTY";
@@ -24,8 +25,6 @@ internal static class RentalAudit
     public const string EndMaintenance = "END_MAINTENANCE";
     public const string CreateRoom = "CREATE_ROOM";
     public const string UpdateRoom = "UPDATE_ROOM";
-    public const string DeleteRoom = "DELETE_ROOM";
-    public const string RestoreRoom = "RESTORE_ROOM";
     public const string CreateServiceFee = "CREATE_SERVICE_FEE";
     public const string UpdateServiceFee = "UPDATE_SERVICE_FEE";
     public const string CreateFund = "CREATE_FUND";
@@ -45,8 +44,9 @@ internal static class RentalAudit
     public const string CreateBill = "CREATE_BILL";
     public const string UpdateBill = "UPDATE_BILL";
     public const string CancelBill = "CANCEL_BILL";
-    public const string TrashBill = "TRASH_BILL";
-    public const string RestoreBill = "RESTORE_BILL";
+    public const string MoveToTrash = "MOVE_TO_TRASH";
+    public const string RestoreFromTrash = "RESTORE_FROM_TRASH";
+    public const string PurgeFromTrash = "PURGE_FROM_TRASH";
     public const string CreateUser = "CREATE_USER";
     public const string UpdateUser = "UPDATE_USER";
     public const string LockUser = "LOCK_USER";

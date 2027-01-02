@@ -6,6 +6,7 @@ using Rental.Domain.Billing;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure;
 
@@ -23,6 +24,7 @@ internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider 
     [
         typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),
         typeof(FundEntry), typeof(Bill), typeof(BillLine), typeof(BillAllocation), typeof(DepositDeduction),
+        typeof(RentalPurgedRow),
     ];
 
     private static readonly string[] CodeSuffixes =
@@ -64,6 +66,11 @@ internal sealed class RentalTestDataEraser(AppDbContext dbContext, TimeProvider 
         // Không CASCADE, không RESTART IDENTITY: cùng lý do với CarWashTestDataEraser
         var truncate = "TRUNCATE TABLE " + tables;
         await dbContext.Database.ExecuteSqlRawAsync(truncate, cancellationToken);
+
+        // Hoá đơn, phiếu vừa xoá thì lần xoá của chúng trong Thùng rác không còn gì
+        await dbContext.Set<RentalTrashEntry>()
+            .Where(entry => entry.Kind == RentalTrashKind.Bill || entry.Kind == RentalTrashKind.FundEntry)
+            .ExecuteDeleteAsync(cancellationToken);
 
         var now = timeProvider.GetUtcNow();
         await dbContext.Set<Fund>().ExecuteUpdateAsync(

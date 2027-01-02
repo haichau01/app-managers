@@ -33,6 +33,9 @@ public sealed record BackupModuleData(
     /// </summary>
     public BackupDeletableOwner? DeletableOwner { get; init; }
 
+    /// <summary>Bảng ghi lại từng dòng đã xoá hẳn từ Thùng rác (F54, PF26): bằng chứng bên kia đã xoá, không phải thiếu.</summary>
+    public required Type PurgedRowType { get; init; }
+
     /// <summary>Các loại bản ghi hiện ở kết quả kiểm tra file (M26). Bảng không có ở đây gom vào "other".</summary>
     public required IReadOnlyList<BackupRecordGroup> RecordGroups { get; init; }
 

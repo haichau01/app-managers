@@ -82,11 +82,6 @@ export const productsApi = {
     await httpClient.put<undefined>(productPath(productId), request)
   },
 
-  /** Ẩn hàng đã có lịch sử, giữ hoá đơn và báo cáo cũ (F06). Chỉ cấp cao nhất và quản trị. */
-  async softDelete(productId: number): Promise<void> {
-    await httpClient.post<undefined>(productPath(productId, '/soft-delete'), {})
-  },
-
   async discontinue(productId: number): Promise<void> {
     await httpClient.post<undefined>(productPath(productId, '/discontinue'), {})
   },
@@ -102,9 +97,5 @@ export const productsApi = {
   /** Chỉ tắt được khi tồn bằng 0 (STOCK_NOT_EMPTY). */
   async stopStockTracking(productId: number): Promise<void> {
     await httpClient.post<undefined>(productPath(productId, '/stop-stock-tracking'), {})
-  },
-
-  async remove(productId: number): Promise<void> {
-    await httpClient.delete<undefined>(productPath(productId))
   },
 }

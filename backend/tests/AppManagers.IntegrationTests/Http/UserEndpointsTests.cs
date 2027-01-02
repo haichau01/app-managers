@@ -110,6 +110,35 @@ public sealed class UserEndpointsTests : IClassFixture<MigratedDatabaseFixture>,
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
     }
 
+    // F54: xoá là đăng xuất ngay; tên đăng nhập dùng lại được; khôi phục thì vào lại được. Đơn cũ không đụng tới vì dòng người dùng còn
+    [Fact]
+    public async Task DeletedUserIsSignedOutAndCanBeRestored()
+    {
+        var administratorName = await _auth.CreateUserAsync();
+        await _auth.SetRoleAsync(administratorName, AppManagers.Shared.Auth.Domain.UserRole.Administrator);
+        using var administrator = new ApiTestClient(_app);
+        await administrator.LoginAsync(administratorName);
+        var username = await _auth.CreateUserAsync();
+        await _auth.MakeCashierAsync(username);
+        var userId = await _auth.FindUserIdAsync(username);
+        using var cashier = new ApiTestClient(_app);
+        await cashier.LoginAsync(username);
+        using var owner = await SignInOwnerAsync();
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.SendAsync(HttpMethod.Delete, $"/api/users/{userId}?confirmedName={username}")).StatusCode);
+        Assert.Equal(
+            "CONFIRMED_NAME_MISMATCH", await ApiTestClient.ReadErrorCodeAsync(await administrator.SendAsync(HttpMethod.Delete, $"/api/users/{userId}?confirmedName=sai")));
+        Assert.Equal(HttpStatusCode.NoContent, (await administrator.SendAsync(HttpMethod.Delete, $"/api/users/{userId}?confirmedName={username}")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await cashier.GetAsync("/api/auth/me")).StatusCode);
+        Assert.DoesNotContain((await administrator.GetJsonAsync("/api/users")).EnumerateArray(), user => user.GetProperty("id").GetInt64() == userId);
+        Assert.Contains((await administrator.GetJsonAsync("/api/users/trash")).EnumerateArray(), user => user.GetProperty("id").GetInt64() == userId);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await administrator.SendAsync(HttpMethod.Post, $"/api/users/{userId}/restore")).StatusCode);
+        await cashier.LoginAsync(username);
+        Assert.Equal(HttpStatusCode.OK, (await cashier.GetAsync("/api/auth/me")).StatusCode);
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _app.DisposeAsync();

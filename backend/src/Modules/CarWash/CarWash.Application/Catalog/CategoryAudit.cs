@@ -8,5 +8,4 @@ internal static class CategoryAudit
     public const string CreateAction = "CREATE_CATEGORY";
     public const string UpdateAction = "UPDATE_CATEGORY";
     public const string ReorderAction = "REORDER_CATEGORY";
-    public const string DeleteAction = "DELETE_CATEGORY";
 }

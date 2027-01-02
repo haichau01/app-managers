@@ -15,9 +15,6 @@ public sealed class Bill
     public const int MaxAdjustmentCount = 20;
     public const string ReplacedReason = "Tính lại đến ngày trả phòng, thay bằng hoá đơn cuối";
 
-    /// <summary>Thời gian khôi phục được hoá đơn đã xoá (PF26); quá hạn thì dữ liệu vẫn nằm ở máy chủ.</summary>
-    public static readonly TimeSpan TrashRetention = TimeSpan.FromDays(30);
-
     private readonly List<BillLine> _lines = [];
 
     private Bill()
@@ -103,11 +100,6 @@ public sealed class Bill
 
     public DateTimeOffset? CancelledAt { get; private set; }
 
-    /// <summary>Lúc vào Thùng rác (PF26); trống là chưa xoá. Trạng thái giữ nguyên để khôi phục đúng như cũ.</summary>
-    public DateTimeOffset? DeletedAt { get; private set; }
-
-    public long? DeletedById { get; private set; }
-
     public long CreatedById { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -176,26 +168,6 @@ public sealed class Bill
         CancelReason = null;
         CancelledById = null;
         CancelledAt = null;
-        UpdatedAt = now;
-    }
-
-    /// <summary>Không còn tính ở đâu (PF26); phiếu thu của hoá đơn do use case chuyển cùng lúc.</summary>
-    public void MoveToTrash(long deletedById, DateTimeOffset now)
-    {
-        DeletedById = deletedById;
-        DeletedAt = now;
-        UpdatedAt = now;
-    }
-
-    public void RestoreFromTrash(DateTimeOffset now)
-    {
-        if (DeletedAt + TrashRetention <= now)
-        {
-            throw BillingErrors.TrashExpired();
-        }
-
-        DeletedById = null;
-        DeletedAt = null;
         UpdatedAt = now;
     }
 

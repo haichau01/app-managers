@@ -1,8 +1,9 @@
+import { DeleteUserControl } from './DeleteUserControl'
 import { PageHeader } from '../../../shared/PageHeader'
 import { Link } from 'react-router'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useSession } from '../../auth/session'
-import { canResetPasswordOf } from '../../auth/userRole'
+import { canDeleteUsedItems, canResetPasswordOf } from '../../auth/userRole'
 import { LockControl } from './LockControl'
 import { OwnAccountNote } from './OwnAccountNote'
 import { OwnerPasswordNote } from './OwnerPasswordNote'
@@ -73,6 +74,15 @@ function UserDetail({ user }: { user: UserSummary }) {
             refresh={refreshUsers}
             onNotice={setNotice}
           />
+          {canDeleteUsedItems(signedInUser.role) && (
+            <DeleteUserControl
+              userId={user.id}
+              username={user.username}
+              fullName={user.fullName}
+              nextPath="/settings/users"
+              trashPlace="Thêm → Thùng rác"
+            />
+          )}
         </>
       )}
     </div>

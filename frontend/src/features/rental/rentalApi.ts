@@ -1,3 +1,4 @@
+import type { DeletionImpact, TrashItem } from '../../shared/trash/trashApi'
 import { httpClient, type DownloadedFile } from '../../shared/api/httpClient'
 import { setPageParams, type PageRequest } from '../../shared/usePagedList'
 import {
@@ -495,21 +496,7 @@ export interface PropertySummary extends PropertyChoice {
 /** Nhà trọ, phòng và hoá đơn đã xoá còn khôi phục được (PF24–PF26). */
 export interface RentalTrash {
   readonly properties: readonly DeletedProperty[]
-  readonly rooms: readonly DeletedRoom[]
-  readonly bills: readonly DeletedBill[]
-}
-
-export interface DeletedBill {
-  readonly id: number
-  readonly code: string
-  readonly roomCode: string
-  readonly period: string
-  readonly totalAmount: number
-  readonly propertyId: number
-  readonly propertyName: string
-  readonly deletedAt: string
-  readonly deletedByName: string
-  readonly restorableUntil: string
+  readonly items: readonly TrashItem[]
 }
 
 export interface DeletedProperty {
@@ -520,14 +507,6 @@ export interface DeletedProperty {
   readonly deletedByName: string
   /** Lúc máy chủ tự xoá hẳn. */
   readonly permanentlyDeletedAt: string
-}
-
-export interface DeletedRoom {
-  readonly id: number
-  readonly code: string
-  readonly propertyId: number
-  readonly propertyName: string
-  readonly deletedAt: string
 }
 
 /** Một người được giao khu: quản lý khu, hoặc chủ tiệm. CASHIER là chủ tiệm đã bị đổi vai trò, không còn vào được khu. */
@@ -612,22 +591,6 @@ export const rentalApi = {
   async createRoom(propertyId: number, room: RoomInput): Promise<number> {
     const created = await httpClient.post<Created>(`${propertyPath(propertyId)}/rooms`, room)
     return created.id
-  },
-
-  /** Chỉ xoá được phòng chưa từng cho thuê. */
-  async deleteRoom(propertyId: number, roomId: number): Promise<void> {
-    await httpClient.delete<undefined>(`${propertyPath(propertyId)}/rooms/${String(roomId)}`)
-  },
-
-  /** Ẩn phòng đã từng cho thuê, giữ hoá đơn cũ (PF24). Chỉ cấp cao nhất và quản trị. */
-  async softDeleteRoom(propertyId: number, roomId: number): Promise<void> {
-    const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/soft-delete`
-    await httpClient.post<undefined>(path, {})
-  },
-
-  async restoreRoom(propertyId: number, roomId: number): Promise<void> {
-    const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/restore`
-    await httpClient.post<undefined>(path, {})
   },
 
   async updateRoom(propertyId: number, roomId: number, room: RoomInput): Promise<void> {
@@ -802,17 +765,6 @@ export const rentalApi = {
     await httpClient.post<undefined>(`${billPath(propertyId, billId)}/cancel`, { reason })
   },
 
-  /** Chuyển hoá đơn cùng phiếu thu của nó vào Thùng rác (PF26). Chỉ cấp cao nhất và quản trị. */
-  async deleteBill(propertyId: number, billId: number, confirmedCode: string): Promise<void> {
-    await httpClient.delete<undefined>(
-      `${billPath(propertyId, billId)}?confirmedCode=${encodeURIComponent(confirmedCode)}`,
-    )
-  },
-
-  async restoreBill(propertyId: number, billId: number): Promise<void> {
-    await httpClient.post<undefined>(`${billPath(propertyId, billId)}/restore`, {})
-  },
-
   getOverview(propertyId: number, signal?: AbortSignal): Promise<PropertyOverview> {
     return httpClient.get<PropertyOverview>(`${propertyPath(propertyId)}/overview`, signal)
   },
@@ -923,6 +875,13 @@ export const rentalApi = {
   async createProperty(property: NewProperty): Promise<number> {
     const created = await httpClient.post<Created>('/api/rental/admin/properties', property)
     return created.id
+  },
+
+  getPropertyDeletionImpact(propertyId: number, signal?: AbortSignal): Promise<DeletionImpact> {
+    return httpClient.get<DeletionImpact>(
+      `/api/rental/admin/properties/${String(propertyId)}/deletion-impact`,
+      signal,
+    )
   },
 
   /** Chuyển nhà trọ vào Thùng rác (PF25). */

@@ -11,13 +11,9 @@ public static class ProductErrors
     public const string InvalidUnitCode = "INVALID_UNIT";
     public const string HasSalesCode = "PRODUCT_HAS_SALES";
     public const string StockNotEmptyCode = "STOCK_NOT_EMPTY";
-    public const string StillInStockCode = "PRODUCT_STILL_IN_STOCK";
 
     public static BusinessRuleException StockNotEmpty() =>
         new(BusinessRuleKind.Conflict, StockNotEmptyCode, "Chỉ tắt theo dõi kho khi tồn bằng 0. Hãy kiểm kho trước.");
-
-    public static BusinessRuleException StillInStock() =>
-        new(BusinessRuleKind.Conflict, StillInStockCode, "Hàng hoá còn tồn kho nên chưa xoá được. Hãy kiểm kho về 0 trước.");
 
     public static BusinessRuleException NotFound() =>
         new(BusinessRuleKind.NotFound, NotFoundCode, "Không có hàng hoá này. Có thể máy khác vừa xoá.");

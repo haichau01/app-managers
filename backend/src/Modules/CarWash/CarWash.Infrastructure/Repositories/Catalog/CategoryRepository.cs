@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using CarWash.Application.Catalog;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
@@ -10,6 +11,7 @@ internal sealed class CategoryRepository(AppDbContext dbContext) : ICategoryRepo
 {
     public async Task<IReadOnlyList<Category>> ListForChangeAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
         await dbContext.Set<Category>()
+            .NotInTrash()
             .Where(category => category.BusinessLine == businessLine)
             .ToListAsync(cancellationToken);
 
@@ -17,6 +19,4 @@ internal sealed class CategoryRepository(AppDbContext dbContext) : ICategoryRepo
         await dbContext.Set<Category>().AsNoTracking().Where(category => category.BusinessLine == businessLine).ToListAsync(cancellationToken);
 
     public void Add(Category category) => dbContext.Set<Category>().Add(category);
-
-    public void Remove(Category category) => dbContext.Set<Category>().Remove(category);
 }

@@ -222,43 +222,6 @@ describe('việc với một danh mục', () => {
     expect(fetchMock).toHaveBeenCalledWith(`${listPath}/1/hide`, expect.anything())
   })
 
-  it('xoá hỏi lại trước; xoá xong về danh sách có câu báo', async () => {
-    const fetchMock = fakeApi({
-      [`GET ${listPath}`]: listCategories,
-      [`DELETE ${listPath}/2`]: noContentResponse,
-    })
-    const router = renderApp('OWNER', '/categories/2')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá danh mục' }))
-    const confirm = screen.getByRole('region', { name: 'Xác nhận xoá' })
-    expect(fetchMock).not.toHaveBeenCalledWith(`${listPath}/2`, expect.anything())
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá danh mục' }))
-
-    expect(await screen.findByText('Đã xoá danh mục Nhớt.')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/categories')
-  })
-
-  it('không xoá vì còn hàng hoá thì báo số hàng hoá theo M10', async () => {
-    fakeApi({
-      [`GET ${listPath}`]: listCategories,
-      [`DELETE ${listPath}/2`]: () =>
-        jsonResponse(409, { status: 409, code: 'CATEGORY_HAS_PRODUCTS', productCount: 5 }),
-    })
-    renderApp('OWNER', '/categories/2')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá danh mục' }))
-    fireEvent.click(
-      within(screen.getByRole('region', { name: 'Xác nhận xoá' })).getByRole('button', {
-        name: 'Xoá danh mục',
-      }),
-    )
-
-    expect(
-      await screen.findByText('Danh mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Xoá danh mục' })).toHaveFocus()
-  })
-
   it('không tìm thấy danh mục thì báo, không vỡ trang', async () => {
     fakeApi({ [`GET ${listPath}`]: listCategories })
     renderApp('OWNER', '/categories/999')

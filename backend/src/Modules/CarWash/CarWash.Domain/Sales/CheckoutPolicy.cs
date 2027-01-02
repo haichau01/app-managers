@@ -18,7 +18,7 @@ public static class CheckoutPolicy
         }
 
         // F54: hoá đơn trong Thùng rác vẫn giữ mã chống trùng, gửi lại không được thành hoá đơn mới
-        if (order.DeletedAt is not null)
+        if (order.TrashEntryId is not null)
         {
             return CheckoutDecision.Reject(SalesErrors.InvoiceDeleted());
         }

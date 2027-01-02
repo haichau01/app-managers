@@ -493,40 +493,6 @@ describe('sửa và trang hàng hoá', () => {
     expect(await screen.findByText('Đã ngừng bán.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Xoá hàng hoá' })).not.toBeInTheDocument()
   })
-
-  it('quản trị xoá mềm được hàng đã có trong đơn (F06)', async () => {
-    const fetchMock = catalogApi({
-      [`GET ${productsPath}/6`]: () => jsonResponse(200, redOil),
-      [`POST ${productsPath}/6/soft-delete`]: noContentResponse,
-    })
-    renderApp('ADMINISTRATOR', '/products/6')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hàng hoá' }))
-    const confirm = screen.getByRole('region', { name: 'Xác nhận xoá' })
-    expect(confirm).toHaveTextContent('hoá đơn và báo cáo cũ vẫn giữ nguyên')
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá hàng hoá' }))
-
-    expect(await screen.findByText('Đã xoá SP000006 Nhớt Đỏ.')).toBeInTheDocument()
-    expect(fetchMock).toHaveBeenCalledWith(
-      `${productsPath}/6/soft-delete`,
-      expect.objectContaining({ method: 'POST' }),
-    )
-  })
-
-  it('chưa có trong đơn thì xoá được sau khi hỏi lại', async () => {
-    catalogApi({
-      [`GET ${productsPath}/4`]: () => jsonResponse(200, package7),
-      [`DELETE ${productsPath}/4`]: noContentResponse,
-    })
-    const router = renderApp('OWNER', '/products/4')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hàng hoá' }))
-    const confirm = screen.getByRole('region', { name: 'Xác nhận xoá' })
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Xoá hàng hoá' }))
-
-    expect(await screen.findByText('Đã xoá SP000004 Trọn gói 7.')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/products')
-  })
 })
 
 // M11 công tắc theo dõi tồn kho (F44, T35)

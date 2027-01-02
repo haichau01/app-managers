@@ -1,3 +1,4 @@
+import { DeleteRentalItem } from '../DeleteRentalItem'
 import { useMutation } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 import { emptyToNull } from '../../../shared/form/emptyToNull'
@@ -234,6 +235,15 @@ export function FundSheet({ fund, onClose }: FundSheetProps) {
           isReadOnly={!canWrite}
         />
       </form>
+      {fund && isBankAccount && canWrite && (
+        <DeleteRentalItem
+          kind="FUND"
+          entityId={fund.id}
+          label="Xoá tài khoản"
+          name={fund.name}
+          onDeleted={onClose}
+        />
+      )}
     </Sheet>
   )
 }

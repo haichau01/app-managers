@@ -1,3 +1,4 @@
+import { DeleteCarWashItem } from '../trash/DeleteCarWashItem'
 import { useState } from 'react'
 import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -116,6 +117,13 @@ function FundList({ funds }: { funds: readonly FundSummary[] }) {
                   fund.isActive ? 'Ngừng dùng' : 'Dùng lại',
                 )}
               </button>
+              <DeleteCarWashItem
+                kind="FUND"
+                entityId={fund.id}
+                label="Xoá"
+                name={fund.name}
+                isInList
+              />
             </div>
             {action.error && isActingOn(fund) && (
               <p className="form-error" role="alert">

@@ -1,3 +1,4 @@
+import { DeleteCarWashItem } from '../trash/DeleteCarWashItem'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -12,7 +13,7 @@ import { ExpenseTypeSheet } from './ExpenseTypeSheet'
 import { useExpenseTypes } from './useCashbook'
 import './cashbook.css'
 
-/** M20, mục Loại chi: thêm, đổi tên, ngừng dùng (F52). Không xoá, để báo cáo cũ còn đúng. */
+/** M20, mục Loại chi: thêm, đổi tên, ngừng dùng, xoá (F52, F54). */
 export function ExpenseTypesPage() {
   const typesQuery = useExpenseTypes()
   return (
@@ -46,8 +47,7 @@ function ExpenseTypeList({ types }: { types: readonly ExpenseTypeSummary[] }) {
     <>
       <OfflineSaveNote isOnline={isOnline} />
       <p className="note">
-        Không xoá được loại chi. Ngừng dùng thì phiếu cũ vẫn giữ tên. Đổi tên thì báo cáo cũ cũng
-        đổi theo.
+        Ngừng dùng hoặc xoá thì phiếu cũ vẫn giữ tên. Đổi tên thì báo cáo cũ cũng đổi theo.
       </p>
       <ul className="card-rows">
         {types.map((type) => (
@@ -81,6 +81,13 @@ function ExpenseTypeList({ types }: { types: readonly ExpenseTypeSummary[] }) {
                   type.isActive ? 'Ngừng dùng' : 'Dùng lại',
                 )}
               </button>
+              <DeleteCarWashItem
+                kind="EXPENSE_TYPE"
+                entityId={type.id}
+                label="Xoá"
+                name={type.name}
+                isInList
+              />
             </div>
             {toggle.error && toggle.variables.id === type.id && (
               <p className="form-error" role="alert">

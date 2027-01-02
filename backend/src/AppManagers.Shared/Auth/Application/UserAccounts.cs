@@ -28,7 +28,7 @@ public sealed class UserAccounts(
     }
 
     public async Task<UserAccount?> FindForUpdateAsync(long userId, CancellationToken cancellationToken) =>
-        await users.FindByIdForUpdateAsync(userId, cancellationToken) is { } user
+        await users.FindByIdForUpdateAsync(userId, cancellationToken) is { DeletedAt: null } user
             ? new UserAccount(user.Id, user.Username, user.FullName, user.Role, user.Status)
             : null;
 

@@ -159,7 +159,22 @@ internal sealed partial class BackupImporter(AppDbContext dbContext, IEnumerable
         return isExpected ? table : throw new InvalidDataException("Bảng trong file sai thứ tự hoặc sai cột.");
     }
 
+    // File hỏng giữa chừng có thể vẫn giải mã ra chữ; khi đó PostgreSQL là nơi thấy giá trị sai kiểu (lỗi nhóm 22) hoặc mã số trùng
     private async Task<long> StageTableAsync(
+        StreamReader reader, BackupModule module, IEntityType entityType, IReadOnlyList<string> columns, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await CopyTableAsync(reader, module, entityType, columns, cancellationToken);
+        }
+        catch (PostgresException exception) when (exception.SqlState.StartsWith("22", StringComparison.Ordinal)
+            || exception.SqlState is PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.NotNullViolation)
+        {
+            throw new InvalidDataException("Dữ liệu trong file sai kiểu.", exception);
+        }
+    }
+
+    private async Task<long> CopyTableAsync(
         StreamReader reader, BackupModule module, IEntityType entityType, IReadOnlyList<string> columns, CancellationToken cancellationToken)
     {
         var staged = StagedName(module, entityType);

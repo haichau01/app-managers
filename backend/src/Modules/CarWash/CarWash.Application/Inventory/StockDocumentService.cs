@@ -52,7 +52,7 @@ public sealed class StockDocumentService(
                 var productIds = input.Lines.Select(line => line.ProductId).Distinct().ToList();
                 await carWashLocks.LockProductsAsync(productIds, transactionToken);
                 var productsById = await LoadProductsAsync(productIds, transactionToken);
-                if (productsById.Values.Any(product => product.DeletedAt is not null))
+                if (productsById.Values.Any(product => product.TrashEntryId is not null))
                 {
                     throw ProductErrors.NotFound();
                 }

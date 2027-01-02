@@ -47,6 +47,7 @@ export const rentalPaths = {
   propertySettings: (propertyId: number) => `${propertyRoot(propertyId)}/settings`,
   funds: (propertyId: number) => `${propertyRoot(propertyId)}/settings/funds`,
   formerTenants: (propertyId: number) => `${propertyRoot(propertyId)}/settings/former-tenants`,
+  propertyTrash: (propertyId: number) => `${propertyRoot(propertyId)}/settings/trash`,
   propertyLogs: (propertyId: number) => `${propertyRoot(propertyId)}/settings/audit-logs`,
 } as const
 

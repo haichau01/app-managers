@@ -24,6 +24,8 @@ Số điện thoại, CCCD, người ở cùng không bắt buộc, thêm sau �
 
 Tạo nhầm phòng hoặc nhầm khách thì dùng **Xoá hợp đồng**. App tự huỷ phiếu nhận cọc. Đã có hoá đơn thì phải huỷ hoá đơn trước.
 
+Phòng, khách, tài khoản ngân hàng, phí dịch vụ **chưa dùng lần nào** thì bạn xoá được; lấy lại trong 30 ngày ở **Cài đặt nhà trọ này → Thùng rác**. Đã dùng thì nhờ cấp cao nhất.
+
 ## Mỗi tháng
 
 1. Ở **Hoá đơn**, bấm **Chốt chỉ số và tạo hoá đơn**. Nhập số điện, nước mới của từng phòng. Đồng hồ vừa thay thì chọn **Thay đồng hồ** và nhập số cuối của đồng hồ cũ, số đầu của đồng hồ mới.

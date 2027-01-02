@@ -12,6 +12,8 @@ public static class UserAudit
     public const string UpdateUserAction = "UPDATE_USER";
     public const string LockUserAction = "LOCK_USER";
     public const string UnlockUserAction = "UNLOCK_USER";
+    public const string DeleteUserAction = "DELETE_USER";
+    public const string RestoreUserAction = "RESTORE_USER";
     public const string ChangePasswordAction = "CHANGE_PASSWORD";
     public const string ResetPasswordAction = "RESET_PASSWORD";
     public const string LoginAction = "LOGIN";

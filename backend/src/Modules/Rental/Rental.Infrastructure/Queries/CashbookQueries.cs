@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
@@ -15,6 +16,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
     {
         var rows = await dbContext.Set<Fund>()
             .AsNoTracking()
+            .NotInTrash()
             .Where(fund => fund.PropertyId == propertyId)
             .OrderBy(fund => fund.Kind == FundKind.Cash ? 0 : 1)
             .ThenByDescending(fund => fund.IsActive)

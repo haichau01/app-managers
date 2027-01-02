@@ -39,7 +39,8 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         builder.HasIndex(movement => new { movement.ProductId, movement.Id });
 
         builder.HasOne<Product>().WithMany().HasForeignKey(movement => movement.ProductId);
-        builder.HasOne<Order>().WithMany().HasForeignKey(movement => movement.OrderId);
-        builder.HasOne<StockDocument>().WithMany().HasForeignKey(movement => movement.StockDocumentId);
+        // Không khai khoá ngoại: hoá đơn, phiếu kho xoá hẳn sau 30 ngày (F54) mà biến động vẫn giữ, để tồn luôn bằng tổng biến động
+        builder.HasIndex(movement => movement.OrderId);
+        builder.HasIndex(movement => movement.StockDocumentId);
     }
 }

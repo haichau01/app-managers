@@ -47,6 +47,7 @@ export const rentalQueryKeys = {
   allLogs: (propertyId: string) => [...rentalQueryKey, 'all-logs', propertyId],
   properties: [...rentalQueryKey, 'properties'],
   trash: [...rentalQueryKey, 'trash'],
+  propertyTrash: (propertyId: number) => [...rentalQueryKey, 'property-trash', propertyId],
   managers: [...rentalQueryKey, 'managers'],
   assignableOwners: [...rentalQueryKey, 'assignable-owners'],
 } as const

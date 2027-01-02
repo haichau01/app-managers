@@ -316,9 +316,16 @@ public sealed partial class BackupImportTests
     /// <summary>F54, PF26: hoá đơn máy chủ bị lùi cũng có; nạp thì bên đó cũng vào Thùng rác cùng phiếu.</summary>
     private async Task TrashOldInvoicesAsync(ApiTestClient superAdmin)
     {
-        var orderId = await ScalarAsync(source, "SELECT min(id) FROM orders WHERE status = 'COMPLETED' AND deleted_at IS NULL AND debt_amount = 0");
+        var orderId = await ScalarAsync(source, "SELECT min(id) FROM orders WHERE status = 'COMPLETED' AND trash_entry_id IS NULL AND debt_amount = 0");
         var invoiceCode = (await superAdmin.GetJsonAsync($"{OrdersPath}/{orderId}")).GetProperty("invoiceCode").GetString();
-        (await superAdmin.SendAsync(HttpMethod.Delete, $"{OrdersPath}/{orderId}?confirmedCode={invoiceCode}")).EnsureSuccessStatusCode();
+        (await TrashTestClient.DeleteAsync(superAdmin, TrashTestClient.CarWashTrash, "INVOICE", orderId)).EnsureSuccessStatusCode();
+
+        // Hoá đơn khác đã xoá hẳn: máy chủ bị lùi còn đủ các dòng của nó, nạp thì phải xoá theo, không coi là thiếu
+        var purged = await SellAsync(superAdmin, await ReadSetupAsync(source));
+        (await TrashTestClient.DeleteAsync(
+            superAdmin, TrashTestClient.CarWashTrash, "INVOICE", await ScalarAsync(source, $"SELECT id FROM orders WHERE invoice_code = '{purged}'"))).EnsureSuccessStatusCode();
+        (await TrashTestClient.PurgeAsync(superAdmin, TrashTestClient.CarWashTrash, purged)).EnsureSuccessStatusCode();
+        (await TrashTestClient.PurgeAsync(superAdmin, TrashTestClient.CarWashTrash, invoiceCode!)).EnsureSuccessStatusCode();
     }
 
     /// <summary>Danh mục có từ lâu, để việc xoá nó không nằm sát giờ tạo file.</summary>
@@ -347,7 +354,8 @@ public sealed partial class BackupImportTests
     private async Task DeleteOldCategoryAsync(ApiTestClient superAdmin)
     {
         var categoryId = await ScalarAsync(source, "SELECT id FROM categories WHERE name = 'Sẽ xoá'");
-        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/car-wash/categories/{categoryId}")).EnsureSuccessStatusCode();
+        (await TrashTestClient.DeleteAsync(superAdmin, TrashTestClient.CarWashTrash, "CATEGORY", categoryId)).EnsureSuccessStatusCode();
+        (await TrashTestClient.PurgeAsync(superAdmin, TrashTestClient.CarWashTrash, "Sẽ xoá")).EnsureSuccessStatusCode();
     }
 
     private static async Task SetDefaultAccountAsync(ApiTestClient superAdmin, long fundId) =>

@@ -53,7 +53,7 @@ describe('menu', () => {
     ])
   })
 
-  it('chủ tiệm: nút Thêm trên menu ngang mở Danh mục, Hàng hoá, Tồn kho', () => {
+  it('chủ tiệm: nút Thêm trên menu ngang mở Danh mục, Hàng hoá, Tồn kho, Thùng rác', () => {
     openApp('OWNER')
     const menu = screen.getByRole('navigation', { name: 'Menu ngang' })
     const toggle = within(menu).getByRole('button', { name: 'Thêm' })
@@ -70,6 +70,7 @@ describe('menu', () => {
       'Danh mục',
       'Hàng hoá',
       'Tồn kho',
+      'Thùng rác',
       'Tạo đơn hàng',
     ])
   })
@@ -111,6 +112,7 @@ describe('menu', () => {
       'Khách hàng',
       'Tồn kho',
       'Báo cáo',
+      'Thùng rác',
       'Cài đặt',
       'Đổi mật khẩu',
     ])

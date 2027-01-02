@@ -6,6 +6,7 @@ using CarWash.Api.Inventory;
 using CarWash.Api.Receivables;
 using CarWash.Api.Reports;
 using CarWash.Api.Sales;
+using CarWash.Api.Trash;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 
@@ -33,6 +34,7 @@ public static class CarWashEndpoints
         carWash.MapReportEndpoints();
         carWash.MapOverviewEndpoints();
         carWash.MapExportEndpoints();
+        carWash.MapTrashEndpoints();
         return endpoints;
     }
 }

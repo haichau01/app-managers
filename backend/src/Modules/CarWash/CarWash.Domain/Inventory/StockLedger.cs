@@ -46,6 +46,10 @@ public static class StockLedger
     public static StockMovement CancelSale(Product product, decimal quantity, decimal unitCostPrice, long orderId, DateTimeOffset now) =>
         Apply(product, StockMovementKind.SaleCancelled, quantity, unitCostPrice, AverageAfterAdding(product, quantity, unitCostPrice), orderId, null, now);
 
+    /// <summary>Bỏ hoặc ghi lại chênh lệch của phiếu kiểm kho, tồn ban đầu khi xoá, khôi phục phiếu (F54); giá vốn giữ nguyên như quy tắc 6.</summary>
+    public static StockMovement Correct(Product product, StockMovementKind kind, decimal change, long stockDocumentId, DateTimeOffset now) =>
+        Apply(product, kind, change, product.CostPrice, product.CostPrice, null, stockDocumentId, now);
+
     // Quy tắc 1: tồn cũ bằng 0 hoặc âm thì giá vốn mới bằng giá nhập
     private static decimal AverageAfterAdding(Product product, decimal quantity, decimal unitCostPrice) =>
         product.StockQuantity <= 0

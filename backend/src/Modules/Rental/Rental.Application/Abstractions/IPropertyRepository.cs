@@ -14,9 +14,6 @@ public interface IPropertyRepository
 
     Task<IReadOnlyList<long>> ListIdsInTrashSinceAsync(DateTimeOffset latestDeletedAt, CancellationToken cancellationToken);
 
-    /// <summary>Phòng đã xoá mềm của đúng khu này.</summary>
-    Task<Room?> FindDeletedRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken);
-
     /// <summary>Phòng của đúng khu này; phòng của khu khác, phòng đã xoá thì như không có.</summary>
     Task<Room?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken);
 
@@ -25,9 +22,6 @@ public interface IPropertyRepository
 
     /// <summary>Kể cả hợp đồng đã kết thúc, đã xoá.</summary>
     Task<bool> RoomHasLeasesAsync(long roomId, CancellationToken cancellationToken);
-
-    /// <summary>Phòng không còn hợp đồng hiệu lực, nợ, cọc đang giữ.</summary>
-    Task<bool> IsRoomSettledAsync(long roomId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Xoá khu và mọi dòng thuộc khu, trừ nhật ký (PF25). Phiếu chuyển quỹ ở khu kia giữ nguyên số tiền, chỉ bỏ nối với phiếu bị xoá.
@@ -38,8 +32,6 @@ public interface IPropertyRepository
     void Add(Property property);
 
     void Add(Room room);
-
-    void Remove(Room room);
 
     void Add(ServiceFee serviceFee);
 

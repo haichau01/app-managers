@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
 using CarWash.Application.Sales;
@@ -15,6 +16,7 @@ internal sealed class SalesCatalogQueries(AppDbContext dbContext) : ISalesCatalo
     {
         var categories = await dbContext.Set<Category>()
             .AsNoTracking()
+            .NotInTrash()
             .Where(category => category.BusinessLine == businessLine)
             .ToListAsync(cancellationToken);
         var hiddenIds = categories.Where(category => category.IsHidden).Select(category => category.Id).ToHashSet();
@@ -29,6 +31,7 @@ internal sealed class SalesCatalogQueries(AppDbContext dbContext) : ISalesCatalo
 
         var products = await dbContext.Set<Product>()
             .AsNoTracking()
+            .NotInTrash()
             .Where(product => product.Status == ProductStatus.OnSale && visibleIds.Contains(product.CategoryId))
             .OrderBy(product => product.Id)
             .ToListAsync(cancellationToken);
@@ -56,12 +59,14 @@ internal sealed class SalesCatalogQueries(AppDbContext dbContext) : ISalesCatalo
     {
         var methods = await dbContext.Set<PaymentMethod>()
             .AsNoTracking()
+            .NotInTrash()
             .Where(method => method.IsActive)
             .OrderBy(method => method.SortOrder)
             .ThenBy(method => method.Id)
             .ToListAsync(cancellationToken);
         var accounts = await dbContext.Set<Fund>()
             .AsNoTracking()
+            .NotInTrash()
             .Where(fund => fund.BusinessLine == businessLine && fund.Kind == FundKind.BankAccount && fund.IsActive)
             .OrderBy(fund => fund.Id)
             .Select(fund => new ReceivingAccount(fund.Id, fund.Name, fund.IsDefault))

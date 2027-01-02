@@ -1,11 +1,13 @@
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Inventory;
 using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
+using CarWash.Domain.Trash;
 using CarWash.Infrastructure.Configurations.Common;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Cashbook;
 
@@ -42,6 +44,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
 
     public void Configure(EntityTypeBuilder<FundEntry> builder)
     {
+        builder.IsHiddenInTrash<FundEntry, CarWashTrashEntry>();
         builder.ToTable("fund_entries", table =>
         {
             table.HasCheckConstraint("ck_fund_entries_amount", "amount > 0");
@@ -51,8 +54,6 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
             table.HasCheckConstraint("ck_fund_entries_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 
-        // F54, như OrderConfiguration. SQL viết tay ở CashbookQueries phải tự lọc
-        builder.HasQueryFilter(entry => entry.DeletedAt == null);
         builder.Property(entry => entry.Code).HasMaxLength(20);
         builder.Property(entry => entry.Description).HasMaxLength(200);
         builder.Property(entry => entry.IdempotencyKey).HasMaxLength(36);

@@ -232,29 +232,6 @@ public sealed class DraftOrderEndpointsTests : IClassFixture<MigratedDatabaseFix
         }
     }
 
-    // Thêm dòng đơn cùng lúc xoá hàng hoá: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500
-    [Fact]
-    public async Task AddingAProductToADraftWhileDeletingItNeverFailsWithAServerError()
-    {
-        using var first = await _sales.SignInOwnerAsync();
-        using var second = await _sales.SignInOwnerAsync();
-        var categoryId = await CreateCategoryAsync(first);
-
-        for (var round = 0; round < ConcurrentRounds; round++)
-        {
-            var productId = await CreateProductAsync(first, categoryId, "Chạy đua", 10_000);
-
-            var responses = await Task.WhenAll(
-                first.SendAsync(HttpMethod.Post, DraftsPath, Draft(Guid.NewGuid().ToString(), [Line(productId, "1", 10_000)])),
-                second.SendAsync(HttpMethod.Delete, $"/api/car-wash/products/{productId}"));
-
-            var statuses = responses.Select(response => response.StatusCode).ToArray();
-            Assert.True(
-                statuses is [HttpStatusCode.OK, HttpStatusCode.Conflict] or [HttpStatusCode.NotFound, HttpStatusCode.NoContent],
-                $"Kết quả lạ: lưu tạm {statuses[0]}, xoá {statuses[1]}");
-        }
-    }
-
     public async ValueTask DisposeAsync()
     {
         await _app.DisposeAsync();

@@ -1,9 +1,11 @@
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Receivables;
+using CarWash.Domain.Trash;
 using CarWash.Infrastructure.Configurations.Common;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Receivables;
 
@@ -11,6 +13,7 @@ internal sealed class DebtReceiptConfiguration : IEntityTypeConfiguration<DebtRe
 {
     public void Configure(EntityTypeBuilder<DebtReceipt> builder)
     {
+        builder.IsHiddenInTrash<DebtReceipt, CarWashTrashEntry>();
         // "Số tiền bằng tổng các phân bổ" cần đọc bảng khác: kiểm tra ở use case thu nợ
         builder.ToTable("debt_receipts", table =>
         {
@@ -22,8 +25,6 @@ internal sealed class DebtReceiptConfiguration : IEntityTypeConfiguration<DebtRe
             table.HasCheckConstraint("ck_debt_receipts_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 
-        // F54, như OrderConfiguration
-        builder.HasQueryFilter(receipt => receipt.DeletedAt == null);
         builder.Property(receipt => receipt.Code).HasMaxLength(20);
         builder.Property(receipt => receipt.CancelReason).HasMaxLength(200);
         builder.Property(receipt => receipt.IdempotencyKey).HasMaxLength(36);

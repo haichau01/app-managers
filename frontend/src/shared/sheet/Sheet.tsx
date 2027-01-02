@@ -34,7 +34,9 @@ export function Sheet({ title, onClose, children }: SheetProps) {
     appRoot?.setAttribute('inert', '')
     panelRef.current?.focus()
     return () => {
-      appRoot?.removeAttribute('inert')
+      if (document.querySelector('.sheet') === null) {
+        appRoot?.removeAttribute('inert')
+      }
       if (previouslyFocused instanceof HTMLElement) {
         previouslyFocused.focus()
       }
@@ -46,6 +48,8 @@ export function Sheet({ title, onClose, children }: SheetProps) {
       className="sheet-backdrop"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
+          // Bảng mở từ một bảng khác: chỉ đóng bảng trên cùng
+          event.stopPropagation()
           closeUnlessSaving()
         }
       }}

@@ -156,6 +156,28 @@ public sealed class StockDocument
         ];
     }
 
+    /// <summary>
+    /// Phiếu vào Thùng rác (F54): tồn như chưa có phiếu. Hàng đã tắt theo dõi, hoặc phiếu của lần theo dõi trước, thì không đổi kho (6.6 quy tắc 7).
+    /// </summary>
+    /// <param name="recorded">Mọi biến động đã ghi của phiếu.</param>
+    public IReadOnlyList<StockMovement> Reverse(IReadOnlyDictionary<long, Product> products, IReadOnlyList<StockMovement> recorded, DateTimeOffset now) =>
+        Kind == StockDocumentKind.Purchase
+            ? [.. TrackedLines(products).Select(line => StockLedger.CancelPurchase(products[line.ProductId], line.Quantity, line.UnitPrice, Id, now))]
+            : [.. FirstChanges(products, recorded).Select(change => StockLedger.Correct(products[change.ProductId], change.Kind, -change.Quantity, Id, now))];
+
+    /// <summary>Khôi phục phiếu: ghi lại đúng phần <see cref="Reverse"/> đã bỏ.</summary>
+    public IReadOnlyList<StockMovement> ApplyAgain(IReadOnlyDictionary<long, Product> products, IReadOnlyList<StockMovement> recorded, DateTimeOffset now) =>
+        Kind == StockDocumentKind.Purchase
+            ? [.. TrackedLines(products).Select(line => StockLedger.Purchase(products[line.ProductId], line.Quantity, line.UnitPrice, Id, now))]
+            : [.. FirstChanges(products, recorded).Select(change => StockLedger.Correct(products[change.ProductId], change.Kind, change.Quantity, Id, now))];
+
+    private IEnumerable<StockDocumentLine> TrackedLines(IReadOnlyDictionary<long, Product> products) =>
+        _lines.Where(line => products[line.ProductId].TracksStockSince(CreatedAt));
+
+    // Kiểm kho, tồn ban đầu ghi chênh lệch lúc lưu phiếu; các biến động sau đó của phiếu là lần xoá, khôi phục trước
+    private IEnumerable<StockMovement> FirstChanges(IReadOnlyDictionary<long, Product> products, IReadOnlyList<StockMovement> recorded) =>
+        recorded.GroupBy(movement => movement.ProductId).Select(group => group.First()).Where(change => products[change.ProductId].TracksStockSince(CreatedAt));
+
     private static StockDocument Create(string code, StockDocumentKind kind, string? note, string idempotencyKey, long createdById, DateTimeOffset now) => new()
     {
         Code = code,

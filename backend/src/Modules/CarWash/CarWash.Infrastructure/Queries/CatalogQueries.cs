@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using CarWash.Application.Catalog;
 using CarWash.Domain.Catalog;
 using CarWash.Domain.Common;
@@ -13,6 +14,7 @@ internal sealed class CatalogQueries(AppDbContext dbContext) : ICatalogQueries
     public async Task<IReadOnlyList<CategorySummary>> ListCategorySummariesAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
         await dbContext.Set<Category>()
             .AsNoTracking()
+            .NotInTrash()
             .Where(category => category.BusinessLine == businessLine)
             .OrderBy(category => category.SortOrder)
             .ThenBy(category => category.Id)
@@ -22,16 +24,8 @@ internal sealed class CatalogQueries(AppDbContext dbContext) : ICatalogQueries
                 category.Name,
                 category.SortOrder,
                 category.IsHidden,
-                dbContext.Set<Product>().Count(product => product.CategoryId == category.Id && product.Status == ProductStatus.OnSale)))
+                dbContext.Set<Product>().Count(product => product.CategoryId == category.Id && product.TrashEntryId == null && product.Status == ProductStatus.OnSale)))
             .ToListAsync(cancellationToken);
-
-    public Task<int> CountCategoryProductsAsync(long categoryId, CancellationToken cancellationToken) =>
-        dbContext.Set<Product>().CountAsync(product => product.CategoryId == categoryId, cancellationToken);
-
-    public Task<bool> CategoryHasSalesAsync(long categoryId, CancellationToken cancellationToken) =>
-        dbContext.Set<OrderLine>().AnyAsync(
-            line => line.CategoryId == categoryId || line.ParentCategoryId == categoryId,
-            cancellationToken);
 
     // Tra chỉ mục dòng đơn theo từng hàng hoá, không đọc cả bảng dòng đơn vốn lớn dần theo số hoá đơn
     public async Task<IReadOnlySet<long>> ListProductIdsWithSalesAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>

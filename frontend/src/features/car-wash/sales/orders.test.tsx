@@ -1,12 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  fakeApi,
-  jsonResponse,
-  noContentResponse,
-  problemResponse,
-  sentBody,
-} from '../../../test/fakeApi'
+import { fakeApi, jsonResponse, noContentResponse, sentBody } from '../../../test/fakeApi'
 import { renderApp, signedInUserId } from '../../../test/renderApp'
 import { vietnamDateOf } from '../../../shared/format/dateTime'
 import { presetPeriod } from '../../../shared/period/period'
@@ -345,85 +339,6 @@ describe('chi tiết và huỷ hoá đơn', () => {
       await within(sheet).findByText('Tiền mặt đang còn 50.000đ. Sau khi hoàn quỹ sẽ âm.'),
     ).toBeInTheDocument()
     expect(within(sheet).getByRole('button', { name: 'Xác nhận huỷ' })).toBeEnabled()
-  })
-
-  it('quản trị xoá hoá đơn: gõ lại mã, vào Thùng rác rồi về danh sách (F54)', async () => {
-    const remove = vi.fn(noContentResponse)
-    fakeApi({
-      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
-      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
-      'DELETE /api/car-wash/orders/7?confirmedCode=HD000007': remove,
-    })
-    const router = renderApp('ADMINISTRATOR', '/orders/7')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hoá đơn' }))
-    fireEvent.change(screen.getByLabelText('Gõ mã HD000007 để xác nhận'), {
-      target: { value: 'HD000007' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá hoá đơn' }))
-
-    expect(await screen.findByText('Đã chuyển HD000007 vào Thùng rác.')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/orders')
-    expect(remove).toHaveBeenCalledTimes(1)
-  })
-
-  it('phiếu thu nợ trả chung: báo đúng mã phiếu phải huỷ (F54)', async () => {
-    fakeApi({
-      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
-      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
-      'DELETE /api/car-wash/orders/7?confirmedCode=': () =>
-        jsonResponse(409, { code: 'INVOICE_SHARES_RECEIPT', receiptCode: 'TN000003' }),
-    })
-    renderApp('ADMINISTRATOR', '/orders/7')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hoá đơn' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá hoá đơn' }))
-
-    expect(await screen.findByText(/^TN000003: Có phiếu thu nợ trả chung/)).toBeInTheDocument()
-  })
-
-  it('chủ tiệm không thấy nút xoá hoá đơn (bảng 2.2)', async () => {
-    fakeApi({
-      'GET /api/car-wash/orders/7': () => jsonResponse(200, paidInvoice),
-      'GET /api/car-wash/orders/7/fund-entries': () => jsonResponse(200, []),
-    })
-    renderApp('OWNER', '/orders/7')
-
-    expect(await screen.findByRole('button', { name: 'Huỷ đơn' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Xoá hoá đơn' })).not.toBeInTheDocument()
-  })
-
-  it('Thùng rác hoá đơn: khôi phục, hết hạn thì báo (M28)', async () => {
-    const deleted = {
-      id: 7,
-      invoiceCode: 'HD000007',
-      licensePlate: '51A-000.00',
-      customerName: null,
-      amountDue: 1_500_000,
-      completedAt: '2027-01-01T03:00:00Z',
-      deletedAt: '2027-01-02T03:00:00Z',
-      deletedByName: 'Quản Trị',
-      restorableUntil: '2027-02-01T03:00:00Z',
-    }
-    let invoices = [deleted, { ...deleted, id: 8, invoiceCode: 'HD000008' }]
-    fakeApi({
-      'GET /api/car-wash/orders/trash': () => jsonResponse(200, invoices),
-      'POST /api/car-wash/orders/7/restore': () => {
-        invoices = invoices.slice(1)
-        return noContentResponse()
-      },
-      'POST /api/car-wash/orders/8/restore': () => problemResponse(409, 'INVOICE_TRASH_EXPIRED'),
-    })
-    renderApp('ADMINISTRATOR', '/orders/trash')
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục HD000008' }))
-    expect(await screen.findByText(/đã xoá quá 30 ngày/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục HD000007' }))
-
-    expect(await screen.findByText('Đã khôi phục HD000007.')).toBeInTheDocument()
-    await waitFor(() => {
-      expect(screen.queryByRole('article', { name: 'HD000007' })).not.toBeInTheDocument()
-    })
   })
 
   it('Huỷ và tạo lại mở đơn lưu tạm mới ở giỏ hàng', async () => {

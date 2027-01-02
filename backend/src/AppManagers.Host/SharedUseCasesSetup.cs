@@ -1,3 +1,4 @@
+using AppManagers.Host.Auth;
 using AppManagers.Shared.Abstractions;
 using AppManagers.Shared.Auth.Application;
 using AppManagers.Shared.Backup;
@@ -18,6 +19,8 @@ public static class SharedUseCasesSetup
         services.AddScoped<SessionService>();
         services.AddScoped<PasswordService>();
         services.AddScoped<UserAdministrationService>();
+        services.AddScoped<UserTrashService>();
+        services.AddHostedService<UserTrashCleanupWorker>();
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<ShopInitializer>();
         services.AddScoped<SuperAdminCreator>();

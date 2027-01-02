@@ -118,7 +118,7 @@ Test backend tự tạo cơ sở dữ liệu tạm rồi xoá, không đụng b�
 - **Đổi cấu trúc dữ liệu:** tạo migration bằng `./scripts/add-migration.ps1 TenMigration`, không sửa migration đã chạy trên dữ liệu thật.
 - **Thêm gói NuGet:** build lại và commit cả các file `packages.lock.json`, nếu không sẽ không build được image.
 - **Tiền:** dùng số nguyên (đồng), làm tròn bằng `MoneyRounding`. Dùng `double`, `float` hay `Math.Round` sẽ bị báo lỗi lúc build.
-- **Hoá đơn và phiếu:** không xoá, chỉ huỷ.
+- **Hoá đơn và phiếu:** huỷ, hoặc xoá qua Thùng rác. Không tự viết lệnh xoá dòng.
 
 Xem dữ liệu thử: `docker compose exec db psql -U app_managers -d app_managers_dev`. Trong đó, `\dt` liệt kê bảng, `\dt rental.*` là bảng phòng trọ, `\q` để thoát.
 

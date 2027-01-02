@@ -16,9 +16,6 @@ public sealed class Order
     public const int MaxCancelReasonLength = 200;
     public const int MinInvoiceCancelReasonLength = 3;
 
-    /// <summary>Thời gian khôi phục được hoá đơn đã xoá (F54); quá hạn thì dữ liệu vẫn nằm ở máy chủ.</summary>
-    public static readonly TimeSpan TrashRetention = TimeSpan.FromDays(30);
-
     private const int FirstVersion = 1;
 
     private static readonly HashSet<(OrderStatus From, OrderStatus To)> AllowedTransitions =
@@ -83,10 +80,8 @@ public sealed class Order
 
     public string? CancelReason { get; private set; }
 
-    /// <summary>Lúc vào Thùng rác (F54); trống là chưa xoá. Trạng thái giữ nguyên để khôi phục đúng như cũ.</summary>
-    public DateTimeOffset? DeletedAt { get; private set; }
-
-    public long? DeletedById { get; private set; }
+    /// <summary>Lần xoá đang giữ đơn này trong Thùng rác (F54); trống là chưa xoá. Trạng thái giữ nguyên để khôi phục đúng như cũ.</summary>
+    public long? TrashEntryId { get; private set; }
 
     public string ClientOrderId { get; private set; } = null!;
 
@@ -271,31 +266,6 @@ public sealed class Order
         var order = CreateDraft(orderCode, clientOrderId, content, createdById, now);
         order.RecreatedFromOrderId = cancelledInvoice.Id;
         return order;
-    }
-
-    /// <summary>Hoá đơn vào Thùng rác (F54): không còn tính ở đâu. Phiếu quỹ và kho do use case làm cùng lúc.</summary>
-    public void MoveToTrash(long deletedById, DateTimeOffset now)
-    {
-        if (InvoiceCode is null)
-        {
-            throw SalesErrors.OnlyInvoicesCanBeDeleted();
-        }
-
-        DeletedById = deletedById;
-        DeletedAt = now;
-        UpdatedAt = now;
-    }
-
-    public void RestoreFromTrash(DateTimeOffset now)
-    {
-        if (DeletedAt + TrashRetention <= now)
-        {
-            throw SalesErrors.TrashExpired();
-        }
-
-        DeletedById = null;
-        DeletedAt = null;
-        UpdatedAt = now;
     }
 
     /// <summary>Kiểm tra một cặp trạng thái có hợp lệ theo mục 4.1, để test duyệt mọi cặp.</summary>

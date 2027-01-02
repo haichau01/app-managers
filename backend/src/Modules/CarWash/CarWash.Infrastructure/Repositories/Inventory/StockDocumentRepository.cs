@@ -13,6 +13,7 @@ internal sealed class StockDocumentRepository(AppDbContext dbContext) : IStockDo
 
     public Task<StockDocument?> FindByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken) =>
         dbContext.Set<StockDocument>()
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .Include(document => document.Lines.OrderBy(line => line.Id))
             .SingleOrDefaultAsync(document => document.IdempotencyKey == idempotencyKey, cancellationToken);
@@ -30,10 +31,9 @@ internal sealed class StockDocumentRepository(AppDbContext dbContext) : IStockDo
                 where productIds.Contains(movement.ProductId)
                     && product.StockTrackedSince != null
                     && movement.CreatedAt >= product.StockTrackedSince
-                    && (movement.Kind == StockMovementKind.Opening
-                        || (movement.Kind == StockMovementKind.Purchase
-                            && dbContext.Set<StockDocument>().Any(document =>
-                                document.Id == movement.StockDocumentId && document.Status == DocumentStatus.Active)))
+                    && (movement.Kind == StockMovementKind.Opening || movement.Kind == StockMovementKind.Purchase)
+                    && dbContext.Set<StockDocument>().Any(document =>
+                        document.Id == movement.StockDocumentId && document.Status == DocumentStatus.Active)
                 select movement.ProductId)
             .Distinct()
             .ToListAsync(cancellationToken);

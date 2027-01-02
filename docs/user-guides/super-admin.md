@@ -22,36 +22,33 @@ Không ai trong app đặt lại được mật khẩu cho bạn. Cất mật kh
 
 Bạn cũng chuyển được tiền giữa hai nhà trọ, xem **Báo cáo tất cả nhà trọ**, và xoá ảnh CCCD của khách cũ. Nên xoá ảnh khi không còn cần.
 
-## Xoá phòng, hàng hoá, nhà trọ
+## Xoá và lấy lại
 
-**Phòng, hàng hoá:** chưa có dữ liệu thì xoá hoàn toàn. Đã có thì app chỉ ẩn đi; hoá đơn, sổ quỹ, báo cáo cũ giữ nguyên.
+Mọi thứ nhập được đều có nút **Xoá** ở trang của nó. Xoá xong nằm trong **Thùng rác 30 ngày**, sau đó **mất hẳn**.
 
-**Nhà trọ:** biến khỏi app cùng mọi số liệu, kể cả báo cáo các tháng cũ. App không chặn khi còn người thuê, nợ, cọc hay tiền trong quỹ. Nhà trọ khác không bị ảnh hưởng.
+Trước khi xoá, app hiện bảng ảnh hưởng: quỹ, doanh thu, nợ, kho thay đổi bao nhiêu. Dòng chữ đỏ là chỗ cần xem kỹ. Mục đã dùng thì phải gõ lại tên hoặc mã.
 
-| Xoá | Ở đâu | Cần làm trước |
-|---|---|---|
-| Hàng hoá | Đầu trang của hàng hoá | Tồn kho về 0, nếu có theo dõi kho |
-| Phòng | Đầu trang của phòng | Trả phòng, thu hết nợ, trả hết cọc |
-| Nhà trọ | Đầu trang **Cài đặt nhà trọ** | Gõ lại mã nhà trọ để xác nhận |
+| Xoá | Điều gì xảy ra |
+|---|---|
+| Hoá đơn, phiếu | Số liệu trở về như chưa từng ghi |
+| Khách hàng | Mất luôn mọi hoá đơn, phiếu thu nợ của khách |
+| Phòng | Mất luôn hợp đồng, hoá đơn, phiếu của phòng, kể cả khi đang có người thuê |
+| Khách thuê | Mất luôn hợp đồng khách đứng tên, hoá đơn, phiếu, ảnh CCCD |
+| Nhà trọ | Mất mọi số liệu của nhà trọ. Người quản lý ghi "Chưa giao nhà trọ", bấm **Giao nhà trọ** để giao nơi khác |
+| Hàng hoá, danh mục, tài khoản ngân hàng, hình thức thanh toán, loại chi, phí dịch vụ | Chỉ mất chính nó. Hoá đơn, phiếu cũ giữ nguyên |
+| Người dùng | Bị đăng xuất ngay. Đơn cũ vẫn ghi tên người đó |
 
-Người quản lý của nhà trọ đã xoá không vào được nhà trọ nào, ghi "Chưa giao nhà trọ" trong danh sách; bấm **Giao nhà trọ** để giao nhà trọ khác.
-
-### Lấy lại khi xoá nhầm
-
-Mở **Tất cả nhà trọ → Thùng rác**, bấm **Khôi phục**.
-
-## Xoá và khôi phục hoá đơn
-
-Mở hoá đơn (rửa xe hoặc nhà trọ), bấm **Xoá hoá đơn**, gõ lại mã. App trừ doanh thu, phiếu quỹ và nợ của hoá đơn ở đúng ngày cũ; rửa xe thì hàng trở lại kho.
-
-- Chỉ dùng cho hoá đơn nhập thử hoặc ghi nhầm. Trả lại tiền thật cho khách thì dùng **Huỷ**.
+- Trả lại tiền thật cho khách thì dùng **Huỷ**, không dùng Xoá.
 - Báo cáo đã in hoặc xuất trước đó sẽ khác số trong app.
-- Khôi phục trong 30 ngày: rửa xe ở **Đơn hàng → Đã huỷ → Thùng rác**, nhà trọ ở **Tất cả nhà trọ → Thùng rác**.
-- App báo phiếu thu trả chung nhiều hoá đơn thì huỷ phiếu đó trước, rồi xoá.
+- Chưa xoá được thì app ghi rõ cần làm gì trước, ví dụ kiểm kho về 0.
+- Chủ tiệm, quản lý nhà trọ chỉ xoá được mục chưa dùng lần nào.
 
-- **Nhà trọ:** lấy lại được trong **30 ngày**, đủ số liệu như trước lúc xoá. Sau đó app tự xoá hẳn, không lấy lại được nữa. Muốn xoá hẳn ngay thì bấm **Xoá hẳn** và gõ lại mã.
-- **Phòng đã từng cho thuê:** lấy lại lúc nào cũng được. Số phòng đang có phòng khác dùng thì đổi số phòng kia trước.
-- **Hàng hoá, và phòng chưa từng cho thuê:** không lấy lại được.
+**Lấy lại:** bấm **Khôi phục** ở Thùng rác.
+
+- Rửa xe, tài khoản của tiệm: **Thêm → Thùng rác**.
+- Nhà trọ: **Tất cả nhà trọ → Thùng rác**, hoặc **Cài đặt nhà trọ này → Thùng rác**.
+
+Muốn mất hẳn ngay thì bấm **Xoá hẳn**. Không lấy lại được nữa.
 
 ## Nhật ký
 

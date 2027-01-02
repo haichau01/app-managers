@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router'
-import { FundsIcon, LockIcon, LogsIcon, SettingsIcon } from '../rentalIcons'
+import { FundsIcon, LockIcon, LogsIcon, SettingsIcon, TrashIcon } from '../rentalIcons'
 import { PageHeader } from '../../../shared/PageHeader'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
 import { rentalPaths } from '../rentalPaths'
@@ -38,12 +38,13 @@ export function PropertySettingsLayout() {
           wideLabel: ' và tài khoản',
           icon: <FundsIcon />,
         },
+        { path: rentalPaths.propertyTrash(id), label: 'Thùng rác', icon: <TrashIcon /> },
         ...(access?.isSuperAdmin === true
           ? [
               {
                 path: rentalPaths.formerTenants(id),
                 label: 'Khách cũ',
-                wideLabel: ', ảnh CCCD',
+                wideLabel: '',
                 icon: <LockIcon />,
               },
               // Nhật ký chỉ cấp cao nhất xem (bảng 17.2, sửa ở 1.46)

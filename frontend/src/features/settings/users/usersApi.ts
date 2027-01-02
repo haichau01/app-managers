@@ -30,7 +30,19 @@ export interface UserChanges {
   readonly role: UserRole
 }
 
+/** Tài khoản đã xoá, còn khôi phục được (F54, PF26). */
+export interface DeletedUser {
+  readonly id: number
+  readonly username: string
+  readonly fullName: string
+  readonly role: UserRole
+  readonly deletedAt: string
+  readonly deletedByName: string
+  readonly restorableUntil: string
+}
+
 export const usersQueryKey = ['users'] as const
+export const usersTrashQueryKey = [...usersQueryKey, 'trash'] as const
 
 /** API quản lý người dùng (F37, M20). Chỉ chủ tiệm. */
 export const usersApi = {
@@ -53,6 +65,20 @@ export const usersApi = {
 
   async unlock(userId: number): Promise<void> {
     await httpClient.post<undefined>(`/api/users/${String(userId)}/unlock`, {})
+  },
+
+  async remove(userId: number, confirmedName: string): Promise<void> {
+    await httpClient.delete<undefined>(
+      `/api/users/${String(userId)}?confirmedName=${encodeURIComponent(confirmedName)}`,
+    )
+  },
+
+  listTrash(signal?: AbortSignal): Promise<readonly DeletedUser[]> {
+    return httpClient.get<readonly DeletedUser[]>('/api/users/trash', signal)
+  },
+
+  async restore(userId: number): Promise<void> {
+    await httpClient.post<undefined>(`/api/users/${String(userId)}/restore`, {})
   },
 
   async resetPassword(userId: number, newPassword: string): Promise<void> {

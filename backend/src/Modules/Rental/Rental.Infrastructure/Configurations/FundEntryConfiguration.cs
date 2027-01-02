@@ -1,8 +1,10 @@
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure.Configurations;
 
@@ -26,6 +28,7 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
 
     public void Configure(EntityTypeBuilder<FundEntry> builder)
     {
+        builder.IsHiddenInTrash<FundEntry, RentalTrashEntry>();
         builder.ToTable("fund_entries", RentalSchema.Name, table =>
         {
             table.HasCheckConstraint("ck_rental_fund_entries_amount", "amount > 0");
@@ -36,8 +39,6 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
             table.HasCheckConstraint("ck_rental_fund_entries_cancellation", CancellationMatchesStatus);
         });
 
-        // PF26, như BillConfiguration
-        builder.HasQueryFilter(entry => entry.DeletedAt == null);
         builder.Property(entry => entry.Code).HasMaxLength(MaxCodeLength);
         builder.Property(entry => entry.Description).HasMaxLength(FundEntry.MaxDescriptionLength);
         builder.Property(entry => entry.IdempotencyKey).HasMaxLength(IdempotencyKeyLength);

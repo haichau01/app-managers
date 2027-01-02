@@ -1,28 +1,24 @@
+import { DeleteRentalItem } from '../DeleteRentalItem'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
-import { errorMessageOf } from '../../../shared/api/errorMessages'
-import { DeleteWithConfirm } from '../../../shared/DeleteWithConfirm'
+import { Link, useParams } from 'react-router'
 import { formatDate } from '../../../shared/format/dateTime'
 import { formatDecimal, formatMoney } from '../../../shared/format/money'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { useIsDesktop } from '../../../shared/useIsDesktop'
-import {
-  useNoticeFromPreviousPage,
-  type NoticeState,
-} from '../../../shared/useNoticeFromPreviousPage'
+import { useNoticeFromPreviousPage } from '../../../shared/useNoticeFromPreviousPage'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { BillDebtTag } from '../billing/BillDebtTag'
 import { formatPeriod } from '../billing/billingPeriod'
 import { CollectRentSheet } from '../billing/CollectRentSheet'
 import { formatWaterReading } from '../billing/readingText'
-import { rentalApi, type Lease, type LeaseBill, type RoomDetail } from '../rentalApi'
+import { type Lease, type LeaseBill, type RoomDetail } from '../rentalApi'
 import { ElectricityIcon, WaterIcon } from '../rentalIcons'
 import { roomName, roomStatusLabels } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { StatusTag } from '../StatusTag'
-import { useRefreshRental, useRentalAccess, useRoom } from '../useRental'
+import { useRentalAccess, useRoom } from '../useRental'
 import { DepositSheet } from './DepositSheet'
 import { formatDayMonth } from './leaseDates'
 import './leasing.css'
@@ -191,11 +187,9 @@ function ReceiveDepositAction({
 /** Nhân đôi, xoá phòng: cuối hàng nút; xoá luôn hỏi lại (8.3). */
 function RoomManagement({ room }: { room: RoomDetail }) {
   const { property } = usePropertyScope()
-  const navigate = useNavigate()
-  const refresh = useRefreshRental()
   const { data: access } = useRentalAccess()
-  // PF24: đã từng cho thuê thì chỉ cấp cao nhất và quản trị xoá mềm được, và phải trả phòng trước
-  const canDelete = !room.hasLeases || (access?.isSuperAdmin === true && room.currentLease === null)
+  // PF24: đã từng cho thuê thì chỉ cấp cao nhất và quản trị xoá được, kể cả khi còn người thuê (mục 4.12)
+  const canDelete = !room.hasLeases || access?.isSuperAdmin === true
 
   return (
     <>
@@ -203,30 +197,12 @@ function RoomManagement({ room }: { room: RoomDetail }) {
         Nhân đôi phòng
       </Link>
       {canDelete && (
-        <DeleteWithConfirm
-          buttonLabel="Xoá phòng"
-          question={
-            <>
-              Xoá <strong>{roomName(room.code)}</strong>?{' '}
-              {room.hasLeases
-                ? 'Hoá đơn và báo cáo cũ vẫn giữ nguyên. Khôi phục được ở Tất cả nhà trọ → Thùng rác.'
-                : 'Không lấy lại được.'}
-            </>
-          }
-          remove={() =>
-            room.hasLeases
-              ? rentalApi.softDeleteRoom(property.id, room.id)
-              : rentalApi.deleteRoom(property.id, room.id)
-          }
-          errorMessageOf={errorMessageOf}
-          onAsk={() => undefined}
-          onDeleted={async () => {
-            // Chuyển trang trước: làm mới trước thì trang này hỏi lại phòng vừa xoá
-            await navigate(rentalPaths.rooms(property.id), {
-              state: { notice: `Đã xoá ${roomName(room.code)}.` } satisfies NoticeState,
-            })
-            await refresh()
-          }}
+        <DeleteRentalItem
+          kind="ROOM"
+          entityId={room.id}
+          label="Xoá phòng"
+          name={roomName(room.code)}
+          nextPath={rentalPaths.rooms(property.id)}
         />
       )}
     </>

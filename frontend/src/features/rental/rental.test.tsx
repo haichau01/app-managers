@@ -1,3 +1,4 @@
+import { deletionImpact, trashItem } from '../../shared/trash/trashTestData'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { vietnamDateOf } from '../../shared/format/dateTime'
@@ -366,7 +367,10 @@ describe('khu đang bảo trì (PF21)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xoá ảnh CCCD' }))
 
     expect(await screen.findByText('Đã xoá ảnh CCCD của Đỗ Thị Mai.')).toBeInTheDocument()
-    expect(await screen.findByText('Không có khách cũ nào còn ảnh CCCD.')).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Xoá ảnh CCCD' })).not.toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'Xoá khách Đỗ Thị Mai' })).toBeInTheDocument()
   })
 
   it('bật bảo trì phải xác nhận, gửi kèm lý do', async () => {
@@ -496,21 +500,24 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
       'GET /api/rental/properties/1': () => jsonResponse(200, settingsOfA),
       'GET /api/rental/properties/1/service-fees': () => jsonResponse(200, []),
       'GET /api/rental/admin/properties': () => jsonResponse(200, [summaryOfA]),
+      'GET /api/rental/admin/properties/1/deletion-impact': () =>
+        jsonResponse(200, deletionImpact({ name: 'KA', isOccupied: true })),
       'DELETE /api/rental/admin/properties/1?confirmedCode=KA': remove,
     })
     renderApp('SUPER_ADMIN', '/rental/properties/1/settings')
 
     fireEvent.click(await screen.findByRole('button', { name: 'Xoá nhà trọ' }))
-    expect(screen.getByText(/Khôi phục được trong 30 ngày/)).toBeInTheDocument()
-    expect(screen.getByText(/Đang có 1 phòng có người thuê/)).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Gõ mã KA để xác nhận'), { target: { value: 'KA' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá nhà trọ' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Xoá nhà trọ Khu A' })
+    expect(await within(sheet).findByText(/Khôi phục được trong 30 ngày/)).toBeInTheDocument()
+    expect(within(sheet).getByText(/Đang có người thuê/)).toBeInTheDocument()
+    type('Gõ KA để xác nhận', 'KA')
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Xoá nhà trọ' }))
 
     expect(await screen.findByText('Đã chuyển Khu A vào Thùng rác.')).toBeInTheDocument()
     expect(remove).toHaveBeenCalledTimes(1)
   })
 
-  it('Thùng rác: khôi phục nhà trọ, xoá hẳn phải gõ mã, phòng trùng số thì báo cách làm (PF24, PF25)', async () => {
+  it('Thùng rác: khôi phục và xoá hẳn nhà trọ, khôi phục mục của nhà trọ khác (PF25, PF26)', async () => {
     let properties = [
       {
         id: 1,
@@ -522,62 +529,38 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
       },
     ]
     const deletePermanently = vi.fn(noContentResponse)
+    const room = trashItem({ kind: 'ROOM', name: '102', propertyId: 2, propertyName: 'Khu B' })
     fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
-      'GET /api/rental/admin/trash': () =>
-        jsonResponse(200, {
-          properties,
-          rooms: [
-            {
-              id: 12,
-              code: '102',
-              propertyId: 2,
-              propertyName: 'Khu B',
-              deletedAt: '2027-01-02T08:00:00Z',
-            },
-          ],
-          bills: [
-            {
-              id: 71,
-              code: 'KB-HD00012',
-              roomCode: '101',
-              period: '2026-12',
-              totalAmount: 2_500_000,
-              propertyId: 2,
-              propertyName: 'Khu B',
-              deletedAt: '2027-01-02T08:00:00Z',
-              deletedByName: 'Chủ Nhà',
-              restorableUntil: '2027-02-01T08:00:00Z',
-            },
-          ],
-        }),
-      'POST /api/rental/properties/2/bills/71/restore': () =>
-        problemResponse(409, 'BILL_PERIOD_TAKEN'),
+      'GET /api/users/trash': () => jsonResponse(200, []),
+      'GET /api/rental/admin/trash': () => jsonResponse(200, { properties, items: [room] }),
+      'GET /api/rental/properties/2/trash/3/restore-impact': () =>
+        jsonResponse(200, deletionImpact({ name: '102' })),
+      'POST /api/rental/properties/2/trash/3/restore': () =>
+        problemResponse(409, 'ROOM_CODE_TAKEN'),
       'DELETE /api/rental/admin/trash/1?confirmedCode=KA': deletePermanently,
       'POST /api/rental/admin/trash/1/restore': () => {
         properties = []
         return noContentResponse()
       },
-      'POST /api/rental/properties/2/rooms/12/restore': () =>
-        problemResponse(409, 'ROOM_CODE_TAKEN'),
     })
     renderApp('SUPER_ADMIN', '/rental/admin/trash')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục Phòng 102, Khu B' }))
-    expect(await screen.findByText(/Số phòng 102 đang dùng cho phòng khác/)).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục Phòng 102' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Khôi phục Phòng 102' })
+    fireEvent.click(await within(sheet).findByRole('button', { name: 'Khôi phục' }))
+    expect(await within(sheet).findByText('Đã có phòng dùng mã này')).toBeInTheDocument()
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Để sau' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục KB-HD00012' }))
-    expect(await screen.findByText(/hoá đơn khác của tháng này/)).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }))
-    type('Gõ mã KA để xác nhận', 'KA')
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }))
+    const property = screen.getByRole('article', { name: 'Khu A' })
+    fireEvent.click(within(property).getByRole('button', { name: 'Xoá hẳn' }))
+    type('Gõ KA để xác nhận', 'KA')
+    fireEvent.click(within(property).getByRole('button', { name: 'Xoá hẳn' }))
     expect(await screen.findByText('Đã xoá hẳn Khu A.')).toBeInTheDocument()
     expect(deletePermanently).toHaveBeenCalledTimes(1)
 
     fireEvent.click(screen.getByRole('button', { name: 'Khôi phục Khu A' }))
     expect(await screen.findByText('Đã khôi phục Khu A.')).toBeInTheDocument()
-    expect(screen.queryByRole('article', { name: 'Khu A' })).not.toBeInTheDocument()
   })
 
   it('quản lý có nhà trọ đã bị xoá: còn trong danh sách, chỉ có việc giao nhà trọ (PF25)', async () => {

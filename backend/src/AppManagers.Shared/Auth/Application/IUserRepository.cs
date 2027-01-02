@@ -31,5 +31,11 @@ public interface IUserRepository
     /// <summary>Danh sách M20, theo thứ tự tạo.</summary>
     Task<IReadOnlyList<UserSummary>> ListAsync(CancellationToken cancellationToken);
 
+    /// <summary>Tài khoản xoá sau <paramref name="deletedAfter"/>, mới xoá trước (F54).</summary>
+    Task<IReadOnlyList<DeletedUser>> ListDeletedAsync(DateTimeOffset deletedAfter, CancellationToken cancellationToken);
+
+    /// <summary>Xoá tên đăng nhập, mật khẩu, việc giao khu của tài khoản xoá từ lúc này về trước; giữ họ tên cho đơn, phiếu cũ.</summary>
+    Task PurgeDeletedAsync(DateTimeOffset deletedUntil, CancellationToken cancellationToken);
+
     void Add(User user);
 }

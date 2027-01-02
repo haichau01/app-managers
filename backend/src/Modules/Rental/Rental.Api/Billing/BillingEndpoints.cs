@@ -20,8 +20,6 @@ internal static class BillingEndpoints
         property.MapGet("/bills/{billId:long}", GetBillAsync);
         property.MapPut("/bills/{billId:long}/adjustments", SetAdjustmentsAsync);
         property.MapPost("/bills/{billId:long}/cancel", CancelBillAsync);
-        property.MapDelete("/bills/{billId:long}", MoveBillToTrashAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
-        property.MapPost("/bills/{billId:long}/restore", RestoreBillAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
         property.MapPost("/leases/{leaseId:long}/rent-receipts", CollectRentAsync);
 
         return endpoints;
@@ -58,21 +56,6 @@ internal static class BillingEndpoints
         long propertyId, long billId, CancelBillBody body, BillService service, CancellationToken cancellationToken)
     {
         await service.CancelAsync(propertyId, billId, body.Reason, cancellationToken);
-        return Results.NoContent();
-    }
-
-    /// <param name="confirmedCode">Mã hoá đơn người dùng gõ lại để chắc là xoá đúng hoá đơn (PF26).</param>
-    private static async Task<IResult> MoveBillToTrashAsync(
-        long propertyId, long billId, string? confirmedCode, BillTrashService service, CancellationToken cancellationToken)
-    {
-        await service.MoveToTrashAsync(propertyId, billId, confirmedCode, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> RestoreBillAsync(
-        long propertyId, long billId, BillTrashService service, CancellationToken cancellationToken)
-    {
-        await service.RestoreAsync(propertyId, billId, cancellationToken);
         return Results.NoContent();
     }
 

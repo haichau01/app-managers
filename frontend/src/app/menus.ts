@@ -76,6 +76,7 @@ const ownerTopMoreItems = [
   item(appPages.categories),
   item(appPages.products),
   item(appPages.inventory),
+  item(appPages.trash),
 ]
 
 export const topMoreMenus: Readonly<Record<CarWashRole, readonly MenuItem[]>> = {
@@ -92,6 +93,7 @@ export const moreMenuItems: readonly MenuItem[] = [
   item(appPages.customers),
   item(appPages.inventory),
   item(appPages.reports),
+  item(appPages.trash),
   item(appPages.settings),
   item(appPages.changePassword),
 ]

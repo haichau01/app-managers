@@ -99,18 +99,6 @@ public sealed class CategoryTree(IReadOnlyList<Category> categories)
         return true;
     }
 
-    /// <summary>Danh mục còn con thì không xoá (M10). Hàng hoá và hàng đã bán do use case kiểm tra.</summary>
-    public Category GetDeletable(long categoryId)
-    {
-        var category = Get(categoryId);
-        if (HasChildren(category.Id))
-        {
-            throw CategoryErrors.HasChildren();
-        }
-
-        return category;
-    }
-
     /// <summary>Đổi chỗ với danh mục đứng ngay trên trong nhóm cùng cha (T32). Đã đứng đầu thì không đổi.</summary>
     /// <returns>Thứ tự cũ và mới của danh mục được chuyển, để ghi nhật ký; trống nếu không đổi.</returns>
     public SortOrderChange? MoveUp(long categoryId, DateTimeOffset now) => SwapWithNeighbour(categoryId, offset: -1, now);

@@ -51,14 +51,6 @@ internal sealed class DebtReceiptRepository(AppDbContext dbContext) : IDebtRecei
             .Include(receipt => receipt.Allocations)
             .SingleOrDefaultAsync(receipt => receipt.Id == debtReceiptId, cancellationToken);
 
-    public async Task<IReadOnlyList<DebtReceipt>> ListOfInvoiceAsync(long orderId, CancellationToken cancellationToken) =>
-        await dbContext.Set<DebtReceipt>()
-            .IgnoreQueryFilters()
-            .Include(receipt => receipt.Allocations)
-            .Where(receipt => receipt.Status == DocumentStatus.Active && receipt.Allocations.Any(allocation => allocation.OrderId == orderId))
-            .OrderBy(receipt => receipt.Id)
-            .ToListAsync(cancellationToken);
-
     public async Task<IReadOnlyList<long>> ListCancelledOrderIdsAsync(IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken)
     {
         var ids = orderIds.ToList();

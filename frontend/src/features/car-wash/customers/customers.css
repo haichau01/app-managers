@@ -157,8 +157,10 @@
 }
 
 /* Nút nguy hiểm đứng tách xa các nút khác (8.3) */
-.customer-deactivate {
-  margin-left: auto;
+@media (min-width: 600px) {
+  .customer-deactivate {
+    margin-left: auto;
+  }
 }
 
 .customer-debt {

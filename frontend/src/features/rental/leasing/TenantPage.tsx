@@ -1,3 +1,4 @@
+import { DeleteRentalItem } from '../DeleteRentalItem'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -84,6 +85,13 @@ function TenantEditForm({ room, tenant }: RoomTenant) {
       {lease !== null && isCoOccupant && (
         <RemoveOccupant room={room} tenant={tenant} lease={lease} />
       )}
+      <DeleteRentalItem
+        kind="TENANT"
+        entityId={tenant.id}
+        label="Xoá khách thuê"
+        name={tenant.fullName}
+        nextPath={roomPath}
+      />
     </TenantForm>
   )
 }

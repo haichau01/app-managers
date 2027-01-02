@@ -56,8 +56,4 @@ export const categoriesApi = {
   async moveDown(categoryId: number): Promise<void> {
     await httpClient.post<undefined>(categoryPath(categoryId, '/move-down'), {})
   },
-
-  async remove(categoryId: number): Promise<void> {
-    await httpClient.delete<undefined>(categoryPath(categoryId))
-  },
 }

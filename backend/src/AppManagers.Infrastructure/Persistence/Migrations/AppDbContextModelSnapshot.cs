@@ -84,6 +84,14 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DeletedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deleted_by_id");
+
                     b.Property<int>("FailedLoginCount")
                         .HasColumnType("integer")
                         .HasColumnName("failed_login_count");
@@ -133,9 +141,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_users");
 
+                    b.HasIndex("DeletedById")
+                        .HasDatabaseName("ix_users_deleted_by_id");
+
                     b.HasIndex("Username")
                         .IsUnique()
-                        .HasDatabaseName("ux_users_username");
+                        .HasDatabaseName("ux_users_username")
+                        .HasFilter("deleted_at IS NULL");
 
                     b.HasIndex(new[] { "Role" }, "ux_users_super_admin")
                         .IsUnique()
@@ -143,6 +155,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.ToTable("users", null, t =>
                         {
+                            t.HasCheckConstraint("ck_users_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
+
                             t.HasCheckConstraint("ck_users_failed_login_count", "failed_login_count >= 0");
 
                             t.HasCheckConstraint("ck_users_first_name_not_blank", "btrim(first_name) <> ''");
@@ -384,6 +398,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("name");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -391,8 +409,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_expense_types");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_expense_types_trash_entry_id");
+
                     b.HasIndex(new[] { "Name" }, "ux_expense_types_name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("trash_entry_id IS NULL");
 
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex(new[] { "Name" }, "ux_expense_types_name"), new[] { "case_insensitive" });
 
@@ -456,12 +478,19 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("start_date");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
                     b.HasKey("Id")
                         .HasName("pk_funds");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_funds_trash_entry_id");
 
                     b.HasIndex(new[] { "BusinessLine" }, "ux_funds_business_line_cash")
                         .IsUnique()
@@ -472,7 +501,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasFilter("is_default");
 
                     b.HasIndex(new[] { "Name", "BusinessLine" }, "ux_funds_name_business_line")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("trash_entry_id IS NULL");
 
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex(new[] { "Name", "BusinessLine" }, "ux_funds_name_business_line"), new[] { "case_insensitive" });
 
@@ -534,10 +564,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("debt_receipt_id");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -591,6 +617,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("stock_document_id");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -621,6 +651,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("StockDocumentId")
                         .IsUnique()
                         .HasDatabaseName("ux_fund_entries_stock_document_id");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_fund_entries_trash_entry_id");
 
                     b.HasIndex("FundId", "OccurredAt")
                         .HasDatabaseName("ix_fund_entries_fund_id_occurred_at");
@@ -702,6 +735,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -712,8 +749,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("DefaultFundId")
                         .HasDatabaseName("ix_payment_methods_default_fund_id");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_payment_methods_trash_entry_id");
+
                     b.HasIndex(new[] { "Name" }, "ux_payment_methods_name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("trash_entry_id IS NULL");
 
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex(new[] { "Name" }, "ux_payment_methods_name"), new[] { "case_insensitive" });
 
@@ -762,6 +803,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -772,9 +817,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("ParentId")
                         .HasDatabaseName("ix_categories_parent_id");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_categories_trash_entry_id");
+
                     b.HasIndex("Name", "BusinessLine", "ParentId")
                         .IsUnique()
-                        .HasDatabaseName("ux_categories_name_business_line_parent_id");
+                        .HasDatabaseName("ux_categories_name_business_line_parent_id")
+                        .HasFilter("trash_entry_id IS NULL");
 
                     NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("Name", "BusinessLine", "ParentId"), false);
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Name", "BusinessLine", "ParentId"), new[] { "case_insensitive" });
@@ -818,10 +867,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
-
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
 
                     b.Property<long?>("DiscountAmount")
                         .HasColumnType("bigint")
@@ -875,6 +920,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("stock_tracked_since");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<string>("UnaccentedName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -899,6 +948,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("ux_products_code");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_products_trash_entry_id");
 
                     b.ToTable("products", null, t =>
                         {
@@ -994,6 +1046,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("total_amount");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1017,6 +1073,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("IdempotencyKey")
                         .IsUnique()
                         .HasDatabaseName("ux_stock_documents_idempotency_key");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_stock_documents_trash_entry_id");
 
                     b.ToTable("stock_documents", null, t =>
                         {
@@ -1208,6 +1267,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(11)")
                         .HasColumnName("phone");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<string>("UnaccentedName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1220,6 +1283,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_customers");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_customers_trash_entry_id");
 
                     b.ToTable("customers", null, t =>
                         {
@@ -1328,10 +1394,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("customer_id");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
                     b.Property<long>("FundId")
                         .HasColumnType("bigint")
                         .HasColumnName("fund_id");
@@ -1355,6 +1417,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
                         .HasColumnName("status");
+
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1385,6 +1451,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PaymentMethodId")
                         .HasDatabaseName("ix_debt_receipts_payment_method_id");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_debt_receipts_trash_entry_id");
 
                     b.ToTable("debt_receipts", null, t =>
                         {
@@ -1485,14 +1554,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("debt_amount");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
-                    b.Property<long?>("DeletedById")
-                        .HasColumnType("bigint")
-                        .HasColumnName("deleted_by_id");
-
                     b.Property<long?>("DeviceId")
                         .HasColumnType("bigint")
                         .HasColumnName("device_id");
@@ -1567,6 +1628,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("total_list_amount");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1601,9 +1666,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("CustomerId")
                         .HasDatabaseName("ix_orders_customer_id");
 
-                    b.HasIndex("DeletedById")
-                        .HasDatabaseName("ix_orders_deleted_by_id");
-
                     b.HasIndex("DeviceId")
                         .HasDatabaseName("ix_orders_device_id");
 
@@ -1622,6 +1684,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("RecreatedFromOrderId")
                         .IsUnique()
                         .HasDatabaseName("ux_orders_recreated_from_order_id");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_orders_trash_entry_id");
 
                     b.HasIndex(new[] { "CreatedAt", "Id" }, "ix_orders_drafts_created_at")
                         .HasFilter("status = 'DRAFT'");
@@ -1643,8 +1708,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_orders_debt_has_customer", "debt_amount = 0 OR customer_id IS NOT NULL");
 
                             t.HasCheckConstraint("ck_orders_debt_within_amount_due", "debt_amount <= amount_due");
-
-                            t.HasCheckConstraint("ck_orders_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL) AND (deleted_at IS NULL OR invoice_code IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_orders_draft_has_no_invoice", "status <> 'DRAFT' OR (invoice_code IS NULL AND payment_attempt_id IS NULL AND completed_at IS NULL)");
 
@@ -2002,6 +2065,102 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CarWash.Domain.Trash.CarWashPurgedRow", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("RowCreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("row_created_at");
+
+                    b.Property<long>("RowId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_id");
+
+                    b.Property<string>("TableName")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)")
+                        .HasColumnName("table_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_purged_rows");
+
+                    b.HasIndex("TableName", "RowId")
+                        .HasDatabaseName("ix_purged_rows_table_name_row_id");
+
+                    b.ToTable("purged_rows", (string)null);
+                });
+
+            modelBuilder.Entity("CarWash.Domain.Trash.CarWashTrashEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DeletedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deleted_by_id");
+
+                    b.Property<long>("EntityId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset?>("PurgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purged_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_trash_entries");
+
+                    b.HasIndex("DeletedAt")
+                        .HasDatabaseName("ix_trash_entries_deleted_at");
+
+                    b.HasIndex("DeletedById")
+                        .HasDatabaseName("ix_trash_entries_deleted_by_id");
+
+                    b.ToTable("trash_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_trash_entries_kind", "kind IN ('INVOICE', 'DRAFT_ORDER', 'CUSTOMER', 'DEBT_RECEIPT', 'FUND_ENTRY', 'STOCK_DOCUMENT', 'PRODUCT', 'CATEGORY', 'FUND', 'PAYMENT_METHOD', 'EXPENSE_TYPE')");
+                        });
+                });
+
             modelBuilder.Entity("Rental.Domain.Access.PropertyManager", b =>
                 {
                     b.Property<long>("Id")
@@ -2076,14 +2235,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by_id");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
-                    b.Property<long?>("DeletedById")
-                        .HasColumnType("bigint")
-                        .HasColumnName("deleted_by_id");
-
                     b.Property<long>("LeaseId")
                         .HasColumnType("bigint")
                         .HasColumnName("lease_id");
@@ -2110,6 +2261,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("total_amount");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2127,9 +2282,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_rental_bills_created_by_id");
 
-                    b.HasIndex("DeletedById")
-                        .HasDatabaseName("ix_rental_bills_deleted_by_id");
-
                     b.HasIndex("LeaseId")
                         .HasDatabaseName("ix_rental_bills_lease_id");
 
@@ -2143,15 +2295,16 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ux_rental_bills_replaced_bill_id");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_bills_trash_entry_id");
+
                     b.HasIndex(new[] { "LeaseId", "Period" }, "ux_rental_bills_lease_id_period_active")
                         .IsUnique()
-                        .HasFilter("status = 'ACTIVE' AND deleted_at IS NULL");
+                        .HasFilter("status = 'ACTIVE' AND trash_entry_id IS NULL");
 
                     b.ToTable("bills", "rental", t =>
                         {
                             t.HasCheckConstraint("ck_rental_bills_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
-
-                            t.HasCheckConstraint("ck_rental_bills_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
 
                             t.HasCheckConstraint("ck_rental_bills_period", "extract(day FROM period) = 1");
 
@@ -2397,6 +2550,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("start_date");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2404,9 +2561,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_rental_funds");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_funds_trash_entry_id");
+
                     b.HasIndex("Name", "PropertyId")
                         .IsUnique()
-                        .HasDatabaseName("ux_rental_funds_name_property_id");
+                        .HasDatabaseName("ux_rental_funds_name_property_id")
+                        .HasFilter("trash_entry_id IS NULL");
 
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Name", "PropertyId"), new[] { "case_insensitive" });
 
@@ -2466,10 +2627,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by_id");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -2511,6 +2668,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("status");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2534,6 +2695,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LeaseId")
                         .HasDatabaseName("ix_rental_fund_entries_lease_id");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_fund_entries_trash_entry_id");
 
                     b.HasIndex("Code", "Direction")
                         .IsUnique()
@@ -2626,6 +2790,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("status");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2647,9 +2815,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("RoomId")
                         .HasDatabaseName("ix_rental_leases_room_id");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_leases_trash_entry_id");
+
                     b.HasIndex(new[] { "RoomId" }, "ux_rental_leases_room_id_active")
                         .IsUnique()
-                        .HasFilter("status = 'ACTIVE'");
+                        .HasFilter("status = 'ACTIVE' AND trash_entry_id IS NULL");
 
                     b.ToTable("leases", "rental", t =>
                         {
@@ -2871,6 +3042,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("property_id");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2884,6 +3059,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PropertyId")
                         .HasDatabaseName("ix_rental_tenants_property_id");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_tenants_trash_entry_id");
 
                     b.ToTable("tenants", "rental");
                 });
@@ -3050,10 +3228,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
-
                     b.Property<string>("FloorOrWing")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
@@ -3077,6 +3251,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("status");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -3087,10 +3265,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("PropertyId")
                         .HasDatabaseName("ix_rental_rooms_property_id");
 
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_rooms_trash_entry_id");
+
                     b.HasIndex("Code", "PropertyId")
                         .IsUnique()
                         .HasDatabaseName("ux_rental_rooms_code_property_id")
-                        .HasFilter("deleted_at IS NULL");
+                        .HasFilter("trash_entry_id IS NULL");
 
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Code", "PropertyId"), new[] { "case_insensitive" });
 
@@ -3137,6 +3318,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("property_id");
 
+                    b.Property<long?>("TrashEntryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("trash_entry_id");
+
                     b.Property<long>("UnitPrice")
                         .HasColumnType("bigint")
                         .HasColumnName("unit_price");
@@ -3150,6 +3335,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PropertyId")
                         .HasDatabaseName("ix_rental_service_fees_property_id");
+
+                    b.HasIndex("TrashEntryId")
+                        .HasDatabaseName("ix_rental_service_fees_trash_entry_id");
 
                     b.ToTable("service_fees", "rental", t =>
                         {
@@ -3218,6 +3406,118 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasAnnotation("AppManagers:AppendOnly", true);
                 });
 
+            modelBuilder.Entity("Rental.Domain.Trash.RentalPurgedRow", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("RowCreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("row_created_at");
+
+                    b.Property<long>("RowId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("row_id");
+
+                    b.Property<string>("TableName")
+                        .IsRequired()
+                        .HasMaxLength(63)
+                        .HasColumnType("character varying(63)")
+                        .HasColumnName("table_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_purged_rows");
+
+                    b.HasIndex("TableName", "RowId")
+                        .HasDatabaseName("ix_rental_purged_rows_table_name_row_id");
+
+                    b.ToTable("purged_rows", "rental");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Trash.RentalTrashEntry", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DeletedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deleted_by_id");
+
+                    b.Property<long>("EntityId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("PropertyId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("property_id");
+
+                    b.Property<DateTimeOffset?>("PurgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purged_at");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rental_trash_entries");
+
+                    b.HasIndex("DeletedAt")
+                        .HasDatabaseName("ix_rental_trash_entries_deleted_at");
+
+                    b.HasIndex("DeletedById")
+                        .HasDatabaseName("ix_rental_trash_entries_deleted_by_id");
+
+                    b.HasIndex("PropertyId")
+                        .HasDatabaseName("ix_rental_trash_entries_property_id");
+
+                    b.ToTable("trash_entries", "rental", t =>
+                        {
+                            t.HasCheckConstraint("ck_rental_trash_entries_kind", "kind IN ('ROOM', 'TENANT', 'BILL', 'FUND_ENTRY', 'FUND', 'SERVICE_FEE')");
+                        });
+                });
+
+            modelBuilder.Entity("AppManagers.Shared.Auth.Domain.User", b =>
+                {
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_users_deleted_by_id");
+                });
+
             modelBuilder.Entity("AppManagers.Shared.Auth.Domain.UserSession", b =>
                 {
                     b.HasOne("AppManagers.Shared.Auth.Domain.Device", null)
@@ -3242,6 +3542,24 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_audit_logs_user_id");
+                });
+
+            modelBuilder.Entity("CarWash.Domain.Cashbook.ExpenseType", b =>
+                {
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_expense_types_trash_entry_id");
+                });
+
+            modelBuilder.Entity("CarWash.Domain.Cashbook.Fund", b =>
+                {
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_funds_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Cashbook.FundEntry", b =>
@@ -3301,6 +3619,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("StockDocumentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_fund_entries_stock_document_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_fund_entries_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Cashbook.PaymentMethod", b =>
@@ -3310,6 +3634,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("DefaultFundId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_payment_methods_default_fund_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payment_methods_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Catalog.Category", b =>
@@ -3319,6 +3649,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_categories_parent_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_categories_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Catalog.Product", b =>
@@ -3329,6 +3665,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_products_category_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_products_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Inventory.StockDocument", b =>
@@ -3351,6 +3693,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("FundId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_stock_documents_fund_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_stock_documents_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Inventory.StockDocumentLine", b =>
@@ -3372,24 +3720,21 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CarWash.Domain.Inventory.StockMovement", b =>
                 {
-                    b.HasOne("CarWash.Domain.Sales.Order", null)
-                        .WithMany()
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_stock_movements_order_id");
-
                     b.HasOne("CarWash.Domain.Catalog.Product", null)
                         .WithMany()
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_stock_movements_product_id");
+                });
 
-                    b.HasOne("CarWash.Domain.Inventory.StockDocument", null)
+            modelBuilder.Entity("CarWash.Domain.Receivables.Customer", b =>
+                {
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
                         .WithMany()
-                        .HasForeignKey("StockDocumentId")
+                        .HasForeignKey("TrashEntryId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_stock_movements_stock_document_id");
+                        .HasConstraintName("fk_customers_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Receivables.DebtAllocation", b =>
@@ -3444,6 +3789,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_debt_receipts_payment_method_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_debt_receipts_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Sales.Order", b =>
@@ -3473,12 +3824,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_orders_customer_id");
 
-                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
-                        .WithMany()
-                        .HasForeignKey("DeletedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_orders_deleted_by_id");
-
                     b.HasOne("AppManagers.Shared.Auth.Domain.Device", null)
                         .WithMany()
                         .HasForeignKey("DeviceId")
@@ -3490,6 +3835,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RecreatedFromOrderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_orders_recreated_from_order_id");
+
+                    b.HasOne("CarWash.Domain.Trash.CarWashTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_trash_entry_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Sales.OrderLine", b =>
@@ -3582,6 +3933,15 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_pending_orders_sender_id");
                 });
 
+            modelBuilder.Entity("CarWash.Domain.Trash.CarWashTrashEntry", b =>
+                {
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_trash_entries_deleted_by_id");
+                });
+
             modelBuilder.Entity("Rental.Domain.Access.PropertyManager", b =>
                 {
                     b.HasOne("Rental.Domain.Properties.Property", null)
@@ -3614,12 +3974,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_rental_bills_created_by_id");
 
-                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
-                        .WithMany()
-                        .HasForeignKey("DeletedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .HasConstraintName("fk_rental_bills_deleted_by_id");
-
                     b.HasOne("Rental.Domain.Leasing.Lease", null)
                         .WithMany()
                         .HasForeignKey("LeaseId")
@@ -3639,6 +3993,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("Rental.Domain.Billing.Bill", "ReplacedBillId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_rental_bills_replaced_bill_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_bills_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Billing.BillAllocation", b =>
@@ -3691,6 +4051,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_funds_property_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_funds_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Cashbook.FundEntry", b =>
@@ -3726,6 +4092,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasForeignKey("LeaseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_rental_fund_entries_lease_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_fund_entries_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Leasing.Lease", b =>
@@ -3743,6 +4115,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_leases_room_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_leases_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Leasing.LeaseOccupant", b =>
@@ -3804,6 +4182,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_tenants_property_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_tenants_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Leasing.TenantDocument", b =>
@@ -3833,6 +4217,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_rooms_property_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_rooms_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Properties.ServiceFee", b =>
@@ -3843,6 +4233,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_service_fees_property_id");
+
+                    b.HasOne("Rental.Domain.Trash.RentalTrashEntry", null)
+                        .WithMany()
+                        .HasForeignKey("TrashEntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_service_fees_trash_entry_id");
                 });
 
             modelBuilder.Entity("Rental.Domain.Records.RentalAuditLog", b =>
@@ -3853,6 +4249,22 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_audit_logs_user_id");
+                });
+
+            modelBuilder.Entity("Rental.Domain.Trash.RentalTrashEntry", b =>
+                {
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_trash_entries_deleted_by_id");
+
+                    b.HasOne("Rental.Domain.Properties.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rental_trash_entries_property_id");
                 });
 
             modelBuilder.Entity("CarWash.Domain.Inventory.StockDocument", b =>

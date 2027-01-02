@@ -1,8 +1,10 @@
-using Microsoft.EntityFrameworkCore;
+using AppManagers.Infrastructure.Trash;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 using Rental.Domain.Common;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure.Configurations;
 
@@ -10,6 +12,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
 {
     public void Configure(EntityTypeBuilder<Tenant> builder)
     {
+        builder.IsHiddenInTrash<Tenant, RentalTrashEntry>();
         builder.ToTable("tenants", RentalSchema.Name);
 
         builder.Property(tenant => tenant.FullName).HasMaxLength(Tenant.MaxNameLength);
@@ -49,6 +52,7 @@ internal sealed class LeaseConfiguration : IEntityTypeConfiguration<Lease>
 
     public void Configure(EntityTypeBuilder<Lease> builder)
     {
+        builder.IsHiddenInTrash<Lease, RentalTrashEntry>();
         builder.ToTable("leases", RentalSchema.Name, table =>
         {
             table.HasCheckConstraint(
@@ -71,7 +75,7 @@ internal sealed class LeaseConfiguration : IEntityTypeConfiguration<Lease>
 
         // Một phòng không có hai hợp đồng còn hiệu lực (PF02). Đặt tên riêng để không gộp với chỉ mục khoá ngoại room_id
         builder.HasIndex(lease => lease.RoomId);
-        builder.HasIndex(lease => lease.RoomId, OneActiveLeasePerRoom).IsUnique().HasFilter("status = 'ACTIVE'");
+        builder.HasIndex(lease => lease.RoomId, OneActiveLeasePerRoom).IsUnique().HasFilter("status = 'ACTIVE' AND trash_entry_id IS NULL");
     }
 }
 

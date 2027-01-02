@@ -2,12 +2,14 @@ using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Rental.Application.Abstractions;
+using Rental.Application.Trash;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Common;
 using Rental.Domain.Leasing;
 using Rental.Infrastructure.Configurations;
 using Rental.Infrastructure.Queries;
 using Rental.Infrastructure.Repositories;
+using Rental.Infrastructure.Trash;
 
 namespace Rental.Infrastructure;
 
@@ -33,6 +35,7 @@ public static class RentalInfrastructureSetup
         services.AddScoped<ICashbookRepository, CashbookRepository>();
         services.AddScoped<ICashbookQueries, CashbookQueries>();
         services.AddScoped<ILeasingRepository, LeasingRepository>();
+        services.AddScoped<IRentalTrashRepository, RentalTrashRepository>();
         services.AddScoped<ILeasingQueries, LeasingQueries>();
         services.AddScoped<IBillingRepository, BillingRepository>();
         services.AddScoped<IBillingQueries, BillingQueries>();

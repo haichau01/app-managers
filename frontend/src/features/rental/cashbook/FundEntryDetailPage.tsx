@@ -1,3 +1,4 @@
+import { DeleteRentalItem } from '../DeleteRentalItem'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useParams } from 'react-router'
@@ -46,7 +47,7 @@ export function FundEntryDetailPage() {
 }
 
 function FundEntryView({ entry }: { entry: FundEntryDetail }) {
-  const { canWrite } = usePropertyScope()
+  const { property, canWrite } = usePropertyScope()
   const { data: access } = useRentalAccess()
   const [isCancelling, setIsCancelling] = useState(false)
   const isCancelled = entry.status === 'CANCELLED'
@@ -87,6 +88,15 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
         >
           Huỷ phiếu
         </button>
+      )}
+      {access?.isSuperAdmin === true && !(isRentRefund && !isCancelled) && (
+        <DeleteRentalItem
+          kind="FUND_ENTRY"
+          entityId={entry.id}
+          label="Xoá phiếu"
+          name={entry.code}
+          nextPath={rentalPaths.cashbook(property.id)}
+        />
       )}
       {isCancelling && (
         <CancelFundEntrySheet

@@ -18,8 +18,8 @@ internal sealed partial class BackupImporter
     // Đăng nhập cũng đổi giờ sửa của tài khoản, nên chỉ coi là đổi khi thông tin người dùng hoặc mật khẩu khác
     private const string AccountChanged = """
         staged.updated_at > existing.updated_at
-        AND (staged.last_name, staged.first_name, staged.password_hash, staged.role, staged.status)
-            IS DISTINCT FROM (existing.last_name, existing.first_name, existing.password_hash, existing.role, existing.status)
+        AND (staged.last_name, staged.first_name, staged.password_hash, staged.role, staged.status, staged.deleted_at)
+            IS DISTINCT FROM (existing.last_name, existing.first_name, existing.password_hash, existing.role, existing.status, existing.deleted_at)
         """;
 
     // Việc đang ghi dở lúc tải file có giờ tạo trước giờ file mà không có trong file. Sát giờ file thì không coi là đã xoá
@@ -138,7 +138,10 @@ internal sealed partial class BackupImporter
         var deletedInFile = isDeletable
             ? $"{(hasUpdatedAt ? "greatest(existing.created_at, existing.updated_at)" : "existing.created_at")} <= {Literal(fileCreatedAt - UnfinishedWriteMargin)}"
             : "false";
-        if (data.DeletableOwner is { } owner && data.OwnAuditLogType is { } logType)
+        var purgedRows = EntityTypeOf(data.PurgedRowType);
+        deletedOnSystem += $" OR {IsPurged(table, "staged", DatabaseTables.QualifiedName(purgedRows))}";
+        deletedInFile += $" OR {IsPurged(table, "existing", StagedName(data.Module, purgedRows))}";
+        if (table != purgedRows && data.DeletableOwner is { } owner && data.OwnAuditLogType is { } logType)
         {
             string OnSystem(IEntityType entityType) => DatabaseTables.QualifiedName(entityType);
             string InBackup(IEntityType entityType) => StagedName(data.Module, entityType);
@@ -184,6 +187,14 @@ internal sealed partial class BackupImporter
         return JsonSerializer.Deserialize<TableComparison>(json.Single(), BackupFileFormat.Json)
             ?? throw new InvalidOperationException("PostgreSQL không trả kết quả so.");
     }
+
+    /// <param name="otherSidePurgedRows">Bảng dòng đã xoá hẳn ở bên không có dòng này.</param>
+    private static string IsPurged(IEntityType table, string row, string otherSidePurgedRows) =>
+        $"""
+        EXISTS (
+            SELECT 1 FROM {otherSidePurgedRows} AS purged
+            WHERE purged.table_name = '{BareTableName(table)}' AND purged.row_id = {row}.id AND purged.row_created_at = {row}.created_at)
+        """;
 
     /// <param name="tableName">Tên bảng ở bên đang có dòng này.</param>
     /// <param name="otherSideLogs">Nhật ký ở bên không có dòng này.</param>

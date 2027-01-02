@@ -1,6 +1,8 @@
+using AppManagers.Infrastructure.Trash;
 using CarWash.Domain.Receivables;
-using Microsoft.EntityFrameworkCore;
+using CarWash.Domain.Trash;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Receivables;
 
@@ -8,6 +10,7 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
 {
     public void Configure(EntityTypeBuilder<Customer> builder)
     {
+        builder.IsHiddenInTrash<Customer, CarWashTrashEntry>();
         // Cho phép nợ thì cần ít nhất điện thoại hoặc biển số, để tìm lại được khách (mục 9.3)
         builder.ToTable("customers", table =>
             table.HasCheckConstraint(

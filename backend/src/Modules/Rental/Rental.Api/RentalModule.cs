@@ -11,6 +11,7 @@ using Rental.Application.Leasing;
 using Rental.Application.Properties;
 using Rental.Application.Records;
 using Rental.Application.Reports;
+using Rental.Application.Trash;
 
 namespace Rental.Api;
 
@@ -45,7 +46,7 @@ public static class RentalModule
         services.AddScoped<TenantService>();
         services.AddScoped<LeaseService>();
         services.AddScoped<BillService>();
-        services.AddScoped<BillTrashService>();
+        services.AddScoped<RentalTrashService>();
         services.AddScoped<RentCollectionService>();
         services.AddScoped<MoveOutService>();
         services.AddScoped<RentalReportService>();

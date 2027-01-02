@@ -6,6 +6,7 @@ using Rental.Domain.Billing;
 using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure.Repositories;
 
@@ -26,13 +27,9 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
             .Select(property => property.Id)
             .ToListAsync(cancellationToken);
 
-    public Task<Room?> FindDeletedRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
-        dbContext.Set<Room>().SingleOrDefaultAsync(
-            room => room.Id == roomId && room.PropertyId == propertyId && room.DeletedAt != null, cancellationToken);
-
     public Task<Room?> FindRoomAsync(long propertyId, long roomId, CancellationToken cancellationToken) =>
         dbContext.Set<Room>().SingleOrDefaultAsync(
-            room => room.Id == roomId && room.PropertyId == propertyId && room.DeletedAt == null, cancellationToken);
+            room => room.Id == roomId && room.PropertyId == propertyId, cancellationToken);
 
     public Task<ServiceFee?> FindServiceFeeAsync(long propertyId, long serviceFeeId, CancellationToken cancellationToken) =>
         dbContext.Set<ServiceFee>().SingleOrDefaultAsync(fee => fee.Id == serviceFeeId && fee.PropertyId == propertyId, cancellationToken);
@@ -40,28 +37,18 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
     public Task<bool> RoomHasLeasesAsync(long roomId, CancellationToken cancellationToken) =>
         dbContext.Set<Lease>().AnyAsync(lease => lease.RoomId == roomId, cancellationToken);
 
-    public async Task<bool> IsRoomSettledAsync(long roomId, CancellationToken cancellationToken)
-    {
-        var leases = dbContext.Set<Lease>().Where(lease => lease.RoomId == roomId);
-        return !await leases.AnyAsync(lease => lease.Status == LeaseStatus.Active, cancellationToken)
-            && !await BillBalances.Of(dbContext).AnyAsync(
-                balance => balance.DebtAmount > 0 && leases.Any(lease => lease.Id == balance.LeaseId), cancellationToken)
-            && !await DepositBalances.Of(dbContext).AnyAsync(
-                balance => balance.Held > 0 && leases.Any(lease => lease.Id == balance.LeaseId), cancellationToken);
-    }
-
     public async Task DeleteWithAllDataAsync(long propertyId, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var roomIds = dbContext.Set<Room>().Where(room => room.PropertyId == propertyId).Select(room => room.Id);
-        var tenantIds = dbContext.Set<Tenant>().Where(tenant => tenant.PropertyId == propertyId).Select(tenant => tenant.Id);
+        // Cả những gì của khu đang ở Thùng rác (PF26)
+        var roomIds = dbContext.Set<Room>().IgnoreQueryFilters().Where(room => room.PropertyId == propertyId).Select(room => room.Id);
+        var tenantIds = dbContext.Set<Tenant>().IgnoreQueryFilters().Where(tenant => tenant.PropertyId == propertyId).Select(tenant => tenant.Id);
         var fundIds = dbContext.Set<Fund>().Where(fund => fund.PropertyId == propertyId).Select(fund => fund.Id);
-        var leaseIds = dbContext.Set<Lease>().Where(lease => roomIds.Contains(lease.RoomId)).Select(lease => lease.Id);
-        // Hoá đơn, phiếu trong Thùng rác cũng phải xoá (PF26)
+        var leaseIds = dbContext.Set<Lease>().IgnoreQueryFilters().Where(lease => roomIds.Contains(lease.RoomId)).Select(lease => lease.Id);
         var billIds = dbContext.Set<Bill>().IgnoreQueryFilters().Where(bill => leaseIds.Contains(bill.LeaseId)).Select(bill => bill.Id);
         var entries = dbContext.Set<FundEntry>().IgnoreQueryFilters().Where(entry => fundIds.Contains(entry.FundId));
 
         // Tiền khu kia đã nhận hoặc đã chuyển là thật, nên phiếu của khu đó phải còn
-        await dbContext.Set<FundEntry>()
+        await dbContext.Set<FundEntry>().IgnoreQueryFilters()
             .Where(other => !fundIds.Contains(other.FundId) && entries.Any(entry => entry.Id == other.CounterpartEntryId))
             .ExecuteUpdateAsync(
                 setters => setters
@@ -78,12 +65,13 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
         await dbContext.Set<MeterReading>().Where(reading => roomIds.Contains(reading.RoomId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<LeaseServiceFee>().Where(fee => leaseIds.Contains(fee.LeaseId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<LeaseOccupant>().Where(occupant => leaseIds.Contains(occupant.LeaseId)).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.Set<Lease>().Where(lease => roomIds.Contains(lease.RoomId)).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.Set<Lease>().IgnoreQueryFilters().Where(lease => roomIds.Contains(lease.RoomId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<TenantDocument>().Where(document => tenantIds.Contains(document.TenantId)).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.Set<Tenant>().Where(tenant => tenant.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.Set<ServiceFee>().Where(fee => fee.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.Set<Tenant>().IgnoreQueryFilters().Where(tenant => tenant.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.Set<ServiceFee>().IgnoreQueryFilters().Where(fee => fee.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<Fund>().Where(fund => fund.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.Set<Room>().Where(room => room.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.Set<Room>().IgnoreQueryFilters().Where(room => room.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.Set<RentalTrashEntry>().Where(entry => entry.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<PropertyManager>().Where(manager => manager.PropertyId == propertyId).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<Property>().Where(property => property.Id == propertyId).ExecuteDeleteAsync(cancellationToken);
     }
@@ -91,8 +79,6 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
     public void Add(Property property) => dbContext.Add(property);
 
     public void Add(Room room) => dbContext.Add(room);
-
-    public void Remove(Room room) => dbContext.Remove(room);
 
     public void Add(ServiceFee serviceFee) => dbContext.Add(serviceFee);
 

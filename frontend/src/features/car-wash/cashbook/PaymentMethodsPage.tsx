@@ -1,3 +1,4 @@
+import { DeleteCarWashItem } from '../trash/DeleteCarWashItem'
 import { useState } from 'react'
 import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
@@ -97,6 +98,13 @@ function PaymentMethodList({
                   method.isActive ? 'Ngừng dùng' : 'Dùng lại',
                 )}
               </button>
+              <DeleteCarWashItem
+                kind="PAYMENT_METHOD"
+                entityId={method.id}
+                label="Xoá"
+                name={method.name}
+                isInList
+              />
             </div>
             {action.error && isActingOn(method) && (
               <p className="form-error" role="alert">

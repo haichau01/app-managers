@@ -24,11 +24,6 @@ internal static class PropertyEndpoints
         property.MapPost("/rooms", CreateRoomAsync);
         property.MapGet("/rooms/{roomId:long}", GetRoomAsync);
         property.MapPut("/rooms/{roomId:long}", UpdateRoomAsync);
-        property.MapDelete("/rooms/{roomId:long}", DeleteRoomAsync);
-
-        // Phòng đã từng cho thuê: chỉ cấp cao nhất và quản trị xoá mềm (bảng 17.2)
-        property.MapPost("/rooms/{roomId:long}/soft-delete", SoftDeleteRoomAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
-        property.MapPost("/rooms/{roomId:long}/restore", RestoreRoomAsync).RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
 
         property.MapGet("/service-fees", ListServiceFeesAsync);
         property.MapPost("/service-fees", CreateServiceFeeAsync);
@@ -66,24 +61,6 @@ internal static class PropertyEndpoints
         long propertyId, long roomId, RoomInput body, RoomService service, CancellationToken cancellationToken)
     {
         await service.UpdateAsync(propertyId, roomId, body, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> DeleteRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken)
-    {
-        await service.DeleteAsync(propertyId, roomId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> SoftDeleteRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken)
-    {
-        await service.SoftDeleteAsync(propertyId, roomId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> RestoreRoomAsync(long propertyId, long roomId, RoomService service, CancellationToken cancellationToken)
-    {
-        await service.RestoreAsync(propertyId, roomId, cancellationToken);
         return Results.NoContent();
     }
 

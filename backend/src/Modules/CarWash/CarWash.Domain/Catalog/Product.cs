@@ -70,8 +70,8 @@ public sealed class Product
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    /// <summary>Lúc xoá mềm; null là chưa xoá (F06). Hàng vẫn nằm trong đơn, phiếu kho và báo cáo cũ.</summary>
-    public DateTimeOffset? DeletedAt { get; private set; }
+    /// <summary>Lần xoá đang giữ hàng này trong Thùng rác (F54); trống là chưa xoá. Hàng vẫn nằm trong đơn, phiếu kho và báo cáo cũ.</summary>
+    public long? TrashEntryId { get; private set; }
 
     /// <summary>Giảm giá mặc định đọc từ ba cột discount_* (ràng buộc ck_products_discount_matches_type giữ chúng khớp nhau).</summary>
     public ProductDiscount? Discount => DiscountType switch
@@ -87,19 +87,6 @@ public sealed class Product
     public void Discontinue(DateTimeOffset now) => ChangeStatus(ProductStatus.Discontinued, now);
 
     public void Resume(DateTimeOffset now) => ChangeStatus(ProductStatus.OnSale, now);
-
-    /// <summary>Xoá mềm hàng đã có lịch sử (F06). Ngừng bán luôn, nên mọi chỗ chỉ lấy hàng đang bán tự bỏ qua hàng này.</summary>
-    public void SoftDelete(DateTimeOffset now)
-    {
-        if (IsStockTracked && StockQuantity != 0)
-        {
-            throw ProductErrors.StillInStock();
-        }
-
-        Status = ProductStatus.Discontinued;
-        DeletedAt = now;
-        UpdatedAt = now;
-    }
 
     /// <summary>Bật theo dõi kho (F44). Mốc bật dùng để kiểm tra tồn ban đầu (mục 6.6 quy tắc 8).</summary>
     /// <remarks>Đang theo dõi thì không đổi gì, để bấm lại không dời mốc bật.</remarks>
@@ -147,9 +134,10 @@ public sealed class Product
         UpdatedAt = now;
 
         // Huỷ hoá đơn cũ, đơn ngoại tuyến gửi muộn làm tồn khác 0: hiện lại hàng (ngừng bán) để còn kiểm kho được (F06)
-        if (stockQuantity != 0)
+        if (stockQuantity != 0 && TrashEntryId is not null)
         {
-            DeletedAt = null;
+            TrashEntryId = null;
+            Status = ProductStatus.Discontinued;
         }
     }
 

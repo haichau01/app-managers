@@ -1,3 +1,6 @@
+import { useSession } from '../../auth/session'
+import { canDeleteUsedItems } from '../../auth/userRole'
+import { DeleteCarWashItem } from '../trash/DeleteCarWashItem'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -48,6 +51,7 @@ export function StockDocumentDetailPage() {
 }
 
 function StockDocumentView({ document }: { document: StockDocumentDetail }) {
+  const { user } = useSession()
   const [isCancelling, setIsCancelling] = useState(false)
   const isCancelled = document.status === 'CANCELLED'
   const isPurchase = document.kind === 'PURCHASE'
@@ -103,6 +107,16 @@ function StockDocumentView({ document }: { document: StockDocumentDetail }) {
         >
           Huỷ phiếu
         </button>
+      )}
+      {canDeleteUsedItems(user.role) && (
+        <DeleteCarWashItem
+          kind="STOCK_DOCUMENT"
+          entityId={document.id}
+          label="Xoá phiếu"
+          name={document.code}
+          className="button button-danger full-width"
+          nextPath={inventoryPath}
+        />
       )}
       {isCancelling && (
         <CancelStockDocumentSheet

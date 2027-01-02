@@ -3,10 +3,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Rental.Application.Administration;
+using Rental.Application.Trash;
 
 namespace Rental.Api.Administration;
 
-/// <summary>Mỗi giờ xoá hẳn nhà trọ đã ở Thùng rác đủ 30 ngày (PF25). Lỗi thì ghi log và thử lại giờ sau, app vẫn chạy.</summary>
+/// <summary>Mỗi giờ xoá hẳn nhà trọ và các mục của nhà trọ đã ở Thùng rác đủ 30 ngày (PF25, PF26). Lỗi thì ghi log và thử lại giờ sau, app vẫn chạy.</summary>
 internal sealed partial class TrashCleanupWorker(
     IServiceScopeFactory scopeFactory, BackupImportGate importGate, TimeProvider timeProvider, ILogger<TrashCleanupWorker> logger)
     : BackgroundService
@@ -26,6 +27,7 @@ internal sealed partial class TrashCleanupWorker(
                 {
                     await using var scope = scopeFactory.CreateAsyncScope();
                     await scope.ServiceProvider.GetRequiredService<PropertyAdministrationService>().DeleteExpiredTrashAsync(stoppingToken);
+                    await scope.ServiceProvider.GetRequiredService<RentalTrashService>().PurgeExpiredAsync(stoppingToken);
                 }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)

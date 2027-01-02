@@ -303,20 +303,6 @@ public sealed class CategoryTreeTests
         Assert.False(byId[OilId].IsHidden);
     }
 
-    [Fact]
-    public void CategoryWithChildrenIsNotDeletable()
-    {
-        var exception = Assert.Throws<BusinessRuleException>(() => SampleTree().GetDeletable(CarWashId));
-
-        Assert.Equal(CategoryErrors.HasChildrenCode, exception.Code);
-    }
-
-    [Fact]
-    public void ChildCategoryIsDeletableAsFarAsTheTreeIsConcerned()
-    {
-        Assert.Equal(MotorbikeId, SampleTree().GetDeletable(MotorbikeId).Id);
-    }
-
     private static List<Category> TreeWith(Category extra)
     {
         SampleTree(out var byId);

@@ -192,39 +192,6 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
         Assert.Equal(["CREATE_PRODUCT", "UPDATE_PRODUCT", "UPDATE_PRODUCT"], await AuditActionsAsync(created.Id));
     }
 
-    [Fact]
-    public async Task ProductNeverSoldIsDeleted()
-    {
-        using var owner = await SignInOwnerAsync();
-        var categoryId = await CreateCategoryAsync(owner);
-        var created = await CreateAsync(owner, Body(categoryId, "Tạm", 10_000));
-
-        var response = await owner.SendAsync(HttpMethod.Delete, $"{ProductsPath}/{created.Id}");
-
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync($"{ProductsPath}/{created.Id}")).StatusCode);
-        Assert.Contains("DELETE_PRODUCT", await AuditActionsAsync(created.Id));
-    }
-
-    // F06: đã có trong đơn thì chỉ ngừng bán
-    [Fact]
-    public async Task ProductInAnOrderIsNotDeleted()
-    {
-        using var owner = await SignInOwnerAsync();
-        var categoryId = await CreateCategoryAsync(owner);
-        var created = await CreateAsync(owner, Body(categoryId, "Đã bán", 10_000));
-        await InsertOrderLineAsync(created.Id, categoryId);
-
-        var response = await owner.SendAsync(HttpMethod.Delete, $"{ProductsPath}/{created.Id}");
-
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal("PRODUCT_HAS_SALES", await ApiTestClient.ReadErrorCodeAsync(response));
-        Assert.True((await owner.GetJsonAsync($"{ProductsPath}/{created.Id}")).GetProperty("hasSales").GetBoolean());
-        var listed = (await owner.GetJsonAsync(ProductsPath)).EnumerateArray()
-            .Single(item => item.GetProperty("id").GetInt64() == created.Id);
-        Assert.True(listed.GetProperty("hasSales").GetBoolean());
-    }
-
     // Bảng 2.2: hàng hoá có giá vốn, chỉ chủ tiệm; gọi thẳng API cũng bị chặn
     [Fact]
     public async Task CashierCannotListOrCreateProducts()
@@ -241,28 +208,6 @@ public sealed class ProductEndpointsTests : IClassFixture<MigratedDatabaseFixtur
 
         Assert.Equal(HttpStatusCode.Forbidden, list.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, create.StatusCode);
-    }
-
-    // Thêm hàng hoá cùng lúc xoá danh mục: một bên được, bên kia nhận câu báo rõ, không phải lỗi 500 của khoá ngoại
-    [Fact]
-    public async Task AddingAProductWhileDeletingItsCategoryNeverFailsWithAServerError()
-    {
-        using var first = await SignInOwnerAsync();
-        using var second = await SignInOwnerAsync();
-
-        for (var round = 0; round < ConcurrentRounds; round++)
-        {
-            var categoryId = await CreateCategoryAsync(first);
-
-            var responses = await Task.WhenAll(
-                first.SendAsync(HttpMethod.Post, ProductsPath, Body(categoryId, "Chạy đua", 10_000)),
-                second.SendAsync(HttpMethod.Delete, $"{CategoriesPath}/{categoryId}"));
-
-            var statuses = responses.Select(response => response.StatusCode).ToArray();
-            Assert.True(
-                statuses is [HttpStatusCode.Created, HttpStatusCode.Conflict] or [HttpStatusCode.NotFound, HttpStatusCode.NoContent],
-                $"Kết quả lạ: thêm {statuses[0]}, xoá {statuses[1]}");
-        }
     }
 
     public async ValueTask DisposeAsync()

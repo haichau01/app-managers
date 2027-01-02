@@ -21,7 +21,6 @@ internal static class CategoryEndpoints
         categories.MapPost("/{categoryId:long}/show", ShowAsync);
         categories.MapPost("/{categoryId:long}/move-up", MoveUpAsync);
         categories.MapPost("/{categoryId:long}/move-down", MoveDownAsync);
-        categories.MapDelete("/{categoryId:long}", DeleteAsync);
 
         return endpoints;
     }
@@ -70,12 +69,6 @@ internal static class CategoryEndpoints
     private static async Task<IResult> MoveDownAsync(long categoryId, CategoryAdministrationService service, CancellationToken cancellationToken)
     {
         await service.MoveDownAsync(categoryId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> DeleteAsync(long categoryId, CategoryAdministrationService service, CancellationToken cancellationToken)
-    {
-        await service.DeleteAsync(categoryId, cancellationToken);
         return Results.NoContent();
     }
 

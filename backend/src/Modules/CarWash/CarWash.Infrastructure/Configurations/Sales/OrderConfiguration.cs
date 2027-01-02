@@ -1,8 +1,10 @@
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
 using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
-using Microsoft.EntityFrameworkCore;
+using CarWash.Domain.Trash;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Sales;
 
@@ -10,6 +12,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
     public void Configure(EntityTypeBuilder<Order> builder)
     {
+        builder.IsHiddenInTrash<Order, CarWashTrashEntry>();
         builder.ToTable("orders", table =>
         {
             table.HasCheckConstraint(
@@ -34,10 +37,6 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
                 "(status = 'CANCELLED') = (cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL)"
                 + " AND (status <> 'CANCELLED' OR invoice_code IS NULL OR cancel_reason IS NOT NULL)"
                 + " AND (status = 'CANCELLED' OR cancel_reason IS NULL)");
-            // Chỉ hoá đơn vào Thùng rác, kèm người xoá (F54)
-            table.HasCheckConstraint(
-                "ck_orders_deletion",
-                "(deleted_at IS NULL) = (deleted_by_id IS NULL) AND (deleted_at IS NULL OR invoice_code IS NOT NULL)");
             table.HasCheckConstraint("ck_orders_debt_has_customer", "debt_amount = 0 OR customer_id IS NOT NULL");
             // Đơn ngoại tuyến có máy bán, lần kết nối cuối, mã tạm, giờ đồng bộ (mục 4.10)
             table.HasCheckConstraint(
@@ -61,8 +60,6 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             table.HasCheckConstraint("ck_orders_version", "version >= 0");
         });
 
-        // F54: hoá đơn trong Thùng rác không tính ở đâu. Chỗ cần thấy (chống gửi lại, khôi phục) dùng IgnoreQueryFilters
-        builder.HasQueryFilter(order => order.DeletedAt == null);
         builder.Ignore(order => order.OrderDiscount);
         builder.Property(order => order.OrderCode).HasMaxLength(20);
         builder.Property(order => order.InvoiceCode).HasMaxLength(20);
@@ -85,7 +82,6 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CollectedById);
         builder.HasOne<User>().WithMany().HasForeignKey(order => order.CancelledById);
-        builder.HasOne<User>().WithMany().HasForeignKey(order => order.DeletedById);
         builder.HasOne<Customer>().WithMany().HasForeignKey(order => order.CustomerId);
         builder.HasOne<Device>().WithMany().HasForeignKey(order => order.DeviceId);
         builder.HasOne<Order>().WithMany().HasForeignKey(order => order.RecreatedFromOrderId);

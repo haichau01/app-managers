@@ -12,6 +12,4 @@ public interface ICategoryRepository
     Task<IReadOnlyList<Category>> ListAsync(BusinessLine businessLine, CancellationToken cancellationToken);
 
     void Add(Category category);
-
-    void Remove(Category category);
 }

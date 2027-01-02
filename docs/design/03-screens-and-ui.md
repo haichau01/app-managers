@@ -290,7 +290,7 @@ Cách lấy thời gian của từng tab:
 | Mục đích, người dùng | Tra cứu và huỷ đơn; thu ngân chỉ xem hoá đơn bán hôm nay và đơn lưu tạm huỷ hôm nay |
 | Bố cục | Mã, trạng thái → khách → dòng hàng → tổng và giảm giá → khoản thanh toán → phiếu quỹ liên quan (chủ tiệm) → lịch sử → nút Huỷ |
 | Dữ liệu | Toàn bộ số liệu như ví dụ 6.2; mã DH và HD; người tạo, người thu tiền, người huỷ, lý do |
-| Nút | **Huỷ đơn** → bảng trượt: lý do, số tiền hoàn theo từng quỹ, **Xác nhận huỷ**. **Huỷ và tạo lại** (chủ tiệm, chỉ với hoá đơn) → cùng bảng trượt, xong mở đơn lưu tạm mới ở M04, theo mục 4.4. **Thu nợ** (khi còn nợ) → M22. **Phiếu quỹ** → chi tiết phiếu ở M14. **Xoá hoá đơn** (cấp cao nhất, Quản trị; cuối trang ở mọi máy) → hỏi lại, gõ lại mã (F54) |
+| Nút | **Huỷ đơn** → bảng trượt: lý do, số tiền hoàn theo từng quỹ, **Xác nhận huỷ**. **Huỷ và tạo lại** (chủ tiệm, chỉ với hoá đơn) → cùng bảng trượt, xong mở đơn lưu tạm mới ở M04, theo mục 4.4. **Thu nợ** (khi còn nợ) → M22. **Phiếu quỹ** → chi tiết phiếu ở M14. **Xoá hoá đơn** (cấp cao nhất, Quản trị; cuối trang ở mọi máy) → bảng ảnh hưởng, gõ lại mã (F54). Đơn lưu tạm: **Xoá đơn** |
 | Kiểm tra | Hoá đơn: chỉ chủ tiệm, lý do 3–200 ký tự. Đơn lưu tạm: lý do không bắt buộc |
 | Trạng thái riêng | Quỹ sẽ âm sau khi hoàn: cảnh báo, vẫn cho xác nhận. Người khác vừa huỷ: "Đơn đã được huỷ trước đó", không tạo phiếu chi lần hai. Đã huỷ: dải đỏ trên cùng, không còn nút, trừ Xoá hoá đơn |
 | Máy tính | Hai cột: hàng hoá bên trái, tiền và lịch sử bên phải |
@@ -303,8 +303,8 @@ Cách lấy thời gian của từng tab:
 | Bố cục | Tiêu đề → danh sách danh mục → nút **Thêm danh mục** cố định dưới |
 | Dữ liệu | Tên, số hàng hoá đang bán, trạng thái ẩn |
 | Nút | **Thêm danh mục** → nhập tên, chọn danh mục cha nếu là danh mục con. **Dòng** → M11 lọc danh mục đó. **⋯** → Đổi tên / Chuyển danh mục cha / Ẩn hoặc Hiện / Xoá / Lên trên / Xuống dưới. Sắp xếp bằng Lên trên, Xuống dưới trong nhóm cùng cha, không kéo thả |
-| Kiểm tra | Tên 1–50 ký tự, không trùng danh mục cùng cha (không phân biệt hoa thường). Danh mục đang có con thì không đặt làm con của danh mục khác và không xoá được. Ẩn cha thì các con không hiện ở M03; mỗi con giữ trạng thái ẩn riêng, hiện lại cha thì con trở về như trước |
-| Trạng thái riêng | Xoá khi còn hàng hoá: "Danh mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục". Đã từng bán: chỉ cho ẩn. Mở từ M03: có nút **Quay lại đơn** |
+| Kiểm tra | Tên 1–50 ký tự, không trùng danh mục cùng cha (không phân biệt hoa thường). Danh mục đang có con thì không đặt làm con của danh mục khác, phải chuyển hoặc xoá con trước khi xoá cha. Ẩn cha thì các con không hiện ở M03; mỗi con giữ trạng thái ẩn riêng, hiện lại cha thì con trở về như trước |
+| Trạng thái riêng | Xoá khi còn hàng hoá: "Danh mục còn 5 hàng hoá. Hãy chuyển hàng hoá hoặc ẩn danh mục". Đã từng bán: chỉ cấp cao nhất và Quản trị xoá được (mục 4.12). Mở từ M03: có nút **Quay lại đơn** |
 | Máy tính | Bảng; danh mục bên trái, hàng hoá M11 bên phải |
 
 ### M11: Danh sách hàng hoá và form thêm/sửa
@@ -315,7 +315,7 @@ Cách lấy thời gian của từng tab:
 | Bố cục danh sách | Tìm kiếm → tab danh mục → lọc Đang bán/Ngừng bán → danh sách → **Thêm mới hàng hoá** |
 | Bố cục form | Tên* → Danh mục* → Giá bán* → Giảm giá (VNĐ/%) → Giá sau giảm → Đơn vị → Cho phép số lượng lẻ → Nhập giá khi bán → Theo dõi tồn kho → Giá vốn → Ảnh → Trạng thái → **Lưu** cố định dưới |
 | Dữ liệu | Mã, tên, giá, giảm giá, đơn vị, trạng thái |
-| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ danh mục. **Ngừng bán/Bán lại**. **Xoá**: chủ tiệm chỉ thấy khi hàng chưa có lịch sử; cấp cao nhất và Quản trị luôn thấy (F06) |
+| Nút | **Lưu** → về danh sách, hoặc về đúng đơn nếu mở từ M03. **Lưu và thêm tiếp** → form trống, giữ danh mục. **Ngừng bán/Bán lại**. **Xoá**: chủ tiệm chỉ xoá được hàng chưa có lịch sử (mục 4.12) |
 | Kiểm tra | Theo bảng ở mục 5.2. Giá vốn từ 0; hàng theo dõi kho thì chỉ xem, tự tính. Bật theo dõi: mở M24 nhập tồn ban đầu. Chỉ tắt được khi tồn bằng 0. Công tắc Theo dõi tồn kho chỉ hiện từ giai đoạn 3 |
 | Trạng thái riêng | Trùng tên: cảnh báo vàng, vẫn lưu được. Thoát khi chưa lưu: hỏi lại. Đổi giá: ghi chú "Chỉ áp dụng khi thêm vào đơn từ bây giờ" |
 | Máy tính | Danh sách dạng bảng; form là khung bên phải |
@@ -365,7 +365,7 @@ Cách lấy thời gian của từng tab:
 | Dữ liệu | Mỗi mục: đầu kỳ, thu, chi, cuối kỳ; nhãn "Mặc định", "Ngừng dùng"; chỉ hiện 3 số cuối của số tài khoản |
 | Nút | **Một quỹ** → danh sách giao dịch riêng của quỹ đó. **Thêm/Sửa tài khoản** → form. **Đặt mặc định**. **Ngừng dùng**. **Xuất** → M19 |
 | Kiểm tra | Tên gợi nhớ bắt buộc, không trùng. Tên ngân hàng, số tài khoản không bắt buộc. Số dư ban đầu là số nguyên, cho phép âm, tối đa ±999.999.999.999đ. Ngày bắt đầu không ở tương lai và không sau giao dịch đầu tiên |
-| Trạng thái riêng | Tài khoản đã có giao dịch: chỉ ngừng dùng, không xoá. Không ngừng dùng được tài khoản mặc định khi chưa chọn tài khoản khác. Sửa số dư ban đầu: cảnh báo mọi số dư sau đó sẽ đổi; ghi nhật ký |
+| Trạng thái riêng | Tài khoản đã có giao dịch: chủ tiệm chỉ ngừng dùng; cấp cao nhất và Quản trị xoá được khi số dư bằng 0 (mục 4.12). Không ngừng dùng được tài khoản mặc định khi chưa chọn tài khoản khác. Sửa số dư ban đầu: cảnh báo mọi số dư sau đó sẽ đổi; ghi nhật ký |
 | Máy tính | Bảng các quỹ; bấm một dòng mở giao dịch bên phải |
 
 ### M14: Tạo phiếu thu/chi/chuyển quỹ
@@ -517,7 +517,7 @@ Máy tính:
 | Nút | **Thêm/Sửa** → form. **Khoá/Mở khoá** người dùng. **Đặt lại mật khẩu**. **Ngừng dùng** hình thức. **Tài khoản và quỹ** → M13. Sửa người dùng chỉ đổi họ tên và vai trò; tên đăng nhập không đổi sau khi tạo. Đặt lại mật khẩu: chủ tiệm gõ mật khẩu mới hai lần, mọi phiên của người đó kết thúc |
 | Kiểm tra | Tên tiệm bắt buộc. Tên đăng nhập 4–30 ký tự, không dấu, không trùng. Tên người dùng bắt buộc, họ và tên đệm không bắt buộc, mỗi ô tối đa 50 ký tự. Mật khẩu từ 8 ký tự. Loại chi: tên 1–50 ký tự, không trùng, không phân biệt hoa thường. Hình thức: tên không trùng; loại Tiền mặt hoặc Chuyển khoản, không đổi loại sau khi đã dùng |
 | Phạm vi người dùng | Đây là **trang quản trị rửa xe**; phòng trọ có trang quản trị riêng (PM14, mục 17.7). Chỉ thấy và sửa tài khoản chủ tiệm, thu ngân; nhật ký ở đây chỉ có phần rửa xe và chỉ cấp cao nhất xem. Chủ tiệm chỉ tạo thu ngân; cấp cao nhất tạo cả chủ tiệm. Chủ tiệm chỉ đặt lại mật khẩu cho thu ngân và không đổi được vai trò; hai việc này với chủ tiệm chỉ cấp cao nhất làm. Tiệm chưa có cấp cao nhất thì admin dùng lệnh trên máy chủ |
-| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức đã dùng thì không xoá. Loại chi không xoá, chỉ ngừng dùng. Nhật ký chỉ xem. Chủ tiệm không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình ở đây; đổi mật khẩu của mình dùng Đổi mật khẩu. Không hạ được chủ tiệm cuối cùng xuống thu ngân. Nhật ký mới nhất trước, lọc theo khoảng ngày và người |
+| Trạng thái riêng | Không khoá được chủ tiệm cuối cùng. Không ngừng dùng được hình thức cuối cùng. Hình thức, loại chi, tài khoản đã dùng: chủ tiệm chỉ ngừng dùng; xoá theo mục 4.12. Xoá người dùng chỉ cấp cao nhất và Quản trị thấy. Nhật ký chỉ xem. Chủ tiệm không tự khoá, tự đổi vai trò hay tự đặt lại mật khẩu của mình ở đây; đổi mật khẩu của mình dùng Đổi mật khẩu. Không hạ được chủ tiệm cuối cùng xuống thu ngân. Nhật ký mới nhất trước, lọc theo khoảng ngày và người |
 | Máy tính | Menu cài đặt bên trái có biểu tượng, nội dung bên phải. Danh sách người dùng: vòng tròn chữ cái đầu tên, nhãn chỉ hiện khi "Đã khoá"; Sửa, Đặt lại mật khẩu, Khoá nằm trong nút ⋯, Khoá có hỏi xác nhận; người đang khoá có sẵn nút **Mở khoá**. Điện thoại: các mục chia nhóm Tiệm · Bán hàng · Người dùng · Nhật ký (nhóm cuối chỉ cấp cao nhất thấy), mỗi mục có dòng tóm tắt |
 
 ### M21: Khách hàng và công nợ
@@ -529,7 +529,7 @@ Máy tính:
 | Dữ liệu | Tên, số điện thoại, biển số, còn nợ, ngày nợ cũ nhất |
 | Nút | **Khách** → chi tiết. **Thu nợ** → M22. **Hoá đơn** → M09 (thu ngân chỉ mở được hoá đơn hôm nay). **Sửa** → tên, số điện thoại, biển số (cả hai vai trò). **Cho phép nợ**, **Ngừng dùng**, **Xuất** (chủ tiệm) |
 | Kiểm tra | Tên 1–100 ký tự. Số điện thoại 9–11 chữ số; trùng thì cảnh báo. Muốn nợ phải có số điện thoại hoặc biển số; khách đang được phép nợ hoặc còn nợ thì không xoá trống cả hai |
-| Trạng thái riêng | Không có khách nợ: "Không có khách nào đang nợ". Khách đã có hoá đơn: không xoá, chỉ ngừng dùng khi hết nợ. Sửa khách: ghi chú "Đơn cũ giữ thông tin lúc bán" |
+| Trạng thái riêng | Không có khách nợ: "Không có khách nào đang nợ". Khách đã có hoá đơn: chủ tiệm chỉ ngừng dùng khi hết nợ; cấp cao nhất và Quản trị xoá được cùng mọi hoá đơn của khách (mục 4.12). Sửa khách: ghi chú "Đơn cũ giữ thông tin lúc bán" |
 | Máy tính | Danh sách bên trái, chi tiết bên phải |
 
 ### M22: Thu nợ
@@ -606,15 +606,15 @@ Máy tính:
 | Trạng thái riêng | Không có: "Không có khoản chi trong thời gian này" |
 | Máy tính | Bộ lọc bên trái, danh sách bên phải như M15 |
 
-### M28: Thùng rác hoá đơn
+### M28: Thùng rác
 
 | Mục | Nội dung |
 |---|---|
-| Mục đích, người dùng | Khôi phục hoá đơn xoá nhầm (F54); cấp cao nhất, Quản trị. Mở từ M08, tab Đã huỷ, nút **Thùng rác** |
-| Bố cục | Câu báo hạn 30 ngày → danh sách, mới xoá trước |
-| Dữ liệu | Mã, số tiền, biển số, khách; giờ bán, giờ xoá, người xoá, hạn khôi phục |
-| Nút | **Khôi phục** |
-| Trạng thái riêng | Trống: "Thùng rác trống". Quá hạn: báo không khôi phục được nữa |
+| Mục đích, người dùng | Khôi phục mục xoá nhầm (F54); cấp cao nhất, Quản trị, chủ tiệm. Mở từ **Thêm → Thùng rác** |
+| Bố cục | Câu báo hạn 30 ngày → hàng nút lọc theo loại → danh sách, mới xoá trước → tài khoản đã xoá (cấp cao nhất, Quản trị) |
+| Dữ liệu | Loại, tên hoặc mã; giờ xoá, người xoá, hạn khôi phục |
+| Nút | **Khôi phục** → bảng ảnh hưởng, xác nhận. **Xoá hẳn** (cấp cao nhất, Quản trị) → gõ lại tên |
+| Trạng thái riêng | Trống: "Thùng rác trống". Chủ tiệm khôi phục mục đã dùng: báo chỉ cấp cao nhất và Quản trị làm được |
 | Máy tính | Nội dung một cột |
 
 ---

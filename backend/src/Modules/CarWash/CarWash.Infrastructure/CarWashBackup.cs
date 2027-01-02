@@ -6,6 +6,7 @@ using CarWash.Domain.Catalog;
 using CarWash.Domain.Inventory;
 using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
+using CarWash.Domain.Trash;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure;
@@ -19,6 +20,7 @@ internal static class CarWashBackup
         [
             // Chỉ đơn rửa xe trỏ tới thiết bị
             typeof(Device),
+            typeof(CarWashTrashEntry), typeof(CarWashPurgedRow),
             typeof(Category), typeof(Product), typeof(Customer), typeof(Fund), typeof(PaymentMethod), typeof(ExpenseType),
             typeof(Order), typeof(OrderLine), typeof(Payment), typeof(PendingOrder),
             typeof(DebtReceipt), typeof(DebtAllocation),
@@ -30,7 +32,8 @@ internal static class CarWashBackup
         counter => !EF.Functions.Like(counter.Prefix, "%-%"),
         SharedAuditLogPart.ShownInShopSettings)
     {
-        DeletableTypes = [typeof(Category), typeof(Product), typeof(OrderLine)],
+        DeletableTypes = [typeof(OrderLine)],
+        PurgedRowType = typeof(CarWashPurgedRow),
         RecordGroups =
         [
             new BackupRecordGroup("orders", [typeof(Order), typeof(PendingOrder)]),

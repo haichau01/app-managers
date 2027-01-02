@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
 using Rental.Domain.Cashbook;
@@ -8,7 +9,7 @@ namespace Rental.Infrastructure.Repositories;
 internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepository
 {
     public Task<Fund?> FindFundAsync(long propertyId, long fundId, CancellationToken cancellationToken) =>
-        dbContext.Set<Fund>().SingleOrDefaultAsync(fund => fund.Id == fundId && fund.PropertyId == propertyId, cancellationToken);
+        dbContext.Set<Fund>().NotInTrash().SingleOrDefaultAsync(fund => fund.Id == fundId && fund.PropertyId == propertyId, cancellationToken);
 
     public Task<long?> FindPropertyIdOfFundAsync(long fundId, CancellationToken cancellationToken) =>
         dbContext.Set<Fund>().Where(fund => fund.Id == fundId).Select(fund => (long?)fund.PropertyId).SingleOrDefaultAsync(cancellationToken);

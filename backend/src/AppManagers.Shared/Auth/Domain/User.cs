@@ -21,6 +21,12 @@ public sealed partial class User
     // M01: sai 5 lần liên tiếp thì khoá 15 phút
     public const int MaxFailedLogins = 5;
 
+    /// <summary>Thay mật khẩu của tài khoản đã xoá hẳn: không mật khẩu nào băm ra chuỗi này.</summary>
+    public const string PurgedPasswordHash = "purged";
+
+    /// <summary>Thời gian khôi phục được tài khoản đã xoá (F54).</summary>
+    public static readonly TimeSpan TrashRetention = TimeSpan.FromDays(30);
+
     public const int TemporaryLockMinutes = 15;
 
     public static readonly TimeSpan TemporaryLockDuration = TimeSpan.FromMinutes(TemporaryLockMinutes);
@@ -81,7 +87,8 @@ public sealed partial class User
 
     public bool IsTemporarilyLocked(DateTimeOffset now) => CurrentFailedLogins.IsLocked(now);
 
-    public bool IsLockedByOwner => Status == UserStatus.Locked;
+    /// <summary>Bị khoá hoặc đã xoá (F54): không đăng nhập được, mọi phiên đã kết thúc.</summary>
+    public bool IsLockedByOwner => Status == UserStatus.Locked || DeletedAt is not null;
 
     /// <summary>Lần thứ <see cref="MaxFailedLogins"/> liên tiếp thì khoá tạm (M01).</summary>
     public void RecordFailedLogin(DateTimeOffset now)
@@ -134,6 +141,20 @@ public sealed partial class User
     }
 
     /// <summary>Mở khoá không xoá số lần sai mật khẩu: khoá tạm vì sai 5 lần là việc khác (M01).</summary>
+    public void MoveToTrash(long deletedById, DateTimeOffset now)
+    {
+        DeletedById = deletedById;
+        DeletedAt = now;
+        UpdatedAt = now;
+    }
+
+    public void RestoreFromTrash(DateTimeOffset now)
+    {
+        DeletedById = null;
+        DeletedAt = null;
+        UpdatedAt = now;
+    }
+
     public void Unlock(DateTimeOffset now)
     {
         Status = UserStatus.Active;
@@ -141,7 +162,7 @@ public sealed partial class User
     }
 
     /// <summary>Còn vào được Cài đặt: tiệm phải luôn có ít nhất một người như vậy (M20).</summary>
-    public bool IsActiveOwner => Role == UserRole.Owner && Status == UserStatus.Active;
+    public bool IsActiveOwner => Role == UserRole.Owner && Status == UserStatus.Active && DeletedAt is null;
 
     private static string? CheckLastName(string? lastName) => NameRules.OptionalName(lastName, MaxLastNameLength, "Họ và tên đệm");
 
@@ -202,4 +223,9 @@ public sealed partial class User
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>Lúc vào Thùng rác (F54); trống là chưa xoá. Trạng thái khoá giữ nguyên để khôi phục đúng như cũ.</summary>
+    public DateTimeOffset? DeletedAt { get; private set; }
+
+    public long? DeletedById { get; private set; }
 }

@@ -1,9 +1,11 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 using Rental.Domain.Billing;
 using Rental.Domain.Leasing;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure.Configurations;
 
@@ -13,16 +15,14 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
 
     public void Configure(EntityTypeBuilder<Bill> builder)
     {
+        builder.IsHiddenInTrash<Bill, RentalTrashEntry>();
         builder.ToTable("bills", RentalSchema.Name, table =>
         {
             table.HasCheckConstraint("ck_rental_bills_total_amount", "total_amount >= 0");
-            table.HasCheckConstraint("ck_rental_bills_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
             table.HasCheckConstraint("ck_rental_bills_period", "extract(day FROM period) = 1");
             table.HasCheckConstraint("ck_rental_bills_cancellation", FundEntryConfiguration.CancellationMatchesStatus);
         });
 
-        // PF26: hoá đơn trong Thùng rác không tính ở đâu. Chỗ cần thấy (khôi phục, xoá hẳn khu) dùng IgnoreQueryFilters
-        builder.HasQueryFilter(bill => bill.DeletedAt == null);
         builder.Property(bill => bill.Code).HasMaxLength(MaxCodeLength);
         builder.Property(bill => bill.CancelReason).HasMaxLength(Bill.MaxCancelReasonLength);
 
@@ -31,7 +31,6 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
         builder.HasOne<Bill>().WithOne().HasForeignKey<Bill>(bill => bill.ReplacedBillId);
         builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CancelledById);
-        builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.DeletedById);
         builder.HasMany(bill => bill.Lines).WithOne().HasForeignKey(line => line.BillId);
         builder.Navigation(bill => bill.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Ignore(bill => bill.Adjustments);
@@ -43,7 +42,7 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
         builder.HasIndex(bill => bill.LeaseId);
         builder.HasIndex(bill => new { bill.LeaseId, bill.Period }, "ux_rental_bills_lease_id_period_active")
             .IsUnique()
-            .HasFilter("status = 'ACTIVE' AND deleted_at IS NULL");
+            .HasFilter("status = 'ACTIVE' AND trash_entry_id IS NULL");
     }
 }
 

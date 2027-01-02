@@ -1,9 +1,11 @@
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
 using CarWash.Domain.Cashbook;
 using CarWash.Domain.Inventory;
+using CarWash.Domain.Trash;
 using CarWash.Infrastructure.Configurations.Common;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure.Configurations.Inventory;
 
@@ -11,6 +13,7 @@ internal sealed class StockDocumentConfiguration : IEntityTypeConfiguration<Stoc
 {
     public void Configure(EntityTypeBuilder<StockDocument> builder)
     {
+        builder.IsHiddenInTrash<StockDocument, CarWashTrashEntry>();
         builder.ToTable("stock_documents", table =>
         {
             table.HasCheckConstraint("ck_stock_documents_total_amount", "total_amount >= 0");

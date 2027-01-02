@@ -28,6 +28,8 @@ public sealed class SubsystemBoundaryTests
         ["Sales"] = ["Receivables", "Inventory", "Cashbook", "Catalog"],
         // Báo cáo chỉ có truy vấn đọc, được đọc mọi phân hệ; không phân hệ nào dùng báo cáo
         ["Reports"] = ["Catalog", "Cashbook", "Receivables", "Inventory", "Sales"],
+        // Thùng rác xoá, khôi phục được mục của mọi phân hệ; không phân hệ nào dùng Thùng rác
+        ["Trash"] = ["Catalog", "Cashbook", "Receivables", "Inventory", "Sales"],
     };
 
     private static readonly Assembly SharedAssembly = Assembly.Load(new AssemblyName("AppManagers.Shared"));

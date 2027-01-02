@@ -15,7 +15,7 @@ namespace AppManagers.UnitTests.Persistence;
 public sealed class DatabaseModelTests
 {
     // Mục 13.1: giai đoạn 1 tạo đủ bảng của mục 9.3
-    private const int TableCountInSection93 = 22;
+    private const int TableCountInSection93 = 24;
 
     private const string RentalSchema = "rental";
 

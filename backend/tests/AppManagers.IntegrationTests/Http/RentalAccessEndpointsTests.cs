@@ -13,14 +13,10 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
     private const string AdministrationPrefix = "/api/rental/admin/";
     private const string AccessRoute = "GET /api/rental/access";
 
-    // Nhật ký của khu, xoá mềm phòng, xoá hoá đơn: chỉ cấp cao nhất và quản trị (bảng 17.2, 1.46, PF24, PF26)
+    // Nhật ký của khu: chỉ cấp cao nhất và quản trị (bảng 17.2, 1.46)
     private static readonly string[] AdministratorOnlyPropertyRoutes =
     [
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
-        "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
-        "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/restore",
-        "DELETE /api/rental/properties/{propertyId:long}/bills/{billId:long}",
-        "POST /api/rental/properties/{propertyId:long}/bills/{billId:long}/restore",
     ];
 
     private readonly RentalTestApp _app = new(database);
@@ -114,10 +110,16 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
         Assert.Equal(leaseId, await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{path}/rooms/{leasedRoomId}/leases", lease)));
         Assert.Equal("Đỗ Thị Mai", Assert.Single((await superAdmin.GetJsonAsync($"{path}/tenants")).EnumerateArray()).GetProperty("fullName").GetString());
 
-        Assert.Equal(HttpStatusCode.NoContent, (await superAdmin.SendAsync(HttpMethod.Delete, $"{path}/rooms/{emptyRoomId}")).StatusCode);
-        var refused = await superAdmin.SendAsync(HttpMethod.Delete, $"{path}/rooms/{leasedRoomId}");
-        Assert.Equal((HttpStatusCode.Conflict, "ROOM_HAS_LEASES"), (refused.StatusCode, await ApiTestClient.ReadErrorCodeAsync(refused)));
+        // Bảng 17.2: quản lý khu chỉ xoá được phòng chưa từng cho thuê
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        using var managerScope = manager;
+        var trash = TrashTestClient.RentalTrash(propertyId);
+        Assert.Equal(HttpStatusCode.NoContent, (await TrashTestClient.DeleteAsync(manager, trash, "ROOM", emptyRoomId)).StatusCode);
+        var refused = await TrashTestClient.DeleteAsync(manager, trash, "ROOM", leasedRoomId);
+        Assert.Equal((HttpStatusCode.Forbidden, "DELETION_FORBIDDEN"), (refused.StatusCode, await ApiTestClient.ReadErrorCodeAsync(refused)));
         Assert.Equal(1, (await superAdmin.GetJsonAsync($"{path}/rooms")).GetArrayLength());
+        Assert.Equal(HttpStatusCode.NoContent, (await TrashTestClient.RestoreAsync(manager, trash, "101")).StatusCode);
+        Assert.Equal(2, (await superAdmin.GetJsonAsync($"{path}/rooms")).GetArrayLength());
     }
 
     // Giao và bỏ giao có tác dụng từ yêu cầu kế tiếp, máy đang bán rửa xe không bị đăng xuất

@@ -14,5 +14,9 @@ internal static class CarWashAccess
         user.IsInRole(AuthorizationPolicies.OwnerRole)
         || user.IsInRole(AuthorizationPolicies.AdministratorRole)
         || user.IsInRole(AuthorizationPolicies.SuperAdminRole);
+
+    /// <summary>Quản trị, cấp cao nhất: xoá được cả mục đã có dữ liệu (F54, bảng 2.2).</summary>
+    public static bool IsAdministrator(ClaimsPrincipal user) =>
+        user.IsInRole(AuthorizationPolicies.AdministratorRole) || user.IsInRole(AuthorizationPolicies.SuperAdminRole);
 #pragma warning restore RS0030
 }

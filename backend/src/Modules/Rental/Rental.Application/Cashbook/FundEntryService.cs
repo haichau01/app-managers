@@ -124,11 +124,6 @@ public sealed class FundEntryService(
                     throw CashbookErrors.RentRefundOfMoveOut();
                 }
 
-                if (entries[0].LeaseId is { } leaseId && await leasing.IsRoomOfLeaseDeletedAsync(leaseId, transactionToken))
-                {
-                    throw CashbookErrors.EntryOfDeletedRoom();
-                }
-
                 await EnsureDepositNotSettledAsync(entries[0], transactionToken);
                 var now = timeProvider.GetUtcNow();
                 foreach (var entry in entries)

@@ -1,3 +1,4 @@
+import { deletionImpact } from '../../../shared/trash/trashTestData'
 import { cleanup, act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -360,29 +361,30 @@ describe('thêm phòng đang có người ở, nhân đôi, xoá phòng', () => 
     expect(screen.queryByLabelText(/Tên khách/)).not.toBeInTheDocument()
   })
 
-  it('chỉ phòng chưa từng cho thuê mới xoá được, có hỏi lại', async () => {
-    const remove = vi.fn(noContentResponse)
-    fakeApi({
-      ...leaseFormApi,
-      [`GET ${api}/rooms`]: ok([]),
-      [`DELETE ${api}/rooms/14`]: remove,
-    })
+  it('phòng đang thuê không có nút xoá', async () => {
+    fakeApi({ ...leaseFormApi, [`GET ${api}/rooms/14`]: ok(leasedRoom) })
     renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
-    fireEvent.click(await screen.findByRole('button', { name: 'Xoá phòng' }))
-    expect(remove).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá phòng' }))
-
-    expect(await screen.findByText('Đã xoá Phòng 104.')).toBeInTheDocument()
-    expect(remove).toHaveBeenCalledTimes(1)
+    await screen.findByRole('link', { name: 'Nhân đôi phòng' })
+    expect(screen.queryByRole('button', { name: 'Xoá phòng' })).not.toBeInTheDocument()
   })
 
-  it('phòng đã từng cho thuê: quản lý không có nút xoá, cấp cao nhất xoá mềm được (PF24)', async () => {
-    const softDelete = vi.fn(noContentResponse)
+  it('xoá phòng đang có người thuê: quản lý không có nút, cấp cao nhất thấy cảnh báo (PF24, PF26)', async () => {
+    const trashPath = `${api}/trash`
     const roomApi = {
       ...leaseFormApi,
       [`GET ${api}/rooms/14`]: ok({ ...vacantRoom, hasLeases: true }),
       [`GET ${api}/rooms`]: ok([]),
-      [`POST ${api}/rooms/14/soft-delete`]: softDelete,
+      [`GET ${trashPath}/deletion-impact?kind=ROOM&entityId=14`]: ok(
+        deletionImpact({
+          name: '104',
+          isOccupied: true,
+          rows: [
+            { type: 'rooms', count: 1 },
+            { type: 'bills', count: 12 },
+          ],
+        }),
+      ),
+      [`POST ${trashPath}`]: noContentResponse,
     }
     fakeApi(roomApi)
     renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
@@ -393,20 +395,12 @@ describe('thêm phòng đang có người ở, nhân đôi, xoá phòng', () => 
     fakeApi({ ...roomApi, 'GET /api/rental/access': ok({ ...access, isSuperAdmin: true }) })
     renderApp('SUPER_ADMIN', `${page}/rooms/14`)
     fireEvent.click(await screen.findByRole('button', { name: 'Xoá phòng' }))
-    expect(screen.getByRole('region', { name: 'Xác nhận xoá' })).toHaveTextContent(
-      'Hoá đơn và báo cáo cũ vẫn giữ nguyên',
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Xoá phòng' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Xoá phòng' })
+    expect(await within(sheet).findByText(/Đang có người thuê/)).toBeInTheDocument()
+    expect(sheet).toHaveTextContent('1 phòng, 12 hoá đơn phòng')
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Xoá phòng' }))
 
-    expect(await screen.findByText('Đã xoá Phòng 104.')).toBeInTheDocument()
-    expect(softDelete).toHaveBeenCalledTimes(1)
-  })
-
-  it('phòng đang thuê không có nút xoá', async () => {
-    fakeApi({ ...leaseFormApi, [`GET ${api}/rooms/14`]: ok(leasedRoom) })
-    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
-    await screen.findByRole('link', { name: 'Nhân đôi phòng' })
-    expect(screen.queryByRole('button', { name: 'Xoá phòng' })).not.toBeInTheDocument()
+    expect(await screen.findByText('Đã chuyển Phòng 104 vào Thùng rác.')).toBeInTheDocument()
   })
 })
 

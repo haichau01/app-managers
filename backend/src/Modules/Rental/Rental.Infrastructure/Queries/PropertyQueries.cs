@@ -7,7 +7,6 @@ using Rental.Application.Administration;
 using Rental.Application.Common;
 using Rental.Application.Properties;
 using Rental.Domain.Access;
-using Rental.Domain.Billing;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
@@ -17,7 +16,7 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
 {
     private IQueryable<Property> Properties => dbContext.Set<Property>().AsNoTracking().Where(property => property.DeletedAt == null);
 
-    private IQueryable<Room> Rooms => dbContext.Set<Room>().AsNoTracking().Where(room => room.DeletedAt == null);
+    private IQueryable<Room> Rooms => dbContext.Set<Room>().AsNoTracking();
 
     public Task<bool> ExistsAsync(long propertyId, CancellationToken cancellationToken) =>
         Properties.AnyAsync(property => property.Id == propertyId, cancellationToken);
@@ -95,7 +94,7 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
         var managers = await (
             from manager in dbContext.Set<PropertyManager>()
             join user in dbContext.Set<User>() on manager.UserId equals user.Id
-            where user.Status == UserStatus.Active && user.Role != UserRole.Cashier
+            where user.Status == UserStatus.Active && user.DeletedAt == null && user.Role != UserRole.Cashier
             orderby manager.Id
             select new { manager.PropertyId, user.LastName, user.FirstName })
             .ToListAsync(cancellationToken);
@@ -122,7 +121,7 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
         ];
     }
 
-    public async Task<RentalTrash> ListTrashAsync(DateTimeOffset billsDeletedAfter, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<DeletedProperty>> ListTrashAsync(CancellationToken cancellationToken)
     {
         var properties = await (
             from property in dbContext.Set<Property>()
@@ -131,38 +130,7 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
             orderby property.DeletedAt descending
             select new { property.Id, property.Code, property.Name, DeletedAt = property.DeletedAt!.Value, user.LastName, user.FirstName })
             .ToListAsync(cancellationToken);
-        var rooms = await (
-            from room in dbContext.Set<Room>()
-            join property in Properties on room.PropertyId equals property.Id
-            where room.DeletedAt != null
-            orderby room.DeletedAt descending
-            select new DeletedRoom(room.Id, room.Code, property.Id, property.Name, room.DeletedAt!.Value))
-            .ToListAsync(cancellationToken);
-
-        var bills = await (
-            from bill in dbContext.Set<Bill>().IgnoreQueryFilters()
-            join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
-            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
-            join property in Properties on room.PropertyId equals property.Id
-            join user in dbContext.Set<User>() on bill.DeletedById equals user.Id
-            where bill.DeletedAt > billsDeletedAfter
-            orderby bill.DeletedAt descending
-            select new
-            {
-                bill.Id,
-                bill.Code,
-                RoomCode = room.Code,
-                bill.Period,
-                bill.TotalAmount,
-                PropertyId = property.Id,
-                PropertyName = property.Name,
-                DeletedAt = bill.DeletedAt!.Value,
-                user.LastName,
-                user.FirstName,
-            })
-            .ToListAsync(cancellationToken);
-
-        return new RentalTrash(
+        return
             [
                 .. properties.Select(row => new DeletedProperty(
                     row.Id,
@@ -171,20 +139,6 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
                     row.DeletedAt,
                     User.ComposeFullName(row.LastName, row.FirstName),
                     row.DeletedAt + Property.TrashRetention)),
-            ],
-            rooms,
-            [
-                .. bills.Select(row => new DeletedBill(
-                    row.Id,
-                    row.Code,
-                    row.RoomCode,
-                    BillingPeriod.Of(row.Period).ToString(),
-                    row.TotalAmount,
-                    row.PropertyId,
-                    row.PropertyName,
-                    row.DeletedAt,
-                    User.ComposeFullName(row.LastName, row.FirstName),
-                    row.DeletedAt + Bill.TrashRetention)),
-            ]);
+            ];
     }
 }

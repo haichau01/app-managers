@@ -36,29 +36,7 @@ internal static class OrderEndpoints
         ownerOnly.MapPost("/cancel-invoice", CancelInvoiceAsync);
         ownerOnly.MapPost("/cancel-and-recreate", CancelAndRecreateAsync);
 
-        // Bảng 2.2: xoá, khôi phục hoá đơn (F54) chỉ cấp cao nhất và quản trị
-        orders.MapGet("/trash", ListTrashAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
-        orders.MapDelete("/{orderId:long}", MoveToTrashAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
-        orders.MapPost("/{orderId:long}/restore", RestoreAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
-
         return endpoints;
-    }
-
-    private static Task<IReadOnlyList<DeletedInvoice>> ListTrashAsync(InvoiceTrashService service, CancellationToken cancellationToken) =>
-        service.ListAsync(cancellationToken);
-
-    /// <param name="confirmedCode">Mã hoá đơn người dùng gõ lại để chắc là xoá đúng hoá đơn.</param>
-    private static async Task<IResult> MoveToTrashAsync(
-        long orderId, string? confirmedCode, ClaimsPrincipal user, InvoiceTrashService service, CancellationToken cancellationToken)
-    {
-        await service.MoveToTrashAsync(orderId, confirmedCode, SalesActors.From(user), cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> RestoreAsync(long orderId, InvoiceTrashService service, CancellationToken cancellationToken)
-    {
-        await service.RestoreAsync(orderId, cancellationToken);
-        return Results.NoContent();
     }
 
     private static async Task<IResult> SaveDraftAsync(

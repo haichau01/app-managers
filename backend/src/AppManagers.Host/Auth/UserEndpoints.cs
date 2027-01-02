@@ -21,7 +21,29 @@ internal static class UserEndpoints
         users.MapPost("/{userId:long}/unlock", UnlockAsync);
         users.MapPost("/{userId:long}/reset-password", ResetPasswordAsync);
 
+        // F54: xoá, khôi phục tài khoản của tiệm và quản lý khu chỉ cấp cao nhất và quản trị
+        users.MapGet("/trash", ListTrashAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
+        users.MapDelete("/{userId:long}", DeleteAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
+        users.MapPost("/{userId:long}/restore", RestoreAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
+
         return endpoints;
+    }
+
+    private static Task<IReadOnlyList<DeletedUser>> ListTrashAsync(UserTrashService service, CancellationToken cancellationToken) =>
+        service.ListAsync(cancellationToken);
+
+    /// <param name="confirmedName">Tên đăng nhập gõ lại để chắc là xoá đúng người.</param>
+    private static async Task<IResult> DeleteAsync(
+        long userId, string? confirmedName, ClaimsPrincipal user, UserTrashService service, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(SessionClaims.ReadUserId(user), userId, confirmedName, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> RestoreAsync(long userId, UserTrashService service, CancellationToken cancellationToken)
+    {
+        await service.RestoreAsync(userId, cancellationToken);
+        return Results.NoContent();
     }
 
     private static Task<IReadOnlyList<UserSummary>> ListAsync(UserAdministrationService service, CancellationToken cancellationToken) =>

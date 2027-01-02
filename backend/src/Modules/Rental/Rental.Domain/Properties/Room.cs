@@ -36,9 +36,6 @@ public sealed class Room
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
-    /// <summary>Lúc xoá mềm; null là chưa xoá (PF24). Hợp đồng, hoá đơn cũ vẫn trỏ tới phòng.</summary>
-    public DateTimeOffset? DeletedAt { get; private set; }
-
     /// <param name="isUnderRepair">Phòng đang thuê thì không chuyển sang Đang sửa được: trạng thái theo hợp đồng.</param>
     public void Update(RoomDetails details, bool isUnderRepair, DateTimeOffset now)
     {
@@ -56,19 +53,6 @@ public sealed class Room
             Status = isUnderRepair ? RoomStatus.UnderRepair : RoomStatus.Vacant;
         }
 
-        UpdatedAt = now;
-    }
-
-    /// <summary>Use case kiểm tra trước là phòng không còn người thuê, nợ, cọc.</summary>
-    public void SoftDelete(DateTimeOffset now)
-    {
-        DeletedAt = now;
-        UpdatedAt = now;
-    }
-
-    public void Restore(DateTimeOffset now)
-    {
-        DeletedAt = null;
         UpdatedAt = now;
     }
 

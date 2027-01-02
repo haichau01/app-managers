@@ -5,7 +5,10 @@ using CarWash.Domain.Common;
 
 namespace CarWash.Application.Cashbook;
 
-/// <summary>Số dư quỹ theo kỳ (F25, M12, M13). Số dư không lưu, tính lại từ giao dịch mỗi lần xem (mục 9.3, quy).</summary>
+/// <summary>
+/// Số dư quỹ theo kỳ (F25, M12, M13). Số dư không lưu, tính lại từ giao dịch mỗi lần xem (mục 9.3, quy). Tài khoản đã xoá vẫn hiện ở kỳ
+/// còn tiền qua lại, để các quỹ cộng lại đúng bằng tổng.
+/// </summary>
 public sealed class CashbookBalanceService(ICashbookQueries cashbookQueries, TimeProvider timeProvider)
 {
     private static readonly BusinessLine CurrentBusinessLine = BusinessLine.CarWash;
@@ -24,6 +27,8 @@ public sealed class CashbookBalanceService(ICashbookQueries cashbookQueries, Tim
             BalanceSummary.From(balances.Cash),
             BalanceSummary.From(balances.BankAccounts),
             BalanceSummary.From(balances.Total),
-            [.. funds.Select(fund => new FundBalanceSummary(fund, BalanceSummary.From(balances.OfFund(fund.Id))))]);
+            [.. funds
+                .Select(fund => new FundBalanceSummary(fund, BalanceSummary.From(balances.OfFund(fund.Id))))
+                .Where(row => !row.Fund.IsDeleted || row.Balance is not { Opening: 0, TotalIn: 0, TotalOut: 0, Closing: 0 })]);
     }
 }

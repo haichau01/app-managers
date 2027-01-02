@@ -7,5 +7,4 @@ internal static class ProductAudit
 
     public const string CreateAction = "CREATE_PRODUCT";
     public const string UpdateAction = "UPDATE_PRODUCT";
-    public const string DeleteAction = "DELETE_PRODUCT";
 }

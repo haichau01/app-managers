@@ -90,60 +90,7 @@ public sealed class OrderStockEndpointsTests : IClassFixture<MigratedDatabaseFix
         Assert.False(product.GetProperty("isStockTracked").GetBoolean());
     }
 
-    // F06: xoá mềm giữ hoá đơn, báo cáo; còn tồn thì chưa xoá; huỷ hoá đơn cũ làm tồn khác 0 thì hàng hiện lại
-    [Fact]
-    public async Task SoftDeletedProductKeepsItsHistoryAndReturnsWhenStockComesBack()
-    {
-        using var administrator = await _sales.SignInAdministratorAsync();
-        var setup = await _sales.SetupAsync(administrator);
-        await StartTrackingAsync(administrator, setup.OilId);
-        await CreateStocktakeAsync(administrator, setup.OilId, quantity: "5.5", bookQuantity: "0");
-        var inStock = await SoftDeleteAsync(administrator, setup.OilId);
-        var invoice = await SellSampleOrderAsync(administrator, setup);
-
-        var deleted = await SoftDeleteAsync(administrator, setup.OilId);
-
-        Assert.Equal("PRODUCT_STILL_IN_STOCK", await ApiTestClient.ReadErrorCodeAsync(inStock));
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await administrator.GetAsync($"{ProductsPath}/{setup.OilId}")).StatusCode);
-        Assert.DoesNotContain(
-            (await administrator.GetJsonAsync(ProductsPath)).EnumerateArray(), item => item.GetProperty("id").GetInt64() == setup.OilId);
-        Assert.DoesNotContain(
-            (await administrator.GetJsonAsync("/api/car-wash/sales/catalog")).GetProperty("products").EnumerateArray(),
-            item => item.GetProperty("id").GetInt64() == setup.OilId);
-        Assert.Contains(
-            (await administrator.GetJsonAsync($"{OrdersPath}/{invoice}")).GetProperty("lines").EnumerateArray(),
-            line => line.GetProperty("productId").GetInt64() == setup.OilId);
-
-        await CancelInvoiceAsync(administrator, invoice);
-
-        Assert.Equal(5.5m, await StockOfAsync(administrator, setup.OilId));
-        Assert.Equal(
-            "DISCONTINUED", (await administrator.GetJsonAsync($"{ProductsPath}/{setup.OilId}")).GetProperty("status").GetString());
-    }
-
-    // Bảng 2.2: chủ tiệm chỉ xoá hẳn được hàng chưa có lịch sử
-    [Fact]
-    public async Task OwnerCannotSoftDeleteAProduct()
-    {
-        using var owner = await _sales.SignInOwnerAsync();
-        var setup = await _sales.SetupAsync(owner);
-
-        Assert.Equal(HttpStatusCode.Forbidden, (await SoftDeleteAsync(owner, setup.OilId)).StatusCode);
-    }
-
     public async ValueTask DisposeAsync() => await _app.DisposeAsync();
-
-    private static Task<HttpResponseMessage> SoftDeleteAsync(ApiTestClient client, long productId) =>
-        client.SendAsync(HttpMethod.Post, $"{ProductsPath}/{productId}/soft-delete");
-
-    private static async Task CreateStocktakeAsync(ApiTestClient client, long productId, string quantity, string bookQuantity)
-    {
-        var lines = new[] { new { productId, quantity, bookQuantity } };
-        var response = await client.SendAsync(
-            HttpMethod.Post, "/api/car-wash/stock-documents", new { kind = "STOCKTAKE", idempotencyKey = Guid.NewGuid().ToString(), lines });
-        response.EnsureSuccessStatusCode();
-    }
 
     private static async Task StartTrackingAsync(ApiTestClient owner, long productId)
     {

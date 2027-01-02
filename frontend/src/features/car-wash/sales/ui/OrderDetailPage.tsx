@@ -1,7 +1,8 @@
+import { DeleteCarWashItem } from '../../trash/DeleteCarWashItem'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../../auth/session'
-import { canDeleteInvoices, canManageCarWash } from '../../../auth/userRole'
+import { canDeleteUsedItems, canManageCarWash } from '../../../auth/userRole'
 import { errorMessageOf } from '../../../../shared/api/errorMessages'
 import { ConfirmPanel } from '../../../../shared/ConfirmPanel'
 import { formatDateTime } from '../../../../shared/format/dateTime'
@@ -19,7 +20,6 @@ import { lineDiscountOf, orderDiscountOf } from '../domain/draftOrder'
 import type { OrderDetail, OrderFundEntry } from '../salesApi'
 import { orderDetailPath, ordersPath } from '../salesPaths'
 import { CancelOrderSheet, type CancelMode } from './CancelOrderSheet'
-import { DeleteInvoiceControl } from './DeleteInvoiceControl'
 import { lineDiscountLabel, orderDiscountLabel } from './discountLabels'
 import { useOrder, useOrderFundEntries } from './salesQueries'
 import { OpenDraftPrompt } from './OpenDraftPrompt'
@@ -98,11 +98,15 @@ function OrderDetailView({ order }: { order: OrderDetail }) {
       </div>
       {/* Điện thoại: nút huỷ ở cuối nội dung, không dính đáy, để không bấm nhầm (P09); máy tính ở đầu trang */}
       {!isDesktop && buttons}
-      {/* Cuối trang ở mọi máy: khung hỏi lại rộng, đặt ở đầu trang máy tính thì bóp mất tên hoá đơn */}
-      {order.invoiceCode !== null && canDeleteInvoices(user.role) && (
-        <div className="invoice-delete">
-          <DeleteInvoiceControl order={order} invoiceCode={order.invoiceCode} />
-        </div>
+      {canDeleteUsedItems(user.role) && (
+        <DeleteCarWashItem
+          kind={order.invoiceCode === null ? 'DRAFT_ORDER' : 'INVOICE'}
+          entityId={order.id}
+          label={order.invoiceCode === null ? 'Xoá đơn' : 'Xoá hoá đơn'}
+          name={order.invoiceCode ?? order.orderCode}
+          className="button button-danger order-delete"
+          nextPath={ordersPath}
+        />
       )}
       {cancelMode !== null && (
         <CancelOrderSheet

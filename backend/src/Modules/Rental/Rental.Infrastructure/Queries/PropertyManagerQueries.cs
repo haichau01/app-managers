@@ -44,7 +44,7 @@ internal sealed class PropertyManagerQueries(AppDbContext dbContext) : IProperty
             join property in dbContext.Set<Property>() on assignment.PropertyId equals property.Id into properties
             from property in properties.DefaultIfEmpty()
             // Khu bị xoá (PF25) thì quản lý khu không còn dòng giao khu, nhưng phải còn thấy để giao khu khác
-            where assignment != null || user.Role == UserRole.PropertyManager
+            where user.DeletedAt == null && (assignment != null || user.Role == UserRole.PropertyManager)
             orderby assignment == null, assignment.Id, user.Id
             select new
             {
@@ -78,7 +78,7 @@ internal sealed class PropertyManagerQueries(AppDbContext dbContext) : IProperty
     {
         var rows = await dbContext.Set<User>()
             .AsNoTracking()
-            .Where(user => user.Role == UserRole.Owner && user.Status == UserStatus.Active)
+            .Where(user => user.Role == UserRole.Owner && user.Status == UserStatus.Active && user.DeletedAt == null)
             .Where(user => !Managers.Any(manager => manager.UserId == user.Id))
             .OrderBy(user => user.Id)
             .Select(user => new { user.Id, user.Username, user.LastName, user.FirstName })

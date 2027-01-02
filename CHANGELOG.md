@@ -6,10 +6,10 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 
 **Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới, loại chi và phần xoá phòng, hàng hoá, nhà trọ, hoá đơn. Bản sao lưu tải từ bản cũ, cả rửa xe và nhà trọ, không nạp được vào bản này: cập nhật xong nên tải bản mới ngay.
 
-- **Xoá hoá đơn, có Thùng rác:** rửa xe và nhà trọ. Doanh thu, phiếu quỹ, nợ và kho trở về như chưa có hoá đơn. Khôi phục được trong 30 ngày. Chỉ cấp cao nhất và Quản trị làm được.
-- **Xoá nhà trọ, có Thùng rác:** nhà trọ bị xoá biến khỏi app và mọi báo cáo, kể cả khi còn người thuê, nợ, cọc. Khôi phục được trong 30 ngày ở Tất cả nhà trọ → Thùng rác, sau đó tự xoá hẳn. Chỉ cấp cao nhất và Quản trị làm được. Đang chạy bản có nút xoá nhà trọ ra đời trước Thùng rác thì **`migrate` xoá hẳn các nhà trọ đã xoá**; cần giữ thì sao lưu trước khi cập nhật.
-- **Khôi phục phòng** đã từng cho thuê ở Thùng rác, lúc nào cũng được.
-- **Xoá phòng, hàng hoá:** chưa có dữ liệu thì xoá hoàn toàn; đã có thì ẩn đi và giữ nguyên hoá đơn, báo cáo cũ. Phần ẩn đi chỉ cấp cao nhất và Quản trị làm được.
+- **Xoá mọi thứ nhập được, có Thùng rác:** rửa xe và nhà trọ. Trước khi xoá, app cho xem quỹ, doanh thu, nợ, kho thay đổi bao nhiêu. Khôi phục được trong 30 ngày, sau đó mất hẳn. Mục đã dùng chỉ cấp cao nhất và Quản trị xoá được.
+  - Khách hàng, phòng, khách thuê, nhà trọ, hoá đơn, phiếu: mất luôn dữ liệu đi cùng, kể cả trong báo cáo cũ.
+  - Hàng hoá, danh mục, tài khoản ngân hàng, hình thức thanh toán, loại chi, phí dịch vụ, người dùng: hoá đơn và phiếu cũ giữ nguyên.
+- **Cập nhật từ bản đã có xoá phòng, nhà trọ:** sao lưu trước khi chạy `migrate`. Nhà trọ đã xoá trước khi có Thùng rác sẽ mất hẳn. Phòng đã xoá sẽ kéo theo hợp đồng, hoá đơn, phiếu vào Thùng rác nên **báo cáo cũ giảm**; muốn giữ thì khôi phục phòng trong 30 ngày kể từ ngày đã xoá.
 - **Nút ở đầu trang:** trang hàng hoá, danh mục, phòng và cài đặt nhà trọ gom mọi nút vào một hàng ở đầu trang, máy tính ngang với tên trang.
 - **Phiếu chi có loại chi:** chọn từ danh sách, tự thêm loại mới ngay lúc tạo phiếu hoặc ở Cài đặt → Loại chi.
 - **Báo cáo khoản chi:** tổng tiền theo từng loại chi và từng nhóm hàng nhập, xuất Excel và in.
@@ -29,7 +29,7 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 - **Tiền phòng luôn đủ một tháng**, kể cả tháng khách vào hoặc trả phòng. Hoá đơn đã tạo giữ nguyên.
 - **Nhà trọ mới** mặc định nước khoán 100.000đ mỗi phòng. Nhà trọ đang có thì đổi ở Quản trị nhà trọ.
 - **Thanh toán rửa xe:** tự có sẵn Tiền mặt và Chuyển khoản khi tiệm chưa có hình thức nào.
-- **Nhân đôi** phòng, đơn hàng, hàng hoá; **xem trước** hoá đơn; **xoá** phòng chưa từng cho thuê.
+- **Nhân đôi** phòng, đơn hàng, hàng hoá; **xem trước** hoá đơn.
 
 ## 1.0.0 (20/12/2026)
 

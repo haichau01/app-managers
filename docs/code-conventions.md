@@ -54,7 +54,7 @@ Những việc chỉ có **một nơi** làm, không viết lại ở chỗ khá
 - Đơn khoá bằng `FOR UPDATE`; phiếu, khách, sản phẩm, người dùng bằng `FOR NO KEY UPDATE`.
 - Đơn, lần thanh toán và mọi loại phiếu có mã chống trùng. Gửi lại không được ghi hai lần.
 - Mã HD, DH, phiếu lấy từ bảng `counters` trong cùng transaction, không dùng `SEQUENCE`.
-- Không xoá hoá đơn hay phiếu; huỷ và giữ lại.
+- Không tự xoá dòng đã ghi: huỷ, hoặc xoá qua Thùng rác (mục 4.12).
 - Đổi cấu trúc bằng migration. Không sửa migration đã chạy trên dữ liệu thật.
 
 ### Thời gian

@@ -1,10 +1,12 @@
 using AppManagers.Shared.Records;
+using AppManagers.Shared.Trash;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Rental.Application.Administration;
 using Rental.Application.Properties;
 using Rental.Application.Records;
+using Rental.Application.Trash;
 
 namespace Rental.Api.Administration;
 
@@ -16,6 +18,7 @@ internal static class PropertyAdministrationEndpoints
         endpoints.MapGet("/properties", ListAsync);
         endpoints.MapPost("/properties", CreateAsync);
         endpoints.MapDelete("/properties/{propertyId:long}", MoveToTrashAsync);
+        endpoints.MapGet("/properties/{propertyId:long}/deletion-impact", PreviewDeletionAsync);
         endpoints.MapGet("/trash", ListTrashAsync);
         endpoints.MapPost("/trash/{propertyId:long}/restore", RestoreAsync);
         endpoints.MapDelete("/trash/{propertyId:long}", DeletePermanentlyAsync);
@@ -36,6 +39,9 @@ internal static class PropertyAdministrationEndpoints
         var propertyId = await service.CreateAsync(body.Code, input, cancellationToken);
         return Results.Created($"/api/rental/properties/{propertyId}", new CreatedResponse(propertyId));
     }
+
+    private static Task<DeletionImpact> PreviewDeletionAsync(long propertyId, RentalTrashService service, CancellationToken cancellationToken) =>
+        service.PreviewPropertyDeletionAsync(propertyId, cancellationToken);
 
     /// <param name="confirmedCode">Mã khu người dùng gõ lại để chắc là xoá đúng khu.</param>
     private static async Task<IResult> MoveToTrashAsync(

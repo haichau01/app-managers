@@ -1,3 +1,4 @@
+import { trashKindLabels } from '../../../shared/trash/trashKindLabels'
 import { formatDate, formatDateTime } from '../../../shared/format/dateTime'
 import { formatDecimal, groupThousands } from '../../../shared/format/money'
 import { matchesSearch } from '../../../shared/format/search'
@@ -15,6 +16,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_USER: 'Sửa người dùng',
   LOCK_USER: 'Khoá người dùng',
   UNLOCK_USER: 'Mở khoá người dùng',
+  DELETE_USER: 'Xoá tài khoản',
+  RESTORE_USER: 'Khôi phục tài khoản',
   CHANGE_PASSWORD: 'Đổi mật khẩu',
   RESET_PASSWORD: 'Đặt lại mật khẩu',
   LOGIN: 'Đăng nhập',
@@ -46,8 +49,9 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_CUSTOMER: 'Sửa khách hàng',
   CANCEL_DRAFT_ORDER: 'Huỷ đơn lưu tạm',
   CANCEL_INVOICE: 'Huỷ hoá đơn',
-  TRASH_INVOICE: 'Xoá hoá đơn vào Thùng rác',
-  RESTORE_INVOICE: 'Khôi phục hoá đơn',
+  MOVE_TO_TRASH: 'Xoá vào Thùng rác',
+  RESTORE_FROM_TRASH: 'Khôi phục từ Thùng rác',
+  PURGE_FROM_TRASH: 'Xoá hẳn',
   RECREATE_INVOICE: 'Huỷ và tạo lại hoá đơn',
   RECORD_DEBT: 'Ghi nợ',
   OFFLINE_PRICE_DIFFERS: 'Bán lúc mất mạng theo giá cũ',
@@ -84,8 +88,6 @@ const actionLabels: Readonly<Record<string, string>> = {
   CREATE_BILL: 'Tạo hoá đơn phòng',
   UPDATE_BILL: 'Sửa khoản cộng, trừ hoá đơn phòng',
   CANCEL_BILL: 'Huỷ hoá đơn phòng',
-  TRASH_BILL: 'Xoá hoá đơn phòng vào Thùng rác',
-  RESTORE_BILL: 'Khôi phục hoá đơn phòng',
   ASSIGN_PROPERTY: 'Giao nhà trọ',
   UNASSIGN_PROPERTY: 'Bỏ giao nhà trọ',
 }
@@ -140,8 +142,6 @@ const documentStatus = {
   valueLabels: { ACTIVE: 'Hiệu lực', CANCELLED: 'Đã huỷ' },
 }
 const cancelReason = { label: 'Lý do huỷ' }
-// Phiếu quỹ vào, ra Thùng rác cùng hoá đơn (F54, PF26)
-const fundEntryCodes = { label: 'Phiếu quỹ đi cùng', emptyLabel: 'Không có' }
 
 // Tên trường theo bảng bị tác động; trường chưa có chữ thì hiện tên trường
 const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>> = {
@@ -284,8 +284,6 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     newOrderCode: { label: 'Đơn tạo lại' },
     customerId: hiddenField,
     debtAmount: moneyField('Số nợ'),
-    amountDue: moneyField('Phải trả'),
-    fundEntryCodes,
     priceDifferences: { label: 'Hàng khác giá hiện tại', countNoun: 'hàng' },
   },
   pending_orders: {
@@ -386,9 +384,16 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     waterReading: { label: 'Số nước', emptyLabel: 'Không chốt', format: formatDecimal },
     totalAmount: moneyField('Tổng tiền'),
     adjustments: { label: 'Khoản cộng, trừ', emptyLabel: 'Không có' },
-    fundEntryCodes,
     status: documentStatus,
     cancelReason,
+  },
+  trash_entries: {
+    kind: { label: 'Loại mục', valueLabels: trashKindLabels },
+    name: { label: 'Tên' },
+    revenueChange: { ...moneyField('Doanh thu đổi'), emptyLabel: 'Không đổi' },
+    fundChange: { ...moneyField('Quỹ đổi'), emptyLabel: 'Không đổi' },
+    debtChange: { ...moneyField('Nợ đổi'), emptyLabel: 'Không đổi' },
+    deletedAt: { label: 'Xoá lúc', format: formatDateTime },
   },
   service_fees: {
     id: hiddenField,

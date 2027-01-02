@@ -1,8 +1,9 @@
+import { DeleteCarWashItem } from '../trash/DeleteCarWashItem'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useSession } from '../../auth/session'
-import { canManageCarWash } from '../../auth/userRole'
+import { canDeleteUsedItems, canManageCarWash } from '../../auth/userRole'
 import { labelWhileSending } from '../../../shared/form/labelWhileSending'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
 import { OfflineSaveNote } from '../../../shared/network/OfflineSaveNote'
@@ -23,7 +24,7 @@ import {
   type DebtReceiptSummary,
   type OwedInvoice,
 } from './customersApi'
-import { collectDebtPath } from './customersPaths'
+import { collectDebtPath, customersPath } from './customersPaths'
 import { CustomerLabels } from './CustomerLabels'
 import { CustomerSheet } from './CustomerSheet'
 import { useCustomer, useRefreshCustomers } from './useCustomers'
@@ -152,6 +153,13 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
                   customer.isActive ? 'Ngừng dùng' : 'Dùng lại',
                 )}
               </button>
+              <DeleteCarWashItem
+                kind="CUSTOMER"
+                entityId={customer.id}
+                label="Xoá khách"
+                name={customer.name}
+                nextPath={customersPath}
+              />
             </>
           )}
         </div>
@@ -189,7 +197,11 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
         </ConfirmPanel>
       )}
       <OwedInvoices invoices={customer.owedInvoices} />
-      <DebtReceipts receipts={customer.debtReceipts} canCancel={canManageCarWash(user.role)} />
+      <DebtReceipts
+        receipts={customer.debtReceipts}
+        canCancel={canManageCarWash(user.role)}
+        canDelete={canDeleteUsedItems(user.role)}
+      />
       {isEditing && (
         <CustomerSheet
           customer={customer}
@@ -250,9 +262,11 @@ function OwedInvoiceRow({ invoice }: { invoice: OwedInvoice }) {
 function DebtReceipts({
   receipts,
   canCancel,
+  canDelete,
 }: {
   receipts: readonly DebtReceiptSummary[]
   canCancel: boolean
+  canDelete: boolean
 }) {
   const [cancelling, setCancelling] = useState<DebtReceiptSummary | null>(null)
   if (receipts.length === 0) {
@@ -274,17 +288,28 @@ function DebtReceipts({
             {receipt.status === 'CANCELLED' && (
               <span className="note">Đã huỷ. Lý do: {receipt.cancelReason}</span>
             )}
-            {canCancel && receipt.status === 'ACTIVE' && (
-              <button
-                type="button"
-                className="button button-danger"
-                onClick={() => {
-                  setCancelling(receipt)
-                }}
-              >
-                Huỷ phiếu
-              </button>
-            )}
+            <div className="customer-actions">
+              {canCancel && receipt.status === 'ACTIVE' && (
+                <button
+                  type="button"
+                  className="button button-danger"
+                  onClick={() => {
+                    setCancelling(receipt)
+                  }}
+                >
+                  Huỷ phiếu
+                </button>
+              )}
+              {canDelete && (
+                <DeleteCarWashItem
+                  kind="DEBT_RECEIPT"
+                  entityId={receipt.id}
+                  label="Xoá phiếu"
+                  name={receipt.code}
+                  isInList
+                />
+              )}
+            </div>
           </li>
         ))}
       </ul>

@@ -12,7 +12,7 @@ internal sealed partial class BackupImporter
     {
         // Người gọi đã so file, nên dòng file không có chắc chắn là đã xoá
         var deletableTables = tables
-            .Where(table => data.DeletableOwner is not null || data.DeletableTypes.Contains(table.ClrType))
+            .ExceptBy(AppendOnlyTables.In(dbContext.Model), DatabaseTables.QualifiedName)
             .Reverse()
             .ToList();
         var remaining = long.MaxValue;

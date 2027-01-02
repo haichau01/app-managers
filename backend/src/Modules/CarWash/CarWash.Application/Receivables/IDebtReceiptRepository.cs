@@ -25,9 +25,6 @@ public interface IDebtReceiptRepository
     /// <summary>Có theo dõi để sửa, kèm phân bổ. Gọi sau khi khoá phiếu.</summary>
     Task<DebtReceipt?> FindForChangeAsync(long debtReceiptId, CancellationToken cancellationToken);
 
-    /// <summary>Phiếu thu nợ chưa huỷ đã trừ vào hoá đơn, kèm phân bổ, kể cả phiếu trong Thùng rác (F54). Gọi sau khi khoá hoá đơn.</summary>
-    Task<IReadOnlyList<DebtReceipt>> ListOfInvoiceAsync(long orderId, CancellationToken cancellationToken);
-
     /// <summary>Các hoá đơn đã huỷ trong <paramref name="orderIds"/>. Gọi sau khi khoá các hoá đơn.</summary>
     Task<IReadOnlyList<long>> ListCancelledOrderIdsAsync(IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken);
 

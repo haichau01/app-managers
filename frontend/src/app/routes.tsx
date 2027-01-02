@@ -1,3 +1,4 @@
+import { TrashPage } from '../features/car-wash/trash/TrashPage'
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, type RouteObject } from 'react-router'
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage'
@@ -40,6 +41,7 @@ import { settingsSections } from './settings/settingsSections'
 const builtPages = new Map<string, ReactNode>([
   [appPages.changePassword.path, <ChangePasswordPage />],
   [appPages.overview.path, <OverviewPage />],
+  [appPages.trash.path, <TrashPage />],
 ])
 
 // Màn đã làm có trang con (thêm, chi tiết...); gắn cả cây đường dẫn dưới trang

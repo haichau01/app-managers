@@ -20,12 +20,6 @@ public static class BillingErrors
     public const string FinalBillCode = "FINAL_BILL";
     public const string BillOfEndedLeaseCode = "BILL_OF_ENDED_LEASE";
     public const string MoveOutMonthBilledCode = "MOVE_OUT_MONTH_BILLED";
-    public const string BillCodeMismatchCode = "BILL_CODE_MISMATCH";
-    public const string BillSharesReceiptCode = "BILL_SHARES_RECEIPT";
-    public const string BillTrashExpiredCode = "BILL_TRASH_EXPIRED";
-    public const string BillPeriodTakenCode = "BILL_PERIOD_TAKEN";
-    public const string LeaseChangedSinceDeletionCode = "LEASE_CHANGED_SINCE_DELETION";
-    public const string DeletedBillOfEndedLeaseCode = "DELETED_BILL_OF_ENDED_LEASE";
 
     public static BusinessRuleException InvalidPeriod() =>
         new(BusinessRuleKind.Invalid, InvalidPeriodCode, "Chọn tháng làm hoá đơn, không chọn tháng ở tương lai.");
@@ -83,37 +77,6 @@ public static class BillingErrors
     /// <summary>Huỷ xong thì mất khoản nợ mà không tạo lại hoá đơn được (17.5 quy tắc 15).</summary>
     public static BusinessRuleException BillOfEndedLease() =>
         new(BusinessRuleKind.Conflict, BillOfEndedLeaseCode, "Khách đã trả phòng nên không huỷ hoá đơn được. Muốn huỷ thì mở phòng và chọn Huỷ trả phòng trước.");
-
-    public static BusinessRuleException BillCodeMismatch() =>
-        new(BusinessRuleKind.Invalid, BillCodeMismatchCode, "Mã hoá đơn gõ lại chưa đúng.");
-
-    /// <summary>Bỏ cả phiếu thì mất tiền của hoá đơn khác (PF26).</summary>
-    public static BusinessRuleException BillSharesReceipt(string receiptCode) =>
-        new(
-            BusinessRuleKind.Conflict,
-            BillSharesReceiptCode,
-            $"Phiếu thu {receiptCode} trả chung cho hoá đơn khác nên chưa xoá được. Huỷ phiếu đó ở Sổ quỹ trước.",
-            new Dictionary<string, object?> { ["receiptCode"] = receiptCode });
-
-    public static BusinessRuleException TrashExpired() =>
-        new(BusinessRuleKind.Conflict, BillTrashExpiredCode, "Hoá đơn đã xoá quá 30 ngày, không khôi phục được nữa.");
-
-    public static BusinessRuleException BillPeriodTaken() =>
-        new(BusinessRuleKind.Conflict, BillPeriodTakenCode, "Phòng đã có hoá đơn khác của tháng này. Xoá hoặc huỷ hoá đơn đó rồi khôi phục lại.");
-
-    /// <summary>Hoá đơn giữ số lúc tạo; chỉ số, hợp đồng đã sửa thì hoá đơn cũ không còn khớp với kỳ sau.</summary>
-    public static BusinessRuleException LeaseChangedSinceDeletion() =>
-        new(
-            BusinessRuleKind.Conflict,
-            LeaseChangedSinceDeletionCode,
-            "Hợp đồng hoặc chỉ số đã sửa sau khi xoá, hoá đơn cũ không còn đúng. Vào Chốt chỉ số để tạo hoá đơn mới.");
-
-    /// <summary>Tiền cọc đã quyết toán theo các hoá đơn lúc trả phòng (PF26).</summary>
-    public static BusinessRuleException DeletedBillOfEndedLease() =>
-        new(
-            BusinessRuleKind.Conflict,
-            DeletedBillOfEndedLeaseCode,
-            "Khách đã trả phòng nên không xoá, không khôi phục hoá đơn được. Mở phòng và chọn Huỷ trả phòng trước.");
 
     /// <summary>Hoá đơn cuối là của tháng trả phòng, nên không được có hoá đơn của tháng sau đó (17.5 quy tắc 17a).</summary>
     public static BusinessRuleException MoveOutMonthBilled(DateOnly month) =>

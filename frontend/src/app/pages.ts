@@ -33,6 +33,7 @@ export const appPages = {
   products: { path: '/products', title: 'Hàng hoá', allowedRoles: ownerOnly, readyInPhase: 1 },
   inventory: { path: '/inventory', title: 'Tồn kho', allowedRoles: ownerOnly, readyInPhase: 3 },
   reports: { path: '/reports', title: 'Báo cáo', allowedRoles: ownerOnly, readyInPhase: 4 },
+  trash: { path: '/trash', title: 'Thùng rác', allowedRoles: ownerOnly, readyInPhase: 5 },
   settings: { path: '/settings', title: 'Cài đặt', allowedRoles: ownerOnly, readyInPhase: 1 },
   // M26, làm ở giai đoạn 5 (tài liệu 1.45)
   backup: {

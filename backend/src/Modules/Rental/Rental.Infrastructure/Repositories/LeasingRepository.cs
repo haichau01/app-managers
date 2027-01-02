@@ -36,16 +36,11 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
         var row = await (
             from lease in dbContext.Set<Lease>()
             join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
-            where lease.Id == leaseId && lease.Status != LeaseStatus.Cancelled && room.PropertyId == propertyId && room.DeletedAt == null
+            where lease.Id == leaseId && lease.Status != LeaseStatus.Cancelled && room.PropertyId == propertyId
             select new { Lease = lease, Room = room })
             .SingleOrDefaultAsync(cancellationToken);
         return row is null ? null : (row.Lease, row.Room);
     }
-
-    public Task<bool> IsRoomOfLeaseDeletedAsync(long leaseId, CancellationToken cancellationToken) =>
-        dbContext.Set<Lease>().AnyAsync(
-            lease => lease.Id == leaseId && dbContext.Set<Room>().Any(room => room.Id == lease.RoomId && room.DeletedAt != null),
-            cancellationToken);
 
     public Task<bool> HasNewerLeaseAsync(Lease lease, CancellationToken cancellationToken) =>
         dbContext.Set<Lease>().AnyAsync(
@@ -57,11 +52,11 @@ internal sealed class LeasingRepository(AppDbContext dbContext) : ILeasingReposi
             cancellationToken);
 
     public Task<Tenant?> FindTenantByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
-        dbContext.Set<Tenant>().SingleOrDefaultAsync(
+        dbContext.Set<Tenant>().IgnoreQueryFilters().SingleOrDefaultAsync(
             tenant => tenant.IdempotencyKey == idempotencyKey && tenant.PropertyId == propertyId, cancellationToken);
 
     public Task<Lease?> FindLeaseByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
-        dbContext.Set<Lease>().SingleOrDefaultAsync(
+        dbContext.Set<Lease>().IgnoreQueryFilters().SingleOrDefaultAsync(
             lease => lease.IdempotencyKey == idempotencyKey
                 && dbContext.Set<Room>().Any(room => room.Id == lease.RoomId && room.PropertyId == propertyId),
             cancellationToken);

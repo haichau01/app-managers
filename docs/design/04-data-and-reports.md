@@ -188,6 +188,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | trang_thai | HOAT_DONG / KHOA | Có | |
 | so_lan_sai | số nguyên | Có | Mặc định 0; về 0 khi đăng nhập đúng, hết khoá tạm hoặc được đặt lại mật khẩu |
 | khoa_tam_den | thời gian | Không | Có khi sai 5 lần liên tiếp: lúc đó cộng 15 phút. Đặt lại mật khẩu thì xoá |
+| xoa_luc, nguoi_xoa_id | thời gian, FK nguoi_dung | Không | Tài khoản trong Thùng rác (mục 4.12): có đủ cả hai. Trống là chưa xoá |
 
 **phien_dang_nhap: Phiên đăng nhập** `[ĐX]`
 
@@ -230,7 +231,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ton_kho | decimal(13,3) | Có | Mặc định 0, cho phép âm; luôn bằng tổng `bien_dong_kho` |
 | gia_von | decimal(15,4) | Có | Mặc định 0; một đơn vị. Theo dõi kho thì tự tính theo mục 6.6 |
 | trang_thai | DANG_BAN / NGUNG_BAN | Có | |
-| xoa_luc | thời gian | Không | Lúc xoá mềm (F06); trống là chưa xoá |
+| lan_xoa_id | FK thung_rac | Không | Lần xoá đang giữ dòng này (mục 4.12); trống là chưa xoá |
 
 **don_hang: Đơn hàng**
 
@@ -257,7 +258,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ngoai_tuyen | có/không | Có | Mặc định không `[ĐX]` |
 | thiet_bi_id, ket_noi_cuoi_luc | FK thiet_bi, thời gian | Khi ngoại tuyến | Máy đã bán; giờ máy chủ của lần kết nối gần nhất trước lúc bán (mục 4.10) |
 | ma_tam, dong_bo_luc | chuỗi 20, thời gian | Khi ngoại tuyến | `hoan_tat_luc` là giờ bán; `dong_bo_luc` là giờ máy chủ nhận |
-| xoa_luc, nguoi_xoa_id | thời gian, FK nguoi_dung | Không | Hoá đơn trong Thùng rác (F54): có đủ cả hai; trang_thai giữ nguyên. Trống là chưa xoá |
+| lan_xoa_id | FK thung_rac | Không | Đơn trong Thùng rác (F54); trang_thai giữ nguyên. Trống là chưa xoá |
 | tao_lai_tu_id | FK don_hang | Không | Hoá đơn đã huỷ mà đơn này tạo lại từ đó; không trùng |
 | phien_ban | số nguyên | Có | Tăng mỗi lần sửa; dùng để phát hiện hai máy cùng sửa |
 | mang_kinh_doanh | chuỗi 30 | Có | Mặc định RUA_XE |
@@ -315,7 +316,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | Trường | Kiểu | BB | Ghi chú |
 |---|---|:---:|---|
 | ten | chuỗi 50 | Có | Không trùng, không phân biệt hoa thường |
-| dang_dung | có/không | Có | Không xoá, chỉ ngừng dùng |
+| dang_dung | có/không | Có | Ngừng dùng thì không chọn được nữa |
 
 **giao_dich_quy: Giao dịch quỹ**
 
@@ -337,7 +338,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ma_chong_trung | chuỗi 36 | Khi tạo thủ công ở M14 | Không trùng, trừ hai đầu của một lần chuyển quỹ |
 | trang_thai | HIEU_LUC / DA_HUY | Có | |
 | ly_do_huy, nguoi_huy_id, huy_luc | – | Khi huỷ | |
-| xoa_luc | thời gian | Không | Vào Thùng rác cùng hoá đơn (F54); không tính vào quỹ, nợ |
+| lan_xoa_id | FK thung_rac | Không | Trong Thùng rác (F54); không tính vào quỹ, nợ |
 | nguoi_tao_id | FK nguoi_dung | Có | |
 
 - Chuyển quỹ gồm **2 giao dịch cùng mã CQ**: một chi ở quỹ đi, một thu ở quỹ đến.
@@ -366,7 +367,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | thoi_gian, nguoi_tao_id | thời gian, FK | Có |  |
 | trang_thai | HIEU_LUC / DA_HUY | Có |  |
 | ly_do_huy, nguoi_huy_id, huy_luc | – | Khi huỷ |  |
-| xoa_luc | thời gian | Không | Vào Thùng rác cùng hoá đơn (F54); không tính vào quỹ, nợ |
+| lan_xoa_id | FK thung_rac | Không | Trong Thùng rác (F54); không tính vào quỹ, nợ |
 | ma_chong_trung | chuỗi 36 | Có | Không trùng |
 | cach_tru | CU_NHAT_TRUOC / MOT_HOA_DON | Có | Cách trừ người dùng chọn ở M22. MOT_HOA_DON thì có đúng một phân bổ. Dùng để so khi gửi lại cùng mã chống trùng (N31). |
 
@@ -440,6 +441,25 @@ Biến động kho chỉ thêm, không sửa, không xoá.
 | truoc, sau | json (dữ liệu dạng văn bản có cấu trúc) | Không | Không ghi mật khẩu |
 
 Chỉ thêm, không sửa, không xoá.
+
+**thung_rac: Thùng rác** (mục 4.12)
+
+| Trường | Kiểu | BB | Ghi chú |
+|---|---|:---:|---|
+| loai | HOA_DON / DON_LUU_TAM / KHACH_HANG / PHIEU_THU_NO / PHIEU_QUY / PHIEU_KHO / HANG_HOA / DANH_MUC / QUY / HINH_THUC / LOAI_CHI | Có | Mỗi lần bấm xoá là một dòng |
+| muc_id, ten | bigint, chuỗi | Có | Mục được bấm xoá; tên hoặc mã để hiện và gõ lại |
+| xoa_luc | thời gian | Có | Hạn khôi phục là 30 ngày từ lúc này |
+| nguoi_xoa_id | FK nguoi_dung | Không | Trống với mục đã xoá trước khi có Thùng rác |
+| xoa_han_luc | thời gian | Không | Đã xoá hẳn nhưng còn giữ tên cho hoá đơn, phiếu cũ |
+
+Mọi dòng bị xoá cùng lần trỏ về đây bằng `lan_xoa_id`. Cột này có ở: don_hang, khach_hang, phieu_thu_no, giao_dich_quy, phieu_kho, san_pham, danh_muc, quy, hinh_thuc_thanh_toan, loai_chi.
+
+**ban_ghi_da_xoa: Bản ghi đã xoá hẳn** (mục 4.11, 4.12)
+
+| Trường | Kiểu | BB | Ghi chú |
+|---|---|:---:|---|
+| ten_bang, ban_ghi_id | chuỗi, bigint | Có | Chỉ số bản ghi, không có nội dung |
+| ban_ghi_tao_luc | thời gian | Có | Để nhận ra đúng bản ghi khi so bản sao lưu |
 
 ### 9.4 Chuẩn bị cho mở rộng `[ĐX]`
 

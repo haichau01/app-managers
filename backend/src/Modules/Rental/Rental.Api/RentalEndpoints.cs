@@ -6,6 +6,7 @@ using Rental.Api.Cashbook;
 using Rental.Api.Leasing;
 using Rental.Api.Properties;
 using Rental.Api.Reports;
+using Rental.Api.Trash;
 using Rental.Application.Access;
 
 namespace Rental.Api;
@@ -25,6 +26,7 @@ public static class RentalEndpoints
         rental.MapLeasingEndpoints();
         rental.MapBillingEndpoints();
         rental.MapRentalReportEndpoints();
+        rental.MapRentalTrashEndpoints();
 
         var administration = rental.MapGroup("/admin").RequireAuthorization(RentalModule.RentalAdministratorsPolicy);
         administration.MapPropertyAdministrationEndpoints();

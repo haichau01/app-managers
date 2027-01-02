@@ -21,8 +21,6 @@ internal static class ProductEndpoints
         products.MapPost("/{productId:long}/resume", ResumeAsync);
         products.MapPost("/{productId:long}/start-stock-tracking", StartStockTrackingAsync);
         products.MapPost("/{productId:long}/stop-stock-tracking", StopStockTrackingAsync);
-        products.MapDelete("/{productId:long}", DeleteAsync);
-        products.MapPost("/{productId:long}/soft-delete", SoftDeleteAsync).RequireAuthorization(AuthorizationPolicies.SuperAdmin);
 
         return endpoints;
     }
@@ -82,18 +80,6 @@ internal static class ProductEndpoints
     private static async Task<IResult> StopStockTrackingAsync(long productId, ProductAdministrationService service, CancellationToken cancellationToken)
     {
         await service.StopStockTrackingAsync(productId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> DeleteAsync(long productId, ProductAdministrationService service, CancellationToken cancellationToken)
-    {
-        await service.DeleteAsync(productId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> SoftDeleteAsync(long productId, ProductAdministrationService service, CancellationToken cancellationToken)
-    {
-        await service.SoftDeleteAsync(productId, cancellationToken);
         return Results.NoContent();
     }
 

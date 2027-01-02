@@ -72,6 +72,13 @@ internal sealed partial class RentalTestApp : IAsyncDisposable
     public static async Task<long> CreatePropertyAsync(ApiTestClient superAdmin, string name = "Khu thử") =>
         await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(NewPropertyCode(), name)));
 
+    /// <summary>Phần xoá hẳn các mục của khu mà TrashCleanupWorker làm mỗi giờ.</summary>
+    public async Task PurgeExpiredItemsAsync()
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<Rental.Application.Trash.RentalTrashService>().PurgeExpiredAsync(TestContext.Current.CancellationToken);
+    }
+
     /// <summary>Việc TrashCleanupWorker làm mỗi giờ.</summary>
     public async Task DeleteExpiredTrashAsync()
     {

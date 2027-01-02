@@ -85,36 +85,6 @@ public sealed class ProductAdministrationService(
     public Task StopStockTrackingAsync(long productId, CancellationToken cancellationToken) =>
         ChangeStockTrackingAsync(productId, (product, now) => product.StopStockTracking(now), cancellationToken);
 
-    /// <summary>
-    /// F06: xoá hẳn hàng chưa có lịch sử. Đã có trong đơn hoặc phiếu kho thì ngừng bán hoặc xoá mềm. Khoá dòng rồi mới kiểm tra, để không xoá mất hàng hoá vừa được
-    /// thêm vào đơn (giai đoạn 2: thêm dòng đơn cũng khoá hàng hoá).
-    /// </summary>
-    public Task DeleteAsync(long productId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                var product = await LockProductAsync(productId, transactionToken);
-                if (await catalogQueries.ProductHasSalesAsync(productId, transactionToken))
-                {
-                    throw ProductErrors.HasSales();
-                }
-
-                products.Remove(product);
-                auditLogger.Log(ProductAudit.DeleteAction, ProductAudit.ProductsTable, product.Id, new { product.Code, product.Name }, null);
-            },
-            cancellationToken);
-
-    /// <summary>F06: xoá mềm hàng đã có lịch sử, chỉ cấp cao nhất và quản trị. Chưa có lịch sử thì dùng <see cref="DeleteAsync"/>.</summary>
-    public Task SoftDeleteAsync(long productId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                var product = await LockProductAsync(productId, transactionToken);
-                product.SoftDelete(timeProvider.GetUtcNow());
-                auditLogger.Log(ProductAudit.DeleteAction, ProductAudit.ProductsTable, product.Id, new { product.Code, product.Name }, null);
-            },
-            cancellationToken);
-
     private Task ChangeStatusAsync(long productId, Action<Product, DateTimeOffset> change, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>

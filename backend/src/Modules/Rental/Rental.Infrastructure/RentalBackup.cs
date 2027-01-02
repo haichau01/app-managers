@@ -8,6 +8,7 @@ using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 using Rental.Domain.Records;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure;
 
@@ -17,7 +18,7 @@ internal static class RentalBackup
     public static readonly BackupModuleData Data = new(
         new BackupModule("rental", "nha-tro", "DOWNLOAD_RENTAL_BACKUP", "IMPORT_RENTAL_BACKUP", "REJECT_RENTAL_BACKUP_IMPORT"),
         [
-            typeof(Property), typeof(PropertyManager), typeof(Room), typeof(ServiceFee),
+            typeof(Property), typeof(RentalTrashEntry), typeof(RentalPurgedRow), typeof(PropertyManager), typeof(Room), typeof(ServiceFee),
             typeof(Tenant), typeof(TenantDocument), typeof(Lease), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(MeterReading),
             typeof(Fund), typeof(FundEntry), typeof(Bill), typeof(BillLine), typeof(BillAllocation), typeof(DepositDeduction),
             typeof(RentalAuditLog),
@@ -29,8 +30,9 @@ internal static class RentalBackup
     {
         DeletableTypes =
         [
-            typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine), typeof(Room),
+            typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine),
         ],
+        PurgedRowType = typeof(RentalPurgedRow),
         DeletableOwner = new BackupDeletableOwner(typeof(Property), "DELETE_PROPERTY"),
         RecordGroups =
         [

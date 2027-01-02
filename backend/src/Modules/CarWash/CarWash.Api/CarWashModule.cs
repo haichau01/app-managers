@@ -1,4 +1,6 @@
 using AppManagers.Shared.Abstractions;
+using CarWash.Api.Trash;
+using CarWash.Application.Trash;
 using CarWash.Application.Cashbook;
 using CarWash.Application.Catalog;
 using CarWash.Application.Inventory;
@@ -46,7 +48,8 @@ public static class CarWashModule
         services.AddScoped<OfflineCheckoutHandler>();
         services.AddScoped<PendingOrderService>();
         services.AddScoped<CancelInvoiceHandler>();
-        services.AddScoped<InvoiceTrashService>();
+        services.AddScoped<TrashService>();
+        services.AddHostedService<TrashCleanupWorker>();
         services.AddScoped<CancelDraftHandler>();
         services.AddScoped<OrderViewService>();
         services.AddScoped<OrderListService>();

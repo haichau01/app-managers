@@ -7,8 +7,6 @@ internal static class SalesAudit
 
     public const string CancelDraftAction = "CANCEL_DRAFT_ORDER";
     public const string CancelInvoiceAction = "CANCEL_INVOICE";
-    public const string TrashInvoiceAction = "TRASH_INVOICE";
-    public const string RestoreInvoiceAction = "RESTORE_INVOICE";
     public const string RecreateInvoiceAction = "RECREATE_INVOICE";
     public const string RecordDebtAction = "RECORD_DEBT";
     public const string OfflinePriceDiffersAction = "OFFLINE_PRICE_DIFFERS";

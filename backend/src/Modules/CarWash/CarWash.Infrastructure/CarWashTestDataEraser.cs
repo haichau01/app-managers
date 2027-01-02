@@ -6,6 +6,7 @@ using CarWash.Domain.Catalog;
 using CarWash.Domain.Inventory;
 using CarWash.Domain.Receivables;
 using CarWash.Domain.Sales;
+using CarWash.Domain.Trash;
 using Microsoft.EntityFrameworkCore;
 
 namespace CarWash.Infrastructure;
@@ -26,6 +27,7 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
         typeof(FundEntry),
         typeof(DebtReceipt), typeof(DebtAllocation),
         typeof(StockDocument), typeof(StockDocumentLine), typeof(StockMovement),
+        typeof(CarWashPurgedRow),
     ];
 
     // Mã hàng hoá (SP) giữ nguyên vì hàng hoá được giữ
@@ -65,6 +67,10 @@ internal sealed class CarWashTestDataEraser(AppDbContext dbContext, TimeProvider
         // Không RESTART IDENTITY: id cũ còn trong nhật ký, dùng lại sẽ trỏ nhầm sang bản ghi mới
         var truncate = "TRUNCATE TABLE " + tables;
         await dbContext.Database.ExecuteSqlRawAsync(truncate, cancellationToken);
+
+        // Hoá đơn, phiếu vừa xoá thì lần xoá của chúng trong Thùng rác không còn gì; lần xoá hàng hoá, khách thì giữ
+        TrashKind[] documentKinds = [TrashKind.Invoice, TrashKind.DraftOrder, TrashKind.DebtReceipt, TrashKind.FundEntry, TrashKind.StockDocument];
+        await dbContext.Set<CarWashTrashEntry>().Where(entry => documentKinds.Contains(entry.Kind)).ExecuteDeleteAsync(cancellationToken);
 
         var now = timeProvider.GetUtcNow();
         await dbContext.Set<Fund>().ExecuteUpdateAsync(

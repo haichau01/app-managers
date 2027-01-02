@@ -58,40 +58,6 @@ public sealed class CategoryAdministrationService(
     public Task MoveDownAsync(long categoryId, CancellationToken cancellationToken) =>
         ReorderAsync(categoryId, (tree, now) => tree.MoveDown(categoryId, now), cancellationToken);
 
-    /// <summary>
-    /// F04: chỉ xoá danh mục chưa từng có hàng bán, không còn danh mục con và hàng hoá. Xoá hẳn dòng vì danh mục không
-    /// phải hoá đơn hay phiếu; dòng hàng đã bán giữ bản sao tên danh mục, nhật ký giữ tên.
-    /// </summary>
-    public Task DeleteAsync(long categoryId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                var tree = await LockTreeAsync(transactionToken);
-                tree.Get(categoryId);
-
-                // Kiểm tra trước: đã bán thì chuyển con hay hàng hoá đi cũng không xoá được, báo ngay "chỉ ẩn được"
-                if (await catalogQueries.CategoryHasSalesAsync(categoryId, transactionToken))
-                {
-                    throw CategoryErrors.HasSales();
-                }
-
-                var category = tree.GetDeletable(categoryId);
-                var productCount = await catalogQueries.CountCategoryProductsAsync(categoryId, transactionToken);
-                if (productCount > 0)
-                {
-                    throw CategoryErrors.HasProducts(productCount);
-                }
-
-                categories.Remove(category);
-                auditLogger.Log(
-                    CategoryAudit.DeleteAction,
-                    CategoryAudit.CategoriesTable,
-                    category.Id,
-                    new { category.Name, category.ParentId, ParentName = ParentNameOf(tree, category.ParentId) },
-                    null);
-            },
-            cancellationToken);
-
     // Đổi tên, chuyển danh mục cha, ẩn, hiện: nhật ký ghi trước và sau chỉ các trường đổi
     private Task UpdateAsync(long categoryId, Action<CategoryTree, DateTimeOffset> change, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(

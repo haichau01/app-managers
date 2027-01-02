@@ -1,9 +1,11 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using AppManagers.Shared.Auth.Domain;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore;
 using Rental.Domain.Common;
 using Rental.Domain.Properties;
+using Rental.Domain.Trash;
 
 namespace Rental.Infrastructure.Configurations;
 
@@ -38,6 +40,7 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
 {
     public void Configure(EntityTypeBuilder<Room> builder)
     {
+        builder.IsHiddenInTrash<Room, RentalTrashEntry>();
         builder.ToTable("rooms", RentalSchema.Name, table =>
         {
             table.HasCheckConstraint("ck_rental_rooms_rent", $"rent BETWEEN 0 AND {PriceRules.MaxPrice}");
@@ -52,7 +55,7 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.HasIndex(room => new { room.Code, room.PropertyId })
             .IsUnique()
             .UseCollation(DatabaseCollations.CaseInsensitive)
-            .HasFilter("deleted_at IS NULL");
+            .HasFilter("trash_entry_id IS NULL");
     }
 }
 
@@ -60,6 +63,7 @@ internal sealed class ServiceFeeConfiguration : IEntityTypeConfiguration<Service
 {
     public void Configure(EntityTypeBuilder<ServiceFee> builder)
     {
+        builder.IsHiddenInTrash<ServiceFee, RentalTrashEntry>();
         builder.ToTable("service_fees", RentalSchema.Name, table =>
             table.HasCheckConstraint("ck_rental_service_fees_unit_price", $"unit_price BETWEEN 0 AND {PriceRules.MaxPrice}"));
 

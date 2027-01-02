@@ -4,11 +4,11 @@ interface ConfirmCodeFieldProps {
   onChange: (value: string) => void
 }
 
-/** Ô gõ lại mã nhà trọ trước khi xoá (PF25); máy chủ kiểm tra. */
+/** Ô gõ lại tên hoặc mã trước khi xoá (mục 4.12); máy chủ kiểm tra. */
 export function ConfirmCodeField({ code, value, onChange }: ConfirmCodeFieldProps) {
   return (
     <label className="field">
-      <span className="field-label">Gõ mã {code} để xác nhận</span>
+      <span className="field-label">Gõ {code} để xác nhận</span>
       <input
         className="text-input"
         value={value}
