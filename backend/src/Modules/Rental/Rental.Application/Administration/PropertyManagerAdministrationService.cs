@@ -49,10 +49,16 @@ public sealed class PropertyManagerAdministrationService(
             async transactionToken =>
             {
                 await EnsurePropertyExistsAsync(request.PropertyId, transactionToken);
-                var (account, manager) = await LockManagerAsync(userId, transactionToken);
+                var account = await LockManagerAccountAsync(userId, transactionToken);
+                var manager = await managers.FindByUserAsync(userId, transactionToken);
 
                 var newFullName = await accounts.RenameAsync(userId, request.LastName, request.FirstName, transactionToken);
-                if (manager.PropertyId != request.PropertyId)
+                if (manager is null)
+                {
+                    // Khu cũ đã bị xoá (PF25)
+                    Assign(request.PropertyId, account);
+                }
+                else if (manager.PropertyId != request.PropertyId)
                 {
                     MoveTo(request.PropertyId, manager, account);
                     await accounts.EndAllOpenSessionsAsync(userId, transactionToken);
@@ -129,8 +135,7 @@ public sealed class PropertyManagerAdministrationService(
                 var manager = await managers.FindByUserAsync(userId, transactionToken);
                 if (manager is null)
                 {
-                    managers.Add(PropertyManager.Create(userId, propertyId, timeProvider.GetUtcNow()));
-                    LogAboutAccount(propertyId, RentalAudit.AssignProperty, account);
+                    Assign(propertyId, account);
                 }
                 else if (manager.PropertyId != propertyId)
                 {
@@ -141,7 +146,7 @@ public sealed class PropertyManagerAdministrationService(
 
     /// <summary>
     /// Bỏ giao khu của chủ tiệm: mất quyền phòng trọ từ yêu cầu kế tiếp, không đăng xuất. Người đã bị hạ thành thu ngân
-    /// cũng bỏ giao được. Tài khoản quản lý khu luôn có khu, nên chỉ khoá hoặc đổi khu.
+    /// cũng bỏ giao được. Tài khoản quản lý khu thì chỉ khoá hoặc đổi khu.
     /// </summary>
     public Task UnassignOwnerAsync(long userId, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
@@ -161,6 +166,12 @@ public sealed class PropertyManagerAdministrationService(
             },
             cancellationToken);
 
+    private void Assign(long propertyId, UserAccount account)
+    {
+        managers.Add(PropertyManager.Create(account.Id, propertyId, timeProvider.GetUtcNow()));
+        LogAboutAccount(propertyId, RentalAudit.AssignProperty, account);
+    }
+
     private void MoveTo(long propertyId, PropertyManager manager, UserAccount account)
     {
         LogAboutAccount(manager.PropertyId, RentalAudit.UnassignProperty, account);
@@ -171,17 +182,18 @@ public sealed class PropertyManagerAdministrationService(
     private void LogAboutAccount(long propertyId, string action, UserAccount account) =>
         auditLogger.Log(propertyId, action, RentalAudit.UsersTable, account.Id, null, new { account.Username, account.FullName });
 
-    // Chỉ tài khoản quản lý khu: mật khẩu, khoá tài khoản của chủ tiệm làm ở trang rửa xe (M20)
     private async Task<(UserAccount Account, PropertyManager Manager)> LockManagerAsync(long userId, CancellationToken cancellationToken)
     {
-        var account = await accounts.FindForUpdateAsync(userId, cancellationToken);
-        if (account?.Role != UserRole.PropertyManager)
-        {
-            throw UserErrors.UserNotFound();
-        }
-
+        var account = await LockManagerAccountAsync(userId, cancellationToken);
         var manager = await managers.FindByUserAsync(userId, cancellationToken) ?? throw UserErrors.UserNotFound();
         return (account, manager);
+    }
+
+    // Chỉ tài khoản quản lý khu: mật khẩu, khoá tài khoản của chủ tiệm làm ở trang rửa xe (M20)
+    private async Task<UserAccount> LockManagerAccountAsync(long userId, CancellationToken cancellationToken)
+    {
+        var account = await accounts.FindForUpdateAsync(userId, cancellationToken);
+        return account?.Role == UserRole.PropertyManager ? account : throw UserErrors.UserNotFound();
     }
 
     private async Task EnsurePropertyExistsAsync(long propertyId, CancellationToken cancellationToken)

@@ -6,7 +6,8 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 
 **Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới, loại chi và phần xoá phòng, hàng hoá, nhà trọ. Bản sao lưu tải từ bản cũ, cả rửa xe và nhà trọ, không nạp được vào bản này: cập nhật xong nên tải bản mới ngay.
 
-- **Xoá phòng, hàng hoá, nhà trọ:** chưa có dữ liệu thì xoá hoàn toàn; đã có thì ẩn đi và giữ nguyên hoá đơn, báo cáo cũ. Phần ẩn đi và xoá nhà trọ chỉ cấp cao nhất và Quản trị làm được.
+- **Xoá nhà trọ:** mất hoàn toàn nhà trọ và mọi số liệu của nó, kể cả khi còn người thuê, nợ, cọc; báo cáo cũ cũng mất số của nhà trọ đó. Chỉ cấp cao nhất và Quản trị làm được. **Chạy `migrate` cũng xoá hẳn các nhà trọ đã bấm xoá ở bản trước**; cần giữ số liệu thì sao lưu trước khi cập nhật.
+- **Xoá phòng, hàng hoá:** chưa có dữ liệu thì xoá hoàn toàn; đã có thì ẩn đi và giữ nguyên hoá đơn, báo cáo cũ. Phần ẩn đi chỉ cấp cao nhất và Quản trị làm được.
 - **Nút ở đầu trang:** trang hàng hoá, danh mục, phòng và cài đặt nhà trọ gom mọi nút vào một hàng ở đầu trang, máy tính ngang với tên trang.
 - **Phiếu chi có loại chi:** chọn từ danh sách, tự thêm loại mới ngay lúc tạo phiếu hoặc ở Cài đặt → Loại chi.
 - **Báo cáo khoản chi:** tổng tiền theo từng loại chi và từng nhóm hàng nhập, xuất Excel và in.

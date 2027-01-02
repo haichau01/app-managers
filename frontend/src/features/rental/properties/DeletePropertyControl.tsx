@@ -7,7 +7,7 @@ import { rentalApi, type PropertySummary } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
 import { useProperties, useRefreshRental } from '../useRental'
 
-/** PM16, đầu trang: xoá nhà trọ (PF25), chỉ cấp cao nhất và quản trị. Chưa có dữ liệu thì xoá hẳn, có rồi thì xoá mềm. */
+/** PM16, đầu trang: xoá nhà trọ (PF25), cùng mọi số liệu của nhà trọ, chỉ cấp cao nhất và quản trị. */
 export function DeletePropertyControl({ propertyId }: { propertyId: number }) {
   const property = useProperties().data?.find((candidate) => candidate.id === propertyId)
   return (
@@ -28,39 +28,30 @@ function DeleteProperty({ property }: { property: PropertySummary }) {
     <DeleteWithConfirm
       buttonLabel="Xoá nhà trọ"
       question={
-        property.hasData ? (
-          <>
-            Xoá <strong>{property.name}</strong>? Không lấy lại được. Nhà trọ sẽ ẩn khỏi app; hoá
-            đơn, báo cáo cũ và ảnh CCCD vẫn giữ. Muốn xoá ảnh CCCD thì vào mục Khách cũ trước.
-          </>
-        ) : (
-          <>
-            Xoá <strong>{property.name}</strong>? Nhà trọ chưa có dữ liệu nên sẽ xoá hoàn toàn,
-            không lấy lại được.
-          </>
-        )
+        <>
+          Xoá <strong>{property.name}</strong> và toàn bộ số liệu: phòng, khách thuê, ảnh CCCD, hợp
+          đồng, hoá đơn, sổ quỹ. Báo cáo các tháng cũ cũng mất số của nhà trọ này.{' '}
+          {property.occupiedRoomCount > 0 && (
+            <strong>Đang có {property.occupiedRoomCount} phòng có người thuê. </strong>
+          )}
+          Không lấy lại được; cần giữ số liệu thì tải bản sao lưu trước.
+        </>
       }
       confirmField={
-        property.hasData && (
-          <label className="field">
-            <span className="field-label">Gõ mã {property.code} để xác nhận</span>
-            <input
-              className="text-input"
-              value={confirmedCode}
-              autoComplete="off"
-              autoCapitalize="characters"
-              onChange={(event) => {
-                setConfirmedCode(event.target.value)
-              }}
-            />
-          </label>
-        )
+        <label className="field">
+          <span className="field-label">Gõ mã {property.code} để xác nhận</span>
+          <input
+            className="text-input"
+            value={confirmedCode}
+            autoComplete="off"
+            autoCapitalize="characters"
+            onChange={(event) => {
+              setConfirmedCode(event.target.value)
+            }}
+          />
+        </label>
       }
-      remove={() =>
-        property.hasData
-          ? rentalApi.softDeleteProperty(property.id, confirmedCode)
-          : rentalApi.deleteProperty(property.id)
-      }
+      remove={() => rentalApi.deleteProperty(property.id, confirmedCode)}
       errorMessageOf={errorMessageOf}
       onAsk={() => {
         setConfirmedCode('')

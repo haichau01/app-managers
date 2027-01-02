@@ -10,7 +10,11 @@ internal sealed partial class BackupImporter
 {
     private async Task MakeSameAsFileAsync(BackupModuleData data, IReadOnlyList<IEntityType> tables, CancellationToken cancellationToken)
     {
-        var deletableTables = tables.Where(table => data.DeletableTypes.Contains(table.ClrType)).Reverse().ToList();
+        // Người gọi đã so file, nên dòng file không có chắc chắn là đã xoá
+        var deletableTables = tables
+            .Where(table => data.DeletableOwner is not null || data.DeletableTypes.Contains(table.ClrType))
+            .Reverse()
+            .ToList();
         var remaining = long.MaxValue;
         while (remaining > 0)
         {
@@ -85,6 +89,12 @@ internal sealed partial class BackupImporter
             DO $$
             DECLARE removed record;
             BEGIN
+                -- Xoá cả bảng một lần trước: hai dòng của một lần chuyển quỹ trỏ vào nhau nên không xoá từng dòng được
+                BEGIN
+                    DELETE FROM {DatabaseTables.QualifiedName(table)} AS removed_row WHERE removed_row.id IN (SELECT existing.id {FromRowsNotInFile(module, table)});
+                EXCEPTION WHEN foreign_key_violation THEN
+                    NULL;
+                END;
                 FOR removed IN SELECT existing.id AS row_id {FromRowsNotInFile(module, table)} LOOP
                     BEGIN
                         DELETE FROM {DatabaseTables.QualifiedName(table)} AS existing WHERE existing.id = removed.row_id;

@@ -119,7 +119,7 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF22 | Sổ quỹ của khu: số dư ban đầu, phiếu thu, chi, chuyển quỹ giữa quỹ **cùng khu** hoặc **giữa các khu**, huỷ phiếu kèm lý do | `[YC]` | P1 | PNT07 |
 | PF23 | Xuất báo cáo khu ra Excel | `[ĐX]` | P2 | File khớp số trên màn hình |
 | PF24 | Xoá phòng; nhân đôi phòng; xem trước hoá đơn trước khi tạo | `[YC]` | P2 | Phòng chưa từng có hợp đồng thì xoá hẳn. Đã từng có thì chỉ cấp cao nhất xoá mềm được, khi không còn người thuê, nợ, cọc; hoá đơn, báo cáo cũ không đổi, số phòng dùng lại được. Bản xem trước đúng bằng hoá đơn tạo ra |
-| PF25 | Xoá nhà trọ | `[YC]` | P2 | Chưa có phòng, khách, phiếu quỹ, tài khoản được giao, số dư ban đầu thì xoá hẳn, mã dùng lại được. Đã có một trong các thứ đó thì xoá mềm: phải gõ lại mã; chặn khi còn phòng đang thuê, nợ, cọc, hoặc có quỹ khác 0. Báo cáo các tháng cũ không đổi số |
+| PF25 | Xoá nhà trọ | `[YC]` | P2 | Xoá hẳn nhà trọ cùng **mọi số liệu** của nó, không khôi phục được; mã dùng lại được. Phải gõ lại mã. Còn người thuê, nợ, cọc, tiền trong quỹ vẫn xoá được, màn hình báo trước số phòng đang thuê. Báo cáo các tháng cũ không còn số của nhà trọ này; số của nhà trọ khác không đổi |
 
 **Nghiệm thu:**
 
@@ -321,7 +321,7 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
 
 | Bảng | Trường chính | Ràng buộc |
 |---|---|---|
-| khu_tro | ten, ma_ngan, dia_chi, gia_dien, cach_tinh_nuoc (THEO_KHOI / THEO_NGUOI / KHOAN), gia_nuoc, ngay_lam_hoa_don, dang_bao_tri, xoa_luc | ma_ngan không trùng, 2–4 chữ hoa, đặt lúc tạo khu và **không sửa được** |
+| khu_tro | ten, ma_ngan, dia_chi, gia_dien, cach_tinh_nuoc (THEO_KHOI / THEO_NGUOI / KHOAN), gia_nuoc, ngay_lam_hoa_don, dang_bao_tri | ma_ngan không trùng, 2–4 chữ hoa, đặt lúc tạo khu và **không sửa được** |
 | phong | khu_id, ma_phong, tang_hoac_day (không bắt buộc, *1.35*), gia_thue, so_nguoi_toi_da, trang_thai, xoa_luc | ma_phong không trùng trong khu, không tính phòng đã xoá |
 | khach_thue | khu_id, ho_ten, dien_thoai, ngay_sinh (*1.35*), so_cccd | Chỉ họ tên bắt buộc |
 | anh_cccd | khach_thue_id, mat (TRUOC / SAU), noi_dung, kieu_anh, kich_thuoc | ≤ 2 MB |
@@ -339,9 +339,13 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
 | quan_ly_khu | nguoi_dung_id, khu_id | Mỗi người dùng một khu |
 
 - Mã phiếu theo khu, lấy từ bộ đếm chung trong cùng giao dịch: `<mã ngắn khu>-HD00001` (hoá đơn), `-PT`, `-PC`, `-CQ`. Tiền tố có mã khu nên mỗi khu một dãy số, không chung dãy với HD, PT, PC của rửa xe.
-- Không xoá hoá đơn, phiếu; huỷ kèm lý do.
-- **Xoá mềm** phòng, khu: ghi giờ xoá (`xoa_luc`), không đổi, không xoá dữ liệu nào khác, kể cả ảnh CCCD và việc giao khu. Phòng, khu đã xoá không mở, không ghi được nữa; phiếu của phòng đã xoá không huỷ được. Báo cáo mọi khu vẫn tính khu đã xoá ở tháng có số, tên ghi thêm "(đã xoá)". Không khôi phục được trong app.
-- **Xoá hẳn** khu: xoá cả quỹ 0đ và phí dịch vụ của khu. Nhật ký vẫn giữ, nên dòng nhật ký không buộc phải trỏ tới một khu còn tồn tại.
+- Không xoá riêng hoá đơn, phiếu; huỷ kèm lý do. Chỉ mất khi xoá cả khu.
+- **Xoá mềm** phòng: ghi giờ xoá (`xoa_luc`), không đổi, không xoá dữ liệu nào khác. Phòng đã xoá không mở, không ghi được nữa; phiếu của phòng đã xoá không huỷ được. Không khôi phục được trong app.
+- **Xoá khu** (PF25): trong một giao dịch, xoá phòng, khách thuê, ảnh CCCD, hợp đồng, chỉ số, hoá đơn, phân bổ, trừ cọc, phiếu quỹ, quỹ, phí dịch vụ và việc giao khu. Giữ lại:
+  - Nhật ký, nên dòng nhật ký không buộc phải trỏ tới một khu còn tồn tại.
+  - Tài khoản quản lý khu: không vào được khu nào, hiện "Chưa giao nhà trọ" ở PM14 để giao khu khác.
+  - Phiếu chuyển quỹ của **khu kia**: giữ nguyên số tiền, chỉ bỏ nối với phiếu đã xoá, huỷ riêng được.
+  - Bộ đếm mã: khu mới dùng lại mã cũ thì số phiếu chạy tiếp, không trùng phiếu đã in.
 - **Chuyển quỹ giữa hai khu**: ghi **hai phiếu** trong một giao dịch, mỗi khu một phiếu mang mã của khu đó (`KA-CQ...` ở khu chuyển, `KB-CQ...` ở khu nhận), nối nhau qua `phieu_doi_ung_id`. Huỷ một phiếu thì huỷ cả hai. Chỉ cấp cao nhất làm, nên khu đang bảo trì không chặn việc này.
 - Thu tiền, phân bổ vào hoá đơn và ghi quỹ trong **một giao dịch** cơ sở dữ liệu. Mọi việc ghi của một khu khoá **cả khu** trước, nên các lần ghi cùng khu chạy lần lượt; chuyển quỹ giữa hai khu thì khoá hai khu theo id tăng dần.
 

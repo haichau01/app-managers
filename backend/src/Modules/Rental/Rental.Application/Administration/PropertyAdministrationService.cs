@@ -74,57 +74,33 @@ public sealed class PropertyAdministrationService(
             },
             cancellationToken);
 
-    /// <summary>Xoá hẳn khu chưa có gì (PF25). Nhật ký vẫn giữ.</summary>
-    public Task DeleteAsync(long propertyId, CancellationToken cancellationToken) =>
-        unitOfWork.RunInTransactionAsync(
-            async transactionToken =>
-            {
-                // Mọi việc ghi của khu đều khoá khu trước, nên không có dữ liệu nào chen vào sau khi kiểm tra
-                var property = await GetForUpdateAsync(propertyId, transactionToken);
-                if (!await properties.IsPropertyEmptyAsync(propertyId, transactionToken))
-                {
-                    throw RentalErrors.PropertyHasData();
-                }
-
-                await properties.RemoveEmptyAsync(property, transactionToken);
-                LogDeletion(property);
-            },
-            cancellationToken);
-
     /// <summary>
-    /// Ẩn khu đã có dữ liệu, không đổi hay xoá dữ liệu nào của khu (PF25). Tài khoản được giao giữ nguyên, chỉ không mở được khu này nữa.
+    /// Xoá hẳn khu cùng mọi số liệu của khu, kể cả khi còn người thuê, nợ, cọc, tiền trong quỹ; không khôi phục được (PF25).
+    /// Nhật ký vẫn giữ.
     /// </summary>
     /// <param name="confirmedCode">Mã khu người dùng gõ lại.</param>
-    public Task SoftDeleteAsync(long propertyId, string? confirmedCode, CancellationToken cancellationToken) =>
+    public Task DeleteAsync(long propertyId, string? confirmedCode, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
+                // Mọi việc ghi của khu đều khoá khu trước, nên không có dữ liệu nào chen vào trong lúc xoá
                 var property = await GetForUpdateAsync(propertyId, transactionToken);
                 if (!string.Equals(confirmedCode?.Trim(), property.Code, StringComparison.OrdinalIgnoreCase))
                 {
                     throw RentalErrors.PropertyCodeMismatch();
                 }
 
-                if (!await properties.IsPropertySettledAsync(propertyId, transactionToken))
-                {
-                    throw RentalErrors.PropertyNotSettled();
-                }
-
-                property.SoftDelete(timeProvider.GetUtcNow());
-                LogDeletion(property);
+                await properties.DeleteWithAllDataAsync(propertyId, timeProvider.GetUtcNow(), transactionToken);
+                auditLogger.Log(
+                    propertyId, RentalAudit.DeleteProperty, RentalAudit.PropertiesTable, propertyId, new { property.Code, property.Name }, null);
             },
             cancellationToken);
-
-    private void LogDeletion(Property property) =>
-        auditLogger.Log(
-            property.Id, RentalAudit.DeleteProperty, RentalAudit.PropertiesTable, property.Id, new { property.Code, property.Name }, null);
 
     private async Task<Property> GetForUpdateAsync(long propertyId, CancellationToken cancellationToken) =>
         await properties.FindForUpdateAsync(propertyId, cancellationToken) ?? throw RentalErrors.PropertyNotFound();
 }
 
 /// <summary>Một dòng danh sách khu (PM14).</summary>
-/// <param name="HasData">Đã có dữ liệu nên chỉ xoá mềm được (PF25).</param>
 public sealed record PropertySummary(
     long Id,
     string Code,
@@ -133,5 +109,4 @@ public sealed record PropertySummary(
     int RoomCount,
     int OccupiedRoomCount,
     IReadOnlyList<string> ManagerNames,
-    DateTimeOffset? UnderMaintenanceSince,
-    bool HasData);
+    DateTimeOffset? UnderMaintenanceSince);

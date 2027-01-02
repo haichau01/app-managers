@@ -157,7 +157,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Tôi vào được khu nào | `GetView` | `GET /access` | Mọi người đã đăng nhập; trống khi không được giao khu |
 | Xem, sửa cài đặt khu (PM04) | `GetAsync`, `UpdateAsync` | `GET`, `PUT /properties/{propertyId}` | Không sửa được mã ngắn |
 | Phòng (PM02, PM05) | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync` | `/properties/{propertyId}/rooms`, `/rooms/{roomId}` | `DeleteAsync` chỉ xoá phòng chưa từng cho thuê |
-| Xoá mềm: ẩn mục đã có lịch sử, giữ dữ liệu cũ (F06, PF24, PF25) | `SoftDeleteAsync`, cột `deleted_at` (`xoa_luc`) | `/products/{productId}/soft-delete`, `/rooms/{roomId}/soft-delete`, `/admin/properties/{propertyId}/soft-delete` | Xoá hẳn là `DeleteAsync`, `DELETE` |
+| Xoá mềm: ẩn mục đã có lịch sử, giữ dữ liệu cũ (F06, PF24) | `SoftDeleteAsync`, cột `deleted_at` (`xoa_luc`) | `/products/{productId}/soft-delete`, `/rooms/{roomId}/soft-delete` | Xoá hẳn là `DeleteAsync`, `DELETE` |
 | Phí dịch vụ (PM04) | như trên | `/properties/{propertyId}/service-fees`, `/service-fees/{serviceFeeId}` | Ngừng dùng bằng `isActive` |
 | Quỹ của khu: số dư, thêm tài khoản, số dư ban đầu (PM12, PM16) | `ListAsync`, `CreateBankAccountAsync`, `UpdateAsync` | `/properties/{propertyId}/funds`, `/funds/{fundId}` | Quỹ tiền mặt chỉ sửa được số dư ban đầu, ngày bắt đầu |
 | Phiếu thu, chi, chuyển quỹ của khu; huỷ phiếu (PM12) | `ListAsync`, `GetAsync`, `CreateAsync`, `CancelAsync` | `/properties/{propertyId}/fund-entries`, `/fund-entries/{fundEntryId}`, `/cancel` | `toFundId` của khu khác: chỉ cấp cao nhất |
@@ -358,8 +358,6 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Đổi trạng thái phòng đang thuê | `ROOM_OCCUPIED` | `Conflict` |
 | Xoá hẳn phòng đã từng cho thuê | `ROOM_HAS_LEASES` | `Conflict` |
 | Xoá mềm phòng còn người thuê, nợ hoặc cọc (PF24) | `ROOM_NOT_SETTLED` | `Conflict` |
-| Xoá hẳn khu đã có dữ liệu (PF25) | `PROPERTY_HAS_DATA` | `Conflict` |
-| Xoá mềm khu còn phòng đang thuê, nợ, cọc hoặc quỹ khác 0 (PF25) | `PROPERTY_NOT_SETTLED` | `Conflict` |
 | Gõ lại mã khu chưa đúng (PF25) | `PROPERTY_CODE_MISMATCH` | `Invalid` |
 | Huỷ phiếu thuộc phòng đã xoá mềm (PF24) | `FUND_ENTRY_OF_DELETED_ROOM` | `Conflict` |
 | Mã phòng trống hoặc quá dài; giá thuê, số người tối đa sai | `INVALID_ROOM_CODE`, `INVALID_RENT`, `INVALID_MAX_OCCUPANTS` | `Invalid` |
@@ -457,7 +455,7 @@ Nhật ký phòng trọ (`rental.audit_logs.action`) dùng lại `CREATE_USER`, 
 |---|---|
 | Thêm khu, sửa cài đặt khu | `CREATE_PROPERTY`, `UPDATE_PROPERTY` |
 | Bật, tắt bảo trì khu | `START_MAINTENANCE`, `END_MAINTENANCE` |
-| Xoá khu, xoá hẳn hoặc xoá mềm (PF25) | `DELETE_PROPERTY` |
+| Xoá khu cùng mọi số liệu (PF25) | `DELETE_PROPERTY` |
 | Thêm, sửa, xoá phòng | `CREATE_ROOM`, `UPDATE_ROOM`, `DELETE_ROOM` |
 | Thêm, sửa quỹ; tạo, huỷ phiếu quỹ: dùng tên như rửa xe. Chuyển giữa hai khu ghi ở nhật ký của cả hai, không ghi tên khu kia | `CREATE_FUND`, `UPDATE_FUND`, `CREATE_FUND_ENTRY`, `CANCEL_FUND_ENTRY` |
 | Thêm, sửa phí dịch vụ | `CREATE_SERVICE_FEE`, `UPDATE_SERVICE_FEE` |

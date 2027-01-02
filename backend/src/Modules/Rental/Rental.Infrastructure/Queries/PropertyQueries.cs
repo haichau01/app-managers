@@ -14,7 +14,7 @@ namespace Rental.Infrastructure.Queries;
 
 internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
 {
-    private IQueryable<Property> Properties => dbContext.Set<Property>().AsNoTracking().Where(property => property.DeletedAt == null);
+    private IQueryable<Property> Properties => dbContext.Set<Property>().AsNoTracking();
 
     private IQueryable<Room> Rooms => dbContext.Set<Room>().AsNoTracking().Where(room => room.DeletedAt == null);
 
@@ -111,14 +111,13 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
                 property.UnderMaintenanceSince,
                 RoomCount = Rooms.Count(room => room.PropertyId == property.Id),
                 OccupiedRoomCount = Rooms.Count(room => room.PropertyId == property.Id && room.Status == RoomStatus.Occupied),
-                IsEmpty = EmptyProperties.Of(dbContext).Any(empty => empty.Id == property.Id),
             })
             .ToListAsync(cancellationToken);
 
         return
         [
             .. rows.Select(row => new PropertySummary(
-                row.Id, row.Code, row.Name, row.Address, row.RoomCount, row.OccupiedRoomCount, [.. managerNames[row.Id]], row.UnderMaintenanceSince, !row.IsEmpty)),
+                row.Id, row.Code, row.Name, row.Address, row.RoomCount, row.OccupiedRoomCount, [.. managerNames[row.Id]], row.UnderMaintenanceSince)),
         ];
     }
 }

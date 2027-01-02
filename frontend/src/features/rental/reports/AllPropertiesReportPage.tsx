@@ -113,7 +113,7 @@ function PropertyCards({ reports, period }: ReportsProps) {
           key={report.propertyId}
           title={report.propertyName}
           reports={[report]}
-          link={report.isDeleted ? undefined : rentalPaths.report(report.propertyId, period)}
+          link={rentalPaths.report(report.propertyId, period)}
         />
       ))}
     </>
@@ -165,16 +165,12 @@ function PropertiesTable({ reports, period }: ReportsProps) {
           {reports.map((report) => (
             <tr key={report.propertyId}>
               <th scope="row">
-                {report.isDeleted ? (
-                  report.propertyName
-                ) : (
-                  <Link
-                    className="rental-table-link"
-                    to={rentalPaths.report(report.propertyId, period)}
-                  >
-                    {report.propertyName}
-                  </Link>
-                )}
+                <Link
+                  className="rental-table-link"
+                  to={rentalPaths.report(report.propertyId, period)}
+                >
+                  {report.propertyName}
+                </Link>
               </th>
               {columns.map(({ label, pick }) => (
                 <td key={label} className="rental-number-cell">

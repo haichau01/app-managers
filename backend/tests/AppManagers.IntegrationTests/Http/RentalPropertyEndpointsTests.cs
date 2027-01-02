@@ -39,7 +39,7 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
         await AssertErrorAsync(response, HttpStatusCode.Conflict, "PROPERTY_CODE_TAKEN");
     }
 
-    // PF25: khu trống xoá hẳn cùng quỹ, phí dịch vụ và dùng lại được mã; nhật ký vẫn còn
+    // PF25: khu mất hẳn cùng quỹ, phí dịch vụ và dùng lại được mã; nhật ký vẫn còn
     [Fact]
     public async Task EmptyPropertyIsDeletedCompletely()
     {
@@ -49,9 +49,12 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
         (await superAdmin.SendAsync(
             HttpMethod.Post, $"/api/rental/properties/{propertyId}/service-fees", new { name = "Rác", basis = "PER_ROOM", unitPrice = 20_000 }))
             .EnsureSuccessStatusCode();
-        Assert.False(await HasDataAsync(superAdmin, propertyId));
+        var path = $"/api/rental/admin/properties/{propertyId}";
+        await AssertErrorAsync(await superAdmin.SendAsync(HttpMethod.Delete, path), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
+        await AssertErrorAsync(
+            await superAdmin.SendAsync(HttpMethod.Delete, $"{path}?confirmedCode=SAI"), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
 
-        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{propertyId}")).EnsureSuccessStatusCode();
+        (await DeletePropertyAsync(superAdmin, propertyId, code)).EnsureSuccessStatusCode();
 
         Assert.False(await _app.Auth.QueryAsync(dbContext =>
             dbContext.Set<Fund>().AnyAsync(fund => fund.PropertyId == propertyId, TestContext.Current.CancellationToken)));
@@ -61,27 +64,34 @@ public sealed class RentalPropertyEndpointsTests(MigratedDatabaseFixture databas
             ["DELETE_PROPERTY", "CREATE_SERVICE_FEE", "CREATE_PROPERTY"], logs.Select(log => log.GetProperty("action").GetString()));
     }
 
+    // PF25: quản lý của khu đã xoá không vào được khu nào, nhưng còn trong danh sách để giao khu khác
     [Fact]
-    public async Task PropertyWithARoomOrAManagerIsNotDeletedCompletely()
+    public async Task ManagerOfADeletedPropertyCanBeGivenAnotherOne()
     {
         using var superAdmin = await _app.SignInSuperAdminAsync();
-        var withRoom = await CreatePropertyAsync(superAdmin);
-        (await CreateRoomAsync(superAdmin, withRoom, "101")).EnsureSuccessStatusCode();
-        var withManager = await CreatePropertyAsync(superAdmin);
-        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, withManager);
+        var deletedCode = NewPropertyCode();
+        var deletedId = await ReadIdAsync(
+            await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(deletedCode)));
+        var otherId = await CreatePropertyAsync(superAdmin);
+        var (manager, userId) = await _app.SignInNewManagerAsync(superAdmin, deletedId);
         using var managerScope = manager;
 
-        foreach (var propertyId in new[] { withRoom, withManager })
-        {
-            Assert.True(await HasDataAsync(superAdmin, propertyId));
-            await AssertErrorAsync(
-                await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{propertyId}"), HttpStatusCode.Conflict, "PROPERTY_HAS_DATA");
-        }
-    }
+        (await DeletePropertyAsync(superAdmin, deletedId, deletedCode)).EnsureSuccessStatusCode();
 
-    private static async Task<bool> HasDataAsync(ApiTestClient superAdmin, long propertyId) =>
-        (await superAdmin.GetJsonAsync("/api/rental/admin/properties")).EnumerateArray()
-            .Single(property => property.GetProperty("id").GetInt64() == propertyId).GetProperty("hasData").GetBoolean();
+        Assert.Equal(HttpStatusCode.Forbidden, (await manager.GetAsync($"/api/rental/properties/{deletedId}")).StatusCode);
+        Assert.Equal(JsonValueKind.Null, (await FindManagerAsync()).GetProperty("propertyId").ValueKind);
+
+        (await superAdmin.SendAsync(
+            HttpMethod.Put, $"/api/rental/admin/managers/{userId}", new { propertyId = otherId, lastName = "Trần", firstName = "Khu" }))
+            .EnsureSuccessStatusCode();
+
+        Assert.Equal(otherId, (await FindManagerAsync()).GetProperty("propertyId").GetInt64());
+        Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync($"/api/rental/properties/{otherId}")).StatusCode);
+
+        async Task<JsonElement> FindManagerAsync() =>
+            (await superAdmin.GetJsonAsync("/api/rental/admin/managers")).EnumerateArray()
+                .Single(row => row.GetProperty("userId").GetInt64() == userId);
+    }
 
     [Fact]
     public async Task ManagerChangesSettingsButNotCode()

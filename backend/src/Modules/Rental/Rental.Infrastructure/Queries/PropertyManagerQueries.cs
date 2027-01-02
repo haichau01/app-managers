@@ -35,11 +35,25 @@ internal sealed class PropertyManagerQueries(AppDbContext dbContext) : IProperty
     public async Task<IReadOnlyList<PropertyManagerSummary>> ListAsync(CancellationToken cancellationToken)
     {
         var rows = await (
-            from manager in Managers
-            join user in dbContext.Set<User>() on manager.UserId equals user.Id
-            join property in dbContext.Set<Property>() on manager.PropertyId equals property.Id
-            orderby manager.Id
-            select new { user.Id, user.Username, user.LastName, user.FirstName, user.Role, user.Status, manager.PropertyId, PropertyName = property.DeletedAt == null ? property.Name : property.Name + DeletedProperties.NameSuffix })
+            from user in dbContext.Set<User>()
+            join manager in Managers on user.Id equals manager.UserId into assignments
+            from assignment in assignments.DefaultIfEmpty()
+            join property in dbContext.Set<Property>() on assignment.PropertyId equals property.Id into properties
+            from property in properties.DefaultIfEmpty()
+            // Khu bị xoá (PF25) thì quản lý khu không còn dòng giao khu, nhưng phải còn thấy để giao khu khác
+            where assignment != null || user.Role == UserRole.PropertyManager
+            orderby assignment == null, assignment.Id, user.Id
+            select new
+            {
+                user.Id,
+                user.Username,
+                user.LastName,
+                user.FirstName,
+                user.Role,
+                user.Status,
+                PropertyId = property == null ? (long?)null : property.Id,
+                PropertyName = property == null ? null : property.Name,
+            })
             .ToListAsync(cancellationToken);
 
         return

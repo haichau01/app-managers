@@ -71,6 +71,9 @@ internal sealed partial class RentalTestApp : IAsyncDisposable
     public static async Task<long> CreatePropertyAsync(ApiTestClient superAdmin, string name = "Khu thử") =>
         await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(NewPropertyCode(), name)));
 
+    public static Task<HttpResponseMessage> DeletePropertyAsync(ApiTestClient superAdmin, long propertyId, string confirmedCode) =>
+        superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{propertyId}?confirmedCode={confirmedCode}");
+
     public static object PropertyBody(string code, string name = "Khu thử") =>
         new { code, name, address = "12 Lê Lợi", electricityPrice = 3_500, waterPricing = "PER_CUBIC_METER", waterPrice = 20_000 };
 

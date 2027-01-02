@@ -27,6 +27,12 @@ public sealed record BackupModuleData(
     /// </summary>
     public required IReadOnlyList<Type> DeletableTypes { get; init; }
 
+    /// <summary>
+    /// Bản ghi gốc mà xoá thì mất luôn mọi dòng thuộc nó ở mọi bảng, kể cả hoá đơn và phiếu (PF25). Chỉ tin dòng nhật ký xoá ở
+    /// <see cref="OwnAuditLogType"/>, không suy từ việc file thiếu dòng: suy sai thì mất hoá đơn.
+    /// </summary>
+    public BackupDeletableOwner? DeletableOwner { get; init; }
+
     /// <summary>Các loại bản ghi hiện ở kết quả kiểm tra file (M26). Bảng không có ở đây gom vào "other".</summary>
     public required IReadOnlyList<BackupRecordGroup> RecordGroups { get; init; }
 
@@ -49,3 +55,6 @@ public enum SharedAuditLogPart
 
 /// <param name="Name">Tên ở API, ví dụ "orders".</param>
 public sealed record BackupRecordGroup(string Name, IReadOnlyList<Type> EntityTypes);
+
+/// <param name="DeleteAction">Tên việc trong nhật ký khi xoá bản ghi gốc.</param>
+public sealed record BackupDeletableOwner(Type OwnerType, string DeleteAction);

@@ -52,8 +52,8 @@ internal sealed class BillAllocationConfiguration : IEntityTypeConfiguration<Bil
             table.HasCheckConstraint("ck_rental_bill_allocations_amount", "amount > 0");
             table.HasCheckConstraint("ck_rental_bill_allocations_source", "(fund_entry_id IS NULL) <> (deposit_deduction_id IS NULL)");
         });
-        builder.IsAppendOnly();
 
+        // Không sửa dòng nào, nhưng không đánh dấu chỉ thêm được: xoá khu thì xoá theo (PF25)
         builder.HasOne<Bill>().WithMany().HasForeignKey(allocation => allocation.BillId);
 
         builder.HasIndex(allocation => new { allocation.FundEntryId, allocation.BillId }).IsUnique();

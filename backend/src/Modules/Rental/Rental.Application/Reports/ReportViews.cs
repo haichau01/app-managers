@@ -7,7 +7,6 @@ public sealed record RevenueBreakdown(long Rent, long Electricity, long Water, l
 }
 
 /// <summary>Số của một khu trong một tháng (PF07, PF17; 17.5 quy tắc 19, 24–27).</summary>
-/// <param name="IsDeleted">Khu đã xoá mềm (PF25): có trong báo cáo mọi khu nhưng không mở được.</param>
 /// <param name="Revenue">Theo kỳ hoá đơn, không tính hoá đơn huỷ.</param>
 /// <param name="ReceivedAmount">Tiền phòng đã thu và phần trừ cọc, theo ngày thu trong tháng; khác doanh thu.</param>
 /// <param name="DebtAmount">Còn nợ tới lúc xem của các hoá đơn kỳ này.</param>
@@ -17,7 +16,6 @@ public sealed record PropertyReport(
     long PropertyId,
     string PropertyCode,
     string PropertyName,
-    bool IsDeleted,
     RevenueBreakdown Revenue,
     int BillCount,
     long ReceivedAmount,

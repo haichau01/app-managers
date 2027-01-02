@@ -30,9 +30,8 @@ internal static class RentalBackup
         DeletableTypes =
         [
             typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine), typeof(Room),
-            // Xoá hẳn khu trống thì xoá theo quỹ, phí dịch vụ (PF25)
-            typeof(Property), typeof(Fund), typeof(ServiceFee),
         ],
+        DeletableOwner = new BackupDeletableOwner(typeof(Property), "DELETE_PROPERTY"),
         RecordGroups =
         [
             new BackupRecordGroup("leases", [typeof(Lease)]),

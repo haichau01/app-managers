@@ -6,7 +6,7 @@ namespace Rental.Application.Abstractions;
 /// <summary>Nạp để sửa và thêm khu, phòng, phí, quỹ của khu. Phần đọc ở <see cref="IPropertyQueries"/>.</summary>
 public interface IPropertyRepository
 {
-    /// <summary>Khoá dòng khu đến hết transaction (FOR NO KEY UPDATE). Khu đã xoá thì như không có.</summary>
+    /// <summary>Khoá dòng khu đến hết transaction (FOR NO KEY UPDATE).</summary>
     Task<Property?> FindForUpdateAsync(long propertyId, CancellationToken cancellationToken);
 
     /// <summary>Phòng của đúng khu này; phòng của khu khác, phòng đã xoá thì như không có.</summary>
@@ -21,14 +21,11 @@ public interface IPropertyRepository
     /// <summary>Phòng không còn hợp đồng hiệu lực, nợ, cọc đang giữ.</summary>
     Task<bool> IsRoomSettledAsync(long roomId, CancellationToken cancellationToken);
 
-    /// <summary>Khu không còn hợp đồng hiệu lực, nợ, cọc đang giữ, và mọi quỹ bằng 0.</summary>
-    Task<bool> IsPropertySettledAsync(long propertyId, CancellationToken cancellationToken);
-
-    /// <summary>Khu chưa có phòng, khách, phiếu quỹ, người được giao, số dư ban đầu (PF25).</summary>
-    Task<bool> IsPropertyEmptyAsync(long propertyId, CancellationToken cancellationToken);
-
-    /// <summary>Xoá hẳn khu trống cùng quỹ và phí dịch vụ của khu.</summary>
-    Task RemoveEmptyAsync(Property property, CancellationToken cancellationToken);
+    /// <summary>
+    /// Xoá khu và mọi dòng thuộc khu, trừ nhật ký (PF25). Phiếu chuyển quỹ ở khu kia giữ nguyên số tiền, chỉ bỏ nối với phiếu bị xoá.
+    /// Xoá ngay trong transaction đang mở, không chờ SaveChanges.
+    /// </summary>
+    Task DeleteWithAllDataAsync(long propertyId, DateTimeOffset now, CancellationToken cancellationToken);
 
     void Add(Property property);
 

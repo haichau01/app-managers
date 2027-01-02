@@ -12,6 +12,7 @@ import { rentalPaths } from '../rentalPaths'
 import { SectionHeading } from '../RentalSections'
 import { StatusTag } from '../StatusTag'
 import { useManagers, useProperties, useRefreshRental } from '../useRental'
+import { noPropertyLabel } from './noPropertyLabel'
 import { UnassignControl } from './UnassignControl'
 import '../../settings/users/users.css'
 
@@ -98,7 +99,7 @@ function ManagerCards({ managers, maintainedIds }: ManagerListProps) {
               <span className="rental-row-text">
                 <strong>{manager.fullName}</strong>
                 <span className="note">
-                  {manager.username} · {manager.propertyName}
+                  {manager.username} · {manager.propertyName ?? noPropertyLabel}
                   {manager.role !== 'PROPERTY_MANAGER' && ` · ${roleLabels[manager.role]}`}
                   {manager.status === 'LOCKED' && (
                     <>
@@ -106,7 +107,7 @@ function ManagerCards({ managers, maintainedIds }: ManagerListProps) {
                       · <strong>{statusLabels.LOCKED}</strong>
                     </>
                   )}
-                  {maintainedIds.has(manager.propertyId) && (
+                  {manager.propertyId !== null && maintainedIds.has(manager.propertyId) && (
                     <>
                       {' '}
                       · <strong className="rental-warning-text">nhà trọ đang bảo trì</strong>
@@ -160,11 +161,13 @@ function ManagerTable({ managers, maintainedIds, onNotice }: ManagerTableProps) 
                     {manager.role !== 'PROPERTY_MANAGER' && ` · ${roleLabels[manager.role]}`}
                   </p>
                 </th>
-                <td className="rental-place-cell">{manager.propertyName}</td>
+                <td className="rental-place-cell">{manager.propertyName ?? noPropertyLabel}</td>
                 <td>
                   <ManagerTag
                     manager={manager}
-                    isPropertyMaintained={maintainedIds.has(manager.propertyId)}
+                    isPropertyMaintained={
+                      manager.propertyId !== null && maintainedIds.has(manager.propertyId)
+                    }
                   />
                 </td>
                 <td>
@@ -226,6 +229,15 @@ function ManagerActions({
           </Link>
         )}
         <UnassignControl owner={manager} />
+      </div>
+    )
+  }
+  if (manager.propertyId === null) {
+    return (
+      <div className="rental-table-actions">
+        <Link className="button" to={`${managerPath}/edit`}>
+          Giao nhà trọ
+        </Link>
       </div>
     )
   }

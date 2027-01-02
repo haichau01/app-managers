@@ -54,7 +54,7 @@ function ManagerEditForm({ manager, properties }: ManagerEditFormProps) {
   const refresh = useRefreshRental()
   // Họ tên chủ tiệm sửa ở M20; ở đây chỉ đổi khu
   const canRename = manager.role === 'PROPERTY_MANAGER'
-  const [propertyId, setPropertyId] = useState(String(manager.propertyId))
+  const [propertyId, setPropertyId] = useState(String(manager.propertyId ?? ''))
   const [names, setNames] = useState<NameValues>({
     lastName: manager.lastName ?? '',
     firstName: manager.firstName,

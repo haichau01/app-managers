@@ -120,7 +120,8 @@ internal sealed partial class BackupImporter
 
     /// <summary>
     /// Mỗi dòng thuộc đúng một trạng thái. Dòng chỉ một bên có, ở bảng xoá được: bên kia đã xoá nếu bên kia còn ghi
-    /// việc khác sau khi dòng này có; nếu không thì bên kia chưa từng có.
+    /// việc khác sau khi dòng này có; nếu không thì bên kia chưa từng có. Dòng thuộc bản ghi gốc mà nhật ký bên kia ghi đã xoá thì
+    /// luôn là đã xoá, ở mọi bảng.
     /// </summary>
     private async Task<TableComparison> CompareTableAsync(
         BackupModuleData data,
@@ -137,6 +138,15 @@ internal sealed partial class BackupImporter
         var deletedInFile = isDeletable
             ? $"{(hasUpdatedAt ? "greatest(existing.created_at, existing.updated_at)" : "existing.created_at")} <= {Literal(fileCreatedAt - UnfinishedWriteMargin)}"
             : "false";
+        if (data.DeletableOwner is { } owner && data.OwnAuditLogType is { } logType)
+        {
+            string OnSystem(IEntityType entityType) => DatabaseTables.QualifiedName(entityType);
+            string InBackup(IEntityType entityType) => StagedName(data.Module, entityType);
+            var logs = EntityTypeOf(logType);
+            deletedOnSystem += $" OR {IsDeletedWithOwner(data, owner, table, "staged", InBackup, OnSystem(logs))}";
+            deletedInFile += $" OR {IsDeletedWithOwner(data, owner, table, "existing", OnSystem, InBackup(logs))}";
+        }
+
         var isOtherRecord = string.Join(
             " OR ",
             ColumnsOf(table).Where(column => IdempotencyColumns.Contains(column))
@@ -173,6 +183,43 @@ internal sealed partial class BackupImporter
             cancellationToken);
         return JsonSerializer.Deserialize<TableComparison>(json.Single(), BackupFileFormat.Json)
             ?? throw new InvalidOperationException("PostgreSQL không trả kết quả so.");
+    }
+
+    /// <param name="tableName">Tên bảng ở bên đang có dòng này.</param>
+    /// <param name="otherSideLogs">Nhật ký ở bên không có dòng này.</param>
+    private string IsDeletedWithOwner(
+        BackupModuleData data,
+        BackupDeletableOwner owner,
+        IEntityType table,
+        string row,
+        Func<IEntityType, string> tableName,
+        string otherSideLogs)
+    {
+        var ownerTable = EntityTypeOf(owner.OwnerType);
+        var changedAt = HasUpdatedAt(table) ? $"greatest({row}.created_at, {row}.updated_at)" : $"{row}.created_at";
+        return $"""
+            EXISTS (
+                SELECT 1 FROM {otherSideLogs} AS logs
+                WHERE logs.action = '{owner.DeleteAction}' AND logs.entity_type = '{BareTableName(ownerTable)}'
+                    AND logs.entity_id = {OwnerIdOf(data, ownerTable, table, row, tableName)} AND logs.created_at >= {changedAt})
+            """;
+    }
+
+    // Đi theo khoá ngoại bắt buộc tới bản ghi gốc: dòng hoá đơn, hoá đơn, hợp đồng, phòng rồi tới nhà trọ
+    private static string OwnerIdOf(
+        BackupModuleData data, IEntityType ownerTable, IEntityType table, string row, Func<IEntityType, string> tableName)
+    {
+        if (table == ownerTable)
+        {
+            return $"{row}.id";
+        }
+
+        var parentKey = table.GetForeignKeys().First(foreignKey =>
+            foreignKey.IsRequired && foreignKey.PrincipalEntityType != table && data.EntityTypes.Contains(foreignKey.PrincipalEntityType.ClrType));
+        var parent = parentKey.PrincipalEntityType;
+        var parentRow = $"{row}_parent";
+        var ownerId = OwnerIdOf(data, ownerTable, parent, parentRow, tableName);
+        return $"(SELECT {ownerId} FROM {tableName(parent)} AS {parentRow} WHERE {parentRow}.id = {row}.{parentKey.Properties[0].GetColumnName()})";
     }
 
     private static string CodeOf(IEntityType table, string alias)

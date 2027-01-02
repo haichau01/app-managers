@@ -18,7 +18,7 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
         var properties = await dbContext.Set<Property>()
             .Where(property => propertyId == null || property.Id == propertyId)
             .OrderBy(property => property.Id)
-            .Select(property => new { property.Id, property.Code, property.Name, IsDeleted = property.DeletedAt != null })
+            .Select(property => new { property.Id, property.Code, property.Name })
             .ToListAsync(cancellationToken);
         var revenues = await ListRevenuesAsync(propertyId, period, cancellationToken);
         var bills = await ListBillTotalsAsync(propertyId, period, cancellationToken);
@@ -26,14 +26,13 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
         var deductions = await SumDepositDeductionsAsync(propertyId, period, cancellationToken);
         var deposits = await SumDepositsHeldAsync(propertyId, cancellationToken);
 
-        var reports = properties.Select(property =>
+        return [.. properties.Select(property =>
         {
             var (billCount, debtAmount) = bills.GetValueOrDefault(property.Id);
             return new PropertyReport(
                 property.Id,
                 property.Code,
-                property.IsDeleted ? property.Name + DeletedProperties.NameSuffix : property.Name,
-                property.IsDeleted,
+                property.Name,
                 revenues.GetValueOrDefault(property.Id) ?? new RevenueBreakdown(0, 0, 0, 0, 0),
                 billCount,
                 entries.GetValueOrDefault((property.Id, FundEntryKind.RentIn))
@@ -42,13 +41,8 @@ internal sealed class RentalReportQueries(AppDbContext dbContext) : IRentalRepor
                 debtAmount,
                 entries.GetValueOrDefault((property.Id, FundEntryKind.Expense)),
                 deposits.GetValueOrDefault(property.Id));
-        });
-
-        // Khu đã xoá chỉ hiện ở tháng có số, để tổng các tháng cũ không đổi (PF25)
-        return [.. reports.Where(report => !report.IsDeleted || HasAmounts(report))];
+        })];
     }
-
-    private static bool HasAmounts(PropertyReport report) => report.BillCount > 0 || report.ReceivedAmount != 0 || report.ExpenseAmount != 0;
 
     public async Task<IReadOnlyList<IndebtedRoom>> ListIndebtedRoomsAsync(long propertyId, CancellationToken cancellationToken)
     {

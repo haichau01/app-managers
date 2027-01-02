@@ -171,9 +171,6 @@ const messageByCode: Readonly<Record<string, string>> = {
   ROOM_HAS_LEASES:
     'Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa',
   ROOM_NOT_SETTLED: 'Phòng còn người thuê, còn nợ hoặc còn giữ cọc nên chưa xoá được',
-  PROPERTY_HAS_DATA: 'Nhà trọ vừa có thêm dữ liệu. Tải lại trang rồi xoá lại',
-  PROPERTY_NOT_SETTLED:
-    'Nhà trọ còn phòng đang thuê, còn nợ, còn giữ cọc hoặc quỹ còn tiền nên chưa xoá được',
   PROPERTY_CODE_MISMATCH: 'Mã nhà trọ gõ lại chưa đúng',
   FUND_ENTRY_OF_DELETED_ROOM: 'Phiếu thuộc phòng đã xoá nên không huỷ được',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',

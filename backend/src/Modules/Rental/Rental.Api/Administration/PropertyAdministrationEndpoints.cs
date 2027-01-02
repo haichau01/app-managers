@@ -16,7 +16,6 @@ internal static class PropertyAdministrationEndpoints
         endpoints.MapGet("/properties", ListAsync);
         endpoints.MapPost("/properties", CreateAsync);
         endpoints.MapDelete("/properties/{propertyId:long}", DeleteAsync);
-        endpoints.MapPost("/properties/{propertyId:long}/soft-delete", SoftDeleteAsync);
         endpoints.MapPost("/properties/{propertyId:long}/start-maintenance", StartMaintenanceAsync);
         endpoints.MapPost("/properties/{propertyId:long}/end-maintenance", EndMaintenanceAsync);
         endpoints.MapGet("/audit-logs", ListAuditLogsAsync);
@@ -35,17 +34,11 @@ internal static class PropertyAdministrationEndpoints
         return Results.Created($"/api/rental/properties/{propertyId}", new CreatedResponse(propertyId));
     }
 
+    /// <param name="confirmedCode">Mã khu người dùng gõ lại để chắc là xoá đúng khu.</param>
     private static async Task<IResult> DeleteAsync(
-        long propertyId, PropertyAdministrationService service, CancellationToken cancellationToken)
+        long propertyId, string? confirmedCode, PropertyAdministrationService service, CancellationToken cancellationToken)
     {
-        await service.DeleteAsync(propertyId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> SoftDeleteAsync(
-        long propertyId, SoftDeletePropertyBody body, PropertyAdministrationService service, CancellationToken cancellationToken)
-    {
-        await service.SoftDeleteAsync(propertyId, body.ConfirmedCode, cancellationToken);
+        await service.DeleteAsync(propertyId, confirmedCode, cancellationToken);
         return Results.NoContent();
     }
 
@@ -78,9 +71,6 @@ internal static class PropertyAdministrationEndpoints
 
     internal sealed record CreatePropertyBody(
         string? Code, string? Name, string? Address, long? ElectricityPrice, string? WaterPricing, long? WaterPrice, int? BillingDay);
-
-    /// <param name="ConfirmedCode">Mã khu người dùng gõ lại để chắc là xoá đúng khu.</param>
-    internal sealed record SoftDeletePropertyBody(string? ConfirmedCode);
 
     internal sealed record StartMaintenanceBody(string? Reason);
 }

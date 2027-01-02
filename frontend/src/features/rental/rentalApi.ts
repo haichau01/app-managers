@@ -80,8 +80,6 @@ export interface PropertyReport {
   readonly propertyId: number
   readonly propertyCode: string
   readonly propertyName: string
-  /** Nhà trọ đã xoá (PF25): còn số ở báo cáo nhưng không mở được. */
-  readonly isDeleted: boolean
   readonly revenue: RevenueBreakdown
   readonly billCount: number
   /** Tiền phòng đã thu và phần trừ cọc, theo ngày thu trong tháng. */
@@ -492,8 +490,6 @@ export interface PropertySummary extends PropertyChoice {
   readonly roomCount: number
   readonly occupiedRoomCount: number
   readonly managerNames: readonly string[]
-  /** Đã có dữ liệu nên chỉ xoá mềm được (PF25). */
-  readonly hasData: boolean
 }
 
 /** Một người được giao khu: quản lý khu, hoặc chủ tiệm. CASHIER là chủ tiệm đã bị đổi vai trò, không còn vào được khu. */
@@ -505,8 +501,9 @@ export interface PropertyManager {
   readonly fullName: string
   readonly role: 'PROPERTY_MANAGER' | 'OWNER' | 'CASHIER'
   readonly status: UserStatus
-  readonly propertyId: number
-  readonly propertyName: string
+  /** null khi nhà trọ của người này đã bị xoá mà chưa giao nhà trọ khác (PF25). */
+  readonly propertyId: number | null
+  readonly propertyName: string | null
 }
 
 export interface ManagerChanges {
@@ -874,16 +871,11 @@ export const rentalApi = {
     return created.id
   },
 
-  /** Xoá hẳn nhà trọ chưa có dữ liệu (PF25). */
-  async deleteProperty(propertyId: number): Promise<void> {
-    await httpClient.delete<undefined>(adminPropertyPath(propertyId))
-  },
-
-  /** Ẩn nhà trọ đã có dữ liệu, giữ số liệu cũ (PF25). */
-  async softDeleteProperty(propertyId: number, confirmedCode: string): Promise<void> {
-    await httpClient.post<undefined>(`${adminPropertyPath(propertyId)}/soft-delete`, {
-      confirmedCode,
-    })
+  /** Xoá hẳn nhà trọ cùng mọi số liệu của nó (PF25). */
+  async deleteProperty(propertyId: number, confirmedCode: string): Promise<void> {
+    await httpClient.delete<undefined>(
+      `${adminPropertyPath(propertyId)}?confirmedCode=${encodeURIComponent(confirmedCode)}`,
+    )
   },
 
   async startMaintenance(propertyId: number, reason: string | null): Promise<void> {

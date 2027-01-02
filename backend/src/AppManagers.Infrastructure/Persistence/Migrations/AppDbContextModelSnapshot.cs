@@ -2176,8 +2176,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_rental_bill_allocations_source", "(fund_entry_id IS NULL) <> (deposit_deduction_id IS NULL)");
                         });
-
-                    b.HasAnnotation("AppManagers:AppendOnly", true);
                 });
 
             modelBuilder.Entity("Rental.Domain.Billing.BillLine", b =>
@@ -2934,10 +2932,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
-
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("deleted_at");
 
                     b.Property<long>("ElectricityPrice")
                         .HasColumnType("bigint")

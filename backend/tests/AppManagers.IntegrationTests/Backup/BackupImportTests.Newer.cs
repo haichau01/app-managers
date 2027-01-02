@@ -103,6 +103,91 @@ public sealed partial class BackupImportTests
         Assert.Equal(0, await ScalarAsync(source, "SELECT count(*) FROM categories WHERE name = 'Sẽ xoá'"));
     }
 
+    // PF25: nhà trọ bị xoá kèm hoá đơn, phiếu. File mới hơn thì xoá theo, file cũ không làm nó sống lại,
+    // còn máy chủ có phiếu mới ở nhà trọ khác thì vẫn là rẽ nhánh
+    [Fact]
+    public async Task DeletedPropertyIsRemovedWithItsBillsAndVouchers()
+    {
+        await DownloadAsync("rental");
+        await using var sourceApp = new RentalTestApp(source);
+        using var sourceAdmin = await sourceApp.SignInSuperAdminAsync();
+        var (propertyId, code) = await CreatePropertyWithBillAndTransfersAsync(sourceAdmin);
+        var older = await DownloadAsync(sourceAdmin, "car-wash", "rental");
+        var (target, diverged) = (await CreateEmptyServerAsync(), await CreateEmptyServerAsync());
+        await ImportAsync(target, "all", older);
+        await ImportAsync(diverged, "all", older);
+
+        (await RentalTestApp.DeletePropertyAsync(sourceAdmin, propertyId, code)).EnsureSuccessStatusCode();
+
+        Assert.Equal("UP_TO_DATE", (await CompareAsync(sourceAdmin, older))["rental"].GetProperty("outcome").GetString());
+        var newer = await DownloadAsync(sourceAdmin, "rental");
+
+        await using (var app = new RentalTestApp(target))
+        {
+            using var superAdmin = await app.SignInSuperAdminAsync();
+            Assert.Equal("FILE_NEWER", (await CompareAsync(superAdmin, newer))["rental"].GetProperty("outcome").GetString());
+            await AssertImportedAsync(superAdmin, Guid.NewGuid(), newer, "rental");
+            var (expected, actual) = (await SnapshotAsync(source, []), await SnapshotAsync(target, []));
+            Assert.All(actual.Keys.Where(table => table.StartsWith("rental.", StringComparison.Ordinal)), table => Assert.Equal(expected[table], actual[table]));
+            Assert.Equal(0, await ScalarAsync(target, $"SELECT count(*) FROM rental.properties WHERE id = {propertyId}"));
+        }
+
+        await using var divergedApp = new RentalTestApp(diverged);
+        using var divergedAdmin = await divergedApp.SignInSuperAdminAsync();
+        await ReceiveAsync(divergedAdmin, await ScalarAsync(source, "SELECT min(id) FROM rental.properties"));
+        Assert.Equal("DIVERGED", (await CompareAsync(divergedAdmin, newer))["rental"].GetProperty("outcome").GetString());
+    }
+
+    /// <summary>Nhà trọ có hợp đồng, cọc, hoá đơn đã thu, chuyển quỹ trong nhà và sang nhà trọ đầu tiên.</summary>
+    private async Task<(long Id, string Code)> CreatePropertyWithBillAndTransfersAsync(ApiTestClient superAdmin)
+    {
+        var code = RentalTestApp.NewPropertyCode();
+        var propertyId = await ReadIdAsync(
+            await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", RentalTestApp.PropertyBody(code)));
+        var path = $"/api/rental/properties/{propertyId}";
+        var roomId = await ReadIdAsync(await RentalTestApp.CreateRoomAsync(superAdmin, propertyId, "101"));
+        var tenantId = await ReadIdAsync(await PostAsync("/tenants", new { idempotencyKey = NewKey(), fullName = "Đỗ Thị Mai" }));
+        var cashId = (await superAdmin.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64();
+        var accountId = await ReadIdAsync(await PostAsync(
+            "/funds", new { name = "Vietcombank", bankName = "Vietcombank", accountNumber = "0123456789", openingBalance = 0 }));
+        var leaseId = await ReadIdAsync(await PostAsync($"/rooms/{roomId}/leases", new
+        {
+            idempotencyKey = NewKey(), mainTenantId = tenantId, depositFundId = cashId, startDate = "2026-11-01", rent = 2_000_000,
+            depositAmount = 4_000_000, occupantCount = 1, vehicleCount = 0, electricityReading = "1250", waterReading = "87.5",
+        }));
+        await PostAsync("/bills", new
+        {
+            period = "2026-11",
+            readings = new[] { new { leaseId, electricity = new { reading = "1350" }, water = new { reading = "91" } } },
+        });
+        await PostAsync($"/leases/{leaseId}/rent-receipts", new { idempotencyKey = NewKey(), amount = 500_000, fundId = cashId });
+        var otherFundId = await ScalarAsync(source, "SELECT min(id) FROM rental.funds");
+        foreach (var toFundId in new[] { accountId, otherFundId })
+        {
+            await PostAsync("/fund-entries", new
+            {
+                idempotencyKey = NewKey(), kind = "FUND_TRANSFER", amount = 100_000, fundId = cashId, toFundId, description = "Chuyển thử",
+            });
+        }
+
+        return (propertyId, code);
+
+        async Task<HttpResponseMessage> PostAsync(string subPath, object body) =>
+            (await superAdmin.SendAsync(HttpMethod.Post, path + subPath, body)).EnsureSuccessStatusCode();
+    }
+
+    private static async Task ReceiveAsync(ApiTestClient superAdmin, long propertyId)
+    {
+        var path = $"/api/rental/properties/{propertyId}";
+        var fundId = (await superAdmin.GetJsonAsync($"{path}/funds"))[0].GetProperty("id").GetInt64();
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/fund-entries", new
+        {
+            idempotencyKey = NewKey(), kind = "OTHER_IN", amount = 70_000, fundId, description = "Thu sau khi lùi",
+        })).EnsureSuccessStatusCode();
+    }
+
+    private static string NewKey() => Guid.NewGuid().ToString();
+
     [Fact]
     public async Task WrongInputIsRefusedWithItsReason()
     {
@@ -195,7 +280,7 @@ public sealed partial class BackupImportTests
 
     /// <summary>
     /// Việc xảy ra sau thời điểm máy chủ bị lùi: bán thêm, đổi giá, đổi tài khoản mặc định (chỉ một dòng được là mặc định),
-    /// xoá một danh mục, xoá hẳn một nhà trọ trống, thêm người dùng, thay ảnh CCCD, thêm phiếu thu nhà trọ.
+    /// xoá một danh mục, xoá một nhà trọ trống, thêm người dùng, thay ảnh CCCD, thêm phiếu thu nhà trọ.
     /// </summary>
     private async Task<byte[]> ContinueAtSourceAndDownloadAsync()
     {
@@ -208,7 +293,7 @@ public sealed partial class BackupImportTests
         await SetDefaultAccountAsync(superAdmin, await ScalarAsync(source, "SELECT min(id) FROM funds WHERE kind <> 'CASH'"));
         await DeleteOldCategoryAsync(superAdmin);
         var emptyPropertyId = await ScalarAsync(source, "SELECT id FROM rental.properties WHERE code = 'ZZZZ'");
-        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{emptyPropertyId}")).EnsureSuccessStatusCode();
+        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{emptyPropertyId}?confirmedCode=ZZZZ")).EnsureSuccessStatusCode();
         (await superAdmin.SendAsync(
             HttpMethod.Post,
             "/api/users",

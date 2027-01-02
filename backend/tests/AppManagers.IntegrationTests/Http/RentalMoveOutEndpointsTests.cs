@@ -3,6 +3,8 @@ using System.Net;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Database;
 using AppManagers.Shared.Common;
+using Microsoft.EntityFrameworkCore;
+using Rental.Domain.Leasing;
 using static AppManagers.IntegrationTests.Http.RentalTestApp;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -79,23 +81,18 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
             "DEPOSIT_SETTLED");
     }
 
-    // PF24, PF25: xoá mềm giữ nguyên số tháng cũ; phòng, nhà trọ đã xoá không mở, không ghi được nữa
+    // PF24: xoá mềm phòng giữ nguyên số tháng cũ; phòng đã xoá không mở, không ghi được nữa
     [Fact]
-    public async Task SoftDeletingARoomThenItsPropertyKeepsPastReports()
+    public async Task SoftDeletingARoomKeepsPastReports()
     {
         using var superAdmin = await _app.SignInSuperAdminAsync();
         var stay = await StartStayAsync(superAdmin);
-        var propertyId = long.Parse(stay.Path.Split('/')[^1], CultureInfo.InvariantCulture);
-        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
-        using var managerScope = manager;
         var deleteRoomPath = $"/rooms/{stay.RoomId}/soft-delete";
-        var deletePropertyPath = $"/api/rental/admin/properties/{propertyId}/soft-delete";
-        var code = (await stay.GetAsync("")).GetProperty("code").GetString()!;
         await CreateNovemberBillAsync(stay);
         await PayAsync(stay, NovemberTotal);
         await AssertErrorAsync(await stay.PostAsync(deleteRoomPath, new { }), HttpStatusCode.Conflict, "ROOM_NOT_SETTLED");
         (await stay.MoveOutAsync(MoveOutBody(4_000_000 - FinalBillTotal, stay.CashFundId))).EnsureSuccessStatusCode();
-        var reportBefore = await DecemberReportAsync();
+        var reportBefore = await stay.GetAsync("/report?period=2026-12");
 
         (await stay.PostAsync(deleteRoomPath, new { })).EnsureSuccessStatusCode();
 
@@ -106,34 +103,105 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
             await stay.PostAsync($"/fund-entries/{await stay.FindEntryIdAsync("RENT_IN")}/cancel", new { reason = "Thử" }),
             HttpStatusCode.Conflict,
             "FUND_ENTRY_OF_DELETED_ROOM");
-        (await CreateRoomAsync(superAdmin, propertyId, "101")).EnsureSuccessStatusCode();
-
-        await AssertErrorAsync(await DeletePropertyAsync("SAI"), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
-        await AssertErrorAsync(await DeletePropertyAsync(code), HttpStatusCode.Conflict, "PROPERTY_NOT_SETTLED");
-        (await stay.PostAsync("/fund-entries", new
-        {
-            idempotencyKey = NewKey(), kind = "EXPENSE", amount = await stay.CashBalanceAsync(), fundId = stay.CashFundId, description = "Rút hết quỹ",
-        })).EnsureSuccessStatusCode();
-        (await DeletePropertyAsync(code)).EnsureSuccessStatusCode();
-
-        Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(stay.Path)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await manager.GetAsync($"{stay.Path}/rooms")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await CreateRoomAsync(superAdmin, propertyId, "102")).StatusCode);
-        var reportAfter = await DecemberReportAsync();
-        Assert.Equal("Khu thử (đã xoá)", reportAfter.GetProperty("propertyName").GetString());
-        Assert.Equal(FinalBillTotal, Read(reportAfter.GetProperty("revenue"), "total"));
-        foreach (var amount in new[] { "receivedAmount", "debtAmount", "depositHeld", "profit" })
-        {
-            Assert.Equal(Read(reportBefore, amount), Read(reportAfter, amount));
-        }
-
-        Task<HttpResponseMessage> DeletePropertyAsync(string confirmedCode) =>
-            superAdmin.SendAsync(HttpMethod.Post, deletePropertyPath, new { confirmedCode });
-
-        async Task<JsonElement> DecemberReportAsync() =>
-            (await superAdmin.GetJsonAsync("/api/rental/admin/report?period=2026-12")).GetProperty("properties").EnumerateArray()
-                .Single(report => Read(report, "propertyId") == propertyId);
+        (await CreateRoomAsync(superAdmin, PropertyIdOf(stay), "101")).EnsureSuccessStatusCode();
+        Assert.Equal(reportBefore.GetRawText(), (await stay.GetAsync("/report?period=2026-12")).GetRawText());
     }
+
+    // PF25: còn người thuê, nợ, cọc, tiền quỹ vẫn xoá được; mất mọi số liệu của khu, khu khác không đổi
+    [Fact]
+    public async Task DeletingAPropertyRemovesAllItsDataAndNothingElse()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+
+        // Khách cũ đã trả phòng, hoá đơn cuối thay hoá đơn tháng và trừ cọc; khách mới đang ở, còn nợ
+        var stay = await StartStayAsync(superAdmin);
+        await CreateNovemberBillAsync(stay);
+        await PayAsync(stay, NovemberTotal);
+        await CreateDecemberBillAsync(stay);
+        (await stay.MoveOutAsync(MoveOutBody(4_000_000 - FinalBillTotal, stay.CashFundId))).EnsureSuccessStatusCode();
+        await stay.LeaseAsync(MoveOutDate, deposit: 1_000_000);
+        var propertyId = PropertyIdOf(stay);
+        var tenantId = await _app.Auth.QueryAsync(dbContext => dbContext.Set<Tenant>()
+            .Where(tenant => tenant.PropertyId == propertyId).Select(tenant => tenant.Id).FirstAsync(TestContext.Current.CancellationToken));
+        (await superAdmin.SendBytesAsync(HttpMethod.Put, $"{stay.Path}/tenants/{tenantId}/documents/FRONT", [0xFF, 0xD8, 0xFF, 1]))
+            .EnsureSuccessStatusCode();
+        var feeId = await ReadIdAsync(await stay.PostAsync("/service-fees", new { name = "Rác", basis = "PER_ROOM", unitPrice = 20_000 }));
+        await _app.Auth.QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO rental.lease_occupants (lease_id, tenant_id, created_at) VALUES ({stay.LeaseId}, {tenantId}, now());
+            INSERT INTO rental.lease_service_fees (lease_id, service_fee_id, created_at) VALUES ({stay.LeaseId}, {feeId}, now());
+            """,
+            TestContext.Current.CancellationToken));
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        manager.Dispose();
+
+        // Chuyển quỹ trong khu: hai dòng trỏ vào nhau
+        var accountId = await ReadIdAsync(await stay.PostAsync(
+            "/funds", new { name = "Vietcombank", bankName = "Vietcombank", accountNumber = "0123456789", openingBalance = 0 }));
+        await TransferAsync(accountId);
+
+        var other = await StartStayAsync(superAdmin);
+        await CreateNovemberBillAsync(other);
+        await TransferAsync(other.CashFundId);
+        var otherBalance = await other.CashBalanceAsync();
+        var otherReport = await other.GetAsync("/report?period=2026-11");
+        var otherRows = await CountRowsAsync(PropertyIdOf(other));
+        var code = (await stay.GetAsync("")).GetProperty("code").GetString()!;
+        Assert.DoesNotContain(0, await CountRowsAsync(propertyId));
+
+        (await DeletePropertyAsync(superAdmin, propertyId, code.ToLowerInvariant())).EnsureSuccessStatusCode();
+
+        Assert.All(await CountRowsAsync(propertyId), count => Assert.Equal(0, count));
+        Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(stay.Path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await CreateRoomAsync(superAdmin, propertyId, "102")).StatusCode);
+        Assert.DoesNotContain(
+            (await superAdmin.GetJsonAsync("/api/rental/admin/report?period=2026-12")).GetProperty("properties").EnumerateArray(),
+            report => Read(report, "propertyId") == propertyId);
+
+        Assert.Equal(otherRows, await CountRowsAsync(PropertyIdOf(other)));
+        Assert.Equal(otherBalance, await other.CashBalanceAsync());
+        Assert.Equal(otherReport.GetRawText(), (await other.GetAsync("/report?period=2026-11")).GetRawText());
+
+        // Phiếu nhận tiền của khu còn lại mở và huỷ được dù đầu kia đã mất
+        var received = await other.FindEntryIdAsync("FUND_TRANSFER");
+        Assert.Equal(JsonValueKind.Null, (await other.GetAsync($"/fund-entries/{received}")).GetProperty("counterpartCode").ValueKind);
+        (await other.PostAsync($"/fund-entries/{received}/cancel", new { reason = "Thử" })).EnsureSuccessStatusCode();
+
+        async Task TransferAsync(long toFundId) =>
+            (await stay.PostAsync("/fund-entries", new
+            {
+                idempotencyKey = NewKey(), kind = "FUND_TRANSFER", amount = 100_000, fundId = stay.CashFundId, toFundId, description = "Thử",
+            })).EnsureSuccessStatusCode();
+    }
+
+    private static long PropertyIdOf(Stay stay) => long.Parse(stay.Path.Split('/')[^1], CultureInfo.InvariantCulture);
+
+    /// <summary>Số dòng của khu ở từng bảng, trừ nhật ký.</summary>
+    private Task<List<int>> CountRowsAsync(long propertyId) => _app.Auth.QueryAsync(dbContext => dbContext.Database
+        .SqlQuery<int>($"""
+            WITH r AS (SELECT id FROM rental.rooms WHERE property_id = {propertyId}),
+                l AS (SELECT id FROM rental.leases WHERE room_id IN (SELECT id FROM r)),
+                b AS (SELECT id FROM rental.bills WHERE lease_id IN (SELECT id FROM l)),
+                t AS (SELECT id FROM rental.tenants WHERE property_id = {propertyId}),
+                f AS (SELECT id FROM rental.funds WHERE property_id = {propertyId})
+            SELECT count(*)::int AS "Value" FROM rental.properties WHERE id = {propertyId}
+            UNION ALL SELECT count(*)::int FROM rental.property_managers WHERE property_id = {propertyId}
+            UNION ALL SELECT count(*)::int FROM rental.service_fees WHERE property_id = {propertyId}
+            UNION ALL SELECT count(*)::int FROM r
+            UNION ALL SELECT count(*)::int FROM l
+            UNION ALL SELECT count(*)::int FROM b
+            UNION ALL SELECT count(*)::int FROM t
+            UNION ALL SELECT count(*)::int FROM f
+            UNION ALL SELECT count(*)::int FROM rental.tenant_documents WHERE tenant_id IN (SELECT id FROM t)
+            UNION ALL SELECT count(*)::int FROM rental.lease_occupants WHERE lease_id IN (SELECT id FROM l)
+            UNION ALL SELECT count(*)::int FROM rental.lease_service_fees WHERE lease_id IN (SELECT id FROM l)
+            UNION ALL SELECT count(*)::int FROM rental.meter_readings WHERE room_id IN (SELECT id FROM r)
+            UNION ALL SELECT count(*)::int FROM rental.bill_lines WHERE bill_id IN (SELECT id FROM b)
+            UNION ALL SELECT count(*)::int FROM rental.bill_allocations WHERE bill_id IN (SELECT id FROM b)
+            UNION ALL SELECT count(*)::int FROM rental.deposit_deductions WHERE lease_id IN (SELECT id FROM l)
+            UNION ALL SELECT count(*)::int FROM rental.fund_entries WHERE fund_id IN (SELECT id FROM f)
+            """)
+        .ToListAsync(TestContext.Current.CancellationToken));
 
     // Cọc không đủ: không chi tiền, khách còn nợ và vẫn thu nợ được sau khi trả phòng
     [Fact]

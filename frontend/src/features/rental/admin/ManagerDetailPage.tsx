@@ -5,12 +5,20 @@ import { roleLabels, statusLabels } from '../../settings/users/userLabels'
 import { rentalApi, type PropertyManager } from '../rentalApi'
 import { useRefreshRental } from '../useRental'
 import { ManagerScreen } from './ManagerScreen'
+import { noPropertyLabel } from './noPropertyLabel'
 import { UnassignControl } from './UnassignControl'
 import '../../settings/users/users.css'
 
 /** PM14: một người được giao khu (PF13). Tài khoản chủ tiệm sửa ở trang quản trị rửa xe, ở đây chỉ giao khu. */
 export function ManagerDetailPage() {
   return <ManagerScreen>{(manager) => <ManagerDetail manager={manager} />}</ManagerScreen>
+}
+
+function editLabel(manager: PropertyManager): string {
+  if (manager.propertyId === null) {
+    return 'Giao nhà trọ'
+  }
+  return manager.role === 'PROPERTY_MANAGER' ? 'Sửa' : 'Đổi nhà trọ'
 }
 
 function ManagerDetail({ manager }: { manager: PropertyManager }) {
@@ -25,7 +33,7 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
         <dt>Vai trò</dt>
         <dd>{roleLabels[manager.role]}</dd>
         <dt>Nhà trọ</dt>
-        <dd>{manager.propertyName}</dd>
+        <dd>{manager.propertyName ?? noPropertyLabel}</dd>
         <dt>Trạng thái</dt>
         <dd>{statusLabels[manager.status]}</dd>
       </dl>
@@ -35,10 +43,11 @@ function ManagerDetail({ manager }: { manager: PropertyManager }) {
       {/* Chủ tiệm đã bị đổi thành thu ngân thì chỉ còn bỏ giao khu */}
       {manager.role !== 'CASHIER' && (
         <Link className="button-primary full-width" to="edit">
-          {manager.role === 'PROPERTY_MANAGER' ? 'Sửa' : 'Đổi nhà trọ'}
+          {editLabel(manager)}
         </Link>
       )}
-      {manager.role === 'PROPERTY_MANAGER' ? (
+      {/* Việc khác về tài khoản ghi nhật ký theo nhà trọ, nên phải giao nhà trọ trước */}
+      {manager.propertyId === null ? null : manager.role === 'PROPERTY_MANAGER' ? (
         <>
           <Link className="button full-width" to="reset-password">
             Đặt lại mật khẩu

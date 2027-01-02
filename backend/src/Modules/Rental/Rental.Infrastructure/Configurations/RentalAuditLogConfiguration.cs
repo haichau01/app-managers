@@ -20,7 +20,7 @@ internal sealed class RentalAuditLogConfiguration : IEntityTypeConfiguration<Ren
 
         builder.HasOne<User>().WithMany().HasForeignKey(log => log.UserId);
 
-        // property_id không có khoá ngoại: xoá hẳn khu trống (PF25) mà nhật ký chỉ thêm, không xoá theo được
+        // property_id không có khoá ngoại: xoá khu (PF25) mà nhật ký chỉ thêm, không xoá theo được
 
         // Nhật ký một khu, mới nhất trước (PM15)
         builder.HasIndex(log => new { log.PropertyId, log.Id });

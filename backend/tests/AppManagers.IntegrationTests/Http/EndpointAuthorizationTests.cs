@@ -184,7 +184,6 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/rental/admin/report/excel",
         "GET /api/rental/admin/audit-logs",
         "DELETE /api/rental/admin/properties/{propertyId:long}",
-        "POST /api/rental/admin/properties/{propertyId:long}/soft-delete",
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
         "GET /api/rental/admin/managers",
