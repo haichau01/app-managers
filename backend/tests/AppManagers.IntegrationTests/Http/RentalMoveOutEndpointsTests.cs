@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Database;
+using AppManagers.Shared.Common;
 using static AppManagers.IntegrationTests.Http.RentalTestApp;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -197,7 +198,10 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var refundEntry = Assert.Single((await stay.GetAsync("/fund-entries?kind=RENT_OUT")).GetProperty("items").EnumerateArray());
         Assert.Equal((RentRefund, "Trả lại tiền phòng 101"), (Read(refundEntry, "amount"), refundEntry.GetProperty("description").GetString()));
         var report = await stay.GetAsync("/report?period=2026-12");
-        Assert.Equal((NovemberTotal + ReducedTotal, 0), (Read(report, "receivedAmount"), Read(report, "expenseAmount")));
+
+        // Phiếu thu ghi lúc chạy test, nên tiền đã thu nằm ở tháng hiện tại chứ không phải kỳ hoá đơn
+        var currentReport = await stay.GetAsync($"/report?period={VietnamClock.DateOf(DateTimeOffset.UtcNow).ToString("yyyy-MM", CultureInfo.InvariantCulture)}");
+        Assert.Equal((NovemberTotal + ReducedTotal, 0), (Read(currentReport, "receivedAmount"), Read(currentReport, "expenseAmount")));
         Assert.Equal((ReducedTotal, 0), (Read(report.GetProperty("revenue"), "total"), Read(report, "debtAmount")));
 
         // Quy tắc 21, 22: phiếu trả lại tiền phòng chỉ huỷ cùng lần trả phòng; hoá đơn tháng trở lại như trước
