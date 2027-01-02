@@ -206,57 +206,12 @@
   margin: 0;
 }
 
-/* Máy tính: thông tin và một hàng nút trong thẻ, xoá đứng tách bên phải; câu dặn, câu lỗi xuống dưới hàng nút */
+/* Máy tính: thông tin trong một thẻ, dưới hàng nút */
 @media (min-width: 1200px) {
-  .category-detail {
-    flex-flow: row wrap;
-    align-items: center;
+  .category-detail > .category-facts {
     padding: 1.25rem 1.5rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-card);
-  }
-
-  .category-detail > :is(.category-facts, .form-success) {
-    flex: 0 0 100%;
-  }
-
-  .category-detail > .category-facts {
-    margin-bottom: 0.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .category-detail :is(.button, .button-primary).full-width {
-    width: auto;
-  }
-
-  .category-detail .category-sort-buttons {
-    display: flex;
-  }
-
-  .category-detail > .button-primary.full-width {
-    min-height: var(--touch-target);
-  }
-
-  .category-detail :is(.category-sort, .category-visibility) {
-    display: contents;
-  }
-
-  .category-detail :is(.category-sort, .category-visibility) > p {
-    flex: 0 0 100%;
-    order: 1;
-  }
-
-  .category-detail .form-error:empty {
-    display: none;
-  }
-
-  .category-detail > .delete-with-confirm {
-    margin-left: auto;
-  }
-
-  .category-detail > .delete-with-confirm:has(.confirm-panel) {
-    flex: 0 0 100%;
   }
 }

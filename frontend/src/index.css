@@ -419,6 +419,47 @@ select.text-input {
   width: 100%;
 }
 
+/* Hàng nút ngay dưới tên trang ở trang chi tiết (8.3): điện thoại chia đều hàng, máy tính vừa chữ, nút xoá đứng riêng bên phải.
+   Mỗi nút có khối riêng kèm câu dặn, câu lỗi: bỏ khung của khối để nút nằm chung hàng, còn câu và khung hỏi lại xuống dưới */
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+  margin-bottom: 1rem;
+}
+
+.head-actions div:not(.confirm-panel *) {
+  display: contents;
+}
+
+.head-actions :is(.button, .button-primary):not(.confirm-panel *) {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: var(--touch-target);
+}
+
+.head-actions > div > p,
+.head-actions .confirm-panel {
+  flex: 0 0 100%;
+  order: 1;
+  margin: 0;
+}
+
+/* Ô báo lỗi đang trống vẫn phải có mặt cho trình đọc màn hình, nhưng không chiếm một hàng */
+.head-actions > div > p:empty {
+  position: absolute;
+}
+
+@media (min-width: 1200px) {
+  .head-actions :is(.button, .button-primary):not(.confirm-panel *) {
+    flex: 0 0 auto;
+  }
+
+  .head-actions .button-danger:not(.confirm-panel *, :only-child) {
+    margin-left: auto;
+  }
+}
+
 /* Nút cho việc khó quay lại như khoá tài khoản: chữ và viền đỏ (8.1) */
 .button.button-danger {
   border-color: var(--color-danger);
@@ -669,6 +710,10 @@ select.text-input {
 
 .confirm-panel p {
   margin-top: 0;
+}
+
+.confirm-panel > .field {
+  margin-bottom: 1rem;
 }
 
 .confirm-actions {

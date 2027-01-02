@@ -28,9 +28,9 @@ Chưa có dữ liệu thì xoá hoàn toàn. Đã có thì app chỉ ẩn đi; h
 
 | Xoá | Ở đâu | Cần làm trước |
 |---|---|---|
-| Hàng hoá | Cuối trang của hàng hoá | Tồn kho về 0, nếu có theo dõi kho |
-| Phòng | Cuối trang của phòng | Trả phòng, thu hết nợ, trả hết cọc |
-| Nhà trọ | Cuối trang **Cài đặt nhà trọ** | Trả hết phòng, thu hết nợ, trả hết cọc, đưa mọi quỹ về 0. Gõ lại mã nhà trọ để xác nhận |
+| Hàng hoá | Đầu trang của hàng hoá | Tồn kho về 0, nếu có theo dõi kho |
+| Phòng | Đầu trang của phòng | Trả phòng, thu hết nợ, trả hết cọc |
+| Nhà trọ | Đầu trang **Cài đặt nhà trọ** | Trả hết phòng, thu hết nợ, trả hết cọc, đưa mọi quỹ về 0. Gõ lại mã nhà trọ để xác nhận |
 
 Ảnh CCCD không tự xoá theo nhà trọ. Không cần nữa thì vào **Khách cũ** xoá ảnh trước khi xoá nhà trọ.
 

@@ -88,6 +88,7 @@ function RoomView({ room }: { room: RoomDetail }) {
           </>
         }
       />
+      {canWrite && <RoomManagement room={room} />}
       <p className="form-success" role="status">
         {notice}
       </p>
@@ -97,7 +98,6 @@ function RoomView({ room }: { room: RoomDetail }) {
         <EmptyRoomSection room={room} />
       )}
       <PastLeases room={room} />
-      {canWrite && <RoomManagement room={room} />}
       {!isDesktop && actions && <div className="sticky-action room-actions">{actions}</div>}
     </>
   )
@@ -197,7 +197,7 @@ function ReceiveDepositAction({
   )
 }
 
-/** Nhân đôi, xoá phòng: ít dùng nên ở cuối trang, xa nút chính. */
+/** Nhân đôi, xoá phòng: ở đầu trang cho dễ thấy; xoá luôn hỏi lại (8.3). */
 function RoomManagement({ room }: { room: RoomDetail }) {
   const { property } = usePropertyScope()
   const navigate = useNavigate()
@@ -207,8 +207,8 @@ function RoomManagement({ room }: { room: RoomDetail }) {
   const canDelete = !room.hasLeases || (access?.isSuperAdmin === true && room.currentLease === null)
 
   return (
-    <div className="room-management">
-      <Link className="button full-width" to={rentalPaths.duplicateRoom(property.id, room.id)}>
+    <div className="head-actions">
+      <Link className="button" to={rentalPaths.duplicateRoom(property.id, room.id)}>
         Nhân đôi phòng
       </Link>
       {canDelete && (

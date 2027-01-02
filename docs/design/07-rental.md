@@ -296,7 +296,7 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM11 | Trả phòng: ngày trả, số cuối, bồi thường, trừ cọc, tiền trả lại | Cả hai |
 | PM12 | Sổ quỹ khu: số dư từng quỹ, giao dịch, phiếu thu, chi, chuyển quỹ | Cả hai |
 | PM13 | Báo cáo khu: doanh thu theo khoản (phòng, điện, nước, dịch vụ, khác), đã thu, còn nợ, chi phí, lợi nhuận, cọc đang giữ; theo tháng. Cấp cao nhất có thêm tổng các khu | Cả hai; tổng chỉ cấp cao nhất |
-| PM16 | **Quản trị khu** (gom PM04, PM15 vào một trang): cài đặt khu (thông tin, giá điện nước, ngày hoá đơn, phí dịch vụ), quỹ và tài khoản ngân hàng; nhật ký khu và nút **Xoá nhà trọ** ở cuối trang Cài đặt (PF25) chỉ cấp cao nhất thấy. Không chọn được khu khác | Quản lý khu, chủ tiệm được giao khu (khu của mình) |
+| PM16 | **Quản trị khu** (gom PM04, PM15 vào một trang): cài đặt khu (thông tin, giá điện nước, ngày hoá đơn, phí dịch vụ), quỹ và tài khoản ngân hàng; nhật ký khu và nút **Xoá nhà trọ** ở đầu trang Cài đặt (PF25) chỉ cấp cao nhất thấy. Không chọn được khu khác | Quản lý khu, chủ tiệm được giao khu (khu của mình) |
 | PM14 | Quản trị phòng trọ, giao diện ghi **Tất cả nhà trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu | Cấp cao nhất |
 | PM15 | Nhật ký khu: việc đã làm trong khu, mới nhất trước. **Là một phần của PM16** | Cấp cao nhất |
 

@@ -48,8 +48,8 @@ export function PropertySettingsPage() {
     >
       {(settings) => (
         <>
-          {isDesktop ? <SettingsForm property={settings} /> : <SettingsRows property={settings} />}
           {access?.isSuperAdmin === true && <DeletePropertyControl propertyId={property.id} />}
+          {isDesktop ? <SettingsForm property={settings} /> : <SettingsRows property={settings} />}
         </>
       )}
     </ScreenStateView>

@@ -44,6 +44,41 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
 
   return (
     <div className="category-detail">
+      <div className="head-actions">
+        <Link className="button-primary" to="rename">
+          Đổi tên
+        </Link>
+        <SortControls row={row} onNotice={setNotice} />
+        <VisibilityControl row={row} onNotice={setNotice} />
+        <Link className="button" to="move">
+          Chuyển danh mục cha
+        </Link>
+        {/* Nút chính ở đầu hàng, xoá ở cuối hàng và luôn hỏi lại (8.3) */}
+        <DeleteWithConfirm
+          buttonLabel="Xoá danh mục"
+          question={
+            <>
+              Xoá danh mục <strong>{category.name}</strong>? Không lấy lại được. Nếu chỉ muốn danh
+              mục không hiện ở màn bán hàng, hãy ẩn danh mục.
+            </>
+          }
+          remove={() => categoriesApi.remove(category.id)}
+          errorMessageOf={deleteErrorMessage}
+          onAsk={() => {
+            setNotice('')
+          }}
+          onDeleted={async () => {
+            await navigate('..', {
+              relative: 'path',
+              state: { notice: `Đã xoá danh mục ${category.name}.` } satisfies NoticeState,
+            })
+          }}
+        />
+      </div>
+      {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
+      <p className="form-success" role="status">
+        {notice}
+      </p>
       <dl className="category-facts">
         <dt>Danh mục cha</dt>
         <dd>{row.parent?.name ?? 'Không có, là danh mục cấp 1'}</dd>
@@ -56,39 +91,6 @@ function CategoryDetail({ row }: { row: CategoryRow }) {
           {row.position} / {row.groupSize}
         </dd>
       </dl>
-      {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
-      <p className="form-success" role="status">
-        {notice}
-      </p>
-      <Link className="button-primary full-width" to="rename">
-        Đổi tên
-      </Link>
-      <SortControls row={row} onNotice={setNotice} />
-      <VisibilityControl row={row} onNotice={setNotice} />
-      <Link className="button full-width" to="move">
-        Chuyển danh mục cha
-      </Link>
-      {/* Nút chính ở đầu, xoá ở cuối cùng: cách xa nhau để khó bấm nhầm (8.3) */}
-      <DeleteWithConfirm
-        buttonLabel="Xoá danh mục"
-        question={
-          <>
-            Xoá danh mục <strong>{category.name}</strong>? Không lấy lại được. Nếu chỉ muốn danh mục
-            không hiện ở màn bán hàng, hãy ẩn danh mục.
-          </>
-        }
-        remove={() => categoriesApi.remove(category.id)}
-        errorMessageOf={deleteErrorMessage}
-        onAsk={() => {
-          setNotice('')
-        }}
-        onDeleted={async () => {
-          await navigate('..', {
-            relative: 'path',
-            state: { notice: `Đã xoá danh mục ${category.name}.` } satisfies NoticeState,
-          })
-        }}
-      />
     </div>
   )
 }

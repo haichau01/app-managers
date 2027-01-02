@@ -55,49 +55,51 @@ function ProductDetail({ product }: { product: ProductSummary }) {
 
   return (
     <div className="product-detail">
-      <ProductFacts product={product} />
-      <StockCard product={product} onNotice={setNotice} />
+      <div className="head-actions">
+        <Link className="button-primary" to="edit">
+          Sửa
+        </Link>
+        <Link
+          className="button"
+          to={`../new?${sourceProductParam}=${String(product.id)}`}
+          relative="path"
+        >
+          Nhân đôi
+        </Link>
+        <StatusControl product={product} onNotice={setNotice} />
+        {/* F06: đã có lịch sử thì chỉ cấp cao nhất và quản trị xoá mềm được. Xoá đứng cuối hàng nút và luôn hỏi lại (8.3) */}
+        {(!product.hasSales || canSoftDeleteProducts(user.role)) && (
+          <DeleteWithConfirm
+            buttonLabel="Xoá hàng hoá"
+            question={
+              <>
+                Xoá hàng hoá <strong>{product.name}</strong>? Không lấy lại được.{' '}
+                {product.hasSales && 'Hàng đã có lịch sử: hoá đơn và báo cáo cũ vẫn giữ nguyên. '}
+                Nếu chỉ muốn không bán nữa, hãy ngừng bán.
+              </>
+            }
+            remove={() =>
+              product.hasSales ? productsApi.softDelete(product.id) : productsApi.remove(product.id)
+            }
+            errorMessageOf={errorMessageOf}
+            onAsk={() => {
+              setNotice('')
+            }}
+            onDeleted={async () => {
+              await navigate('..', {
+                relative: 'path',
+                state: { notice: `Đã xoá ${product.code} ${product.name}.` } satisfies NoticeState,
+              })
+            }}
+          />
+        )}
+      </div>
       {/* Luôn có trong trang và trống lúc mở, để trình đọc màn hình đọc câu báo mới */}
       <p className="form-success" role="status">
         {notice}
       </p>
-      <Link
-        className="button full-width"
-        to={`../new?${sourceProductParam}=${String(product.id)}`}
-        relative="path"
-      >
-        Nhân đôi
-      </Link>
-      {/* F06: đã có lịch sử thì chỉ cấp cao nhất và quản trị xoá mềm được. Xoá đặt trên các nút khác, xa nút chính Sửa ở cuối trang, để khó bấm nhầm (8.3) */}
-      {(!product.hasSales || canSoftDeleteProducts(user.role)) && (
-        <DeleteWithConfirm
-          buttonLabel="Xoá hàng hoá"
-          question={
-            <>
-              Xoá hàng hoá <strong>{product.name}</strong>? Không lấy lại được.{' '}
-              {product.hasSales && 'Hàng đã có lịch sử: hoá đơn và báo cáo cũ vẫn giữ nguyên. '}
-              Nếu chỉ muốn không bán nữa, hãy ngừng bán.
-            </>
-          }
-          remove={() =>
-            product.hasSales ? productsApi.softDelete(product.id) : productsApi.remove(product.id)
-          }
-          errorMessageOf={errorMessageOf}
-          onAsk={() => {
-            setNotice('')
-          }}
-          onDeleted={async () => {
-            await navigate('..', {
-              relative: 'path',
-              state: { notice: `Đã xoá ${product.code} ${product.name}.` } satisfies NoticeState,
-            })
-          }}
-        />
-      )}
-      <StatusControl product={product} onNotice={setNotice} />
-      <Link className="button-primary full-width sticky-action" to="edit">
-        Sửa
-      </Link>
+      <ProductFacts product={product} />
+      <StockCard product={product} onNotice={setNotice} />
     </div>
   )
 }

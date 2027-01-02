@@ -647,7 +647,7 @@ Tên trang có vạch đứng màu chính ở trước, cao hết cả dòng ghi
 - Vùng bấm tối thiểu 48 × 48 px; cách nhau ít nhất 8 px.
 - Nút chính cao 52 px, nền xanh, cố định ở dưới trên điện thoại. Mỗi màn chỉ một nút chính. Form ngắn (M01, Đổi mật khẩu) để nút ngay dưới ô cuối, không cố định dưới, vì bàn phím dễ che nút cố định.
 - Nút, ô nhập, thẻ và mục menu bo góc 12 px cho mềm mại.
-- Nút nguy hiểm (huỷ, xoá, khoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận. Trang chi tiết danh mục, người dùng, quản lý nhà trọ: nút chính ở đầu, nút nguy hiểm ở cuối cùng.
+- Nút nguy hiểm (huỷ, xoá, khoá): viền và chữ đỏ, đặt xa nút chính, luôn hỏi xác nhận. `[YC]` Trang hàng hoá, danh mục, phòng, cài đặt nhà trọ: các nút thành một hàng ngay dưới tên trang, nút chính đứng đầu, nút xoá đứng cuối hàng (máy tính: tách sang phải). Trang người dùng, quản lý nhà trọ: nút chính ở đầu trang, nút nguy hiểm ở cuối cùng.
 - Ô tiền và số lượng mở bàn phím số; ô số lượng có dấu thập phân. Chạm vào ô thì chọn hết số cũ.
 - Ô bắt buộc có dấu * đỏ.
 

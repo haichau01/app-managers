@@ -7,10 +7,16 @@ import { rentalApi, type PropertySummary } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
 import { useProperties, useRefreshRental } from '../useRental'
 
-/** PM16, cuối trang: xoá nhà trọ (PF25), chỉ cấp cao nhất và quản trị. Chưa có dữ liệu thì xoá hẳn, có rồi thì xoá mềm. */
+/** PM16, đầu trang: xoá nhà trọ (PF25), chỉ cấp cao nhất và quản trị. Chưa có dữ liệu thì xoá hẳn, có rồi thì xoá mềm. */
 export function DeletePropertyControl({ propertyId }: { propertyId: number }) {
   const property = useProperties().data?.find((candidate) => candidate.id === propertyId)
-  return property && <DeleteProperty property={property} />
+  return (
+    property && (
+      <div className="head-actions">
+        <DeleteProperty property={property} />
+      </div>
+    )
+  )
 }
 
 function DeleteProperty({ property }: { property: PropertySummary }) {
