@@ -27,6 +27,11 @@ public static class SalesErrors
     public const string PaymentAttemptReusedCode = "PAYMENT_ATTEMPT_REUSED";
     public const string OrderAlreadyCancelledCode = "ORDER_ALREADY_CANCELLED";
     public const string OrderNotCompletedCode = "ORDER_NOT_COMPLETED";
+    public const string OrderNotInvoiceCode = "ORDER_NOT_INVOICE";
+    public const string InvoiceDeletedCode = "INVOICE_DELETED";
+    public const string InvoiceCodeMismatchCode = "INVOICE_CODE_MISMATCH";
+    public const string InvoiceSharesReceiptCode = "INVOICE_SHARES_RECEIPT";
+    public const string InvoiceTrashExpiredCode = "INVOICE_TRASH_EXPIRED";
 
     /// <summary>
     /// Dữ liệu kèm lỗi <see cref="AlreadyPaidCode"/>: hoá đơn để mở và giờ thu, cho câu "lúc 13:46" (4.3 bước 3).
@@ -147,6 +152,27 @@ public static class SalesErrors
 
     public static BusinessRuleException OrderAlreadyCancelled() =>
         new(BusinessRuleKind.Conflict, OrderAlreadyCancelledCode, "Đơn đã được huỷ trước đó.");
+
+    public static BusinessRuleException OnlyInvoicesCanBeDeleted() =>
+        new(BusinessRuleKind.Conflict, OrderNotInvoiceCode, "Chỉ xoá được hoá đơn. Đơn lưu tạm thì dùng Huỷ đơn.");
+
+    /// <summary>Gửi lại lần thanh toán của hoá đơn đang ở Thùng rác: tiền đã thu rồi, không tạo hoá đơn mới.</summary>
+    public static BusinessRuleException InvoiceDeleted() =>
+        new(BusinessRuleKind.Conflict, InvoiceDeletedCode, "Đơn này đã thu tiền và hoá đơn đã bị xoá. Đừng thu thêm tiền.");
+
+    public static BusinessRuleException InvoiceCodeMismatch() =>
+        new(BusinessRuleKind.Invalid, InvoiceCodeMismatchCode, "Mã hoá đơn gõ lại chưa đúng.");
+
+    /// <summary>Bỏ cả phiếu thì mất tiền của hoá đơn khác (F54).</summary>
+    public static BusinessRuleException InvoiceSharesReceipt(string receiptCode) =>
+        new(
+            BusinessRuleKind.Conflict,
+            InvoiceSharesReceiptCode,
+            $"Phiếu thu nợ {receiptCode} trả chung cho hoá đơn khác nên chưa xoá được. Huỷ phiếu đó ở trang khách hàng trước.",
+            new Dictionary<string, object?> { ["receiptCode"] = receiptCode });
+
+    public static BusinessRuleException TrashExpired() =>
+        new(BusinessRuleKind.Conflict, InvoiceTrashExpiredCode, "Hoá đơn đã xoá quá 30 ngày, không khôi phục được nữa.");
 
     public static BusinessRuleException OrderNotCompleted() =>
         new(BusinessRuleKind.Conflict, OrderNotCompletedCode, "Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm.");

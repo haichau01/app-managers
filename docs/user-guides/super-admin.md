@@ -40,6 +40,15 @@ Người quản lý của nhà trọ đã xoá không vào được nhà trọ n
 
 Mở **Tất cả nhà trọ → Thùng rác**, bấm **Khôi phục**.
 
+## Xoá và khôi phục hoá đơn
+
+Mở hoá đơn (rửa xe hoặc nhà trọ), bấm **Xoá hoá đơn**, gõ lại mã. App trừ doanh thu, phiếu quỹ và nợ của hoá đơn ở đúng ngày cũ; rửa xe thì hàng trở lại kho.
+
+- Chỉ dùng cho hoá đơn nhập thử hoặc ghi nhầm. Trả lại tiền thật cho khách thì dùng **Huỷ**.
+- Báo cáo đã in hoặc xuất trước đó sẽ khác số trong app.
+- Khôi phục trong 30 ngày: rửa xe ở **Đơn hàng → Đã huỷ → Thùng rác**, nhà trọ ở **Tất cả nhà trọ → Thùng rác**.
+- App báo phiếu thu trả chung nhiều hoá đơn thì huỷ phiếu đó trước, rồi xoá.
+
 - **Nhà trọ:** lấy lại được trong **30 ngày**, đủ số liệu như trước lúc xoá. Sau đó app tự xoá hẳn, không lấy lại được nữa. Muốn xoá hẳn ngay thì bấm **Xoá hẳn** và gõ lại mã.
 - **Phòng đã từng cho thuê:** lấy lại lúc nào cũng được. Số phòng đang có phòng khác dùng thì đổi số phòng kia trước.
 - **Hàng hoá, và phòng chưa từng cho thuê:** không lấy lại được.

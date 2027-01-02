@@ -1,18 +1,21 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ApiError } from '../../../shared/api/ApiError'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { ConfirmCodeField } from '../../../shared/ConfirmCodeField'
 import { DeleteWithConfirm } from '../../../shared/DeleteWithConfirm'
 import { formatDateTime } from '../../../shared/format/dateTime'
-import { useOnlineStatus } from '../../../shared/network/useOnlineStatus'
+import { formatMoney } from '../../../shared/format/money'
+import { RestoreButton } from '../../../shared/RestoreButton'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
-import { ConfirmCodeField } from '../properties/ConfirmCodeField'
-import { rentalApi, type DeletedProperty, type DeletedRoom } from '../rentalApi'
+import { formatPeriod } from '../billing/billingPeriod'
+import { rentalApi, type DeletedBill, type DeletedProperty, type DeletedRoom } from '../rentalApi'
+import { roomName } from '../rentalLabels'
 import { SectionHeading } from '../RentalSections'
 import { rentalQueryKeys, useRefreshRental } from '../useRental'
 
-/** PM14, mục Thùng rác: khôi phục nhà trọ, phòng đã xoá (PF24, PF25). */
+/** PM14, mục Thùng rác: khôi phục nhà trọ, phòng, hoá đơn đã xoá (PF24–PF26). */
 export function TrashPage() {
   const refresh = useRefreshRental()
   const [notice, setNotice] = useState('')
@@ -30,8 +33,8 @@ export function TrashPage() {
     <>
       <SectionHeading title="Thùng rác" />
       <p className="note">
-        Nhà trọ nằm đây 30 ngày rồi tự xoá hẳn. Phòng đã từng cho thuê thì giữ mãi, khôi phục lúc
-        nào cũng được.
+        Nhà trọ nằm đây 30 ngày rồi tự xoá hẳn. Hoá đơn khôi phục được trong 30 ngày. Phòng đã từng
+        cho thuê thì giữ mãi, khôi phục lúc nào cũng được.
       </p>
       <p className="form-success" role="status">
         {notice}
@@ -39,18 +42,24 @@ export function TrashPage() {
       <ScreenStateView
         state={queryScreenState(
           query,
-          ({ properties, rooms }) => properties.length === 0 && rooms.length === 0,
+          ({ properties, rooms, bills }) =>
+            properties.length === 0 && rooms.length === 0 && bills.length === 0,
         )}
         emptyMessage="Thùng rác trống"
         onRetry={() => {
           void query.refetch()
         }}
       >
-        {({ properties, rooms }) => (
+        {({ properties, rooms, bills }) => (
           <ul className="rental-cards rental-form">
             {properties.map((property) => (
               <li key={`property-${String(property.id)}`}>
                 <PropertyCard property={property} onDone={finish} />
+              </li>
+            ))}
+            {bills.map((bill) => (
+              <li key={`bill-${String(bill.id)}`}>
+                <BillCard bill={bill} onDone={finish} />
               </li>
             ))}
             {rooms.map((room) => (
@@ -111,6 +120,30 @@ function PropertyCard({ property, onDone }: { property: DeletedProperty; onDone:
   )
 }
 
+function BillCard({ bill, onDone }: { bill: DeletedBill; onDone: OnDone }) {
+  return (
+    <article className="rental-card" aria-label={bill.code}>
+      <div>
+        <strong>{bill.code}</strong>{' '}
+        <span className="rental-muted">
+          · {roomName(bill.roomCode)}, {bill.propertyName}
+        </span>
+        <p className="note">
+          Hoá đơn tháng {formatPeriod(bill.period)}, {formatMoney(bill.totalAmount)}.{' '}
+          {bill.deletedByName} xoá lúc {formatDateTime(bill.deletedAt)}. Khôi phục được đến{' '}
+          {formatDateTime(bill.restorableUntil)}.
+        </p>
+      </div>
+      <RestoreButton
+        name={bill.code}
+        restore={() => rentalApi.restoreBill(bill.propertyId, bill.id)}
+        errorMessageOf={errorMessageOf}
+        onRestored={() => onDone(`Đã khôi phục ${bill.code}.`)}
+      />
+    </article>
+  )
+}
+
 function RoomCard({ room, onDone }: { room: DeletedRoom; onDone: OnDone }) {
   const name = `Phòng ${room.code}`
 
@@ -131,41 +164,5 @@ function RoomCard({ room, onDone }: { room: DeletedRoom; onDone: OnDone }) {
         onRestored={() => onDone(`Đã khôi phục ${name}, ${room.propertyName}.`)}
       />
     </article>
-  )
-}
-
-interface RestoreButtonProps {
-  name: string
-  restore: () => Promise<void>
-  errorMessageOf: (error: unknown) => string
-  onRestored: () => Promise<void>
-}
-
-function RestoreButton({
-  name,
-  restore,
-  errorMessageOf: messageOf,
-  onRestored,
-}: RestoreButtonProps) {
-  const isOnline = useOnlineStatus()
-  const mutation = useMutation({ mutationFn: restore, onSuccess: onRestored })
-
-  return (
-    <div>
-      <button
-        type="button"
-        className="button full-width"
-        disabled={mutation.isPending || !isOnline}
-        aria-label={`Khôi phục ${name}`}
-        onClick={() => {
-          mutation.mutate()
-        }}
-      >
-        {mutation.isPending ? 'Đang khôi phục...' : 'Khôi phục'}
-      </button>
-      <p className="form-error" role="alert">
-        {mutation.error && messageOf(mutation.error)}
-      </p>
-    </div>
   )
 }

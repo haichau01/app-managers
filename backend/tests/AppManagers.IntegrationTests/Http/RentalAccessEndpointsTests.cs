@@ -13,12 +13,14 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
     private const string AdministrationPrefix = "/api/rental/admin/";
     private const string AccessRoute = "GET /api/rental/access";
 
-    // Nhật ký của khu, xoá mềm phòng: chỉ cấp cao nhất và quản trị (bảng 17.2, 1.46, PF24)
+    // Nhật ký của khu, xoá mềm phòng, xoá hoá đơn: chỉ cấp cao nhất và quản trị (bảng 17.2, 1.46, PF24, PF26)
     private static readonly string[] AdministratorOnlyPropertyRoutes =
     [
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/restore",
+        "DELETE /api/rental/properties/{propertyId:long}/bills/{billId:long}",
+        "POST /api/rental/properties/{propertyId:long}/bills/{billId:long}/restore",
     ];
 
     private readonly RentalTestApp _app = new(database);

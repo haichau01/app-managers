@@ -13,6 +13,7 @@ internal sealed class DebtReceiptRepository(AppDbContext dbContext) : IDebtRecei
 
     public Task<DebtReceipt?> FindByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken) =>
         dbContext.Set<DebtReceipt>()
+            .IgnoreQueryFilters()
             .Include(receipt => receipt.Allocations)
             .SingleOrDefaultAsync(receipt => receipt.IdempotencyKey == idempotencyKey, cancellationToken);
 
@@ -49,6 +50,14 @@ internal sealed class DebtReceiptRepository(AppDbContext dbContext) : IDebtRecei
         dbContext.Set<DebtReceipt>()
             .Include(receipt => receipt.Allocations)
             .SingleOrDefaultAsync(receipt => receipt.Id == debtReceiptId, cancellationToken);
+
+    public async Task<IReadOnlyList<DebtReceipt>> ListOfInvoiceAsync(long orderId, CancellationToken cancellationToken) =>
+        await dbContext.Set<DebtReceipt>()
+            .IgnoreQueryFilters()
+            .Include(receipt => receipt.Allocations)
+            .Where(receipt => receipt.Status == DocumentStatus.Active && receipt.Allocations.Any(allocation => allocation.OrderId == orderId))
+            .OrderBy(receipt => receipt.Id)
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<long>> ListCancelledOrderIdsAsync(IReadOnlyCollection<long> orderIds, CancellationToken cancellationToken)
     {

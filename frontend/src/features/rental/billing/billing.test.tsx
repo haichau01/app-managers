@@ -399,6 +399,26 @@ describe('hoá đơn tháng (PM09, PM10)', () => {
     })
   })
 
+  it('quản trị xoá hoá đơn đã thu tiền: gõ lại mã rồi về danh sách tháng (PF26)', async () => {
+    const remove = vi.fn(noContentResponse)
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, { ...access, isSuperAdmin: true }),
+      [`GET ${api}/bills/71`]: () => jsonResponse(200, bill),
+      [`GET ${api}/bills?period=2026-12`]: () => jsonResponse(200, []),
+      [`DELETE ${api}/bills/71?confirmedCode=KA-HD00012`]: remove,
+    })
+    renderApp('SUPER_ADMIN', `${page}/bills/71`)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá hoá đơn' }))
+    fireEvent.change(screen.getByLabelText('Gõ mã KA-HD00012 để xác nhận'), {
+      target: { value: 'KA-HD00012' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá hoá đơn' }))
+
+    expect(await screen.findByText('Đã chuyển KA-HD00012 vào Thùng rác.')).toBeInTheDocument()
+    expect(remove).toHaveBeenCalledTimes(1)
+  })
+
   it('huỷ hoá đơn cần lý do; hoá đơn đã huỷ chỉ còn để xem', async () => {
     const cancelled = {
       ...bill,

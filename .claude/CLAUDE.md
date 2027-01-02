@@ -153,7 +153,7 @@ Chi tiết ở mục 4.3, 4.10, 6 và 16.2. Đọc các mục này trước khi 
 - Khoá theo 8 bậc, không đi ngược, khoá trước rồi mới nạp: mã chống trùng → đơn chờ (`PendingOrder`) → đơn theo id → phiếu (thu nợ, kho, quỹ) theo id → khách → sản phẩm theo id → người dùng theo id → bộ đếm mã (cấp một lần). Đơn dùng `FOR UPDATE`; phiếu, khách, sản phẩm, người dùng dùng `FOR NO KEY UPDATE`. Thanh toán kiểm tra đúng thứ tự 7 bước ở mục 4.3.
 - Đơn và lần thanh toán có mã chống trùng riêng; thu nợ, phiếu kho, phiếu quỹ cũng có mã. Gửi lại không được ghi hai lần.
 - Mã HD, DH, phiếu lấy từ bảng `counters` (`bo_dem` ở 9.3) trong cùng transaction, không dùng `SEQUENCE`.
-- Không xoá hoá đơn hay phiếu đã ghi; huỷ và giữ lại để tra cứu.
+- Không xoá dòng hoá đơn hay phiếu đã ghi khỏi cơ sở dữ liệu: huỷ, hoặc vào Thùng rác bằng `deleted_at` (F54, PF26). `Order`, `Bill`, `DebtReceipt`, `FundEntry` có bộ lọc EF tự bỏ dòng đã xoá; SQL viết tay phải tự lọc, chống gửi lại phải `IgnoreQueryFilters`.
 - Đổi cấu trúc bằng migration, không sửa migration đã chạy trên dữ liệu thật.
 
 **Thời gian**

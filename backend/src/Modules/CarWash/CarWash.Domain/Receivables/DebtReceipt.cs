@@ -96,6 +96,19 @@ public sealed class DebtReceipt
         UpdatedAt = now;
     }
 
+    /// <summary>Theo hoá đơn vào Thùng rác (F54): như chưa từng có phiếu, khác với huỷ.</summary>
+    public void MoveToTrash(DateTimeOffset now)
+    {
+        DeletedAt = now;
+        UpdatedAt = now;
+    }
+
+    public void RestoreFromTrash(DateTimeOffset now)
+    {
+        DeletedAt = null;
+        UpdatedAt = now;
+    }
+
     public long Id { get; private set; }
 
     public string Code { get; private set; } = null!;
@@ -123,6 +136,9 @@ public sealed class DebtReceipt
     public long? CancelledById { get; private set; }
 
     public DateTimeOffset? CancelledAt { get; private set; }
+
+    /// <summary>Lúc vào Thùng rác cùng hoá đơn (F54); trống là chưa xoá.</summary>
+    public DateTimeOffset? DeletedAt { get; private set; }
 
     public string IdempotencyKey { get; private set; } = null!;
 

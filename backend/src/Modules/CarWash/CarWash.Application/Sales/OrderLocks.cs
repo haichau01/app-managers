@@ -28,6 +28,6 @@ public sealed class OrderLocks(IRowLocks rowLocks, ICarWashRowLocks carWashLocks
         }
 
         await carWashLocks.LockOrderAsync(orderId, transactionToken);
-        return await orders.FindForChangeAsync(orderId, transactionToken);
+        return await orders.FindIncludingDeletedAsync(orderId, transactionToken);
     }
 }

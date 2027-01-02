@@ -534,6 +534,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("debt_receipt_id");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1324,6 +1328,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("customer_id");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<long>("FundId")
                         .HasColumnType("bigint")
                         .HasColumnName("fund_id");
@@ -1477,6 +1485,14 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("debt_amount");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DeletedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deleted_by_id");
+
                     b.Property<long?>("DeviceId")
                         .HasColumnType("bigint")
                         .HasColumnName("device_id");
@@ -1585,6 +1601,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("CustomerId")
                         .HasDatabaseName("ix_orders_customer_id");
 
+                    b.HasIndex("DeletedById")
+                        .HasDatabaseName("ix_orders_deleted_by_id");
+
                     b.HasIndex("DeviceId")
                         .HasDatabaseName("ix_orders_device_id");
 
@@ -1624,6 +1643,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_orders_debt_has_customer", "debt_amount = 0 OR customer_id IS NOT NULL");
 
                             t.HasCheckConstraint("ck_orders_debt_within_amount_due", "debt_amount <= amount_due");
+
+                            t.HasCheckConstraint("ck_orders_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL) AND (deleted_at IS NULL OR invoice_code IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_orders_draft_has_no_invoice", "status <> 'DRAFT' OR (invoice_code IS NULL AND payment_attempt_id IS NULL AND completed_at IS NULL)");
 
@@ -2055,6 +2076,14 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("created_by_id");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<long?>("DeletedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deleted_by_id");
+
                     b.Property<long>("LeaseId")
                         .HasColumnType("bigint")
                         .HasColumnName("lease_id");
@@ -2098,6 +2127,9 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.HasIndex("CreatedById")
                         .HasDatabaseName("ix_rental_bills_created_by_id");
 
+                    b.HasIndex("DeletedById")
+                        .HasDatabaseName("ix_rental_bills_deleted_by_id");
+
                     b.HasIndex("LeaseId")
                         .HasDatabaseName("ix_rental_bills_lease_id");
 
@@ -2113,11 +2145,13 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex(new[] { "LeaseId", "Period" }, "ux_rental_bills_lease_id_period_active")
                         .IsUnique()
-                        .HasFilter("status = 'ACTIVE'");
+                        .HasFilter("status = 'ACTIVE' AND deleted_at IS NULL");
 
                     b.ToTable("bills", "rental", t =>
                         {
                             t.HasCheckConstraint("ck_rental_bills_cancellation", "(status = 'CANCELLED' AND cancel_reason IS NOT NULL AND cancelled_by_id IS NOT NULL AND cancelled_at IS NOT NULL) OR (status = 'ACTIVE' AND cancel_reason IS NULL AND cancelled_by_id IS NULL AND cancelled_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_rental_bills_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
 
                             t.HasCheckConstraint("ck_rental_bills_period", "extract(day FROM period) = 1");
 
@@ -2431,6 +2465,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                     b.Property<long>("CreatedById")
                         .HasColumnType("bigint")
                         .HasColumnName("created_by_id");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -3435,6 +3473,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_orders_customer_id");
 
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_deleted_by_id");
+
                     b.HasOne("AppManagers.Shared.Auth.Domain.Device", null)
                         .WithMany()
                         .HasForeignKey("DeviceId")
@@ -3569,6 +3613,12 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rental_bills_created_by_id");
+
+                    b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_rental_bills_deleted_by_id");
 
                     b.HasOne("Rental.Domain.Leasing.Lease", null)
                         .WithMany()

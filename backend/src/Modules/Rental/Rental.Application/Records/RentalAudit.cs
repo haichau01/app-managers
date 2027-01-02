@@ -45,6 +45,8 @@ internal static class RentalAudit
     public const string CreateBill = "CREATE_BILL";
     public const string UpdateBill = "UPDATE_BILL";
     public const string CancelBill = "CANCEL_BILL";
+    public const string TrashBill = "TRASH_BILL";
+    public const string RestoreBill = "RESTORE_BILL";
     public const string CreateUser = "CREATE_USER";
     public const string UpdateUser = "UPDATE_USER";
     public const string LockUser = "LOCK_USER";

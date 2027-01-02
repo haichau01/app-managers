@@ -93,6 +93,7 @@ Các lần đổi thiết kế và lý do. Nội dung đang áp dụng nằm ở
 | T86 | 27/12/2026 | Phiếu chi tay chọn loại chi, chủ tiệm tự thêm loại (F52); báo cáo khoản chi theo loại, xuất Excel (F53, M27). Hàng để bán ghi bằng phiếu nhập, báo cáo tự chia theo danh mục; đồ dùng trong tiệm ghi bằng phiếu chi | Chủ tiệm muốn biết mỗi tháng tiền điện, đi chợ, nhập nước hoa, nhập nhớt là bao nhiêu; lý do gõ tự do thì không cộng được. Một lần mua ghi cả hai nơi sẽ bị tính hai lần | Mục 6.1 quy tắc 22, 9.3, 9.5, 10.7, M14, M15, M20, M27 |
 | T87 | 02/01/2027 | Hàng hoá chưa có lịch sử thì xoá hẳn, đã có thì cấp cao nhất và Quản trị xoá mềm | Chủ dự án yêu cầu; hoá đơn, báo cáo cũ phải giữ nguyên | F06, mục 2.2, M11 |
 | T88 | 02/01/2027 | Trang hàng hoá, danh mục, phòng, cài đặt nhà trọ: mọi nút chung một hàng ở đầu trang, kể cả Cho thuê, Thu tiền và nút xoá (trước đây ở cuối) | Chủ dự án yêu cầu, cho dễ thấy và dễ bấm | Mục 8.3 |
+| T89 | 02/01/2027 | Cấp cao nhất và Quản trị xoá được hoá đơn vào Thùng rác, khôi phục trong 30 ngày; trừ mọi phiếu quỹ, doanh thu, nợ ở ngày cũ và cộng lại kho. Quá hạn vẫn giữ dữ liệu ở máy chủ. Thay quy tắc "hoá đơn không xoá được" | Chủ dự án yêu cầu; giữ dữ liệu để đơn gửi lại không thành hoá đơn mới và bản sao lưu vẫn so được | F54, mục 2.2, 4.4, 4.11, 6.1 quy tắc 23, 6.7, M09, M28 |
 | N31 | 04/12/2026 | Gửi lại phiếu thu nợ, phiếu kho, phiếu quỹ với **cùng mã chống trùng nhưng khác nội dung**: từ chối, cho xem phiếu đã ghi | Phiếu bị treo, người dùng sửa số tiền rồi gửi lại. Nếu máy chủ trả phiếu cũ, người dùng tưởng đã ghi số mới | Mục 16.2, NT19, trường hợp 42 |
 | N32 | 04/12/2026 | Gửi lại Lưu tạm: giống hệt thì thành công; khác nội dung thì xét như một lần sửa, theo phiên bản | Mã chống trùng của đơn giữ suốt đời đơn. Nếu coi mọi lần gửi trùng mã là gửi lại thì lần sửa sau bị mất | Mục 4.3 |
 | N33 | 04/12/2026 | Hai máy cùng huỷ một phiếu: chỉ huỷ một lần, máy sau thấy trạng thái mới | Huỷ phiếu nhập hai lần sẽ trừ kho hai lần; huỷ phiếu thu nợ cùng lúc huỷ hoá đơn có thể hoàn tiền sai | Mục 16.2, trường hợp 43 |
@@ -153,6 +154,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 | D47 | 02/01/2027 | Thay D45: phòng đã từng cho thuê thì cấp cao nhất xoá mềm được; xoá nhà trọ trống thì xoá hẳn, đã có dữ liệu thì xoá mềm và không đổi dữ liệu nào khác (PF24, PF25) |
 | D48 | 02/01/2027 | Thay phần nhà trọ của D47: xoá nhà trọ là xoá hẳn cùng mọi số liệu, không chặn khi còn người thuê, nợ, cọc, tiền quỹ; nhà trọ đã xoá mềm trước đây cũng xoá hẳn khi cập nhật app. Người dùng yêu cầu, đã biết báo cáo cũ mất số và không khôi phục được (PF25) |
 | D49 | 02/01/2027 | Thay cách xoá ở D48: nhà trọ vào Thùng rác 30 ngày, khôi phục được, rồi mới xoá hẳn; phòng đã xoá mềm cũng khôi phục được, không thời hạn vì hoá đơn cũ vẫn cần phòng. Người dùng yêu cầu lấy lại được khi xoá nhầm (PF24, PF25) |
+| D50 | 02/01/2027 | Xoá hoá đơn phòng vào Thùng rác cùng phiếu thu của nó, khôi phục trong 30 ngày, như T89. Chặn khi phiếu thu trả chung nhiều hoá đơn hoặc khách đã trả phòng. Chủ dự án yêu cầu (PF26) |
 
 ## Thay đổi về giao diện và cách gọi
 

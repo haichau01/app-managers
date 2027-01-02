@@ -7,6 +7,6 @@ public interface IStockMovementRepository
 {
     void Add(StockMovement movement);
 
-    /// <summary>Biến động bán của một hoá đơn, theo thứ tự id. Không theo dõi để sửa.</summary>
-    Task<IReadOnlyList<StockMovement>> ListSalesOfOrderAsync(long orderId, CancellationToken cancellationToken);
+    /// <summary>Mọi biến động của một hoá đơn, theo thứ tự id. Không theo dõi để sửa.</summary>
+    Task<IReadOnlyList<StockMovement>> ListOfOrderAsync(long orderId, CancellationToken cancellationToken);
 }

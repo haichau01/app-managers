@@ -181,6 +181,7 @@ Bảng dưới là phần **rửa xe**. Cấp cao nhất có mọi quyền của
 | Xem hoá đơn và doanh thu các ngày khác | Có | Không; trừ hoá đơn chính mình đã thu khi app gửi lại lần thanh toán sang ngày sau (mục 4.3, bước 2) |
 | Xem đơn đã huỷ | Có | Chỉ hoá đơn **bán và huỷ trong hôm nay**, và đơn lưu tạm huỷ hôm nay |
 | Huỷ hoá đơn, Huỷ và tạo lại | Có | Không |
+| Xoá hoá đơn vào Thùng rác, khôi phục (F54) | Không. Chỉ cấp cao nhất và Quản trị | Không |
 | Xem, thêm khách hàng; sửa tên, số điện thoại, biển số; xem số nợ của khách `[ĐX]` (N25) | Có | Có; ở hoá đơn nợ ngày trước chỉ thấy mã, ngày, số còn nợ |
 | Bật "Cho phép nợ", ngừng dùng khách hàng | Có | Không |
 | Ghi nợ khi bán | Có | Chỉ với khách đã được bật "Cho phép nợ" |
@@ -242,6 +243,7 @@ flowchart TD
     M09 --> M22
     M23 --> M24["M24 Phiếu kho"]
     M08 --> M25["M25 Chờ đồng bộ"]
+    M08 --> M28["M28 Thùng rác hoá đơn"]
 
     M15 --> M16
     M16 --> M17["M17 Hoá đơn chứa hàng hoá"]
@@ -407,6 +409,15 @@ Nếu thực tế hoàn bằng cách khác (khách chuyển khoản nhưng hoàn
 - Doanh thu của đơn mới tính vào **ngày thanh toán lại**, không ghi lùi ngày. Nếu khác ngày bán cũ, màn xác nhận báo: "Doanh thu 1.500.000đ sẽ chuyển từ ngày 01/12/2026 sang ngày thanh toán lại".
 - Phiếu hoàn tiền và phiếu thu mới bù trừ nhau trong sổ. Nếu số phải trả không đổi thì không cần trả và thu lại tiền thật với khách.
 
+**Xoá hoá đơn** `[YC]` (F54), chỉ cấp cao nhất và Quản trị, dùng cho hoá đơn nhập thử hoặc ghi nhầm mà không có tiền thật:
+
+1. Xoá được cả hoá đơn đang hiệu lực và đã huỷ. Phải gõ lại mã hoá đơn.
+2. Trong cùng một thao tác, hoá đơn và mọi phiếu của nó vào Thùng rác, số liệu như chưa từng có hoá đơn (mục 6.1, quy tắc 23). Không có phiếu hoàn tiền.
+3. Khôi phục được trong 30 ngày. Quá hạn thì không khôi phục được và không hiện ở đâu, nhưng máy chủ vẫn giữ dữ liệu, để đơn gửi lại không thành hoá đơn mới và bản sao lưu vẫn so được.
+
+- Một phiếu thu nợ trả chung cho hoá đơn khác: không xoá được; huỷ phiếu thu nợ đó trước.
+- Trả lại tiền thật cho khách thì dùng **Huỷ**, không dùng Xoá.
+
 ### 4.5 Luồng báo cáo 3 cấp
 
 ```mermaid
@@ -571,7 +582,7 @@ File chỉ rửa xe không có dữ liệu nhà trọ và ngược lại. File *
 | Không dùng được | File của tiệm khác, hoặc không có phần cần nạp; cùng số tài khoản mà là hai người khác nhau; khác phiên bản cấu trúc dữ liệu; sai mật khẩu hoặc file hỏng; phần đó đã xoá dữ liệu thử sau khi tạo file | Không nạp, nói rõ lý do |
 
 3. Bản ghi đang có mà được tạo hoặc sửa **sau giờ tạo file** là phần mới của hệ thống, không phải phần thiếu. File cũng có phần mới hơn thì là rẽ nhánh. App **không tự gộp** hai nhánh: hai bên có thể cùng có mã HD000120 cho hai đơn khác nhau, gộp sẽ sai quỹ, công nợ, tồn kho và giá vốn.
-4. Bản ghi xoá được (ví dụ món đã bỏ khỏi đơn lưu tạm, danh mục chưa dùng, hợp đồng tạo nhầm, ảnh CCCD): tạo trước giờ tạo file mà file không có nghĩa là đã xoá, nạp thì xoá theo. Hoá đơn và phiếu không xoá riêng được, nên file thiếu hoá đơn hay phiếu đang có là rẽ nhánh hoặc file cũ hơn. Ngoại lệ: **nhà trọ đã xoá** (PF25) mất theo cả hoá đơn, phiếu; app nhận ra nhờ dòng nhật ký xoá nhà trọ ở bên kia, không suy từ việc thiếu dữ liệu.
+4. Bản ghi xoá được (ví dụ món đã bỏ khỏi đơn lưu tạm, danh mục chưa dùng, hợp đồng tạo nhầm, ảnh CCCD): tạo trước giờ tạo file mà file không có nghĩa là đã xoá, nạp thì xoá theo. Hoá đơn, phiếu đã xoá (F54, PF26) vẫn nằm trong dữ liệu và trong file, chỉ có thêm giờ xoá, nên file thiếu hoá đơn hay phiếu đang có là rẽ nhánh hoặc file cũ hơn. Ngoại lệ: **nhà trọ đã xoá** (PF25) mất theo cả hoá đơn, phiếu; app nhận ra nhờ dòng nhật ký xoá nhà trọ ở bên kia, không suy từ việc thiếu dữ liệu.
 5. Không tính vào phép so: phiên đăng nhập, thiết bị, nhật ký và tài khoản người dùng. Nếu tính thì chỉ cần đăng nhập để bấm nút nạp đã thành rẽ nhánh. Khi nạp rửa xe hoặc cả hai: kết thúc mọi phiên, thiết bị lấy theo file, máy chưa có trong file tự đăng ký lại lúc đăng nhập. Chỉ nạp nhà trọ thì không đụng tới phiên và thiết bị, trừ phiên của người có tài khoản bị đổi. Mọi trường hợp: **nhật ký giữ cả hai bên**, dòng trùng số thì cấp số mới cho dòng thêm vào.
 6. **Tài khoản dùng chung hai phần** nên xử lý riêng: thiếu thì thêm; đã có thì giữ bản có giờ sửa mới hơn (họ tên, mật khẩu, vai trò, khoá). Không xoá tài khoản nào. Trang nạp hiện trước tên các tài khoản sẽ thêm hoặc đổi.
 7. Bộ đếm mã lấy số lớn hơn của hai bên, nên mã mới không trùng mã đã cấp.

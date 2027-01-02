@@ -36,6 +36,8 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
             table.HasCheckConstraint("ck_rental_fund_entries_cancellation", CancellationMatchesStatus);
         });
 
+        // PF26, như BillConfiguration
+        builder.HasQueryFilter(entry => entry.DeletedAt == null);
         builder.Property(entry => entry.Code).HasMaxLength(MaxCodeLength);
         builder.Property(entry => entry.Description).HasMaxLength(FundEntry.MaxDescriptionLength);
         builder.Property(entry => entry.IdempotencyKey).HasMaxLength(IdempotencyKeyLength);

@@ -46,6 +46,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   UPDATE_CUSTOMER: 'Sửa khách hàng',
   CANCEL_DRAFT_ORDER: 'Huỷ đơn lưu tạm',
   CANCEL_INVOICE: 'Huỷ hoá đơn',
+  TRASH_INVOICE: 'Xoá hoá đơn vào Thùng rác',
+  RESTORE_INVOICE: 'Khôi phục hoá đơn',
   RECREATE_INVOICE: 'Huỷ và tạo lại hoá đơn',
   RECORD_DEBT: 'Ghi nợ',
   OFFLINE_PRICE_DIFFERS: 'Bán lúc mất mạng theo giá cũ',
@@ -82,6 +84,8 @@ const actionLabels: Readonly<Record<string, string>> = {
   CREATE_BILL: 'Tạo hoá đơn phòng',
   UPDATE_BILL: 'Sửa khoản cộng, trừ hoá đơn phòng',
   CANCEL_BILL: 'Huỷ hoá đơn phòng',
+  TRASH_BILL: 'Xoá hoá đơn phòng vào Thùng rác',
+  RESTORE_BILL: 'Khôi phục hoá đơn phòng',
   ASSIGN_PROPERTY: 'Giao nhà trọ',
   UNASSIGN_PROPERTY: 'Bỏ giao nhà trọ',
 }
@@ -136,6 +140,8 @@ const documentStatus = {
   valueLabels: { ACTIVE: 'Hiệu lực', CANCELLED: 'Đã huỷ' },
 }
 const cancelReason = { label: 'Lý do huỷ' }
+// Phiếu quỹ vào, ra Thùng rác cùng hoá đơn (F54, PF26)
+const fundEntryCodes = { label: 'Phiếu quỹ đi cùng', emptyLabel: 'Không có' }
 
 // Tên trường theo bảng bị tác động; trường chưa có chữ thì hiện tên trường
 const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>> = {
@@ -278,6 +284,8 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     newOrderCode: { label: 'Đơn tạo lại' },
     customerId: hiddenField,
     debtAmount: moneyField('Số nợ'),
+    amountDue: moneyField('Phải trả'),
+    fundEntryCodes,
     priceDifferences: { label: 'Hàng khác giá hiện tại', countNoun: 'hàng' },
   },
   pending_orders: {
@@ -378,6 +386,7 @@ const fieldLabels: Readonly<Record<string, Readonly<Record<string, FieldLabel>>>
     waterReading: { label: 'Số nước', emptyLabel: 'Không chốt', format: formatDecimal },
     totalAmount: moneyField('Tổng tiền'),
     adjustments: { label: 'Khoản cộng, trừ', emptyLabel: 'Không có' },
+    fundEntryCodes,
     status: documentStatus,
     cancelReason,
   },

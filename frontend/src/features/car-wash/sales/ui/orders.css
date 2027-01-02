@@ -493,3 +493,38 @@
     width: auto;
   }
 }
+
+/* --- Thùng rác hoá đơn (M28) --- */
+.invoice-trash {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.invoice-trash-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+.invoice-trash-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.orders-trash-link {
+  justify-self: start;
+  align-self: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.invoice-delete {
+  max-width: 40rem;
+  margin-top: 1rem;
+}

@@ -9,18 +9,27 @@ internal sealed class OrderRepository(AppDbContext dbContext) : IOrderRepository
 {
     public async Task<long?> FindIdByClientOrderIdAsync(string clientOrderId, CancellationToken cancellationToken) =>
         await dbContext.Set<Order>()
+            .IgnoreQueryFilters()
             .Where(order => order.ClientOrderId == clientOrderId)
             .Select(order => (long?)order.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<long?> FindIdByPaymentAttemptIdAsync(string paymentAttemptId, CancellationToken cancellationToken) =>
         await dbContext.Set<Order>()
+            .IgnoreQueryFilters()
             .Where(order => order.PaymentAttemptId == paymentAttemptId)
             .Select(order => (long?)order.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<Order?> FindForChangeAsync(long orderId, CancellationToken cancellationToken) =>
         dbContext.Set<Order>()
+            .Include(order => order.Lines)
+            .Include(order => order.Payments)
+            .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);
+
+    public Task<Order?> FindIncludingDeletedAsync(long orderId, CancellationToken cancellationToken) =>
+        dbContext.Set<Order>()
+            .IgnoreQueryFilters()
             .Include(order => order.Lines)
             .Include(order => order.Payments)
             .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);

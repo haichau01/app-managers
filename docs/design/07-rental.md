@@ -46,7 +46,7 @@ Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ 
 | Chuyển quỹ giữa các khu | Có | Không | Không |
 | Báo cáo tổng các khu | Có | Không | Không |
 | Bật, tắt chế độ bảo trì khu | Có | Không | Không |
-| Xoá mềm phòng đã từng cho thuê (PF24); xoá khu (PF25); Thùng rác | Có | Không | Không |
+| Xoá mềm phòng đã từng cho thuê (PF24); xoá khu (PF25); xoá hoá đơn (PF26); Thùng rác | Có | Không | Không |
 | Xoá ảnh CCCD của khách đã trả phòng | Có | Không | Không |
 | Nhật ký thao tác của khu | Có | Không | Không |
 
@@ -120,6 +120,7 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF23 | Xuất báo cáo khu ra Excel | `[ĐX]` | P2 | File khớp số trên màn hình |
 | PF24 | Xoá phòng; nhân đôi phòng; xem trước hoá đơn trước khi tạo | `[YC]` | P2 | Phòng chưa từng có hợp đồng thì xoá hẳn. Đã từng có thì chỉ cấp cao nhất xoá mềm được, khi không còn người thuê, nợ, cọc; hoá đơn, báo cáo cũ không đổi, số phòng dùng lại được; khôi phục được ở Thùng rác, không thời hạn. Bản xem trước đúng bằng hoá đơn tạo ra |
 | PF25 | Xoá nhà trọ | `[YC]` | P2 | Xoá thì nhà trọ vào **Thùng rác**: phải gõ lại mã; còn người thuê, nợ, cọc, tiền trong quỹ vẫn xoá được, màn hình báo trước số phòng đang thuê. Nhà trọ biến khỏi mọi trang và báo cáo, kể cả tháng cũ; số của nhà trọ khác không đổi. **Khôi phục** trong 30 ngày thì trở lại đủ như trước. Quá 30 ngày, hoặc bấm **Xoá hẳn** và gõ lại mã, thì mất mọi số liệu, không lấy lại được; lúc đó mã mới dùng lại được |
+| PF26 | Xoá hoá đơn | `[YC]` | P2 | Hoá đơn và phiếu thu của nó vào **Thùng rác**: gõ lại mã; quỹ, nợ, báo cáo như chưa có hoá đơn. Khôi phục trong 30 ngày thì trở lại đủ; quá hạn thì không khôi phục được, máy chủ vẫn giữ dữ liệu. Điều kiện ở mục 17.9 |
 
 **Nghiệm thu:**
 
@@ -292,12 +293,12 @@ Theo quy tắc giao diện mục 7, 8: vùng bấm 48 × 48 px, không vỡ ở 
 | PM07 | Cho thuê phòng: gõ thẳng tên khách (hoặc chọn khách cũ), giá thuê, tiền cọc, ngày vào, số điện; việc ít dùng gấp lại. Không hỏi ngày hết hạn; nước khoán hay theo người thì không hỏi số nước | Cả hai |
 | PM08 | Chốt chỉ số cả khu: danh sách phòng, mỗi dòng ô điện và ô nước (nước khoán hay theo người thì chỉ hiện giá), nhảy ô tiếp theo bằng phím Tiếp; **Xem trước** hoá đơn trước khi tạo | Cả hai |
 | PM09 | Hoá đơn tháng: tạo cho cả khu, danh sách theo kỳ, lọc Còn nợ | Cả hai |
-| PM10 | Chi tiết hoá đơn: các khoản, đã thu, còn nợ; Thu tiền, Xem trước ảnh, Chia sẻ, Huỷ | Cả hai |
+| PM10 | Chi tiết hoá đơn: các khoản, đã thu, còn nợ; Thu tiền, Xem trước ảnh, Chia sẻ, Huỷ. Xoá (PF26) chỉ cấp cao nhất thấy | Cả hai |
 | PM11 | Trả phòng: ngày trả, số cuối, bồi thường, trừ cọc, tiền trả lại | Cả hai |
 | PM12 | Sổ quỹ khu: số dư từng quỹ, giao dịch, phiếu thu, chi, chuyển quỹ | Cả hai |
 | PM13 | Báo cáo khu: doanh thu theo khoản (phòng, điện, nước, dịch vụ, khác), đã thu, còn nợ, chi phí, lợi nhuận, cọc đang giữ; theo tháng. Cấp cao nhất có thêm tổng các khu | Cả hai; tổng chỉ cấp cao nhất |
 | PM16 | **Quản trị khu** (gom PM04, PM15 vào một trang): cài đặt khu (thông tin, giá điện nước, ngày hoá đơn, phí dịch vụ), quỹ và tài khoản ngân hàng; nhật ký khu và nút **Xoá nhà trọ** ở đầu trang Cài đặt (PF25) chỉ cấp cao nhất thấy. Không chọn được khu khác | Quản lý khu, chủ tiệm được giao khu (khu của mình) |
-| PM14 | Quản trị phòng trọ, giao diện ghi **Tất cả nhà trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu, **Thùng rác** (khôi phục khu, phòng; xoá hẳn khu) | Cấp cao nhất |
+| PM14 | Quản trị phòng trọ, giao diện ghi **Tất cả nhà trọ**, trang riêng, tách khỏi cài đặt rửa xe (M20): thêm khu, tài khoản quản lý khu (tạo, giao khu, khoá, đặt lại mật khẩu), bảo trì khu, nhật ký mọi khu, **Thùng rác** (khôi phục khu, phòng, hoá đơn; xoá hẳn khu) | Cấp cao nhất |
 | PM15 | Nhật ký khu: việc đã làm trong khu, mới nhất trước. **Là một phần của PM16** | Cấp cao nhất |
 
 Menu của quản lý khu: Tổng quan, Phòng, Hoá đơn, Sổ quỹ, Thêm (Chốt chỉ số, Báo cáo, Cài đặt nhà trọ này PM16, Tài khoản). Nút chuyển giữa **Rửa xe** và **Nhà trọ** hiện với cấp cao nhất, Quản trị và chủ tiệm được giao khu. Trên điện thoại là dải nút **Quản trị, Rửa xe, Nhà trọ** ở đầu các trang chính (mục 3.2). Trên máy tính, hai phần dùng cùng một kiểu nút ở góc trái menu ngang: biểu tượng, tên phần đang mở và ▾; bấm mở ra phần kia.
@@ -330,16 +331,20 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
 | nguoi_o_cung | hop_dong_id, khach_thue_id | |
 | phi_cua_hop_dong | hop_dong_id, phi_dich_vu_id | |
 | chi_so | phong_id, hop_dong_id, ngay_chot, loai (NHAN_PHONG / DINH_KY / TRA_PHONG), dien, nuoc, la_thay_dong_ho, so_cuoi_dong_ho_cu, so_dau_dong_ho_moi, trang_thai | Một lần chốt định kỳ còn hiệu lực mỗi hợp đồng mỗi kỳ |
-| hoa_don_phong | ma, hop_dong_id, ky, tong, trang_thai, ly_do_huy, hoa_don_bi_thay_id (hoá đơn tháng được hoá đơn cuối thay, *1.38*) | Một hoá đơn **chưa huỷ** mỗi hợp đồng mỗi kỳ |
+| hoa_don_phong | ma, hop_dong_id, ky, tong, trang_thai, ly_do_huy, hoa_don_bi_thay_id (hoá đơn tháng được hoá đơn cuối thay, *1.38*) | Một hoá đơn **chưa huỷ, chưa xoá** mỗi hợp đồng mỗi kỳ; xoa_luc, nguoi_xoa_id khi ở Thùng rác |
 | dong_hoa_don_phong | hoa_don_id, loai (PHONG / DIEN / NUOC / DICH_VU / CONG / TRU), mo_ta, so_luong, don_gia, thanh_tien | Bản chụp lúc tạo |
 | quy_khu | khu_id, ten, loai (TIEN_MAT / TAI_KHOAN), ten_ngan_hang, so_tai_khoan, so_du_ban_dau, ngay_bat_dau | Đúng một quỹ tiền mặt mỗi khu |
-| giao_dich_quy_khu | ma_phieu, quy_id, chieu, loai (THU_TIEN_PHONG / NHAN_COC / TRA_COC / TRA_LAI_TIEN_PHONG / CHI_PHI / THU_KHAC / CHUYEN_QUY), so_tien, thoi_gian, ma_chong_trung, phieu_doi_ung_id, trang_thai | so_tien > 0; ma_chong_trung không trùng |
+| giao_dich_quy_khu | ma_phieu, quy_id, chieu, loai (THU_TIEN_PHONG / NHAN_COC / TRA_COC / TRA_LAI_TIEN_PHONG / CHI_PHI / THU_KHAC / CHUYEN_QUY), so_tien, thoi_gian, ma_chong_trung, phieu_doi_ung_id, trang_thai, xoa_luc | so_tien > 0; ma_chong_trung không trùng |
 | phan_bo_thu | giao_dich_id hoặc tru_coc_id, hoa_don_id, so_tien | Tổng không vượt còn nợ; dòng của phiếu Trả lại tiền phòng thì trừ ra |
 | tru_coc | hop_dong_id, so_tien, thoi_gian, trang_thai | Không vượt cọc đang giữ; chỉ huỷ cùng lần trả phòng |
 | quan_ly_khu | nguoi_dung_id, khu_id | Mỗi người dùng một khu |
 
 - Mã phiếu theo khu, lấy từ bộ đếm chung trong cùng giao dịch: `<mã ngắn khu>-HD00001` (hoá đơn), `-PT`, `-PC`, `-CQ`. Tiền tố có mã khu nên mỗi khu một dãy số, không chung dãy với HD, PT, PC của rửa xe.
-- Không xoá riêng hoá đơn, phiếu; huỷ kèm lý do. Chỉ mất khi xoá cả khu.
+- Không xoá riêng phiếu; huỷ kèm lý do. Dữ liệu chỉ mất khi xoá cả khu.
+- **Hoá đơn trong Thùng rác** (PF26): ghi `xoa_luc` cho hoá đơn và mọi phiếu thu còn hiệu lực của nó, không đổi gì khác. Chỉ số đã chốt giữ nguyên, tạo lại hoá đơn cùng kỳ được.
+  - Không xoá được khi một phiếu thu trả chung cho hoá đơn khác: huỷ phiếu đó trước.
+  - Khách đã trả phòng: không xoá, không khôi phục; huỷ trả phòng trước.
+  - Không khôi phục được khi kỳ đó đã có hoá đơn khác, hoặc hợp đồng, chỉ số đã sửa sau khi xoá.
 - **Xoá mềm** phòng: ghi giờ xoá (`xoa_luc`), không đổi, không xoá dữ liệu nào khác. Phòng đã xoá không mở, không ghi được nữa; phiếu của phòng đã xoá không huỷ được. Khôi phục ở Thùng rác lúc nào cũng được; số phòng đang có phòng khác dùng thì đổi số phòng kia trước.
 - **Khu trong Thùng rác** (PF25): chỉ ghi `xoa_luc`, `nguoi_xoa_id`, không đổi số liệu nào.
   - Mọi trang, báo cáo, việc ghi coi như không có khu này. Mã khu vẫn giữ chỗ.

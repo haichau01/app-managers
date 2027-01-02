@@ -536,7 +536,23 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
               deletedAt: '2027-01-02T08:00:00Z',
             },
           ],
+          bills: [
+            {
+              id: 71,
+              code: 'KB-HD00012',
+              roomCode: '101',
+              period: '2026-12',
+              totalAmount: 2_500_000,
+              propertyId: 2,
+              propertyName: 'Khu B',
+              deletedAt: '2027-01-02T08:00:00Z',
+              deletedByName: 'Chủ Nhà',
+              restorableUntil: '2027-02-01T08:00:00Z',
+            },
+          ],
         }),
+      'POST /api/rental/properties/2/bills/71/restore': () =>
+        problemResponse(409, 'BILL_PERIOD_TAKEN'),
       'DELETE /api/rental/admin/trash/1?confirmedCode=KA': deletePermanently,
       'POST /api/rental/admin/trash/1/restore': () => {
         properties = []
@@ -549,6 +565,9 @@ describe('quản trị phòng trọ (PM14, PF13)', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Khôi phục Phòng 102, Khu B' }))
     expect(await screen.findByText(/Số phòng 102 đang dùng cho phòng khác/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục KB-HD00012' }))
+    expect(await screen.findByText(/hoá đơn khác của tháng này/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }))
     type('Gõ mã KA để xác nhận', 'KA')

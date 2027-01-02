@@ -13,8 +13,10 @@ internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepo
     public Task<long?> FindPropertyIdOfFundAsync(long fundId, CancellationToken cancellationToken) =>
         dbContext.Set<Fund>().Where(fund => fund.Id == fundId).Select(fund => (long?)fund.PropertyId).SingleOrDefaultAsync(cancellationToken);
 
+    // Tính cả phiếu trong Thùng rác: khôi phục thì phiếu không được nằm trước ngày bắt đầu của quỹ (PF26)
     public Task<DateTimeOffset?> FindFirstEntryTimeAsync(long fundId, CancellationToken cancellationToken) =>
         dbContext.Set<FundEntry>()
+            .IgnoreQueryFilters()
             .Where(entry => entry.FundId == fundId)
             .MinAsync(entry => (DateTimeOffset?)entry.OccurredAt, cancellationToken);
 
@@ -29,7 +31,7 @@ internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepo
             .ToListAsync(cancellationToken);
 
     public Task<FundEntry?> FindByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
-        EntriesOf(propertyId).SingleOrDefaultAsync(entry => entry.IdempotencyKey == idempotencyKey, cancellationToken);
+        EntriesOf(propertyId).IgnoreQueryFilters().SingleOrDefaultAsync(entry => entry.IdempotencyKey == idempotencyKey, cancellationToken);
 
     public async Task<IReadOnlyList<FundEntry>> ListActiveEntriesOfLeaseAsync(
         long leaseId, FundEntryKind kind, CancellationToken cancellationToken) =>

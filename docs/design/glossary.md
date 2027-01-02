@@ -125,6 +125,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Thanh toán | `Checkout` | `POST /orders/checkout` | Cả hai vai trò; trả hoá đơn |
 | Danh sách đơn (M08) | `ListOrders` | `GET /orders?tab=INVOICES|DRAFTS|CANCELLED&filter=ALL|OWING` | Thu ngân chỉ hôm nay; `OWING` chỉ hoá đơn còn nợ |
 | Huỷ hoá đơn, Huỷ và tạo lại | `CancelInvoice`, `CancelAndRecreate` | `/cancel-invoice`, `/cancel-and-recreate` | Chỉ chủ tiệm |
+| Thùng rác hoá đơn (F54, M28) | `MoveToTrashAsync`, `RestoreAsync`, `ListTrashAsync`, cột `deleted_at`, `deleted_by_id` | `DELETE /orders/{orderId}`, `/orders/{orderId}/restore`, `GET /orders/trash` | Chỉ cấp cao nhất và Quản trị |
 | Cho phép nợ, bỏ cho phép nợ | `AllowDebt`, `DisallowDebt` | `/allow-debt`, `/disallow-debt` | Chỉ chủ tiệm (bảng 2.2) |
 | Đặt tài khoản mặc định | `SetDefault` | `/set-default` | Tối đa một tài khoản mặc định (9.3) |
 | Ngừng dùng, dùng lại | `Deactivate`, `Activate` | `/deactivate`, `/activate` | Tài khoản, hình thức thanh toán, khách hàng |
@@ -172,6 +173,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Xem trước hoá đơn từ chỉ số đang gõ (PM08) | `PreviewAsync` | `POST /properties/{propertyId}/bills/preview` | Không ghi gì |
 | Lưu chỉ số và tạo hoá đơn (PM08) | `CreateAsync` | `POST /properties/{propertyId}/bills` | Một hoá đơn chưa huỷ mỗi hợp đồng mỗi kỳ, nên gửi lại không ghi hai lần |
 | Hoá đơn theo kỳ, chi tiết, khoản cộng trừ, huỷ (PM09, PM10) | `ListAsync`, `GetAsync`, `SetAdjustmentsAsync`, `CancelAsync` | `GET /properties/{propertyId}/bills?period=`, `/bills/{billId}`, `PUT /adjustments`, `POST /cancel` | |
+| Xoá, khôi phục hoá đơn phòng (PF26) | `MoveToTrashAsync`, `RestoreAsync` | `DELETE /bills/{billId}`, `/bills/{billId}/restore` | Danh sách ở `/admin/trash` |
 | Xoá ảnh CCCD của khách đã trả phòng | `DeleteDocumentsAsync` | `DELETE /admin/properties/{propertyId}/tenants/{tenantId}/documents` | Chỉ cấp cao nhất |
 | Nhật ký của khu, mọi khu | `ListOfPropertyAsync`, `ListAsync` | `GET /properties/{propertyId}/audit-logs`, `GET /admin/audit-logs` | Mọi khu: chỉ cấp cao nhất |
 | Thêm khu, danh sách khu (PM14) | `CreateAsync`, `ListAsync` | `/admin/properties` | Chỉ cấp cao nhất, cả các dòng dưới |
@@ -343,6 +345,11 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Chuyển khoản mà không chọn tài khoản, hình thức không có tài khoản, tiệm chưa có tài khoản mặc định (M06) | `NO_RECEIVING_ACCOUNT` | `Invalid` |
 | Huỷ hoá đơn đã huỷ (N33) | `ORDER_ALREADY_CANCELLED` | `Conflict` |
 | Huỷ hoá đơn, Huỷ và tạo lại với đơn chưa thu tiền | `ORDER_NOT_COMPLETED` | `Conflict` |
+| Xoá đơn chưa phải hoá đơn (F54) | `ORDER_NOT_INVOICE` | `Conflict` |
+| Gửi lại lần thanh toán của hoá đơn đã xoá (F54) | `INVOICE_DELETED` | `Conflict` |
+| Mã hoá đơn gõ lại chưa đúng (F54) | `INVOICE_CODE_MISMATCH` | `Invalid` |
+| Phiếu thu nợ trả chung cho hoá đơn khác, kèm `receiptCode` (F54) | `INVOICE_SHARES_RECEIPT` | `Conflict` |
+| Khôi phục hoá đơn đã xoá quá 30 ngày (F54) | `INVOICE_TRASH_EXPIRED` | `Conflict` |
 
 ### Phòng trọ
 
@@ -399,6 +406,12 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Huỷ hoá đơn phòng đã thu tiền (17.5 quy tắc 15) | `BILL_HAS_PAYMENTS` | `Conflict` |
 | Huỷ riêng hoá đơn cuối, phải huỷ trả phòng | `FINAL_BILL` | `Conflict` |
 | Huỷ hoá đơn khác của khách đã trả phòng (17.5 quy tắc 15) | `BILL_OF_ENDED_LEASE` | `Conflict` |
+| Mã hoá đơn phòng gõ lại chưa đúng (PF26) | `BILL_CODE_MISMATCH` | `Invalid` |
+| Phiếu thu trả chung cho hoá đơn khác, kèm `receiptCode` (PF26) | `BILL_SHARES_RECEIPT` | `Conflict` |
+| Khôi phục hoá đơn phòng đã xoá quá 30 ngày (PF26) | `BILL_TRASH_EXPIRED` | `Conflict` |
+| Khôi phục khi kỳ đó đã có hoá đơn khác (PF26) | `BILL_PERIOD_TAKEN` | `Conflict` |
+| Khôi phục khi hợp đồng, chỉ số đã sửa sau khi xoá (PF26) | `LEASE_CHANGED_SINCE_DELETION` | `Conflict` |
+| Xoá, khôi phục hoá đơn của khách đã trả phòng (PF26) | `DELETED_BILL_OF_ENDED_LEASE` | `Conflict` |
 | Trả phòng khi đã có hoá đơn của tháng sau ngày trả (17.5 quy tắc 17a) | `MOVE_OUT_MONTH_BILLED` | `Conflict` |
 | Thu tiền phòng quá tổng còn nợ của hợp đồng (17.5 quy tắc 14); cùng mã với thu nợ của rửa xe | `DEBT_EXCEEDED` | `Conflict` |
 
@@ -441,6 +454,7 @@ Giá trị cột `audit_logs.action`, chữ hoa tiếng Anh.
 | Sửa khách, cho phép nợ, bỏ cho phép nợ, ngừng dùng, dùng lại (M21) | `UPDATE_CUSTOMER` |
 | Huỷ đơn lưu tạm (4.4) | `CANCEL_DRAFT_ORDER` |
 | Huỷ hoá đơn (4.4, F36) | `CANCEL_INVOICE` |
+| Xoá hoá đơn vào Thùng rác, khôi phục (F54) | `TRASH_INVOICE`, `RESTORE_INVOICE` |
 | Huỷ và tạo lại: ghi trên hoá đơn cũ, kèm id đơn mới (4.4) | `RECREATE_INVOICE` |
 | Ghi nợ khi thanh toán: ghi trên hoá đơn, kèm khách và số nợ (M06, mục 11.5) | `RECORD_DEBT` |
 | Đơn bán lúc mất mạng có hàng khác giá hiện tại: ghi trên hoá đơn (mục 4.10) | `OFFLINE_PRICE_DIFFERS` |
@@ -467,6 +481,7 @@ Nhật ký phòng trọ (`rental.audit_logs.action`) dùng lại `CREATE_USER`, 
 | Trả phòng, huỷ trả phòng | `MOVE_OUT`, `CANCEL_MOVE_OUT` |
 | Xoá hợp đồng tạo nhầm | `CANCEL_LEASE` |
 | Tạo hoá đơn phòng (kèm chỉ số), sửa khoản cộng trừ, huỷ | `CREATE_BILL`, `UPDATE_BILL`, `CANCEL_BILL` |
+| Xoá hoá đơn phòng vào Thùng rác, khôi phục (PF26) | `TRASH_BILL`, `RESTORE_BILL` |
 | Giao khu, bỏ giao khu. Đổi khu ghi bỏ giao ở khu cũ, giao ở khu mới | `ASSIGN_PROPERTY`, `UNASSIGN_PROPERTY` |
 
 ## Giá trị enum
@@ -523,7 +538,7 @@ Cột trong cơ sở dữ liệu viết snake_case; thuộc tính C# là bản P
 | thu_tu | `sort_order` |
 | dang_dung | `is_active` |
 | xoa_luc | `deleted_at` (lúc xoá mềm, trống là chưa xoá) |
-| nguoi_xoa_id | `deleted_by_id` (người chuyển nhà trọ vào Thùng rác) |
+| nguoi_xoa_id | `deleted_by_id` (người chuyển nhà trọ, hoá đơn vào Thùng rác) |
 | dien_thoai, so_dien_thoai | `phone` |
 | bien_so | `license_plate` |
 | ten_khong_dau | `unaccented_name` |

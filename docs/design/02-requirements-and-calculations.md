@@ -90,6 +90,7 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F23 | Chi tiết đơn: hàng, tiền, khoản thanh toán, người tạo, lịch sử | `[ĐX]` | P1; lịch sử: P2 | Đơn mẫu hiện đúng số ở mục 6.2 |
 | F24 | Huỷ đơn theo mục 4.4 | `[ĐX]` | P1 | NT09 |
 | | Huỷ và tạo lại theo mục 4.4 | `[ĐX]` | P2 | NT13 |
+| F54 | Xoá hoá đơn vào Thùng rác, khôi phục trong 30 ngày, theo mục 4.4 | `[YC]` | P2 | NT33 |
 
 ### 5.6 Sổ quỹ
 
@@ -111,6 +112,7 @@ Mã NT01–NT32 trỏ tới danh sách nghiệm thu ở mục 5.9.
 | F31 | Báo cáo theo hàng hoá, mở được trực tiếp; bấm hàng hoá ra hoá đơn | `[YC]` | P1 | NT05, NT06 |
 | F32 | Hoá đơn chứa một hàng hoá; chỉ tính phần tiền của hàng hoá đó | `[YC]`; cách tính `[ĐX]` | P1 | NT06 |
 | F53 | Báo cáo khoản chi theo loại chi và theo danh mục hàng nhập, xuất Excel và in | `[YC]`; cách tính `[ĐX]` | P1 | NT32 |
+| NT33 | Ví dụ mục 6.7: xoá rồi khôi phục hai lần, mọi con số đúng bảng. Hai máy cùng xoá: kho chỉ cộng một lần. Gửi lại lần thanh toán của hoá đơn đã xoá: không có hoá đơn mới |
 | | Bấm hoá đơn mở chi tiết; giữ thời gian, hiện đường dẫn; bấm tiêu đề cột để sắp xếp | `[ĐX]` | P1; sắp xếp: P2 | NT06 |
 | F33 | Xuất báo cáo doanh thu ra Excel và PDF | `[ĐX]` | P2 | Số liệu khớp màn hình cùng bộ lọc |
 | | In báo cáo trên máy tính | `[ĐX]` | P2 | In khổ A4 dọc không mất cột |
@@ -259,6 +261,15 @@ Dùng thống nhất ở mọi màn hình và file xuất. Máy chủ luôn tín
     - Phiếu chi tự tạo từ phiếu nhập hàng, chia theo **danh mục cha hiện tại** của từng dòng hàng, ghi "Nhập hàng: Nhớt".
     - Không gồm phiếu đã huỷ, chuyển quỹ, hoàn tiền khách, và phiếu nhập không trả tiền từ quỹ.
 
+**Xoá hoá đơn (F54):**
+
+23. Hoá đơn trong Thùng rác không tính ở đâu, như chưa từng bán:
+    - Doanh thu, báo cáo của **ngày bán** giảm.
+    - Mọi phiếu quỹ của hoá đơn (bán hàng, thu nợ, thu dư, hoàn tiền) ra khỏi quỹ ở **ngày của từng phiếu**. Khác quy tắc 12: không ghi thêm phiếu nào.
+    - Phần nợ của hoá đơn mất theo.
+    - Hoá đơn đang hiệu lực: cộng lại kho như mục 6.6 quy tắc 4. Đã huỷ: kho đã cộng lúc huỷ, không đổi.
+    - Khôi phục: doanh thu, phiếu, nợ trở lại ngày cũ; kho trừ lại đúng phần đã cộng lúc xoá, theo giá vốn hiện có.
+
 ### 6.2 Ví dụ 1: đơn mẫu
 
 Giảm giá cả đơn 75.000đ. Giá nhớt chỉ để minh hoạ. "Trọn gói 7" trong dữ liệu mẫu chính là "Trọn gói 7 chỗ" trong yêu cầu.
@@ -344,3 +355,18 @@ Lưu ý: báo cáo doanh thu ngày 01/12 xuất trước khi huỷ sẽ khác b�
 | Nhập 20 lít, giá 215.000đ | 30 | 210.000 | (2.000.000 + 4.300.000) ÷ 30 |
 | Bán 5,5 lít trong đơn mẫu | 24,5 | 210.000 | Giá vốn dòng 1.155.000; lợi nhuận gộp 1.414.286 − 1.155.000 = **259.286** |
 | Huỷ đơn mẫu | 30 | 210.000 | |
+
+### 6.7 Ví dụ: xoá hoá đơn
+
+Đơn mẫu có ghi nợ như bảng ở mục 6.5, chưa huỷ. Quản trị xoá ngày 04/12.
+
+| Ngày | Số liệu | Trước khi xoá | Sau khi xoá |
+|---|---|---:|---:|
+| 01/12 | Doanh thu | 1.500.000 | 0 |
+| 01/12 | Thu tiền mặt | 500.000 | 0 |
+| 03/12 | Thu tài khoản | 600.000 | 0 |
+| 04/12 | Chi hoàn tiền | 0 | 0 |
+| 04/12 | Khách còn nợ | 400.000 | 0 |
+| 04/12 | Tồn nhớt | 24,5 | 30 |
+
+Khôi phục thì mọi số trở về cột "Trước khi xoá".

@@ -56,8 +56,9 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
         var tenantIds = dbContext.Set<Tenant>().Where(tenant => tenant.PropertyId == propertyId).Select(tenant => tenant.Id);
         var fundIds = dbContext.Set<Fund>().Where(fund => fund.PropertyId == propertyId).Select(fund => fund.Id);
         var leaseIds = dbContext.Set<Lease>().Where(lease => roomIds.Contains(lease.RoomId)).Select(lease => lease.Id);
-        var billIds = dbContext.Set<Bill>().Where(bill => leaseIds.Contains(bill.LeaseId)).Select(bill => bill.Id);
-        var entries = dbContext.Set<FundEntry>().Where(entry => fundIds.Contains(entry.FundId));
+        // Hoá đơn, phiếu trong Thùng rác cũng phải xoá (PF26)
+        var billIds = dbContext.Set<Bill>().IgnoreQueryFilters().Where(bill => leaseIds.Contains(bill.LeaseId)).Select(bill => bill.Id);
+        var entries = dbContext.Set<FundEntry>().IgnoreQueryFilters().Where(entry => fundIds.Contains(entry.FundId));
 
         // Tiền khu kia đã nhận hoặc đã chuyển là thật, nên phiếu của khu đó phải còn
         await dbContext.Set<FundEntry>()
@@ -71,7 +72,7 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
         // Dòng trỏ tới bảng khác thì xoá trước bảng đó. Thêm bảng của khu mà quên ở đây thì khoá ngoại chặn cả lần xoá
         await dbContext.Set<BillAllocation>().Where(allocation => billIds.Contains(allocation.BillId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<BillLine>().Where(line => billIds.Contains(line.BillId)).ExecuteDeleteAsync(cancellationToken);
-        await dbContext.Set<Bill>().Where(bill => leaseIds.Contains(bill.LeaseId)).ExecuteDeleteAsync(cancellationToken);
+        await dbContext.Set<Bill>().IgnoreQueryFilters().Where(bill => leaseIds.Contains(bill.LeaseId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<DepositDeduction>().Where(deduction => leaseIds.Contains(deduction.LeaseId)).ExecuteDeleteAsync(cancellationToken);
         await entries.ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<MeterReading>().Where(reading => roomIds.Contains(reading.RoomId)).ExecuteDeleteAsync(cancellationToken);

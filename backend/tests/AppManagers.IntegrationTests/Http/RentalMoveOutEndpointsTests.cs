@@ -120,6 +120,34 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         await AssertErrorAsync(await stay.PostAsync(restorePath, new { }), HttpStatusCode.NotFound, "ROOM_NOT_FOUND");
     }
 
+    // PF26: cọc đã quyết toán theo các hoá đơn lúc trả phòng, nên không xoá, không khôi phục tới khi huỷ trả phòng
+    [Fact]
+    public async Task BillsCannotBeDeletedOrRestoredAfterMoveOut()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin);
+        var november = await CreateNovemberBillAsync(stay);
+        await PayAsync(stay, NovemberTotal);
+        var december = await CreateDecemberBillAsync(stay);
+        (await DeleteAsync(december)).EnsureSuccessStatusCode();
+        (await stay.MoveOutAsync(MoveOutBody(4_000_000 - FinalBillTotal, stay.CashFundId))).EnsureSuccessStatusCode();
+
+        await AssertErrorAsync(await DeleteAsync(november), HttpStatusCode.Conflict, "DELETED_BILL_OF_ENDED_LEASE");
+        await AssertErrorAsync(await RestoreAsync(december), HttpStatusCode.Conflict, "DELETED_BILL_OF_ENDED_LEASE");
+
+        (await stay.PostAsync($"/fund-entries/{await stay.FindEntryIdAsync("DEPOSIT_OUT")}/cancel", new { reason = "Nhập sai số cuối" })).EnsureSuccessStatusCode();
+        (await stay.CancelMoveOutAsync()).EnsureSuccessStatusCode();
+        (await RestoreAsync(december)).EnsureSuccessStatusCode();
+
+        async Task<HttpResponseMessage> DeleteAsync(long billId)
+        {
+            var code = (await stay.GetAsync($"/bills/{billId}")).GetProperty("code").GetString();
+            return await superAdmin.SendAsync(HttpMethod.Delete, $"{stay.Path}/bills/{billId}?confirmedCode={code}");
+        }
+
+        Task<HttpResponseMessage> RestoreAsync(long billId) => stay.PostAsync($"/bills/{billId}/restore", new { });
+    }
+
     // PF25: còn người thuê, nợ, cọc, tiền quỹ vẫn xoá được; mất mọi số liệu của khu, khu khác không đổi
     [Fact]
     public async Task DeletingAPropertyRemovesAllItsDataAndNothingElse()

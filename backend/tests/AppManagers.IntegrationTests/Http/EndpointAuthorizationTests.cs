@@ -189,6 +189,8 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "DELETE /api/rental/admin/trash/{propertyId:long}",
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
         "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/restore",
+        "DELETE /api/rental/properties/{propertyId:long}/bills/{billId:long}",
+        "POST /api/rental/properties/{propertyId:long}/bills/{billId:long}/restore",
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
         "GET /api/rental/admin/managers",
         "POST /api/rental/admin/managers",
@@ -205,6 +207,9 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     [
         "GET /api/audit-logs",
         "POST /api/car-wash/products/{productId:long}/soft-delete",
+        "GET /api/car-wash/orders/trash",
+        "DELETE /api/car-wash/orders/{orderId:long}",
+        "POST /api/car-wash/orders/{orderId:long}/restore",
         "GET /api/backups/last-downloads",
         "POST /api/backups/download",
         "POST /api/backups/compare",

@@ -4,6 +4,8 @@ import { Link } from 'react-router'
 import { formatDateTime } from '../../../shared/format/dateTime'
 import { formatMoney } from '../../../shared/format/money'
 import { CancelReasonSheet } from '../../../shared/sheet/CancelReasonSheet'
+import { useSession } from '../../auth/session'
+import { canDeleteInvoices } from '../../auth/userRole'
 import { usePropertyScope } from '../properties/usePropertyScope'
 import { rentalApi, type BillDetail } from '../rentalApi'
 import { bareRoomCode } from '../rentalLabels'
@@ -13,11 +15,13 @@ import { AdjustmentsSheet } from './AdjustmentsSheet'
 import { billRowsOf } from './billLines'
 import './billing.css'
 import { CollectRentSheet } from './CollectRentSheet'
+import { DeleteBillControl } from './DeleteBillControl'
 import { ShareBill } from './ShareBill'
 
 /** Các khoản của một hoá đơn và việc làm được; dùng cho trang PM10 và khung bên phải ở PM09. */
 export function BillView({ bill }: { bill: BillDetail }) {
   const { canWrite } = usePropertyScope()
+  const { user } = useSession()
   const [openSheet, setOpenSheet] = useState<'COLLECT' | 'ADJUSTMENTS' | 'CANCEL' | null>(null)
   const [notice, setNotice] = useState('')
   const isCancelled = bill.status === 'CANCELLED'
@@ -124,6 +128,8 @@ export function BillView({ bill }: { bill: BillDetail }) {
         </button>
       )}
       {!isCancelled && canWrite && <CancelHint bill={bill} />}
+      {/* Khách đã trả phòng thì máy chủ không cho xoá (PF26); CancelHint đã chỉ cách Huỷ trả phòng */}
+      {canDeleteInvoices(user.role) && !bill.isLeaseEnded && <DeleteBillControl bill={bill} />}
       {openSheet === 'COLLECT' && (
         <CollectRentSheet
           leaseId={bill.leaseId}

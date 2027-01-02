@@ -32,6 +32,11 @@ export function canSoftDeleteProducts(role: UserRole): boolean {
   return hasEveryRight(role)
 }
 
+/** Xoá, khôi phục hoá đơn rửa xe và nhà trọ (F54, PF26). */
+export function canDeleteInvoices(role: UserRole): boolean {
+  return hasEveryRight(role)
+}
+
 /** Đổi vai trò tài khoản của tiệm (bảng 2.2, 1.37). */
 export function canChangeRoles(role: UserRole): boolean {
   return hasEveryRight(role)

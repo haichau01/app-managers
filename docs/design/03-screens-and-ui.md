@@ -290,9 +290,9 @@ Cách lấy thời gian của từng tab:
 | Mục đích, người dùng | Tra cứu và huỷ đơn; thu ngân chỉ xem hoá đơn bán hôm nay và đơn lưu tạm huỷ hôm nay |
 | Bố cục | Mã, trạng thái → khách → dòng hàng → tổng và giảm giá → khoản thanh toán → phiếu quỹ liên quan (chủ tiệm) → lịch sử → nút Huỷ |
 | Dữ liệu | Toàn bộ số liệu như ví dụ 6.2; mã DH và HD; người tạo, người thu tiền, người huỷ, lý do |
-| Nút | **Huỷ đơn** → bảng trượt: lý do, số tiền hoàn theo từng quỹ, **Xác nhận huỷ**. **Huỷ và tạo lại** (chủ tiệm, chỉ với hoá đơn) → cùng bảng trượt, xong mở đơn lưu tạm mới ở M04, theo mục 4.4. **Thu nợ** (khi còn nợ) → M22. **Phiếu quỹ** → chi tiết phiếu ở M14 |
+| Nút | **Huỷ đơn** → bảng trượt: lý do, số tiền hoàn theo từng quỹ, **Xác nhận huỷ**. **Huỷ và tạo lại** (chủ tiệm, chỉ với hoá đơn) → cùng bảng trượt, xong mở đơn lưu tạm mới ở M04, theo mục 4.4. **Thu nợ** (khi còn nợ) → M22. **Phiếu quỹ** → chi tiết phiếu ở M14. **Xoá hoá đơn** (cấp cao nhất, Quản trị; cuối trang ở mọi máy) → hỏi lại, gõ lại mã (F54) |
 | Kiểm tra | Hoá đơn: chỉ chủ tiệm, lý do 3–200 ký tự. Đơn lưu tạm: lý do không bắt buộc |
-| Trạng thái riêng | Quỹ sẽ âm sau khi hoàn: cảnh báo, vẫn cho xác nhận. Người khác vừa huỷ: "Đơn đã được huỷ trước đó", không tạo phiếu chi lần hai. Đã huỷ: dải đỏ trên cùng, không còn nút |
+| Trạng thái riêng | Quỹ sẽ âm sau khi hoàn: cảnh báo, vẫn cho xác nhận. Người khác vừa huỷ: "Đơn đã được huỷ trước đó", không tạo phiếu chi lần hai. Đã huỷ: dải đỏ trên cùng, không còn nút, trừ Xoá hoá đơn |
 | Máy tính | Hai cột: hàng hoá bên trái, tiền và lịch sử bên phải |
 
 ### M10: Quản lý danh mục
@@ -605,6 +605,17 @@ Máy tính:
 | Kiểm tra | Chỉ có bộ lọc thời gian |
 | Trạng thái riêng | Không có: "Không có khoản chi trong thời gian này" |
 | Máy tính | Bộ lọc bên trái, danh sách bên phải như M15 |
+
+### M28: Thùng rác hoá đơn
+
+| Mục | Nội dung |
+|---|---|
+| Mục đích, người dùng | Khôi phục hoá đơn xoá nhầm (F54); cấp cao nhất, Quản trị. Mở từ M08, tab Đã huỷ, nút **Thùng rác** |
+| Bố cục | Câu báo hạn 30 ngày → danh sách, mới xoá trước |
+| Dữ liệu | Mã, số tiền, biển số, khách; giờ bán, giờ xoá, người xoá, hạn khôi phục |
+| Nút | **Khôi phục** |
+| Trạng thái riêng | Trống: "Thùng rác trống". Quá hạn: báo không khôi phục được nữa |
+| Máy tính | Nội dung một cột |
 
 ---
 

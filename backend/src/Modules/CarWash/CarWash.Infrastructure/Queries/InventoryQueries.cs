@@ -51,14 +51,19 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
     {
         var movements = dbContext.Set<StockMovement>().AsNoTracking().Where(movement => movement.ProductId == productId);
         var totalCount = await movements.CountAsync(cancellationToken);
+        // Biến động của hoá đơn đã xoá vẫn hiện mã, nhưng không mở được hoá đơn (F54)
         var rows = await movements
+            .IgnoreQueryFilters()
             .OrderByDescending(movement => movement.Id)
             .Skip(page.Skip)
             .Take(page.Size)
             .Select(movement => new
             {
                 Movement = movement,
-                InvoiceCode = dbContext.Set<Order>().Where(order => order.Id == movement.OrderId).Select(order => order.InvoiceCode).FirstOrDefault(),
+                Invoice = dbContext.Set<Order>()
+                    .Where(order => order.Id == movement.OrderId)
+                    .Select(order => new { order.InvoiceCode, order.DeletedAt })
+                    .FirstOrDefault(),
                 DocumentCode = dbContext.Set<StockDocument>().Where(document => document.Id == movement.StockDocumentId).Select(document => document.Code).FirstOrDefault(),
             })
             .ToListAsync(cancellationToken);
@@ -70,8 +75,8 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
                 row.Movement.UnitCostPrice,
                 row.Movement.StockQuantityAfter,
                 row.Movement.CostPriceAfter,
-                row.Movement.OrderId,
-                row.InvoiceCode,
+                row.Invoice?.DeletedAt is null ? row.Movement.OrderId : null,
+                row.Invoice?.InvoiceCode,
                 row.Movement.StockDocumentId,
                 row.DocumentCode,
                 row.Movement.CreatedAt))

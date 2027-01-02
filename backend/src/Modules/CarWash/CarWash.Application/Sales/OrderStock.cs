@@ -25,14 +25,41 @@ public sealed class OrderStock(ICarWashRowLocks carWashLocks, IProductRepository
     /// </summary>
     public async Task PutBackAsync(long orderId, DateTimeOffset now, CancellationToken transactionToken)
     {
-        var sales = await movements.ListSalesOfOrderAsync(orderId, transactionToken);
-        var productIds = sales.Select(sale => sale.ProductId).Distinct().ToList();
-        await carWashLocks.LockProductsAsync(productIds, transactionToken);
-        var productsById = await LoadAsync(productIds, transactionToken);
+        var sales = await ListLatestAsync(orderId, StockMovementKind.Sale, transactionToken);
+        var productsById = await LockAndLoadAsync(sales, transactionToken);
         foreach (var sale in sales.Where(sale => productsById[sale.ProductId].TracksStockSince(sale.CreatedAt)))
         {
             movements.Add(StockLedger.CancelSale(productsById[sale.ProductId], -sale.Quantity, sale.UnitCostPrice, orderId, now));
         }
+    }
+
+    /// <summary>
+    /// Khôi phục hoá đơn từ Thùng rác (F54): trừ lại đúng phần <see cref="PutBackAsync"/> đã cộng lúc xoá, theo giá vốn hiện có.
+    /// Hàng đã tắt hoặc bật lại theo dõi sau khi xoá thì không đổi, như quy tắc 4.
+    /// </summary>
+    public async Task TakeOutAgainAsync(long orderId, DateTimeOffset now, CancellationToken transactionToken)
+    {
+        var returns = await ListLatestAsync(orderId, StockMovementKind.SaleCancelled, transactionToken);
+        var productsById = await LockAndLoadAsync(returns, transactionToken);
+        foreach (var returned in returns.Where(returned => productsById[returned.ProductId].TracksStockSince(returned.CreatedAt)))
+        {
+            movements.Add(StockLedger.Sell(productsById[returned.ProductId], returned.Quantity, orderId, now));
+        }
+    }
+
+    // Xoá rồi khôi phục nhiều lần thì hoá đơn có nhiều lượt trừ, cộng xen nhau: chỉ lượt cuối là chưa bù
+    private async Task<IReadOnlyList<StockMovement>> ListLatestAsync(long orderId, StockMovementKind kind, CancellationToken transactionToken)
+    {
+        var all = await movements.ListOfOrderAsync(orderId, transactionToken);
+        return [.. all.Reverse().TakeWhile(movement => movement.Kind == kind).Reverse()];
+    }
+
+    private async Task<Dictionary<long, Domain.Catalog.Product>> LockAndLoadAsync(
+        IReadOnlyList<StockMovement> changes, CancellationToken transactionToken)
+    {
+        var productIds = changes.Select(change => change.ProductId).Distinct().ToList();
+        await carWashLocks.LockProductsAsync(productIds, transactionToken);
+        return await LoadAsync(productIds, transactionToken);
     }
 
     // Mục 4.10 quy tắc 3: đơn ngoại tuyến trừ kho lúc đồng bộ, không theo giờ bán; huỷ so giờ này với lúc bật theo dõi kho

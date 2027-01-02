@@ -4,8 +4,9 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 
 ## Chưa phát hành
 
-**Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới, loại chi và phần xoá phòng, hàng hoá, nhà trọ. Bản sao lưu tải từ bản cũ, cả rửa xe và nhà trọ, không nạp được vào bản này: cập nhật xong nên tải bản mới ngay.
+**Phải chạy `migrate`** trước khi chạy bản này, vì có thêm vai trò mới, loại chi và phần xoá phòng, hàng hoá, nhà trọ, hoá đơn. Bản sao lưu tải từ bản cũ, cả rửa xe và nhà trọ, không nạp được vào bản này: cập nhật xong nên tải bản mới ngay.
 
+- **Xoá hoá đơn, có Thùng rác:** rửa xe và nhà trọ. Doanh thu, phiếu quỹ, nợ và kho trở về như chưa có hoá đơn. Khôi phục được trong 30 ngày. Chỉ cấp cao nhất và Quản trị làm được.
 - **Xoá nhà trọ, có Thùng rác:** nhà trọ bị xoá biến khỏi app và mọi báo cáo, kể cả khi còn người thuê, nợ, cọc. Khôi phục được trong 30 ngày ở Tất cả nhà trọ → Thùng rác, sau đó tự xoá hẳn. Chỉ cấp cao nhất và Quản trị làm được. Đang chạy bản có nút xoá nhà trọ ra đời trước Thùng rác thì **`migrate` xoá hẳn các nhà trọ đã xoá**; cần giữ thì sao lưu trước khi cập nhật.
 - **Khôi phục phòng** đã từng cho thuê ở Thùng rác, lúc nào cũng được.
 - **Xoá phòng, hàng hoá:** chưa có dữ liệu thì xoá hoàn toàn; đã có thì ẩn đi và giữ nguyên hoá đơn, báo cáo cũ. Phần ẩn đi chỉ cấp cao nhất và Quản trị làm được.

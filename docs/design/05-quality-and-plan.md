@@ -228,6 +228,7 @@ NT01–NT32 nằm ở mục 5.9. "TC Fxx" nghĩa là dùng tiêu chí ghi ngay �
 | [F51](02-requirements-and-calculations.md#512-tải-và-nạp-bản-sao-lưu) Nạp bản sao lưu | [M26](03-screens-and-ui.md#m26-sao-lưu-dữ-liệu) | bảng của phần được chọn, nguoi_dung | [NT28](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT29](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT30](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu), [NT31](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
 | [F52](02-requirements-and-calculations.md#56-sổ-quỹ) Loại chi | [M14](03-screens-and-ui.md#m14-tạo-phiếu-thuchichuyển-quỹ), [M20](03-screens-and-ui.md#m20-cài-đặt) | loai_chi, giao_dich_quy | TC [F52](02-requirements-and-calculations.md#56-sổ-quỹ) |
 | [F53](02-requirements-and-calculations.md#57-báo-cáo-thời-gian-xuất-file) Báo cáo khoản chi | [M27](03-screens-and-ui.md#m27-khoản-chi), [M19](03-screens-and-ui.md#m19-xuất-báo-cáo) | giao_dich_quy, loai_chi, dong_phieu_kho | [NT32](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
+| [F54](02-requirements-and-calculations.md#55-danh-sách-đơn-hàng) Xoá, khôi phục hoá đơn | [M09](03-screens-and-ui.md#m09-chi-tiết-đơn-và-huỷ-đơn), [M28](03-screens-and-ui.md#m28-thùng-rác-hoá-đơn) | don_hang, giao_dich_quy, phieu_thu_no, bien_dong_kho | [NT33](02-requirements-and-calculations.md#59-danh-sách-nghiệm-thu) |
 
 ---
 

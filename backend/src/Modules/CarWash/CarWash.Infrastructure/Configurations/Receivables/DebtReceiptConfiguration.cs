@@ -22,6 +22,8 @@ internal sealed class DebtReceiptConfiguration : IEntityTypeConfiguration<DebtRe
             table.HasCheckConstraint("ck_debt_receipts_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 
+        // F54, như OrderConfiguration
+        builder.HasQueryFilter(receipt => receipt.DeletedAt == null);
         builder.Property(receipt => receipt.Code).HasMaxLength(20);
         builder.Property(receipt => receipt.CancelReason).HasMaxLength(200);
         builder.Property(receipt => receipt.IdempotencyKey).HasMaxLength(36);

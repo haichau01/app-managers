@@ -61,6 +61,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
                     AND counterpart.direction <> entry.direction
                 WHERE fund.business_line = {businessLineValue}
                   AND entry.status = {activeValue}
+                  AND entry.deleted_at IS NULL
                   AND entry.occurred_at < {periodEnd}
                 GROUP BY 1, 2, 3, 4
                 """)
@@ -73,8 +74,10 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             row.Amount))];
     }
 
+    // Tính cả phiếu trong Thùng rác: khôi phục thì phiếu không được nằm trước ngày bắt đầu của quỹ (F54)
     public Task<DateTimeOffset?> FirstEntryTimeAsync(long fundId, CancellationToken cancellationToken) =>
         dbContext.Set<FundEntry>()
+            .IgnoreQueryFilters()
             .Where(entry => entry.FundId == fundId)
             .MinAsync(entry => (DateTimeOffset?)entry.OccurredAt, cancellationToken);
 

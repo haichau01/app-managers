@@ -146,6 +146,23 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_CANCEL_REASON: 'Lý do huỷ hoá đơn từ 3 đến 200 ký tự',
   ORDER_ALREADY_CANCELLED: 'Đơn đã được huỷ trước đó',
   ORDER_NOT_COMPLETED: 'Đơn chưa thu tiền. Dùng Huỷ đơn lưu tạm',
+  // Thùng rác hoá đơn (F54, PF26)
+  ORDER_NOT_INVOICE: 'Chỉ xoá được hoá đơn. Đơn lưu tạm thì dùng Huỷ đơn',
+  INVOICE_DELETED: 'Đơn này đã thu tiền và hoá đơn đã bị xoá. Đừng thu thêm tiền',
+  INVOICE_CODE_MISMATCH: 'Mã hoá đơn gõ lại chưa đúng',
+  INVOICE_SHARES_RECEIPT:
+    'Có phiếu thu nợ trả chung cho hoá đơn khác nên chưa xoá được. Huỷ phiếu đó ở trang khách hàng trước',
+  INVOICE_TRASH_EXPIRED: 'Hoá đơn đã xoá quá 30 ngày, không khôi phục được nữa',
+  BILL_CODE_MISMATCH: 'Mã hoá đơn gõ lại chưa đúng',
+  BILL_SHARES_RECEIPT:
+    'Có phiếu thu trả chung cho hoá đơn khác nên chưa xoá được. Huỷ phiếu đó ở Sổ quỹ trước',
+  BILL_TRASH_EXPIRED: 'Hoá đơn đã xoá quá 30 ngày, không khôi phục được nữa',
+  BILL_PERIOD_TAKEN:
+    'Phòng đã có hoá đơn khác của tháng này. Xoá hoặc huỷ hoá đơn đó rồi khôi phục lại',
+  LEASE_CHANGED_SINCE_DELETION:
+    'Hợp đồng hoặc chỉ số đã sửa sau khi xoá, hoá đơn cũ không còn đúng. Vào Chốt chỉ số để tạo hoá đơn mới',
+  DELETED_BILL_OF_ENDED_LEASE:
+    'Khách đã trả phòng nên không xoá, không khôi phục hoá đơn được. Mở phòng và bấm Huỷ trả phòng trước',
   // Kho (M11, M23, M24)
   STOCK_NOT_EMPTY: 'Chỉ tắt theo dõi được khi tồn bằng 0. Hãy kiểm kho về 0 trước',
   EMPTY_STOCK_DOCUMENT: 'Thêm ít nhất một hàng',
@@ -236,7 +253,10 @@ export function errorMessageOf(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return serverErrorMessage
   }
-  return errorMessageForCode(error.code)
+  const message = errorMessageForCode(error.code)
+  // Phiếu thu trả chung nhiều hoá đơn: phải biết là phiếu nào mới huỷ được (F54, PF26)
+  const { receiptCode } = error.problem
+  return typeof receiptCode === 'string' ? `${receiptCode}: ${message}` : message
 }
 
 /** Câu theo mã lỗi, cho chỗ React tự phát hiện cùng lỗi mà máy chủ cũng báo (ví dụ khoảng ngày ngược). */

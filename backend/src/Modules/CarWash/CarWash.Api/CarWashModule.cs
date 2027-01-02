@@ -46,6 +46,7 @@ public static class CarWashModule
         services.AddScoped<OfflineCheckoutHandler>();
         services.AddScoped<PendingOrderService>();
         services.AddScoped<CancelInvoiceHandler>();
+        services.AddScoped<InvoiceTrashService>();
         services.AddScoped<CancelDraftHandler>();
         services.AddScoped<OrderViewService>();
         services.AddScoped<OrderListService>();

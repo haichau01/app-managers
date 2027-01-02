@@ -144,6 +144,9 @@ public sealed class FundEntry
 
     public DateTimeOffset? CancelledAt { get; private set; }
 
+    /// <summary>Lúc vào Thùng rác cùng hoá đơn (PF26); trống là chưa xoá.</summary>
+    public DateTimeOffset? DeletedAt { get; private set; }
+
     public long CreatedById { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -165,6 +168,19 @@ public sealed class FundEntry
         Status = FundEntryStatus.Cancelled;
         CancelledById = cancelledById;
         CancelledAt = now;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Theo hoá đơn vào Thùng rác (PF26): như chưa từng có phiếu, khác với huỷ.</summary>
+    public void MoveToTrash(DateTimeOffset now)
+    {
+        DeletedAt = now;
+        UpdatedAt = now;
+    }
+
+    public void RestoreFromTrash(DateTimeOffset now)
+    {
+        DeletedAt = null;
         UpdatedAt = now;
     }
 

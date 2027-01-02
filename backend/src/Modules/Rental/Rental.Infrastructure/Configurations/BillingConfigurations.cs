@@ -16,10 +16,13 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
         builder.ToTable("bills", RentalSchema.Name, table =>
         {
             table.HasCheckConstraint("ck_rental_bills_total_amount", "total_amount >= 0");
+            table.HasCheckConstraint("ck_rental_bills_deletion", "(deleted_at IS NULL) = (deleted_by_id IS NULL)");
             table.HasCheckConstraint("ck_rental_bills_period", "extract(day FROM period) = 1");
             table.HasCheckConstraint("ck_rental_bills_cancellation", FundEntryConfiguration.CancellationMatchesStatus);
         });
 
+        // PF26: hoá đơn trong Thùng rác không tính ở đâu. Chỗ cần thấy (khôi phục, xoá hẳn khu) dùng IgnoreQueryFilters
+        builder.HasQueryFilter(bill => bill.DeletedAt == null);
         builder.Property(bill => bill.Code).HasMaxLength(MaxCodeLength);
         builder.Property(bill => bill.CancelReason).HasMaxLength(Bill.MaxCancelReasonLength);
 
@@ -28,6 +31,7 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
         builder.HasOne<Bill>().WithOne().HasForeignKey<Bill>(bill => bill.ReplacedBillId);
         builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CreatedById);
         builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.CancelledById);
+        builder.HasOne<User>().WithMany().HasForeignKey(bill => bill.DeletedById);
         builder.HasMany(bill => bill.Lines).WithOne().HasForeignKey(line => line.BillId);
         builder.Navigation(bill => bill.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Ignore(bill => bill.Adjustments);
@@ -35,11 +39,11 @@ internal sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
         builder.HasIndex(bill => bill.Code).IsUnique();
         builder.HasIndex(bill => bill.Period);
 
-        // Một hoá đơn chưa huỷ mỗi hợp đồng mỗi kỳ (17.5 quy tắc 1, 15)
+        // Một hoá đơn chưa huỷ, chưa xoá mỗi hợp đồng mỗi kỳ (17.5 quy tắc 1, 15)
         builder.HasIndex(bill => bill.LeaseId);
         builder.HasIndex(bill => new { bill.LeaseId, bill.Period }, "ux_rental_bills_lease_id_period_active")
             .IsUnique()
-            .HasFilter("status = 'ACTIVE'");
+            .HasFilter("status = 'ACTIVE' AND deleted_at IS NULL");
     }
 }
 

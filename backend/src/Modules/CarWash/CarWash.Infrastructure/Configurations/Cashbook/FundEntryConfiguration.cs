@@ -51,6 +51,8 @@ internal sealed class FundEntryConfiguration : IEntityTypeConfiguration<FundEntr
             table.HasCheckConstraint("ck_fund_entries_cancellation", CancellationChecks.CancellationMatchesStatus);
         });
 
+        // F54, như OrderConfiguration. SQL viết tay ở CashbookQueries phải tự lọc
+        builder.HasQueryFilter(entry => entry.DeletedAt == null);
         builder.Property(entry => entry.Code).HasMaxLength(20);
         builder.Property(entry => entry.Description).HasMaxLength(200);
         builder.Property(entry => entry.IdempotencyKey).HasMaxLength(36);

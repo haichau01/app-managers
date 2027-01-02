@@ -17,6 +17,12 @@ public static class CheckoutPolicy
             return expectedVersion is null ? CheckoutDecision.Proceed : CheckoutDecision.Reject(SalesErrors.OrderVersionConflict());
         }
 
+        // F54: hoá đơn trong Thùng rác vẫn giữ mã chống trùng, gửi lại không được thành hoá đơn mới
+        if (order.DeletedAt is not null)
+        {
+            return CheckoutDecision.Reject(SalesErrors.InvoiceDeleted());
+        }
+
         // Bước 2: đã có hoá đơn, cùng mã lần thanh toán: gửi lại, trả hoá đơn với trạng thái hiện tại (kể cả đã huỷ sau đó)
         if (order.InvoiceCode is not null && order.PaymentAttemptId == paymentAttemptId)
         {

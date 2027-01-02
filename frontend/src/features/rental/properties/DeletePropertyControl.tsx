@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { errorMessageOf } from '../../../shared/api/errorMessages'
+import { ConfirmCodeField } from '../../../shared/ConfirmCodeField'
 import { DeleteWithConfirm } from '../../../shared/DeleteWithConfirm'
 import type { NoticeState } from '../../../shared/useNoticeFromPreviousPage'
 import { rentalApi, type PropertySummary } from '../rentalApi'
 import { rentalPaths } from '../rentalPaths'
 import { useProperties, useRefreshRental } from '../useRental'
-import { ConfirmCodeField } from './ConfirmCodeField'
 
 /** PM16, đầu trang: chuyển nhà trọ vào Thùng rác (PF25), chỉ cấp cao nhất và quản trị. */
 export function DeletePropertyControl({ propertyId }: { propertyId: number }) {

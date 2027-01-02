@@ -9,10 +9,10 @@ internal sealed class StockMovementRepository(AppDbContext dbContext) : IStockMo
 {
     public void Add(StockMovement movement) => dbContext.Set<StockMovement>().Add(movement);
 
-    public async Task<IReadOnlyList<StockMovement>> ListSalesOfOrderAsync(long orderId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<StockMovement>> ListOfOrderAsync(long orderId, CancellationToken cancellationToken) =>
         await dbContext.Set<StockMovement>()
             .AsNoTracking()
-            .Where(movement => movement.OrderId == orderId && movement.Kind == StockMovementKind.Sale)
+            .Where(movement => movement.OrderId == orderId)
             .OrderBy(movement => movement.Id)
             .ToListAsync(cancellationToken);
 }

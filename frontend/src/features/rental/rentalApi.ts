@@ -492,10 +492,24 @@ export interface PropertySummary extends PropertyChoice {
   readonly managerNames: readonly string[]
 }
 
-/** Nhà trọ và phòng đã xoá còn khôi phục được (PF24, PF25). */
+/** Nhà trọ, phòng và hoá đơn đã xoá còn khôi phục được (PF24–PF26). */
 export interface RentalTrash {
   readonly properties: readonly DeletedProperty[]
   readonly rooms: readonly DeletedRoom[]
+  readonly bills: readonly DeletedBill[]
+}
+
+export interface DeletedBill {
+  readonly id: number
+  readonly code: string
+  readonly roomCode: string
+  readonly period: string
+  readonly totalAmount: number
+  readonly propertyId: number
+  readonly propertyName: string
+  readonly deletedAt: string
+  readonly deletedByName: string
+  readonly restorableUntil: string
 }
 
 export interface DeletedProperty {
@@ -786,6 +800,17 @@ export const rentalApi = {
 
   async cancelBill(propertyId: number, billId: number, reason: string): Promise<void> {
     await httpClient.post<undefined>(`${billPath(propertyId, billId)}/cancel`, { reason })
+  },
+
+  /** Chuyển hoá đơn cùng phiếu thu của nó vào Thùng rác (PF26). Chỉ cấp cao nhất và quản trị. */
+  async deleteBill(propertyId: number, billId: number, confirmedCode: string): Promise<void> {
+    await httpClient.delete<undefined>(
+      `${billPath(propertyId, billId)}?confirmedCode=${encodeURIComponent(confirmedCode)}`,
+    )
+  },
+
+  async restoreBill(propertyId: number, billId: number): Promise<void> {
+    await httpClient.post<undefined>(`${billPath(propertyId, billId)}/restore`, {})
   },
 
   getOverview(propertyId: number, signal?: AbortSignal): Promise<PropertyOverview> {

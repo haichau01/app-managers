@@ -5,13 +5,13 @@ App quản lý rửa xe và phòng trọ. Đây là tài liệu chuẩn về ngh
 | Phần | Nội dung |
 |---|---|
 | [1. Tổng quan và nghiệp vụ](01-overview-and-business-flows.md) | Mục 1–4: phạm vi, quyết định, phân quyền, điều hướng, luồng |
-| [2. Yêu cầu và tính toán](02-requirements-and-calculations.md) | Mục 5–6: yêu cầu F01–F53, nghiệm thu, công thức, ví dụ |
-| [3. Màn hình và giao diện](03-screens-and-ui.md) | Mục 7–8: M01–M27, wireframe, màu, chữ, định dạng |
+| [2. Yêu cầu và tính toán](02-requirements-and-calculations.md) | Mục 5–6: yêu cầu F01–F54, nghiệm thu, công thức, ví dụ |
+| [3. Màn hình và giao diện](03-screens-and-ui.md) | Mục 7–8: M01–M28, wireframe, màu, chữ, định dạng |
 | [4. Dữ liệu và báo cáo](04-data-and-reports.md) | Mục 9–10: bảng dữ liệu, ERD, dữ liệu mẫu, mẫu file xuất |
 | [5. Vận hành và kế hoạch](05-quality-and-plan.md) | Mục 11–15: chất lượng, lỗi, giai đoạn, đối chiếu, điểm cần xác nhận |
 | [6. Công nghệ và triển khai](06-technology-and-deployment.md) | Mục 16: C#, React, máy cá nhân, VPS, sao lưu |
 | [7. Phòng trọ](07-rental.md) | Mục 17: module phòng trọ, phân quyền, công thức, ví dụ, màn PM01–PM16, dữ liệu |
-| [Nhật ký quyết định](decision-log.md) | Các lần đổi thiết kế T1–T82, D1–D41 và lý do |
+| [Nhật ký quyết định](decision-log.md) | Các lần đổi thiết kế T1–T89, D1–D50 và lý do |
 | [Từ vựng trong code](glossary.md) | Tên tiếng Anh của bảng, cột, mã lỗi, nhật ký. Test đọc file này |
 | [Quy ước code](../code-conventions.md) | Cấu trúc, quy tắc bắt buộc khi sửa code |
 

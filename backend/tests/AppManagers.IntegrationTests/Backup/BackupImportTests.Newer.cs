@@ -309,7 +309,16 @@ public sealed partial class BackupImportTests
         {
             idempotencyKey = Guid.NewGuid().ToString(), kind = "OTHER_IN", amount = 70_000, fundId, description = "Thu sau khi lùi",
         })).EnsureSuccessStatusCode();
+        await TrashOldInvoicesAsync(superAdmin);
         return await DownloadAsync(superAdmin, "car-wash", "rental");
+    }
+
+    /// <summary>F54, PF26: hoá đơn máy chủ bị lùi cũng có; nạp thì bên đó cũng vào Thùng rác cùng phiếu.</summary>
+    private async Task TrashOldInvoicesAsync(ApiTestClient superAdmin)
+    {
+        var orderId = await ScalarAsync(source, "SELECT min(id) FROM orders WHERE status = 'COMPLETED' AND deleted_at IS NULL AND debt_amount = 0");
+        var invoiceCode = (await superAdmin.GetJsonAsync($"{OrdersPath}/{orderId}")).GetProperty("invoiceCode").GetString();
+        (await superAdmin.SendAsync(HttpMethod.Delete, $"{OrdersPath}/{orderId}?confirmedCode={invoiceCode}")).EnsureSuccessStatusCode();
     }
 
     /// <summary>Danh mục có từ lâu, để việc xoá nó không nằm sát giờ tạo file.</summary>

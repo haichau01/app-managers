@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Database;
+using Microsoft.EntityFrameworkCore;
 using static AppManagers.IntegrationTests.Http.RentalTestApp;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -383,7 +384,107 @@ public sealed class RentalBillingEndpointsTests(MigratedDatabaseFixture database
             "BILL_NOT_FOUND");
     }
 
+    // PF26: xoá thì nợ và phiếu thu như chưa có hoá đơn; khôi phục thì về như cũ
+    [Fact]
+    public async Task DeletedBillTakesItsReceiptsAndRestoringReturnsThem()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = PathOf(propertyId);
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var billId = await CreateBillAsync(superAdmin, path, November, Reading(room.LeaseId, "1370", "91.5"));
+        await ReadIdAsync(await CollectAsync(superAdmin, path, room.LeaseId, 2_000_000));
+        await AssertErrorAsync(
+            await superAdmin.SendAsync(HttpMethod.Delete, $"{path}/bills/{billId}?confirmedCode=SAI"), HttpStatusCode.BadRequest, "BILL_CODE_MISMATCH");
+
+        (await DeleteBillAsync(superAdmin, path, billId)).EnsureSuccessStatusCode();
+
+        Assert.Equal(0, await CashBalanceAsync(superAdmin, path));
+        Assert.Equal(0, (await superAdmin.GetJsonAsync($"{path}/fund-entries")).GetProperty("items").GetArrayLength());
+        Assert.Equal(0, (await superAdmin.GetJsonAsync($"{path}/bills?period={November}")).GetArrayLength());
+        Assert.Equal(0, (await superAdmin.GetJsonAsync(room.RoomPath)).GetProperty("currentLease").GetProperty("debtAmount").GetInt64());
+        var report = await superAdmin.GetJsonAsync($"{path}/report?period={November}");
+        Assert.DoesNotContain("2550000", report.GetRawText(), StringComparison.Ordinal);
+        var deleted = Assert.Single(
+            (await superAdmin.GetJsonAsync("/api/rental/admin/trash")).GetProperty("bills").EnumerateArray(),
+            bill => Read(bill, "id") == billId);
+        Assert.Equal(November, deleted.GetProperty("period").GetString());
+
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            (await RestoreBillAsync(superAdmin, path, billId)).EnsureSuccessStatusCode();
+        }
+
+        Assert.Equal(2_000_000, await CashBalanceAsync(superAdmin, path));
+        AssertAmounts(await superAdmin.GetJsonAsync($"{path}/bills/{billId}"), paid: 2_000_000, debt: 550_000, previousDebt: 0, leaseDebt: 550_000);
+        Assert.Contains("2550000", (await superAdmin.GetJsonAsync($"{path}/report?period={November}")).GetRawText(), StringComparison.Ordinal);
+    }
+
+    // PF26: các trường hợp không xoá, không khôi phục được
+    [Fact]
+    public async Task BillIsKeptWhenDeletingOrRestoringWouldBreakOtherBills()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var propertyId = await CreatePropertyAsync(superAdmin);
+        var path = PathOf(propertyId);
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        using var managerScope = manager;
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var november = await CreateBillAsync(superAdmin, path, November, Reading(room.LeaseId, "1370", "91.5"));
+        var december = await CreateBillAsync(superAdmin, path, December, Reading(room.LeaseId, "1400", "92"));
+        Assert.Equal(HttpStatusCode.Forbidden, (await DeleteBillAsync(manager, path, november)).StatusCode);
+
+        // Một phiếu trả hai tháng
+        var receiptId = await ReadIdAsync(await CollectAsync(superAdmin, path, room.LeaseId, 3_000_000));
+        await AssertErrorAsync(await DeleteBillAsync(superAdmin, path, december), HttpStatusCode.Conflict, "BILL_SHARES_RECEIPT");
+        Assert.Equal(3_000_000, await CashBalanceAsync(superAdmin, path));
+        (await superAdmin.SendAsync(HttpMethod.Post, $"{path}/fund-entries/{receiptId}/cancel", new { reason = "Tách phiếu" })).EnsureSuccessStatusCode();
+
+        // Đã có hoá đơn mới của tháng; rồi chỉ số đã đổi
+        (await DeleteBillAsync(superAdmin, path, december)).EnsureSuccessStatusCode();
+        var newDecember = await CreateBillAsync(superAdmin, path, December, Reading(room.LeaseId, "1410", "92"));
+        await AssertErrorAsync(await RestoreBillAsync(superAdmin, path, december), HttpStatusCode.Conflict, "BILL_PERIOD_TAKEN");
+        (await DeleteBillAsync(superAdmin, path, newDecember)).EnsureSuccessStatusCode();
+        await AssertErrorAsync(await RestoreBillAsync(superAdmin, path, december), HttpStatusCode.Conflict, "LEASE_CHANGED_SINCE_DELETION");
+        (await RestoreBillAsync(superAdmin, path, newDecember)).EnsureSuccessStatusCode();
+
+        // Hết hạn 30 ngày
+        (await DeleteBillAsync(superAdmin, path, newDecember)).EnsureSuccessStatusCode();
+        await _app.Auth.QueryAsync(dbContext => dbContext.Database.ExecuteSqlAsync(
+            $"UPDATE rental.bills SET deleted_at = deleted_at - interval '30 days' WHERE id = {newDecember}", TestContext.Current.CancellationToken));
+        Assert.DoesNotContain(
+            (await superAdmin.GetJsonAsync("/api/rental/admin/trash")).GetProperty("bills").EnumerateArray(), bill => Read(bill, "id") == newDecember);
+        Assert.False((await RestoreBillAsync(superAdmin, path, newDecember)).IsSuccessStatusCode);
+    }
+
+    // PF25, PF26: xoá hẳn khu còn hoá đơn, phiếu trong Thùng rác
+    [Fact]
+    public async Task PropertyWithDeletedBillsCanBeDeletedPermanently()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var code = NewPropertyCode();
+        var propertyId = await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, "/api/rental/admin/properties", PropertyBody(code)));
+        var path = PathOf(propertyId);
+        var room = await LeaseRoomAsync(superAdmin, propertyId, "101", "1250", "85");
+        var billId = await CreateBillAsync(superAdmin, path, November, Reading(room.LeaseId, "1370", "91.5"));
+        await ReadIdAsync(await CollectAsync(superAdmin, path, room.LeaseId, 2_000_000));
+        (await DeleteBillAsync(superAdmin, path, billId)).EnsureSuccessStatusCode();
+
+        await DeletePropertyPermanentlyAsync(superAdmin, propertyId, code);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(path)).StatusCode);
+    }
+
     public ValueTask DisposeAsync() => _app.DisposeAsync();
+
+    private static async Task<HttpResponseMessage> DeleteBillAsync(ApiTestClient client, string path, long billId)
+    {
+        var code = (await client.GetJsonAsync($"{path}/bills/{billId}")).GetProperty("code").GetString();
+        return await client.SendAsync(HttpMethod.Delete, $"{path}/bills/{billId}?confirmedCode={code}");
+    }
+
+    private static Task<HttpResponseMessage> RestoreBillAsync(ApiTestClient client, string path, long billId) =>
+        client.SendAsync(HttpMethod.Post, $"{path}/bills/{billId}/restore");
 
     private static string PathOf(long propertyId) => $"/api/rental/properties/{propertyId}";
 

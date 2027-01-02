@@ -1,4 +1,5 @@
 using Rental.Domain.Billing;
+using Rental.Domain.Cashbook;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
@@ -23,6 +24,12 @@ public interface IBillingRepository
 
     /// <summary>Hoá đơn của đúng khu này, kèm các dòng và mã phòng.</summary>
     Task<(Bill Bill, string RoomCode)?> FindBillAsync(long propertyId, long billId, CancellationToken cancellationToken);
+
+    /// <summary>Hoá đơn của đúng khu này kể cả trong Thùng rác, mã phòng và hợp đồng (PF26).</summary>
+    Task<(Bill Bill, string RoomCode, Lease Lease)?> FindBillIncludingDeletedAsync(long propertyId, long billId, CancellationToken cancellationToken);
+
+    /// <summary>Phiếu quỹ chưa huỷ của hoá đơn, kèm các phần trả vào từng hoá đơn, kể cả phiếu trong Thùng rác (PF26).</summary>
+    Task<IReadOnlyList<FundEntry>> ListFundEntriesOfBillAsync(long billId, CancellationToken cancellationToken);
 
     /// <summary>Hoá đơn cuối chưa huỷ của hợp đồng và lần chốt lúc trả phòng; null khi hợp đồng chưa trả phòng.</summary>
     Task<(Bill Bill, MeterReading Reading)?> FindFinalBillAsync(long leaseId, CancellationToken cancellationToken);

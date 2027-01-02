@@ -232,9 +232,24 @@ export interface OrderFundEntry {
   readonly status: 'ACTIVE' | 'CANCELLED'
 }
 
+/** Hoá đơn trong Thùng rác (F54). */
+export interface DeletedInvoice {
+  readonly id: number
+  readonly invoiceCode: string
+  readonly licensePlate: string | null
+  readonly customerName: string | null
+  readonly amountDue: number
+  readonly completedAt: string
+  readonly deletedAt: string
+  readonly deletedByName: string
+  readonly restorableUntil: string
+}
+
 export const salesCatalogQueryKey = ['car-wash', 'sales', 'catalog'] as const
 export const paymentOptionsQueryKey = ['car-wash', 'sales', 'payment-options'] as const
 export const ordersQueryKey = ['car-wash', 'orders'] as const
+
+export const invoiceTrashQueryKey = [...ordersQueryKey, 'trash'] as const
 
 export function orderQueryKey(orderId: number) {
   return [...ordersQueryKey, 'detail', orderId] as const
@@ -309,6 +324,21 @@ export const salesApi = {
 
   async cancelInvoice(orderId: number, reason: string): Promise<void> {
     await httpClient.post<undefined>(orderPath(orderId, '/cancel-invoice'), { reason })
+  },
+
+  /** Chuyển hoá đơn cùng phiếu quỹ, công nợ, kho vào Thùng rác (F54). Chỉ cấp cao nhất và quản trị. */
+  async deleteInvoice(orderId: number, confirmedCode: string): Promise<void> {
+    await httpClient.delete<undefined>(
+      `${orderPath(orderId)}?confirmedCode=${encodeURIComponent(confirmedCode)}`,
+    )
+  },
+
+  listTrash(signal?: AbortSignal): Promise<readonly DeletedInvoice[]> {
+    return httpClient.get<readonly DeletedInvoice[]>(`${ordersPath}/trash`, signal)
+  },
+
+  async restoreInvoice(orderId: number): Promise<void> {
+    await httpClient.post<undefined>(orderPath(orderId, '/restore'), {})
   },
 
   cancelAndRecreate(orderId: number, reason: string): Promise<OrderDetail> {

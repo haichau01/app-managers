@@ -7,6 +7,7 @@ using Rental.Application.Administration;
 using Rental.Application.Common;
 using Rental.Application.Properties;
 using Rental.Domain.Access;
+using Rental.Domain.Billing;
 using Rental.Domain.Leasing;
 using Rental.Domain.Properties;
 
@@ -121,7 +122,7 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
         ];
     }
 
-    public async Task<RentalTrash> ListTrashAsync(CancellationToken cancellationToken)
+    public async Task<RentalTrash> ListTrashAsync(DateTimeOffset billsDeletedAfter, CancellationToken cancellationToken)
     {
         var properties = await (
             from property in dbContext.Set<Property>()
@@ -138,6 +139,29 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
             select new DeletedRoom(room.Id, room.Code, property.Id, property.Name, room.DeletedAt!.Value))
             .ToListAsync(cancellationToken);
 
+        var bills = await (
+            from bill in dbContext.Set<Bill>().IgnoreQueryFilters()
+            join lease in dbContext.Set<Lease>() on bill.LeaseId equals lease.Id
+            join room in dbContext.Set<Room>() on lease.RoomId equals room.Id
+            join property in Properties on room.PropertyId equals property.Id
+            join user in dbContext.Set<User>() on bill.DeletedById equals user.Id
+            where bill.DeletedAt > billsDeletedAfter
+            orderby bill.DeletedAt descending
+            select new
+            {
+                bill.Id,
+                bill.Code,
+                RoomCode = room.Code,
+                bill.Period,
+                bill.TotalAmount,
+                PropertyId = property.Id,
+                PropertyName = property.Name,
+                DeletedAt = bill.DeletedAt!.Value,
+                user.LastName,
+                user.FirstName,
+            })
+            .ToListAsync(cancellationToken);
+
         return new RentalTrash(
             [
                 .. properties.Select(row => new DeletedProperty(
@@ -148,6 +172,19 @@ internal sealed class PropertyQueries(AppDbContext dbContext) : IPropertyQueries
                     User.ComposeFullName(row.LastName, row.FirstName),
                     row.DeletedAt + Property.TrashRetention)),
             ],
-            rooms);
+            rooms,
+            [
+                .. bills.Select(row => new DeletedBill(
+                    row.Id,
+                    row.Code,
+                    row.RoomCode,
+                    BillingPeriod.Of(row.Period).ToString(),
+                    row.TotalAmount,
+                    row.PropertyId,
+                    row.PropertyName,
+                    row.DeletedAt,
+                    User.ComposeFullName(row.LastName, row.FirstName),
+                    row.DeletedAt + Bill.TrashRetention)),
+            ]);
     }
 }

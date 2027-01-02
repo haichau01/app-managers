@@ -257,6 +257,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ngoai_tuyen | có/không | Có | Mặc định không `[ĐX]` |
 | thiet_bi_id, ket_noi_cuoi_luc | FK thiet_bi, thời gian | Khi ngoại tuyến | Máy đã bán; giờ máy chủ của lần kết nối gần nhất trước lúc bán (mục 4.10) |
 | ma_tam, dong_bo_luc | chuỗi 20, thời gian | Khi ngoại tuyến | `hoan_tat_luc` là giờ bán; `dong_bo_luc` là giờ máy chủ nhận |
+| xoa_luc, nguoi_xoa_id | thời gian, FK nguoi_dung | Không | Hoá đơn trong Thùng rác (F54): có đủ cả hai; trang_thai giữ nguyên. Trống là chưa xoá |
 | tao_lai_tu_id | FK don_hang | Không | Hoá đơn đã huỷ mà đơn này tạo lại từ đó; không trùng |
 | phien_ban | số nguyên | Có | Tăng mỗi lần sửa; dùng để phát hiện hai máy cùng sửa |
 | mang_kinh_doanh | chuỗi 30 | Có | Mặc định RUA_XE |
@@ -336,6 +337,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | ma_chong_trung | chuỗi 36 | Khi tạo thủ công ở M14 | Không trùng, trừ hai đầu của một lần chuyển quỹ |
 | trang_thai | HIEU_LUC / DA_HUY | Có | |
 | ly_do_huy, nguoi_huy_id, huy_luc | – | Khi huỷ | |
+| xoa_luc | thời gian | Không | Vào Thùng rác cùng hoá đơn (F54); không tính vào quỹ, nợ |
 | nguoi_tao_id | FK nguoi_dung | Có | |
 
 - Chuyển quỹ gồm **2 giao dịch cùng mã CQ**: một chi ở quỹ đi, một thu ở quỹ đến.
@@ -364,6 +366,7 @@ Bảng `cai_dat_tiem` chỉ có một dòng. Bảng này và `bo_dem` đứng ri
 | thoi_gian, nguoi_tao_id | thời gian, FK | Có |  |
 | trang_thai | HIEU_LUC / DA_HUY | Có |  |
 | ly_do_huy, nguoi_huy_id, huy_luc | – | Khi huỷ |  |
+| xoa_luc | thời gian | Không | Vào Thùng rác cùng hoá đơn (F54); không tính vào quỹ, nợ |
 | ma_chong_trung | chuỗi 36 | Có | Không trùng |
 | cach_tru | CU_NHAT_TRUOC / MOT_HOA_DON | Có | Cách trừ người dùng chọn ở M22. MOT_HOA_DON thì có đúng một phân bổ. Dùng để so khi gửi lại cùng mã chống trùng (N31). |
 
