@@ -16,7 +16,6 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
     {
         var rows = await dbContext.Set<Fund>()
             .AsNoTracking()
-            .NotInTrash()
             .Where(fund => fund.PropertyId == propertyId)
             .OrderBy(fund => fund.Kind == FundKind.Cash ? 0 : 1)
             .ThenByDescending(fund => fund.IsActive)
@@ -24,6 +23,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             .Select(fund => new
             {
                 Fund = fund,
+                IsDeleted = EF.Property<long?>(fund, TrashModel.TrashEntryId) != null,
                 Movement = dbContext.Set<FundEntry>()
                     .Where(entry => entry.FundId == fund.Id && entry.Status == FundEntryStatus.Active)
                     .Sum(entry => entry.Direction == FundDirection.In ? entry.Amount : -entry.Amount),
@@ -32,16 +32,17 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
 
         return
         [
-            .. rows.Select(row => new FundView(
+            .. rows.Where(row => !row.IsDeleted || row.Fund.OpeningBalance + row.Movement != 0).Select(row => new FundView(
                 row.Fund.Id,
                 row.Fund.Name,
                 EnumNames.Of(row.Fund.Kind),
                 row.Fund.BankName,
                 row.Fund.AccountNumber,
-                row.Fund.IsActive,
+                row.Fund.IsActive && !row.IsDeleted,
                 row.Fund.OpeningBalance,
                 row.Fund.StartDate,
-                row.Fund.OpeningBalance + row.Movement)),
+                row.Fund.OpeningBalance + row.Movement,
+                row.IsDeleted)),
         ];
     }
 

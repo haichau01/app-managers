@@ -147,6 +147,48 @@ public sealed class RentalTrashEndpointsTests(MigratedDatabaseFixture database) 
         await DeletePropertyPermanentlyAsync(superAdmin, room.PropertyId, code);
     }
 
+    // Phiếu chuyển quỹ đã xoá nằm ở cả hai khu: xoá hẳn một khu thì phiếu ở khu kia mất theo, không chặn việc dọn Thùng rác
+    [Fact]
+    public async Task PropertyIsPurgedEvenWhenADeletedTransferReachedAnotherProperty()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var from = await LeaseAsync(superAdmin);
+        var to = await LeaseAsync(superAdmin);
+        var before = await CashAsync(to);
+        var transferId = await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{from.Path}/fund-entries", new
+        {
+            idempotencyKey = Guid.NewGuid().ToString(), kind = "FUND_TRANSFER", amount = 100_000, fundId = from.CashFundId, toFundId = to.CashFundId, description = "Thử",
+        }));
+        await DeleteAndGetImpactAsync(superAdmin, from.Trash, "FUND_ENTRY", transferId);
+        var code = (await superAdmin.GetJsonAsync(from.Path)).GetProperty("code").GetString()!;
+
+        await DeletePropertyPermanentlyAsync(superAdmin, from.PropertyId, code);
+
+        Assert.Equal(before, await CashAsync(to));
+        Assert.Equal(0, await ScalarAsync(
+            $"SELECT count(*)::int AS \"Value\" FROM rental.fund_entries WHERE fund_id = {to.CashFundId} AND kind = 'FUND_TRANSFER'"));
+    }
+
+    // Xoá phiếu cũ của tài khoản đã xoá làm tài khoản lệch khác 0: vẫn phải thấy số đó, không thì tổng quỹ sai mà không biết vì sao
+    [Fact]
+    public async Task DeletedAccountWithMoneyStaysVisibleInTheCashbook()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var room = await LeaseAsync(superAdmin);
+        var accountId = await ReadIdAsync(await superAdmin.SendAsync(
+            HttpMethod.Post, $"{room.Path}/funds", new { name = "VCB", bankName = "Vietcombank", accountNumber = "0123", openingBalance = 0 }));
+        var account = room with { CashFundId = accountId };
+        var incomeId = await CreateEntryAsync(account, "OTHER_IN", 50_000);
+        await CreateEntryAsync(account, "EXPENSE", 50_000);
+        await DeleteAndGetImpactAsync(superAdmin, room.Trash, "FUND", accountId);
+        Assert.Equal(1, (await superAdmin.GetJsonAsync($"{room.Path}/funds")).GetArrayLength());
+
+        await DeleteAndGetImpactAsync(superAdmin, room.Trash, "FUND_ENTRY", incomeId);
+
+        var shown = (await superAdmin.GetJsonAsync($"{room.Path}/funds")).EnumerateArray().Single(fund => Read(fund, "id") == accountId);
+        Assert.Equal((-50_000, false, true), (Read(shown, "balance"), shown.GetProperty("isActive").GetBoolean(), shown.GetProperty("isDeleted").GetBoolean()));
+    }
+
     public ValueTask DisposeAsync() => _app.DisposeAsync();
 
     private static async Task<LeasedRoom> LeaseAsync(ApiTestClient client)

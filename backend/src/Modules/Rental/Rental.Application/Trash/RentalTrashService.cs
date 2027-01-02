@@ -70,20 +70,20 @@ public sealed class RentalTrashService(
     /// <summary>Xoá hẳn những gì đã ở Thùng rác đủ 30 ngày; nhật ký ghi tên người đã bấm xoá.</summary>
     public async Task PurgeExpiredAsync(CancellationToken cancellationToken)
     {
-        foreach (var (propertyId, entryId) in await trash.ListExpiredAsync(OldestRestorable(), cancellationToken))
-        {
-            await unitOfWork.RunInTransactionAsync(
+        await TrashCleanup.RunEachAsync(
+            await trash.ListExpiredAsync(OldestRestorable(), cancellationToken),
+            expired => unitOfWork.RunInTransactionAsync(
                 async transactionToken =>
                 {
                     // Khu vừa vào Thùng rác thì các mục xoá hẳn cùng khu
+                    var (propertyId, entryId) = expired;
                     if (await properties.FindForUpdateAsync(propertyId, transactionToken) is not null
                         && await trash.FindEntryAsync(propertyId, entryId, transactionToken) is { PurgedAt: null } entry)
                     {
                         await PurgeWithDependentsAsync(entry, entry.DeletedById, transactionToken);
                     }
                 },
-                cancellationToken);
-        }
+                cancellationToken));
     }
 
     /// <summary>Ảnh hưởng khi xoá cả khu (PF25): mọi số liệu của khu về 0.</summary>

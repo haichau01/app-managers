@@ -33,34 +33,36 @@ export function FundsPage() {
       >
         {(funds) => (
           <ul className="rental-rows">
-            {funds.map((fund) => (
-              <li key={fund.id}>
-                <button
-                  type="button"
-                  className="rental-row"
-                  onClick={() => {
-                    setOpenFund(fund)
-                  }}
-                >
-                  <span className="rental-row-text">
-                    <span>
-                      <strong>{fund.name}</strong>{' '}
-                      {!fund.isActive && <StatusTag tone="idle">Ngừng dùng</StatusTag>}
+            {funds
+              .filter((fund) => !fund.isDeleted)
+              .map((fund) => (
+                <li key={fund.id}>
+                  <button
+                    type="button"
+                    className="rental-row"
+                    onClick={() => {
+                      setOpenFund(fund)
+                    }}
+                  >
+                    <span className="rental-row-text">
+                      <span>
+                        <strong>{fund.name}</strong>{' '}
+                        {!fund.isActive && <StatusTag tone="idle">Ngừng dùng</StatusTag>}
+                      </span>
+                      {bankAccountNote(fund) !== '' && (
+                        <span className="note">{bankAccountNote(fund)}</span>
+                      )}
+                      <span className="note">
+                        Số dư ban đầu {formatMoney(fund.openingBalance)}, từ{' '}
+                        {formatDate(fund.startDate)}
+                      </span>
                     </span>
-                    {bankAccountNote(fund) !== '' && (
-                      <span className="note">{bankAccountNote(fund)}</span>
-                    )}
-                    <span className="note">
-                      Số dư ban đầu {formatMoney(fund.openingBalance)}, từ{' '}
-                      {formatDate(fund.startDate)}
+                    <span className="rental-chevron" aria-hidden="true">
+                      ›
                     </span>
-                  </span>
-                  <span className="rental-chevron" aria-hidden="true">
-                    ›
-                  </span>
-                </button>
-              </li>
-            ))}
+                  </button>
+                </li>
+              ))}
           </ul>
         )}
       </ScreenStateView>

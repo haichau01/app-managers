@@ -78,9 +78,9 @@ public sealed class TrashService(
     public async Task PurgeExpiredAsync(CancellationToken cancellationToken)
     {
         var deletedUntil = timeProvider.GetUtcNow() - TrashEntry.Retention;
-        foreach (var entryId in await trash.ListExpiredEntryIdsAsync(deletedUntil, cancellationToken))
-        {
-            await unitOfWork.RunInTransactionAsync(
+        await TrashCleanup.RunEachAsync(
+            await trash.ListExpiredEntryIdsAsync(deletedUntil, cancellationToken),
+            entryId => unitOfWork.RunInTransactionAsync(
                 async transactionToken =>
                 {
                     await rowLocks.LockNamedAsync(LockScope, string.Empty, transactionToken);
@@ -91,8 +91,7 @@ public sealed class TrashService(
                         await PurgeWithDependentsAsync(entry, auditLogger.LogBySystem, transactionToken);
                     }
                 },
-                cancellationToken);
-        }
+                cancellationToken));
     }
 
     private async Task<DeletionImpact> DeleteAsync(TrashKind kind, long entityId, TrashActor actor, CancellationToken transactionToken)

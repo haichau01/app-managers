@@ -425,6 +425,8 @@ export interface Fund extends FundInput {
   readonly kind: 'CASH' | 'BANK_ACCOUNT'
   /** Số dư hiện tại, không tính phiếu huỷ. */
   readonly balance: number
+  /** Đã xoá nhưng còn lệch khác 0 (PF26): chỉ để xem số dư. */
+  readonly isDeleted?: boolean
 }
 
 /** Các loại phiếu ghi tay. */

@@ -1,4 +1,5 @@
 using AppManagers.Shared.Backup;
+using AppManagers.Shared.Trash;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -26,8 +27,10 @@ internal sealed partial class TrashCleanupWorker(
                 if (write is not null)
                 {
                     await using var scope = scopeFactory.CreateAsyncScope();
-                    await scope.ServiceProvider.GetRequiredService<PropertyAdministrationService>().DeleteExpiredTrashAsync(stoppingToken);
-                    await scope.ServiceProvider.GetRequiredService<RentalTrashService>().PurgeExpiredAsync(stoppingToken);
+                    var properties = scope.ServiceProvider.GetRequiredService<PropertyAdministrationService>();
+                    var items = scope.ServiceProvider.GetRequiredService<RentalTrashService>();
+                    await TrashCleanup.RunEachAsync<Func<CancellationToken, Task>>(
+                        [properties.DeleteExpiredTrashAsync, items.PurgeExpiredAsync], clean => clean(stoppingToken));
                 }
             }
             catch (Exception exception) when (exception is not OperationCanceledException)

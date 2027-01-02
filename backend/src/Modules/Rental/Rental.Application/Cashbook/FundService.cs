@@ -86,6 +86,7 @@ public sealed record FundInput(string? Name, string? BankName, string? AccountNu
 
 /// <param name="Kind">CASH hoặc BANK_ACCOUNT.</param>
 /// <param name="Balance">Số dư hiện tại: số dư ban đầu cộng thu, trừ chi, không tính phiếu huỷ.</param>
+/// <param name="IsDeleted">Đã xoá (PF26) nhưng còn lệch khác 0, nên vẫn hiện để tổng quỹ đúng; không chọn, không sửa được.</param>
 public sealed record FundView(
     long Id,
     string Name,
@@ -95,4 +96,5 @@ public sealed record FundView(
     bool IsActive,
     long OpeningBalance,
     DateOnly StartDate,
-    long Balance);
+    long Balance,
+    bool IsDeleted);

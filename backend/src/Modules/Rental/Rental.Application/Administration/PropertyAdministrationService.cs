@@ -129,9 +129,9 @@ public sealed class PropertyAdministrationService(
     public async Task DeleteExpiredTrashAsync(CancellationToken cancellationToken)
     {
         var latestDeletedAt = timeProvider.GetUtcNow() - Property.TrashRetention;
-        foreach (var propertyId in await properties.ListIdsInTrashSinceAsync(latestDeletedAt, cancellationToken))
-        {
-            await unitOfWork.RunInTransactionAsync(
+        await TrashCleanup.RunEachAsync(
+            await properties.ListIdsInTrashSinceAsync(latestDeletedAt, cancellationToken),
+            propertyId => unitOfWork.RunInTransactionAsync(
                 async transactionToken =>
                 {
                     // Xem lại sau khi khoá: có thể vừa được khôi phục
@@ -151,8 +151,7 @@ public sealed class PropertyAdministrationService(
                         new { property.Code, property.Name },
                         new { reason = ExpiredReason });
                 },
-                cancellationToken);
-        }
+                cancellationToken));
     }
 
     private static void EnsureCodeConfirmed(Property property, string? confirmedCode)

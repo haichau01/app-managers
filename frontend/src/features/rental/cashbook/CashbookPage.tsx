@@ -140,7 +140,7 @@ function FundBalances({ funds }: { funds: readonly Fund[] }) {
           </strong>
           <span className="note">
             {bankAccountNote(fund)}
-            {!fund.isActive && ' (ngừng dùng)'}
+            {!fund.isActive && (fund.isDeleted ? ' (đã xoá)' : ' (ngừng dùng)')}
           </span>
         </li>
       ))}

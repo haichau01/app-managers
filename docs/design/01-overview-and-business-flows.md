@@ -627,6 +627,8 @@ Không có nút xoá: nhật ký, thông tin tiệm, quỹ tiền mặt, đơn c
 **Chi tiết**
 
 - Xoá phiếu kho: tồn về như chưa có phiếu; giá vốn tính lại từ lúc đó, lãi của đơn đã bán giữ nguyên.
+- Xoá hoặc huỷ phiếu cũ làm tài khoản đã xoá lệch khác 0: Sổ quỹ vẫn hiện tài khoản đó để tổng quỹ đúng.
+- Xoá hoặc huỷ hoá đơn cũ làm hàng đã xoá có tồn khác 0: hàng hiện lại ở trạng thái ngừng bán để còn kiểm kho.
 - Xoá người dùng: đăng xuất mọi máy ngay. Xoá hẳn thì bỏ tên đăng nhập, mật khẩu, chỉ giữ họ tên cho đơn cũ.
 - Mục đã xoá hẳn để lại số bản ghi ở `ban_ghi_da_xoa`, không có nội dung, để bản sao lưu cũ không đưa dữ liệu trở lại (mục 4.11).
 - Đơn gửi lại của hoá đơn đang ở Thùng rác bị từ chối, không tạo hoá đơn mới.

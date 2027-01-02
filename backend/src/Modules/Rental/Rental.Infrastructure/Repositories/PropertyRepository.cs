@@ -1,4 +1,5 @@
 using AppManagers.Infrastructure.Persistence;
+using AppManagers.Infrastructure.Trash;
 using Microsoft.EntityFrameworkCore;
 using Rental.Application.Abstractions;
 using Rental.Domain.Access;
@@ -62,6 +63,14 @@ internal sealed class PropertyRepository(AppDbContext dbContext) : IPropertyRepo
         await dbContext.Set<Bill>().IgnoreQueryFilters().Where(bill => leaseIds.Contains(bill.LeaseId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<DepositDeduction>().Where(deduction => leaseIds.Contains(deduction.LeaseId)).ExecuteDeleteAsync(cancellationToken);
         await entries.ExecuteDeleteAsync(cancellationToken);
+
+        // Phiếu chuyển quỹ đã xoá từ khu này nằm cả ở khu kia và không còn khôi phục được nữa. Khu kia vẫn dùng nên phải ghi lại dòng đã xoá
+        await new TrashTables<RentalTrashEntry, RentalPurgedRow>(dbContext).PurgeAsync<FundEntry>(
+            "trash_entry_id IN (SELECT id FROM rental.trash_entries WHERE property_id = {0})"
+            + " AND fund_id NOT IN (SELECT id FROM rental.funds WHERE property_id = {0})",
+            cancellationToken,
+            propertyId);
+
         await dbContext.Set<MeterReading>().Where(reading => roomIds.Contains(reading.RoomId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<LeaseServiceFee>().Where(fee => leaseIds.Contains(fee.LeaseId)).ExecuteDeleteAsync(cancellationToken);
         await dbContext.Set<LeaseOccupant>().Where(occupant => leaseIds.Contains(occupant.LeaseId)).ExecuteDeleteAsync(cancellationToken);
