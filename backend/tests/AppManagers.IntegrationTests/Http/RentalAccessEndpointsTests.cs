@@ -13,8 +13,12 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
     private const string AdministrationPrefix = "/api/rental/admin/";
     private const string AccessRoute = "GET /api/rental/access";
 
-    // Nhật ký của khu chỉ cấp cao nhất xem (bảng 17.2, 1.46)
-    private const string PropertyLogsRoute = "GET /api/rental/properties/{propertyId:long}/audit-logs";
+    // Nhật ký của khu, xoá mềm phòng: chỉ cấp cao nhất và quản trị (bảng 17.2, 1.46, PF24)
+    private static readonly string[] AdministratorOnlyPropertyRoutes =
+    [
+        "GET /api/rental/properties/{propertyId:long}/audit-logs",
+        "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
+    ];
 
     private readonly RentalTestApp _app = new(database);
 
@@ -59,12 +63,12 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
         await AssertEveryRouteAnswersAsync(
             manager,
             otherPropertyId,
-            [.. _app.RoutesUnder(PropertyPrefix).Where(route => route != PropertyLogsRoute)],
+            [.. _app.RoutesUnder(PropertyPrefix).Except(AdministratorOnlyPropertyRoutes)],
             HttpStatusCode.NotFound,
             "PROPERTY_NOT_FOUND");
         await AssertEveryRouteAnswersAsync(
-            manager, ownPropertyId, [.. _app.RoutesUnder(AdministrationPrefix), PropertyLogsRoute], HttpStatusCode.Forbidden, "FORBIDDEN");
-        await AssertEveryRouteAnswersAsync(manager, otherPropertyId, [PropertyLogsRoute], HttpStatusCode.Forbidden, "FORBIDDEN");
+            manager, ownPropertyId, [.. _app.RoutesUnder(AdministrationPrefix), .. AdministratorOnlyPropertyRoutes], HttpStatusCode.Forbidden, "FORBIDDEN");
+        await AssertEveryRouteAnswersAsync(manager, otherPropertyId, AdministratorOnlyPropertyRoutes, HttpStatusCode.Forbidden, "FORBIDDEN");
     }
 
     // Mục 2.1: quản trị có mọi quyền ở rửa xe và mọi khu, không cần giao khu
@@ -163,7 +167,10 @@ public sealed class RentalAccessEndpointsTests(MigratedDatabaseFixture database)
         (await superAdmin.SendAsync(
             HttpMethod.Post, $"/api/rental/admin/properties/{propertyId}/start-maintenance", new { reason = "Đối soát sổ" })).EnsureSuccessStatusCode();
 
-        var writeRoutes = _app.RoutesUnder(PropertyPrefix).Where(route => !route.StartsWith("GET ", StringComparison.Ordinal)).ToList();
+        var writeRoutes = _app.RoutesUnder(PropertyPrefix)
+            .Except(AdministratorOnlyPropertyRoutes)
+            .Where(route => !route.StartsWith("GET ", StringComparison.Ordinal))
+            .ToList();
         await AssertEveryRouteAnswersAsync(manager, propertyId, writeRoutes, HttpStatusCode.Forbidden, "PROPERTY_UNDER_MAINTENANCE");
         Assert.Equal(HttpStatusCode.OK, (await manager.GetAsync($"/api/rental/properties/{propertyId}/rooms")).StatusCode);
 

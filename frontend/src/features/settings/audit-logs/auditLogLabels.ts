@@ -58,6 +58,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   // Phòng trọ (PM14, PM15)
   CREATE_PROPERTY: 'Thêm nhà trọ',
   UPDATE_PROPERTY: 'Sửa cài đặt nhà trọ',
+  DELETE_PROPERTY: 'Xoá nhà trọ',
   START_MAINTENANCE: 'Bật bảo trì nhà trọ',
   END_MAINTENANCE: 'Tắt bảo trì nhà trọ',
   CREATE_ROOM: 'Thêm phòng',

@@ -29,7 +29,7 @@ export interface ProductSummary {
   /** Tồn kho dạng chuỗi; 0 khi không theo dõi. */
   readonly stockQuantity: string
   readonly status: ProductStatus
-  /** Đã có trong đơn nào chưa: có rồi thì chỉ ngừng bán, không xoá (F06). */
+  /** Đã có trong đơn hoặc phiếu kho: chỉ ngừng bán hoặc xoá mềm, không xoá hẳn (F06). */
   readonly hasSales: boolean
 }
 
@@ -80,6 +80,11 @@ export const productsApi = {
 
   async update(productId: number, request: ProductRequest): Promise<void> {
     await httpClient.put<undefined>(productPath(productId), request)
+  },
+
+  /** Ẩn hàng đã có lịch sử, giữ hoá đơn và báo cáo cũ (F06). Chỉ cấp cao nhất và quản trị. */
+  async softDelete(productId: number): Promise<void> {
+    await httpClient.post<undefined>(productPath(productId, '/soft-delete'), {})
   },
 
   async discontinue(productId: number): Promise<void> {

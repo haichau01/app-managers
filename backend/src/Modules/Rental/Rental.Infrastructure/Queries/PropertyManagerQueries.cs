@@ -39,7 +39,7 @@ internal sealed class PropertyManagerQueries(AppDbContext dbContext) : IProperty
             join user in dbContext.Set<User>() on manager.UserId equals user.Id
             join property in dbContext.Set<Property>() on manager.PropertyId equals property.Id
             orderby manager.Id
-            select new { user.Id, user.Username, user.LastName, user.FirstName, user.Role, user.Status, manager.PropertyId, PropertyName = property.Name })
+            select new { user.Id, user.Username, user.LastName, user.FirstName, user.Role, user.Status, manager.PropertyId, PropertyName = property.DeletedAt == null ? property.Name : property.Name + DeletedProperties.NameSuffix })
             .ToListAsync(cancellationToken);
 
         return

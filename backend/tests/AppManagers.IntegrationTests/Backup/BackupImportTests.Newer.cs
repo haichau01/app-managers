@@ -179,6 +179,7 @@ public sealed partial class BackupImportTests
     private async Task<MigratedDatabaseFixture> CreateRolledBackServerAsync()
     {
         await AddOldCategoryAsync();
+        await AddOldEmptyPropertyAsync();
         await using (var app = new RentalTestApp(source))
         {
             using var superAdmin = await app.SignInSuperAdminAsync();
@@ -194,7 +195,7 @@ public sealed partial class BackupImportTests
 
     /// <summary>
     /// Việc xảy ra sau thời điểm máy chủ bị lùi: bán thêm, đổi giá, đổi tài khoản mặc định (chỉ một dòng được là mặc định),
-    /// xoá một danh mục, thêm người dùng, thay ảnh CCCD, thêm phiếu thu nhà trọ.
+    /// xoá một danh mục, xoá hẳn một nhà trọ trống, thêm người dùng, thay ảnh CCCD, thêm phiếu thu nhà trọ.
     /// </summary>
     private async Task<byte[]> ContinueAtSourceAndDownloadAsync()
     {
@@ -206,6 +207,8 @@ public sealed partial class BackupImportTests
         // Tài khoản có số nhỏ thành mặc định: nạp theo thứ tự số thì vướng tài khoản cũ còn là mặc định
         await SetDefaultAccountAsync(superAdmin, await ScalarAsync(source, "SELECT min(id) FROM funds WHERE kind <> 'CASH'"));
         await DeleteOldCategoryAsync(superAdmin);
+        var emptyPropertyId = await ScalarAsync(source, "SELECT id FROM rental.properties WHERE code = 'ZZZZ'");
+        (await superAdmin.SendAsync(HttpMethod.Delete, $"/api/rental/admin/properties/{emptyPropertyId}")).EnsureSuccessStatusCode();
         (await superAdmin.SendAsync(
             HttpMethod.Post,
             "/api/users",
@@ -234,6 +237,18 @@ public sealed partial class BackupImportTests
             WHERE NOT EXISTS (SELECT 1 FROM categories WHERE name = 'Sẽ xoá')
             """);
     }
+
+    // PF25: nhà trọ trống có từ lâu kèm quỹ tiền mặt, để file mới hơn mang theo việc xoá hẳn nó
+    private Task AddOldEmptyPropertyAsync() =>
+        ExecuteAsync(source, """
+            WITH property AS (
+                INSERT INTO rental.properties (code, name, electricity_price, water_pricing, water_price, created_at, updated_at)
+                SELECT 'ZZZZ', 'Khu trống', 0, 'PER_ROOM', 0, now() - interval '3 days', now() - interval '3 days'
+                WHERE NOT EXISTS (SELECT 1 FROM rental.properties WHERE code = 'ZZZZ')
+                RETURNING id)
+            INSERT INTO rental.funds (property_id, name, kind, is_active, opening_balance, start_date, created_at, updated_at)
+            SELECT id, 'Tiền mặt', 'CASH', true, 0, current_date, now() - interval '3 days', now() - interval '3 days' FROM property
+            """);
 
     private async Task DeleteOldCategoryAsync(ApiTestClient superAdmin)
     {

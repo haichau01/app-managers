@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   fakeApi,
@@ -40,6 +40,7 @@ const vacantRoom = {
   status: 'VACANT',
   currentLease: null,
   pastLeases: [],
+  hasLeases: false,
 }
 const khoi = {
   id: 5,
@@ -81,7 +82,7 @@ const lease = {
   debtAmount: 0,
   bills: [],
 }
-const leasedRoom = { ...vacantRoom, status: 'OCCUPIED', currentLease: lease }
+const leasedRoom = { ...vacantRoom, status: 'OCCUPIED', currentLease: lease, hasLeases: true }
 const cash = {
   id: 31,
   kind: 'CASH',
@@ -373,6 +374,32 @@ describe('thêm phòng đang có người ở, nhân đôi, xoá phòng', () => 
 
     expect(await screen.findByText('Đã xoá Phòng 104.')).toBeInTheDocument()
     expect(remove).toHaveBeenCalledTimes(1)
+  })
+
+  it('phòng đã từng cho thuê: quản lý không có nút xoá, cấp cao nhất xoá mềm được (PF24)', async () => {
+    const softDelete = vi.fn(noContentResponse)
+    const roomApi = {
+      ...leaseFormApi,
+      [`GET ${api}/rooms/14`]: ok({ ...vacantRoom, hasLeases: true }),
+      [`GET ${api}/rooms`]: ok([]),
+      [`POST ${api}/rooms/14/soft-delete`]: softDelete,
+    }
+    fakeApi(roomApi)
+    renderApp('PROPERTY_MANAGER', `${page}/rooms/14`)
+    await screen.findByRole('link', { name: 'Nhân đôi phòng' })
+    expect(screen.queryByRole('button', { name: 'Xoá phòng' })).not.toBeInTheDocument()
+    cleanup()
+
+    fakeApi({ ...roomApi, 'GET /api/rental/access': ok({ ...access, isSuperAdmin: true }) })
+    renderApp('SUPER_ADMIN', `${page}/rooms/14`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá phòng' }))
+    expect(screen.getByRole('region', { name: 'Xác nhận xoá' })).toHaveTextContent(
+      'hoá đơn và báo cáo cũ vẫn giữ nguyên',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá phòng' }))
+
+    expect(await screen.findByText('Đã xoá Phòng 104.')).toBeInTheDocument()
+    expect(softDelete).toHaveBeenCalledTimes(1)
   })
 
   it('phòng đang thuê không có nút xoá', async () => {

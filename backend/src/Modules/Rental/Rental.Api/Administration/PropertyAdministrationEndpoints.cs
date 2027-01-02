@@ -8,13 +8,15 @@ using Rental.Application.Records;
 
 namespace Rental.Api.Administration;
 
-/// <summary>Thêm khu, bảo trì khu, nhật ký mọi khu (PM14): chỉ cấp cao nhất. Sửa cài đặt khu ở PropertyEndpoints.</summary>
+/// <summary>Thêm, xoá khu, bảo trì khu, nhật ký mọi khu (PM14): chỉ cấp cao nhất. Sửa cài đặt khu ở PropertyEndpoints.</summary>
 internal static class PropertyAdministrationEndpoints
 {
     public static IEndpointRouteBuilder MapPropertyAdministrationEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/properties", ListAsync);
         endpoints.MapPost("/properties", CreateAsync);
+        endpoints.MapDelete("/properties/{propertyId:long}", DeleteAsync);
+        endpoints.MapPost("/properties/{propertyId:long}/soft-delete", SoftDeleteAsync);
         endpoints.MapPost("/properties/{propertyId:long}/start-maintenance", StartMaintenanceAsync);
         endpoints.MapPost("/properties/{propertyId:long}/end-maintenance", EndMaintenanceAsync);
         endpoints.MapGet("/audit-logs", ListAuditLogsAsync);
@@ -31,6 +33,20 @@ internal static class PropertyAdministrationEndpoints
             body.Name, body.Address, body.ElectricityPrice, body.WaterPricing, body.WaterPrice, body.BillingDay);
         var propertyId = await service.CreateAsync(body.Code, input, cancellationToken);
         return Results.Created($"/api/rental/properties/{propertyId}", new CreatedResponse(propertyId));
+    }
+
+    private static async Task<IResult> DeleteAsync(
+        long propertyId, PropertyAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(propertyId, cancellationToken);
+        return Results.NoContent();
+    }
+
+    private static async Task<IResult> SoftDeleteAsync(
+        long propertyId, SoftDeletePropertyBody body, PropertyAdministrationService service, CancellationToken cancellationToken)
+    {
+        await service.SoftDeleteAsync(propertyId, body.ConfirmedCode, cancellationToken);
+        return Results.NoContent();
     }
 
     private static async Task<IResult> StartMaintenanceAsync(
@@ -62,6 +78,9 @@ internal static class PropertyAdministrationEndpoints
 
     internal sealed record CreatePropertyBody(
         string? Code, string? Name, string? Address, long? ElectricityPrice, string? WaterPricing, long? WaterPrice, int? BillingDay);
+
+    /// <param name="ConfirmedCode">Mã khu người dùng gõ lại để chắc là xoá đúng khu.</param>
+    internal sealed record SoftDeletePropertyBody(string? ConfirmedCode);
 
     internal sealed record StartMaintenanceBody(string? Reason);
 }

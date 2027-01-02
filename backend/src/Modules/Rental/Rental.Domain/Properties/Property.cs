@@ -41,6 +41,9 @@ public sealed class Property
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>Lúc xoá mềm; null là chưa xoá (PF25). Chỉ báo cáo và nhật ký còn thấy khu đã xoá.</summary>
+    public DateTimeOffset? DeletedAt { get; private set; }
+
     public bool IsUnderMaintenance => UnderMaintenanceSince is not null;
 
     public void Update(PropertySettings settings, DateTimeOffset now)
@@ -51,6 +54,13 @@ public sealed class Property
         WaterPricing = settings.WaterPricing;
         WaterPrice = settings.WaterPrice;
         BillingDay = settings.BillingDay;
+        UpdatedAt = now;
+    }
+
+    /// <summary>Use case kiểm tra trước là khu không còn người thuê, nợ, cọc, tiền trong quỹ.</summary>
+    public void SoftDelete(DateTimeOffset now)
+    {
+        DeletedAt = now;
         UpdatedAt = now;
     }
 

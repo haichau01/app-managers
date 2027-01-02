@@ -33,9 +33,11 @@ internal sealed class RentalAuditLogQueries(AppDbContext dbContext) : IRentalAud
         var rows = await (
             from log in logs.OrderByDescending(log => log.Id).Take(query.Take)
             join user in dbContext.Set<User>() on log.UserId equals user.Id
-            join property in dbContext.Set<Property>() on log.PropertyId equals property.Id
+            // Khu xoá hẳn thì không còn dòng, nhật ký vẫn phải hiện
+            join property in dbContext.Set<Property>() on log.PropertyId equals property.Id into properties
+            from property in properties.DefaultIfEmpty()
             orderby log.Id descending
-            select new { Log = log, user.LastName, user.FirstName, PropertyName = property.Name })
+            select new { Log = log, user.LastName, user.FirstName, PropertyName = property == null ? DeletedProperties.UnknownName : property.Name })
             .ToListAsync(cancellationToken);
 
         return

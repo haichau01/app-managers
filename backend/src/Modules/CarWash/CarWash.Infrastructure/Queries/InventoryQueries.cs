@@ -156,5 +156,6 @@ internal sealed class InventoryQueries(AppDbContext dbContext) : IInventoryQueri
     private IQueryable<Product> ProductsOf(BusinessLine businessLine) =>
         dbContext.Set<Product>()
             .AsNoTracking()
+            .Where(product => product.DeletedAt == null)
             .Where(product => dbContext.Set<Category>().Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine));
 }

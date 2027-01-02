@@ -27,6 +27,11 @@ export function canBackUpData(role: UserRole): boolean {
   return hasEveryRight(role)
 }
 
+/** Xoá mềm hàng hoá đã có lịch sử (F06, bảng 2.2). */
+export function canSoftDeleteProducts(role: UserRole): boolean {
+  return hasEveryRight(role)
+}
+
 /** Đổi vai trò tài khoản của tiệm (bảng 2.2, 1.37). */
 export function canChangeRoles(role: UserRole): boolean {
   return hasEveryRight(role)

@@ -26,7 +26,7 @@ internal sealed class PropertyConfiguration : IEntityTypeConfiguration<Property>
         builder.Property(property => property.Address).HasMaxLength(PropertySettings.MaxAddressLength);
         builder.Ignore(property => property.IsUnderMaintenance);
 
-        // Mã đứng đầu mã phiếu nên hai khu cùng mã sẽ chung một dãy số (mục 17.9)
+        // Mã đứng đầu mã phiếu nên hai khu cùng mã sẽ chung một dãy số (mục 17.9), tính cả khu đã xoá mềm
         builder.HasIndex(property => property.Code).IsUnique();
     }
 }
@@ -45,10 +45,11 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
         builder.Property(room => room.FloorOrWing).HasMaxLength(RoomDetails.MaxFloorOrWingLength);
         builder.HasOne<Property>().WithMany().HasForeignKey(room => room.PropertyId);
 
-        // Không trùng trong khu, "a1" và "A1" là một. Mã đứng đầu vì collation chỉ khai cho cột đầu
+        // Không trùng trong khu (phòng đã xoá không tính), "a1" và "A1" là một. Mã đứng đầu vì collation chỉ khai cho cột đầu
         builder.HasIndex(room => new { room.Code, room.PropertyId })
             .IsUnique()
-            .UseCollation(DatabaseCollations.CaseInsensitive);
+            .UseCollation(DatabaseCollations.CaseInsensitive)
+            .HasFilter("deleted_at IS NULL");
     }
 }
 

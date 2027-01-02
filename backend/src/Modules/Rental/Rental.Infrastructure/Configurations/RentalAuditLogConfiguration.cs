@@ -2,7 +2,6 @@ using AppManagers.Infrastructure.Persistence;
 using AppManagers.Shared.Auth.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Rental.Domain.Properties;
 using Rental.Domain.Records;
 
 namespace Rental.Infrastructure.Configurations;
@@ -20,7 +19,8 @@ internal sealed class RentalAuditLogConfiguration : IEntityTypeConfiguration<Ren
         builder.Property(log => log.NewValues).HasColumnType("jsonb");
 
         builder.HasOne<User>().WithMany().HasForeignKey(log => log.UserId);
-        builder.HasOne<Property>().WithMany().HasForeignKey(log => log.PropertyId);
+
+        // property_id không có khoá ngoại: xoá hẳn khu trống (PF25) mà nhật ký chỉ thêm, không xoá theo được
 
         // Nhật ký một khu, mới nhất trước (PM15)
         builder.HasIndex(log => new { log.PropertyId, log.Id });

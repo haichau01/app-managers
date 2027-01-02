@@ -28,7 +28,11 @@ internal static class RentalBackup
         SharedAuditLogPart.LeftOutOfShopSettings)
     {
         DeletableTypes =
-            [typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine), typeof(Room)],
+        [
+            typeof(PropertyManager), typeof(TenantDocument), typeof(LeaseOccupant), typeof(LeaseServiceFee), typeof(BillLine), typeof(Room),
+            // Xoá hẳn khu trống thì xoá theo quỹ, phí dịch vụ (PF25)
+            typeof(Property), typeof(Fund), typeof(ServiceFee),
+        ],
         RecordGroups =
         [
             new BackupRecordGroup("leases", [typeof(Lease)]),

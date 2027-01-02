@@ -11,7 +11,8 @@ import { errorOutsideFields, hasErrors, missingFieldErrors, serverFieldErrors } 
 import { SubmitArea } from '../RentalFormParts'
 import { waterPriceUnits, waterPricingLabels } from '../rentalLabels'
 import { SectionHeading } from '../RentalSections'
-import { rentalQueryKeys, useRefreshRental } from '../useRental'
+import { rentalQueryKeys, useRefreshRental, useRentalAccess } from '../useRental'
+import { DeletePropertyControl } from './DeletePropertyControl'
 import { PropertyBillingFields, PropertyInfoFields } from './PropertyFields'
 import {
   propertyFieldByCode,
@@ -31,6 +32,7 @@ const newPriceNote = 'Giá mới chỉ áp dụng cho hoá đơn tạo sau khi l
 export function PropertySettingsPage() {
   const { property } = usePropertyScope()
   const isDesktop = useIsDesktop()
+  const { data: access } = useRentalAccess()
   const query = useQuery({
     queryKey: rentalQueryKeys.property(property.id),
     queryFn: ({ signal }) => rentalApi.getProperty(property.id, signal),
@@ -44,9 +46,12 @@ export function PropertySettingsPage() {
         void query.refetch()
       }}
     >
-      {(settings) =>
-        isDesktop ? <SettingsForm property={settings} /> : <SettingsRows property={settings} />
-      }
+      {(settings) => (
+        <>
+          {isDesktop ? <SettingsForm property={settings} /> : <SettingsRows property={settings} />}
+          {access?.isSuperAdmin === true && <DeletePropertyControl propertyId={property.id} />}
+        </>
+      )}
     </ScreenStateView>
   )
 }

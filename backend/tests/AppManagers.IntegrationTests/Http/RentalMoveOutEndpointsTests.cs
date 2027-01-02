@@ -79,6 +79,62 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
             "DEPOSIT_SETTLED");
     }
 
+    // PF24, PF25: xoá mềm giữ nguyên số tháng cũ; phòng, nhà trọ đã xoá không mở, không ghi được nữa
+    [Fact]
+    public async Task SoftDeletingARoomThenItsPropertyKeepsPastReports()
+    {
+        using var superAdmin = await _app.SignInSuperAdminAsync();
+        var stay = await StartStayAsync(superAdmin);
+        var propertyId = long.Parse(stay.Path.Split('/')[^1], CultureInfo.InvariantCulture);
+        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, propertyId);
+        using var managerScope = manager;
+        var deleteRoomPath = $"/rooms/{stay.RoomId}/soft-delete";
+        var deletePropertyPath = $"/api/rental/admin/properties/{propertyId}/soft-delete";
+        var code = (await stay.GetAsync("")).GetProperty("code").GetString()!;
+        await CreateNovemberBillAsync(stay);
+        await PayAsync(stay, NovemberTotal);
+        await AssertErrorAsync(await stay.PostAsync(deleteRoomPath, new { }), HttpStatusCode.Conflict, "ROOM_NOT_SETTLED");
+        (await stay.MoveOutAsync(MoveOutBody(4_000_000 - FinalBillTotal, stay.CashFundId))).EnsureSuccessStatusCode();
+        var reportBefore = await DecemberReportAsync();
+
+        (await stay.PostAsync(deleteRoomPath, new { })).EnsureSuccessStatusCode();
+
+        Assert.Equal(0, (await stay.GetAsync("/rooms")).GetArrayLength());
+        Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync($"{stay.Path}/rooms/{stay.RoomId}")).StatusCode);
+        await AssertErrorAsync(await stay.CancelMoveOutAsync(), HttpStatusCode.NotFound, "LEASE_NOT_FOUND");
+        await AssertErrorAsync(
+            await stay.PostAsync($"/fund-entries/{await stay.FindEntryIdAsync("RENT_IN")}/cancel", new { reason = "Thử" }),
+            HttpStatusCode.Conflict,
+            "FUND_ENTRY_OF_DELETED_ROOM");
+        (await CreateRoomAsync(superAdmin, propertyId, "101")).EnsureSuccessStatusCode();
+
+        await AssertErrorAsync(await DeletePropertyAsync("SAI"), HttpStatusCode.BadRequest, "PROPERTY_CODE_MISMATCH");
+        await AssertErrorAsync(await DeletePropertyAsync(code), HttpStatusCode.Conflict, "PROPERTY_NOT_SETTLED");
+        (await stay.PostAsync("/fund-entries", new
+        {
+            idempotencyKey = NewKey(), kind = "EXPENSE", amount = await stay.CashBalanceAsync(), fundId = stay.CashFundId, description = "Rút hết quỹ",
+        })).EnsureSuccessStatusCode();
+        (await DeletePropertyAsync(code)).EnsureSuccessStatusCode();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(stay.Path)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await manager.GetAsync($"{stay.Path}/rooms")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await CreateRoomAsync(superAdmin, propertyId, "102")).StatusCode);
+        var reportAfter = await DecemberReportAsync();
+        Assert.Equal("Khu thử (đã xoá)", reportAfter.GetProperty("propertyName").GetString());
+        Assert.Equal(FinalBillTotal, Read(reportAfter.GetProperty("revenue"), "total"));
+        foreach (var amount in new[] { "receivedAmount", "debtAmount", "depositHeld", "profit" })
+        {
+            Assert.Equal(Read(reportBefore, amount), Read(reportAfter, amount));
+        }
+
+        Task<HttpResponseMessage> DeletePropertyAsync(string confirmedCode) =>
+            superAdmin.SendAsync(HttpMethod.Post, deletePropertyPath, new { confirmedCode });
+
+        async Task<JsonElement> DecemberReportAsync() =>
+            (await superAdmin.GetJsonAsync("/api/rental/admin/report?period=2026-12")).GetProperty("properties").EnumerateArray()
+                .Single(report => Read(report, "propertyId") == propertyId);
+    }
+
     // Cọc không đủ: không chi tiền, khách còn nợ và vẫn thu nợ được sau khi trả phòng
     [Fact]
     public async Task DebtAboveTheDepositStaysWithTheLease()

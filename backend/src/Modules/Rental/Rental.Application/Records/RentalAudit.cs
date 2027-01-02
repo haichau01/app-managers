@@ -15,6 +15,7 @@ internal static class RentalAudit
 
     public const string CreateProperty = "CREATE_PROPERTY";
     public const string UpdateProperty = "UPDATE_PROPERTY";
+    public const string DeleteProperty = "DELETE_PROPERTY";
     public const string StartMaintenance = "START_MAINTENANCE";
     public const string EndMaintenance = "END_MAINTENANCE";
     public const string CreateRoom = "CREATE_ROOM";

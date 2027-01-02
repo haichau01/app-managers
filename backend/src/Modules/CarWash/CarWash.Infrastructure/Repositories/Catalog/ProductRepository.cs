@@ -11,16 +11,18 @@ internal sealed class ProductRepository(AppDbContext dbContext) : IProductReposi
     public async Task<IReadOnlyList<Product>> ListAsync(BusinessLine businessLine, CancellationToken cancellationToken) =>
         await dbContext.Set<Product>()
             .AsNoTracking()
+            .Where(product => product.DeletedAt == null)
             .Where(product => dbContext.Set<Category>()
                 .Any(category => category.Id == product.CategoryId && category.BusinessLine == businessLine))
             .OrderBy(product => product.Id)
             .ToListAsync(cancellationToken);
 
     public Task<Product?> FindAsync(long productId, CancellationToken cancellationToken) =>
-        dbContext.Set<Product>().AsNoTracking().SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
+        dbContext.Set<Product>().AsNoTracking()
+            .SingleOrDefaultAsync(product => product.Id == productId && product.DeletedAt == null, cancellationToken);
 
     public Task<Product?> FindForChangeAsync(long productId, CancellationToken cancellationToken) =>
-        dbContext.Set<Product>().SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
+        dbContext.Set<Product>().SingleOrDefaultAsync(product => product.Id == productId && product.DeletedAt == null, cancellationToken);
 
     public async Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<long> productIds, CancellationToken cancellationToken) =>
         await dbContext.Set<Product>().AsNoTracking().Where(product => productIds.Contains(product.Id)).ToListAsync(cancellationToken);

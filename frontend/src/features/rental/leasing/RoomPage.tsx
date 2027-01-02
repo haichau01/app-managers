@@ -22,7 +22,7 @@ import { ElectricityIcon, WaterIcon } from '../rentalIcons'
 import { roomName, roomStatusLabels } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
 import { StatusTag } from '../StatusTag'
-import { useRefreshRental, useRoom } from '../useRental'
+import { useRefreshRental, useRentalAccess, useRoom } from '../useRental'
 import { DepositSheet } from './DepositSheet'
 import { formatDayMonth } from './leaseDates'
 import './leasing.css'
@@ -202,22 +202,29 @@ function RoomManagement({ room }: { room: RoomDetail }) {
   const { property } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
-  const isNeverLeased = room.currentLease === null && room.pastLeases.length === 0
+  const { data: access } = useRentalAccess()
+  // PF24: đã từng cho thuê thì chỉ cấp cao nhất và quản trị xoá mềm được, và phải trả phòng trước
+  const canDelete = !room.hasLeases || (access?.isSuperAdmin === true && room.currentLease === null)
 
   return (
     <div className="room-management">
       <Link className="button full-width" to={rentalPaths.duplicateRoom(property.id, room.id)}>
         Nhân đôi phòng
       </Link>
-      {isNeverLeased && (
+      {canDelete && (
         <DeleteWithConfirm
           buttonLabel="Xoá phòng"
           question={
             <>
               Xoá <strong>{roomName(room.code)}</strong>? Không lấy lại được.
+              {room.hasLeases && ' Phòng đã từng cho thuê: hoá đơn và báo cáo cũ vẫn giữ nguyên.'}
             </>
           }
-          remove={() => rentalApi.deleteRoom(property.id, room.id)}
+          remove={() =>
+            room.hasLeases
+              ? rentalApi.softDeleteRoom(property.id, room.id)
+              : rentalApi.deleteRoom(property.id, room.id)
+          }
           errorMessageOf={errorMessageOf}
           onAsk={() => undefined}
           onDeleted={async () => {

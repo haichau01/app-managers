@@ -20,7 +20,7 @@ Làm lần lượt:
 - **Hàng hoá → Thêm mới hàng hoá:** nhập tên, danh mục, giá bán.
 - Bật **Cho phép số lượng lẻ** cho hàng bán theo lít.
 - Bật **Nhập giá khi bán** cho việc mỗi lần một giá.
-- Không bán nữa thì chọn **Ngừng bán**. Chỉ xoá được hàng chưa từng bán.
+- Không bán nữa thì chọn **Ngừng bán**. Chỉ xoá được hàng chưa bán và chưa nhập kho lần nào; hàng đã có lịch sử thì nhờ quản trị xoá.
 - Giá mới áp dụng cho món thêm vào đơn từ lúc đó. Báo cáo cũ không đổi.
 
 ## Huỷ hoặc sửa hoá đơn

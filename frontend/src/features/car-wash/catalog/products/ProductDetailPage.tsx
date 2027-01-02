@@ -2,6 +2,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useId, type ReactNode } from 'react'
 import { PageHeader } from '../../../../shared/PageHeader'
 import { Link, useNavigate } from 'react-router'
+import { useSession } from '../../../auth/session'
+import { canSoftDeleteProducts } from '../../../auth/userRole'
 import { labelWhileSending } from '../../../../shared/form/labelWhileSending'
 import { DeleteWithConfirm } from '../../../../shared/DeleteWithConfirm'
 import { OfflineSaveNote } from '../../../../shared/network/OfflineSaveNote'
@@ -23,7 +25,7 @@ import { StockTrackingControl } from './StockTrackingControl'
 import { productNotFoundMessage, useProductFromRoute, useRefreshProducts } from './useProducts'
 import './products.css'
 
-/** M11, một hàng hoá: thông tin, Sửa, Ngừng bán/Bán lại, Xoá khi chưa có trong đơn nào (F06). */
+/** M11, một hàng hoá: thông tin, Sửa, Ngừng bán/Bán lại, Xoá (F06). */
 export function ProductDetailPage() {
   const query = useProductFromRoute()
   const state = queryScreenState(query)
@@ -49,6 +51,7 @@ export function ProductDetailPage() {
 function ProductDetail({ product }: { product: ProductSummary }) {
   const navigate = useNavigate()
   const [notice, setNotice] = useNoticeFromPreviousPage()
+  const { user } = useSession()
 
   return (
     <div className="product-detail">
@@ -65,17 +68,20 @@ function ProductDetail({ product }: { product: ProductSummary }) {
       >
         Nhân đôi
       </Link>
-      {/* F06: đã có trong đơn thì chỉ ngừng bán. Xoá đặt trên các nút khác, xa nút chính Sửa ở cuối trang, để khó bấm nhầm (8.3) */}
-      {!product.hasSales && (
+      {/* F06: đã có lịch sử thì chỉ cấp cao nhất và quản trị xoá mềm được. Xoá đặt trên các nút khác, xa nút chính Sửa ở cuối trang, để khó bấm nhầm (8.3) */}
+      {(!product.hasSales || canSoftDeleteProducts(user.role)) && (
         <DeleteWithConfirm
           buttonLabel="Xoá hàng hoá"
           question={
             <>
-              Xoá hàng hoá <strong>{product.name}</strong>? Không lấy lại được. Nếu chỉ muốn không
-              bán nữa, hãy ngừng bán.
+              Xoá hàng hoá <strong>{product.name}</strong>? Không lấy lại được.{' '}
+              {product.hasSales && 'Hàng đã có lịch sử: hoá đơn và báo cáo cũ vẫn giữ nguyên. '}
+              Nếu chỉ muốn không bán nữa, hãy ngừng bán.
             </>
           }
-          remove={() => productsApi.remove(product.id)}
+          remove={() =>
+            product.hasSales ? productsApi.softDelete(product.id) : productsApi.remove(product.id)
+          }
           errorMessageOf={errorMessageOf}
           onAsk={() => {
             setNotice('')

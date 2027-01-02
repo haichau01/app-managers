@@ -58,6 +58,7 @@ const summaryOfA = {
   roomCount: 2,
   occupiedRoomCount: 1,
   managerNames: ['Trần Hoa'],
+  hasData: true,
 }
 
 const propertyManager = {
@@ -489,6 +490,46 @@ describe('quản trị khu (PF02)', () => {
 })
 
 describe('quản trị phòng trọ (PM14, PF13)', () => {
+  it('xoá nhà trọ đã có dữ liệu: gõ lại mã, xoá mềm rồi về danh sách (PF25)', async () => {
+    const fetchMock = fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
+      'GET /api/rental/properties/1': () => jsonResponse(200, settingsOfA),
+      'GET /api/rental/properties/1/service-fees': () => jsonResponse(200, []),
+      'GET /api/rental/admin/properties': () => jsonResponse(200, [summaryOfA]),
+      'POST /api/rental/admin/properties/1/soft-delete': noContentResponse,
+    })
+    renderApp('SUPER_ADMIN', '/rental/properties/1/settings')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá nhà trọ' }))
+    fireEvent.change(screen.getByLabelText('Gõ mã KA để xác nhận'), { target: { value: 'KA' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá nhà trọ' }))
+
+    expect(await screen.findByText('Đã xoá Khu A.')).toBeInTheDocument()
+    expect(sentBody(fetchMock, 'POST', '/api/rental/admin/properties/1/soft-delete')).toEqual({
+      confirmedCode: 'KA',
+    })
+  })
+
+  it('xoá nhà trọ chưa có gì: xoá hẳn, không phải gõ mã (PF25)', async () => {
+    const remove = vi.fn(noContentResponse)
+    fakeApi({
+      'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
+      'GET /api/rental/properties/1': () => jsonResponse(200, settingsOfA),
+      'GET /api/rental/properties/1/service-fees': () => jsonResponse(200, []),
+      'GET /api/rental/admin/properties': () =>
+        jsonResponse(200, [{ ...summaryOfA, hasData: false }]),
+      'DELETE /api/rental/admin/properties/1': remove,
+    })
+    renderApp('SUPER_ADMIN', '/rental/properties/1/settings')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xoá nhà trọ' }))
+    expect(screen.queryByLabelText(/Gõ mã/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Xoá nhà trọ' }))
+
+    expect(await screen.findByText('Đã xoá Khu A.')).toBeInTheDocument()
+    expect(remove).toHaveBeenCalledTimes(1)
+  })
+
   it('thêm khu: mã trùng thì báo dưới ô mã ngắn', async () => {
     fakeApi({
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AppManagers.IntegrationTests.Auth;
+using AppManagers.Shared.Auth.Domain;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AppManagers.IntegrationTests.Http;
@@ -17,6 +18,15 @@ internal sealed class SalesTestClient(WebApplicationFactory<Program> app, AuthTe
     {
         var client = new ApiTestClient(app);
         await client.LoginAsync(await auth.CreateUserAsync());
+        return client;
+    }
+
+    public async Task<ApiTestClient> SignInAdministratorAsync()
+    {
+        var username = await auth.CreateUserAsync();
+        await auth.SetRoleAsync(username, UserRole.Administrator);
+        var client = new ApiTestClient(app);
+        await client.LoginAsync(username);
         return client;
     }
 

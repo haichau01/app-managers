@@ -22,6 +22,18 @@ Không ai trong app đặt lại được mật khẩu cho bạn. Cất mật kh
 
 Bạn cũng chuyển được tiền giữa hai nhà trọ, xem **Báo cáo tất cả nhà trọ**, và xoá ảnh CCCD của khách cũ. Nên xoá ảnh khi không còn cần.
 
+## Xoá phòng, hàng hoá, nhà trọ
+
+Chưa có dữ liệu thì xoá hoàn toàn. Đã có thì app chỉ ẩn đi; hoá đơn, sổ quỹ, báo cáo cũ giữ nguyên. **Xoá rồi không khôi phục được trong app.**
+
+| Xoá | Ở đâu | Cần làm trước |
+|---|---|---|
+| Hàng hoá | Cuối trang của hàng hoá | Tồn kho về 0, nếu có theo dõi kho |
+| Phòng | Cuối trang của phòng | Trả phòng, thu hết nợ, trả hết cọc |
+| Nhà trọ | Cuối trang **Cài đặt nhà trọ** | Trả hết phòng, thu hết nợ, trả hết cọc, đưa mọi quỹ về 0. Gõ lại mã nhà trọ để xác nhận |
+
+Ảnh CCCD không tự xoá theo nhà trọ. Không cần nữa thì vào **Khách cũ** xoá ảnh trước khi xoá nhà trọ.
+
 ## Nhật ký
 
 Chỉ bạn xem được ai đã làm gì:

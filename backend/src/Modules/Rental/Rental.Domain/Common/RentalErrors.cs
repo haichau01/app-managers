@@ -12,6 +12,10 @@ public static class RentalErrors
     public const string RoomCodeTakenCode = "ROOM_CODE_TAKEN";
     public const string RoomOccupiedCode = "ROOM_OCCUPIED";
     public const string RoomHasLeasesCode = "ROOM_HAS_LEASES";
+    public const string RoomNotSettledCode = "ROOM_NOT_SETTLED";
+    public const string PropertyHasDataCode = "PROPERTY_HAS_DATA";
+    public const string PropertyNotSettledCode = "PROPERTY_NOT_SETTLED";
+    public const string PropertyCodeMismatchCode = "PROPERTY_CODE_MISMATCH";
     public const string ServiceFeeNotFoundCode = "SERVICE_FEE_NOT_FOUND";
     public const string AccountNotAssignableCode = "ACCOUNT_NOT_ASSIGNABLE";
     public const string AccountAlreadyAssignedCode = "ACCOUNT_ALREADY_ASSIGNED";
@@ -38,6 +42,22 @@ public static class RentalErrors
     /// <summary>Xoá thì mất lịch sử thuê, hoá đơn, phiếu quỹ của phòng.</summary>
     public static BusinessRuleException RoomHasLeases() =>
         new(BusinessRuleKind.Conflict, RoomHasLeasesCode, "Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa.");
+
+    public static BusinessRuleException RoomNotSettled() =>
+        new(BusinessRuleKind.Conflict, RoomNotSettledCode, "Phòng còn người thuê, còn nợ hoặc còn giữ cọc nên chưa xoá được.");
+
+    /// <summary>Xoá hẳn thì mất phòng, khách, sổ quỹ của khu; khu đã có dữ liệu chỉ xoá mềm.</summary>
+    public static BusinessRuleException PropertyHasData() =>
+        new(BusinessRuleKind.Conflict, PropertyHasDataCode, "Nhà trọ vừa có thêm dữ liệu. Tải lại trang rồi xoá lại.");
+
+    public static BusinessRuleException PropertyNotSettled() =>
+        new(
+            BusinessRuleKind.Conflict,
+            PropertyNotSettledCode,
+            "Nhà trọ còn phòng đang thuê, còn nợ, còn giữ cọc hoặc quỹ còn tiền nên chưa xoá được.");
+
+    public static BusinessRuleException PropertyCodeMismatch() =>
+        new(BusinessRuleKind.Invalid, PropertyCodeMismatchCode, "Mã nhà trọ gõ lại chưa đúng.");
 
     public static BusinessRuleException ServiceFeeNotFound() =>
         new(BusinessRuleKind.NotFound, ServiceFeeNotFoundCode, "Không tìm thấy phí dịch vụ này.");

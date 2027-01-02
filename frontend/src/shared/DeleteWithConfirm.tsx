@@ -9,6 +9,8 @@ interface DeleteWithConfirmProps {
   buttonLabel: string
   /** Câu hỏi lại: xoá gì, không lấy lại được, và cách thay cho xoá nếu có. */
   question: ReactNode
+  /** Ô phải điền trước khi xoá, ví dụ gõ lại mã; máy chủ kiểm tra. */
+  confirmField?: ReactNode
   remove: () => Promise<void>
   errorMessageOf: (error: unknown) => string
   onAsk: () => void
@@ -22,6 +24,7 @@ interface DeleteWithConfirmProps {
 export function DeleteWithConfirm({
   buttonLabel,
   question,
+  confirmField,
   remove: removeItem,
   errorMessageOf,
   onAsk,
@@ -58,6 +61,7 @@ export function DeleteWithConfirm({
         <DeleteConfirmPanel
           buttonLabel={buttonLabel}
           question={question}
+          confirmField={confirmField}
           isPending={remove.isPending}
           isOnline={isOnline}
           onCancel={() => {
@@ -94,6 +98,7 @@ export function DeleteWithConfirm({
 interface DeleteConfirmPanelProps {
   buttonLabel: string
   question: ReactNode
+  confirmField: ReactNode
   isPending: boolean
   isOnline: boolean
   onCancel: () => void
@@ -103,6 +108,7 @@ interface DeleteConfirmPanelProps {
 function DeleteConfirmPanel({
   buttonLabel,
   question,
+  confirmField,
   isPending,
   isOnline,
   onCancel,
@@ -120,6 +126,7 @@ function DeleteConfirmPanel({
       <p ref={questionRef} tabIndex={-1}>
         {question}
       </p>
+      {confirmField}
       <div className="confirm-actions">
         {/* Ghi đúng việc sẽ xảy ra (8.7); "Huỷ" trong app còn nghĩa là huỷ hoá đơn, huỷ phiếu */}
         <button type="button" className="button" disabled={isPending} onClick={onCancel}>

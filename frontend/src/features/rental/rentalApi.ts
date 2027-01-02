@@ -80,6 +80,8 @@ export interface PropertyReport {
   readonly propertyId: number
   readonly propertyCode: string
   readonly propertyName: string
+  /** Nhà trọ đã xoá (PF25): còn số ở báo cáo nhưng không mở được. */
+  readonly isDeleted: boolean
   readonly revenue: RevenueBreakdown
   readonly billCount: number
   /** Tiền phòng đã thu và phần trừ cọc, theo ngày thu trong tháng. */
@@ -125,6 +127,8 @@ export interface RoomDetail extends Room {
   readonly currentLease: Lease | null
   /** Các lần thuê đã trả phòng, mới nhất trước. */
   readonly pastLeases: readonly PastLease[]
+  /** Từng có hợp đồng, kể cả hợp đồng đã xoá: chỉ xoá mềm được (PF24). */
+  readonly hasLeases: boolean
 }
 
 export interface PastLease {
@@ -488,6 +492,8 @@ export interface PropertySummary extends PropertyChoice {
   readonly roomCount: number
   readonly occupiedRoomCount: number
   readonly managerNames: readonly string[]
+  /** Đã có dữ liệu nên chỉ xoá mềm được (PF25). */
+  readonly hasData: boolean
 }
 
 /** Một người được giao khu: quản lý khu, hoặc chủ tiệm. CASHIER là chủ tiệm đã bị đổi vai trò, không còn vào được khu. */
@@ -576,6 +582,12 @@ export const rentalApi = {
   /** Chỉ xoá được phòng chưa từng cho thuê. */
   async deleteRoom(propertyId: number, roomId: number): Promise<void> {
     await httpClient.delete<undefined>(`${propertyPath(propertyId)}/rooms/${String(roomId)}`)
+  },
+
+  /** Ẩn phòng đã từng cho thuê, giữ hoá đơn cũ (PF24). Chỉ cấp cao nhất và quản trị. */
+  async softDeleteRoom(propertyId: number, roomId: number): Promise<void> {
+    const path = `${propertyPath(propertyId)}/rooms/${String(roomId)}/soft-delete`
+    await httpClient.post<undefined>(path, {})
   },
 
   async updateRoom(propertyId: number, roomId: number, room: RoomInput): Promise<void> {
@@ -860,6 +872,18 @@ export const rentalApi = {
   async createProperty(property: NewProperty): Promise<number> {
     const created = await httpClient.post<Created>('/api/rental/admin/properties', property)
     return created.id
+  },
+
+  /** Xoá hẳn nhà trọ chưa có dữ liệu (PF25). */
+  async deleteProperty(propertyId: number): Promise<void> {
+    await httpClient.delete<undefined>(adminPropertyPath(propertyId))
+  },
+
+  /** Ẩn nhà trọ đã có dữ liệu, giữ số liệu cũ (PF25). */
+  async softDeleteProperty(propertyId: number, confirmedCode: string): Promise<void> {
+    await httpClient.post<undefined>(`${adminPropertyPath(propertyId)}/soft-delete`, {
+      confirmedCode,
+    })
   },
 
   async startMaintenance(propertyId: number, reason: string | null): Promise<void> {

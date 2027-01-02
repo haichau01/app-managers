@@ -57,6 +57,7 @@ const messageByCode: Readonly<Record<string, string>> = {
   PRODUCT_NOT_FOUND: 'Không tìm thấy hàng hoá này. Có thể máy khác vừa xoá',
   PRODUCT_HAS_SALES:
     'Hàng hoá đã có trong đơn hoặc phiếu kho nên không xoá được, chỉ ngừng bán được',
+  PRODUCT_STILL_IN_STOCK: 'Hàng hoá còn tồn kho nên chưa xoá được. Hãy kiểm kho về 0 trước',
   INVALID_PRICE: 'Giá bán từ 0 đến 999.999.999đ; giá vốn từ 0, tối đa 4 số lẻ',
   INVALID_DISCOUNT: 'Giảm giá VNĐ từ 0 đến giá bán; giảm % từ 0 đến 100, tối đa 2 số lẻ',
   INVALID_UNIT: 'Đơn vị tối đa 20 ký tự',
@@ -169,6 +170,12 @@ const messageByCode: Readonly<Record<string, string>> = {
   ROOM_CODE_TAKEN: 'Đã có phòng dùng mã này',
   ROOM_HAS_LEASES:
     'Phòng đã từng cho thuê nên không xoá được. Không dùng nữa thì đổi sang Đang sửa',
+  ROOM_NOT_SETTLED: 'Phòng còn người thuê, còn nợ hoặc còn giữ cọc nên chưa xoá được',
+  PROPERTY_HAS_DATA: 'Nhà trọ vừa có thêm dữ liệu. Tải lại trang rồi xoá lại',
+  PROPERTY_NOT_SETTLED:
+    'Nhà trọ còn phòng đang thuê, còn nợ, còn giữ cọc hoặc quỹ còn tiền nên chưa xoá được',
+  PROPERTY_CODE_MISMATCH: 'Mã nhà trọ gõ lại chưa đúng',
+  FUND_ENTRY_OF_DELETED_ROOM: 'Phiếu thuộc phòng đã xoá nên không huỷ được',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',
   INVALID_ROOM_CODE: 'Mã phòng từ 1 đến 20 ký tự',
   INVALID_RENT: 'Giá thuê từ 0 đến 999.999.999đ',

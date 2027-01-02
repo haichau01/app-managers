@@ -52,6 +52,11 @@ public sealed class StockDocumentService(
                 var productIds = input.Lines.Select(line => line.ProductId).Distinct().ToList();
                 await carWashLocks.LockProductsAsync(productIds, transactionToken);
                 var productsById = await LoadProductsAsync(productIds, transactionToken);
+                if (productsById.Values.Any(product => product.DeletedAt is not null))
+                {
+                    throw ProductErrors.NotFound();
+                }
+
                 var fund = input.FundId is { } fundId ? await FindFundAsync(fundId, transactionToken) : null;
                 var lines = input.Lines
                     .Select(line => new StockLine(productsById[line.ProductId], line.Quantity, line.UnitPrice, line.BookQuantity))

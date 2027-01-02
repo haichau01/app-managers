@@ -815,6 +815,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<long?>("DiscountAmount")
                         .HasColumnType("bigint")
                         .HasColumnName("discount_amount");
@@ -2931,6 +2935,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<long>("ElectricityPrice")
                         .HasColumnType("bigint")
                         .HasColumnName("electricity_price");
@@ -2997,6 +3005,10 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
                     b.Property<string>("FloorOrWing")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
@@ -3032,7 +3044,8 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Code", "PropertyId")
                         .IsUnique()
-                        .HasDatabaseName("ux_rental_rooms_code_property_id");
+                        .HasDatabaseName("ux_rental_rooms_code_property_id")
+                        .HasFilter("deleted_at IS NULL");
 
                     NpgsqlIndexBuilderExtensions.UseCollation(b.HasIndex("Code", "PropertyId"), new[] { "case_insensitive" });
 
@@ -3768,13 +3781,6 @@ namespace AppManagers.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Rental.Domain.Records.RentalAuditLog", b =>
                 {
-                    b.HasOne("Rental.Domain.Properties.Property", null)
-                        .WithMany()
-                        .HasForeignKey("PropertyId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_rental_audit_logs_property_id");
-
                     b.HasOne("AppManagers.Shared.Auth.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")

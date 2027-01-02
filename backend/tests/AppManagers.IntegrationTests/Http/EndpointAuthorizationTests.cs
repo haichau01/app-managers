@@ -183,6 +183,9 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
         "GET /api/rental/admin/report",
         "GET /api/rental/admin/report/excel",
         "GET /api/rental/admin/audit-logs",
+        "DELETE /api/rental/admin/properties/{propertyId:long}",
+        "POST /api/rental/admin/properties/{propertyId:long}/soft-delete",
+        "POST /api/rental/properties/{propertyId:long}/rooms/{roomId:long}/soft-delete",
         "GET /api/rental/properties/{propertyId:long}/audit-logs",
         "GET /api/rental/admin/managers",
         "POST /api/rental/admin/managers",
@@ -198,6 +201,7 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
     private static readonly string[] SuperAdminApiRoutes =
     [
         "GET /api/audit-logs",
+        "POST /api/car-wash/products/{productId:long}/soft-delete",
         "GET /api/backups/last-downloads",
         "POST /api/backups/download",
         "POST /api/backups/compare",
@@ -210,7 +214,8 @@ public sealed class EndpointAuthorizationTests(AppFactory factory) : IClassFixtu
 
     [Fact]
     public void OnlyListedApiRoutesAreOwnerOnly() =>
-        Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(HasPolicy("Owner"))));
+        // Xoá mềm hàng hoá nằm trong nhóm của chủ tiệm nhưng siết thêm còn cấp cao nhất và quản trị
+        Assert.Equal(Sorted(OwnerOnlyApiRoutes), Sorted(ApiRoutes(HasPolicy("Owner")).Except(ApiRoutes(HasPolicy("SuperAdmin")))));
 
     [Fact]
     public void OnlyListedApiRoutesAreForSuperAdmin() =>

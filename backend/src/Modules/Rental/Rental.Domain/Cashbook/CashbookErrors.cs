@@ -17,6 +17,7 @@ public static class CashbookErrors
     public const string AlreadyCancelledCode = "FUND_ENTRY_ALREADY_CANCELLED";
     public const string TransferBetweenPropertiesCode = "TRANSFER_BETWEEN_PROPERTIES";
     public const string DepositSettledCode = "DEPOSIT_SETTLED";
+    public const string EntryOfDeletedRoomCode = "FUND_ENTRY_OF_DELETED_ROOM";
     public const string RentRefundOfMoveOutCode = "RENT_REFUND_OF_MOVE_OUT";
 
     /// <summary>Quỹ không có, hoặc là quỹ của khu khác: cùng một câu (mục 17.2).</summary>
@@ -55,6 +56,10 @@ public static class CashbookErrors
 
     public static BusinessRuleException AlreadyCancelled() =>
         new(BusinessRuleKind.Conflict, AlreadyCancelledCode, "Phiếu này đã được huỷ.");
+
+    /// <summary>Huỷ thì phòng lại còn nợ hoặc còn cọc mà không mở ra được nữa.</summary>
+    public static BusinessRuleException EntryOfDeletedRoom() =>
+        new(BusinessRuleKind.Conflict, EntryOfDeletedRoomCode, "Phiếu thuộc phòng đã xoá nên không huỷ được.");
 
     /// <summary>Huỷ một đầu là huỷ cả phiếu của khu kia, nên chỉ cấp cao nhất làm (mục 17.2, 17.9).</summary>
     public static BusinessRuleException TransferBetweenProperties() =>
