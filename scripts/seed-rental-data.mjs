@@ -20,9 +20,9 @@ const managerPassword = 'quanly2026'
 
 // Số tiền mỗi nhà trọ khác hẳn nhau, lẫn số của nhau là thấy ngay
 const properties = [
-  { code: 'THA', name: 'Nhà trọ thử A', rent: 1_000_000, transfer: 110_000, tenants: ['Nguyễn An', 'Trần Ánh', 'Lê Anh'] },
-  { code: 'THB', name: 'Nhà trọ thử B', rent: 2_000_000, transfer: 220_000, tenants: ['Phạm Bình', 'Hoàng Bích', 'Vũ Bảo'] },
-  { code: 'THC', name: 'Nhà trọ thử C', rent: 3_000_000, transfer: 330_000, tenants: ['Đặng Cường', 'Bùi Chi', 'Đỗ Công'] },
+  { code: 'THA', name: 'Nhà trọ thử A', rent: 1_000_000, tenants: ['Nguyễn An', 'Trần Ánh', 'Lê Anh'] },
+  { code: 'THB', name: 'Nhà trọ thử B', rent: 2_000_000, tenants: ['Phạm Bình', 'Hoàng Bích', 'Vũ Bảo'] },
+  { code: 'THC', name: 'Nhà trọ thử C', rent: 3_000_000, tenants: ['Đặng Cường', 'Bùi Chi', 'Đỗ Công'] },
 ]
 
 let cookie = ''
@@ -118,18 +118,6 @@ async function seed() {
   for (const property of added) {
     existing.set(property.code, await createProperty(property))
     console.log(`Đã tạo ${property.name} (${property.code}).`)
-  }
-
-  // Chuyển vòng A → B → C → A: xoá nhà nào thì cũng có phiếu chuyển quỹ nối sang hai nhà còn lại
-  for (const property of added) {
-    const next = properties[(properties.indexOf(property) + 1) % properties.length]
-    const [[from], [to]] = await Promise.all(
-      [property, next].map(({ code }) => get(`/api/rental/properties/${existing.get(code)}/funds`)),
-    )
-    await post(
-      `/api/rental/properties/${existing.get(property.code)}/fund-entries`,
-      withKey({ kind: 'FUND_TRANSFER', amount: property.transfer, fundId: from.id, toFundId: to.id, description: `Chuyển từ ${property.code} sang ${next.code}` }),
-    )
   }
 
   const managers = await get('/api/rental/admin/managers')

@@ -12,9 +12,6 @@ public interface IRentalTrashRepository
     /// <summary>Lý do chưa xoá được và việc phải làm trước; trống là xoá được.</summary>
     Task<string?> FindDeletionObstacleAsync(RentalTrashKind kind, long entityId, CancellationToken cancellationToken);
 
-    /// <summary>Khu ở đầu kia của phiếu chuyển quỹ; trống khi phiếu chỉ trong một khu.</summary>
-    Task<long?> FindCounterpartPropertyIdAsync(long propertyId, long fundEntryId, CancellationToken cancellationToken);
-
     /// <summary>Chuyển mục và mọi dữ liệu của nó vào Thùng rác; phòng mất hợp đồng đang thuê thì thành trống.</summary>
     Task MarkAsync(RentalTrashEntry entry, DateTimeOffset now, CancellationToken cancellationToken);
 
@@ -27,7 +24,7 @@ public interface IRentalTrashRepository
 
     Task<IReadOnlyList<AffectedRows>> CountRowsAsync(long entryId, CancellationToken cancellationToken);
 
-    /// <summary>Số liệu của khu; quỹ của khu khác ghi kèm tên khu, để thấy cả đầu kia của phiếu chuyển quỹ.</summary>
+    /// <summary>Số liệu của khu để so trước và sau khi xoá, khôi phục.</summary>
     Task<BooksSnapshot> MeasureAsync(long propertyId, CancellationToken cancellationToken);
 
     /// <summary>Số bản ghi của cả khu theo loại, cho bảng ảnh hưởng khi xoá khu (PF25).</summary>

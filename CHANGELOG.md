@@ -9,6 +9,7 @@ Ghi những thay đổi mà người dùng hoặc người quản trị cần bi
 - **Xoá mọi thứ nhập được, có Thùng rác:** rửa xe và nhà trọ. Trước khi xoá, app cho xem quỹ, doanh thu, nợ, kho thay đổi bao nhiêu. Khôi phục được trong 30 ngày, sau đó mất hẳn. Mục đã dùng chỉ cấp cao nhất và Quản trị xoá được.
   - Khách hàng, phòng, khách thuê, nhà trọ, hoá đơn, phiếu: mất luôn dữ liệu đi cùng, kể cả trong báo cáo cũ.
   - Hàng hoá, danh mục, tài khoản ngân hàng, hình thức thanh toán, loại chi, phí dịch vụ, người dùng: hoá đơn và phiếu cũ giữ nguyên.
+- **Bỏ chuyển tiền giữa các nhà trọ:** các nhà trọ hoàn toàn riêng nhau. Phiếu chuyển cũ giữ nguyên số tiền, mỗi nhà trọ tự huỷ hoặc xoá phiếu của mình.
 - **Cập nhật từ bản đã có xoá phòng, nhà trọ:** sao lưu trước khi chạy `migrate`. Nhà trọ đã xoá trước khi có Thùng rác sẽ mất hẳn. Phòng đã xoá sẽ kéo theo hợp đồng, hoá đơn, phiếu vào Thùng rác nên **báo cáo cũ giảm**; muốn giữ thì khôi phục phòng trong 30 ngày kể từ ngày đã xoá.
 - **Nút ở đầu trang:** trang hàng hoá, danh mục, phòng và cài đặt nhà trọ gom mọi nút vào một hàng ở đầu trang, máy tính ngang với tên trang.
 - **Phiếu chi có loại chi:** chọn từ danh sách, tự thêm loại mới ngay lúc tạo phiếu hoặc ở Cài đặt → Loại chi.

@@ -116,7 +116,6 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
 
         var other = await StartStayAsync(superAdmin);
         await CreateNovemberBillAsync(other);
-        await TransferAsync(other.CashFundId);
         var otherBalance = await other.CashBalanceAsync();
         var otherReport = await other.GetAsync("/report?period=2026-11");
         var otherRows = await CountRowsAsync(PropertyIdOf(other));
@@ -126,15 +125,12 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         var rows = await CountRowsAsync(propertyId);
         var balance = await stay.CashBalanceAsync();
         var report = await stay.GetAsync("/report?period=2026-12");
-        var received = await other.FindEntryIdAsync("FUND_TRANSFER");
 
         // Vào Thùng rác: khu như không còn, nhưng khôi phục thì trở lại đủ
         (await MoveToTrashAsync(superAdmin, propertyId, code.ToLowerInvariant())).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.NotFound, (await superAdmin.GetAsync(stay.Path)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await CreateRoomAsync(superAdmin, propertyId, "102")).StatusCode);
         await AssertNotInReportAsync();
-        await AssertErrorAsync(
-            await other.PostAsync($"/fund-entries/{received}/cancel", new { reason = "Thử" }), HttpStatusCode.Conflict, "COUNTERPART_PROPERTY_DELETED");
 
         (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/trash/{propertyId}/restore")).EnsureSuccessStatusCode();
         Assert.Equal(rows, await CountRowsAsync(propertyId));
@@ -151,10 +147,6 @@ public sealed class RentalMoveOutEndpointsTests(MigratedDatabaseFixture database
         Assert.Equal(otherRows, await CountRowsAsync(PropertyIdOf(other)));
         Assert.Equal(otherBalance, await other.CashBalanceAsync());
         Assert.Equal(otherReport.GetRawText(), (await other.GetAsync("/report?period=2026-11")).GetRawText());
-
-        // Phiếu nhận tiền của khu còn lại mở và huỷ được dù đầu kia đã mất
-        Assert.Equal(JsonValueKind.Null, (await other.GetAsync($"/fund-entries/{received}")).GetProperty("counterpartCode").ValueKind);
-        (await other.PostAsync($"/fund-entries/{received}/cancel", new { reason = "Thử" })).EnsureSuccessStatusCode();
 
         async Task AssertNotInReportAsync() =>
             Assert.DoesNotContain(

@@ -74,11 +74,10 @@ public sealed class FundEntry
     }
 
     /// <summary>
-    /// Chuyển quỹ: dòng chi ở quỹ đi, dòng thu ở quỹ đến. Cùng khu thì hai dòng chung một mã; khác khu thì mỗi dòng mang mã của
-    /// khu mình (mục 17.9). Lưu xong mới gọi <see cref="LinkTransfer"/>, vì hai dòng trỏ tới id của nhau.
+    /// Chuyển quỹ: dòng chi ở quỹ đi, dòng thu ở quỹ đến, chung một mã (mục 17.9). Lưu xong mới gọi <see cref="LinkTransfer"/>, vì hai dòng trỏ tới id của nhau.
     /// </summary>
     public static (FundEntry Outgoing, FundEntry Incoming) CreateTransfer(
-        string outgoingCode, Fund fromFund, string incomingCode, Fund toFund, long amount, string? description, FundEntryOrigin origin)
+        string code, Fund fromFund, Fund toFund, long amount, string? description, FundEntryOrigin origin)
     {
         if (fromFund.Id == toFund.Id)
         {
@@ -87,13 +86,10 @@ public sealed class FundEntry
 
         // Mã chống trùng chỉ ở dòng chi: một lần gửi là một lần chuyển, dòng thu tìm qua dòng chi
         var incomingOrigin = origin with { IdempotencyKey = null };
+        var text = TransferDescription(fromFund, toFund, description);
         return (
-            Create(
-                outgoingCode, fromFund, FundDirection.Out, FundEntryKind.FundTransfer, amount,
-                OutgoingDescription(fromFund, toFund, description), origin),
-            Create(
-                incomingCode, toFund, FundDirection.In, FundEntryKind.FundTransfer, amount,
-                IncomingDescription(fromFund, toFund, description), incomingOrigin));
+            Create(code, fromFund, FundDirection.Out, FundEntryKind.FundTransfer, amount, text, origin),
+            Create(code, toFund, FundDirection.In, FundEntryKind.FundTransfer, amount, text, incomingOrigin));
     }
 
     public static void LinkTransfer(FundEntry outgoing, FundEntry incoming)
@@ -102,9 +98,9 @@ public sealed class FundEntry
         incoming.CounterpartEntryId = outgoing.Id;
     }
 
-    /// <summary>Nội dung của dòng chi; dùng cả khi so lần gửi lại với phiếu đã ghi.</summary>
-    public static string OutgoingDescription(Fund fromFund, Fund toFund, string? description) =>
-        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Chuyển sang nhà trọ khác");
+    /// <summary>Nội dung của cả hai dòng; dùng cả khi so lần gửi lại với phiếu đã ghi.</summary>
+    public static string TransferDescription(Fund fromFund, Fund toFund, string? description) =>
+        NameRules.OptionalName(description, MaxDescriptionLength, "Lý do") ?? $"Chuyển từ {fromFund.Name} sang {toFund.Name}";
 
     public static string RequireDescription(string? description) =>
         NameRules.RequireName(description ?? "", MaxDescriptionLength, "Lý do");
@@ -202,16 +198,6 @@ public sealed class FundEntry
             UpdatedAt = origin.Now,
         };
     }
-
-    // Khác khu thì không ghi tên khu hay quỹ bên kia: quản lý khu đọc được nội dung này (mục 17.2)
-    private static string IncomingDescription(Fund fromFund, Fund toFund, string? description) =>
-        OptionalDescription(description) ?? (IsWithinOneProperty(fromFund, toFund) ? NameBothFunds(fromFund, toFund) : "Nhận từ nhà trọ khác");
-
-    private static string? OptionalDescription(string? description) => NameRules.OptionalName(description, MaxDescriptionLength, "Lý do");
-
-    private static bool IsWithinOneProperty(Fund fromFund, Fund toFund) => fromFund.PropertyId == toFund.PropertyId;
-
-    private static string NameBothFunds(Fund fromFund, Fund toFund) => $"Chuyển từ {fromFund.Name} sang {toFund.Name}";
 }
 
 /// <summary>Ai ghi, lúc nào, theo lần gửi nào; phần giống nhau của mọi phiếu ghi tay.</summary>

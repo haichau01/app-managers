@@ -19,7 +19,7 @@ Phần này chỉ nói về phòng trọ. Quy tắc chung của app (tiền, là
 | # | Quyết định | Nguồn |
 |---|---|---|
 | R-Q1 | Phòng trọ là module **tách rời hoàn toàn** với rửa xe: chung một cơ sở dữ liệu, nhưng bảng riêng. Hai module không dùng dữ liệu của nhau, để sau này tách ra được | `[YC]` |
-| R-Q2 | Mỗi khu **sổ quỹ riêng**: một quỹ tiền mặt và tài khoản ngân hàng riêng. Không dùng chung tài khoản ngân hàng giữa các khu | `[YC]` |
+| R-Q2 | Các khu **hoàn toàn không liên quan nhau**: không chuyển tiền qua lại, xoá khu này không đụng tới khu khác. Mỗi khu **sổ quỹ riêng**: một quỹ tiền mặt và tài khoản ngân hàng riêng. Không dùng chung tài khoản ngân hàng giữa các khu | `[YC]` |
 | R-Q3 | Quỹ phòng trọ và quỹ rửa xe **không liên quan nhau**: không chuyển tiền giữa hai bên, không ghi tiền bên này vào sổ bên kia | `[YC]` |
 | R-Q4 | Không làm khi mất mạng. Mất mạng thì app báo, không ghi | `[YC]` |
 | R-Q5 | Lưu số CCCD **và ảnh CCCD** của khách thuê (mục 17.8) | `[YC]` |
@@ -43,7 +43,6 @@ Chủ tiệm **được giao khu** có cột quyền như Quản lý khu, chỉ 
 | Chốt chỉ số, tạo, sửa, huỷ hoá đơn | Có | Có | Không |
 | Thu tiền, phiếu thu, chi, chuyển quỹ trong khu, huỷ phiếu | Có | Có | Không |
 | Số dư quỹ, báo cáo của khu | Có | Có | Không |
-| Chuyển quỹ giữa các khu | Có | Không | Không |
 | Báo cáo tổng các khu | Có | Không | Không |
 | Bật, tắt chế độ bảo trì khu | Có | Không | Không |
 | Xoá, khôi phục phòng, khách thuê, tài khoản ngân hàng, phí dịch vụ **chưa dùng lần nào** (PF26) | Có | Có | Không |
@@ -117,7 +116,7 @@ Mức ưu tiên như mục 5. Mã nghiệm thu PNT ở cuối mục này.
 | PF19 | Tỷ lệ lấp đầy từng khu | `[ĐX]` | P2 | Đúng số phòng Đang thuê / tổng phòng không tính Đang sửa |
 | PF20 | Thay đồng hồ giữa kỳ | `[ĐX]` | P2 | PNT03 |
 | PF21 | Tài khoản và phân quyền: tạo tài khoản, giao khu, khoá, chế độ bảo trì khu (mục 17.2, 2.2) | `[YC]` | P1 | PNT09 |
-| PF22 | Sổ quỹ của khu: số dư ban đầu, phiếu thu, chi, chuyển quỹ giữa quỹ **cùng khu** hoặc **giữa các khu**, huỷ phiếu kèm lý do | `[YC]` | P1 | PNT07 |
+| PF22 | Sổ quỹ của khu: số dư ban đầu, phiếu thu, chi, chuyển quỹ giữa các quỹ **cùng khu**, huỷ phiếu kèm lý do | `[YC]` | P1 | PNT07 |
 | PF23 | Xuất báo cáo khu ra Excel | `[ĐX]` | P2 | File khớp số trên màn hình |
 | PF24 | Xoá phòng; nhân đôi phòng; xem trước hoá đơn trước khi tạo | `[YC]` | P2 | Xoá phòng theo PF26: mất mọi hợp đồng, hoá đơn, phiếu của phòng; số phòng dùng lại được. Bản xem trước đúng bằng hoá đơn tạo ra |
 | PF25 | Xoá nhà trọ | `[YC]` | P2 | Xoá thì nhà trọ vào **Thùng rác**: phải gõ lại mã; còn người thuê, nợ, cọc, tiền trong quỹ vẫn xoá được, màn hình báo trước số phòng đang thuê. Nhà trọ biến khỏi mọi trang và báo cáo, kể cả tháng cũ; số của nhà trọ khác không đổi. **Khôi phục** trong 30 ngày thì trở lại đủ như trước. Quá 30 ngày, hoặc bấm **Xoá hẳn** và gõ lại mã, thì mất mọi số liệu, không lấy lại được; lúc đó mã mới dùng lại được |
@@ -347,20 +346,18 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
   - Phòng: mất theo hợp đồng, hoá đơn, phiếu của phòng, và khách chỉ từng ở phòng này cùng ảnh CCCD. Khách từng ở phòng khác thì còn.
   - Khách thuê: mất theo các hợp đồng khách đứng tên, cùng hoá đơn, phiếu. Khách chỉ ở cùng thì hợp đồng giữ nguyên.
   - Hoá đơn: mất theo phiếu thu của nó. Chỉ số đã chốt giữ nguyên, tạo lại hoá đơn cùng kỳ được. Phiếu thu trả chung cho hoá đơn khác thì xoá hoặc huỷ phiếu đó trước. Khách đã trả phòng thì huỷ trả phòng trước, hoặc xoá cả phòng.
-  - Phiếu: phiếu chuyển quỹ mất cả hai đầu, kể cả đầu ở khu khác. Phiếu đi cùng lần trả phòng thì huỷ trả phòng trước. Cọc đã trả lại khách thì xoá phiếu trả cọc trước.
+  - Phiếu: phiếu chuyển quỹ mất cả hai đầu. Phiếu đi cùng lần trả phòng thì huỷ trả phòng trước. Cọc đã trả lại khách thì xoá phiếu trả cọc trước.
   - Không khôi phục được khi phòng đang có người khác thuê, kỳ đó đã có hoá đơn khác, hoặc hợp đồng, chỉ số đã sửa sau khi xoá.
 - **Khu trong Thùng rác** (PF25): chỉ ghi `xoa_luc`, `nguoi_xoa_id`, không đổi số liệu nào.
   - Mọi trang, báo cáo, việc ghi coi như không có khu này. Mã khu vẫn giữ chỗ.
   - Người được giao khu coi như chưa có khu; khôi phục thì vào lại được, trừ người đã được giao khu khác.
-  - Phiếu chuyển quỹ nối với khu này chưa huỷ được ở khu kia, vì phải huỷ cả hai đầu.
   - Mỗi giờ máy chủ xoá hẳn các khu đã vào Thùng rác đủ 30 ngày, nhật ký ghi tên người đã bấm xoá.
 - **Xoá hẳn khu** (PF25): trong một giao dịch, xoá phòng, khách thuê, ảnh CCCD, hợp đồng, chỉ số, hoá đơn, phân bổ, trừ cọc, phiếu quỹ, quỹ, phí dịch vụ và việc giao khu. Giữ lại:
   - Nhật ký, nên dòng nhật ký không buộc phải trỏ tới một khu còn tồn tại.
   - Tài khoản quản lý khu: không vào được khu nào, hiện "Chưa giao nhà trọ" ở PM14 để giao khu khác.
-  - Phiếu chuyển quỹ của **khu kia**: giữ nguyên số tiền, chỉ bỏ nối với phiếu đã xoá, huỷ riêng được.
   - Bộ đếm mã: khu mới dùng lại mã cũ thì số phiếu chạy tiếp, không trùng phiếu đã in.
-- **Chuyển quỹ giữa hai khu**: ghi **hai phiếu** trong một giao dịch, mỗi khu một phiếu mang mã của khu đó (`KA-CQ...` ở khu chuyển, `KB-CQ...` ở khu nhận), nối nhau qua `phieu_doi_ung_id`. Huỷ một phiếu thì huỷ cả hai. Chỉ cấp cao nhất làm, nên khu đang bảo trì không chặn việc này.
-- Thu tiền, phân bổ vào hoá đơn và ghi quỹ trong **một giao dịch** cơ sở dữ liệu. Mọi việc ghi của một khu khoá **cả khu** trước, nên các lần ghi cùng khu chạy lần lượt; chuyển quỹ giữa hai khu thì khoá hai khu theo id tăng dần.
+- **Chuyển quỹ** chỉ giữa hai quỹ cùng khu: một phiếu hai dòng chung mã, nối nhau qua `phieu_doi_ung_id`; huỷ thì huỷ cả hai. Phiếu chuyển giữa hai khu ghi trước 03/01/2027: giữ nguyên số tiền, đã cắt liên kết, mỗi khu tự huỷ hoặc xoá phiếu của mình.
+- Thu tiền, phân bổ vào hoá đơn và ghi quỹ trong **một giao dịch** cơ sở dữ liệu. Mọi việc ghi của một khu khoá **cả khu** trước, nên các lần ghi cùng khu chạy lần lượt.
 
 ### 17.10 Các bước đã làm
 
@@ -383,5 +380,5 @@ Quy ước như mục 9.1. Mọi bảng thuộc nhóm bảng riêng `rental`; ch
 | R-X1 | Ảnh CCCD của khách đã trả phòng giữ bao lâu thì tự xoá? | Không tự xoá; cấp cao nhất xoá tay |
 | R-X2 | Phí dịch vụ có chia theo ngày không? | Không chia; chỉnh bằng khoản cộng, khoản trừ (quy tắc 7, 11) |
 | R-X3 | Quản lý khu được đổi giá điện, nước của khu mình không? | Được (toàn quyền khu) |
-| R-X4 | Ai chuyển tiền giữa các khu? | Chỉ cấp cao nhất; mỗi khu một phiếu theo mã khu đó (mục 17.9) |
+| R-X4 | Ai chuyển tiền giữa các khu? | Không ai: các khu không liên quan nhau (D52) |
 | R-X5 | Cách huỷ trả phòng | Theo quy tắc 20–23, chỉnh được sau |

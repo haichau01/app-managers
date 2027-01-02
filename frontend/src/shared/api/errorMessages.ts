@@ -84,7 +84,6 @@ const messageByCode: Readonly<Record<string, string>> = {
   FUND_ENTRY_NOT_FOUND: 'Không tìm thấy phiếu này',
   FUND_ENTRY_NOT_MANUAL: 'Phiếu tự tạo từ chứng từ khác. Muốn huỷ, hãy huỷ chứng từ đó',
   FUND_ENTRY_ALREADY_CANCELLED: 'Phiếu này đã được huỷ',
-  TRANSFER_BETWEEN_PROPERTIES: 'Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được',
   IDEMPOTENCY_KEY_REUSED: 'Phiếu đã được lưu trước đó với nội dung khác',
   // Khách hàng (M21)
   CUSTOMER_NOT_FOUND: 'Không tìm thấy khách hàng này',
@@ -171,8 +170,6 @@ const messageByCode: Readonly<Record<string, string>> = {
   INVALID_BILLING_DAY: 'Chọn ngày 1–28 hoặc ngày cuối tháng',
   ROOM_NOT_FOUND: 'Không tìm thấy phòng này',
   ROOM_CODE_TAKEN: 'Đã có phòng dùng mã này',
-  COUNTERPART_PROPERTY_DELETED:
-    'Phiếu này chuyển tiền với nhà trọ đang trong Thùng rác. Khôi phục hoặc xoá hẳn nhà trọ đó rồi huỷ phiếu',
   PROPERTY_CODE_MISMATCH: 'Mã nhà trọ gõ lại chưa đúng',
   ROOM_OCCUPIED: 'Phòng đang có người thuê nên không đổi sang đang sửa được',
   INVALID_ROOM_CODE: 'Mã phòng từ 1 đến 20 ký tự',

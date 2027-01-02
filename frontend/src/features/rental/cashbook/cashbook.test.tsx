@@ -36,7 +36,6 @@ const bankOfA: Fund = {
   accountNumber: '0123',
   balance: 8000000,
 }
-const cashOfB: Fund = { ...cashOfA, id: 20, balance: 0 }
 
 const transferToOther: FundEntryDetail = {
   id: 5,
@@ -48,10 +47,7 @@ const transferToOther: FundEntryDetail = {
   occurredAt: '2026-12-12T02:00:00Z',
   description: 'Chuyển sang nhà trọ khác',
   status: 'ACTIVE',
-  isBetweenProperties: true,
   counterpartFundName: null,
-  counterpartPropertyName: null,
-  counterpartCode: null,
   createdByName: 'Quản trị',
   createdAt: '2026-12-12T02:00:00Z',
   cancelReason: null,
@@ -64,7 +60,6 @@ const expense: FundEntryDetail = {
   code: 'KA-PC00001',
   kind: 'EXPENSE',
   description: 'Sửa ống nước',
-  isBetweenProperties: false,
 }
 
 const entriesPath = '/api/rental/properties/1/fund-entries'
@@ -151,11 +146,10 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
     expect(screen.getByText(/quỹ sẽ âm/)).toBeInTheDocument()
   })
 
-  it('cấp cao nhất chuyển sang quỹ của khu khác', async () => {
+  it('chuyển quỹ chỉ trong nhà trọ đang mở, kể cả cấp cao nhất (D52)', async () => {
     const fetchMock = fakeApi({
       ...managerApi,
       'GET /api/rental/access': () => jsonResponse(200, superAdminAccess),
-      'GET /api/rental/properties/2/funds': () => jsonResponse(200, [cashOfB]),
       [entriesOfThisMonth()]: pageOf([]),
       [`POST ${entriesPath}`]: () => jsonResponse(201, { id: 5, code: 'KA-CQ00001' }),
     })
@@ -163,28 +157,24 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Chuyển quỹ' }))
 
     type(/Số tiền/, '200.000')
-    type(/Đến nhà trọ/, '2')
-    const destination = await screen.findByLabelText(/Đến quỹ/)
-    await within(destination).findByRole('option', { name: 'Tiền mặt' })
-    type(/Đến quỹ/, '20')
+    expect(screen.queryByLabelText(/Đến nhà trọ/)).not.toBeInTheDocument()
+    type(/Đến quỹ/, '11')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu phiếu' }))
 
     await screen.findByText('Đã lưu phiếu KA-CQ00001')
     expect(sentBody(fetchMock, 'POST', entriesPath)).toMatchObject({
       kind: 'FUND_TRANSFER',
       fundId: 10,
-      toFundId: 20,
+      toFundId: 11,
       description: null,
     })
   })
 
-  it('quản lý khu chuyển quỹ chỉ chọn được quỹ của khu mình', async () => {
+  it('nút Chuyển quỹ ở sổ quỹ mở thẳng loại phiếu này', async () => {
     fakeApi(managerApi)
-    // Đường dẫn của nút "Chuyển quỹ" ở sổ quỹ
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/cashbook/new?kind=FUND_TRANSFER')
 
     expect(await screen.findByLabelText(/Đến quỹ/)).toBeInTheDocument()
-    expect(screen.queryByLabelText(/Đến nhà trọ/)).not.toBeInTheDocument()
   })
 
   it('huỷ phiếu phải có lý do', async () => {
@@ -205,16 +195,15 @@ describe('sổ quỹ khu (PF22, PM12)', () => {
     })
   })
 
-  it('quản lý khu không huỷ được phiếu chuyển quỹ giữa hai khu và không thấy tên khu kia', async () => {
+  it('phiếu cũ từng chuyển sang nhà trọ khác: quản lý tự huỷ được phiếu của mình (D52)', async () => {
     fakeApi({
       ...managerApi,
       [`GET ${entriesPath}/5`]: () => jsonResponse(200, transferToOther),
     })
     renderApp('PROPERTY_MANAGER', '/rental/properties/1/cashbook/5')
 
-    expect(await screen.findByText(/chỉ quản trị huỷ được/)).toBeInTheDocument()
-    expect(screen.getByText('Nhà trọ khác')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Huỷ phiếu' })).not.toBeInTheDocument()
+    expect(await screen.findByText('Nhà trọ khác')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Huỷ phiếu' })).toBeInTheDocument()
   })
 })
 

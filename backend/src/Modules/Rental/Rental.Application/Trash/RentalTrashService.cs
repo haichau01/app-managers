@@ -20,7 +20,6 @@ public sealed class RentalTrashService(
     IRentalTrashRepository trash,
     IPropertyRepository properties,
     IPropertyQueries propertyQueries,
-    ICashbookQueries cashbookQueries,
     ICurrentUser currentUser,
     IRentalAuditLogger auditLogger,
     TimeProvider timeProvider)
@@ -91,16 +90,13 @@ public sealed class RentalTrashService(
     {
         var property = await propertyQueries.FindAsync(propertyId, cancellationToken) ?? throw RentalErrors.PropertyNotFound();
         var before = await trash.MeasureAsync(propertyId, cancellationToken);
-        var ownFundIds = (await cashbookQueries.ListFundsAsync(propertyId, cancellationToken)).Select(fund => fund.Id).ToHashSet();
-        var ownFunds = before.Funds.Where(fund => ownFundIds.Contains(fund.Key)).ToDictionary();
-        var books = before with { Funds = ownFunds };
         var nothing = new BooksSnapshot(
-            ownFunds.ToDictionary(fund => fund.Key, fund => fund.Value with { Amount = 0 }),
+            before.Funds.ToDictionary(fund => fund.Key, fund => fund.Value with { Amount = 0 }),
             new Dictionary<string, long>(),
             Debt: 0,
             new Dictionary<long, NamedQuantity>());
         var rooms = await propertyQueries.ListRoomsAsync(propertyId, cancellationToken);
-        return books.CompareWith(
+        return before.CompareWith(
             nothing,
             property.Code,
             isUsed: true,
@@ -114,7 +110,6 @@ public sealed class RentalTrashService(
         // Quyền vào khu kiểm tra trước mọi thứ khác: khu của người khác luôn là 404
         await access.LockForWriteAsync(propertyId, transactionToken);
         var kind = EnumNames.Parse<RentalTrashKind>(kindName, "loại mục");
-        await LockCounterpartAsync(propertyId, kind, entityId, transactionToken);
         var target = await trash.FindTargetAsync(propertyId, kind, entityId, transactionToken) ?? throw TrashErrors.TargetNotFound();
         var isUsed = target.IsUsed || IsDocument(kind);
         await EnsureAllowedAsync(isUsed, transactionToken);
@@ -144,7 +139,6 @@ public sealed class RentalTrashService(
     {
         await access.LockForWriteAsync(propertyId, transactionToken);
         var entry = await GetEntryAsync(propertyId, entryId, transactionToken);
-        await LockCounterpartAsync(propertyId, entry.Kind, entry.EntityId, transactionToken);
 
         var now = timeProvider.GetUtcNow();
         if (entry.IsExpired(now))
@@ -190,24 +184,6 @@ public sealed class RentalTrashService(
             auditLogger.LogOnBehalfOf(
                 id, entry.PropertyId, RentalAudit.PurgeFromTrash, RentalAudit.TrashEntriesTable, entry.Id, new { entry.Kind, entry.Name, entry.DeletedAt }, null);
         }
-    }
-
-    // Chuyển quỹ giữa hai khu: xoá cả hai đầu nên phải khoá cả khu kia, và chỉ cấp cao nhất làm được
-    private async Task LockCounterpartAsync(long propertyId, RentalTrashKind kind, long entityId, CancellationToken transactionToken)
-    {
-        if (kind != RentalTrashKind.FundEntry
-            || await trash.FindCounterpartPropertyIdAsync(propertyId, entityId, transactionToken) is not { } counterpartId)
-        {
-            return;
-        }
-
-        await EnsureAllowedAsync(isUsed: true, transactionToken);
-        if (!await propertyQueries.ExistsAsync(counterpartId, transactionToken))
-        {
-            throw TrashErrors.NotDeletable("Phiếu này chuyển tiền với nhà trọ đang trong Thùng rác. Khôi phục nhà trọ đó trước.");
-        }
-
-        await access.LockForWriteAsync(counterpartId, transactionToken);
     }
 
     private async Task<RentalTrashEntry> GetEntryAsync(long propertyId, long entryId, CancellationToken transactionToken) =>

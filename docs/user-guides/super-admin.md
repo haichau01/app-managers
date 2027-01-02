@@ -20,7 +20,7 @@ Không ai trong app đặt lại được mật khẩu cho bạn. Cất mật kh
 | Đổi nhà trọ, khoá, đặt lại mật khẩu | Người quản lý bị đăng xuất khỏi mọi máy |
 | Bật bảo trì | Người quản lý chỉ xem được, không ghi. Nhà trọ khác không bị ảnh hưởng |
 
-Bạn cũng chuyển được tiền giữa hai nhà trọ, xem **Báo cáo tất cả nhà trọ**, và xoá ảnh CCCD của khách cũ. Nên xoá ảnh khi không còn cần.
+Các nhà trọ hoàn toàn riêng nhau, không chuyển tiền qua lại. Bạn xem được **Báo cáo tất cả nhà trọ** và xoá được ảnh CCCD của khách cũ. Nên xoá ảnh khi không còn cần.
 
 ## Xoá và lấy lại
 

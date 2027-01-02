@@ -10,25 +10,18 @@ import { RequiredField } from '../../../shared/form/RequiredField'
 import { useFieldErrors, type FieldErrors } from '../../../shared/form/useFieldErrors'
 import { UnsavedChangesPrompt } from '../../../shared/form/UnsavedChangesPrompt'
 import { formatMoney } from '../../../shared/format/money'
-import { combineScreenStates } from '../../../shared/screen-state/combineScreenStates'
 import { queryScreenState } from '../../../shared/screen-state/queryScreenState'
 import { ScreenStateView } from '../../../shared/screen-state/ScreenStateView'
 import { occurredAtErrorOf, occurredAtToApi } from '../occurredAt'
 import { OccurredAtField } from '../OccurredAtField'
 import { PropertyPageHeader } from '../properties/PropertyPageHeader'
 import { usePropertyScope } from '../properties/usePropertyScope'
-import {
-  rentalApi,
-  type Fund,
-  type ManualFundEntryKind,
-  type NewFundEntry,
-  type RentalAccess,
-} from '../rentalApi'
+import { rentalApi, type Fund, type ManualFundEntryKind, type NewFundEntry } from '../rentalApi'
 import { hasErrors } from '../rentalForm'
-import { PropertySelect, SubmitArea } from '../RentalFormParts'
+import { SubmitArea } from '../RentalFormParts'
 import { choicesOf } from '../rentalLabels'
 import { rentalPaths } from '../rentalPaths'
-import { useFunds, useRefreshRental, useRentalAccess } from '../useRental'
+import { useFunds, useRefreshRental } from '../useRental'
 import { maxFundAmount, maxFundAmountMessage } from './cashbookLimits'
 import './cashbook.css'
 
@@ -41,23 +34,15 @@ const kindLabels: Readonly<Record<ManualFundEntryKind, string>> = {
 // FundEntry.MaxDescriptionLength ở máy chủ
 const maxDescriptionLength = 200
 
-type EntryField = 'amount' | 'fund' | 'toProperty' | 'toFund' | 'description' | 'occurredAt'
+type EntryField = 'amount' | 'fund' | 'toFund' | 'description' | 'occurredAt'
 type EntryValues = Readonly<Record<EntryField, string>>
 
-const fieldOrder: readonly EntryField[] = [
-  'amount',
-  'fund',
-  'toProperty',
-  'toFund',
-  'description',
-  'occurredAt',
-]
+const fieldOrder: readonly EntryField[] = ['amount', 'fund', 'toFund', 'description', 'occurredAt']
 
 /** Phiếu thu, chi, chuyển quỹ ghi tay (PM12, PF17, PF22). Phiếu chi là chi phí của khu. */
 export function NewFundEntryPage() {
   const { property } = usePropertyScope()
   const fundsQuery = useFunds(property.id)
-  const accessQuery = useRentalAccess()
 
   return (
     <>
@@ -66,24 +51,19 @@ export function NewFundEntryPage() {
         back={{ to: rentalPaths.cashbook(property.id), label: 'Sổ quỹ' }}
       />
       <ScreenStateView
-        state={combineScreenStates(
-          queryScreenState(fundsQuery),
-          queryScreenState(accessQuery),
-          (funds, access) => ({ funds, access }),
-        )}
+        state={queryScreenState(fundsQuery)}
         emptyMessage=""
         onRetry={() => {
           void fundsQuery.refetch()
-          void accessQuery.refetch()
         }}
       >
-        {({ funds, access }) => <FundEntryForm funds={funds} access={access} />}
+        {(funds) => <FundEntryForm funds={funds} />}
       </ScreenStateView>
     </>
   )
 }
 
-function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: RentalAccess }) {
+function FundEntryForm({ funds }: { funds: readonly Fund[] }) {
   const { property, canWrite } = usePropertyScope()
   const navigate = useNavigate()
   const refresh = useRefreshRental()
@@ -98,7 +78,6 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
     amount: '',
     // Quỹ tiền mặt luôn đứng đầu danh sách
     fund: String(funds[0]?.id ?? ''),
-    toProperty: String(property.id),
     toFund: '',
     description: '',
     occurredAt: '',
@@ -107,10 +86,8 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
   const { fieldErrors, showFieldErrors, inputRef } = useFieldErrors(fieldOrder)
   const amount = Number(values.amount)
   const isTransfer = kind === 'FUND_TRANSFER'
-  const destinationQuery = useFunds(values.toProperty === '' ? null : Number(values.toProperty))
-  const destinationFunds = destinationQuery.data ?? []
   const fund = activeFundOf(funds, values.fund)
-  const toFund = isTransfer ? activeFundOf(destinationFunds, values.toFund) : undefined
+  const toFund = isTransfer ? activeFundOf(funds, values.toFund) : undefined
 
   const save = useMutation({
     mutationFn: (entry: NewFundEntry) =>
@@ -193,35 +170,11 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
           change({ fund: fundId })
         }}
       />
-      {isTransfer && access.isSuperAdmin && access.properties.length > 1 && (
-        <PropertySelect
-          id="entry-to-property"
-          label="Đến nhà trọ"
-          properties={access.properties}
-          value={values.toProperty}
-          error={fieldErrors.toProperty}
-          inputRef={inputRef('toProperty')}
-          onChange={(toProperty) => {
-            change({ toProperty, toFund: '' })
-          }}
-        />
-      )}
-      {isTransfer && values.toProperty !== '' && destinationQuery.data === undefined && (
-        <ScreenStateView
-          state={queryScreenState(destinationQuery)}
-          emptyMessage=""
-          onRetry={() => {
-            void destinationQuery.refetch()
-          }}
-        >
-          {() => null}
-        </ScreenStateView>
-      )}
-      {isTransfer && (values.toProperty === '' || destinationQuery.data !== undefined) && (
+      {isTransfer && (
         <FundSelect
           id="entry-to-fund"
           label="Đến quỹ"
-          funds={destinationFunds}
+          funds={funds}
           value={values.toFund}
           error={fieldErrors.toFund}
           inputRef={inputRef('toFund')}
@@ -233,7 +186,7 @@ function FundEntryForm({ funds, access }: { funds: readonly Fund[]; access: Rent
       <DescriptionField
         id="entry-description"
         label="Lý do"
-        hint={descriptionHintOf(kind, values.toProperty !== String(property.id))}
+        hint={kind === 'EXPENSE' ? 'Phiếu chi tính vào chi phí. Ví dụ: Sửa ống nước' : undefined}
         error={fieldErrors.description}
       >
         {(describedBy) => (
@@ -360,18 +313,6 @@ function activeFundOf(funds: readonly Fund[], fundId: string): Fund | undefined 
   return funds.find((fund) => fund.isActive && String(fund.id) === fundId)
 }
 
-function descriptionHintOf(
-  kind: ManualFundEntryKind,
-  isToOtherProperty: boolean,
-): string | undefined {
-  if (kind === 'EXPENSE') {
-    return 'Phiếu chi tính vào chi phí. Ví dụ: Sửa ống nước'
-  }
-  return kind === 'FUND_TRANSFER' && isToOtherProperty
-    ? 'Quản lý của cả hai nhà trọ đều đọc được lý do này'
-    : undefined
-}
-
 function entryErrors(
   kind: ManualFundEntryKind,
   values: EntryValues,
@@ -392,9 +333,6 @@ function entryErrors(
     errors.description = 'Nhập lý do'
   }
   if (kind === 'FUND_TRANSFER') {
-    if (values.toProperty === '') {
-      errors.toProperty = 'Chọn nhà trọ nhận'
-    }
     if (toFund === undefined) {
       errors.toFund = 'Chọn quỹ nhận'
     } else if (toFund.id === fund?.id) {

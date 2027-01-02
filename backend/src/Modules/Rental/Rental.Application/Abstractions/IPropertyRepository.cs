@@ -24,10 +24,10 @@ public interface IPropertyRepository
     Task<bool> RoomHasLeasesAsync(long roomId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Xoá khu và mọi dòng thuộc khu, trừ nhật ký (PF25). Phiếu chuyển quỹ ở khu kia giữ nguyên số tiền, chỉ bỏ nối với phiếu bị xoá.
+    /// Xoá khu và mọi dòng thuộc khu, trừ nhật ký (PF25). Không đụng tới khu khác.
     /// Xoá ngay trong transaction đang mở, không chờ SaveChanges.
     /// </summary>
-    Task DeleteWithAllDataAsync(long propertyId, DateTimeOffset now, CancellationToken cancellationToken);
+    Task DeleteWithAllDataAsync(long propertyId, CancellationToken cancellationToken);
 
     void Add(Property property);
 

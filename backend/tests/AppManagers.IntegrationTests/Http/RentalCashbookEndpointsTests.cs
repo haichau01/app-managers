@@ -6,7 +6,7 @@ using static AppManagers.IntegrationTests.Http.RentalTestApp;
 
 namespace AppManagers.IntegrationTests.Http;
 
-/// <summary>Sổ quỹ khu (PF17, PF22, mục 17.9) với PostgreSQL thật: số dư, chống trùng, chuyển quỹ trong khu và giữa hai khu.</summary>
+/// <summary>Sổ quỹ khu (PF17, PF22, mục 17.9) với PostgreSQL thật: số dư, chống trùng, chuyển quỹ trong khu.</summary>
 public sealed class RentalCashbookEndpointsTests(MigratedDatabaseFixture database) : IClassFixture<MigratedDatabaseFixture>, IAsyncDisposable
 {
     private readonly RentalTestApp _app = new(database);
@@ -90,59 +90,19 @@ public sealed class RentalCashbookEndpointsTests(MigratedDatabaseFixture databas
         Assert.Equal(10_000, await BalanceAsync(superAdmin, other, other.CashFundId));
     }
 
-    // Mỗi khu một phiếu theo mã khu đó; khu nhận không biết tiền từ khu nào; huỷ một đầu là huỷ cả hai; bảo trì không chặn
+    // D52: các khu không liên quan nhau, kể cả cấp cao nhất cũng không chuyển tiền qua lại được
     [Fact]
-    public async Task SuperAdminTransfersBetweenPropertiesAndCancelsBothSides()
+    public async Task NobodyCanTransferToAnotherProperty()
     {
         using var superAdmin = await _app.SignInSuperAdminAsync();
-        var from = await NewPropertyAsync(superAdmin, "Khu nguồn");
-        var to = await NewPropertyAsync(superAdmin, "Khu nhận");
-        var (manager, _) = await _app.SignInNewManagerAsync(superAdmin, to.Id);
-        using var managerScope = manager;
-        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/properties/{to.Id}/start-maintenance", new { })).EnsureSuccessStatusCode();
+        var from = await NewPropertyAsync(superAdmin);
+        var to = await NewPropertyAsync(superAdmin);
 
-        var outgoing = await CreateAsync(superAdmin, from, Transfer(from.CashFundId, to.CashFundId, 900_000));
-
-        Assert.Equal($"{from.Code}-CQ00001", outgoing.Code);
-        Assert.Equal(-900_000, await BalanceAsync(superAdmin, from, from.CashFundId));
-        Assert.Equal(900_000, await BalanceAsync(superAdmin, to, to.CashFundId));
-        var seenBySuperAdmin = await superAdmin.GetJsonAsync($"{from.Path}/fund-entries/{outgoing.Id}");
-        Assert.Equal("Khu nhận", seenBySuperAdmin.GetProperty("counterpartPropertyName").GetString());
-
-        (await superAdmin.SendAsync(HttpMethod.Post, $"/api/rental/admin/properties/{to.Id}/end-maintenance")).EnsureSuccessStatusCode();
-        var incoming = Assert.Single((await manager.GetJsonAsync($"{to.Path}/fund-entries")).GetProperty("items").EnumerateArray());
-        Assert.Equal($"{to.Code}-CQ00001", incoming.GetProperty("code").GetString());
-        var incomingId = incoming.GetProperty("id").GetInt64();
-        var seenByManager = await manager.GetJsonAsync($"{to.Path}/fund-entries/{incomingId}");
-        Assert.True(seenByManager.GetProperty("isBetweenProperties").GetBoolean());
-        Assert.DoesNotContain("Khu nguồn", seenByManager.GetRawText(), StringComparison.Ordinal);
-        Assert.DoesNotContain(from.Code, seenByManager.GetRawText(), StringComparison.Ordinal);
-        var receiverLogs = (await superAdmin.GetJsonAsync($"{to.Path}/audit-logs")).GetRawText();
-        Assert.Contains("CREATE_FUND_ENTRY", receiverLogs, StringComparison.Ordinal);
-        Assert.DoesNotContain(outgoing.Code, receiverLogs, StringComparison.Ordinal);
-        await AssertErrorAsync(await CancelAsync(manager, to, incomingId), HttpStatusCode.Forbidden, "TRANSFER_BETWEEN_PROPERTIES");
-
-        (await CancelAsync(superAdmin, to, incomingId)).EnsureSuccessStatusCode();
+        await AssertErrorAsync(
+            await SendAsync(superAdmin, from, Transfer(from.CashFundId, to.CashFundId, 900_000)), HttpStatusCode.NotFound, "FUND_NOT_FOUND");
 
         Assert.Equal(0, await BalanceAsync(superAdmin, from, from.CashFundId));
         Assert.Equal(0, await BalanceAsync(superAdmin, to, to.CashFundId));
-        await AssertErrorAsync(await CancelAsync(superAdmin, from, outgoing.Id), HttpStatusCode.Conflict, "FUND_ENTRY_ALREADY_CANCELLED");
-    }
-
-    [Fact]
-    public async Task OppositeTransfersAtTheSameTimeAllSucceed()
-    {
-        using var superAdmin = await _app.SignInSuperAdminAsync();
-        var first = await NewPropertyAsync(superAdmin);
-        var second = await NewPropertyAsync(superAdmin);
-
-        var responses = await Task.WhenAll(Enumerable.Range(0, 10).Select(index => index % 2 == 0
-            ? SendAsync(superAdmin, first, Transfer(first.CashFundId, second.CashFundId, 3_000))
-            : SendAsync(superAdmin, second, Transfer(second.CashFundId, first.CashFundId, 1_000))));
-
-        Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
-        Assert.Equal(-10_000, await BalanceAsync(superAdmin, first, first.CashFundId));
-        Assert.Equal(10_000, await BalanceAsync(superAdmin, second, second.CashFundId));
     }
 
     [Fact]

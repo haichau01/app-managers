@@ -111,7 +111,7 @@ public sealed partial class BackupImportTests
         await DownloadAsync("rental");
         await using var sourceApp = new RentalTestApp(source);
         using var sourceAdmin = await sourceApp.SignInSuperAdminAsync();
-        var (propertyId, code) = await CreatePropertyWithBillAndTransfersAsync(sourceAdmin);
+        var (propertyId, code) = await CreatePropertyWithBillAndTransferAsync(sourceAdmin);
         var older = await DownloadAsync(sourceAdmin, "car-wash", "rental");
         var (target, diverged) = (await CreateEmptyServerAsync(), await CreateEmptyServerAsync());
         await ImportAsync(target, "all", older);
@@ -138,8 +138,8 @@ public sealed partial class BackupImportTests
         Assert.Equal("DIVERGED", (await CompareAsync(divergedAdmin, newer))["rental"].GetProperty("outcome").GetString());
     }
 
-    /// <summary>Nhà trọ có hợp đồng, cọc, hoá đơn đã thu, chuyển quỹ trong nhà và sang nhà trọ đầu tiên.</summary>
-    private async Task<(long Id, string Code)> CreatePropertyWithBillAndTransfersAsync(ApiTestClient superAdmin)
+    /// <summary>Nhà trọ có hợp đồng, cọc, hoá đơn đã thu, chuyển quỹ.</summary>
+    private static async Task<(long Id, string Code)> CreatePropertyWithBillAndTransferAsync(ApiTestClient superAdmin)
     {
         var code = RentalTestApp.NewPropertyCode();
         var propertyId = await ReadIdAsync(
@@ -161,14 +161,10 @@ public sealed partial class BackupImportTests
             readings = new[] { new { leaseId, electricity = new { reading = "1350" }, water = new { reading = "91" } } },
         });
         await PostAsync($"/leases/{leaseId}/rent-receipts", new { idempotencyKey = NewKey(), amount = 500_000, fundId = cashId });
-        var otherFundId = await ScalarAsync(source, "SELECT min(id) FROM rental.funds");
-        foreach (var toFundId in new[] { accountId, otherFundId })
+        await PostAsync("/fund-entries", new
         {
-            await PostAsync("/fund-entries", new
-            {
-                idempotencyKey = NewKey(), kind = "FUND_TRANSFER", amount = 100_000, fundId = cashId, toFundId, description = "Chuyển thử",
-            });
-        }
+            idempotencyKey = NewKey(), kind = "FUND_TRANSFER", amount = 100_000, fundId = cashId, toFundId = accountId, description = "Chuyển thử",
+        });
 
         return (propertyId, code);
 

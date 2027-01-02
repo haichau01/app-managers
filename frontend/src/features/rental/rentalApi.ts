@@ -464,11 +464,8 @@ export interface FundEntryPage {
 
 export interface FundEntryDetail extends FundEntryListItem {
   /** Chuyển quỹ với khu khác: chỉ cấp cao nhất huỷ được. */
-  readonly isBetweenProperties: boolean
   /** Bên kia của lần chuyển; null khi là khu khác mà người xem không được thấy (mục 17.2). */
   readonly counterpartFundName: string | null
-  readonly counterpartPropertyName: string | null
-  readonly counterpartCode: string | null
   readonly createdByName: string
   readonly createdAt: string
   readonly cancelReason: string | null

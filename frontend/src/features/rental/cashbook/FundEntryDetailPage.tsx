@@ -51,8 +51,6 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
   const { data: access } = useRentalAccess()
   const [isCancelling, setIsCancelling] = useState(false)
   const isCancelled = entry.status === 'CANCELLED'
-  // Huỷ một đầu là huỷ cả phiếu của khu kia, nên chỉ cấp cao nhất làm (mục 17.2)
-  const isForSuperAdminOnly = entry.isBetweenProperties && access?.isSuperAdmin !== true
   const isRentRefund = entry.kind === 'RENT_OUT'
 
   return (
@@ -70,15 +68,12 @@ function FundEntryView({ entry }: { entry: FundEntryDetail }) {
           </div>
         ))}
       </dl>
-      {!isCancelled && isForSuperAdminOnly && (
-        <p className="note">Phiếu chuyển quỹ với nhà trọ khác, chỉ quản trị huỷ được.</p>
-      )}
       {!isCancelled && isRentRefund && (
         <p className="note">
           Phiếu này đi cùng lần trả phòng. Muốn huỷ thì mở phòng và bấm Huỷ trả phòng.
         </p>
       )}
-      {!isCancelled && !isForSuperAdminOnly && !isRentRefund && canWrite && (
+      {!isCancelled && !isRentRefund && canWrite && (
         <button
           type="button"
           className="button button-danger full-width"
@@ -144,7 +139,8 @@ function fundFactsOf(entry: FundEntryDetail): readonly Fact[] {
   if (entry.kind !== 'FUND_TRANSFER') {
     return [{ label: 'Quỹ', value: entry.fundName }]
   }
-  const otherSide = otherSideOf(entry)
+  // Phiếu cũ từng chuyển sang nhà trọ khác, đã cắt liên kết (D52)
+  const otherSide = entry.counterpartFundName ?? 'Nhà trọ khác'
   return entry.direction === 'OUT'
     ? [
         { label: 'Từ quỹ', value: entry.fundName },
@@ -154,16 +150,6 @@ function fundFactsOf(entry: FundEntryDetail): readonly Fact[] {
         { label: 'Từ quỹ', value: otherSide },
         { label: 'Đến quỹ', value: entry.fundName },
       ]
-}
-
-function otherSideOf(entry: FundEntryDetail): string {
-  if (!entry.isBetweenProperties) {
-    return entry.counterpartFundName ?? ''
-  }
-  // Không phải cấp cao nhất thì máy chủ không gửi tên khu kia (mục 17.2)
-  return entry.counterpartPropertyName === null
-    ? 'Nhà trọ khác'
-    : `${entry.counterpartFundName ?? ''}, ${entry.counterpartPropertyName} (${entry.counterpartCode ?? ''})`
 }
 
 function CancelFundEntrySheet({ entry, onClose }: { entry: FundEntryDetail; onClose: () => void }) {

@@ -119,7 +119,7 @@ public sealed class PropertyAdministrationService(
                 var property = await GetInTrashForUpdateAsync(propertyId, transactionToken);
                 EnsureCodeConfirmed(property, confirmedCode);
 
-                await properties.DeleteWithAllDataAsync(propertyId, timeProvider.GetUtcNow(), transactionToken);
+                await properties.DeleteWithAllDataAsync(propertyId, transactionToken);
                 auditLogger.Log(
                     propertyId, RentalAudit.DeleteProperty, RentalAudit.PropertiesTable, propertyId, new { property.Code, property.Name }, null);
             },
@@ -141,7 +141,7 @@ public sealed class PropertyAdministrationService(
                         return;
                     }
 
-                    await properties.DeleteWithAllDataAsync(propertyId, timeProvider.GetUtcNow(), transactionToken);
+                    await properties.DeleteWithAllDataAsync(propertyId, transactionToken);
                     auditLogger.LogOnBehalfOf(
                         deletedById,
                         propertyId,

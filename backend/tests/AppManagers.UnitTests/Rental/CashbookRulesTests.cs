@@ -35,7 +35,7 @@ public sealed class CashbookRulesTests
         var cash = Cash();
 
         var error = Assert.Throws<BusinessRuleException>(
-            () => FundEntry.CreateTransfer("KA-CQ00001", cash, "KA-CQ00001", cash, 1, null, Origin(Now)));
+            () => FundEntry.CreateTransfer("KA-CQ00001", cash, cash, 1, null, Origin(Now)));
 
         Assert.Equal(CashbookErrors.SameFundTransferCode, error.Code);
     }

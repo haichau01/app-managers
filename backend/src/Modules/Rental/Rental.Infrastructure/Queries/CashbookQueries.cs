@@ -102,12 +102,11 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
                     .Where(user => user.Id == entry.CancelledById)
                     .Select(user => new { user.LastName, user.FirstName })
                     .FirstOrDefault(),
-                Counterpart = (
+                CounterpartFundName = (
                     from other in dbContext.Set<FundEntry>()
                     join otherFund in dbContext.Set<Fund>() on other.FundId equals otherFund.Id
-                    join otherProperty in dbContext.Set<Property>() on otherFund.PropertyId equals otherProperty.Id
                     where other.Id == entry.CounterpartEntryId
-                    select new { other.Code, FundName = otherFund.Name, PropertyId = otherProperty.Id, PropertyName = otherProperty.Name })
+                    select otherFund.Name)
                     .FirstOrDefault(),
             })
             .SingleOrDefaultAsync(cancellationToken);
@@ -123,10 +122,7 @@ internal sealed class CashbookQueries(AppDbContext dbContext) : ICashbookQueries
             EnumNames.Of(found.Kind),
             EnumNames.Of(found.Direction),
             row.FundName,
-            IsBetweenProperties: row.Counterpart is not null && row.Counterpart.PropertyId != propertyId,
-            row.Counterpart?.FundName,
-            row.Counterpart?.PropertyName,
-            row.Counterpart?.Code,
+            row.CounterpartFundName,
             found.Amount,
             found.OccurredAt,
             found.Description,

@@ -12,7 +12,7 @@ namespace AppManagers.IntegrationTests.Database;
 /// Migration AddTrash (F54, PF24) đưa hàng hoá, phòng đã xoá mềm từ trước vào Thùng rác, giữ nguyên ngày xoá,
 /// kéo theo hợp đồng, hoá đơn, phiếu của phòng đó; phòng và hàng còn dùng không đổi.
 /// </summary>
-public sealed class AddTrashMigrationTests(PostgreSqlFixture postgreSql) : IAsyncLifetime
+public sealed class TrashMigrationTests(PostgreSqlFixture postgreSql) : IAsyncLifetime
 {
     private const string MigrationBefore = "20270102083525_AddPropertyTrash";
 
@@ -80,6 +80,45 @@ public sealed class AddTrashMigrationTests(PostgreSqlFixture postgreSql) : IAsyn
         const string TenDaysOld = "deleted_at < now() - interval '9 days'";
         Assert.Equal(1, await ScalarAsync($"SELECT count(*) FROM trash_entries WHERE kind = 'PRODUCT' AND entity_id = 2 AND {TenDaysOld}"));
         Assert.Equal(1, await ScalarAsync($"SELECT count(*) FROM rental.trash_entries WHERE kind = 'ROOM' AND name = '102' AND {TenDaysOld}"));
+    }
+
+    // D52: phiếu cũ từng chuyển giữa hai khu giữ nguyên tiền nhưng tách rời; phiếu chuyển trong một khu vẫn nối
+    [Fact]
+    public async Task OldTransfersBetweenPropertiesAreUnlinkedAndKeepTheirMoney()
+    {
+        await MigrateToAsync("20270102161540_AddUserTrash");
+
+        // Phiếu 1–2 chuyển khu 1 sang 2, 3–4 cũng vậy nhưng đã xoá từ khu 1; 5–6 chuyển trong khu 1. Quỹ 3 là tài khoản của khu 1
+        await ExecuteAsync("""
+            INSERT INTO users (id, username, first_name, password_hash, role, status, failed_login_count, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE VALUES (1, 'quantri', 'Lan', 'hash', 'SUPER_ADMIN', 'ACTIVE', 0, now(), now());
+            INSERT INTO rental.properties (id, code, name, electricity_price, water_pricing, water_price, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE SELECT n, 'K' || chr(64 + n), 'Khu', 0, 'PER_ROOM', 0, now(), now() FROM generate_series(1, 2) AS n;
+            INSERT INTO rental.funds (id, property_id, name, kind, opening_balance, start_date, is_active, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE VALUES (1, 1, 'Tiền mặt', 'CASH', 0, '2026-11-01', true, now(), now()),
+                (2, 2, 'Tiền mặt', 'CASH', 0, '2026-11-01', true, now(), now()), (3, 1, 'VCB', 'BANK_ACCOUNT', 0, '2026-11-01', true, now(), now());
+            INSERT INTO rental.trash_entries (id, property_id, kind, entity_id, name, deleted_at, deleted_by_id, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE VALUES (50, 1, 'FUND_ENTRY', 3, 'P3', now() - interval '10 days', 1, now(), now());
+            SELECT setval(pg_get_serial_sequence('rental.trash_entries', 'id'), 100);
+            INSERT INTO rental.fund_entries (id, code, fund_id, direction, kind, amount, occurred_at, description, status, idempotency_key, trash_entry_id, created_by_id, created_at, updated_at)
+            OVERRIDING SYSTEM VALUE
+            SELECT n, 'P' || CASE WHEN n > 4 THEN 5 ELSE n END, CASE n % 2 WHEN 1 THEN 1 ELSE CASE n WHEN 6 THEN 3 ELSE 2 END END,
+                CASE n % 2 WHEN 1 THEN 'OUT' ELSE 'IN' END, 'FUND_TRANSFER', 100, now(), 'Chuyển', 'ACTIVE',
+                CASE n % 2 WHEN 1 THEN 'key' || n END, CASE WHEN n IN (3, 4) THEN 50 END, 1, now(), now()
+            FROM generate_series(1, 6) AS n;
+            UPDATE rental.fund_entries SET counterpart_entry_id = CASE id % 2 WHEN 1 THEN id + 1 ELSE id - 1 END;
+            """);
+
+        await MigrateToAsync(null);
+
+        Assert.Equal(4, await ScalarAsync("SELECT count(*) FROM rental.fund_entries WHERE id <= 4 AND counterpart_entry_id IS NULL AND amount = 100"));
+        Assert.Equal(2, await ScalarAsync("SELECT count(*) FROM rental.fund_entries WHERE id > 4 AND counterpart_entry_id IS NOT NULL"));
+        Assert.Equal(50, await ScalarAsync("SELECT trash_entry_id FROM rental.fund_entries WHERE id = 3"));
+        Assert.Equal(1, await ScalarAsync("""
+            SELECT count(*) FROM rental.fund_entries AS entry JOIN rental.trash_entries AS own ON own.id = entry.trash_entry_id
+            WHERE entry.id = 4 AND own.property_id = 2 AND own.entity_id = 4 AND own.name = 'P4' AND own.deleted_at < now() - interval '9 days'
+            """));
+        Assert.Equal(2, await ScalarAsync("SELECT count(*) FROM rental.fund_entries WHERE trash_entry_id IS NULL AND id <= 2"));
     }
 
     private async Task MigrateToAsync(string? migration)

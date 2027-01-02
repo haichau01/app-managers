@@ -157,6 +157,7 @@ Trong chú thích code của phòng trọ, "D2", "D20"... là các dòng dưới
 | D49 | 02/01/2027 | Thay cách xoá ở D48: nhà trọ vào Thùng rác 30 ngày, khôi phục được, rồi mới xoá hẳn; phòng đã xoá mềm cũng khôi phục được, không thời hạn vì hoá đơn cũ vẫn cần phòng. Người dùng yêu cầu lấy lại được khi xoá nhầm (PF24, PF25) |
 | D50 | 02/01/2027 | Xoá hoá đơn phòng vào Thùng rác cùng phiếu thu của nó, khôi phục trong 30 ngày, như T89. Chặn khi phiếu thu trả chung nhiều hoá đơn hoặc khách đã trả phòng. Chủ dự án yêu cầu (PF26) |
 | D51 | 02/01/2027 | Nhà trọ theo T90: phòng, khách thuê, phiếu, tài khoản ngân hàng, phí dịch vụ cũng xoá được. Phòng mất theo hợp đồng, hoá đơn, phiếu, không chặn khi còn người thuê, nợ, cọc; phòng đã xoá trước đây cũng vậy, hạn 30 ngày tính từ lúc đã xoá. Thay phần phòng của D47, D49. Chủ dự án yêu cầu (PF24, PF26) |
+| D52 | 03/01/2027 | Bỏ chuyển tiền giữa các khu (thay phần đó của D25, T58): các khu hoàn toàn không liên quan nhau. Phiếu cũ giữ nguyên số tiền, cắt liên kết. Chủ dự án yêu cầu từ đầu; chức năng này do bên làm đề xuất rồi ghi nhầm là yêu cầu (R-Q2, PF22) |
 
 ## Thay đổi về giao diện và cách gọi
 

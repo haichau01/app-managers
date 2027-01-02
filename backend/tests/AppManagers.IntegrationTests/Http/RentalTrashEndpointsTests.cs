@@ -147,28 +147,6 @@ public sealed class RentalTrashEndpointsTests(MigratedDatabaseFixture database) 
         await DeletePropertyPermanentlyAsync(superAdmin, room.PropertyId, code);
     }
 
-    // Phiếu chuyển quỹ đã xoá nằm ở cả hai khu: xoá hẳn một khu thì phiếu ở khu kia mất theo, không chặn việc dọn Thùng rác
-    [Fact]
-    public async Task PropertyIsPurgedEvenWhenADeletedTransferReachedAnotherProperty()
-    {
-        using var superAdmin = await _app.SignInSuperAdminAsync();
-        var from = await LeaseAsync(superAdmin);
-        var to = await LeaseAsync(superAdmin);
-        var before = await CashAsync(to);
-        var transferId = await ReadIdAsync(await superAdmin.SendAsync(HttpMethod.Post, $"{from.Path}/fund-entries", new
-        {
-            idempotencyKey = Guid.NewGuid().ToString(), kind = "FUND_TRANSFER", amount = 100_000, fundId = from.CashFundId, toFundId = to.CashFundId, description = "Thử",
-        }));
-        await DeleteAndGetImpactAsync(superAdmin, from.Trash, "FUND_ENTRY", transferId);
-        var code = (await superAdmin.GetJsonAsync(from.Path)).GetProperty("code").GetString()!;
-
-        await DeletePropertyPermanentlyAsync(superAdmin, from.PropertyId, code);
-
-        Assert.Equal(before, await CashAsync(to));
-        Assert.Equal(0, await ScalarAsync(
-            $"SELECT count(*)::int AS \"Value\" FROM rental.fund_entries WHERE fund_id = {to.CashFundId} AND kind = 'FUND_TRANSFER'"));
-    }
-
     // Xoá phiếu cũ của tài khoản đã xoá làm tài khoản lệch khác 0: vẫn phải thấy số đó, không thì tổng quỹ sai mà không biết vì sao
     [Fact]
     public async Task DeletedAccountWithMoneyStaysVisibleInTheCashbook()

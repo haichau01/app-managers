@@ -10,15 +10,14 @@ using Rental.Domain.Cashbook;
 namespace Rental.Application.Cashbook;
 
 /// <summary>
-/// Phiếu thu, chi, chuyển quỹ ghi tay và huỷ phiếu (PF17, PF22, PM12). Gửi lại nhiều lần chỉ ghi một phiếu. Chuyển sang quỹ
-/// của khu khác chỉ cấp cao nhất làm được; với người khác thì quỹ đó như không có (mục 17.2).
+/// Phiếu thu, chi, chuyển quỹ ghi tay và huỷ phiếu (PF17, PF22, PM12). Gửi lại nhiều lần chỉ ghi một phiếu. Chỉ chuyển giữa hai quỹ
+/// cùng khu: các khu không liên quan nhau, quỹ của khu khác như không có (mục 17.2).
 /// </summary>
 public sealed class FundEntryService(
     IUnitOfWork unitOfWork,
     RentalAccess access,
     ICashbookRepository cashbook,
     ILeasingRepository leasing,
-    IPropertyQueries properties,
     ICashbookQueries queries,
     ICodeGenerator codeGenerator,
     ICurrentUser currentUser,
@@ -49,31 +48,24 @@ public sealed class FundEntryService(
     public async Task<FundEntryDetail> GetAsync(long propertyId, long fundEntryId, CancellationToken cancellationToken)
     {
         await access.EnsureCanReadAsync(propertyId, cancellationToken);
-        var detail = await queries.FindEntryAsync(propertyId, fundEntryId, cancellationToken) ?? throw CashbookErrors.FundEntryNotFound();
-
-        // Mục 17.2: quản lý khu không thấy gì của khu khác, kể cả tên
-        return detail.IsBetweenProperties && !await access.IsSuperAdminAsync(cancellationToken)
-            ? detail with { CounterpartFundName = null, CounterpartPropertyName = null, CounterpartCode = null }
-            : detail;
+        return await queries.FindEntryAsync(propertyId, fundEntryId, cancellationToken) ?? throw CashbookErrors.FundEntryNotFound();
     }
 
     public Task<FundEntryReference> CreateAsync(long propertyId, FundEntryInput input, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var toPropertyId = await FindDestinationPropertyIdAsync(propertyId, input.ToFundId, transactionToken);
-
                 // Khoá khu cũng là khoá mã chống trùng: hai lần gửi cùng phiếu chạy lần lượt, lần sau thấy phiếu đã ghi
-                var properties = await access.LockAllForWriteAsync([propertyId, toPropertyId], transactionToken);
+                var property = await access.LockForWriteAsync(propertyId, transactionToken);
 
                 var idempotencyKey = input.IdempotencyKey ?? "";
                 IdempotencyCheck.EnsureValidKey(idempotencyKey);
                 var kind = ParseManualKind(input.Kind);
                 var fund = await GetFundAsync(propertyId, input.FundId, transactionToken);
-                var toFund = kind == FundEntryKind.FundTransfer ? await GetFundAsync(toPropertyId, input.ToFundId, transactionToken) : null;
+                var toFund = kind == FundEntryKind.FundTransfer ? await GetFundAsync(propertyId, input.ToFundId, transactionToken) : null;
                 var description = toFund is null
                     ? FundEntry.RequireDescription(input.Description)
-                    : FundEntry.OutgoingDescription(fund, toFund, input.Description);
+                    : FundEntry.TransferDescription(fund, toFund, input.Description);
 
                 var sent = new EntryContent(kind, input.Amount ?? 0, fund.Id, toFund?.Id, description, input.OccurredAt);
                 if (await cashbook.FindByIdempotencyKeyAsync(propertyId, idempotencyKey, transactionToken) is { } recorded)
@@ -85,34 +77,18 @@ public sealed class FundEntryService(
                 var now = timeProvider.GetUtcNow();
                 var origin = new FundEntryOrigin(idempotencyKey, CurrentUserId(), input.OccurredAt ?? now, now);
                 var entry = toFund is null
-                    ? await AddSingleAsync(properties[propertyId].Code, kind, fund, sent, origin, transactionToken)
-                    : await AddTransferAsync(
-                        properties[propertyId].Code, fund, properties[toPropertyId].Code, toFund, sent.Amount, input.Description, origin, transactionToken);
+                    ? await AddSingleAsync(property.Code, kind, fund, sent, origin, transactionToken)
+                    : await AddTransferAsync(property.Code, fund, toFund, sent.Amount, input.Description, origin, transactionToken);
                 return new FundEntryReference(entry.Id, entry.Code);
             },
             cancellationToken);
 
-    /// <summary>Huỷ phiếu kèm lý do; chuyển quỹ huỷ cả hai đầu, dù hai đầu ở hai khu (mục 17.9).</summary>
+    /// <summary>Huỷ phiếu kèm lý do; chuyển quỹ huỷ cả hai đầu (mục 17.9).</summary>
     public Task CancelAsync(long propertyId, long fundEntryId, string? reason, CancellationToken cancellationToken) =>
         unitOfWork.RunInTransactionAsync(
             async transactionToken =>
             {
-                var documentPropertyIds = await cashbook.ListPropertyIdsOfDocumentAsync(propertyId, fundEntryId, transactionToken);
-                var isSuperAdmin = await access.IsSuperAdminAsync(transactionToken);
-                foreach (var counterpartPropertyId in documentPropertyIds.Where(id => id != propertyId))
-                {
-                    if (isSuperAdmin && !await properties.ExistsAsync(counterpartPropertyId, transactionToken))
-                    {
-                        throw CashbookErrors.CounterpartPropertyDeleted();
-                    }
-                }
-
-                await access.LockAllForWriteAsync(isSuperAdmin ? [propertyId, .. documentPropertyIds] : [propertyId], transactionToken);
-                if (!isSuperAdmin && documentPropertyIds.Any(id => id != propertyId))
-                {
-                    throw CashbookErrors.TransferBetweenProperties();
-                }
-
+                await access.LockForWriteAsync(propertyId, transactionToken);
                 var entries = await cashbook.ListDocumentAsync(propertyId, fundEntryId, transactionToken);
                 if (entries.Count == 0)
                 {
@@ -131,17 +107,14 @@ public sealed class FundEntryService(
                     entry.Cancel(CurrentUserId(), reason, now);
                 }
 
-                foreach (var entry in OnePerProperty(entries))
-                {
-                    var entryPropertyId = await GetPropertyIdAsync(entry, transactionToken);
-                    auditLogger.Log(
-                        entryPropertyId,
-                        RentalAudit.CancelFundEntry,
-                        RentalAudit.FundEntriesTable,
-                        entry.Id,
-                        new { Status = FundEntryStatus.Active },
-                        new { entry.Code, entry.Status, entry.CancelReason });
-                }
+                // Chuyển quỹ là một phiếu hai dòng cùng mã: nhật ký chỉ ghi một dòng
+                auditLogger.Log(
+                    propertyId,
+                    RentalAudit.CancelFundEntry,
+                    RentalAudit.FundEntriesTable,
+                    entries[0].Id,
+                    new { Status = FundEntryStatus.Active },
+                    new { entries[0].Code, entries[0].Status, entries[0].CancelReason });
             },
             cancellationToken);
 
@@ -162,12 +135,6 @@ public sealed class FundEntryService(
             ? kind
             : EnumNames.Parse<FundEntryKind>(null, "loại phiếu");
     }
-
-    // Người không phải cấp cao nhất thì luôn tìm quỹ nhận trong khu mình: quỹ của khu khác sẽ báo "không có quỹ này"
-    private async Task<long> FindDestinationPropertyIdAsync(long propertyId, long? toFundId, CancellationToken cancellationToken) =>
-        toFundId is { } id && await access.IsSuperAdminAsync(cancellationToken)
-            ? await cashbook.FindPropertyIdOfFundAsync(id, cancellationToken) ?? propertyId
-            : propertyId;
 
     private async Task<Fund> GetFundAsync(long propertyId, long? fundId, CancellationToken cancellationToken) =>
         (fundId is { } id ? await cashbook.FindFundAsync(propertyId, id, cancellationToken) : null) ?? throw CashbookErrors.FundNotFound();
@@ -190,20 +157,16 @@ public sealed class FundEntryService(
     }
 
     private async Task<FundEntry> AddTransferAsync(
-        string fromPropertyCode,
+        string propertyCode,
         Fund fromFund,
-        string toPropertyCode,
         Fund toFund,
         long amount,
         string? description,
         FundEntryOrigin origin,
         CancellationToken cancellationToken)
     {
-        // Cùng khu: một phiếu hai dòng, chung mã. Khác khu: mỗi khu một phiếu, mã của khu đó
-        string[] propertyCodes = fromPropertyCode == toPropertyCode ? [fromPropertyCode] : [fromPropertyCode, toPropertyCode];
-        var codes = await IssueCodesAsync(
-            [.. propertyCodes.Select(propertyCode => FundEntry.CodePrefixOf(propertyCode, FundEntry.TransferCodeSuffix))], cancellationToken);
-        var (outgoing, incoming) = FundEntry.CreateTransfer(codes[0], fromFund, codes[^1], toFund, amount, description, origin);
+        var code = (await IssueCodesAsync([FundEntry.CodePrefixOf(propertyCode, FundEntry.TransferCodeSuffix)], cancellationToken))[0];
+        var (outgoing, incoming) = FundEntry.CreateTransfer(code, fromFund, toFund, amount, description, origin);
         cashbook.Add(outgoing);
         cashbook.Add(incoming);
 
@@ -211,11 +174,6 @@ public sealed class FundEntryService(
         await unitOfWork.SaveChangesAsync(cancellationToken);
         FundEntry.LinkTransfer(outgoing, incoming);
         LogCreated(fromFund, outgoing);
-        if (toFund.PropertyId != fromFund.PropertyId)
-        {
-            LogCreated(toFund, incoming);
-        }
-
         return outgoing;
     }
 
@@ -225,7 +183,6 @@ public sealed class FundEntryService(
         return await codeGenerator.IssueAsync(prefixes, cancellationToken);
     }
 
-    // Nhật ký của khu nào chỉ có quỹ của khu đó (mục 17.2)
     private void LogCreated(Fund fund, FundEntry entry) =>
         auditLogger.Log(
             fund.PropertyId,
@@ -249,13 +206,6 @@ public sealed class FundEntryService(
             sent.OccurredAt is null ? null : recorded.OccurredAt);
         IdempotencyCheck.EnsureSameContent(sent, recordedContent, recorded.Id, recorded.Code);
     }
-
-    // Chuyển quỹ trong khu là một phiếu hai dòng cùng mã: nhật ký chỉ ghi một dòng
-    private static IEnumerable<FundEntry> OnePerProperty(IReadOnlyList<FundEntry> entries) => entries.DistinctBy(entry => entry.Code);
-
-    private async Task<long> GetPropertyIdAsync(FundEntry entry, CancellationToken cancellationToken) =>
-        await cashbook.FindPropertyIdOfFundAsync(entry.FundId, cancellationToken)
-            ?? throw new InvalidOperationException("Phiếu quỹ trỏ tới quỹ không có.");
 
     private long CurrentUserId() =>
         currentUser.UserId ?? throw new InvalidOperationException("Phiếu quỹ chỉ tạo, huỷ từ app khi đã đăng nhập.");

@@ -167,7 +167,7 @@ Tiền dùng `long`, số lượng và phần trăm dùng `decimal`; không có 
 | Thùng rác nhà trọ: chuyển vào, khôi phục, xoá hẳn (PF25) | `MoveToTrashAsync`, `RestoreAsync`, `DeletePermanentlyAsync`, cột `deleted_at`, `deleted_by_id` | `DELETE /admin/properties/{propertyId}`, `/admin/trash` | Cả khu; mục trong khu ở dòng "Thùng rác của khu" |
 | Phí dịch vụ (PM04) | như trên | `/properties/{propertyId}/service-fees`, `/service-fees/{serviceFeeId}` | Ngừng dùng bằng `isActive` |
 | Quỹ của khu: số dư, thêm tài khoản, số dư ban đầu (PM12, PM16) | `ListAsync`, `CreateBankAccountAsync`, `UpdateAsync` | `/properties/{propertyId}/funds`, `/funds/{fundId}` | Quỹ tiền mặt chỉ sửa được số dư ban đầu, ngày bắt đầu |
-| Phiếu thu, chi, chuyển quỹ của khu; huỷ phiếu (PM12) | `ListAsync`, `GetAsync`, `CreateAsync`, `CancelAsync` | `/properties/{propertyId}/fund-entries`, `/fund-entries/{fundEntryId}`, `/cancel` | `toFundId` của khu khác: chỉ cấp cao nhất |
+| Phiếu thu, chi, chuyển quỹ của khu; huỷ phiếu (PM12) | `ListAsync`, `GetAsync`, `CreateAsync`, `CancelAsync` | `/properties/{propertyId}/fund-entries`, `/fund-entries/{fundEntryId}`, `/cancel` | `toFundId` của khu khác: `FUND_NOT_FOUND` |
 | Khách thuê; ảnh CCCD từng mặt `FRONT`, `BACK` (PM06) | `ListAsync`, `GetAsync`, `CreateAsync`, `UpdateAsync`, `GetDocumentAsync`, `SaveDocumentAsync` | `/properties/{propertyId}/tenants`, `/tenants/{tenantId}`, `/tenants/{tenantId}/documents/{side}` | Danh sách không có số CCCD; thân `PUT` ảnh là chính nội dung ảnh; thêm khách có mã chống trùng `idempotencyKey` |
 | Tạo, sửa hợp đồng (PM07) | `CreateAsync`, `UpdateAsync` | `POST /properties/{propertyId}/rooms/{roomId}/leases`, `PUT /leases/{leaseId}` | Mã chống trùng `idempotencyKey`; tạo là nhận cọc luôn |
 | Nhận nốt tiền cọc; bỏ tên người ở cùng | `ReceiveDepositAsync`, `RemoveOccupantAsync` | `POST /leases/{leaseId}/deposits`, `DELETE /leases/{leaseId}/occupants/{tenantId}` | Thêm người ở cùng: `POST /tenants` kèm `coOccupantOfLeaseId` |
@@ -286,7 +286,6 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Tạo phiếu thu, chi, chuyển quỹ vào quỹ đã ngừng dùng (M14, T43) | `FUND_INACTIVE` | `Conflict` |
 | Phiếu quỹ không có | `FUND_ENTRY_NOT_FOUND` | `NotFound` |
 | Huỷ tay phiếu tự tạo từ hoá đơn, thu nợ, phiếu nhập (M14) | `FUND_ENTRY_NOT_MANUAL` | `Conflict` |
-| Người không phải cấp cao nhất huỷ phiếu chuyển quỹ giữa hai khu trọ (17.2, 17.9) | `TRANSFER_BETWEEN_PROPERTIES` | `Forbidden` |
 | Huỷ phiếu quỹ đã huỷ (N33) | `FUND_ENTRY_ALREADY_CANCELLED` | `Conflict` |
 | Mã chống trùng của thu nợ, phiếu kho, phiếu quỹ không phải UUID | `INVALID_IDEMPOTENCY_KEY` | `Invalid` |
 | Gửi lại cùng mã chống trùng nhưng khác nội dung (N31); kèm `documentId`, `documentCode` | `IDEMPOTENCY_KEY_REUSED` | `Conflict` |
@@ -370,7 +369,6 @@ Không dùng `Transaction` cho giao dịch quỹ. Tên mọi cột ở phần "C
 | Mã phòng trùng trong khu, không phân biệt hoa thường | `ROOM_CODE_TAKEN` | `Conflict` |
 | Đổi trạng thái phòng đang thuê | `ROOM_OCCUPIED` | `Conflict` |
 | Gõ lại mã khu chưa đúng (PF25) | `PROPERTY_CODE_MISMATCH` | `Invalid` |
-| Huỷ phiếu chuyển tiền với khu đang trong Thùng rác (PF25) | `COUNTERPART_PROPERTY_DELETED` | `Conflict` |
 | Mã phòng trống hoặc quá dài; giá thuê, số người tối đa sai | `INVALID_ROOM_CODE`, `INVALID_RENT`, `INVALID_MAX_OCCUPANTS` | `Invalid` |
 | Phí dịch vụ không có trong khu | `SERVICE_FEE_NOT_FOUND` | `NotFound` |
 | Chọn giá trị không có trong danh sách (cách tính nước, phí) | `INVALID_CHOICE` | `Invalid` |
@@ -471,7 +469,7 @@ Nhật ký phòng trọ (`rental.audit_logs.action`) dùng lại `CREATE_USER`, 
 | Xoá hẳn khu cùng mọi số liệu, kể cả khi hết hạn Thùng rác (PF25) | `DELETE_PROPERTY` |
 | Chuyển khu vào Thùng rác, khôi phục khu (PF25) | `TRASH_PROPERTY`, `RESTORE_PROPERTY` |
 | Thêm, sửa phòng; xoá, khôi phục chỉ còn ở nhật ký cũ | `CREATE_ROOM`, `UPDATE_ROOM`, `DELETE_ROOM`, `RESTORE_ROOM` |
-| Thêm, sửa quỹ; tạo, huỷ phiếu quỹ: dùng tên như rửa xe. Chuyển giữa hai khu ghi ở nhật ký của cả hai, không ghi tên khu kia | `CREATE_FUND`, `UPDATE_FUND`, `CREATE_FUND_ENTRY`, `CANCEL_FUND_ENTRY` |
+| Thêm, sửa quỹ; tạo, huỷ phiếu quỹ: dùng tên như rửa xe. | `CREATE_FUND`, `UPDATE_FUND`, `CREATE_FUND_ENTRY`, `CANCEL_FUND_ENTRY` |
 | Thêm, sửa phí dịch vụ | `CREATE_SERVICE_FEE`, `UPDATE_SERVICE_FEE` |
 | Thêm, sửa khách thuê (không ghi số CCCD); lưu, xoá ảnh CCCD; bỏ tên người ở cùng | `CREATE_TENANT`, `UPDATE_TENANT`, `SAVE_TENANT_DOCUMENT`, `DELETE_TENANT_DOCUMENTS`, `REMOVE_OCCUPANT` |
 | Tạo, sửa hợp đồng | `CREATE_LEASE`, `UPDATE_LEASE` |

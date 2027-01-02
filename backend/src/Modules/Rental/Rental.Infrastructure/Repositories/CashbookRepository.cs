@@ -11,9 +11,6 @@ internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepo
     public Task<Fund?> FindFundAsync(long propertyId, long fundId, CancellationToken cancellationToken) =>
         dbContext.Set<Fund>().NotInTrash().SingleOrDefaultAsync(fund => fund.Id == fundId && fund.PropertyId == propertyId, cancellationToken);
 
-    public Task<long?> FindPropertyIdOfFundAsync(long fundId, CancellationToken cancellationToken) =>
-        dbContext.Set<Fund>().Where(fund => fund.Id == fundId).Select(fund => (long?)fund.PropertyId).SingleOrDefaultAsync(cancellationToken);
-
     // Tính cả phiếu trong Thùng rác: khôi phục thì phiếu không được nằm trước ngày bắt đầu của quỹ (PF26)
     public Task<DateTimeOffset?> FindFirstEntryTimeAsync(long fundId, CancellationToken cancellationToken) =>
         dbContext.Set<FundEntry>()
@@ -22,13 +19,9 @@ internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepo
             .MinAsync(entry => (DateTimeOffset?)entry.OccurredAt, cancellationToken);
 
     public async Task<IReadOnlyList<FundEntry>> ListDocumentAsync(long propertyId, long fundEntryId, CancellationToken cancellationToken) =>
-        await Document(propertyId, fundEntryId).OrderBy(entry => entry.Id).ToListAsync(cancellationToken);
-
-    public async Task<IReadOnlyList<long>> ListPropertyIdsOfDocumentAsync(
-        long propertyId, long fundEntryId, CancellationToken cancellationToken) =>
-        await Document(propertyId, fundEntryId)
-            .Join(dbContext.Set<Fund>(), entry => entry.FundId, fund => fund.Id, (_, fund) => fund.PropertyId)
-            .Distinct()
+        await EntriesOf(propertyId)
+            .Where(entry => entry.Id == fundEntryId || entry.CounterpartEntryId == fundEntryId)
+            .OrderBy(entry => entry.Id)
             .ToListAsync(cancellationToken);
 
     public Task<FundEntry?> FindByIdempotencyKeyAsync(long propertyId, string idempotencyKey, CancellationToken cancellationToken) =>
@@ -44,11 +37,6 @@ internal sealed class CashbookRepository(AppDbContext dbContext) : ICashbookRepo
     public void Add(Fund fund) => dbContext.Add(fund);
 
     public void Add(FundEntry entry) => dbContext.Add(entry);
-
-    // Phiếu phải thuộc khu này; đầu kia của lần chuyển quỹ có thể ở khu khác
-    private IQueryable<FundEntry> Document(long propertyId, long fundEntryId) =>
-        dbContext.Set<FundEntry>().Where(entry =>
-            EntriesOf(propertyId).Any(own => own.Id == fundEntryId && (entry.Id == own.Id || entry.Id == own.CounterpartEntryId)));
 
     private IQueryable<FundEntry> EntriesOf(long propertyId) =>
         dbContext.Set<FundEntry>().Where(entry =>

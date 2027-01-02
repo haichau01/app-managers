@@ -102,14 +102,6 @@ internal sealed class RentalTrashRepository(AppDbContext dbContext) : IRentalTra
         },
         cancellationToken);
 
-    public async Task<long?> FindCounterpartPropertyIdAsync(long propertyId, long fundEntryId, CancellationToken cancellationToken) =>
-        (await dbContext.Database.SqlQuery<long>($"""
-            SELECT fund.property_id AS "Value" FROM rental.fund_entries AS entry
-            JOIN rental.fund_entries AS other ON other.id = entry.counterpart_entry_id
-            JOIN rental.funds AS fund ON fund.id = other.fund_id
-            WHERE entry.id = {fundEntryId} AND fund.property_id <> {propertyId}
-            """).ToListAsync(cancellationToken)).Cast<long?>().SingleOrDefault();
-
     public async Task MarkAsync(RentalTrashEntry entry, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var id = entry.EntityId;
@@ -235,11 +227,11 @@ internal sealed class RentalTrashRepository(AppDbContext dbContext) : IRentalTra
     public async Task<BooksSnapshot> MeasureAsync(long propertyId, CancellationToken cancellationToken)
     {
         var funds = await dbContext.Database.SqlQuery<FundRow>($"""
-            SELECT fund.id AS "Id", CASE WHEN fund.property_id = {propertyId} THEN fund.name ELSE property.name || ' · ' || fund.name END AS "Name",
+            SELECT fund.id AS "Id", fund.name AS "Name",
                 fund.opening_balance + coalesce((
                     SELECT sum(CASE entry.direction WHEN 'IN' THEN entry.amount ELSE -entry.amount END) FROM rental.fund_entries AS entry
                     WHERE entry.fund_id = fund.id AND entry.status = 'ACTIVE' AND entry.trash_entry_id IS NULL), 0)::bigint AS "Amount"
-            FROM rental.funds AS fund JOIN rental.properties AS property ON property.id = fund.property_id
+            FROM rental.funds AS fund WHERE fund.property_id = {propertyId}
             """).ToListAsync(cancellationToken);
         var revenue = await dbContext.Database.SqlQuery<MonthRow>($"""
             SELECT to_char(bill.period, 'YYYY-MM') AS "Month", sum(bill.total_amount)::bigint AS "Amount" FROM rental.bills AS bill

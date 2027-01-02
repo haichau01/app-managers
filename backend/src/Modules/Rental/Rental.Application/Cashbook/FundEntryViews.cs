@@ -35,18 +35,14 @@ public sealed record FundEntryListItem(
     string Description,
     string Status);
 
-/// <param name="IsBetweenProperties">Chuyển quỹ với khu khác: chỉ cấp cao nhất huỷ được.</param>
-/// <param name="CounterpartFundName">Quỹ bên kia của lần chuyển. Null khi là quỹ của khu khác mà người xem không được thấy.</param>
+/// <param name="CounterpartFundName">Quỹ bên kia của lần chuyển. Null với phiếu khác, và với phiếu cũ từng chuyển sang khu khác (D52).</param>
 public sealed record FundEntryDetail(
     long Id,
     string Code,
     string Kind,
     string Direction,
     string FundName,
-    bool IsBetweenProperties,
     string? CounterpartFundName,
-    string? CounterpartPropertyName,
-    string? CounterpartCode,
     long Amount,
     DateTimeOffset OccurredAt,
     string Description,
